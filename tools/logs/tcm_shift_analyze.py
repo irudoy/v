@@ -59,9 +59,7 @@ def audit_capture(path: Path, code: dict) -> dict:
     bursts = reduction_bursts(tcm)
 
     def event_of(index, last):
-        return next(
-            (event for event in events if event.target_index <= index <= last(event)), None
-        )
+        return next((event for event in events if event.target_index <= index <= last(event)), None)
 
     # Status episodes and word B.
     episode_windows = []
@@ -167,17 +165,15 @@ def audit_capture(path: Path, code: dict) -> dict:
             }
         )
     burst_windows = [
-        (row["start_s"] - BURST_MARGIN_S[0], row["end_s"] + BURST_MARGIN_S[1])
-        for row in burst_rows
+        (row["start_s"] - BURST_MARGIN_S[0], row["end_s"] + BURST_MARGIN_S[1]) for row in burst_rows
     ]
     divergence = [item for item in passes if item.diverged]
     in_burst = [
-        item for item in divergence
+        item
+        for item in divergence
         if any(start <= item.seconds <= end for start, end in burst_windows)
     ]
-    in_status = [
-        item for item in divergence if item not in in_burst and in_episode(item.seconds)
-    ]
+    in_status = [item for item in divergence if item not in in_burst and in_episode(item.seconds)]
 
     burst_upshifts = []
     for row in burst_rows:
@@ -284,9 +280,7 @@ def audit_capture(path: Path, code: dict) -> dict:
         if event.upshift:
             continue
         start_s = tcm[event.target_index].seconds
-        window = _between(
-            snapshots, snapshot_starts, start_s, tcm[event.window_end_index].seconds
-        )
+        window = _between(snapshots, snapshot_starts, start_s, tcm[event.window_end_index].seconds)
         if not window or any(snapshot.app1_raw > CLOSED_PEDAL_APP1 for snapshot in window):
             continue
         start = _snapshot_at(snapshots, snapshot_starts, start_s)
@@ -297,15 +291,18 @@ def audit_capture(path: Path, code: dict) -> dict:
     # Reduction state 0xFFFF1866 against 0x177 byte 4, and transition state
     # 0xFFFF23C2 with the run that precedes it and its final-timing dip.
     def window_indices(start, end):
-        return range(bisect.bisect_left(snapshot_starts, start),
-                     bisect.bisect_right(snapshot_starts, end))
+        return range(
+            bisect.bisect_left(snapshot_starts, start), bisect.bisect_right(snapshot_starts, end)
+        )
 
     def covering(spans, seconds):
         return next((k for k, (start, end) in enumerate(spans) if start <= seconds <= end), None)
 
     event_windows = [
-        (tcm[event.target_index].seconds - BURST_MARGIN_S[0],
-         tcm[event.window_end_index].seconds + BURST_MARGIN_S[1])
+        (
+            tcm[event.target_index].seconds - BURST_MARGIN_S[0],
+            tcm[event.window_end_index].seconds + BURST_MARGIN_S[1],
+        )
         for event in events
     ]
     relation = reduction_relation(snapshots, tcm, tcm_times)
@@ -337,7 +334,9 @@ def audit_capture(path: Path, code: dict) -> dict:
         )
     reduction_spans = [
         (snapshots[start].first_page_s, snapshots[end].first_page_s)
-        for start, end in snapshot_runs(snapshots, lambda index: bool(snapshots[index].reduction_raw))
+        for start, end in snapshot_runs(
+            snapshots, lambda index: bool(snapshots[index].reduction_raw)
+        )
     ]
     burst_spans = [(tcm[start].seconds, tcm[end].seconds) for start, end in bursts]
 
@@ -345,7 +344,8 @@ def audit_capture(path: Path, code: dict) -> dict:
         """The latest span that begins by `seconds` and ends at most
         TRANSITION_GAP_S before it, or None."""
         found = [
-            (start, end) for start, end in spans
+            (start, end)
+            for start, end in spans
             if start <= seconds and end >= seconds - TRANSITION_GAP_S
         ]
         return found[-1] if found else None
@@ -439,11 +439,11 @@ def audit_capture(path: Path, code: dict) -> dict:
                 "pedal_word_start": None if start_pass is None else start_pass.pedal_word,
                 "pedal_word_max": max(pedal_words, default=None),
                 "shift_code": shift_code_index(target.shift_code),
-                "burst_frames": sum(
-                    row["frames"] for row in burst_rows if row["event"] is event
-                ),
+                "burst_frames": sum(row["frames"] for row in burst_rows if row["event"] is event),
                 "episode": event.target_index in episode_targets,
-                "request_word_min": min((item.request_word for item in window_passes), default=None),
+                "request_word_min": min(
+                    (item.request_word for item in window_passes), default=None
+                ),
                 "actual_word_min": min((item.actual_word for item in window_passes), default=None),
                 "divergence_passes": sum(1 for item in window_passes if item.diverged),
                 "fuel_inhibit_passes": sum(
@@ -455,7 +455,8 @@ def audit_capture(path: Path, code: dict) -> dict:
                 "transition_observed": len(transitions),
                 "snapshots": len(inside),
                 "timing_base": statistics.median_low(item.timing_raw for item in reference)
-                if reference else None,
+                if reference
+                else None,
                 "timing_min": min((item.timing_raw for item in inside), default=None),
                 "window_s": _rounded(window[1] - window[0]),
             }
@@ -486,9 +487,7 @@ def audit_capture(path: Path, code: dict) -> dict:
         "word_b_default": default_word_b,
         "word_b_other_frames": sum(1 for frame in tcm if frame.word_b != default_word_b),
         "word_b_other_outside_episodes": sum(
-            1
-            for frame in tcm
-            if frame.word_b != default_word_b and not in_episode(frame.seconds)
+            1 for frame in tcm if frame.word_b != default_word_b and not in_episode(frame.seconds)
         ),
         "episodes": episode_rows,
         "event_count": len(events),
@@ -564,18 +563,21 @@ def audit_capture(path: Path, code: dict) -> dict:
         "reduction_observed_snapshots": sum(1 for kind in kinds if kind != "unobserved"),
         "reduction_unbound_snapshots": kinds.count("unbound"),
         "reduction_direct_zero_snapshots": sum(
-            1 for kind, snapshot in zip(kinds, snapshots)
+            1
+            for kind, snapshot in zip(kinds, snapshots)
             if kind == "direct" and not snapshot.reduction_raw
         ),
         "reduction_direct_nonzero_snapshots": sum(
-            1 for kind, snapshot in zip(kinds, snapshots)
+            1
+            for kind, snapshot in zip(kinds, snapshots)
             if kind == "direct" and snapshot.reduction_raw
         ),
         "reduction_cleared_snapshots": kinds.count("cleared"),
         "reduction_other_snapshots": kinds.count("other"),
         "reduction_other_run_count": len(reduction_rows),
         "reduction_low_byte_snapshots": sum(
-            1 for snapshot in snapshots
+            1
+            for snapshot in snapshots
             if snapshot.reduction_raw is not None and snapshot.reduction_raw & 0xFF
         ),
         "reduction_lag_counts": lag_counts,

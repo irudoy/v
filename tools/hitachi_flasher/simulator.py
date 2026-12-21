@@ -66,7 +66,7 @@ def build_synthetic_rom(
     seed_pattern: int = 0xA5,
 ) -> bytes:
     """Build a valid synthetic SH7058/SH7059 ROM image passing tail magic and dual-SUM16."""
-    rom = bytearray(b"\xFF" * rom_size)
+    rom = bytearray(b"\xff" * rom_size)
     # Valid 0x8000 / 0x8080 boot flags so power-on reset boots into application.
     rom[0x8000] = 0xF0
     rom[0x8080] = 0xF0
@@ -113,12 +113,18 @@ class FaultScript:
     erase_polls_needed: int = 2
     drop_erase_poll_numbers: set[int] = field(default_factory=set)
     power_loss_on_erase_poll: int | None = None
-    crc_error_74_0a_addresses: dict[int, int] = field(default_factory=dict)  # addr -> remaining 74 0A
-    drop_74_02_after_write_addresses: dict[int, int] = field(default_factory=dict)  # addr -> drops AFTER programming
+    crc_error_74_0a_addresses: dict[int, int] = field(
+        default_factory=dict
+    )  # addr -> remaining 74 0A
+    drop_74_02_after_write_addresses: dict[int, int] = field(
+        default_factory=dict
+    )  # addr -> drops AFTER programming
     write_error_74_04_address: int | None = None
     power_loss_at_write_address: int | None = None
     bus_disconnect_at_write_address: int | None = None
-    corrupt_flash_byte_on_verify: tuple[int, int] | None = None  # (addr, xor_mask) injected right before 31 82
+    corrupt_flash_byte_on_verify: tuple[int, int] | None = (
+        None  # (addr, xor_mask) injected right before 31 82
+    )
     drop_verify_poll_numbers: set[int] = field(default_factory=set)
     crc_error_34_83_count: int = 0
     wdt_reset_silence_requests: int = 0  # drop N requests immediately after a low-ROM WDT reset
@@ -137,7 +143,7 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         eeprom_bytes: bytes | bytearray | None = None,
         part_number: bytes = b"11ME3B00000",
         cal_id_record: bytes | None = None,
-        seed_fixed: bytes = b"\x58\xF6\x05\x8C",
+        seed_fixed: bytes = b"\x58\xf6\x05\x8c",
         battery_voltage_v: float = 12.64,
         engine_rpm: float = 0.0,
         passive_can_rpm: float | None = None,
@@ -150,7 +156,7 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         self.rom_size = len(self.flash)
         self.eeprom_virtual_base = 0xFFF50000 if self.rom_size >= 0x180000 else 0xFFFE0000
         self._eeprom_pending_polls: dict[int, int] = {}
-        self.eeprom = bytearray(eeprom_bytes if eeprom_bytes is not None else (b"\xAA" * 0x1000))
+        self.eeprom = bytearray(eeprom_bytes if eeprom_bytes is not None else (b"\xaa" * 0x1000))
         if len(self.eeprom) != 0x1000:
             raise ValueError("simulated EEPROM must be 4096 bytes")
         self.ram_kernel = bytearray(b"\x00" * RAM_KERNEL_MAX_SIZE)
@@ -163,7 +169,9 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         self.seed_fixed = bytes(seed_fixed)
         self.battery_voltage_v = float(battery_voltage_v)
         self.engine_rpm = float(engine_rpm)
-        self.passive_can_rpm: float | None = None if passive_can_rpm is None else float(passive_can_rpm)
+        self.passive_can_rpm: float | None = (
+            None if passive_can_rpm is None else float(passive_can_rpm)
+        )
         self.broadcast_can_rpm: bool = bool(broadcast_can_rpm)
         self.faults = faults if faults is not None else FaultScript()
         self.tx_id = int(tx_id)
@@ -312,17 +320,25 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
             self._iso_rx_next_sn = 1
             if self.faults.fc_overflow_next_mf:
                 self.faults.fc_overflow_next_mf = False
-                self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_OVERFLOW)))
+                self._rx_queue.append(
+                    CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_OVERFLOW))
+                )
                 self._iso_rx_expected = 0
                 self._iso_rx_buf.clear()
                 return
             if self.faults.fc_wait_frames_once > 0:
                 for _ in range(self.faults.fc_wait_frames_once):
-                    self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_WAIT)))
+                    self._rx_queue.append(
+                        CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_WAIT))
+                    )
                 self.faults.fc_wait_frames_once = 0
             # Low-ROM uses BS=1 (30 01 00), CAN App uses BS=0 (30 00 00).
             bs = 1 if self.in_bootloader else 0
-            self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=bs, st_min=0)))
+            self._rx_queue.append(
+                CanFrame(
+                    arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=bs, st_min=0)
+                )
+            )
             return
 
         if pci == PCI_CF:
@@ -343,7 +359,11 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
                 self._handle_pdu(pdu)
             elif self.in_bootloader:
                 # Low-ROM BS=1 -> emit another FC 30 01 00 after every CF.
-                self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=1, st_min=0)))
+                self._rx_queue.append(
+                    CanFrame(
+                        arbitration_id=self.rx_id, data=encode_fc(fs=FS_CTS, block_size=1, st_min=0)
+                    )
+                )
 
     def recv(self, timeout_s: float) -> CanFrame | None:
         if not self._bus_connected:
@@ -361,7 +381,9 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
     def _enqueue_response(self, pdu: bytes) -> None:
         n = len(pdu)
         if n <= 7:
-            self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=pad_frame(bytes((n,)) + pdu)))
+            self._rx_queue.append(
+                CanFrame(arbitration_id=self.rx_id, data=pad_frame(bytes((n,)) + pdu))
+            )
             return
         ff = bytes(((PCI_FF << 4) | ((n >> 8) & 0x0F), n & 0xFF)) + pdu[:6]
         self._rx_queue.append(CanFrame(arbitration_id=self.rx_id, data=pad_frame(ff)))
@@ -412,7 +434,7 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
             return
 
         if sid == 0x3E:
-            self._enqueue_response(b"\x7E")
+            self._enqueue_response(b"\x7e")
             return
 
         if sid == 0x21 and len(pdu) == 2:
@@ -467,7 +489,10 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
                 return
             if addr + length <= self.rom_size:
                 self._enqueue_response(b"\x63" + bytes(self.flash[addr : addr + length]))
-            elif self.eeprom_virtual_base <= addr and addr + length <= self.eeprom_virtual_base + len(self.eeprom):
+            elif (
+                self.eeprom_virtual_base <= addr
+                and addr + length <= self.eeprom_virtual_base + len(self.eeprom)
+            ):
                 if self.faults.eeprom_nrc23_polls > 0:
                     rem_polls = self._eeprom_pending_polls.get(addr)
                     if rem_polls is None:

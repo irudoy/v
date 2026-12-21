@@ -377,10 +377,18 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_build = sub.add_parser("build", help="Build SQLite KB from extracted C3P files and ReproProgramming")
-    p_build.add_argument("--c3p-root", type=Path, required=True, help="Path to extracted Consult4 directory")
-    p_build.add_argument("--bindata-dir", type=Path, default=None, help="Path to unpacked BinData.7z directory")
-    p_build.add_argument("--repro-dir", type=Path, default=None, help="Path to ReproProgramming directory")
+    p_build = sub.add_parser(
+        "build", help="Build SQLite KB from extracted C3P files and ReproProgramming"
+    )
+    p_build.add_argument(
+        "--c3p-root", type=Path, required=True, help="Path to extracted Consult4 directory"
+    )
+    p_build.add_argument(
+        "--bindata-dir", type=Path, default=None, help="Path to unpacked BinData.7z directory"
+    )
+    p_build.add_argument(
+        "--repro-dir", type=Path, default=None, help="Path to ReproProgramming directory"
+    )
     p_build.add_argument("-o", "--output", type=Path, default=default_db, help="Output SQLite path")
 
     def add_db_flags(p: argparse.ArgumentParser) -> None:
@@ -390,14 +398,22 @@ def main(argv: list[str] | None = None) -> int:
     p_stats = sub.add_parser("stats", help="Show KB table counts")
     add_db_flags(p_stats)
 
-    p_did = sub.add_parser("did", help="Look up SID 0x22 DID/CID definitions (hex like 0x1107 or decimal)")
+    p_did = sub.add_parser(
+        "did", help="Look up SID 0x22 DID/CID definitions (hex like 0x1107 or decimal)"
+    )
     p_did.add_argument("did", help="DID in hex (0x1107 or 1107) or decimal")
-    p_did.add_argument("--family", type=int, default=None, help="Filter by ECU family ID (e.g. 1=ECM, 9=TCM)")
-    p_did.add_argument("--ev", type=int, default=None, help="Filter by ECU variant ID (e.g. 147, 762, 1295)")
+    p_did.add_argument(
+        "--family", type=int, default=None, help="Filter by ECU family ID (e.g. 1=ECM, 9=TCM)"
+    )
+    p_did.add_argument(
+        "--ev", type=int, default=None, help="Filter by ECU variant ID (e.g. 147, 762, 1295)"
+    )
     p_did.add_argument("--limit", type=int, default=30)
     add_db_flags(p_did)
 
-    p_mon = sub.add_parser("monitor", help="Full-text search Data Monitor parameters, formulas, and signals")
+    p_mon = sub.add_parser(
+        "monitor", help="Full-text search Data Monitor parameters, formulas, and signals"
+    )
     p_mon.add_argument("query", help="Search words (e.g. 'IGN TIMING', 'VVEL', 'COOLAN')")
     p_mon.add_argument("--family", type=int, default=None)
     p_mon.add_argument("--ev", type=int, default=None)
@@ -418,7 +434,9 @@ def main(argv: list[str] | None = None) -> int:
     add_db_flags(p_atws)
 
     p_repro = sub.add_parser("repro", help="Search ReproProgramming upgrade catalog")
-    p_repro.add_argument("query", help="Part number, engine, chassis, or trim (e.g. 'Z34 NISMO', 'VQ25HR V36')")
+    p_repro.add_argument(
+        "query", help="Part number, engine, chassis, or trim (e.g. 'Z34 NISMO', 'VQ25HR V36')"
+    )
     p_repro.add_argument("--limit", type=int, default=30)
     add_db_flags(p_repro)
 
@@ -528,7 +546,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.kind is not None:
                 sql += " AND a.kind = ?"
                 params.append(args.kind)
-            sql += " GROUP BY a.kind, a.template, a.name_en, a.formula ORDER BY ev_count DESC LIMIT ?"
+            sql += (
+                " GROUP BY a.kind, a.template, a.name_en, a.formula ORDER BY ev_count DESC LIMIT ?"
+            )
             params.append(args.limit)
             _emit_rows(conn.execute(sql, params).fetchall(), args.json)
         elif args.cmd == "repro":
@@ -539,7 +559,9 @@ def main(argv: list[str] | None = None) -> int:
                 "WHERE repro_fts MATCH ? "
                 "GROUP BY r.target_pn, r.dat_file, r.description LIMIT ?"
             )
-            _emit_rows(conn.execute(sql, [_fts_quote(args.query), args.limit]).fetchall(), args.json)
+            _emit_rows(
+                conn.execute(sql, [_fts_quote(args.query), args.limit]).fetchall(), args.json
+            )
         elif args.cmd == "vehicle":
             q = args.query.strip().upper()
             rows = conn.execute(

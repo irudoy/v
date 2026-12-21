@@ -256,7 +256,10 @@ def interface_code(data: bytes) -> dict:
         "code_request_select": Hex(selectors + 1),
         "code_shift_code_field": Hex(shift_code_field),
         "code_shift_code_latch": Hex(latch_of(shift_code_field)),
-        "code_floor_gate": [Hex(_pc_literal(data, 0x77A1C) + 1), Hex(_pc_literal(data, 0x77A2A) + 2)],
+        "code_floor_gate": [
+            Hex(_pc_literal(data, 0x77A1C) + 1),
+            Hex(_pc_literal(data, 0x77A2A) + 2),
+        ],
         "code_floor_gate_limit": [Hex(floor_gate_limit), _u16(data, floor_gate_limit)],
         "code_floor_table": Hex(floor_table),
         "code_floor_values": [_u16(data, floor_table + 2 * k) - 0x8000 for k in range(16)],
@@ -267,8 +270,16 @@ def interface_code(data: bytes) -> dict:
         "code_candidate_limit": Hex(bounds + 20),
         "code_candidate_other": Hex(transmission + _pc_word(data, 0x77D24)),
         "code_request_bounds": [
-            Hex(_same("upper bound", *(transmission + _pc_word(data, a) for a in (0x77864, 0x7915A)))),
-            Hex(_same("lower bound", *(transmission + _pc_word(data, a) for a in (0x77868, 0x7914C)))),
+            Hex(
+                _same(
+                    "upper bound", *(transmission + _pc_word(data, a) for a in (0x77864, 0x7915A))
+                )
+            ),
+            Hex(
+                _same(
+                    "lower bound", *(transmission + _pc_word(data, a) for a in (0x77868, 0x7914C))
+                )
+            ),
         ],
         "code_lower_bound_other": Hex(transmission + _pc_word(data, 0x77838)),
         "code_shared_request": Hex(_pc_literal(data, 0x791AE) + _pc_word(data, 0x791B0)),
@@ -277,7 +288,8 @@ def interface_code(data: bytes) -> dict:
         "code_reduction_copy": Hex(transmission + _pc_word(data, 0x642D2)),
         "code_options": [Hex(address) for address in options.values()],
         "code_option_values": [Hex(data[address]) for address in options.values()],
-        "code_path_selected": not data[implementation] & 0x01 and not data[options["alternate"]] & 0x80,
+        "code_path_selected": not data[implementation] & 0x01
+        and not data[options["alternate"]] & 0x80,
         "code_word_b_term_enabled": bool(data[options["word_b_term"]] & 0x01),
         "code_bounds_enabled": bool(data[options["bounds"]] & 0x01),
         "code_reduction_copy_enabled": bool(data[options["reduction_copy"]] & 0x10),

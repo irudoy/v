@@ -28,7 +28,10 @@ MAF = (
     (0x97F8E, "917c660384f4206b80f184f2620384f50612202b62f380f2361c61634c0b60b360a3"),
     (0x9808A, "037b"),
     (0x98264, "ffff571800022558"),
-    (0x22558, "2f262f362f46880089126423340c6024210034268b0c6024801134268b086024801234268b04602480133426710489ee64f663f6000b62f6"),
+    (
+        0x22558,
+        "2f262f362f46880089126423340c6024210034268b0c6024801134268b086024801234268b04602480133426710489ee64f663f6000b62f6",
+    ),
     (0x7EC1A, "e50094aed6af6b53"),
     (0x7ECAC, "441075018fba7603"),
     (0x7ED7C, "0157"),
@@ -36,11 +39,14 @@ MAF = (
 )
 WORD_COPY = (
     (0x3C45C, "d20c604c40009308722e062dd20c323c000b0265"),
-    (0x3C476, "07b2"), (0x3C490, "ffff1d34"),
-    (0x3C49C, "ffff128c"), (0x3C3BE, "b04de400b04be401"),
+    (0x3C476, "07b2"),
+    (0x3C490, "ffff1d34"),
+    (0x3C49C, "ffff128c"),
+    (0x3C3BE, "b04de400b04be401"),
 )
 SNAPSHOT = (
-    (0x20E14, "ecf06ccc"), (0x20EF4, "d981"),
+    (0x20E14, "ecf06ccc"),
+    (0x20EF4, "d981"),
     (0x210FC, "00022038"),
     (0x20F48, "d17e626185612421d27d814160c3490b7090"),
     (0x21144, "ffff1094ffff1114"),
@@ -51,17 +57,24 @@ SNAPSHOT_READER = (
     (0xA6DC8, "d094401e7ff86043400840003048400806124000026e22288f026403"),
     (0xA6EF2, "60f288028b48021272306043062e656006127634026c6053c903622c32008b3b"),
     (0xA701C, "00023ac4"),
-    (0x23C14, "fffff754000400000000000000000000ffff4348000000d7000000020000000000000000000000010000000000000000ffff109801000000"),
+    (
+        0x23C14,
+        "fffff754000400000000000000000000ffff4348000000d7000000020000000000000000000000010000000000000000ffff109801000000",
+    ),
     (0xA6FEE, "4f22d611e014006cc8808901bee3e400d60ee038006cc8018902e406aedb4f264f26000b0009"),
     (0xA7038, "000186c8"),
 )
 DECODER = (
     (0x4111C, "d027401e"),
-    (0x41168, "631c81f4623342000912323c420879284200eb0c392c4b18ea0aed00e3ff51f36ddc633d60d3400831308d220c9e"),
+    (
+        0x41168,
+        "631c81f4623342000912323c420879284200eb0c392c4b18ea0aed00e3ff51f36ddc633d60d3400831308d220c9e",
+    ),
     (0x411C8, "62e322b9d5126aac602d450b61a3"),
     (0x411D6, "a0022c00e3002c30"),
     (0x411DE, "7d016ddce3066bbd3d337afe4b098fca6aac63f0e10573012f30633c33128b93"),
-    (0x411BC, "00023290"), (0x41218, "0002227c"),
+    (0x411BC, "00023290"),
+    (0x41218, "0002227c"),
     (0x232D0, "ffff1120ffff1121ffff111effff111fffff1e98ffff1e99"),
     (0x23298, "ffff1eb24000ffff"),
 )
@@ -69,36 +82,47 @@ MAF_STATE = (
     (0x3A9AE, "d070401ed26d614cd56f410072106013062d"),
     (0x3A9C2, "0212c820666d72048d1e6013042d"),
     (0x3AA00, "021272046013a00102750265"),
-    (0x3AB68, "ffff1048"), (0x3AB70, "ffff1dec"),
+    (0x3AB68, "ffff1048"),
+    (0x3AB70, "ffff1dec"),
     (0x3A90C, "ec00de9364c3b07eed01b07c"),
     (0x3A958, "b02764c3b02564d3"),
     (0x3AF4C, "d06f401e7fe4d26f674c6d734d0084216e730212c9807204660360d3052d"),
-    (0x3B10C, "ffff1dec"), (0x3A960, "b2ef64c3b2ed64d3"),
+    (0x3B10C, "ffff1dec"),
+    (0x3A960, "b2ef64c3b2ed64d3"),
 )
 INJECTION = (
-    (0x4E9F0, "986d"), (0x4E9FC, "ec00"),
+    (0x4E9F0, "986d"),
+    (0x4E9FC, "ec00"),
     (0x4EA04, "d2816ccc6bc34b00720260b3062d"),
     (0x4EA52, "d26c7c016ccc60b3e602328c3c638fd002e5"),
-    (0x4EACE, "0634"), (0x4EC04, "ffff128c"),
-    (0x4EADC, "614c"), (0x4EAE2, "4100"),
+    (0x4EACE, "0634"),
+    (0x4EC04, "ffff128c"),
+    (0x4EADC, "614c"),
+    (0x4EAE2, "4100"),
     (0x4EB54, "d72b601396436273326c062d"),
-    (0x4EBE2, "0634"), (0x4ED3E, "bec9e400bec7e401"),
+    (0x4EBE2, "0634"),
+    (0x4ED3E, "bec9e400bec7e401"),
 )
 CAM_COMMON = (
     (0xC1DF8, "6e4cdd85947c60e362d36ce3324c062c26688f134c08"),
-    (0xC2248, "64e3bef9ee01"), (0xC226E, "bdbd64e3bee564e3"),
-    (0xC2050, "d98d6a4c"), (0xC2288, "ffff128c"),
-    (0xC2010, "ffff128c"), (0xC1EF8, "0890"),
+    (0xC2248, "64e3bef9ee01"),
+    (0xC226E, "bdbd64e3bee564e3"),
+    (0xC2050, "d98d6a4c"),
+    (0xC2288, "ffff128c"),
+    (0xC2010, "ffff128c"),
+    (0xC1EF8, "0890"),
 )
 MODE = (
     (0xC1E2A, "62d3324ce60160e30264"),
     (0xC1E5E, "62d3324ce60260e30264"),
     (0xC1E8A, "62d3324ce60060e30264"),
     (0xC1EAC, "62d3324ce60160e3026462d3324c60e3062c"),
-    (0xC20DC, "9667629360a3326c062c"), (0xC21AE, "0890"),
+    (0xC20DC, "9667629360a3326c062c"),
+    (0xC21AE, "0890"),
 )
 LONGWORD = (
-    (0xC1FEE, "960e60c33d6c0d26"), (0xC200E, "0818ffff128c"),
+    (0xC1FEE, "960e60c33d6c0d26"),
+    (0xC200E, "0818ffff128c"),
     (0xC2050, "d98d6a4c92a860a366934008362c0c6e"),
     (0xC21A8, "0818"),
 )
@@ -119,8 +143,13 @@ BINDINGS = {
 
 def _expected_item(address):
     site, offset, _ = BINDINGS[address]
-    return {"kind": "indirect", "supports": "identity", "mode": "base",
-            "at": f"7mfk:{site:08x}", "value": offset}
+    return {
+        "kind": "indirect",
+        "supports": "identity",
+        "mode": "base",
+        "at": f"7mfk:{site:08x}",
+        "value": offset,
+    }
 
 
 def _binding(symbol, item, address):
@@ -132,11 +161,11 @@ def _binding(symbol, item, address):
 def _locks(data, spans):
     for address, expected in spans:
         raw = bytes.fromhex(expected)
-        assert data[address:address + len(raw)] == raw, f"stock slice at {address:08x} differs"
+        assert data[address : address + len(raw)] == raw, f"stock slice at {address:08x} differs"
 
 
 def _uint(data, address, size):
-    raw = data[address:address + size]
+    raw = data[address : address + size]
     assert len(raw) == size
     return int.from_bytes(raw, "big")
 
@@ -321,8 +350,7 @@ def verify_maf_extension_record_path(data, symbol, item):
     _binding(symbol, item, 0xFFFF5A93)
     _locks(data, MAF)
     r = {15: 0x1000}
-    _math(data, r, 0x97EC2, 0x97EC4, 0x97ECE, 0x97EDE,
-          0x97F8E, 0x97F9E, 0x97FA2, 0x97FA6, 0x97FA8)
+    _math(data, r, 0x97EC2, 0x97EC4, 0x97ECE, 0x97EDE, 0x97F8E, 0x97F9E, 0x97FA2, 0x97FA6, 0x97FA8)
     _call(data, 0x97FAA, r, 0x22558, 0x97FAC)
     assert (r[1], r[2], r[0]) == (symbol.address, r[15], 3)
     assert r[1] - r["gbr"] == item["value"]
@@ -422,10 +450,14 @@ def _snapshot_copy(data):
     else:
         raise AssertionError("long copy does not terminate")
     assert (_insn(data, 0x220F2).dest, _insn(data, 0x220F2).access) == (
-        2, sh2.Access(15, 0, 4, "load"))
+        2,
+        sh2.Access(15, 0, 4, "load"),
+    )
     _return(data, 0x220F4)
     assert (_insn(data, 0x220F6).dest, _insn(data, 0x220F6).access) == (
-        3, sh2.Access(15, 0, 4, "load"))
+        3,
+        sh2.Access(15, 0, 4, "load"),
+    )
     assert memory.bytes(destination, count) == raw
     assert memory.writes == [(destination + i, 4) for i in range(0, count, 4)]
     assert memory.reads == [(source + i, 4) for i in range(0, count + 4, 4)]
@@ -454,8 +486,9 @@ def verify_snapshot_destination_path(data, symbol, item):
     assert slot.word == 0x4F26  # restore PR in the tail branch delay slot
     for j in (5, caller[4], 7):
         r = {4: j}
-        _math(data, r, 0xA6DC8, 0xA6DCA, 0xA6DCE, 0xA6DD0, 0xA6DD2,
-              0xA6DD4, 0xA6DD6, 0xA6DD8, 0xA6DDA)
+        _math(
+            data, r, 0xA6DC8, 0xA6DCA, 0xA6DCE, 0xA6DD0, 0xA6DD2, 0xA6DD4, 0xA6DD6, 0xA6DD8, 0xA6DDA
+        )
         assert r[0] == 0x38 * j
         _, entry = _operand(data, 0xA6DDC, r, "load", 4)
         assert entry == 0x23AC4 + 0x38 * j
@@ -469,7 +502,7 @@ def verify_snapshot_destination_path(data, symbol, item):
         if j == 6:
             assert (entry, pointer_slot) == (0x23C14, 0x23C44)
             table = _Memory()
-            table.region(pointer_slot, data[pointer_slot:pointer_slot + 4])
+            table.region(pointer_slot, data[pointer_slot : pointer_slot + 4])
             _load(data, 0xA6EFE, r, table, 4)
             assert r[6] == symbol.address
             assert _load(data, 0xA6F00, r, memory, 1) == symbol.address
@@ -491,9 +524,25 @@ def verify_snapshot_source_and_decoder_path(data, symbol, item):
     assert copied.bytes(0xFFFF109E, 1) == copied.bytes(symbol.address, 1)
     for device in (0, 1, 0x101):
         r = {1: device}
-        _math(data, r, 0x4111C, 0x4111E, 0x41168, 0x4116C, 0x4116E,
-              0x41170, 0x41172, 0x41174, 0x41176, 0x41178,
-              0x4117A, 0x4117C, 0x4117E, 0x41180, 0x41182)
+        _math(
+            data,
+            r,
+            0x4111C,
+            0x4111E,
+            0x41168,
+            0x4116C,
+            0x4116E,
+            0x41170,
+            0x41172,
+            0x41174,
+            0x41176,
+            0x41178,
+            0x4117A,
+            0x4117C,
+            0x4117E,
+            0x41180,
+            0x41182,
+        )
         assert r[9] == 0x23290 + 0x28 + 0x18 * (device & 0xFF)
         if device & 0xFF != 1:
             continue
@@ -504,7 +553,7 @@ def verify_snapshot_source_and_decoder_path(data, symbol, item):
             _, pointer_slot = _operand(data, 0x41194, r, "load", 4)
             assert pointer_slot == 0x232D0 + 4 * k
             table = _Memory()
-            table.region(pointer_slot, data[pointer_slot:pointer_slot + 4])
+            table.region(pointer_slot, data[pointer_slot : pointer_slot + 4])
             _load(data, 0x41194, r, table, 4)
             assert _branch(data, 0x41192, True, 0x411DA, True) == 0x411DA
             assert _branch(data, 0x41192, False, 0x411DA, True) == 0x41196
@@ -512,8 +561,14 @@ def verify_snapshot_source_and_decoder_path(data, symbol, item):
             if k == 2:
                 assert pointer_slot == 0x232D8 and r[12] == symbol.address
                 assert (r[11], r[10]) == (0xC0, 6)
-                for word, returned_byte in ((0, 0), (0x40, 1), (0x80, 2),
-                                            (0xC0, 3), (0xFFFF, 0xFF), (0xAA55, 0x80)):
+                for word, returned_byte in (
+                    (0, 0),
+                    (0x40, 1),
+                    (0x80, 2),
+                    (0xC0, 3),
+                    (0xFFFF, 0xFF),
+                    (0xAA55, 0x80),
+                ):
                     for accepted in (False, True):
                         m = _Memory()
                         _guarded_destination(m, symbol.address, 1)
@@ -543,7 +598,8 @@ def verify_snapshot_source_and_decoder_path(data, symbol, item):
             _math(data, r, 0x411DE, 0x411E0, 0x411E2, 0x411E8, 0x411EA, 0x411EE)
             assert _uint(data, 0x411E6, 2) == 0x3D33  # cmp/ge r3,r13
             assert _branch(data, 0x411EC, r[13] >= r[3], 0x41184, True) == (
-                0x411F0 if k == 5 else 0x41184)
+                0x411F0 if k == 5 else 0x41184
+            )
     assert item["value"] < count
 
 
@@ -553,8 +609,10 @@ def _maf_callers(data):
     _call(data, 0x3A912, r, 0x3AA12, 0x3A914)
     assert (r[12], r[13]) == (0, 1)
     for call, slot, target, bank in (
-        (0x3A958, 0x3A95A, 0x3A9AA, 0), (0x3A95C, 0x3A95E, 0x3A9AA, 1),
-        (0x3A960, 0x3A962, 0x3AF42, 0), (0x3A964, 0x3A966, 0x3AF42, 1),
+        (0x3A958, 0x3A95A, 0x3A9AA, 0),
+        (0x3A95C, 0x3A95E, 0x3A9AA, 1),
+        (0x3A960, 0x3A962, 0x3AF42, 0),
+        (0x3A964, 0x3A966, 0x3AF42, 1),
     ):
         _call(data, call, r, target, slot)
         assert r[4] == bank
@@ -566,8 +624,7 @@ def verify_maf_indexed_state_path(data, symbol, item):
     _maf_callers(data)
     for bank in (0, 1, 0x100, 0x101):
         r = {4: bank}
-        _math(data, r, 0x3A9AE, 0x3A9B0, 0x3A9B2, 0x3A9B4, 0x3A9B8,
-              0x3A9BA, 0x3A9BC)
+        _math(data, r, 0x3A9AE, 0x3A9B0, 0x3A9B2, 0x3A9B4, 0x3A9B8, 0x3A9BA, 0x3A9BC)
         m = _Memory()
         m.region(0xFFFF1058, bytes.fromhex("3579468a"))
         _guarded_destination(m, 0xFFFF1DF0, 4)
@@ -576,8 +633,7 @@ def verify_maf_indexed_state_path(data, symbol, item):
         assert source == 0xFFFF1058 + 2 * (bank & 0xFF)
         for direct in (True, False):
             state = dict(r)
-            assert _branch(data, 0x3A9CA, direct, 0x3AA0A, True) == (
-                0x3AA0A if direct else 0x3A9CE)
+            assert _branch(data, 0x3A9CA, direct, 0x3AA0A, True) == (0x3AA0A if direct else 0x3A9CE)
             _math(data, state, 0x3A9CC)
             if direct:
                 site = 0x3AA0A
@@ -597,8 +653,7 @@ def verify_maf_indexed_state_path(data, symbol, item):
             assert m.bytes(0xFFFF1DF0 + 2 * (1 - index), 2) == b"\xa5\xa5"
             _guards(m, 0xFFFF1DF0, 4)
         reader = {4: bank}
-        _math(data, reader, 0x3AF4C, 0x3AF4E, 0x3AF54, 0x3AF56, 0x3AF58,
-              0x3AF5E, 0x3AF62, 0x3AF66)
+        _math(data, reader, 0x3AF4C, 0x3AF4E, 0x3AF54, 0x3AF56, 0x3AF58, 0x3AF5E, 0x3AF62, 0x3AF66)
         assert _load(data, 0x3AF68, reader, m, 2) == address
         assert reader[5] & 0xFFFF == 0xACED
 
@@ -630,8 +685,7 @@ def verify_injection_precursor_path(data, symbol, item):
         assert caller[4] == bank
     for bank in (0, 1, 0x100, 0x101):
         reader = {4: bank}
-        _math(data, reader, 0x4EADC, 0x4EAE2, 0x4EB54, 0x4EB56, 0x4EB58,
-              0x4EB5A, 0x4EB5C)
+        _math(data, reader, 0x4EADC, 0x4EAE2, 0x4EB54, 0x4EB56, 0x4EB58, 0x4EB5A, 0x4EB5C)
         address = _load(data, 0x4EB5E, reader, m, 2)
         assert address == symbol.address - 2 + 2 * (bank & 0xFF)
         assert reader[6] & 0xFFFF == (0x1234 if bank & 0xFF == 0 else 0xBEEF)
@@ -650,14 +704,12 @@ def _cam_callers(data):
 
 def _cam_entry(data, bank, zero):
     r = {4: bank}
-    _math(data, r, 0xC1DF8, 0xC1DFA, 0xC1DFC, 0xC1DFE,
-          0xC1E00, 0xC1E02, 0xC1E04)
+    _math(data, r, 0xC1DF8, 0xC1DFA, 0xC1DFC, 0xC1DFE, 0xC1E00, 0xC1E02, 0xC1E04)
     m = _Memory()
     m.region(0xFFFF1B1C, bytes([0 if zero else 2]) * 2)
     _load(data, 0xC1E06, r, m, 1)
     assert _uint(data, 0xC1E08, 2) == 0x2668
-    assert _branch(data, 0xC1E0A, r[6] == 0, 0xC1E34, True) == (
-        0xC1E0E if zero else 0xC1E34)
+    assert _branch(data, 0xC1E0A, r[6] == 0, 0xC1E34, True) == (0xC1E0E if zero else 0xC1E34)
     _math(data, r, 0xC1E0C)  # SHLL2 in BF/S delay slot on both outcomes
     assert (r[14], r[12]) == (bank & 0xFF, 4 * (bank & 0xFF))
     return r
@@ -670,8 +722,7 @@ def verify_indexed_mode_byte_paths(data, symbol, item):
     for bank in (0, 1, 0x100, 0x101):
         for zero in (True, False):
             entry = _cam_entry(data, bank, zero)
-            for start, value in ((0xC1E2A, 1), (0xC1E5E, 2),
-                                 (0xC1E8A, 0), (0xC1EAC, 1)):
+            for start, value in ((0xC1E2A, 1), (0xC1E5E, 2), (0xC1E8A, 0), (0xC1EAC, 1)):
                 r = dict(entry)
                 _math(data, r, start, start + 2, start + 4, start + 6)
                 m = _Memory()
@@ -688,8 +739,7 @@ def verify_indexed_mode_byte_paths(data, symbol, item):
                     assert _load(data, 0xC1EBC, r, m, 1) == address
                     assert r[6] == value
                 reader = {4: bank}
-                _math(data, reader, 0xC2050, 0xC2052, 0xC20DC,
-                      0xC20DE, 0xC20E0, 0xC20E2)
+                _math(data, reader, 0xC2050, 0xC2052, 0xC20DC, 0xC20DE, 0xC20E0, 0xC20E2)
                 assert _load(data, 0xC20E4, reader, m, 1) == address
                 assert reader[6] == value
 
@@ -715,8 +765,7 @@ def verify_indexed_state_longword_path(data, symbol, item):
             assert m.bytes(0xFFFF1AA4 + 4 * (1 - index), 4) == b"\xa5" * 4
             _guards(m, 0xFFFF1AA4, 8)
             reader = {4: bank}
-            _math(data, reader, 0xC2050, 0xC2052, 0xC2054, 0xC2056,
-                  0xC2058, 0xC205A, 0xC205C)
+            _math(data, reader, 0xC2050, 0xC2052, 0xC2054, 0xC2056, 0xC2058, 0xC205A, 0xC205C)
             assert _load(data, 0xC205E, reader, m, 4) == address
             assert reader[12] == value
 
@@ -743,17 +792,24 @@ def compiled_bindings():
     found = {}
     for address, (_, _, key) in BINDINGS.items():
         symbol = model.symbols[SymbolKey("7mfk", "ram", address)]
-        candidates = [item for item in symbol.evidence
-                      if item.get("kind") == "indirect" and item.get("mode") == "base"
-                      and "legacy" not in item]
+        candidates = [
+            item
+            for item in symbol.evidence
+            if item.get("kind") == "indirect"
+            and item.get("mode") == "base"
+            and "legacy" not in item
+        ]
         assert len(candidates) == 1, f"{address:08x}: explicit base item is not unique"
         [item] = candidates
         _binding(symbol, item, address)
-        assert any(evidence.get("kind") == "test"
-                   and evidence.get("supports") == "identity"
-                   and evidence.get("path") == "tools/kb/tests/test_ram_structure.py"
-                   and evidence.get("key") == key and "legacy" not in evidence
-                   for evidence in symbol.evidence), f"{address:08x}: path test binding is absent"
+        assert any(
+            evidence.get("kind") == "test"
+            and evidence.get("supports") == "identity"
+            and evidence.get("path") == "tools/kb/tests/test_ram_structure.py"
+            and evidence.get("key") == key
+            and "legacy" not in evidence
+            for evidence in symbol.evidence
+        ), f"{address:08x}: path test binding is absent"
         found[address] = symbol, item
     return found
 
@@ -761,12 +817,16 @@ def compiled_bindings():
 def _negative_cases(helper, data, symbol, item, mutations):
     for pc, raw in mutations:
         changed = bytearray(data)
-        changed[pc:pc + len(bytes.fromhex(raw))] = bytes.fromhex(raw)
+        changed[pc : pc + len(bytes.fromhex(raw))] = bytes.fromhex(raw)
         assert changed != data
         with pytest.raises(AssertionError):
             helper(bytes(changed), symbol, item)
-    for key, value in (("value", item["value"] + 1), ("at", "7mfk:00000000"),
-                       ("mode", "gbr"), ("supports", "homology")):
+    for key, value in (
+        ("value", item["value"] + 1),
+        ("at", "7mfk:00000000"),
+        ("mode", "gbr"),
+        ("supports", "homology"),
+    ):
         with pytest.raises(AssertionError):
             helper(data, symbol, {**item, key: value})
     with pytest.raises(AssertionError):
@@ -778,14 +838,31 @@ def test_maf_extension_record_path(stock_images, compiled_bindings, rom):
     symbol, item = compiled_bindings[0xFFFF5A93]
     data = stock_images[rom]
     verify_maf_extension_record_path(data, symbol, item)
-    _negative_cases(verify_maf_extension_record_path, data, symbol, item, (
-        (0x98264, "ffff5719"), (0x9808A, "037a"), (0x97EC2, "d0e7"),
-        (0x97EC4, "411e"), (0x97F9E, "0712"), (0x97FA6, "362c"),
-        (0x97EDE, "eb04"), (0x97FAC, "60a3"), (0x98268, "0002255a"),
-        (0x22568, "2101"), (0x2256C, "8b0b"), (0x22584, "7103"),
-        (0x2258E, "0009"), (0x7ED7C, "0156"), (0x7EEDC, "ffff5719"),
-        (0x7ECB0, "8bba"), (0x7ECB2, "7602"),
-    ))
+    _negative_cases(
+        verify_maf_extension_record_path,
+        data,
+        symbol,
+        item,
+        (
+            (0x98264, "ffff5719"),
+            (0x9808A, "037a"),
+            (0x97EC2, "d0e7"),
+            (0x97EC4, "411e"),
+            (0x97F9E, "0712"),
+            (0x97FA6, "362c"),
+            (0x97EDE, "eb04"),
+            (0x97FAC, "60a3"),
+            (0x98268, "0002255a"),
+            (0x22568, "2101"),
+            (0x2256C, "8b0b"),
+            (0x22584, "7103"),
+            (0x2258E, "0009"),
+            (0x7ED7C, "0156"),
+            (0x7EEDC, "ffff5719"),
+            (0x7ECB0, "8bba"),
+            (0x7ECB2, "7602"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -793,19 +870,41 @@ def test_indexed_word_copy_path(stock_images, compiled_bindings, rom):
     symbol, item = compiled_bindings[0xFFFF1A40]
     data = stock_images[rom]
     verify_indexed_word_copy_path(data, symbol, item)
-    _negative_cases(verify_indexed_word_copy_path, data, symbol, item, (
-        (0x3C490, "ffff1d35"), (0x3C49C, "ffff128e"), (0x3C476, "07b0"),
-        (0x3C45C, "d20d"), (0x3C45E, "604d"), (0x3C460, "4008"),
-        (0x3C466, "062c"), (0x3C46E, "0365"), (0x3C46E, "0266"),
-        (0x3C46C, "0009"), (0x3C3C4, "e400"), (0x3C3C2, "b04a"),
-    ))
+    _negative_cases(
+        verify_indexed_word_copy_path,
+        data,
+        symbol,
+        item,
+        (
+            (0x3C490, "ffff1d35"),
+            (0x3C49C, "ffff128e"),
+            (0x3C476, "07b0"),
+            (0x3C45C, "d20d"),
+            (0x3C45E, "604d"),
+            (0x3C460, "4008"),
+            (0x3C466, "062c"),
+            (0x3C46E, "0365"),
+            (0x3C46E, "0266"),
+            (0x3C46C, "0009"),
+            (0x3C3C4, "e400"),
+            (0x3C3C2, "b04a"),
+        ),
+    )
 
 
 SNAPSHOT_MUTATIONS = (
-    (0x20E16, "6cce"), (0x20F58, "7094"), (0x20F48, "d17f"),
-    (0x21144, "ffff1098"), (0x21148, "ffff1118"), (0x210FC, "00022094"),
-    (0x2203E, "894b"), (0x220DE, "6025"), (0x220E4, "2101"),
-    (0x220E2, "8b05"), (0x220EA, "8902"), (0x220F0, "7104"),
+    (0x20E16, "6cce"),
+    (0x20F58, "7094"),
+    (0x20F48, "d17f"),
+    (0x21144, "ffff1098"),
+    (0x21148, "ffff1118"),
+    (0x210FC, "00022094"),
+    (0x2203E, "894b"),
+    (0x220DE, "6025"),
+    (0x220E4, "2101"),
+    (0x220E2, "8b05"),
+    (0x220EA, "8902"),
+    (0x220F0, "7104"),
     (0x220F6, "0009"),
 )
 
@@ -817,12 +916,23 @@ def test_snapshot_destination_path(stock_images, compiled_bindings, rom):
     verify_snapshot_destination_path(data, symbol, item)
     if rom == "JK08A":
         assert data[0x18700:0x18701] == b"\x00"  # owned calibration only
-    _negative_cases(verify_snapshot_destination_path, data, symbol, item,
-                    SNAPSHOT_MUTATIONS + (
-                        (0xA6DD2, "4008"), (0xA6EFE, "072e"), (0xA6F00, "6561"),
-                        (0x23C44, "ffff1099"), (0xA7008, "e405"),
-                        (0xA700A, "aeda"), (0xA700C, "0009"), (0xA701C, "00023ac8"),
-                    ))
+    _negative_cases(
+        verify_snapshot_destination_path,
+        data,
+        symbol,
+        item,
+        SNAPSHOT_MUTATIONS
+        + (
+            (0xA6DD2, "4008"),
+            (0xA6EFE, "072e"),
+            (0xA6F00, "6561"),
+            (0x23C44, "ffff1099"),
+            (0xA7008, "e405"),
+            (0xA700A, "aeda"),
+            (0xA700C, "0009"),
+            (0xA701C, "00023ac8"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -830,15 +940,32 @@ def test_snapshot_source_and_decoder_path(stock_images, compiled_bindings, rom):
     symbol, item = compiled_bindings[0xFFFF111E]
     data = stock_images[rom]
     verify_snapshot_source_and_decoder_path(data, symbol, item)
-    _negative_cases(verify_snapshot_source_and_decoder_path, data, symbol, item,
-                    SNAPSHOT_MUTATIONS + (
-                        (0x411BC, "00023294"), (0x4116E, "4208"), (0x4118E, "4000"),
-                        (0x41194, "0c8e"), (0x232D8, "ffff111f"), (0x41192, "8922"),
-                        (0x411D8, "2c01"), (0x411DC, "2c31"), (0x411D6, "a003"),
-                        (0x4117A, "eb0d"), (0x411E8, "7aff"), (0x411EE, "6aad"),
-                        (0x411CA, "22a9"), (0x411D0, "602c"), (0x411D4, "61b3"),
-                        (0x41218, "0002227e"), (0x411CC, "d513"),
-                    ))
+    _negative_cases(
+        verify_snapshot_source_and_decoder_path,
+        data,
+        symbol,
+        item,
+        SNAPSHOT_MUTATIONS
+        + (
+            (0x411BC, "00023294"),
+            (0x4116E, "4208"),
+            (0x4118E, "4000"),
+            (0x41194, "0c8e"),
+            (0x232D8, "ffff111f"),
+            (0x41192, "8922"),
+            (0x411D8, "2c01"),
+            (0x411DC, "2c31"),
+            (0x411D6, "a003"),
+            (0x4117A, "eb0d"),
+            (0x411E8, "7aff"),
+            (0x411EE, "6aad"),
+            (0x411CA, "22a9"),
+            (0x411D0, "602c"),
+            (0x411D4, "61b3"),
+            (0x41218, "0002227e"),
+            (0x411CC, "d513"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -846,13 +973,28 @@ def test_maf_indexed_state_path(stock_images, compiled_bindings, rom):
     symbol, item = compiled_bindings[0xFFFF1DF2]
     data = stock_images[rom]
     verify_maf_indexed_state_path(data, symbol, item)
-    _negative_cases(verify_maf_indexed_state_path, data, symbol, item, (
-        (0x3AB70, "ffff1ded"), (0x3AB68, "ffff104a"), (0x3A9AE, "d071"),
-        (0x3A9B4, "614d"), (0x3A9B8, "4108"), (0x3A914, "ed00"),
-        (0x3A95E, "64c3"), (0x3A9CA, "891e"), (0x3A9CC, "6023"),
-        (0x3AA08, "0375"), (0x3AA0A, "0264"), (0x3AA06, "a002"),
-        (0x3B10C, "ffff1dee"), (0x3AF68, "052e"),
-    ))
+    _negative_cases(
+        verify_maf_indexed_state_path,
+        data,
+        symbol,
+        item,
+        (
+            (0x3AB70, "ffff1ded"),
+            (0x3AB68, "ffff104a"),
+            (0x3A9AE, "d071"),
+            (0x3A9B4, "614d"),
+            (0x3A9B8, "4108"),
+            (0x3A914, "ed00"),
+            (0x3A95E, "64c3"),
+            (0x3A9CA, "891e"),
+            (0x3A9CC, "6023"),
+            (0x3AA08, "0375"),
+            (0x3AA0A, "0264"),
+            (0x3AA06, "a002"),
+            (0x3B10C, "ffff1dee"),
+            (0x3AF68, "052e"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -860,13 +1002,27 @@ def test_injection_precursor_path(stock_images, compiled_bindings, rom):
     symbol, item = compiled_bindings[0xFFFF18C2]
     data = stock_images[rom]
     verify_injection_precursor_path(data, symbol, item)
-    _negative_cases(verify_injection_precursor_path, data, symbol, item, (
-        (0x4EC04, "ffff128e"), (0x4EACE, "0636"), (0x4EA52, "d36c"),
-        (0x4E9FC, "ec01"), (0x4EA0A, "4b08"), (0x4EA58, "60c3"),
-        (0x4EA5A, "e601"), (0x4EA60, "8bd0"), (0x4EA62, "02e6"),
-        (0x4EA62, "03e5"), (0x4EBE2, "0636"), (0x4EB5E, "062c"),
-        (0x4ED44, "e400"),
-    ))
+    _negative_cases(
+        verify_injection_precursor_path,
+        data,
+        symbol,
+        item,
+        (
+            (0x4EC04, "ffff128e"),
+            (0x4EACE, "0636"),
+            (0x4EA52, "d36c"),
+            (0x4E9FC, "ec01"),
+            (0x4EA0A, "4b08"),
+            (0x4EA58, "60c3"),
+            (0x4EA5A, "e601"),
+            (0x4EA60, "8bd0"),
+            (0x4EA62, "02e6"),
+            (0x4EA62, "03e5"),
+            (0x4EBE2, "0636"),
+            (0x4EB5E, "062c"),
+            (0x4ED44, "e400"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -874,13 +1030,29 @@ def test_indexed_mode_byte_paths(stock_images, compiled_bindings, rom):
     symbol, item = compiled_bindings[0xFFFF1B1D]
     data = stock_images[rom]
     verify_indexed_mode_byte_paths(data, symbol, item)
-    _negative_cases(verify_indexed_mode_byte_paths, data, symbol, item, (
-        (0xC2010, "ffff128d"), (0xC1EF8, "0891"), (0xC1DF8, "6e4d"),
-        (0xC1DFA, "dd84"), (0xC224C, "ee00"), (0xC2270, "64d3"),
-        (0xC1E32, "0364"), (0xC1E66, "0265"), (0xC1E92, "0266"),
-        (0xC1EB4, "0274"), (0xC1E0A, "8931"), (0xC1E0C, "4c00"),
-        (0xC21AE, "0892"), (0xC20E4, "062d"), (0xC2288, "ffff128e"),
-    ))
+    _negative_cases(
+        verify_indexed_mode_byte_paths,
+        data,
+        symbol,
+        item,
+        (
+            (0xC2010, "ffff128d"),
+            (0xC1EF8, "0891"),
+            (0xC1DF8, "6e4d"),
+            (0xC1DFA, "dd84"),
+            (0xC224C, "ee00"),
+            (0xC2270, "64d3"),
+            (0xC1E32, "0364"),
+            (0xC1E66, "0265"),
+            (0xC1E92, "0266"),
+            (0xC1EB4, "0274"),
+            (0xC1E0A, "8931"),
+            (0xC1E0C, "4c00"),
+            (0xC21AE, "0892"),
+            (0xC20E4, "062d"),
+            (0xC2288, "ffff128e"),
+        ),
+    )
 
 
 @pytest.mark.parametrize("rom", IMAGES)
@@ -888,10 +1060,26 @@ def test_indexed_state_longword_path(stock_images, compiled_bindings, rom):
     symbol, item = compiled_bindings[0xFFFF1AA8]
     data = stock_images[rom]
     verify_indexed_state_longword_path(data, symbol, item)
-    _negative_cases(verify_indexed_state_longword_path, data, symbol, item, (
-        (0xC2010, "ffff128d"), (0xC200E, "081c"), (0xC1DFA, "dd84"),
-        (0xC1DF8, "6e4d"), (0xC224C, "ee00"), (0xC2270, "64d3"),
-        (0xC1E0A, "8931"), (0xC1E0C, "4c00"), (0xC1FF0, "60e3"),
-        (0xC1FF4, "0d25"), (0xC1FF4, "0c26"), (0xC1FEE, "960f"),
-        (0xC21A8, "081c"), (0xC205A, "4000"), (0xC205E, "0c6d"),
-    ))
+    _negative_cases(
+        verify_indexed_state_longword_path,
+        data,
+        symbol,
+        item,
+        (
+            (0xC2010, "ffff128d"),
+            (0xC200E, "081c"),
+            (0xC1DFA, "dd84"),
+            (0xC1DF8, "6e4d"),
+            (0xC224C, "ee00"),
+            (0xC2270, "64d3"),
+            (0xC1E0A, "8931"),
+            (0xC1E0C, "4c00"),
+            (0xC1FF0, "60e3"),
+            (0xC1FF4, "0d25"),
+            (0xC1FF4, "0c26"),
+            (0xC1FEE, "960f"),
+            (0xC21A8, "081c"),
+            (0xC205A, "4000"),
+            (0xC205E, "0c6d"),
+        ),
+    )

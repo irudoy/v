@@ -37,9 +37,19 @@ def previous_build(root, commit):
     current_tags = git(root, "tag", "--list", "build-*", "--points-at", commit).splitlines()
     exclusions = [f"--exclude={tag}" for tag in current_tags]
     result = subprocess.run(
-        ["git", "describe", "--tags", "--first-parent", "--abbrev=0",
-         "--match=build-*", *exclusions, commit],
-        cwd=root, capture_output=True, encoding="utf-8",
+        [
+            "git",
+            "describe",
+            "--tags",
+            "--first-parent",
+            "--abbrev=0",
+            "--match=build-*",
+            *exclusions,
+            commit,
+        ],
+        cwd=root,
+        capture_output=True,
+        encoding="utf-8",
     )
     return result.stdout.strip() if result.returncode == 0 else None
 
@@ -94,13 +104,17 @@ def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
     for heading, entries in groups.items():
         if entries:
             lines.extend([f"## {heading}", "", *entries, ""])
-    lines.extend([
-        "## Artifacts", "",
-        "| Artifact | File | SHA-256 |",
-        "| --- | --- | --- |",
-        *artifact_rows, "",
-        "The checksums are also available in `SHA256SUMS.txt`.",
-    ])
+    lines.extend(
+        [
+            "## Artifacts",
+            "",
+            "| Artifact | File | SHA-256 |",
+            "| --- | --- | --- |",
+            *artifact_rows,
+            "",
+            "The checksums are also available in `SHA256SUMS.txt`.",
+        ]
+    )
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
     (assets / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="ascii")
 

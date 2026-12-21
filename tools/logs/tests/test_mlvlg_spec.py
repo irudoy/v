@@ -15,9 +15,7 @@ from tools.logs import mlvlg
 
 
 HEADER_FIELDS = (
-    mlvlg.FieldSpec(
-        "Date", "s", "Time", mlvlg.MLG_U32, mlvlg.MLG_DATE, 1.0, 0.0, 0
-    ),
+    mlvlg.FieldSpec("Date", "s", "Time", mlvlg.MLG_U32, mlvlg.MLG_DATE, 1.0, 0.0, 0),
     mlvlg.FieldSpec("Engine speed", "RPM", "Engine", mlvlg.MLG_U16, digits=0),
     mlvlg.FieldSpec(
         "Coolant",
@@ -35,7 +33,9 @@ HEADER_FIELDS = (
 class RetainedPrefixTest(unittest.TestCase):
     def recording(self):
         stream = io.BytesIO()
-        writer = mlvlg.StreamWriter(stream, (mlvlg.FieldSpec("Probe", field_type=mlvlg.MLG_U16),), 123)
+        writer = mlvlg.StreamWriter(
+            stream, (mlvlg.FieldSpec("Probe", field_type=mlvlg.MLG_U16),), 123
+        )
         for index in range(3):
             writer.write((index + 100,), index / 100)
         return stream.getvalue()
@@ -60,7 +60,13 @@ class RetainedPrefixTest(unittest.TestCase):
         counter[last + 1] = 99
         block_type = bytearray(data)
         block_type[last] = 7
-        for raw in (data[:-1], bytes(corrupted), bytes(counter), bytes(block_type), data[:last+2]):
+        for raw in (
+            data[:-1],
+            bytes(corrupted),
+            bytes(counter),
+            bytes(block_type),
+            data[: last + 2],
+        ):
             with self.subTest(tail=raw[last:]), tempfile.TemporaryDirectory() as directory:
                 source = Path(directory) / "retained.tmp"
                 source.write_bytes(raw)
@@ -97,7 +103,11 @@ class RetainedPrefixTest(unittest.TestCase):
 
     def test_invalid_header_and_empty_prefix_are_not_recoverable(self):
         data = self.recording()
-        for raw in (b"invalid", b"X" + data[1:], data[:mlvlg.MLG_HEADER_SIZE+mlvlg.MLG_FIELD_SIZE]):
+        for raw in (
+            b"invalid",
+            b"X" + data[1:],
+            data[: mlvlg.MLG_HEADER_SIZE + mlvlg.MLG_FIELD_SIZE],
+        ):
             with tempfile.TemporaryDirectory() as directory:
                 source = Path(directory) / "invalid.tmp"
                 source.write_bytes(raw)
@@ -119,9 +129,7 @@ class HeaderLayoutTest(unittest.TestCase):
             24 + 89 * len(HEADER_FIELDS),
         )
         self.assertEqual(struct.unpack(">H", header[20:22])[0], 4 + 2 + 1)
-        self.assertEqual(
-            struct.unpack(">H", header[22:24])[0], len(HEADER_FIELDS)
-        )
+        self.assertEqual(struct.unpack(">H", header[22:24])[0], len(HEADER_FIELDS))
 
     def test_absent_start_time_is_stored_as_zero(self):
         header = mlvlg.encode_header(HEADER_FIELDS, 0)
@@ -162,9 +170,7 @@ class LoggerFieldLayoutTest(unittest.TestCase):
 
         self.assertEqual(len(encoded), 89)
         self.assertEqual(encoded[0], mlvlg.MLG_U08)
-        self.assertEqual(
-            encoded[1:35].rstrip(b"\x00"), b"Intake CVTC actual B1"
-        )
+        self.assertEqual(encoded[1:35].rstrip(b"\x00"), b"Intake CVTC actual B1")
         self.assertEqual(encoded[34], 0)
         self.assertEqual(encoded[35:45].rstrip(b"\x00"), b"degCA*")
         self.assertEqual(encoded[44], 0)
@@ -211,7 +217,7 @@ class DataBlockLayoutTest(unittest.TestCase):
         self.assertEqual(block[0], 0x00)
         self.assertEqual(block[1], 7)
         self.assertEqual(struct.unpack(">H", block[2:4])[0], 1000)
-        self.assertEqual(block[4:4 + len(payload)], payload)
+        self.assertEqual(block[4 : 4 + len(payload)], payload)
         self.assertEqual(block[-1], (0x12 + 0x34 + 0xFE) & 0xFF)
 
     def test_checksum_covers_the_record_only(self):

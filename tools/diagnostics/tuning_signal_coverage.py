@@ -62,8 +62,7 @@ class Signal:
     @property
     def source_ranges(self) -> tuple[range, ...]:
         return tuple(
-            range(source, source + width)
-            for source, width in zip(self.sources, self.widths)
+            range(source, source + width) for source, width in zip(self.sources, self.widths)
         )
 
     def contains_range(self, source: int, width: int) -> bool:
@@ -144,9 +143,7 @@ def _parse_signal(raw, index):
         evidence=raw["evidence"],
         note=raw["note"],
     )
-    if not isinstance(signal.signal_id, str) or not SIGNAL_ID.fullmatch(
-        signal.signal_id
-    ):
+    if not isinstance(signal.signal_id, str) or not SIGNAL_ID.fullmatch(signal.signal_id):
         raise ValueError(f"{context}: invalid signal id")
     if any(
         not isinstance(value, str) or not value
@@ -176,24 +173,16 @@ def _parse_signal(raw, index):
 
 def _validate_profile_coverage(catalog, manifest):
     by_frame = manifest.frame_by_index
-    fixed = {
-        field.name: field
-        for field in manifest.fields
-        if by_frame[field.frame].rate_div == 1
-    }
+    fixed = {field.name: field for field in manifest.fields if by_frame[field.frame].rate_div == 1}
     rotating = {
-        field.name: field
-        for field in manifest.fields
-        if by_frame[field.frame].rate_div > 1
+        field.name: field for field in manifest.fields if by_frame[field.frame].rate_div > 1
     }
     all_fields = fixed | rotating
     owners = {}
     for signal in catalog.signals:
         for name in signal.current_fields:
             if name not in all_fields:
-                raise ValueError(
-                    f"{signal.signal_id}: unknown current telemetry field {name!r}"
-                )
+                raise ValueError(f"{signal.signal_id}: unknown current telemetry field {name!r}")
             if name in owners:
                 raise ValueError(
                     f"telemetry field {name!r} belongs to both "
@@ -210,13 +199,11 @@ def _validate_profile_coverage(catalog, manifest):
             if signal.coverage == "rotating" and name not in rotating:
                 raise ValueError(f"{signal.signal_id}: {name!r} is not sub-rate")
 
-    tuning_fields = {
-        field.name
-        for field in manifest.fields
-        if field.kind == "ecu_ram"
-    } | {"knock_count_latched", "knock_channel_mask_latched"} | {
-        f"knock_margin_min_ch{channel}_raw" for channel in (1, 2, 4, 6)
-    }
+    tuning_fields = (
+        {field.name for field in manifest.fields if field.kind == "ecu_ram"}
+        | {"knock_count_latched", "knock_channel_mask_latched"}
+        | {f"knock_margin_min_ch{channel}_raw" for channel in (1, 2, 4, 6)}
+    )
     missing = sorted(tuning_fields - set(owners))
     if missing:
         raise ValueError(f"current tuning fields lack catalog owners: {missing}")
@@ -226,9 +213,7 @@ def _validate_profile_coverage(catalog, manifest):
             if not signal.current_fields:
                 raise ValueError(f"{signal.signal_id}: covered signal has no fields")
         elif signal.current_fields:
-            raise ValueError(
-                f"{signal.signal_id}: {signal.coverage} signal has current fields"
-            )
+            raise ValueError(f"{signal.signal_id}: {signal.coverage} signal has current fields")
 
 
 def _validate_dids(catalog, inventory):
@@ -240,17 +225,15 @@ def _validate_dids(catalog, inventory):
                 raise ValueError(f"{signal.signal_id}: DID 0x{did:04X} is not declared")
             if did in owners:
                 raise ValueError(
-                    f"DID 0x{did:04X} belongs to both {owners[did]} and "
-                    f"{signal.signal_id}"
+                    f"DID 0x{did:04X} belongs to both {owners[did]} and {signal.signal_id}"
                 )
             owners[did] = signal.signal_id
             entry = by_did[did]
             if entry.source_layout == "dynamic":
                 continue
             if entry.source_layout == "sequential":
-                sources_match = (
-                    len(entry.sources) == 1
-                    and signal.contains_range(entry.sources[0], entry.width)
+                sources_match = len(entry.sources) == 1 and signal.contains_range(
+                    entry.sources[0], entry.width
                 )
             else:
                 sources_match = len(entry.sources) == entry.width and all(
@@ -287,9 +270,7 @@ def load_catalog(path=DEFAULT_SOURCE):
         or raw["rotating_divisor"] != 8
     ):
         raise ValueError(f"{path.name}: fixed catalog contract differs")
-    signals = tuple(
-        _parse_signal(item, index) for index, item in enumerate(raw["signal"])
-    )
+    signals = tuple(_parse_signal(item, index) for index, item in enumerate(raw["signal"]))
     if len({signal.signal_id for signal in signals}) != len(signals):
         raise ValueError("signal ids are not unique")
     catalog = Catalog(
@@ -312,7 +293,8 @@ def summary(catalog):
     missing = tuple(
         signal
         for signal in catalog.signals
-        if signal.coverage in {
+        if signal.coverage
+        in {
             "absent",
             "unresolved",
             "instrumentation",

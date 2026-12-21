@@ -40,16 +40,11 @@ def _validate_extensions_and_regions(layout, code):
         for writable in writable_ranges:
             if anchor_range.overlaps(writable):
                 raise ValueError(
-                    f"{anchor.key}: read-only anchor overlaps writable "
-                    f"range {writable.key}"
+                    f"{anchor.key}: read-only anchor overlaps writable range {writable.key}"
                 )
 
     feedback_hook = next(
-        (
-            hook
-            for hook in layout.hooks
-            if hook.key == "cruise_feedback_serializer"
-        ),
+        (hook for hook in layout.hooks if hook.key == "cruise_feedback_serializer"),
         None,
     )
     feedback_region = code.get("cruise_feedback_wrapper")
@@ -62,25 +57,17 @@ def _validate_extensions_and_regions(layout, code):
         or feedback_hook.stock != feedback.serializer
         or feedback_hook.replacement != feedback_region.entry
     ):
-        raise ValueError(
-            "feedback metadata, serializer hook, and wrapper entry differ"
-        )
+        raise ValueError("feedback metadata, serializer hook, and wrapper entry differ")
     phase_counts = AddressRange(
         feedback.phase_counts_address,
         feedback.phase_counts_address + 2,
         "feedback_phase_counts",
     )
     if not feedback_engine.span.contains(phase_counts):
-        raise ValueError(
-            "feedback phase-count configuration is outside the engine"
-        )
+        raise ValueError("feedback phase-count configuration is outside the engine")
 
-    adapter_count = sum(
-        family.access_kind == "adapter" for family in layout.families
-    )
-    shadow_count = sum(
-        family.access_kind == "ram_shadow" for family in layout.families
-    )
+    adapter_count = sum(family.access_kind == "adapter" for family in layout.families)
+    shadow_count = sum(family.access_kind == "ram_shadow" for family in layout.families)
     expected_access_split = {
         "single-cvtc": (10, 2),
         "dual-cvtc": (11, 2),
@@ -90,9 +77,7 @@ def _validate_extensions_and_regions(layout, code):
         "sh7058-jk78": (11, 3),
     }[layout.variant]
     if (adapter_count, shadow_count) != expected_access_split:
-        raise ValueError(
-            "production adapter and RAM-shadow split differs"
-        )
+        raise ValueError("production adapter and RAM-shadow split differs")
 
     expected_assembled_regions = {
         "selector_host",
@@ -120,24 +105,15 @@ def _validate_extensions_and_regions(layout, code):
         if cf.config.size != cruise_free_model.CONFIG_SIZE:
             raise ValueError("cruise_free configuration size differs")
         if len(cf.default_configuration) != cf.config.size:
-            raise ValueError(
-                "cruise_free default configuration length differs"
-            )
-        decoded_cf = cruise_free_model.CruiseFreeConfig.from_bytes(
-            cf.default_configuration
-        )
-        if not decoded_cf.is_valid() or (
-            decoded_cf.to_bytes() != cf.default_configuration
-        ):
+            raise ValueError("cruise_free default configuration length differs")
+        decoded_cf = cruise_free_model.CruiseFreeConfig.from_bytes(cf.default_configuration)
+        if not decoded_cf.is_valid() or (decoded_cf.to_bytes() != cf.default_configuration):
             raise ValueError("cruise_free default configuration is invalid")
         if layout.eeprom_persistence is None:
             if layout.ram.extension is None or (
-                cf.ram.start != layout.ram.extension.start
-                or cf.ram.end != layout.ram.extension.end
+                cf.ram.start != layout.ram.extension.start or cf.ram.end != layout.ram.extension.end
             ):
-                raise ValueError(
-                    "cruise_free RAM range differs from ram.extension"
-                )
+                raise ValueError("cruise_free RAM range differs from ram.extension")
         else:
             ee = layout.eeprom_persistence
             if layout.ram.extension is None or (
@@ -159,63 +135,48 @@ def _validate_extensions_and_regions(layout, code):
             region = code.get(region_key)
             if hook is None or region is None or hook.replacement != region.entry:
                 raise ValueError(
-                    f"cruise_free hook {hook_key!r} and code region "
-                    f"{region_key!r} differ"
+                    f"cruise_free hook {hook_key!r} and code region {region_key!r} differ"
                 )
-        expected_assembled_regions.update({
-            "cruise_free_startup_init",
-            "stationary_rx_wrapper",
-            "cruise_free_step",
-            "cruise_free_ascd_enabled",
-            "cruise_free_feedback_ext",
-            "tach_180_wrapper",
-            "tach_1f9_wrapper",
-            "tach_override_apply",
-            "cruise_free_menu",
-        })
+        expected_assembled_regions.update(
+            {
+                "cruise_free_startup_init",
+                "stationary_rx_wrapper",
+                "cruise_free_step",
+                "cruise_free_ascd_enabled",
+                "cruise_free_feedback_ext",
+                "tach_180_wrapper",
+                "tach_1f9_wrapper",
+                "tach_override_apply",
+                "cruise_free_menu",
+            }
+        )
     if layout.eeprom_persistence is not None:
         if layout.cruise_free is None:
-            raise ValueError(
-                "eeprom_persistence requires cruise_free layout"
-            )
+            raise ValueError("eeprom_persistence requires cruise_free layout")
         ee = layout.eeprom_persistence
         if ee.config.size != eeprom_model.EEPROM_CONFIG_SIZE:
             raise ValueError("eeprom_persistence configuration size differs")
         if len(ee.default_configuration) != ee.config.size:
-            raise ValueError(
-                "eeprom_persistence default configuration length differs"
-            )
-        decoded_ee = eeprom_model.EepromPersistenceConfig.from_bytes(
-            ee.default_configuration
-        )
+            raise ValueError("eeprom_persistence default configuration length differs")
+        decoded_ee = eeprom_model.EepromPersistenceConfig.from_bytes(ee.default_configuration)
         if (
             not decoded_ee.is_valid()
             or decoded_ee.to_bytes() != ee.default_configuration
             or decoded_ee != eeprom_model.EepromPersistenceConfig()
         ):
-            raise ValueError(
-                "eeprom_persistence default configuration differs from model default"
-            )
+            raise ValueError("eeprom_persistence default configuration differs from model default")
         if ee.ram.size != 64:
             raise ValueError("eeprom_persistence RAM size must be 64 bytes")
         if (
             ee.page_a_address != eeprom_model.PAGE_A_ADDRESS
             or ee.page_b_address != eeprom_model.PAGE_B_ADDRESS
         ):
-            raise ValueError(
-                "eeprom_persistence pages must match 0x0680 and 0x0700"
-            )
+            raise ValueError("eeprom_persistence pages must match 0x0680 and 0x0700")
         hook_by_key = {hook.key: hook for hook in layout.hooks}
         ee_hook = hook_by_key.get("eeprom_periodic_task")
         ee_region = code.get("eeprom_task_wrapper")
-        if (
-            ee_hook is None
-            or ee_region is None
-            or ee_hook.replacement != ee_region.entry
-        ):
-            raise ValueError(
-                "eeprom_persistence hook and eeprom_task_wrapper entry differ"
-            )
+        if ee_hook is None or ee_region is None or ee_hook.replacement != ee_region.entry:
+            raise ValueError("eeprom_persistence hook and eeprom_task_wrapper entry differ")
         acq_anchor = layout.anchor_by_key.get("stock_sci2_acquire_entry")
         rel_anchor = layout.anchor_by_key.get("stock_sci2_release_entry")
         if (
@@ -224,23 +185,18 @@ def _validate_extensions_and_regions(layout, code):
             or acq_anchor.address != ee.stock_sci2_acquire
             or rel_anchor.address != ee.stock_sci2_release
         ):
-            raise ValueError(
-                "eeprom_persistence SCI2 acquire/release anchors differ"
-            )
-        expected_assembled_regions.update({
-            "eeprom_boot_restore",
-            "eeprom_warm_sync",
-            "eeprom_task_wrapper",
-        })
+            raise ValueError("eeprom_persistence SCI2 acquire/release anchors differ")
+        expected_assembled_regions.update(
+            {
+                "eeprom_boot_restore",
+                "eeprom_warm_sync",
+                "eeprom_task_wrapper",
+            }
+        )
     if layout.assembled_region_keys != expected_assembled_regions:
         raise ValueError(
             "implemented assembly region set differs: "
-            + ", ".join(
-                sorted(
-                    layout.assembled_region_keys
-                    ^ expected_assembled_regions
-                )
-            )
+            + ", ".join(sorted(layout.assembled_region_keys ^ expected_assembled_regions))
         )
 
 
@@ -256,29 +212,18 @@ def _validate_image_contract(layout, image):
     erased = erased_rom(layout)
     erased_bytes = image.data[erased.start : erased.end]
     if erased_bytes != bytes([0xFF]) * erased.size:
-        first = next(
-            index for index, value in enumerate(erased_bytes) if value != 0xFF
-        )
+        first = next(index for index, value in enumerate(erased_bytes) if value != 0xFF)
         region = "free" if layout.variant == "sh7058-jk78" else "claimed"
-        raise ValueError(
-            f"{region} ROM is not erased at {erased.start + first:#x}"
-        )
+        raise ValueError(f"{region} ROM is not erased at {erased.start + first:#x}")
     for extension in layout.claimed_rom_extensions:
         ext_bytes = image.data[extension.start : extension.end]
         if ext_bytes != bytes([0xFF]) * extension.size:
-            first = next(
-                index for index, value in enumerate(ext_bytes) if value != 0xFF
-            )
-            raise ValueError(
-                f"claimed ROM extension is not erased at "
-                f"{extension.start + first:#x}"
-            )
+            first = next(index for index, value in enumerate(ext_bytes) if value != 0xFF)
+            raise ValueError(f"claimed ROM extension is not erased at {extension.start + first:#x}")
 
     for anchor in layout.anchors:
         actual = int.from_bytes(
-            image.data[
-                anchor.address : anchor.address + anchor.width
-            ],
+            image.data[anchor.address : anchor.address + anchor.width],
             layout.byte_order,
         )
         if actual != anchor.value:
@@ -300,10 +245,7 @@ def _validate_image_contract(layout, image):
 
     feedback = layout.feedback
     config_record = int.from_bytes(
-        image.data[
-            feedback.config_record_address :
-            feedback.config_record_address + 4
-        ],
+        image.data[feedback.config_record_address : feedback.config_record_address + 4],
         layout.byte_order,
     )
     if config_record != feedback.config_record:
@@ -314,8 +256,7 @@ def _validate_image_contract(layout, image):
         )
     payload_base = int.from_bytes(
         image.data[
-            feedback.serializer_payload_base_literal :
-            feedback.serializer_payload_base_literal + 4
+            feedback.serializer_payload_base_literal : feedback.serializer_payload_base_literal + 4
         ],
         layout.byte_order,
     )
@@ -329,18 +270,11 @@ def _validate_image_contract(layout, image):
 
     for family in layout.families:
         source_end = family.canonical_address + family.byte_length
-        container_end = (
-            family.stock_container_start + family.stock_container_size
-        )
+        container_end = family.stock_container_start + family.stock_container_size
         if source_end > len(image.data) or container_end > len(image.data):
             raise ValueError(f"{family.key}: source extends beyond the ROM")
-        if (
-            family.stock_container_start + family.selected_offset
-            != family.canonical_address
-        ):
-            raise ValueError(
-                f"{family.key}: canonical map is not at selected container offset"
-            )
+        if family.stock_container_start + family.selected_offset != family.canonical_address:
+            raise ValueError(f"{family.key}: canonical map is not at selected container offset")
     return image
 
 
@@ -352,8 +286,7 @@ def validate_image(layout=None, image=None, *, load_default_layout=None):
     digest = hashlib.sha256(image.data).hexdigest()
     if digest != layout.source_sha256:
         raise ValueError(
-            f"{layout.rom}: image sha256 is {digest}, layout declares "
-            f"{layout.source_sha256}"
+            f"{layout.rom}: image sha256 is {digest}, layout declares {layout.source_sha256}"
         )
     return _validate_image_contract(layout, image)
 
@@ -407,12 +340,8 @@ def validate_compatible_image(
         )
     _validate_image_contract(layout, image)
 
-    identity = image.data[
-        COMPATIBLE_IDENTITY_START : COMPATIBLE_IDENTITY_END
-    ]
-    expected_identity = stock_image.data[
-        COMPATIBLE_IDENTITY_START : COMPATIBLE_IDENTITY_END
-    ]
+    identity = image.data[COMPATIBLE_IDENTITY_START:COMPATIBLE_IDENTITY_END]
+    expected_identity = stock_image.data[COMPATIBLE_IDENTITY_START:COMPATIBLE_IDENTITY_END]
     if identity != expected_identity:
         raise ValueError(
             f"{image.rom}: calibration identity at "
@@ -425,9 +354,7 @@ def validate_compatible_image(
         if candidate != baseline:
             relative = next(
                 offset
-                for offset, (actual, expected) in enumerate(
-                    zip(candidate, baseline)
-                )
+                for offset, (actual, expected) in enumerate(zip(candidate, baseline))
                 if actual != expected
             )
             raise ValueError(
@@ -442,16 +369,13 @@ def _validate_source_image(
     layout, image, source_policy, stock_image=None, *, load_default_layout=None
 ):
     if source_policy == "exact":
-        return validate_image(
-            layout, image, load_default_layout=load_default_layout
-        )
+        return validate_image(layout, image, load_default_layout=load_default_layout)
     if source_policy == "compatible":
         return validate_compatible_image(
             layout, image, stock_image, load_default_layout=load_default_layout
         )
     raise ValueError(
-        f"unsupported source policy {source_policy!r}; "
-        "expected 'exact' or 'compatible'"
+        f"unsupported source policy {source_policy!r}; expected 'exact' or 'compatible'"
     )
 
 
@@ -480,14 +404,12 @@ def materialize_calibration_copies(
     data = bytearray(image.data)
     for family in layout.families:
         source = image.data[
-            family.canonical_address :
-            family.canonical_address + family.byte_length
+            family.canonical_address : family.canonical_address + family.byte_length
         ]
         for address in family.copies:
             data[address : address + family.byte_length] = source
         pointers = b"".join(
-            address.to_bytes(4, layout.byte_order)
-            for address in family.all_slot_addresses
+            address.to_bytes(4, layout.byte_order) for address in family.all_slot_addresses
         )
         start = family.pointer_table
         data[start : start + len(pointers)] = pointers
@@ -501,14 +423,8 @@ def validate_assembled_blob(unit, blob):
     else:
         blob = bytes(blob)
     if len(blob) != unit.span.size:
-        raise ValueError(
-            f"{unit.key}: blob has {len(blob)} bytes, expected "
-            f"{unit.span.size}"
-        )
+        raise ValueError(f"{unit.key}: blob has {len(blob)} bytes, expected {unit.span.size}")
     digest = hashlib.sha256(blob).hexdigest()
     if digest != unit.expected_sha256:
-        raise ValueError(
-            f"{unit.key}: blob SHA-256 is {digest}, expected "
-            f"{unit.expected_sha256}"
-        )
+        raise ValueError(f"{unit.key}: blob SHA-256 is {digest}, expected {unit.expected_sha256}")
     return blob

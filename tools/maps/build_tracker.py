@@ -19,6 +19,7 @@ from a populated surface.
 Usage: uv run python tools/maps/build_tracker.py \
           [<rom>|all|--all] [<output.csv>]
 """
+
 import csv
 from contextlib import nullcontext
 import os
@@ -33,9 +34,26 @@ if ROOT not in sys.path:
 from tools import diagnostic_context, projection_check, rom_sources  # noqa: E402
 from tools.mapkit import definition_targets  # noqa: E402
 
-FIELDS = ["table", "family", "via", "kernel", "dim", "storagetype", "vals", "scaling",
-          "axis_x", "axis_y", "accessors", "sites", "confidence", "role", "semantics",
-          "diag_priority", "diagnostic_context", "note"]
+FIELDS = [
+    "table",
+    "family",
+    "via",
+    "kernel",
+    "dim",
+    "storagetype",
+    "vals",
+    "scaling",
+    "axis_x",
+    "axis_y",
+    "accessors",
+    "sites",
+    "confidence",
+    "role",
+    "semantics",
+    "diag_priority",
+    "diagnostic_context",
+    "note",
+]
 
 # Resolved work appears first and open work last. Sort tables by confidence and
 # semantic presence, then non-tunable bases such as comparator thresholds and
@@ -71,40 +89,46 @@ def scaling(r):
     """Format scaling on one line using its own confidence, not map confidence."""
     if not r["scale_expr"] or r["scale_expr"].strip() == "x":
         return ""
-    return (f"{r['scale_expr']} {r['units']}"
-            + (f" [{r['scale_conf']}]" if r["scale_conf"] else ""))
+    return f"{r['scale_expr']} {r['units']}" + (f" [{r['scale_conf']}]" if r["scale_conf"] else "")
 
 
 def project(rows):
     out = []
     for r in rows:
-        priority, context = diagnostic_context.summarize(
-            r.get("diagnostic_bindings", [])
+        priority, context = diagnostic_context.summarize(r.get("diagnostic_bindings", []))
+        out.append(
+            {
+                "table": r["table"],
+                "family": r["family"],
+                "via": ";".join(sorted(r["via"])),
+                "kernel": ";".join(sorted(r["kernel"])),
+                "dim": shape(r["width"], r["height"]),
+                "storagetype": r["storagetype"] or "",
+                "vals": f"{r['vmin']}..{r['vmax']}",
+                "scaling": scaling(r),
+                "axis_x": ";".join(sorted(r["axis_x"])),
+                "axis_y": ";".join(sorted(r["axis_y"])),
+                "accessors": ";".join(sorted(r["accessors"])),
+                "sites": str(r["sites"]),
+                "confidence": r["confidence"],
+                "role": r["role"],
+                "semantics": r["semantics"],
+                "diag_priority": str(priority) if priority else "",
+                "diagnostic_context": "; ".join(context),
+                "note": r["note"],
+            }
         )
-        out.append({
-            "table": r["table"],
-            "family": r["family"],
-            "via": ";".join(sorted(r["via"])),
-            "kernel": ";".join(sorted(r["kernel"])),
-            "dim": shape(r["width"], r["height"]),
-            "storagetype": r["storagetype"] or "",
-            "vals": f"{r['vmin']}..{r['vmax']}",
-            "scaling": scaling(r),
-            "axis_x": ";".join(sorted(r["axis_x"])),
-            "axis_y": ";".join(sorted(r["axis_y"])),
-            "accessors": ";".join(sorted(r["accessors"])),
-            "sites": str(r["sites"]),
-            "confidence": r["confidence"],
-            "role": r["role"],
-            "semantics": r["semantics"],
-            "diag_priority": str(priority) if priority else "",
-            "diagnostic_context": "; ".join(context),
-            "note": r["note"],
-        })
-    out.sort(key=lambda r: (ROLE_ORDER.get(r["role"], 9),
-                            LEVEL_ORDER.get(r["confidence"], 9),
-                            -int(r["diag_priority"] or 0),
-                            r["semantics"] == "", r["family"], r["dim"], r["table"]))
+    out.sort(
+        key=lambda r: (
+            ROLE_ORDER.get(r["role"], 9),
+            LEVEL_ORDER.get(r["confidence"], 9),
+            -int(r["diag_priority"] or 0),
+            r["semantics"] == "",
+            r["family"],
+            r["dim"],
+            r["table"],
+        )
+    )
     return out
 
 
@@ -125,10 +149,14 @@ def report(out, tracker):
     print(f"  with semantics: {named}/{len(out)}")
     diagnostic = sum(1 for r in out if r["diagnostic_context"])
     print(f"  with static diagnostic context: {diagnostic}/{len(out)}")
-    print(f"  open (candidate without semantics): "
-          f"{sum(1 for r in out if r['confidence'] == 'candidate' and not r['semantics'])}")
+    print(
+        f"  open (candidate without semantics): "
+        f"{sum(1 for r in out if r['confidence'] == 'candidate' and not r['semantics'])}"
+    )
     if empty:
-        print(f"WARNING: {len(empty)} maps have no wrapper or accessor; retained roles and reasons:")
+        print(
+            f"WARNING: {len(empty)} maps have no wrapper or accessor; retained roles and reasons:"
+        )
         for row in sorted(empty, key=lambda row: row["table"]):
             reason = " ".join((row["note"] or "Review required: no reason recorded.").split())
             print(f"  {row['table']}: role={row['role']}, confidence={row['confidence']}; {reason}")
@@ -189,7 +217,9 @@ def emit_all(output_dir=None, *, check=False, graph=None):
         if check:
             projection_check.compare(
                 {Path(path).name: Path(path).read_bytes() for path, _ in staged},
-                output_dir, ("*.maps.csv",), regenerate="make defs-generate",
+                output_dir,
+                ("*.maps.csv",),
+                regenerate="make defs-generate",
             )
         else:
             for staged_path, final_path in staged:
@@ -220,9 +250,7 @@ def main(argv=None):
     if check:
         sys.exit("--check requires all canonical sources and no explicit output path")
     if len(args) > 2:
-        sys.exit(
-            "usage: build_tracker.py [<rom>|all|--all] [<output.csv>]"
-        )
+        sys.exit("usage: build_tracker.py [<rom>|all|--all] [<output.csv>]")
     emit_tracker(*args)
 
 

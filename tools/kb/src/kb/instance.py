@@ -68,14 +68,21 @@ def compose(root=repo.ROOT):
     absent = [name for name, match in fields.items() if match is None]
     if absent:
         raise repo.KbError(f"{COMPOSE}: the memgraph service lacks {', '.join(absent)}")
-    return Compose(fields["image"].group(1), fields["container"].group(1),
-                   int(fields["port"].group(1)),
-                   tuple(re.findall(r'- "(--[^"]+)"', fields["command"].group(1))))
+    return Compose(
+        fields["image"].group(1),
+        fields["container"].group(1),
+        int(fields["port"].group(1)),
+        tuple(re.findall(r'- "(--[^"]+)"', fields["command"].group(1))),
+    )
 
 
 def _git_path(root, option):
-    result = subprocess.run(["git", "rev-parse", "--path-format=absolute", option],
-                            cwd=root, capture_output=True, text=True)
+    result = subprocess.run(
+        ["git", "rev-parse", "--path-format=absolute", option],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
     if result.returncode != 0:
         raise repo.KbError(f"git rev-parse {option}: {result.stderr.strip()}")
     return Path(result.stdout.strip()).resolve()
@@ -91,10 +98,18 @@ def is_main(root=repo.ROOT):
 
 
 def worktrees(root=repo.ROOT):
-    result = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=root,
-                            capture_output=True, text=True, check=True)
-    return {str(Path(line.removeprefix("worktree ")).resolve())
-            for line in result.stdout.splitlines() if line.startswith("worktree ")}
+    result = subprocess.run(
+        ["git", "worktree", "list", "--porcelain"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    return {
+        str(Path(line.removeprefix("worktree ")).resolve())
+        for line in result.stdout.splitlines()
+        if line.startswith("worktree ")
+    }
 
 
 def settings(root=repo.ROOT):
@@ -146,13 +161,15 @@ def uri(root=repo.ROOT):
         return f"bolt://localhost:{compose(root).port}"
     state = read(root)
     if state is None:
-        raise repo.KbError("this linked working tree has no graph instance; "
-                           "run `uv run kb instance up`", code=6)
+        raise repo.KbError(
+            "this linked working tree has no graph instance; run `uv run kb instance up`", code=6
+        )
     touch(root, state)
     return f"bolt://localhost:{state['port']}"
 
 
 # Docker ----------------------------------------------------------------------
+
 
 def _docker(*args, check=True):
     try:
@@ -166,10 +183,17 @@ def _docker(*args, check=True):
 
 def containers(root=repo.ROOT):
     """The containers of the linked working trees of this repository."""
-    fmt = "\t".join(("{{.Names}}", "{{.State}}", f'{{{{.Label "{TREE_LABEL}"}}}}',
-                     f'{{{{.Label "{PORT_LABEL}"}}}}'))
-    result = _docker("ps", "-a", "--filter", f"label={REPO_LABEL}={common_dir(root)}",
-                     "--format", fmt)
+    fmt = "\t".join(
+        (
+            "{{.Names}}",
+            "{{.State}}",
+            f'{{{{.Label "{TREE_LABEL}"}}}}',
+            f'{{{{.Label "{PORT_LABEL}"}}}}',
+        )
+    )
+    result = _docker(
+        "ps", "-a", "--filter", f"label={REPO_LABEL}={common_dir(root)}", "--format", fmt
+    )
     found = []
     for line in result.stdout.splitlines():
         name, state, tree, port = line.split("\t")
@@ -214,8 +238,9 @@ def wait_ready(address, seconds=READY_SECONDS):
             return
         except (ServiceUnavailable, OSError):
             if time.monotonic() >= deadline:
-                raise repo.KbError(f"no graph answers at {address} after {seconds} s",
-                                   code=6) from None
+                raise repo.KbError(
+                    f"no graph answers at {address} after {seconds} s", code=6
+                ) from None
             time.sleep(1)
 
 
@@ -258,7 +283,9 @@ def up(root=repo.ROOT, log=print):
         if running_count(root) >= limit:
             raise repo.KbError(
                 f"{limit} instances run, the limit of [instances] max_running; stop one "
-                f"with `uv run kb instance down` in its working tree", code=6)
+                f"with `uv run kb instance down` in its working tree",
+                code=6,
+            )
         if state is not None and record:
             _docker("start", name)
             port = record["port"]
@@ -269,14 +296,28 @@ def up(root=repo.ROOT, log=print):
             data = root / DATA
             for part in ("lib", "log"):
                 (data / part).mkdir(parents=True, exist_ok=True)
-            _docker("run", "-d", "--name", name, "--user", "root",
-                    "--label", f"{REPO_LABEL}={common_dir(root)}",
-                    "--label", f"{TREE_LABEL}={Path(root).resolve()}",
-                    "--label", f"{PORT_LABEL}={port}",
-                    "-p", f"127.0.0.1:{port}:{BOLT_PORT}",
-                    "-v", f"{data / 'lib'}:/var/lib/memgraph",
-                    "-v", f"{data / 'log'}:/var/log/memgraph",
-                    service.image, *service.flags)
+            _docker(
+                "run",
+                "-d",
+                "--name",
+                name,
+                "--user",
+                "root",
+                "--label",
+                f"{REPO_LABEL}={common_dir(root)}",
+                "--label",
+                f"{TREE_LABEL}={Path(root).resolve()}",
+                "--label",
+                f"{PORT_LABEL}={port}",
+                "-p",
+                f"127.0.0.1:{port}:{BOLT_PORT}",
+                "-v",
+                f"{data / 'lib'}:/var/lib/memgraph",
+                "-v",
+                f"{data / 'log'}:/var/log/memgraph",
+                service.image,
+                *service.flags,
+            )
         write(root, name, port, service.image)
     address = uri(root)
     wait_ready(address)
@@ -300,8 +341,10 @@ def status(root=repo.ROOT):
     service = compose(root)
     lines = []
     if is_main(root):
-        lines.append(f"working tree: main; instance {service.container} "
-                     f"{state_of(service.container) or 'absent'} at {uri(root)}")
+        lines.append(
+            f"working tree: main; instance {service.container} "
+            f"{state_of(service.container) or 'absent'} at {uri(root)}"
+        )
     else:
         record = read(root)
         name = container_name(root)
@@ -310,6 +353,7 @@ def status(root=repo.ROOT):
     lines.append(f"main instance {service.container}: {state_of(service.container) or 'absent'}")
     for item in containers(root):
         lines.append(f"{item.name}: {item.state}, port {item.port}, working tree {item.worktree}")
-    lines.append(f"running: {running_count(root)} of [instances] max_running "
-                 f"{settings(root)['max_running']}")
+    lines.append(
+        f"running: {running_count(root)} of [instances] max_running {settings(root)['max_running']}"
+    )
     return lines

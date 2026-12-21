@@ -56,9 +56,16 @@ def parse(text):
     reader = csv.DictReader(io.StringIO(text, newline=""))
     if tuple(reader.fieldnames or ()) != HEADER:
         raise repo.KbError(f"{PATH}: header must be {','.join(HEADER)}")
-    return [Row(row["layout"], row["kind"], int(row["address"], 16), row["name"],
-                tuple(row["former"].split()))
-            for row in reader]
+    return [
+        Row(
+            row["layout"],
+            row["kind"],
+            int(row["address"], 16),
+            row["name"],
+            tuple(row["former"].split()),
+        )
+        for row in reader
+    ]
 
 
 def render(rows):
@@ -66,8 +73,9 @@ def render(rows):
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(HEADER)
     for row in sorted(rows):
-        writer.writerow((row.layout, row.kind, f"{row.address:08x}", row.name,
-                         " ".join(row.former)))
+        writer.writerow(
+            (row.layout, row.kind, f"{row.address:08x}", row.name, " ".join(row.former))
+        )
     return out.getvalue()
 
 
@@ -75,21 +83,37 @@ def owner_check(model):
     """Remaining names belong to the decoder or an exact permanent reservation."""
     from kb.adapters import dids
     from kb.model import Issue, SymbolKey
-    configured = model.config.get('names', {})
-    if not configured.get('owners_checked'):
+
+    configured = model.config.get("names", {})
+    if not configured.get("owners_checked"):
         return []
     reservations, issues = {}, []
-    for entry in configured.get('reserved', ()):
-        if (not isinstance(entry, dict) or set(entry) != {
-                'layout', 'kind', 'address', 'name', 'former', 'reason'}
-                or not isinstance(entry.get('reason'), str) or not entry['reason'].strip()):
-            issues.append(Issue('names', repo.OWNER_CONFIG.as_posix(), 'reserved',
-                                'a permanent reservation needs its full row and a reason'))
+    for entry in configured.get("reserved", ()):
+        if (
+            not isinstance(entry, dict)
+            or set(entry) != {"layout", "kind", "address", "name", "former", "reason"}
+            or not isinstance(entry.get("reason"), str)
+            or not entry["reason"].strip()
+        ):
+            issues.append(
+                Issue(
+                    "names",
+                    repo.OWNER_CONFIG.as_posix(),
+                    "reserved",
+                    "a permanent reservation needs its full row and a reason",
+                )
+            )
             continue
-        key = entry['layout'], entry['kind'], entry['address']
+        key = entry["layout"], entry["kind"], entry["address"]
         if key in reservations:
-            issues.append(Issue('names', repo.OWNER_CONFIG.as_posix(), entry['name'],
-                                'duplicate permanent reservation owner'))
+            issues.append(
+                Issue(
+                    "names",
+                    repo.OWNER_CONFIG.as_posix(),
+                    entry["name"],
+                    "duplicate permanent reservation owner",
+                )
+            )
         reservations[key] = entry
     consumed = set()
     for row in model.names:
@@ -97,26 +121,52 @@ def owner_check(model):
         if symbol is not None:
             if symbol.sources <= {dids.DECODER.as_posix()}:
                 continue
-            issues.append(Issue('names', PATH.as_posix(), row.name,
-                                'the remaining name has no declared decoder owner'))
+            issues.append(
+                Issue(
+                    "names",
+                    PATH.as_posix(),
+                    row.name,
+                    "the remaining name has no declared decoder owner",
+                )
+            )
             continue
-        key = row.layout, row.kind, f'{row.address:08x}'
+        key = row.layout, row.kind, f"{row.address:08x}"
         entry = reservations.get(key)
-        expected = dict(layout=row.layout, kind=row.kind, address=f'{row.address:08x}',
-                        name=row.name, former=list(row.former))
-        if entry is None or {name: value for name, value in entry.items()
-                             if name != 'reason'} != expected:
-            issues.append(Issue('names', PATH.as_posix(), row.name,
-                                'the inactive name lacks its exact permanent reservation owner'))
+        expected = dict(
+            layout=row.layout,
+            kind=row.kind,
+            address=f"{row.address:08x}",
+            name=row.name,
+            former=list(row.former),
+        )
+        if (
+            entry is None
+            or {name: value for name, value in entry.items() if name != "reason"} != expected
+        ):
+            issues.append(
+                Issue(
+                    "names",
+                    PATH.as_posix(),
+                    row.name,
+                    "the inactive name lacks its exact permanent reservation owner",
+                )
+            )
         consumed.add(key)
     for key in reservations.keys() - consumed:
-        issues.append(Issue('names', repo.OWNER_CONFIG.as_posix(), reservations[key]['name'],
-                            'the inactive reservation is absent or has an active owner'))
+        issues.append(
+            Issue(
+                "names",
+                repo.OWNER_CONFIG.as_posix(),
+                reservations[key]["name"],
+                "the inactive reservation is absent or has an active owner",
+            )
+        )
     return issues
 
 
 def write(rows, root=repo.ROOT):
     from kb import store
+
     store.write(root, {PATH: render(rows)})
 
 
@@ -166,8 +216,10 @@ class Taken:
             return name
         from rapidfuzz import process
         from rapidfuzz.distance import DamerauLevenshtein
-        found = process.extractOne(name, self._list, scorer=DamerauLevenshtein.distance,
-                                   score_cutoff=distance)
+
+        found = process.extractOne(
+            name, self._list, scorer=DamerauLevenshtein.distance, score_cutoff=distance
+        )
         return found[0] if found else None
 
 
@@ -189,6 +241,7 @@ def rejection(candidate, taken, domain):
 def draw(taken, domain, attempts, rand=None):
     """A generated name that passes every rule; it joins `taken`."""
     import coolname
+
     rand = rand or random.SystemRandom()
     coolname.replace_random(rand)
     for _ in range(attempts):
@@ -222,11 +275,18 @@ def assign(model, rows):
 def missing(model, rows):
     """Symbols of unnamed meanings that have no generated name."""
     known = {row.key for row in rows}
-    known.update((key.layout, key.kind, key.address)
-                 for key, (name, _, _) in model.file_names.items() if name)
-    return sorted(symbol.key for symbol in model.symbols.values()
-                  if symbol.meaning is not None and not symbol.meaning.semantic
-                  and (symbol.layout, symbol.kind, symbol.address) not in known)
+    known.update(
+        (key.layout, key.kind, key.address)
+        for key, (name, _, _) in model.file_names.items()
+        if name
+    )
+    return sorted(
+        symbol.key
+        for symbol in model.symbols.values()
+        if symbol.meaning is not None
+        and not symbol.meaning.semantic
+        and (symbol.layout, symbol.kind, symbol.address) not in known
+    )
 
 
 def enroll(model, rows, root=repo.ROOT, rand=None):
@@ -237,8 +297,10 @@ def enroll(model, rows, root=repo.ROOT, rand=None):
     attempts = repo.config(root).get("names", {}).get("attempts", 1000)
     domain = domain_dictionary(model, root)
     taken = Taken(reserved(model, rows))
-    added = [Row(key.layout, key.kind, key.address, draw(taken, domain, attempts, rand))
-             for key in needed]
+    added = [
+        Row(key.layout, key.kind, key.address, draw(taken, domain, attempts, rand))
+        for key in needed
+    ]
     assign(model, rows + added)
     return added
 
@@ -259,6 +321,7 @@ def reserved(model, rows):
     for entity in model.entities.values():
         found.add(entity.slug)
     from kb import retirement
+
     for kind, name, document, _ in retirement.records(model):
         found.update(retirement.aliases(kind, name, document))
     return found

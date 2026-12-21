@@ -77,8 +77,7 @@ class Layout:
     def claimed_rom_ranges(self) -> tuple[common.AddressRange, ...]:
         return tuple(
             sorted(
-                [u.span for u in self.assembly_units]
-                + [self.configuration, self.efficiency],
+                [u.span for u in self.assembly_units] + [self.configuration, self.efficiency],
                 key=lambda item: item.start,
             )
         )
@@ -172,16 +171,22 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
     eff_start = int(raw["efficiency_address"])
     eff_size = int(raw["efficiency_size"])
     if eff_size != launch_control.EFFICIENCY_TABLE_SIZE:
-        raise ValueError(f"{path}: efficiency_size {eff_size} != {launch_control.EFFICIENCY_TABLE_SIZE}")
+        raise ValueError(
+            f"{path}: efficiency_size {eff_size} != {launch_control.EFFICIENCY_TABLE_SIZE}"
+        )
 
     ram_raw = raw["ram"]
     ram = RamLayout(
-        proven_free=common.AddressRange(ram_raw["proven_free_start"], ram_raw["proven_free_end"], "ram.proven_free"),
+        proven_free=common.AddressRange(
+            ram_raw["proven_free_start"], ram_raw["proven_free_end"], "ram.proven_free"
+        ),
         base_state=common.AddressRange(
             ram_raw["state_start"], ram_raw["state_start"] + ram_raw["state_size"], "ram.base_state"
         ),
         extension_state=common.AddressRange(
-            ram_raw["extension_start"], ram_raw["extension_start"] + ram_raw["extension_size"], "ram.extension_state"
+            ram_raw["extension_start"],
+            ram_raw["extension_start"] + ram_raw["extension_size"],
+            "ram.extension_state",
         ),
         live_adjust_state=common.AddressRange(
             ram_raw["live_adjust_start"],

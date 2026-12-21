@@ -73,8 +73,7 @@ def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
 
         def contains_rom_range(self, addr: int, length: int) -> bool:
             return length > 0 and any(
-                start <= addr and addr + length <= end
-                for start, end in self.allowed_windows
+                start <= addr and addr + length <= end for start, end in self.allowed_windows
             )
 
     @dataclass(frozen=True)
@@ -280,7 +279,9 @@ class _ModelTransport:
         return st
 
     def write_staging(self, slot: int, pool_off: int, data: bytes) -> int:
-        _, st, _ = self._send(ltp.build_stream_set(pool_off, len(data), mode=ltp.STREAM_MODE_STAGING))
+        _, st, _ = self._send(
+            ltp.build_stream_set(pool_off, len(data), mode=ltp.STREAM_MODE_STAGING)
+        )
         if st != ltp.Status.OK:
             return st
         crc = 0xFFFF
@@ -290,11 +291,15 @@ class _ModelTransport:
             _, st, _ = self._send(ltp.build_stream_data(idx & 0xFF, chunk))
             if st != ltp.Status.OK:
                 return st
-        _, st, _ = self._send(ltp.build_stream_commit(crc, slot=slot, commit_mode=ltp.COMMIT_MODE_STAGING))
+        _, st, _ = self._send(
+            ltp.build_stream_commit(crc, slot=slot, commit_mode=ltp.COMMIT_MODE_STAGING)
+        )
         return st
 
     def write_ping_pong(self, slot: int, new_pool_off: int, data: bytes) -> int:
-        _, st, _ = self._send(ltp.build_stream_set(new_pool_off, len(data), mode=ltp.STREAM_MODE_INACTIVE_POOL))
+        _, st, _ = self._send(
+            ltp.build_stream_set(new_pool_off, len(data), mode=ltp.STREAM_MODE_INACTIVE_POOL)
+        )
         if st != ltp.Status.OK:
             return st
         crc = 0xFFFF
@@ -304,7 +309,9 @@ class _ModelTransport:
             _, st, _ = self._send(ltp.build_stream_data(idx & 0xFF, chunk))
             if st != ltp.Status.OK:
                 return st
-        _, st, _ = self._send(ltp.build_stream_commit(crc, slot=slot, commit_mode=ltp.COMMIT_MODE_PING_PONG))
+        _, st, _ = self._send(
+            ltp.build_stream_commit(crc, slot=slot, commit_mode=ltp.COMMIT_MODE_PING_PONG)
+        )
         return st
 
     def scalar_set(self, scalar_id: int, sub_off: int, data: bytes, seq: int) -> int:
@@ -399,7 +406,8 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
 
     # All 3 VQ37 MSCF limiter families across 5 map slots -> 15 ms_limiter_shadow tables.
     limiters = [
-        tbl for tbl in me3b_entry["tables"]
+        tbl
+        for tbl in me3b_entry["tables"]
         if (tbl["live_tuning"].get("protocol_meta") or {}).get("capability") == "ms_limiter_shadow"
     ]
     assert len(limiters) == 15
@@ -451,7 +459,8 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
     # Ignition Engine Load X-axis (0x00013716) has a direct top-breakpoint clamp
     # at 0x0743B8 -> downgraded to flash_only even on live 2d_finisher ignition maps.
     ign_tables_1me3b = [
-        tbl for tbl in me3b_entry["tables"]
+        tbl
+        for tbl in me3b_entry["tables"]
         if (tbl.get("x_axis") or {}).get("address") == 0x00013716
     ]
     assert ign_tables_1me3b
@@ -480,8 +489,7 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
                 assert ax["live_tuning"] == {"live_tunable": False, "mode": "flash_only"}
 
     ign_tables_jk08a = [
-        tbl for tbl in jk_entry["tables"]
-        if (tbl.get("x_axis") or {}).get("address") == 0x00011EBE
+        tbl for tbl in jk_entry["tables"] if (tbl.get("x_axis") or {}).get("address") == 0x00011EBE
     ]
     assert ign_tables_jk08a
     for tbl in ign_tables_jk08a:
@@ -572,9 +580,7 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
         struct.pack_into(">H", image, 0x000172B6 + i * 2, 0x1800 + i * 0x10)
 
     assert (
-        plugin_lt._extract_rom_ltcf_fingerprint(
-            image, config_addr=lt_patch.ME3B_CONFIG_ADDR
-        )
+        plugin_lt._extract_rom_ltcf_fingerprint(image, config_addr=lt_patch.ME3B_CONFIG_ADDR)
         == cfg.build_fingerprint
     )
 
@@ -715,9 +721,7 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     )
     transport = _ModelTransport(model)
     session = _FakeRomSession(rom_def, bytes(image))
-    mgr = plugin_lt.VqLiveTuningManager(
-        session, transport, initial_active_map_slot=0
-    )
+    mgr = plugin_lt.VqLiveTuningManager(session, transport, initial_active_map_slot=0)
 
     # Arm extracts 1ME3B fingerprint from 0x00142300 and binds 16 KiB pool.
     status = mgr.arm()
@@ -808,9 +812,7 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
         live_tuning=synth_meta,
         tables=[],
     )
-    synth_mgr = plugin_lt.VqLiveTuningManager(
-        _FakeRomSession(synth_def, bytes(image)), transport
-    )
+    synth_mgr = plugin_lt.VqLiveTuningManager(_FakeRomSession(synth_def, bytes(image)), transport)
     assert synth_mgr._pool_base == lt_patch.ME3B_POOL_BASE == 0xFFFF1180
     assert synth_mgr._config_addr() == lt_patch.ME3B_CONFIG_ADDR == 0x00142300
     assert len(synth_mgr._all_scalar_specs()) == 10

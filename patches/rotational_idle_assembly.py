@@ -72,10 +72,7 @@ def render_payloads(layout, blobs: dict[str, bytes]) -> str:
         blob = layout_model.validate_assembled_blob(unit, blobs[unit.key])
         encoded = blob.hex()
         lines.append(f'{unit.key} = """')
-        lines.extend(
-            encoded[index : index + 64]
-            for index in range(0, len(encoded), 64)
-        )
+        lines.extend(encoded[index : index + 64] for index in range(0, len(encoded), 64))
         lines.append('"""')
     return "\n".join(lines) + "\n"
 
@@ -105,9 +102,7 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
                     f"{unit.key}: label {label} at {actual}, expected {region.entry:#010x}"
                 )
         if unit.instruction_count:
-            actual_ic = sum(
-                1 for item in parsed_unit.statements if item.kind == "instruction"
-            )
+            actual_ic = sum(1 for item in parsed_unit.statements if item.kind == "instruction")
             if actual_ic != unit.instruction_count:
                 raise ValueError(
                     f"{unit.key}: instruction_count={actual_ic}, expected {unit.instruction_count}"
@@ -117,8 +112,6 @@ def validate_assembly_sources(layout=None) -> dict[str, common.ParsedUnit]:
                 item.size for item in parsed_unit.statements if item.kind != "instruction"
             )
             if actual_db != unit.data_bytes:
-                raise ValueError(
-                    f"{unit.key}: data_bytes={actual_db}, expected {unit.data_bytes}"
-                )
+                raise ValueError(f"{unit.key}: data_bytes={actual_db}, expected {unit.data_bytes}")
         parsed[unit.key] = parsed_unit
     return parsed

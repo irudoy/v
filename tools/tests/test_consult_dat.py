@@ -208,7 +208,7 @@ def test_tcm_ik2_mpc555_plaintext_and_sum16(tmp_path: Path) -> None:
     assert dec.key is None
     assert dec.checksum_report.mode == "tcm_mpc555_sum16"
     assert dec.checksum_report.valid
-    assert dec.image[0x010000 : 0x010100] == bytes(app)
+    assert dec.image[0x010000:0x010100] == bytes(app)
 
 
 def test_tcm_ik2_m32r_encrypted_roundtrip(tmp_path: Path) -> None:
@@ -242,7 +242,7 @@ def test_tcm_ik2_m32r_encrypted_roundtrip(tmp_path: Path) -> None:
     assert len(container.stub_frames) == 1
     assert dec.key == key
     assert dec.calibration_id == "M32186"
-    assert dec.image[0x010000 : 0x010100] == bytes(app)
+    assert dec.image[0x010000:0x010100] == bytes(app)
 
 
 def test_tcm_rnds_7at_m32r_roundtrip(tmp_path: Path) -> None:
@@ -284,4 +284,4 @@ def test_tcm_rnds_7at_m32r_roundtrip(tmp_path: Path) -> None:
     assert container.software_id == "X187B"
     assert dec.key == key
     assert dec.calibration_id == "M32186          B134"
-    assert dec.image[0x010000 : 0x010180] == bytes(app)
+    assert dec.image[0x010000:0x010180] == bytes(app)

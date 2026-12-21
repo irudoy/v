@@ -59,9 +59,7 @@ class Layout:
     control_mailbox_overrides: tuple[tuple[str, int], ...] = ()
     variant: str = "combined-mailbox26"
     source_texts: tuple[tuple[str, str], ...] = ()
-    source_literals: tuple[
-        tuple[str, tuple[tuple[str, int], ...]], ...
-    ] = ()
+    source_literals: tuple[tuple[str, tuple[tuple[str, int], ...]], ...] = ()
 
     @property
     def code_region_by_key(self):
@@ -145,9 +143,7 @@ class Layout:
 
     @property
     def source_literal_by_unit(self):
-        return {
-            key: dict(values) for key, values in self.source_literals
-        }
+        return {key: dict(values) for key, values in self.source_literals}
 
 
 def _require_keys(table, keys, context):
@@ -180,8 +176,11 @@ def load_layout(path=DEFAULT_MANIFEST):
     st = path.stat()
     profile_st = can_telemetry_profile.DEFAULT_SOURCE.stat()
     return _load_layout_cached(
-        path.resolve(), st.st_mtime_ns, st.st_size,
-        profile_st.st_mtime_ns, profile_st.st_size,
+        path.resolve(),
+        st.st_mtime_ns,
+        st.st_size,
+        profile_st.st_mtime_ns,
+        profile_st.st_size,
     )
 
 
@@ -192,14 +191,28 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
     _require_keys(
         raw,
         (
-            "schema_version", "rom", "byte_order", "source_sha256",
-            "base_composition_sha256", "expected_composition_sha256",
-            "free_rom_start", "free_rom_end", "owned_rom_start",
-            "owned_rom_end", "reserved_rom_start", "reserved_rom_end",
-            "configuration_address", "configuration_size",
-            "mailbox_record_address", "mailbox_record_stock", "ram",
-            "control_mailbox", "control_mailbox_overrides",
-            "code_region", "assembly_unit", "hook",
+            "schema_version",
+            "rom",
+            "byte_order",
+            "source_sha256",
+            "base_composition_sha256",
+            "expected_composition_sha256",
+            "free_rom_start",
+            "free_rom_end",
+            "owned_rom_start",
+            "owned_rom_end",
+            "reserved_rom_start",
+            "reserved_rom_end",
+            "configuration_address",
+            "configuration_size",
+            "mailbox_record_address",
+            "mailbox_record_stock",
+            "ram",
+            "control_mailbox",
+            "control_mailbox_overrides",
+            "code_region",
+            "assembly_unit",
+            "hook",
         ),
         path.name,
     )
@@ -207,11 +220,22 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
     _require_keys(
         ram_raw,
         (
-            "proven_free_start", "proven_free_end", "lower_runtime_end",
-            "reservation_start", "reservation_end", "active_start",
-            "active_end", "future_start", "future_end", "state_start",
-            "state_size", "bank_a_start", "bank_size", "bank_b_start",
-            "watch_start", "watch_size",
+            "proven_free_start",
+            "proven_free_end",
+            "lower_runtime_end",
+            "reservation_start",
+            "reservation_end",
+            "active_start",
+            "active_end",
+            "future_start",
+            "future_end",
+            "state_start",
+            "state_size",
+            "bank_a_start",
+            "bank_size",
+            "bank_b_start",
+            "watch_start",
+            "watch_size",
         ),
         f"{path.name} [ram]",
     )
@@ -221,10 +245,18 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
         reservation=_range(ram_raw, "reservation_start", "reservation_end", "ram.reservation"),
         active=_range(ram_raw, "active_start", "active_end", "ram.active"),
         future=_range(ram_raw, "future_start", "future_end", "ram.future"),
-        state=common.AddressRange(ram_raw["state_start"], ram_raw["state_start"] + ram_raw["state_size"], "ram.state"),
-        bank_a=common.AddressRange(ram_raw["bank_a_start"], ram_raw["bank_a_start"] + ram_raw["bank_size"], "ram.bank_a"),
-        bank_b=common.AddressRange(ram_raw["bank_b_start"], ram_raw["bank_b_start"] + ram_raw["bank_size"], "ram.bank_b"),
-        watch=common.AddressRange(ram_raw["watch_start"], ram_raw["watch_start"] + ram_raw["watch_size"], "ram.watch"),
+        state=common.AddressRange(
+            ram_raw["state_start"], ram_raw["state_start"] + ram_raw["state_size"], "ram.state"
+        ),
+        bank_a=common.AddressRange(
+            ram_raw["bank_a_start"], ram_raw["bank_a_start"] + ram_raw["bank_size"], "ram.bank_a"
+        ),
+        bank_b=common.AddressRange(
+            ram_raw["bank_b_start"], ram_raw["bank_b_start"] + ram_raw["bank_size"], "ram.bank_b"
+        ),
+        watch=common.AddressRange(
+            ram_raw["watch_start"], ram_raw["watch_start"] + ram_raw["watch_size"], "ram.watch"
+        ),
     )
     code_regions = tuple(
         common.CodeRegion(
@@ -271,9 +303,7 @@ def _load_layout_cached(path, _mtime_ns, _size, _profile_mtime_ns, _profile_size
         assembly_units=assembly_units,
         hooks=hooks,
         control_mailbox=raw["control_mailbox"],
-        control_mailbox_overrides=tuple(sorted(
-            raw["control_mailbox_overrides"].items()
-        )),
+        control_mailbox_overrides=tuple(sorted(raw["control_mailbox_overrides"].items())),
     )
     validate_structure(layout)
     return layout
@@ -285,16 +315,14 @@ def validate_structure(layout):
         or not 1 <= layout.mailbox_index <= 31
         or layout.mailbox_index in {27, 28, 29, 30}
     ):
-        raise ValueError("telemetry transmit mailbox must be a non-diagnostic HCAN1 mailbox in 1..31")
+        raise ValueError(
+            "telemetry transmit mailbox must be a non-diagnostic HCAN1 mailbox in 1..31"
+        )
     for mailbox in (
         layout.control_mailbox,
         *(value for _rom, value in layout.control_mailbox_overrides),
     ):
-        if (
-            type(mailbox) is not int
-            or not 0 <= mailbox <= 31
-            or mailbox in {27, 28, 29, 30}
-        ):
+        if type(mailbox) is not int or not 0 <= mailbox <= 31 or mailbox in {27, 28, 29, 30}:
             raise ValueError("control mailbox must be a non-diagnostic HCAN1 mailbox in 0..31")
     if layout.mailbox_index == layout.control_mailbox:
         raise ValueError("telemetry transmit and control mailboxes must differ")
@@ -356,7 +384,11 @@ def validate_structure(layout):
             if regions or unit.instruction_count != 0:
                 raise ValueError("generated tables unit must contain only data")
         else:
-            if not regions or regions[0].start != unit.span.start or regions[-1].end != unit.span.end:
+            if (
+                not regions
+                or regions[0].start != unit.span.start
+                or regions[-1].end != unit.span.end
+            ):
                 raise ValueError(f"{unit.key}: code regions do not cover its span")
             for left, right in zip(regions, regions[1:]):
                 if left.end != right.start:
@@ -378,9 +410,13 @@ def validate_structure(layout):
         raise ValueError("canonical active ROM does not end at the reserve")
 
     required_hooks = {
-        "coherent_snapshot_call", "knock_interval_latch",
-        "knock_margin_latch", "startup_state_clear", "hcan1_sle1_vector",
-        "hcan1_primary_init", "hcan1_recovery_init",
+        "coherent_snapshot_call",
+        "knock_interval_latch",
+        "knock_margin_latch",
+        "startup_state_clear",
+        "hcan1_sle1_vector",
+        "hcan1_primary_init",
+        "hcan1_recovery_init",
     }
     if set(layout.hook_by_key) != required_hooks:
         raise ValueError("CAN telemetry hook set differs")
@@ -448,15 +484,23 @@ def validate_base_composition(layout, data):
     for unit in layout.assembly_units:
         if data[unit.span.start : unit.span.end] != bytes([0xFF]) * unit.span.size:
             raise ValueError(f"{unit.key}: base telemetry ROM is not erased")
-    if data[layout.configuration.start : layout.configuration.end] != bytes([0xFF]) * layout.configuration.size:
+    if (
+        data[layout.configuration.start : layout.configuration.end]
+        != bytes([0xFF]) * layout.configuration.size
+    ):
         raise ValueError("base telemetry configuration is not erased")
-    if data[layout.reserved_rom.start : layout.reserved_rom.end] != bytes([0xFF]) * layout.reserved_rom.size:
+    if (
+        data[layout.reserved_rom.start : layout.reserved_rom.end]
+        != bytes([0xFF]) * layout.reserved_rom.size
+    ):
         raise ValueError("base telemetry reserve is not erased")
     for hook in layout.hooks:
         actual = int.from_bytes(data[hook.address : hook.address + hook.width], layout.byte_order)
         if actual != hook.stock:
             raise ValueError(f"{hook.key}: base hook value is {actual:#x}")
-    actual_record = int.from_bytes(data[layout.mailbox_record_address : layout.mailbox_record_address + 4], layout.byte_order)
+    actual_record = int.from_bytes(
+        data[layout.mailbox_record_address : layout.mailbox_record_address + 4], layout.byte_order
+    )
     if actual_record != layout.mailbox_record_stock:
         raise ValueError("base telemetry mailbox record differs")
     return data

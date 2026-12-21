@@ -77,11 +77,7 @@ def calibration(family):
 
 def cold_ignition():
     family = deepcopy(
-        calibration(
-            map_switching_layout.load_layout().family_by_key[
-                "high_octane_timing_state"
-            ]
-        )
+        calibration(map_switching_layout.load_layout().family_by_key["high_octane_timing_state"])
     )
     family["addr"] = "0000991a"
     family["semantics"] = "Ignition Timing Surface - Cold State"
@@ -92,13 +88,10 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.layout = map_switching_layout.load_layout()
-        with open(
-            ROOT / "defs" / "JK08A.overrides.toml", "rb"
-        ) as source:
+        with open(ROOT / "defs" / "JK08A.overrides.toml", "rb") as source:
             cls.overrides = tomllib.load(source)
         cls.maps = {
-            map_switching.address_key(family.canonical_address):
-            calibration(family)
+            map_switching.address_key(family.canonical_address): calibration(family)
             for family in cls.layout.families
         }
         cls.maps["0000991a"] = cold_ignition()
@@ -108,9 +101,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         }
 
     def project(self):
-        return map_switching.project_definition_model(
-            self.maps, self.overrides, self.layout
-        )
+        return map_switching.project_definition_model(self.maps, self.overrides, self.layout)
 
     def test_projection_contains_sixty_tables_and_seventy_slot_views(self):
         projection = self.project()
@@ -122,39 +113,27 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
     def test_projection_uses_manifest_addresses_names_and_categories(self):
         projection = self.project()
         for family in self.layout.families:
-            for slot, address in enumerate(
-                family.all_slot_addresses, 1
-            ):
+            for slot, address in enumerate(family.all_slot_addresses, 1):
                 key = map_switching.address_key(address)
                 with self.subTest(family=family.key, slot=slot):
                     self.assertEqual(
                         projection.maps[key]["map_switching_source"],
-                        map_switching.address_key(
-                            family.canonical_address
-                        ),
+                        map_switching.address_key(family.canonical_address),
                     )
-                    self.assertEqual(
-                        projection.maps[key]["map_switching_slot"], slot
-                    )
+                    self.assertEqual(projection.maps[key]["map_switching_slot"], slot)
                     presentation = projection.overrides["table"][key]
-                    self.assertTrue(
-                        presentation["name"].startswith(f"Map {slot} - ")
-                    )
+                    self.assertTrue(presentation["name"].startswith(f"Map {slot} - "))
                     self.assertEqual(
                         presentation["category"],
                         self.overrides["table"][
-                            map_switching.address_key(
-                                family.canonical_address
-                            )
+                            map_switching.address_key(family.canonical_address)
                         ]["category"],
                     )
 
     def test_projection_propagates_metadata_changes_to_every_slot(self):
         maps = deepcopy(self.maps)
         overrides = deepcopy(self.overrides)
-        family = self.layout.family_by_key[
-            "high_octane_timing_state"
-        ]
+        family = self.layout.family_by_key["high_octane_timing_state"]
         source = map_switching.address_key(family.canonical_address)
 
         map_changes = {
@@ -178,11 +157,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         }
         overrides["table"][source].update(presentation_changes)
 
-        masked_source = next(
-            view
-            for view in overrides["masked_view"]
-            if view["source"] == source
-        )
+        masked_source = next(view for view in overrides["masked_view"] if view["source"] == source)
         masked_changes = {
             "name": "Mutated Knock Control Main",
             "category": "Ignition Timing / Mutated Mask",
@@ -196,9 +171,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         }
         masked_source.update(masked_changes)
 
-        projection = map_switching.project_definition_model(
-            maps, overrides, self.layout
-        )
+        projection = map_switching.project_definition_model(maps, overrides, self.layout)
         projected_views = projection.overrides["masked_view"]
 
         for slot, address in enumerate(family.all_slot_addresses, 1):
@@ -211,9 +184,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
                 presentation = projection.overrides["table"][target]
                 self.assertEqual(
                     presentation["name"],
-                    map_switching.slot_name(
-                        slot, presentation_changes["name"]
-                    ),
+                    map_switching.slot_name(slot, presentation_changes["name"]),
                 )
                 for key in (
                     "category",
@@ -222,17 +193,13 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
                     "fine",
                     "coarse",
                 ):
-                    self.assertEqual(
-                        presentation[key], presentation_changes[key]
-                    )
+                    self.assertEqual(presentation[key], presentation_changes[key])
 
                 masked = next(
                     view
                     for view in projected_views
                     if view["source"] == target
-                    and view["name"] == map_switching.slot_name(
-                        slot, masked_changes["name"]
-                    )
+                    and view["name"] == map_switching.slot_name(slot, masked_changes["name"])
                 )
                 for key in (
                     "category",
@@ -251,9 +218,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         views = projection.overrides["masked_view"]
         cold = [view for view in views if view["source"] == "0000991a"]
         main = [
-            view
-            for view in views
-            if "Knock-State Path Enable - High-Octane State" in view["name"]
+            view for view in views if "Knock-State Path Enable - High-Octane State" in view["name"]
         ]
         high_detonation = [
             view
@@ -276,14 +241,10 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
     def test_source_models_and_global_entries_remain_unchanged(self):
         maps = deepcopy(self.maps)
         overrides = deepcopy(self.overrides)
-        projection = map_switching.project_definition_model(
-            maps, overrides, self.layout
-        )
+        projection = map_switching.project_definition_model(maps, overrides, self.layout)
         self.assertEqual(maps, self.maps)
         self.assertEqual(overrides, self.overrides)
-        self.assertEqual(
-            projection.maps["0000991a"], self.maps["0000991a"]
-        )
+        self.assertEqual(projection.maps["0000991a"], self.maps["0000991a"])
         self.assertEqual(
             projection.overrides["table"]["0000991a"],
             self.overrides["table"]["0000991a"],
@@ -293,27 +254,21 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         maps = deepcopy(self.maps)
         maps["00009a1a"]["width"] = 8
         with self.assertRaisesRegex(ValueError, "graph geometry"):
-            map_switching.project_definition_model(
-                maps, self.overrides, self.layout
-            )
+            map_switching.project_definition_model(maps, self.overrides, self.layout)
 
     def test_projection_rejects_copy_address_collision(self):
         maps = deepcopy(self.maps)
         maps["000d2500"] = deepcopy(maps["00009a1a"])
         maps["000d2500"]["addr"] = "000d2500"
         with self.assertRaisesRegex(ValueError, "collides"):
-            map_switching.project_definition_model(
-                maps, self.overrides, self.layout
-            )
+            map_switching.project_definition_model(maps, self.overrides, self.layout)
 
     def test_primary_json_renderer_accepts_the_projected_model(self):
         projection = self.project()
         calibrations = [
             model
             for address, model in projection.maps.items()
-            if projection.overrides["table"].get(address, {}).get(
-                "emit", False
-            )
+            if projection.overrides["table"].get(address, {}).get("emit", False)
         ]
         _, views_by_source = definition_model.masked_views(
             projection.overrides,
@@ -349,7 +304,8 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         )
         with mock.patch.object(build_rom_defs.editor_ranges, "require_json_coverage"):
             rom_entry = build_rom_defs.build_rom_entry(
-                model, checksum_layout=None,
+                model,
+                checksum_layout=None,
             )
         tables = rom_entry["tables"]
         self.assertEqual(len(tables), 61 + 11)
@@ -379,17 +335,20 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertEqual(projection.slot_editor_view_count, 70)
         self.assertNotIn("000d6325", maps)
         self.assertNotIn("000d6326", maps)
-        self.assertTrue({
-            "000d6327",
-            "000d6328",
-            "000d632a",
-            "000d632c",
-            "000d6330",
-            "000d6334",
-            "000d633e",
-            "000d6340",
-            "000d6350",
-        } <= set(maps))
+        self.assertTrue(
+            {
+                "000d6327",
+                "000d6328",
+                "000d632a",
+                "000d632c",
+                "000d6330",
+                "000d6334",
+                "000d633e",
+                "000d6340",
+                "000d6350",
+            }
+            <= set(maps)
+        )
         launch_switches = [
             entry
             for entry in overrides["bitwise_switch"]
@@ -398,9 +357,7 @@ class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
         self.assertEqual(len(launch_switches), 2)
         self.assertEqual([len(entry["bit"]) for entry in launch_switches], [5, 5])
         pedal_switches = [
-            entry
-            for entry in overrides.get("switch", ())
-            if entry["address"] == "0xD6334"
+            entry for entry in overrides.get("switch", ()) if entry["address"] == "0xD6334"
         ]
         self.assertEqual(len(pedal_switches), 0)
         self.assertEqual(maps["000d6334"]["storagetype"], "uint16")

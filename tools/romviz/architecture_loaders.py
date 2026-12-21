@@ -44,12 +44,14 @@ class _ArchitectureLoaderMixin:
             lane = value.get("lane")
             if lane not in LANES:
                 self._error(f"{context}.lane {lane!r} is not one of {list(LANES)}")
-            stages.append(Stage(
-                identifier,
-                self._text(context, value, "name"),
-                lane,
-                self._text(context, value, "summary"),
-            ))
+            stages.append(
+                Stage(
+                    identifier,
+                    self._text(context, value, "name"),
+                    lane,
+                    self._text(context, value, "summary"),
+                )
+            )
         return stages
 
     def _resolve(self, context, text, kinds=None, allow_unreviewed=False):
@@ -75,7 +77,9 @@ class _ArchitectureLoaderMixin:
             return self._unreviewed(addr)
         other = self._reviewed_id(addr)
         if other:
-            self._error(f"{context}: {text} is a {self.nodes[other].kind}, expected {'/'.join(kinds)}")
+            self._error(
+                f"{context}: {text} is a {self.nodes[other].kind}, expected {'/'.join(kinds)}"
+            )
         else:
             expected = "/".join(kinds or REVIEWED_KINDS)
             self._error(f"{context}: {text} is not a reviewed {expected} in the ledgers")
@@ -119,17 +123,19 @@ class _ArchitectureLoaderMixin:
                 repeated = sorted(item for item, count in Counter(items).items() if count > 1)
                 if repeated:
                     self._error(f"{context}.{name} repeats {repeated}")
-            blocks.append(Block(
-                identifier,
-                self._text(context, value, "name"),
-                stage,
-                self._text(context, value, "summary"),
-                self._specs(context, value),
-                functions,
-                maps,
-                signals,
-                bool(generic),
-            ))
+            blocks.append(
+                Block(
+                    identifier,
+                    self._text(context, value, "name"),
+                    stage,
+                    self._text(context, value, "summary"),
+                    self._specs(context, value),
+                    functions,
+                    maps,
+                    signals,
+                    bool(generic),
+                )
+            )
         return blocks
 
     def _load_endpoints(self):
@@ -166,24 +172,24 @@ class _ArchitectureLoaderMixin:
             )
             if not registers and not functions:
                 self._error(f"{context} names neither registers nor functions")
-            endpoints.append(Endpoint(
-                identifier,
-                self._text(context, value, "name"),
-                direction,
-                block,
-                self._text(context, value, "peripheral"),
-                self._text(context, value, "summary"),
-                registers,
-                functions,
-                self._specs(context, value),
-            ))
+            endpoints.append(
+                Endpoint(
+                    identifier,
+                    self._text(context, value, "name"),
+                    direction,
+                    block,
+                    self._text(context, value, "peripheral"),
+                    self._text(context, value, "summary"),
+                    registers,
+                    functions,
+                    self._specs(context, value),
+                )
+            )
         return endpoints
 
     def _spec_index(self, spec):
         if spec not in self._spec_cache:
-            self._spec_cache[spec] = spec_addresses(
-                _repo_path(spec).read_text(encoding="utf-8")
-            )
+            self._spec_cache[spec] = spec_addresses(_repo_path(spec).read_text(encoding="utf-8"))
         return self._spec_cache[spec]
 
     def _connected(self, nodes):
@@ -227,17 +233,19 @@ class _ArchitectureLoaderMixin:
             pairs = set()
             for number, raw in enumerate(raw_steps, 1):
                 step_context = f"{context} step {number}"
-                raw = self._table(
-                    step_context, raw, STEP_KEYS, {"from", "to", "effect", "sign"}
-                )
+                raw = self._table(step_context, raw, STEP_KEYS, {"from", "to", "effect", "sign"})
                 if raw is None:
                     continue
-                source = self._resolve(f"{step_context}.from", raw.get("from"), allow_unreviewed=True)
+                source = self._resolve(
+                    f"{step_context}.from", raw.get("from"), allow_unreviewed=True
+                )
                 target = self._resolve(f"{step_context}.to", raw.get("to"), allow_unreviewed=True)
                 via = tuple(
                     node_id
                     for text in self._list(step_context, raw, "via")
-                    if (node_id := self._resolve(f"{step_context}.via", text, allow_unreviewed=True))
+                    if (
+                        node_id := self._resolve(f"{step_context}.via", text, allow_unreviewed=True)
+                    )
                 )
                 effect = raw.get("effect")
                 sign = raw.get("sign")
@@ -261,9 +269,16 @@ class _ArchitectureLoaderMixin:
                 step = Step(source, target, effect, sign, via, " ".join(note.split()), step_specs)
                 if "research" in raw:
                     from kb import research
+
                     record = raw["research"]
-                    if not isinstance(record, dict) or set(record) != research.KEYS or record.get("state") != "unresolved":
-                        self._error(f"{step_context}.research needs one unresolved source-bound record")
+                    if (
+                        not isinstance(record, dict)
+                        or set(record) != research.KEYS
+                        or record.get("state") != "unresolved"
+                    ):
+                        self._error(
+                            f"{step_context}.research needs one unresolved source-bound record"
+                        )
                     else:
                         step.research = record
                 members = (source, target, *via)
@@ -272,9 +287,7 @@ class _ArchitectureLoaderMixin:
                 else:
                     named = step_specs + specs
                     addresses = {self.nodes[node].addr for node in members}
-                    backing = [
-                        spec for spec in named if addresses <= self._spec_index(spec)
-                    ]
+                    backing = [spec for spec in named if addresses <= self._spec_index(spec)]
                     if backing:
                         step.support = "specification"
                     else:
@@ -293,9 +306,11 @@ class _ArchitectureLoaderMixin:
                 specs,
                 steps,
             )
-            if output and steps and output not in {
-                node for step in steps for node in (step.source, step.target)
-            }:
+            if (
+                output
+                and steps
+                and output not in {node for step in steps for node in (step.source, step.target)}
+            ):
                 self._error(f"{context}.output is not a node of its steps")
             if self._cyclic(steps):
                 self._error(f"{context} steps form a cycle")
@@ -322,9 +337,7 @@ class _ArchitectureLoaderMixin:
         return any(node not in state and visit(node) for node in list(following))
 
     def _check_coverage(self):
-        placed = Counter(
-            function for block in self.blocks for function in block.functions
-        )
+        placed = Counter(function for block in self.blocks for function in block.functions)
         repeated = sorted(node for node, count in placed.items() if count > 1)
         for node in repeated:
             owners = [block.id for block in self.blocks if node in block.functions]
@@ -348,9 +361,7 @@ class _ArchitectureLoaderMixin:
             if (
                 block.stage != UNATTRIBUTED_STAGE
                 and not block.functions
-                and not any(
-                    endpoint.block == block.id for endpoint in self.endpoints
-                )
+                and not any(endpoint.block == block.id for endpoint in self.endpoints)
             ):
                 self._error(f"block {block.id} has neither functions nor endpoints")
 

@@ -242,7 +242,13 @@ CONDITIONER_AXIS_ROLES = {
     "request_transition_rate_coordinate_axis",
     "request_transition_rate_state_axis",
 }
-CONDITIONER = {"JK78C": 0x96CE0, "1ND0A": 0xABC6E, "1ND3B": 0xABC6E, "JU66B": 0xABC6E, "1ME3B": 0xB2F2C}
+CONDITIONER = {
+    "JK78C": 0x96CE0,
+    "1ND0A": 0xABC6E,
+    "1ND3B": 0xABC6E,
+    "JU66B": 0xABC6E,
+    "1ME3B": 0xB2F2C,
+}
 # The conditioner reaches its scalar constants through the base literal of
 # their constant block.
 CONDITIONER_BASE_OFFSETS = {
@@ -335,20 +341,65 @@ FLOAT_MODEL_ROLES = FLOAT_MODEL_TABLE_ROLES | FLOAT_MODEL_AXIS_ROLES
 # The reader entries of each layout; the target trees inline seven JK78C readers.
 FLOAT_MODEL_READERS = {
     "JK78C": {
-        0x57D88, 0x57E46, 0x5803E, 0x580F2, 0x58286, 0x584BC, 0x5860C, 0x589E8, 0x58AE8,
-        0x58EBA, 0x58F6A, 0x58F94, 0x59110, 0x59204, 0x593E8, 0x59498, 0x59620, 0x596D8,
-        0x5974A, 0x5995C,
+        0x57D88,
+        0x57E46,
+        0x5803E,
+        0x580F2,
+        0x58286,
+        0x584BC,
+        0x5860C,
+        0x589E8,
+        0x58AE8,
+        0x58EBA,
+        0x58F6A,
+        0x58F94,
+        0x59110,
+        0x59204,
+        0x593E8,
+        0x59498,
+        0x59620,
+        0x596D8,
+        0x5974A,
+        0x5995C,
         # Readers in the charge model that share the response surface and
         # the branch coefficient axis.
-        0x4D4D8, 0x4DAB2, 0x51D9C,
+        0x4D4D8,
+        0x4DAB2,
+        0x51D9C,
     },
     "1ND0A": {
-        0x60756, 0x61076, 0x61120, 0x612FE, 0x613EC, 0x61550, 0x6181A, 0x61B28, 0x61EA6,
-        0x61F3A, 0x62020, 0x62194, 0x622B0, 0x62390, 0x62576,
+        0x60756,
+        0x61076,
+        0x61120,
+        0x612FE,
+        0x613EC,
+        0x61550,
+        0x6181A,
+        0x61B28,
+        0x61EA6,
+        0x61F3A,
+        0x62020,
+        0x62194,
+        0x622B0,
+        0x62390,
+        0x62576,
     },
     "1ME3B": {
-        0x6452E, 0x64E62, 0x64F0C, 0x650EA, 0x651D8, 0x6533C, 0x6560A, 0x65918, 0x65C96,
-        0x65D2A, 0x65E10, 0x65F84, 0x660A0, 0x66180, 0x66366,
+        0x6452E,
+        0x64E62,
+        0x64F0C,
+        0x650EA,
+        0x651D8,
+        0x6533C,
+        0x6560A,
+        0x65918,
+        0x65C96,
+        0x65D2A,
+        0x65E10,
+        0x65F84,
+        0x660A0,
+        0x66180,
+        0x66366,
     },
 }
 FLOAT_MODEL_READERS["1ND3B"] = FLOAT_MODEL_READERS["1ND0A"]
@@ -410,7 +461,9 @@ ABSENT = {
         "vvel_duration_hot_intake_idle_floor",
         "vvel_duration_hot_intake_idle_knock_floor",
         "vvel_duration_hot_intake_idle_floor_axis",
-    } | STATE_WORD_PAIR_ROLES | ONE_ME3B_ONLY_ROLES,
+    }
+    | STATE_WORD_PAIR_ROLES
+    | ONE_ME3B_ONLY_ROLES,
     "1ME3B": {"vvel_duration_mode_14"},
 }
 ABSENT["1ND3B"] = ABSENT["1ND0A"]
@@ -472,15 +525,26 @@ def test_registry_declares_every_role_on_every_target():
         axes = {axis.identifier for axis in target.axes}
 
         assert tables <= (
-            SELECTOR_ROLES | FUEL_TABLE_ROLES | VVEL_TABLE_ROLES
-            | IGNITION_TABLE_ROLES | CVTC_TABLE_ROLES | INJECTION_TABLE_ROLES
-            | CONDITIONER_TABLE_ROLES | LIMITER_TABLE_ROLES | FLOAT_MODEL_TABLE_ROLES
+            SELECTOR_ROLES
+            | FUEL_TABLE_ROLES
+            | VVEL_TABLE_ROLES
+            | IGNITION_TABLE_ROLES
+            | CVTC_TABLE_ROLES
+            | INJECTION_TABLE_ROLES
+            | CONDITIONER_TABLE_ROLES
+            | LIMITER_TABLE_ROLES
+            | FLOAT_MODEL_TABLE_ROLES
             | IGNITION_CORRECTION_TABLE_ROLES
         )
         assert axes <= (
-            FUEL_AXIS_ROLES | VVEL_AXIS_ROLES | IGNITION_STATE_AXIS_ROLES
-            | CVTC_AXIS_ROLES | INJECTION_AXIS_ROLES | CONDITIONER_AXIS_ROLES
-            | LIMITER_AXIS_ROLES | FLOAT_MODEL_AXIS_ROLES
+            FUEL_AXIS_ROLES
+            | VVEL_AXIS_ROLES
+            | IGNITION_STATE_AXIS_ROLES
+            | CVTC_AXIS_ROLES
+            | INJECTION_AXIS_ROLES
+            | CONDITIONER_AXIS_ROLES
+            | LIMITER_AXIS_ROLES
+            | FLOAT_MODEL_AXIS_ROLES
             | IGNITION_CORRECTION_AXIS_ROLES
         )
         assert set(target.absent) == ABSENT[rom]
@@ -492,19 +556,11 @@ def test_registry_declares_every_role_on_every_target():
 def test_1ek7a_carries_the_1me3b_native_roles_and_geometry():
     registry = vq37_native_tables.load_registry()
     source, target = registry["1ME3B"], registry["1EK7A"]
-    assert {
-        row.identifier: (row.width, row.height, row.storagetype)
-        for row in target.tables
-    } == {
-        row.identifier: (row.width, row.height, row.storagetype)
-        for row in source.tables
+    assert {row.identifier: (row.width, row.height, row.storagetype) for row in target.tables} == {
+        row.identifier: (row.width, row.height, row.storagetype) for row in source.tables
     }
-    assert {
-        row.identifier: (row.length, row.storagetype)
-        for row in target.axes
-    } == {
-        row.identifier: (row.length, row.storagetype)
-        for row in source.axes
+    assert {row.identifier: (row.length, row.storagetype) for row in target.axes} == {
+        row.identifier: (row.length, row.storagetype) for row in source.axes
     }
 
 
@@ -517,12 +573,16 @@ def test_registry_binds_exact_stock_values_and_accessor_literals():
 
         assert hashlib.sha256(image.data).hexdigest() == target.stock_sha256
         entities = [
-            (table.address, table.width * table.height, table.storagetype,
-             table.values_sha256, table.pointer_bindings)
+            (
+                table.address,
+                table.width * table.height,
+                table.storagetype,
+                table.values_sha256,
+                table.pointer_bindings,
+            )
             for table in target.tables
         ] + [
-            (axis.address, axis.length, axis.storagetype,
-             axis.values_sha256, axis.pointer_bindings)
+            (axis.address, axis.length, axis.storagetype, axis.values_sha256, axis.pointer_bindings)
             for axis in target.axes
         ]
         for address, length, storagetype, values_sha256, bindings in entities:
@@ -532,9 +592,7 @@ def test_registry_binds_exact_stock_values_and_accessor_literals():
             assert hashlib.sha256(block).hexdigest() == values_sha256
             assert bindings
             for pointer in bindings:
-                stored = int.from_bytes(
-                    image.data[pointer.site : pointer.site + 4], "big"
-                )
+                stored = int.from_bytes(image.data[pointer.site : pointer.site + 4], "big")
 
                 assert stored + pointer.offset == address
                 assert pointer.accessor < pointer.site
@@ -560,9 +618,12 @@ def test_registry_displaces_only_the_1me3b_conditioner_constants():
     reference = registry["JK78C"]
 
     identifiers = {e.identifier for e in (*target.tables, *target.axes)}
-    assert identifiers == {
-        e.identifier for e in (*reference.tables, *reference.axes)
-    } | ONE_ME3B_ONLY_ROLES | IGNITION_STATE_ROLES
+    assert (
+        identifiers
+        == {e.identifier for e in (*reference.tables, *reference.axes)}
+        | ONE_ME3B_ONLY_ROLES
+        | IGNITION_STATE_ROLES
+    )
     assert {
         entity.identifier: pointer.offset
         for entity in (*target.tables, *target.axes)
@@ -582,10 +643,8 @@ def test_registry_displaces_only_the_1me3b_conditioner_constants():
 def test_registry_publishes_the_conditioner_calibration_through_its_pool():
     gears = tuple(range(8))
     for rom, target in _vq37_registry():
-        tables = {t.identifier: t for t in target.tables
-                  if t.identifier in CONDITIONER_TABLE_ROLES}
-        axes = {a.identifier: a for a in target.axes
-                if a.identifier in CONDITIONER_AXIS_ROLES}
+        tables = {t.identifier: t for t in target.tables if t.identifier in CONDITIONER_TABLE_ROLES}
+        axes = {a.identifier: a for a in target.axes if a.identifier in CONDITIONER_AXIS_ROLES}
 
         assert set(tables) == CONDITIONER_TABLE_ROLES, rom
         assert set(axes) == CONDITIONER_AXIS_ROLES, rom
@@ -593,19 +652,18 @@ def test_registry_publishes_the_conditioner_calibration_through_its_pool():
             assert {p.accessor for p in entity.pointer_bindings} == {CONDITIONER[rom]}
             assert entity.scale_conf is None
         # Gear-index coordinates select the grid points of both 8x8 surfaces.
-        for role in ("request_transition_duration_table",
-                     "request_transition_offset_surface"):
+        for role in ("request_transition_duration_table", "request_transition_offset_surface"):
             table = tables[role]
             assert (table.width, table.height) == (8, 8)
-            assert (table.static_axis_x_name, table.static_axis_x) == (
-                "Current Gear Index", gears)
-            assert (table.static_axis_y_name, table.static_axis_y) == (
-                "Target Gear Index", gears)
+            assert (table.static_axis_x_name, table.static_axis_x) == ("Current Gear Index", gears)
+            assert (table.static_axis_y_name, table.static_axis_y) == ("Target Gear Index", gears)
         rates = {role: t for role, t in tables.items() if "_rate_" in role}
-        assert {(t.axis_x, t.axis_y) for t in rates.values()} == {(
-            (axes["request_transition_rate_coordinate_axis"].address,),
-            (axes["request_transition_rate_state_axis"].address,),
-        )}
+        assert {(t.axis_x, t.axis_y) for t in rates.values()} == {
+            (
+                (axes["request_transition_rate_coordinate_axis"].address,),
+                (axes["request_transition_rate_state_axis"].address,),
+            )
+        }
         # Only the gate thresholds may hold all one bits: 0xFF and 0xFFFF on
         # JK78C and 1ND3B keep both hysteretic gates clear.
         assert {role for role, t in tables.items() if t.constant_content} == {
@@ -616,10 +674,8 @@ def test_registry_publishes_the_conditioner_calibration_through_its_pool():
 
 def test_registry_publishes_the_limiter_threshold_curve_through_its_pool():
     for rom, target in _vq37_registry():
-        tables = {t.identifier: t for t in target.tables
-                  if t.identifier in LIMITER_TABLE_ROLES}
-        axes = {a.identifier: a for a in target.axes
-                if a.identifier in LIMITER_AXIS_ROLES}
+        tables = {t.identifier: t for t in target.tables if t.identifier in LIMITER_TABLE_ROLES}
+        axes = {a.identifier: a for a in target.axes if a.identifier in LIMITER_AXIS_ROLES}
 
         assert set(tables) == LIMITER_TABLE_ROLES, rom
         assert set(axes) == LIMITER_AXIS_ROLES, rom
@@ -627,41 +683,43 @@ def test_registry_publishes_the_limiter_threshold_curve_through_its_pool():
         axis = axes["oil_thermistor_code_axis"]
         curve_site, axis_site = LIMITER_SITES[rom]
         assert {(p.site, p.accessor, p.offset) for p in curve.pointer_bindings} == {
-            (curve_site, LIMITER[rom], 0)}
+            (curve_site, LIMITER[rom], 0)
+        }
         assert {(p.site, p.accessor, p.offset) for p in axis.pointer_bindings} == {
-            (axis_site, LIMITER[rom], 0)} | LIMITER_AXIS_OTHER_BINDINGS.get(rom, set())
+            (axis_site, LIMITER[rom], 0)
+        } | LIMITER_AXIS_OTHER_BINDINGS.get(rom, set())
         assert (curve.width, curve.height, curve.axis_x) == (8, 1, (axis.address,))
         # The curve lowers the base threshold, whose RPM scale it takes as a
         # candidate; the axis shows stored oil-thermistor codes.
         assert (curve.units, curve.scale_expr, curve.scale_conf) == (
-            "RPM", "x*0.78125", "candidate")
+            "RPM",
+            "x*0.78125",
+            "candidate",
+        )
         assert axis.scale_conf is None
 
 
 def test_registry_publishes_the_float_model_through_its_pools():
     for rom, target in _vq37_registry():
-        tables = {t.identifier: t for t in target.tables
-                  if t.identifier in FLOAT_MODEL_TABLE_ROLES}
-        axes = {a.identifier: a for a in target.axes
-                if a.identifier in FLOAT_MODEL_AXIS_ROLES}
+        tables = {t.identifier: t for t in target.tables if t.identifier in FLOAT_MODEL_TABLE_ROLES}
+        axes = {a.identifier: a for a in target.axes if a.identifier in FLOAT_MODEL_AXIS_ROLES}
 
         assert set(tables) == FLOAT_MODEL_TABLE_ROLES, rom
         assert set(axes) == FLOAT_MODEL_AXIS_ROLES, rom
         displaced = {}
         for name, entity in {**tables, **axes}.items():
             assert {p.accessor for p in entity.pointer_bindings} <= FLOAT_MODEL_READERS[rom]
-            displaced.update({name: (p.site, p.offset)
-                              for p in entity.pointer_bindings if p.offset})
+            displaced.update(
+                {name: (p.site, p.offset) for p in entity.pointer_bindings if p.offset}
+            )
         assert displaced == (FLOAT_MODEL_BASE_LITERALS if rom == "JK78C" else {}), rom
         assert sorted(t.order for t in tables.values()) == list(range(3100, 3129))
-        assert {t.category for t in tables.values()} == {
-            "Ignition / Timing Model Corrections"}
+        assert {t.category for t in tables.values()} == {"Ignition / Timing Model Corrections"}
         # The difference-product factor holds one stored value in every cell.
         curve = tables["timing_float_difference_product_factor_curve"]
         data = romkit.load(rom).data[curve.address : curve.address + 2 * curve.width]
         assert curve.height == 1
-        assert {int.from_bytes(data[i : i + 2], "big") for i in range(0, len(data), 2)} == {
-            21739}
+        assert {int.from_bytes(data[i : i + 2], "big") for i in range(0, len(data), 2)} == {21739}
 
 
 def test_registry_rejects_a_missing_role_declaration(tmp_path):
@@ -682,7 +740,7 @@ def test_registry_rejects_an_absent_role_that_is_present(tmp_path):
     path = _edited_registry(
         tmp_path,
         "[target.JK78C.absent]\n",
-        "[target.JK78C.absent]\nvvel_duration_running = \"stated\"\n",
+        '[target.JK78C.absent]\nvvel_duration_running = "stated"\n',
     )
 
     with pytest.raises(
@@ -695,9 +753,8 @@ def test_registry_rejects_an_absent_role_that_is_present(tmp_path):
 def test_registry_rejects_a_curve_with_a_second_axis(tmp_path):
     path = _edited_registry(
         tmp_path,
-        "axis_x = 0x00016CA4\nname = \"VVEL Duration Target - Running\"",
-        "axis_x = 0x00016CA4\naxis_y = 0x00016C84\n"
-        "name = \"VVEL Duration Target - Running\"",
+        'axis_x = 0x00016CA4\nname = "VVEL Duration Target - Running"',
+        'axis_x = 0x00016CA4\naxis_y = 0x00016C84\nname = "VVEL Duration Target - Running"',
     )
 
     with pytest.raises(
@@ -751,36 +808,54 @@ def test_registry_rejects_an_invalid_table_mask(tmp_path, mask, message):
 def _table_row(width, height, **labels):
     """A complete registry table row of the given geometry and axis keys."""
     return {
-        "id": "static_axis_probe", "address": 0x9000, "width": width,
-        "height": height, "storagetype": "uint8", "values_sha256": "0" * 64,
+        "id": "static_axis_probe",
+        "address": 0x9000,
+        "width": width,
+        "height": height,
+        "storagetype": "uint8",
+        "values_sha256": "0" * 64,
         "pointer_bindings": [{"site": 0x96F64, "accessor": 0x96CE0}],
-        "name": "Static Axis Probe", "category": "Probe", "order": 1,
-        "format": "0", "fine": 1, "coarse": 10, "confidence": "code",
-        "semantics": "Probe semantics.", "note": "Probe note.", **labels,
+        "name": "Static Axis Probe",
+        "category": "Probe",
+        "order": 1,
+        "format": "0",
+        "fine": 1,
+        "coarse": 10,
+        "confidence": "code",
+        "semantics": "Probe semantics.",
+        "note": "Probe note.",
+        **labels,
     }
 
 
 def test_registry_labels_a_2d_table_without_graph_axes_by_static_axes():
-    table = vq37_native_tables._parse_table(_table_row(
-        2, 3,
-        static_axis_x_name="Column", static_axis_x=[0, 1],
-        static_axis_y_name="Row", static_axis_y=["low", "middle", "high"],
-    ), "probe")
+    table = vq37_native_tables._parse_table(
+        _table_row(
+            2,
+            3,
+            static_axis_x_name="Column",
+            static_axis_x=[0, 1],
+            static_axis_y_name="Row",
+            static_axis_y=["low", "middle", "high"],
+        ),
+        "probe",
+    )
     presentation = vq37_native_tables._presentation(table)
 
     assert (table.static_axis_x, table.static_axis_y) == ((0, 1), ("low", "middle", "high"))
-    assert {key: presentation[key] for key in (
-        "static_axis_x_name", "static_axis_x", "static_axis_y_name", "static_axis_y"
-    )} == {
-        "static_axis_x_name": "Column", "static_axis_x": [0, 1],
-        "static_axis_y_name": "Row", "static_axis_y": ["low", "middle", "high"],
+    assert {
+        key: presentation[key]
+        for key in ("static_axis_x_name", "static_axis_x", "static_axis_y_name", "static_axis_y")
+    } == {
+        "static_axis_x_name": "Column",
+        "static_axis_x": [0, 1],
+        "static_axis_y_name": "Row",
+        "static_axis_y": ["low", "middle", "high"],
     }
     assert "static_axis" not in presentation
     model = vq37_native_tables._model(table, "Probe note.")
     assert definition_model.definition_failure(model, {}, presentation) is None
-    x_axis, y_axis = build_rom_defs._build_table_axes(
-        model, presentation, {}, {}
-    )
+    x_axis, y_axis = build_rom_defs._build_table_axes(model, presentation, {}, {})
     assert (x_axis["kind"], x_axis["name"], x_axis["length"]) == ("static", "Column", 2)
     assert (y_axis["kind"], y_axis["name"], y_axis["length"]) == ("static", "Row", 3)
 
@@ -798,26 +873,76 @@ def test_registry_labels_a_scalar_by_one_text_label():
     ("width", "height", "labels", "message"),
     [
         (2, 2, {}, "no axis is declared"),
-        (2, 2, {"static_axis_x_name": "X", "static_axis_x": [0, 1]},
-         "static axis pair is incomplete"),
-        (2, 2, {"static_axis_name": "X", "static_axis": [0, 1]},
-         "two-dimensional table declares static_axis"),
-        (2, 1, {"static_axis_x_name": "X", "static_axis_x": [0, 1]},
-         "one-dimensional table declares static_axis_x"),
-        (2, 2, {"static_axis_x": [0, 1], "static_axis_y_name": "Y",
-                "static_axis_y": [0, 1]}, "static_axis_x declaration is incomplete"),
-        (2, 2, {"static_axis_x_name": "X", "static_axis_x": [0, 1, 2],
-                "static_axis_y_name": "Y", "static_axis_y": [0, 1]},
-         "expected 2 integers or 2 labels"),
-        (2, 2, {"static_axis_x_name": "X", "static_axis_x": [0, "one"],
-                "static_axis_y_name": "Y", "static_axis_y": [0, 1]},
-         "expected 2 integers or 2 labels"),
-        (2, 2, {"static_axis_x_name": "X", "static_axis_x": [0, 1],
-                "static_axis_y_name": "Y", "static_axis_y": [1, 0]},
-         "static_axis_y is not monotone"),
-        (2, 2, {"axis_x": 0x13000, "axis_y": 0x13010, "static_axis_x_name": "X",
-                "static_axis_x": [0, 1], "static_axis_y_name": "Y",
-                "static_axis_y": [0, 1]}, "static axis overlaps a graph axis"),
+        (
+            2,
+            2,
+            {"static_axis_x_name": "X", "static_axis_x": [0, 1]},
+            "static axis pair is incomplete",
+        ),
+        (
+            2,
+            2,
+            {"static_axis_name": "X", "static_axis": [0, 1]},
+            "two-dimensional table declares static_axis",
+        ),
+        (
+            2,
+            1,
+            {"static_axis_x_name": "X", "static_axis_x": [0, 1]},
+            "one-dimensional table declares static_axis_x",
+        ),
+        (
+            2,
+            2,
+            {"static_axis_x": [0, 1], "static_axis_y_name": "Y", "static_axis_y": [0, 1]},
+            "static_axis_x declaration is incomplete",
+        ),
+        (
+            2,
+            2,
+            {
+                "static_axis_x_name": "X",
+                "static_axis_x": [0, 1, 2],
+                "static_axis_y_name": "Y",
+                "static_axis_y": [0, 1],
+            },
+            "expected 2 integers or 2 labels",
+        ),
+        (
+            2,
+            2,
+            {
+                "static_axis_x_name": "X",
+                "static_axis_x": [0, "one"],
+                "static_axis_y_name": "Y",
+                "static_axis_y": [0, 1],
+            },
+            "expected 2 integers or 2 labels",
+        ),
+        (
+            2,
+            2,
+            {
+                "static_axis_x_name": "X",
+                "static_axis_x": [0, 1],
+                "static_axis_y_name": "Y",
+                "static_axis_y": [1, 0],
+            },
+            "static_axis_y is not monotone",
+        ),
+        (
+            2,
+            2,
+            {
+                "axis_x": 0x13000,
+                "axis_y": 0x13010,
+                "static_axis_x_name": "X",
+                "static_axis_x": [0, 1],
+                "static_axis_y_name": "Y",
+                "static_axis_y": [0, 1],
+            },
+            "static axis overlaps a graph axis",
+        ),
     ],
 )
 def test_registry_rejects_an_invalid_static_axis(width, height, labels, message):
@@ -842,9 +967,7 @@ def test_registry_reads_constant_content_as_a_true_flag():
     marked = vq37_native_tables._parse_table({**row, "constant_content": True}, "probe")
     assert marked.constant_content is True
 
-    with pytest.raises(
-        vq37_native_tables.NativeTableError, match="constant_content must be true"
-    ):
+    with pytest.raises(vq37_native_tables.NativeTableError, match="constant_content must be true"):
         vq37_native_tables._parse_table({**row, "constant_content": False}, "probe")
 
 
@@ -877,14 +1000,17 @@ def test_apply_target_publishes_every_registered_table_and_axis():
             assert model["note"].startswith(
                 f"Exact {rom} target-native table at {table.address:#x}"
             )
-            expected_name = table.name if table.scale_conf in {"code", "candidate"} else table.name + " [stored count]"
+            expected_name = (
+                table.name
+                if table.scale_conf in {"code", "candidate"}
+                else table.name + " [stored count]"
+            )
             assert overrides["table"][key]["name"] == expected_name
             assert overrides["table"][key]["emit"] is True
             assert overrides["table"][key].get("mask", "") == table.mask
-            assert model["accessors"] == sorted({
-                f"{pointer.accessor:08x}"
-                for pointer in table.pointer_bindings
-            })
+            assert model["accessors"] == sorted(
+                {f"{pointer.accessor:08x}" for pointer in table.pointer_bindings}
+            )
             for axis_key in model["axis_x"] + model["axis_y"]:
                 assert axis_key in axes
         for axis in target.axes:
@@ -901,9 +1027,7 @@ def test_apply_target_publishes_every_registered_table_and_axis():
                 assert axis.scale_conf not in vq37_native_tables.EVIDENCE_LEVELS
             assert model["scale_expr"] == (axis.scale_expr if established_view else "x")
             assert model["scale_evidence"] == ("registry:target-native" if established_view else "")
-            assert model["note"].startswith(
-                f"Exact {rom} target-native axis at {axis.address:#x}"
-            )
+            assert model["note"].startswith(f"Exact {rom} target-native axis at {axis.address:#x}")
             expected = {
                 "name": axis.name,
                 "format": axis.format,
@@ -911,8 +1035,12 @@ def test_apply_target_publishes_every_registered_table_and_axis():
                 "coarse": axis.coarse,
             }
             if not established_view:
-                expected = {"name": axis.name.split(" [")[0] + " [stored count]",
-                            "format": "0", "fine": 1, "coarse": 10}
+                expected = {
+                    "name": axis.name.split(" [")[0] + " [stored count]",
+                    "format": "0",
+                    "fine": 1,
+                    "coarse": 10,
+                }
             assert overrides["axis"][key] == expected
 
 
@@ -1037,9 +1165,7 @@ def test_apply_target_rejects_a_repeated_table_name():
         vq37_native_tables.NativeTableError,
         match="repeats the table name",
     ):
-        vq37_native_tables.apply_target(
-            rom, {}, _projected_axes(target), projected, image
-        )
+        vq37_native_tables.apply_target(rom, {}, _projected_axes(target), projected, image)
 
 
 def test_apply_target_rejects_a_native_axis_collision():
@@ -1059,9 +1185,7 @@ def test_apply_target_rejects_a_native_axis_collision():
 def test_apply_target_rejects_a_displaced_pointer_that_misses():
     rom = "JK78C"
     image = romkit.load(rom)
-    binding = vq37_native_tables.PointerBinding(
-        site=0x56678, accessor=0x564A4, offset=0x12
-    )
+    binding = vq37_native_tables.PointerBinding(site=0x56678, accessor=0x564A4, offset=0x12)
 
     with pytest.raises(
         vq37_native_tables.NativeTableError,
@@ -1078,7 +1202,10 @@ def test_apply_target_rejects_a_foreign_image():
         match="native table target is JK78C",
     ):
         vq37_native_tables.apply_target(
-            "JK78C", {}, _projected_axes(target), {"table": {}},
+            "JK78C",
+            {},
+            _projected_axes(target),
+            {"table": {}},
             romkit.load("1ND0A"),
         )
 
@@ -1093,9 +1220,7 @@ def test_apply_target_ignores_a_rom_without_native_tables():
     assert overrides == {"table": {}}
 
 
-def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(
-    tmp_path, monkeypatch
-):
+def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(tmp_path, monkeypatch):
     import tomllib
     from kb.adapters import native
 
@@ -1122,13 +1247,18 @@ def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(
     monkeypatch.setattr(
         vq37_native_tables, "TARGET_FAMILIES", (frozenset({"1PN5A", "1PN5B", "1PP9A"}),)
     )
-    base_only = native.render_tables({
-        "schema_version": vq37_native_tables.SCHEMA_VERSION,
-        "target": {
-            "1PN5A": base_row,
-            "1PP9A": {"inherits": "1PN5A", "stock_sha256": doc["target"]["1PP9A"]["stock_sha256"]},
-        },
-    })
+    base_only = native.render_tables(
+        {
+            "schema_version": vq37_native_tables.SCHEMA_VERSION,
+            "target": {
+                "1PN5A": base_row,
+                "1PP9A": {
+                    "inherits": "1PN5A",
+                    "stock_sha256": doc["target"]["1PP9A"]["stock_sha256"],
+                },
+            },
+        }
+    )
     first_tbl = base_row["table"][0]
     cases = (
         ('inherits = "MISSING"\n', "unknown base target"),
@@ -1136,7 +1266,9 @@ def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(
         ('inherits = "1PP9A"\n', "multi-hop inheritance"),
         ('inherits = "1PN5A"\nabsent = {}\n', "fields differ"),
         (
-            'inherits = "1PN5A"\n[target.1PN5B.values_sha256]\nunknown_entity = "' + "a" * 64 + '"\n',
+            'inherits = "1PN5A"\n[target.1PN5B.values_sha256]\nunknown_entity = "'
+            + "a" * 64
+            + '"\n',
             "unknown entity in base",
         ),
         (
@@ -1147,8 +1279,7 @@ def test_native_table_registry_resolves_single_hop_inherits_and_fails_closed(
     for index, (extra, pattern) in enumerate(cases):
         path = tmp_path / f"bad_{index}.toml"
         path.write_text(
-            base_only
-            + f'\n[target.1PN5B]\nstock_sha256 = "{sib_row["stock_sha256"]}"\n{extra}',
+            base_only + f'\n[target.1PN5B]\nstock_sha256 = "{sib_row["stock_sha256"]}"\n{extra}',
             encoding="utf-8",
         )
         with pytest.raises(vq37_native_tables.NativeTableError, match=pattern):

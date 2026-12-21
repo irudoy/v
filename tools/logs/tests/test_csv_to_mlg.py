@@ -9,10 +9,7 @@ from zoneinfo import ZoneInfo
 from tools.logs import csv_to_mlg
 
 
-HEADER = (
-    '"SECONDS";"PID";"VALUE";"UNITS";'
-    '"LATITUDE";"LONGTITUDE";\n'
-)
+HEADER = '"SECONDS";"PID";"VALUE";"UNITS";"LATITUDE";"LONGTITUDE";\n'
 
 
 def parse_mlg(path):
@@ -28,14 +25,10 @@ def parse_mlg(path):
             {
                 "type": descriptor[0],
                 "name": descriptor[1:35].split(b"\x00", 1)[0].decode("ascii"),
-                "units": descriptor[35:45]
-                .split(b"\x00", 1)[0]
-                .decode("ascii"),
+                "units": descriptor[35:45].split(b"\x00", 1)[0].decode("ascii"),
                 "style": descriptor[45],
                 "digits": struct.unpack(">b", descriptor[54:55])[0],
-                "category": descriptor[55:89]
-                .split(b"\x00", 1)[0]
-                .decode("ascii"),
+                "category": descriptor[55:89].split(b"\x00", 1)[0].decode("ascii"),
             }
         )
         offset += 89
@@ -48,13 +41,9 @@ def parse_mlg(path):
         value_offset = 4
         for field in fields:
             if field["type"] == csv_to_mlg.MLG_U32:
-                value = struct.unpack(
-                    ">I", block[value_offset : value_offset + 4]
-                )[0]
+                value = struct.unpack(">I", block[value_offset : value_offset + 4])[0]
             else:
-                value = struct.unpack(
-                    ">f", block[value_offset : value_offset + 4]
-                )[0]
+                value = struct.unpack(">f", block[value_offset : value_offset + 4])[0]
             values[field["name"]] = value
             value_offset += 4
         records.append(
@@ -78,19 +67,13 @@ class ConversionTest(unittest.TestCase):
 
     def test_conversion_preserves_updates_and_bridges_long_gaps(self):
         rows = [
-            '"3600.0000";"Altitude (GPS)";"12.5";"m";'
-            '"43.1";"131.9";\n',
-            '"3600.0000";"[NC] Engine RPM";"1000";"rpm";'
-            '"43.1";"131.9";\n',
-            '"3601.2000";"[NC] Engine RPM";"1100";"rpm";'
-            '"43.2";"132.0";\n',
-            '"3601.2000";"Late flag";"1";"";'
-            '"43.2";"132.0";\n',
+            '"3600.0000";"Altitude (GPS)";"12.5";"m";"43.1";"131.9";\n',
+            '"3600.0000";"[NC] Engine RPM";"1000";"rpm";"43.1";"131.9";\n',
+            '"3601.2000";"[NC] Engine RPM";"1100";"rpm";"43.2";"132.0";\n',
+            '"3601.2000";"Late flag";"1";"";"43.2";"132.0";\n',
         ]
         with tempfile.TemporaryDirectory() as directory:
-            source = self.write_csv(
-                directory, "2026-07-30 01-00-00.csv", rows
-            )
+            source = self.write_csv(directory, "2026-07-30 01-00-00.csv", rows)
             output = Path(directory) / "result.mlg"
             summary = csv_to_mlg.convert_csv(source, output)
             validation = csv_to_mlg.validate_mlg(output)
@@ -113,9 +96,7 @@ class ConversionTest(unittest.TestCase):
         self.assertEqual(summary.event_records, 2)
         self.assertEqual(summary.bridge_records, 3)
         self.assertEqual(validation.records, 5)
-        self.assertEqual(
-            [record["counter"] for record in records], [0, 1, 2, 3, 4]
-        )
+        self.assertEqual([record["counter"] for record in records], [0, 1, 2, 3, 4])
         self.assertEqual(
             [record["timestamp"] for record in records],
             [0, 30000, 60000, 24464, 54464],
@@ -131,12 +112,7 @@ class ConversionTest(unittest.TestCase):
             ultralog_times.append((raw + wraps * 65536) * 1e-5)
         self.assertEqual(ultralog_times, sorted(ultralog_times))
         self.assertAlmostEqual(ultralog_times[-1], 1.2, places=5)
-        self.assertTrue(
-            all(
-                record["crc"] == record["calculated_crc"]
-                for record in records
-            )
-        )
+        self.assertTrue(all(record["crc"] == record["calculated_crc"] for record in records))
 
         names = [field["name"] for field in fields]
         self.assertEqual(
@@ -165,18 +141,12 @@ class ConversionTest(unittest.TestCase):
         self.assertTrue(math.isnan(records[0]["values"]["Late flag"]))
         self.assertAlmostEqual(records[-1]["values"]["Late flag"], 1.0)
         self.assertAlmostEqual(records[-1]["values"]["gps_lat"], 43.2, places=4)
-        self.assertAlmostEqual(
-            records[-1]["values"]["gps_lon"], 132.0, places=4
-        )
+        self.assertAlmostEqual(records[-1]["values"]["gps_lon"], 132.0, places=4)
 
     def test_long_unicode_names_are_ascii_bounded_and_unique(self):
         source_fields = (
-            csv_to_mlg.SourceField(
-                "[NC] Throttle position sensor 1 (volts)", "\u2103"
-            ),
-            csv_to_mlg.SourceField(
-                "[NC] Throttle position sensor 2 (volts)", "\u2103"
-            ),
+            csv_to_mlg.SourceField("[NC] Throttle position sensor 1 (volts)", "\u2103"),
+            csv_to_mlg.SourceField("[NC] Throttle position sensor 2 (volts)", "\u2103"),
         )
         scan = csv_to_mlg.ScanResult(
             row_count=2,
@@ -197,14 +167,9 @@ class ConversionTest(unittest.TestCase):
         self.assertIn("2 (volts)", fields[-1].name)
 
     def test_block_counter_uses_full_u8_range(self):
-        rows = [
-            f'"{index / 100:.2f}";"RPM";"{index}";"rpm";"";"";\n'
-            for index in range(257)
-        ]
+        rows = [f'"{index / 100:.2f}";"RPM";"{index}";"rpm";"";"";\n' for index in range(257)]
         with tempfile.TemporaryDirectory() as directory:
-            source = self.write_csv(
-                directory, "2026-07-30 01-00-00.csv", rows
-            )
+            source = self.write_csv(directory, "2026-07-30 01-00-00.csv", rows)
             output = Path(directory) / "result.mlg"
             csv_to_mlg.convert_csv(source, output)
             _, _, records = parse_mlg(output)
@@ -220,36 +185,24 @@ class ConversionTest(unittest.TestCase):
             '"1";"RPM";"900";"rpm";"";"";\n',
         ]
         with tempfile.TemporaryDirectory() as directory:
-            source = self.write_csv(
-                directory, "2026-07-30 01-00-00.csv", rows
-            )
-            with self.assertRaisesRegex(
-                csv_to_mlg.ConversionError, "SECONDS decreased"
-            ):
+            source = self.write_csv(directory, "2026-07-30 01-00-00.csv", rows)
+            with self.assertRaisesRegex(csv_to_mlg.ConversionError, "SECONDS decreased"):
                 csv_to_mlg.scan_csv(source)
 
     def test_existing_output_requires_force(self):
         rows = ['"1";"RPM";"900";"rpm";"";"";\n']
         with tempfile.TemporaryDirectory() as directory:
-            source = self.write_csv(
-                directory, "2026-07-30 01-00-00.csv", rows
-            )
+            source = self.write_csv(directory, "2026-07-30 01-00-00.csv", rows)
             output = Path(directory) / "result.mlg"
             output.write_bytes(b"existing")
-            with self.assertRaisesRegex(
-                csv_to_mlg.ConversionError, "already exists"
-            ):
+            with self.assertRaisesRegex(csv_to_mlg.ConversionError, "already exists"):
                 csv_to_mlg.convert_csv(source, output)
 
     def test_invalid_coordinates_are_rejected(self):
         rows = ['"1";"RPM";"900";"rpm";"91";"131";\n']
         with tempfile.TemporaryDirectory() as directory:
-            source = self.write_csv(
-                directory, "2026-07-30 01-00-00.csv", rows
-            )
-            with self.assertRaisesRegex(
-                csv_to_mlg.ConversionError, "LATITUDE is outside"
-            ):
+            source = self.write_csv(directory, "2026-07-30 01-00-00.csv", rows)
+            with self.assertRaisesRegex(csv_to_mlg.ConversionError, "LATITUDE is outside"):
                 csv_to_mlg.scan_csv(source)
 
 

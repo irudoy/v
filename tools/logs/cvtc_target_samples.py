@@ -143,8 +143,7 @@ def _recording_samples(recording, profile: str):
     tick_modulus = 256 if tick_key == "seq8" else 65536
     coolant_from_stock = "coolant_raw" not in columns and "coolant_551_c" in columns
     required_inputs = tuple(
-        name for name in CVTC_INPUT_FIELDS
-        if not (coolant_from_stock and name == "coolant_raw")
+        name for name in CVTC_INPUT_FIELDS if not (coolant_from_stock and name == "coolant_raw")
     )
     required = ("elapsed", "schema_verified", tick_key, *required_inputs)
     missing = mlg_relation_audit.missing_channels(recording, required)
@@ -154,16 +153,12 @@ def _recording_samples(recording, profile: str):
     if missing:
         raise ValueError(f"{recording.path}: MLG lacks {', '.join(missing)}")
     limits = _raw_limits(profile)
-    repeated = [
-        name for name in columns if name not in MLG_BRIDGE_TIME_SOURCES
-    ]
+    repeated = [name for name in columns if name not in MLG_BRIDGE_TIME_SOURCES]
 
     def raw(name: str, index: int) -> int:
         value = columns[name][index]
         low, high = limits[name]
-        if not (
-            math.isfinite(value) and value.is_integer() and low <= value <= high
-        ):
+        if not (math.isfinite(value) and value.is_integer() and low <= value <= high):
             raise ValueError(
                 f"{recording.path}: record {index} carries {name}={value!r}, "
                 f"which is not a raw {profile} wire value"
@@ -263,10 +258,7 @@ def _alignment_summary(
         source_index = target_index - source_lag
         source = samples[source_index]
         target = samples[target_index]
-        if (
-            target.run != source.run
-            or target.tick - source.tick != source_lag * tick_divisor
-        ):
+        if target.run != source.run or target.tick - source.tick != source_lag * tick_divisor:
             continue
         point = points_by_source[source_index]
         if point.coolant_band not in coolant_bands:
@@ -289,8 +281,7 @@ def _alignment_summary(
     neutralized_rows = [
         (target_index, target.run, target.tick)
         for _, target_index, point, target in rows
-        if point.coolant_selected_raw != 0x80
-        and getattr(target, conditioned_reference) == 0x80
+        if point.coolant_selected_raw != 0x80 and getattr(target, conditioned_reference) == 0x80
     ]
     neutralized_runs = 0
     previous_index = None
@@ -312,15 +303,13 @@ def _alignment_summary(
         point.coolant_selected_raw - getattr(target, conditioned_reference)
         for _, _, point, target in rows
         if not (
-            point.coolant_selected_raw != 0x80
-            and getattr(target, conditioned_reference) == 0x80
+            point.coolant_selected_raw != 0x80 and getattr(target, conditioned_reference) == 0x80
         )
     ]
     active_to_active = [
         point.coolant_selected_raw - getattr(target, conditioned_reference)
         for _, _, point, target in rows
-        if point.coolant_selected_raw != 0x80
-        and getattr(target, conditioned_reference) != 0x80
+        if point.coolant_selected_raw != 0x80 and getattr(target, conditioned_reference) != 0x80
     ]
     # The cold surface determines a prediction exactly where the
     # coolant-selected byte differs from the main-surface byte.
@@ -354,8 +343,7 @@ def _alignment_summary(
             first = source_index - cycles
             if (
                 samples[source_index].run != samples[first].run
-                or samples[source_index].tick - samples[first].tick
-                != cycles * tick_divisor
+                or samples[source_index].tick - samples[first].tick != cycles * tick_divisor
             ):
                 continue
             selected = point.coolant_selected_raw
@@ -379,28 +367,18 @@ def _alignment_summary(
         selected_to_reference_b=_error_summary(errors_b),
         selected_to_intake_actual_b1=_error_summary(errors_actual_b1),
         selected_to_intake_actual_b2=_error_summary(errors_actual_b2),
-        without_conditioned_neutralization=_optional_error_summary(
-            without_neutralization
-        ),
+        without_conditioned_neutralization=_optional_error_summary(without_neutralization),
         active_to_active=_optional_error_summary(active_to_active),
         conditioned_neutralization_count=len(neutralized_rows),
         conditioned_neutralization_runs=neutralized_runs,
         stable_active=tuple(stable),
         correction_active_count=sum(point.correction_active for point in points),
-        coolant_band_counts=tuple(
-            sorted(Counter(point.coolant_band for point in points).items())
-        ),
+        coolant_band_counts=tuple(sorted(Counter(point.coolant_band for point in points).items())),
         selected_raw_range=(
             min(point.coolant_selected_raw for point in points),
             max(point.coolant_selected_raw for point in points),
         ),
-        alternate_source_to_reference=_optional_error_summary(
-            alternate_source_errors
-        ),
-        alternate_source_active_to_active=_optional_error_summary(
-            alternate_active_to_active
-        ),
-        cold_dependent_active_to_active=_optional_error_summary(
-            cold_dependent_active_to_active
-        ),
+        alternate_source_to_reference=_optional_error_summary(alternate_source_errors),
+        alternate_source_active_to_active=_optional_error_summary(alternate_active_to_active),
+        cold_dependent_active_to_active=_optional_error_summary(cold_dependent_active_to_active),
     )

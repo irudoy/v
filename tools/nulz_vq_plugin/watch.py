@@ -46,11 +46,7 @@ def _crc16_ccitt_false(data: bytes) -> int:
     for byte in data:
         value ^= byte << 8
         for _ in range(8):
-            value = (
-                ((value << 1) ^ 0x1021) & 0xFFFF
-                if value & 0x8000
-                else (value << 1) & 0xFFFF
-            )
+            value = ((value << 1) ^ 0x1021) & 0xFFFF if value & 0x8000 else (value << 1) & 0xFFFF
     return value
 
 
@@ -155,12 +151,10 @@ def _catalog_matches_ecu(
 ) -> bool:
     if not ecu_identity:
         return True
-    layout_val = str(
-        ecu_identity.get("layout") or ecu_identity.get("ecu_family") or ""
-    ).strip().lower()
-    rom_val = str(
-        ecu_identity.get("rom_id") or ecu_identity.get("cal_id") or ""
-    ).strip().lower()
+    layout_val = (
+        str(ecu_identity.get("layout") or ecu_identity.get("ecu_family") or "").strip().lower()
+    )
+    rom_val = str(ecu_identity.get("rom_id") or ecu_identity.get("cal_id") or "").strip().lower()
     if not layout_val and not rom_val:
         return True
     allowed_fams = {f.lower() for f in catalog.ecu_families}
@@ -328,9 +322,7 @@ class VqDynamicWatchProvider:
             return None
         return self._catalog_cache
 
-    def plan(
-        self, signals: Sequence[DynamicSignalDef], *, divider: int = 1
-    ) -> DynamicWatchPlan:
+    def plan(self, signals: Sequence[DynamicSignalDef], *, divider: int = 1) -> DynamicWatchPlan:
         gen = self._next_gen
         self._next_gen = 1 if gen >= 63 else gen + 1
         return pack_dynamic_groups(
@@ -488,9 +480,7 @@ class VqDynamicWatchProvider:
         if was_confirmed and gen == 0:
             self._revision += 1
 
-    def decode_watch_frame(
-        self, payload: bytes | bytearray | memoryview
-    ) -> dict[str, Any]:
+    def decode_watch_frame(self, payload: bytes | bytearray | memoryview) -> dict[str, Any]:
         """Decode one ``0x6F9`` watch frame using full ``ValueCodec`` conversions."""
         plan = self._active_plan
         if plan is None or len(payload) != 8:
@@ -593,9 +583,7 @@ class NissanNcsDynamicWatchProvider:
             return None
         return self._catalog_cache
 
-    def plan(
-        self, signals: Sequence[DynamicSignalDef], *, divider: int = 1
-    ) -> DynamicWatchPlan:
+    def plan(self, signals: Sequence[DynamicSignalDef], *, divider: int = 1) -> DynamicWatchPlan:
         return pack_dynamic_groups(
             signals,
             self.capabilities(),
@@ -641,14 +629,10 @@ class NissanNcsDynamicWatchProvider:
 
     def apply(self, connection: Any, plan: DynamicWatchPlan) -> DynamicWatchStatus:
         if not hasattr(connection, "nissan_define_dynamic_lid"):
-            self._last_error = (
-                "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
-            )
+            self._last_error = "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
             raise TypeError(self._last_error)
         try:
-            byte_addrs = self.expand_byte_addresses(
-                plan, address_range=self._current_ram_window()
-            )
+            byte_addrs = self.expand_byte_addresses(plan, address_range=self._current_ram_window())
             connection.nissan_define_dynamic_lid(byte_addrs, lid=self.lid)
         except Exception as exc:
             self._last_error = str(exc)
@@ -658,9 +642,7 @@ class NissanNcsDynamicWatchProvider:
         self._last_error = ""
         return self.status()
 
-    def decode_lid_response(
-        self, payload: bytes | bytearray | memoryview
-    ) -> dict[str, Any]:
+    def decode_lid_response(self, payload: bytes | bytearray | memoryview) -> dict[str, Any]:
         plan = self._active_plan
         if plan is None or not plan.groups:
             return {}

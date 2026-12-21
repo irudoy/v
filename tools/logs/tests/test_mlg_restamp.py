@@ -51,11 +51,7 @@ def stale_specs():
         if spec.units == "degCA" and spec.transform == CVTC_TRANSFORM:
             spec = replace(spec, transform=-64.0)
         specs.append(spec)
-    specs.append(
-        mlvlg.FieldSpec(
-            "gps_lat", "deg", "GPS", mlvlg.MLG_F32, digits=6
-        )
-    )
+    specs.append(mlvlg.FieldSpec("gps_lat", "deg", "GPS", mlvlg.MLG_F32, digits=6))
     return tuple(specs)
 
 
@@ -87,14 +83,13 @@ class MlgRestampTest(unittest.TestCase):
             self.assertEqual(summary.fields, len(specs))
             self.assertEqual(summary.unmatched, ("gps_lat",))
             changed = {item.after.name for item in summary.changed}
-            self.assertTrue({"MAF bank 1", "Base fuel schedule",
-                             "Intake CVTC actual B1"} <= changed)
+            self.assertTrue(
+                {"MAF bank 1", "Base fuel schedule", "Intake CVTC actual B1"} <= changed
+            )
 
             fields = mlvlg.read_fields(log)
             names = [field.name for field in fields]
-            self.assertEqual(
-                [name for name in names if "*" in name], []
-            )
+            self.assertEqual([name for name in names if "*" in name], [])
             self.assertIn("Intake CVTC actual B1", names)
             self.assertIn("gps_lat", names)
             cvtc = {
@@ -146,11 +141,7 @@ class MlgRestampTest(unittest.TestCase):
             self.assertEqual(mlg_restamp.main([str(log), "--dry-run"]), 0)
             self.assertEqual(mlg_restamp.main([str(log)]), 0)
             self.assertEqual(
-                [
-                    field.name
-                    for field in mlvlg.read_fields(log)
-                    if "*" in field.name
-                ],
+                [field.name for field in mlvlg.read_fields(log) if "*" in field.name],
                 [],
             )
 

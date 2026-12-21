@@ -52,7 +52,9 @@ def build_package(output, *, force=False, root=ROOT):
         "commit": commit,
         "sha256": {path: hashlib.sha256(data).hexdigest() for path, data in members.items()},
     }
-    members["MANIFEST.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    members["MANIFEST.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode(
+        "utf-8"
+    )
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="defs-", dir=output.parent) as directory:

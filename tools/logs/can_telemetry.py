@@ -196,9 +196,7 @@ class Decoder:
         if self._last_seq8 is None:
             unwrapped = seq8
         else:
-            step = tick_step(
-                self._last_seq8, seq8, receive_gap(self._last_time, timestamp)
-            )
+            step = tick_step(self._last_seq8, seq8, receive_gap(self._last_time, timestamp))
             if step is TickStep.STALE:
                 self.malformed_frames += 1
                 return None

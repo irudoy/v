@@ -215,7 +215,9 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
             del timeout_s
             raise sdk_mod.TransportError("recv_frame requires J2534 CAN protocol")
 
-    adapter_j2534 = _NulzIsoTpAdapter(sdk_mod.IsoTpRequestClient(_J2534NonCanConn(), clock=_clk), hf)
+    adapter_j2534 = _NulzIsoTpAdapter(
+        sdk_mod.IsoTpRequestClient(_J2534NonCanConn(), clock=_clk), hf
+    )
     assert adapter_j2534.sniff_can_frame(0x180, 0.05) is None
 
     class _NotImplConn:
@@ -237,7 +239,9 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
             del timeout_s
             raise sdk_mod.TransportError("USB CAN adapter disconnected")
 
-    adapter_disc = _NulzIsoTpAdapter(sdk_mod.IsoTpRequestClient(_DisconnectedConn(), clock=_clk), hf)
+    adapter_disc = _NulzIsoTpAdapter(
+        sdk_mod.IsoTpRequestClient(_DisconnectedConn(), clock=_clk), hf
+    )
     with pytest.raises(TransportDisconnectedError, match="USB CAN adapter disconnected"):
         adapter_disc.sniff_can_frame(0x180, 0.05)
 
@@ -245,7 +249,11 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
     class _BusyNulzConn:
         def __init__(self) -> None:
             self.stale = deque(
-                [types.SimpleNamespace(arbitration_id=0x180, data=struct.pack(">H", 9999) + b"\x00" * 6)]
+                [
+                    types.SimpleNamespace(
+                        arbitration_id=0x180, data=struct.pack(">H", 9999) + b"\x00" * 6
+                    )
+                ]
             )
             self.live = deque(
                 [
@@ -277,7 +285,9 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
         t_busy[0] += 0.0002
         return t_busy[0]
 
-    adapter_busy = _NulzIsoTpAdapter(sdk_mod.IsoTpRequestClient(_BusyNulzConn(), clock=_busy_clk), hf)
+    adapter_busy = _NulzIsoTpAdapter(
+        sdk_mod.IsoTpRequestClient(_BusyNulzConn(), clock=_busy_clk), hf
+    )
     raw_180 = adapter_busy.sniff_can_frame(0x180, 0.10)
     assert raw_180 is not None
     assert round(((raw_180[0] << 8) | raw_180[1]) * 0.125, 1) == 700.0

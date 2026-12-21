@@ -59,9 +59,7 @@ def axis(**changes):
         "scale_expr": "x*50",
         "to_byte": "x/50",
         "scale_conf": "code",
-        "scale_evidence": (
-            "site:000bfe1c;indexed_by:ffff11ae@confidence;spec:4*12.5=50"
-        ),
+        "scale_evidence": ("site:000bfe1c;indexed_by:ffff11ae@confidence;spec:4*12.5=50"),
         "storagetype": "uint8",
         "len": 16,
     }
@@ -89,22 +87,19 @@ def stream_fields():
 
 def load_resolved_pack():
     from tools.mapkit import rom_defs_pack
+
     return rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")
 
 
 class AxisChannelRuleTest(unittest.TestCase):
     def test_code_scaled_axis_names_the_channel_of_its_single_operand(self):
-        self.assertEqual(
-            definition_model.axis_channel(axis(), BINDINGS), "stock_rpm"
-        )
+        self.assertEqual(definition_model.axis_channel(axis(), BINDINGS), "stock_rpm")
 
     def test_axis_without_a_declaration_section_stays_without_live_data(self):
         self.assertIsNone(definition_model.axis_channel(axis(), {}))
 
     def test_scaling_below_code_stays_without_live_data(self):
-        self.assertIsNone(
-            definition_model.axis_channel(axis(scale_conf="candidate"), BINDINGS)
-        )
+        self.assertIsNone(definition_model.axis_channel(axis(scale_conf="candidate"), BINDINGS))
 
     def test_axis_without_an_operand_stays_without_live_data(self):
         self.assertIsNone(
@@ -112,9 +107,7 @@ class AxisChannelRuleTest(unittest.TestCase):
                 axis(scale_evidence="site:0004e250;spec:4*12.5=50"), BINDINGS
             )
         )
-        self.assertIsNone(
-            definition_model.axis_channel(axis(scale_evidence=None), BINDINGS)
-        )
+        self.assertIsNone(definition_model.axis_channel(axis(scale_evidence=None), BINDINGS))
 
     def test_undeclared_operand_stays_without_live_data(self):
         self.assertIsNone(
@@ -127,10 +120,7 @@ class AxisChannelRuleTest(unittest.TestCase):
         self.assertIsNone(
             definition_model.axis_channel(
                 axis(
-                    scale_evidence=(
-                        "indexed_by:ffff11ae@structural;"
-                        "indexed_by:ffff102c@structural"
-                    )
+                    scale_evidence=("indexed_by:ffff11ae@structural;indexed_by:ffff102c@structural")
                 ),
                 BINDINGS,
             )
@@ -169,9 +159,7 @@ class AxisChannelRuleTest(unittest.TestCase):
             definition_model.axis_channel(axis(scale_conf="candidate"), declared),
             "stock_rpm",
         )
-        self.assertEqual(
-            definition_model.axis_channel(axis(), declared), "stock_rpm"
-        )
+        self.assertEqual(definition_model.axis_channel(axis(), declared), "stock_rpm")
 
     def test_a_scale_other_than_the_axis_expression_stays_without_live_data(self):
         declared = {
@@ -185,23 +173,17 @@ class AxisChannelRuleTest(unittest.TestCase):
         }
         for conf in ("candidate", "code"):
             with self.subTest(scale_conf=conf):
-                self.assertIsNone(
-                    definition_model.axis_channel(axis(scale_conf=conf), declared)
-                )
+                self.assertIsNone(definition_model.axis_channel(axis(scale_conf=conf), declared))
 
     def test_malformed_scale_evidence_stops_generation(self):
         with self.assertRaises(SystemExit):
-            definition_model.axis_channel(
-                axis(scale_evidence="indexed_by:ffff11ae"), BINDINGS
-            )
+            definition_model.axis_channel(axis(scale_evidence="indexed_by:ffff11ae"), BINDINGS)
 
     def test_rom_axis_carries_channel_key_only_for_a_bound_axis(self):
         bound = build_rom_defs._build_rom_axis(axis(), BINDINGS)
         self.assertIsNone(bound["logparam"])
         self.assertEqual(bound["channel_key"], "stock_rpm")
-        unbound = build_rom_defs._build_rom_axis(
-            axis(scale_conf="candidate"), BINDINGS
-        )
+        unbound = build_rom_defs._build_rom_axis(axis(scale_conf="candidate"), BINDINGS)
         self.assertIsNone(unbound["logparam"])
         self.assertIsNone(unbound["channel_key"])
 
@@ -252,11 +234,7 @@ class ChannelDeclarationTest(unittest.TestCase):
     def test_tracked_declarations_publish_the_domain_of_their_axes(self):
         overrides = tracked_overrides()
         declarations = definition_model.channel_bindings(overrides)
-        fields = {
-            field["source"]: field["name"]
-            for field in stream_fields()
-            if "source" in field
-        }
+        fields = {field["source"]: field["name"] for field in stream_fields() if "source" in field}
         published = definition_projections.published_channel_fields()
         schema = can_telemetry.load_schema(can_telemetry.DEFAULT_SCHEMA)
         calibrations = can_telemetry.calibrations(schema)
@@ -334,9 +312,7 @@ class ChannelDeclarationTest(unittest.TestCase):
 class StaticAxisChannelRuleTest(unittest.TestCase):
     def test_labels_of_a_declared_operand_name_the_channel(self):
         self.assertEqual(
-            definition_model.static_axis_channel(
-                implicit_map(), labelled_table(), BINDINGS
-            ),
+            definition_model.static_axis_channel(implicit_map(), labelled_table(), BINDINGS),
             "coolant_551_c",
         )
 
@@ -359,9 +335,7 @@ class StaticAxisChannelRuleTest(unittest.TestCase):
 
     def test_an_undeclared_operand_stops_generation(self):
         with self.assertRaises(SystemExit):
-            definition_model.static_axis_channel(
-                implicit_map(), labelled_table(), {"channel": {}}
-            )
+            definition_model.static_axis_channel(implicit_map(), labelled_table(), {"channel": {}})
 
     def test_an_axis_name_other_than_the_declared_name_stops_generation(self):
         with self.assertRaises(SystemExit):
@@ -385,7 +359,8 @@ class StaticAxisChannelRuleTest(unittest.TestCase):
     def test_a_relocated_map_keeps_its_labels_without_live_data(self):
         self.assertIsNone(
             definition_model.static_axis_channel(
-                implicit_map(confidence="candidate"), labelled_table(),
+                implicit_map(confidence="candidate"),
+                labelled_table(),
                 BINDINGS,
             )
         )
@@ -427,7 +402,7 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
     def test_every_rom_axis_follows_the_declared_rule(self):
         checked = 0
         for table, ax in self.axis_entries():
-            address = f'{ax["address"]:08x}'
+            address = f"{ax['address']:08x}"
             with self.subTest(table=table["name"], axis=address):
                 self.assertIsNone(ax["logparam"])
                 self.assertEqual(
@@ -494,18 +469,14 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
         params = self.surface_channels()
         for name in sorted(expected):
             with self.subTest(table=name):
-                self.assertEqual(
-                    params[name], ("normalized_load", "stock_rpm")
-                )
+                self.assertEqual(params[name], ("normalized_load", "stock_rpm"))
 
     def test_fuel_compensation_count_columns_do_not_bind_percentage_axes(self):
         params = self.surface_channels()
         for index in range(1, 6):
             name = f"Map {index} - Fuel Compensation - Main"
             with self.subTest(table=name):
-                self.assertEqual(
-                    params[name], (None, "stock_rpm")
-                )
+                self.assertEqual(params[name], (None, "stock_rpm"))
 
     def test_requested_torque_count_columns_do_not_bind_percentage_axes(self):
         params = self.surface_channels()
@@ -534,14 +505,10 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
         for rom in ("JK00C", "JK78C", "1ND0A"):
             with self.subTest(rom=rom):
                 self.assertEqual(
-                    definition_projections.unpublished_operands(
-                        rom, self.overrides
-                    ),
+                    definition_projections.unpublished_operands(rom, self.overrides),
                     expected_telemetry_operands,
                 )
-        unavailable_fields = (
-            "normalized_load_raw", "alpha_n_flow_raw", "request_flow_raw"
-        )
+        unavailable_fields = ("normalized_load_raw", "alpha_n_flow_raw", "request_flow_raw")
         profile = self.profiles["1ND0A"]
         enabled = replace(
             profile,
@@ -555,7 +522,8 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
         unavailable = replace(
             enabled,
             telemetry_sources=tuple(
-                (name, address) for name, address in profile.telemetry_sources
+                (name, address)
+                for name, address in profile.telemetry_sources
                 if name not in unavailable_fields
             ),
             telemetry_unavailable=(*profile.telemetry_unavailable, *unavailable_fields),
@@ -570,9 +538,7 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
         self.assertNotIn("stock_rpm", self.published)
         for rom in self.profiles:
             with self.subTest(rom=rom):
-                unpublished = definition_projections.unpublished_operands(
-                    rom, self.overrides
-                )
+                unpublished = definition_projections.unpublished_operands(rom, self.overrides)
                 self.assertNotIn("ffff11ae", unpublished)
                 self.assertNotIn("ffff1702", unpublished)
 
@@ -584,7 +550,8 @@ class ProjectedDefinitionChannelTest(unittest.TestCase):
 
     def test_1ek7a_mixture_overlay_keeps_stock_bus_engine_speed_while_telemetry_is_planned(self):
         mixture = next(
-            table for table in self.pack["1EK7A"]["tables"]
+            table
+            for table in self.pack["1EK7A"]["tables"]
             if table["name"] == "Target Mixture - Main"
         )
         self.assertIsNone(mixture["x_axis"]["logparam"])

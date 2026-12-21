@@ -80,11 +80,17 @@ class RotationalIdleConfigTests(unittest.TestCase):
         self.assertFalse(replace(_active_cal(), q_max=218).is_valid())
         self.assertFalse(replace(_active_cal(), kp_q8=1025).is_valid())
         bad_slot = replace(_active_cal().slots[0], fixed_ign_cmd=121)
-        self.assertFalse(replace(_active_cal(), slots=(bad_slot,) + _active_cal().slots[1:]).is_valid())
+        self.assertFalse(
+            replace(_active_cal(), slots=(bad_slot,) + _active_cal().slots[1:]).is_valid()
+        )
         bad_air = replace(_active_cal().slots[0], air_add_native=501)
-        self.assertFalse(replace(_active_cal(), slots=(bad_air,) + _active_cal().slots[1:]).is_valid())
+        self.assertFalse(
+            replace(_active_cal(), slots=(bad_air,) + _active_cal().slots[1:]).is_valid()
+        )
         bad_rpm = replace(_active_cal().slots[0], target_rpm_native=31)
-        self.assertFalse(replace(_active_cal(), slots=(bad_rpm,) + _active_cal().slots[1:]).is_valid())
+        self.assertFalse(
+            replace(_active_cal(), slots=(bad_rpm,) + _active_cal().slots[1:]).is_valid()
+        )
 
 
 class RotatorUniformityTests(unittest.TestCase):
@@ -187,7 +193,8 @@ class StateMachineTests(unittest.TestCase):
         # While menu is open, slot changes and RESUME/ACCEL holds do not disturb RI.
         for _ in range(ri.HOLD_TICKS + 5):
             ri.step_tick(
-                cal, state,
+                cal,
+                state,
                 _base_inputs(current_map_slot=1, menu_open=True, resume_accel_held=True),
             )
         self.assertEqual(state.phase, ri.Phase.ACTIVE)
@@ -319,9 +326,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             "current",
             self.target.checksum_layout,
         )
-        classification = runtime_endpoints.classify_runtime(
-            legacy, self.target, "legacy"
-        )
+        classification = runtime_endpoints.classify_runtime(legacy, self.target, "legacy")
         self.assertEqual(classification.rotational_idle, "absent")
         self.assertEqual(classification.telemetry, "current")
         upgraded = build_rom.upgrade_image(legacy, rom="JK08A")
@@ -360,9 +365,7 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         )
         built_pre_isc = bytearray(base_4layer)
         isc_unit = layout.assembly_unit_by_key["isc_freeze"]
-        built_pre_isc[isc_unit.span.start : isc_unit.span.end] = (
-            bytes([0xFF]) * isc_unit.span.size
-        )
+        built_pre_isc[isc_unit.span.start : isc_unit.span.end] = bytes([0xFF]) * isc_unit.span.size
         wrappers_unit = layout.assembly_unit_by_key["wrappers"]
         pre_tail_jump_startup = bytes.fromhex(
             "4f22d106e000e2102102710442108bfbd003400b00094f26000b0009ffff6200"
@@ -373,16 +376,12 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         ] = pre_tail_jump_startup
         for hook_key in ("isc_learning", "isc_feedback"):
             hook = layout.hook_by_key[hook_key]
-            built_pre_isc[hook.address : hook.address + hook.width] = (
-                hook.stock.to_bytes(hook.width, layout.byte_order)
+            built_pre_isc[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
+                hook.width, layout.byte_order
             )
-        pre_isc_image = bytes(
-            rom_checksums.recalculate(built_pre_isc, self.target.checksum_layout)
-        )
+        pre_isc_image = bytes(rom_checksums.recalculate(built_pre_isc, self.target.checksum_layout))
         pre_isc_digests = {
-            u.key: runtime_endpoints.sha256(
-                pre_isc_image[u.span.start : u.span.end]
-            )
+            u.key: runtime_endpoints.sha256(pre_isc_image[u.span.start : u.span.end])
             for u in layout.assembly_units
         }
         with (
@@ -392,17 +391,13 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
             ),
             mock.patch.dict(
                 runtime_endpoints.HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS,
-                {
-                    "ricf-v2-pre-isc-synthetic": runtime_endpoints.PRE_ISC_FREEZE_STOCK_HOOKS
-                },
+                {"ricf-v2-pre-isc-synthetic": runtime_endpoints.PRE_ISC_FREEZE_STOCK_HOOKS},
             ),
         ):
             can_pn_cls = runtime_endpoints.classify_runtime(
                 pre_isc_image, self.target, "ricf-v2-pre-isc-synthetic"
             )
-            self.assertEqual(
-                can_pn_cls.rotational_idle, "ricf-v2-pre-isc-synthetic"
-            )
+            self.assertEqual(can_pn_cls.rotational_idle, "ricf-v2-pre-isc-synthetic")
             self.assertEqual(can_pn_cls.rolling, "current")
             self.assertEqual(can_pn_cls.telemetry, "current")
             self.assertEqual(
@@ -414,13 +409,9 @@ class RotationalIdleBuilderAndTransferTests(unittest.TestCase):
         built = bytearray(base_4layer)
         engine = layout.assembly_unit_by_key["engine"]
         built[engine.span.start] ^= 0x01
-        historical_image = bytes(
-            rom_checksums.recalculate(built, self.target.checksum_layout)
-        )
+        historical_image = bytes(rom_checksums.recalculate(built, self.target.checksum_layout))
         fake_digests = {
-            u.key: runtime_endpoints.sha256(
-                historical_image[u.span.start : u.span.end]
-            )
+            u.key: runtime_endpoints.sha256(historical_image[u.span.start : u.span.end])
             for u in layout.assembly_units
         }
         with mock.patch.dict(

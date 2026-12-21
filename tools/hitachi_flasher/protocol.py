@@ -153,10 +153,13 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
     def _enter_session(self, session: int, *, quiet: bool = False) -> None:
         resp = self._req(bytes((SID_SESSION, session & 0xFF)), context=f"10 {session:02X}")
         if len(resp) < 2 or resp[1] != (session & 0xFF):
-            raise FlashProtocolError(
-                f"10 {session:02X}: unexpected session echo: {resp.hex()}"
-            )
-        if not quiet and session in (SESSION_NERS_PROG, SESSION_RAM_KERNEL, SESSION_ENGINEERING, SESSION_DEFAULT):
+            raise FlashProtocolError(f"10 {session:02X}: unexpected session echo: {resp.hex()}")
+        if not quiet and session in (
+            SESSION_NERS_PROG,
+            SESSION_RAM_KERNEL,
+            SESSION_ENGINEERING,
+            SESSION_DEFAULT,
+        ):
             log.info("Session entered: 10 %02X", session & 0xFF)
         else:
             log.debug("Session entered: 10 %02X", session & 0xFF)
@@ -172,7 +175,9 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
 
     def _read_mem_once(self, address: int, length: int) -> bytes:
         if not (1 <= length <= MAX_READ_CHUNK_SIZE):
-            raise ValueError(f"SID 0x23 chunk length must be in 1..{MAX_READ_CHUNK_SIZE}, got {length}")
+            raise ValueError(
+                f"SID 0x23 chunk length must be in 1..{MAX_READ_CHUNK_SIZE}, got {length}"
+            )
         req = struct.pack(">BIH", SID_READ_MEM, address & 0xFFFFFFFF, length)
         ctx = f"23 0x{address:08X}[{length}]"
         deadline = self._clock() + max(0.0, self.config.eeprom_chunk_timeout_s)
@@ -195,9 +200,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 raise
         data = resp[1:]
         if len(data) != length:
-            raise FlashProtocolError(
-                f"{ctx}: short/mismatched response length {len(data)}"
-            )
+            raise FlashProtocolError(f"{ctx}: short/mismatched response length {len(data)}")
         return data
 
     def _unlock_security(self, *, seed_sub: int, key_sub: int, a_val: int, c_val: int) -> None:
@@ -211,10 +214,14 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         key4 = derive_key_27(seed4, a=a_val, c=eff_c)
         key_resp = self._req(bytes((SID_SECURITY, key_sub)) + key4, context=f"27 {key_sub:02X}")
         if len(key_resp) < 2 or key_resp[1] != key_sub:
-            raise FlashProtocolError(
-                f"27 {key_sub:02X}: unexpected key response {key_resp.hex()}"
-            )
-        log.info("SecurityAccess 27 %02X/%02X unlocked (a=0x%04X c=0x%04X)", seed_sub, key_sub, a_val, eff_c)
+            raise FlashProtocolError(f"27 {key_sub:02X}: unexpected key response {key_resp.hex()}")
+        log.info(
+            "SecurityAccess 27 %02X/%02X unlocked (a=0x%04X c=0x%04X)",
+            seed_sub,
+            key_sub,
+            a_val,
+            eff_c,
+        )
 
     # ------------------------------------------------------------------
     # Public write / recovery entry points
@@ -263,7 +270,9 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                     == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
                     and ref[CAL_END:] == raw[CAL_END:]
                 ):
-                    log.info("Reference image matches at >= 0x020000 -> selecting fast 34 81 Cal-Only")
+                    log.info(
+                        "Reference image matches at >= 0x020000 -> selecting fast 34 81 Cal-Only"
+                    )
                     selected_mode = "cal_only"
                 else:
                     log.info(
@@ -457,13 +466,17 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                         continue
                     raise FlashProtocolError(f"34 80 failed at 0x{addr:08X}: {resp.hex()}")
                 if not ok_chunk:
-                    raise FlashProtocolError(f"34 80 upload failed at 0x{addr:08X}: {last_err}") from last_err
+                    raise FlashProtocolError(
+                        f"34 80 upload failed at 0x{addr:08X}: {last_err}"
+                    ) from last_err
                 done += step
                 if on_progress is not None:
                     on_progress(done, total, f"Uploading RAM kernel 0x{addr:08X}")
 
             # Trigger RIPEMD-160 check and jump (31 82 00 -> 31 82 01).
-            start_resp = self._req(bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)")
+            start_resp = self._req(
+                bytes((SID_ROUTINE, 0x82, 0x00)), context="31 82 00 (RIPEMD-160)"
+            )
             if len(start_resp) < 3 or start_resp[1] != 0x82:
                 raise FlashProtocolError(f"malformed 31 82 00 response: {start_resp.hex()}")
             if start_resp[2] == 0x02:
@@ -494,7 +507,10 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                     continue
                 if len(poll) >= 3 and poll[1] == 0x82:
                     if poll[2] == 0x02:
-                        log.info("RAM-kernel RIPEMD-160 verified and launched (entry=0x%08X)", entry_vector)
+                        log.info(
+                            "RAM-kernel RIPEMD-160 verified and launched (entry=0x%08X)",
+                            entry_vector,
+                        )
                         return entry_vector
                     if poll[2] == 0x01:
                         continue

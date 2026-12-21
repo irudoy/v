@@ -467,10 +467,9 @@ def require_no_hcan_reg_movl(parsed_by_unit: dict) -> None:
                         f"{unit_key} {row.address:#x}: prohibited 32-bit mov.l on "
                         f"HCAN-II register/mailbox ({row.text})"
                     )
-                if (
-                    re.match(rf"(?:mov(?:\.[bwl])?|sub|and|or|xor|shl|shr|ext)\S*\s+.*,\s*{reg}$", text)
-                    or re.match(rf"add\s+r\d+,\s*{reg}$", text)
-                ):
+                if re.match(
+                    rf"(?:mov(?:\.[bwl])?|sub|and|or|xor|shl|shr|ext)\S*\s+.*,\s*{reg}$", text
+                ) or re.match(rf"add\s+r\d+,\s*{reg}$", text):
                     hcan_regs.discard(reg)
             if text.startswith(("jsr ", "bsr ", "rts", "rte", "jmp ")):
                 hcan_regs.clear()
@@ -483,12 +482,10 @@ def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> byte
     pad = addr & 3
     prefix = ".section .text\n" + (".word 0x0009\n" if pad == 2 else "")
     src.write_text(prefix + asm_text + "\n", encoding="utf-8")
-    base_verifier.run_command([
-        base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)
-    ])
-    base_verifier.run_command([
-        base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)
-    ])
+    base_verifier.run_command([base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)])
+    base_verifier.run_command(
+        [base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)]
+    )
     return raw.read_bytes()[pad:]
 
 
@@ -646,7 +643,10 @@ def _assert_unstubbed_regions_intact(
     composed: bytes,
     layout: live_tuning_layout.Layout,
 ) -> None:
-    if fixture[layout.owned_rom.start : layout.owned_rom.end] != composed[layout.owned_rom.start : layout.owned_rom.end]:
+    if (
+        fixture[layout.owned_rom.start : layout.owned_rom.end]
+        != composed[layout.owned_rom.start : layout.owned_rom.end]
+    ):
         raise VerificationError("simulator fixture mutated 1ME3B Live Tuning owned_rom bytes")
     for name, start, end in PROTECTED_UNSTUBBED_RANGES:
         if fixture[start:end] != composed[start:end]:

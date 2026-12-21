@@ -31,10 +31,7 @@ def definition_switches(rom):
     if rom in runtime_targets.EXACT_ROMS:
         with (ROOT / "defs/JK08A.overrides.toml").open("rb") as source:
             raw = tomllib.load(source)
-        return {
-            item["name"]: int(item["address"], 16)
-            for item in raw["switch"]
-        }
+        return {item["name"]: int(item["address"], 16) for item in raw["switch"]}
     with (ROOT / "defs/definition-projections.toml").open("rb") as source:
         raw = tomllib.load(source)
     return dict(raw["projection"][rom]["switch"])

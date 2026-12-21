@@ -102,18 +102,23 @@ def layout_image_bytes(model, layout):
 def images(model, layout, only=None):
     """[(ROM key, bytes)] of every image of a layout, or of those of `only`."""
     catalog = repo.images(model.root)
-    return [(rom, _image(catalog[rom].path)) for rom in model.layouts[layout].images
-            if not only or rom in only]
+    return [
+        (rom, _image(catalog[rom].path))
+        for rom in model.layouts[layout].images
+        if not only or rom in only
+    ]
 
 
 def _images_of(ctx, layout):
     """The images of a layout that the symbol applies to."""
     from kb import match
+
     only = ctx.symbol.props.get("images") if layout == ctx.symbol.layout else None
     return match.images(ctx.model, layout, only)
 
 
 # Verification of one evidence item.
+
 
 @dataclass
 class Context:
@@ -132,10 +137,12 @@ class Context:
     @property
     def minimum(self):
         from kb import match
+
         return match.words_setting(self.model.config)
 
     def code(self, which):
         from kb import match
+
         return match.code((self.at if which == "at" else self.to)[0], self.model.root)
 
 
@@ -167,8 +174,13 @@ def passive(item):
         historical = archived(item)
     except ValueError:
         return True
-    return (historical or item.get("kind") == "indirect" and item.get("mode") != "base"
-            or item.get("kind") == "test" and item.get("supports") not in vocab.SUPPORTS)
+    return (
+        historical
+        or item.get("kind") == "indirect"
+        and item.get("mode") != "base"
+        or item.get("kind") == "test"
+        and item.get("supports") not in vocab.SUPPORTS
+    )
 
 
 def _freeze_value(value):
@@ -273,8 +285,9 @@ def verify_status(model, layout, item):
     except ValueError:
         return f"value {item['value']!r} is no hexadecimal byte string"
     from kb import match
+
     for rom, data in match.images(model, layout):
-        found = data[at[1]:at[1] + len(expected)]
+        found = data[at[1] : at[1] + len(expected)]
         if found != expected:
             return f"{rom} holds {found.hex()} at {at[1]:08x}, not {expected.hex()}"
     return None
@@ -324,10 +337,14 @@ def _image_reference(ctx, address, own_pool=False):
     image = repo.images(ctx.model.root)[repo.layout(layout, ctx.model.root).image]
     data = _image(image.path)
     if 0 <= site and site % 4 == 0 and site + 4 <= len(data):
-        if int.from_bytes(data[site:site + 4], "big") == address:
+        if int.from_bytes(data[site : site + 4], "big") == address:
             return True
-    if (own_pool and site in sites.owners(layout, ctx.model.root)
-            and 0 <= site and site + 2 <= len(data)):
+    if (
+        own_pool
+        and site in sites.owners(layout, ctx.model.root)
+        and 0 <= site
+        and site + 2 <= len(data)
+    ):
         insn = sh2.decode(derive._word(data, site), site)
         if insn.value and insn.value[0] == "pool":
             _, pool, size = insn.value
@@ -376,8 +393,11 @@ def _verify_l0_context(ctx):
     if failure:
         return failure
     footprint = ctx.item.get("value")
-    if (not isinstance(footprint, dict) or "span" not in footprint
-            or set(footprint) - {"span", "named"}):
+    if (
+        not isinstance(footprint, dict)
+        or "span" not in footprint
+        or set(footprint) - {"span", "named"}
+    ):
         return "value is not a site footprint with span and named addresses"
     span, named = footprint["span"], footprint.get("named", [])
     if isinstance(span, bool) or not isinstance(span, int) or span < 1:
@@ -385,18 +405,23 @@ def _verify_l0_context(ctx):
     maximum = (storage_size(ctx.symbol) or 1) if ctx.symbol.kind == "tbl" else 1
     if span > maximum:
         return "the site footprint exceeds the symbol's storage span"
-    if not isinstance(named, list) or any(not isinstance(address, str)
-                                         or not vocab.ADDRESS.fullmatch(address)
-                                         for address in named):
+    if not isinstance(named, list) or any(
+        not isinstance(address, str) or not vocab.ADDRESS.fullmatch(address) for address in named
+    ):
         return "the site footprint names no list of addresses"
     layout, site = ctx.at
     from kb import match
-    found = sites.classify(site, ctx.symbol.address, span,
-                           {int(address, 16) for address in named},
-                           sites.references(layout, ctx.model.root),
-                           sites.owners(layout, ctx.model.root),
-                           match.layout_image_bytes(ctx.model, layout),
-                           sites.linkers(layout, ctx.model.root))
+
+    found = sites.classify(
+        site,
+        ctx.symbol.address,
+        span,
+        {int(address, 16) for address in named},
+        sites.references(layout, ctx.model.root),
+        sites.owners(layout, ctx.model.root),
+        match.layout_image_bytes(ctx.model, layout),
+        sites.linkers(layout, ctx.model.root),
+    )
     if found != ctx.item.get("key") or found is None:
         return f"L0 reproduces {found or 'no relation'}, not {ctx.item.get('key')}"
     return None
@@ -418,7 +443,7 @@ def _verify_rom_bytes(ctx):
     except ValueError:
         return f"value {ctx.item['value']!r} is no hexadecimal byte string"
     for rom, data in _images_of(ctx, layout):
-        found = data[address:address + len(expected)]
+        found = data[address : address + len(expected)]
         if found != expected:
             return f"{rom} holds {found.hex()} at {address:08x}, not {expected.hex()}"
     return None
@@ -442,13 +467,19 @@ def _relation(ctx, here, there):
     `to` layout relate the symbol and its counterpart in the same way."""
     at_code, to_code = ctx.code("at"), ctx.code("to")
     symbol, other = ctx.symbol, ctx.other
-    if (symbol.kind == "fn" and at_code.owner.get(here) == symbol.address
-            and to_code.owner.get(there) == other.address):
+    if (
+        symbol.kind == "fn"
+        and at_code.owner.get(here) == symbol.address
+        and to_code.owner.get(there) == other.address
+    ):
         return True
-    relations = {relation for address, relation in to_code.touches(there)
-                 if address == other.address}
-    return any(address == symbol.address and relation in relations
-               for address, relation in at_code.touches(here))
+    relations = {
+        relation for address, relation in to_code.touches(there) if address == other.address
+    }
+    return any(
+        address == symbol.address and relation in relations
+        for address, relation in at_code.touches(here)
+    )
 
 
 def _functions(ctx):
@@ -488,8 +519,10 @@ def _verify_function_match(ctx):
     index = match.HASHES.index(kind)
     if here.hashes[index] != there.hashes[index]:
         return f"the {kind} hashes of {ctx.at[1]:08x} and {ctx.to[1]:08x} differ"
-    count = (ctx.code("at").hashed[kind][here.hashes[index]]
-             * ctx.code("to").hashed[kind][there.hashes[index]])
+    count = (
+        ctx.code("at").hashed[kind][here.hashes[index]]
+        * ctx.code("to").hashed[kind][there.hashes[index]]
+    )
     failure = _stated_count(ctx, count)
     if failure:
         return failure
@@ -557,16 +590,21 @@ def _verify_byte_identical(ctx):
         compared.extend((layout, address, size, rom, data) for rom, data in selected)
     for layout, address, size, rom, data in compared:
         if not _rom_range(data, address, size):
-            hint = ("; RAM identity requires reviewed access/address evidence"
-                    if ctx.symbol.kind == "ram" else "")
-            return (f"the {size}-byte range {layout}:{address:08x} is outside "
-                    f"the {len(data)}-byte ROM image {rom}{hint}")
+            hint = (
+                "; RAM identity requires reviewed access/address evidence"
+                if ctx.symbol.kind == "ram"
+                else ""
+            )
+            return (
+                f"the {size}-byte range {layout}:{address:08x} is outside "
+                f"the {len(data)}-byte ROM image {rom}{hint}"
+            )
     if ctx.symbol.kind == "fn":
         if any(signature[1] != digest for signature in functions):
             return "the exact bytes of the functions differ from sha256"
         if repo.has_l0(ctx.model.layouts.get(ctx.at[0])):
             return None
     for _, address, size, rom, data in compared:
-        if hashlib.sha256(data[address:address + size]).hexdigest() != digest:
+        if hashlib.sha256(data[address : address + size]).hexdigest() != digest:
             return f"the {size} bytes of {rom} at {address:08x} differ from sha256"
     return None

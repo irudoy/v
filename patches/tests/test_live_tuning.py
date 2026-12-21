@@ -36,9 +36,7 @@ def layout() -> lt_layout.Layout:
 
 @pytest.fixture(scope="module")
 def composed_base4() -> bytes:
-    return rotational_idle_compose.compose(
-        base=can_telemetry_compose.compose().data
-    ).data
+    return rotational_idle_compose.compose(base=can_telemetry_compose.compose().data).data
 
 
 def _reply(model: lt.LiveTuningModel, frame: bytes) -> tuple[int, int, bytes]:
@@ -58,7 +56,7 @@ def _make_model(*, mscf_present: bool = True, active_map_slot: int = 0) -> lt.Li
     model = lt.LiveTuningModel(
         config=cfg,
         ms_fuel_cut_tables=fuel_cut_tables,
-        ms_fuel_cut_stock_tail=b"\xAA\xBB\xCC\xDD",
+        ms_fuel_cut_stock_tail=b"\xaa\xbb\xcc\xdd",
         ms_throttle_stock_cluster=bytes(range(0x10, 0x10 + 28)),
         ms_throttle_values=throttle_vals,
         active_map_slot=active_map_slot,
@@ -76,8 +74,8 @@ def _make_model(*, mscf_present: bool = True, active_map_slot: int = 0) -> lt.Li
     model.set_rom_bytes(0x0000A200, struct.pack(">4H", 100, 200, 300, 400))
     model.set_rom_bytes(0x000D2410, b"\x11\x22\x33\x44")
     model.set_rom_bytes(0x000D2520, b"\x55\x66\x77\x88")
-    model.set_rom_bytes(0x000D3F90, b"\x99\xAA\xBB\xCC")
-    model.set_rom_bytes(0x000D4090, b"\xDD\xEE\xFF\x00")
+    model.set_rom_bytes(0x000D3F90, b"\x99\xaa\xbb\xcc")
+    model.set_rom_bytes(0x000D4090, b"\xdd\xee\xff\x00")
     model.startup_reset()
     return model
 
@@ -110,15 +108,24 @@ def test_layout_matches_model_constants_and_budget(layout: lt_layout.Layout):
         lt.JK08A_SCALAR_TABLE_ADDR,
         lt.SCALAR_TABLE_SIZE,
     )
-    assert (layout.assembly_unit_by_key["hooks"].span.start, layout.assembly_unit_by_key["hooks"].span.end) == (
+    assert (
+        layout.assembly_unit_by_key["hooks"].span.start,
+        layout.assembly_unit_by_key["hooks"].span.end,
+    ) == (
         0x000DA000,
         0x000DA300,
     )
-    assert (layout.assembly_unit_by_key["wrappers"].span.start, layout.assembly_unit_by_key["wrappers"].span.end) == (
+    assert (
+        layout.assembly_unit_by_key["wrappers"].span.start,
+        layout.assembly_unit_by_key["wrappers"].span.end,
+    ) == (
         0x000DA300,
         0x000DA600,
     )
-    assert (layout.assembly_unit_by_key["protocol"].span.start, layout.assembly_unit_by_key["protocol"].span.end) == (
+    assert (
+        layout.assembly_unit_by_key["protocol"].span.start,
+        layout.assembly_unit_by_key["protocol"].span.end,
+    ) == (
         0x000DA600,
         0x000DBF00,
     )
@@ -201,17 +208,13 @@ def test_layout_validation_fails_closed(layout: lt_layout.Layout):
         ),
         replace(
             layout,
-            assembly_units=(
-                replace(layout.assembly_units[0], instruction_count=0),
-            )
+            assembly_units=(replace(layout.assembly_units[0], instruction_count=0),)
             + layout.assembly_units[1:],
         ),
         replace(
             layout,
             payloads_ready=False,
-            assembly_units=(
-                replace(layout.assembly_units[0], instruction_count=-1),
-            )
+            assembly_units=(replace(layout.assembly_units[0], instruction_count=-1),)
             + layout.assembly_units[1:],
         ),
         replace(
@@ -263,7 +266,11 @@ def test_runtime_reservations_guard_live_tuning_payloads_and_erased_claims(
         calls.append(len(base))
         return SimpleNamespace(data=erased_rom)
 
-    monkeypatch.setattr(reservations.rotational_idle_compose, "compose", lambda *_a, **_kw: SimpleNamespace(data=b"\xff" * 0x100000))
+    monkeypatch.setattr(
+        reservations.rotational_idle_compose,
+        "compose",
+        lambda *_a, **_kw: SimpleNamespace(data=b"\xff" * 0x100000),
+    )
     monkeypatch.setattr(reservations.live_tuning_compose, "compose", fake_live_compose)
     reservations.validate_ledger(ledger)
     assert calls == [0x100000]
@@ -306,9 +313,13 @@ def test_validate_assembled_blob_respects_payloads_ready(layout: lt_layout.Layou
     assert lt_layout.validate_assembled_blob(locked_unit, blob, payloads_ready=True) == blob
     assert lt_layout.validate_assembled_blob(locked_unit, blob, payloads_ready=False) == blob
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
-        lt_layout.validate_assembled_blob(locked_unit, b"\x00" * unit.span.size, payloads_ready=True)
+        lt_layout.validate_assembled_blob(
+            locked_unit, b"\x00" * unit.span.size, payloads_ready=True
+        )
     with pytest.raises(ValueError, match="SHA-256 mismatch"):
-        lt_layout.validate_assembled_blob(locked_unit, b"\x00" * unit.span.size, payloads_ready=False)
+        lt_layout.validate_assembled_blob(
+            locked_unit, b"\x00" * unit.span.size, payloads_ready=False
+        )
 
 
 @pytest.mark.parametrize(
@@ -326,9 +337,8 @@ def test_assembly_sources_and_instruction_semantics(rom: str, payloads_path):
     audit = live_tuning_assembly.validate_instruction_semantics(rom_layout, parsed, blobs)
     assert audit.instructions == rom_layout.assembled_instruction_count
     assert audit.instructions > 0
-    assert (
-        live_tuning_assembly.render_payloads(rom_layout, blobs)
-        == payloads_path.read_text(encoding="utf-8")
+    assert live_tuning_assembly.render_payloads(rom_layout, blobs) == payloads_path.read_text(
+        encoding="utf-8"
     )
 
 
@@ -346,9 +356,8 @@ def test_compose_and_can_id_collision_rejection(
         composed.data[layout.reserved_rom.start : layout.reserved_rom.end]
         == bytes([0xFF]) * layout.reserved_rom.size
     )
-    assert (
-        composed.data[layout.configuration.start : layout.configuration.end]
-        == lt.encode_config(lt.default_jk08a_config())
+    assert composed.data[layout.configuration.start : layout.configuration.end] == lt.encode_config(
+        lt.default_jk08a_config()
     )
     assert (
         composed.data[layout.scalar_table.start : layout.scalar_table.end]
@@ -372,9 +381,7 @@ def test_compose_and_can_id_collision_rejection(
     struct.pack_into(">I", changed_rom, 0, 0x00009286)  # Alter scalar 0 rom_addr.
     for bad_tbl in (bytes(cleared_flag), bytes(shifted_off), bytes(changed_rom)):
         with pytest.raises(ValueError, match="pinned ROM direct-scalar contract"):
-            live_tuning_compose.compose(
-                base=composed_base4, layout=layout, scalar_table=bad_tbl
-            )
+            live_tuning_compose.compose(base=composed_base4, layout=layout, scalar_table=bad_tbl)
 
 
 def test_apply_live_tuning_patch_image_and_endpoint_guards(
@@ -402,9 +409,7 @@ def test_apply_live_tuning_patch_image_and_endpoint_guards(
     mb1 = live_tuning_compose.HCAN1_MAILBOX_TABLE_START
     colliding[mb1 : mb1 + 4] = bytes((0x04, 0x08)) + struct.pack(">H", 0x6FE << 5)
     colliding_rom = bytes(jk08a_checksums.recalculate(colliding))
-    with pytest.raises(
-        apply_live_tuning.PatchError, match="conflicts with stock HCAN1 mailbox"
-    ):
+    with pytest.raises(apply_live_tuning.PatchError, match="conflicts with stock HCAN1 mailbox"):
         apply_live_tuning.patch_image(colliding_rom)
 
 
@@ -442,8 +447,11 @@ def test_request_and_response_codec_all_13_opcodes():
         (proto.Opcode.LT_UNMAP, proto.build_unmap(3)),
         (proto.Opcode.LT_WRITE_SMALL, proto.build_write_small(0x0104, 0xABCD, width=2, seq=7)),
         (proto.Opcode.LT_STREAM_SET, proto.build_stream_set(0x0100, 16, proto.STREAM_MODE_STAGING)),
-        (proto.Opcode.LT_STREAM_DATA, proto.build_stream_data(0, b"\xDE\xAD")),
-        (proto.Opcode.LT_STREAM_COMMIT, proto.build_stream_commit(0x1234, 3, proto.COMMIT_MODE_STAGING)),
+        (proto.Opcode.LT_STREAM_DATA, proto.build_stream_data(0, b"\xde\xad")),
+        (
+            proto.Opcode.LT_STREAM_COMMIT,
+            proto.build_stream_commit(0x1234, 3, proto.COMMIT_MODE_STAGING),
+        ),
         (proto.Opcode.LT_SCALAR_SET, proto.build_scalar_set(0, 0, 0x2222, width=2, seq=9)),
         (proto.Opcode.LT_SCALAR_REVERT, proto.build_scalar_revert(0)),
         (proto.Opcode.LT_READ, proto.build_read(proto.READ_REGION_POOL, 0x0100, 4, seq=5)),
@@ -486,15 +494,18 @@ def test_hello_and_redirect_helpers_round_trip():
         resp_overrun=False,
         active_count=5,
     )
-    assert proto.parse_hello_page1(proto.encode_hello_page1(0x374D464B)).build_fingerprint == 0x374D464B
+    assert (
+        proto.parse_hello_page1(proto.encode_hello_page1(0x374D464B)).build_fingerprint
+        == 0x374D464B
+    )
     p2 = proto.parse_hello_page2(
         proto.encode_hello_page2(16, 7, proto.CAP_MSCF_PRESENT | proto.CAP_AXIS_MONO_CHECK)
     )
     assert p2.mscf_present is True
     assert p2.dual_maf is False
     assert p2.axis_mono_check is True
-    assert proto.parse_seq_response(b"\x2A\x00\x00\x00") == 0x2A
-    assert proto.parse_read_response(b"\xAA\xBB\xCC\x00", 3) == b"\xAA\xBB\xCC"
+    assert proto.parse_seq_response(b"\x2a\x00\x00\x00") == 0x2A
+    assert proto.parse_read_response(b"\xaa\xbb\xcc\x00", 3) == b"\xaa\xbb\xcc"
     assert proto.parse_redirect_entry(struct.pack(">II", 0xA000, 0xFFFF6400)) == (
         0xA000,
         0xFFFF6400,
@@ -565,7 +576,11 @@ def test_hello_unlock_lock_keep_ram_and_revert_all():
     assert st2 == proto.Status.OK
     p2 = proto.parse_hello_page2(d2)
     assert (p2.max_slots, p2.scalar_count, p2.mscf_present, p2.dual_maf, p2.axis_mono_check) == (
-        16, 7, True, True, True
+        16,
+        7,
+        True,
+        True,
+        True,
     )
 
     _, st_bad_page, _ = _reply(model, proto.build_hello(3))
@@ -589,7 +604,10 @@ def test_hello_unlock_lock_keep_ram_and_revert_all():
 
     # Unlock, map a slot, edit a scalar, then LOCK_KEEP_RAM keeps RAM overlays active.
     _unlock(model)
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
     assert _reply(model, proto.build_scalar_set(0, 0, 0x4321, width=2, seq=1))[1] == proto.Status.OK
     assert model.lookup_redirect(0x0000A000) == lt.JK08A_POOL_BASE
@@ -624,11 +642,14 @@ def test_map_prep_commit_windows_unmap_and_scan_limit():
         (0, 0x0000A000, 0x0000, 16, bytes(range(16))),
         (1, 0x000D2410, 0x0010, 4, b"\x11\x22\x33\x44"),
         (2, 0x000D2520, 0x0020, 4, b"\x55\x66\x77\x88"),
-        (3, 0x000D3F90, 0x0030, 4, b"\x99\xAA\xBB\xCC"),
-        (5, 0x000D4090, 0x0040, 4, b"\xDD\xEE\xFF\x00"),
+        (3, 0x000D3F90, 0x0030, 4, b"\x99\xaa\xbb\xcc"),
+        (5, 0x000D4090, 0x0040, 4, b"\xdd\xee\xff\x00"),
     )
     for slot, rom_addr, pool_off, length, expected in window_samples:
-        assert _reply(model, proto.build_map_prep(slot, rom_addr, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+        assert (
+            _reply(model, proto.build_map_prep(slot, rom_addr, proto.MAP_FLAG_COPY_FLASH))[1]
+            == proto.Status.OK
+        )
         assert _reply(model, proto.build_map_commit(slot, pool_off, length))[1] == proto.Status.OK
         assert model.pool[pool_off : pool_off + length] == expected
         assert model.lookup_redirect(rom_addr) == lt.JK08A_POOL_BASE + pool_off
@@ -637,8 +658,13 @@ def test_map_prep_commit_windows_unmap_and_scan_limit():
 
     # Out-of-window and window-straddling ranges are rejected.
     for bad_addr, bad_len in ((0x000081FC, 8), (0x00020000, 4), (0x000D247E, 4), (0x000D40BE, 4)):
-        assert _reply(model, proto.build_map_prep(6, bad_addr, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
-        assert _reply(model, proto.build_map_commit(6, 0x0100, bad_len))[1] == proto.Status.ERR_BOUNDS
+        assert (
+            _reply(model, proto.build_map_prep(6, bad_addr, proto.MAP_FLAG_COPY_FLASH))[1]
+            == proto.Status.OK
+        )
+        assert (
+            _reply(model, proto.build_map_commit(6, 0x0100, bad_len))[1] == proto.Status.ERR_BOUNDS
+        )
 
     # Duplicate rom_addr, busy slot, and overlapping pool span are rejected.
     assert _reply(model, proto.build_map_prep(6, 0x0000A000))[1] == proto.Status.ERR_SLOT_STATE
@@ -666,12 +692,17 @@ def test_write_small_alignment_and_axis_rejection():
     _unlock(model)
 
     # Map regular table at 0x0000 and u8 monotonic axis at 0x0020.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
     assert (
         _reply(
             model,
-            proto.build_map_prep(1, 0x0000A100, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U8_MONO),
+            proto.build_map_prep(
+                1, 0x0000A100, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U8_MONO
+            ),
         )[1]
         == proto.Status.OK
     )
@@ -684,13 +715,21 @@ def test_write_small_alignment_and_axis_rejection():
 
     _, st2, d2 = _reply(model, proto.build_write_small(0x0004, 0xBEEF, width=2, seq=12))
     assert st2 == proto.Status.OK and proto.parse_seq_response(d2) == 12
-    assert model.pool[0x0004:0x0006] == b"\xBE\xEF"
+    assert model.pool[0x0004:0x0006] == b"\xbe\xef"
 
     # Unaligned u16 write rejected; axis write rejected; out-of-bounds rejected.
-    assert _reply(model, proto.build_write_small(0x0005, 0x1234, width=2))[1] == proto.Status.ERR_ARG
+    assert (
+        _reply(model, proto.build_write_small(0x0005, 0x1234, width=2))[1] == proto.Status.ERR_ARG
+    )
     assert _reply(model, proto.build_write_small(0x0021, 0x25, width=1))[1] == proto.Status.ERR_ARG
-    assert _reply(model, proto.build_write_small(lt.JK08A_POOL_SIZE - 1, 0x1234, width=2))[1] == proto.Status.ERR_ARG
-    assert _reply(model, proto.build_write_small(lt.JK08A_POOL_SIZE, 0x01, width=1))[1] == proto.Status.ERR_BOUNDS
+    assert (
+        _reply(model, proto.build_write_small(lt.JK08A_POOL_SIZE - 1, 0x1234, width=2))[1]
+        == proto.Status.ERR_ARG
+    )
+    assert (
+        _reply(model, proto.build_write_small(lt.JK08A_POOL_SIZE, 0x01, width=1))[1]
+        == proto.Status.ERR_BOUNDS
+    )
 
 
 def test_stream_staging_ping_pong_verify_only_and_monotonic_checks():
@@ -699,7 +738,10 @@ def test_stream_staging_ping_pong_verify_only_and_monotonic_checks():
 
     # 1. Verify-only bulk upload (5 bytes: non-multiple-of-4 tail CRC) -> MAP_COMMIT(copy_flash=0).
     payload5 = b"\x10\x20\x30\x40\x50"
-    assert _reply(model, proto.build_stream_set(0x0000, 5, proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0000, 5, proto.STREAM_MODE_INACTIVE_POOL))[1]
+        == proto.Status.OK
+    )
     # Non-zero trailing padding in last chunk is rejected, wrong seq is rejected.
     assert _reply(model, proto.build_stream_data(1, payload5[:4]))[1] == proto.Status.ERR_SEQ
     assert _reply(model, proto.build_stream_data(0, payload5[:4]))[1] == proto.Status.OK
@@ -708,64 +750,113 @@ def test_stream_staging_ping_pong_verify_only_and_monotonic_checks():
     assert _reply(model, proto.build_stream_data(1, payload5[4:]))[1] == proto.Status.OK
     crc5 = crc16_ccitt_false(payload5)
     assert (
-        _reply(model, proto.build_stream_commit(crc5, proto.SLOT_NONE, proto.COMMIT_MODE_VERIFY_ONLY))[1]
+        _reply(
+            model, proto.build_stream_commit(crc5, proto.SLOT_NONE, proto.COMMIT_MODE_VERIFY_ONLY)
+        )[1]
         == proto.Status.OK
     )
     assert model.stream_active is False
     # Map pre-staged monotonic u8 axis with copy_flash=0.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A100, proto.MAP_FLAG_AXIS_U8_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A100, proto.MAP_FLAG_AXIS_U8_MONO))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 5))[1] == proto.Status.OK
     assert model.pool[0:5] == payload5
 
     # 2. Staging commit on axis slot: partial replacement and decreasing order rejected, valid full axis accepted.
-    assert _reply(model, proto.build_stream_set(0x0001, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0001, 4, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, b"\x20\x30\x40\x50"))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc16_ccitt_false(b"\x20\x30\x40\x50"), 0, proto.COMMIT_MODE_STAGING))[1]
+        _reply(
+            model,
+            proto.build_stream_commit(
+                crc16_ccitt_false(b"\x20\x30\x40\x50"), 0, proto.COMMIT_MODE_STAGING
+            ),
+        )[1]
         == proto.Status.ERR_ARG
     )
 
     bad_axis = b"\x10\x30\x20\x40\x50"
-    assert _reply(model, proto.build_stream_set(0x0000, 5, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0000, 5, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, bad_axis[:4]))[1] == proto.Status.OK
     assert _reply(model, proto.build_stream_data(1, bad_axis[4:]))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc16_ccitt_false(bad_axis), 0, proto.COMMIT_MODE_STAGING))[1]
+        _reply(
+            model,
+            proto.build_stream_commit(crc16_ccitt_false(bad_axis), 0, proto.COMMIT_MODE_STAGING),
+        )[1]
         == proto.Status.ERR_ARG
     )
     assert model.pool[0:5] == payload5
 
     good_axis = b"\x10\x20\x20\x40\x60"  # non-decreasing (duplicates allowed)
-    assert _reply(model, proto.build_stream_set(0x0000, 5, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0000, 5, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, good_axis[:4]))[1] == proto.Status.OK
     assert _reply(model, proto.build_stream_data(1, good_axis[4:]))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc16_ccitt_false(good_axis), 0, proto.COMMIT_MODE_STAGING))[1]
+        _reply(
+            model,
+            proto.build_stream_commit(crc16_ccitt_false(good_axis), 0, proto.COMMIT_MODE_STAGING),
+        )[1]
         == proto.Status.OK
     )
     assert model.pool[0:5] == good_axis
 
     # 3. Ping-pong swap on u16 axis slot.
     assert (
-        _reply(model, proto.build_map_prep(1, 0x0000A200, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U16_MONO))[1]
+        _reply(
+            model,
+            proto.build_map_prep(
+                1, 0x0000A200, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U16_MONO
+            ),
+        )[1]
         == proto.Status.OK
     )
     assert _reply(model, proto.build_map_commit(1, 0x0040, 8))[1] == proto.Status.OK
     new_u16_axis = struct.pack(">4H", 150, 250, 350, 450)
-    assert _reply(model, proto.build_stream_set(0x0080, 8, proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0080, 8, proto.STREAM_MODE_INACTIVE_POOL))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, new_u16_axis[:4]))[1] == proto.Status.OK
     assert _reply(model, proto.build_stream_data(1, new_u16_axis[4:]))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc16_ccitt_false(new_u16_axis), 1, proto.COMMIT_MODE_PING_PONG))[1]
+        _reply(
+            model,
+            proto.build_stream_commit(
+                crc16_ccitt_false(new_u16_axis), 1, proto.COMMIT_MODE_PING_PONG
+            ),
+        )[1]
         == proto.Status.OK
     )
     assert model.lookup_redirect(0x0000A200) == lt.JK08A_POOL_BASE + 0x0080
 
     # 4. Bad stream CRC fails cleanly and stream is cancelled on MAP_PREP / UNMAP.
-    assert _reply(model, proto.build_stream_set(0x0100, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0100, 4, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, b"\x01\x02\x03\x04"))[1] == proto.Status.OK
-    assert _reply(model, proto.build_stream_commit(0x0000, proto.SLOT_NONE, proto.COMMIT_MODE_STAGING))[1] == proto.Status.ERR_STREAM_CRC
-    assert _reply(model, proto.build_stream_set(0x0100, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(
+            model, proto.build_stream_commit(0x0000, proto.SLOT_NONE, proto.COMMIT_MODE_STAGING)
+        )[1]
+        == proto.Status.ERR_STREAM_CRC
+    )
+    assert (
+        _reply(model, proto.build_stream_set(0x0100, 4, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert model.stream_active is True
     assert _reply(model, proto.build_unmap(1))[1] == proto.Status.OK
     assert model.stream_active is False
@@ -791,14 +882,14 @@ def test_scalars_limiters_mirror_isolated_revert_slot_clamp_and_read():
     assert _reply(model, proto.build_scalar_set(7, 2, 0x1A2B, width=2))[1] == proto.Status.OK
     assert _reply(model, proto.build_scalar_set(8, 0, 0x1111, width=2))[1] == proto.Status.ERR_ARG
     assert _reply(model, proto.build_scalar_set(8, 8, 0x1C3D, width=2))[1] == proto.Status.OK
-    assert model.ms_limiter_shadow[24:26] == b"\x1C\x3D"
-    assert bytes(model.throttle_runtime_mirror) == b"\x1C\x3D"
+    assert model.ms_limiter_shadow[24:26] == b"\x1c\x3d"
+    assert bytes(model.throttle_runtime_mirror) == b"\x1c\x3d"
 
     # Isolated revert of 7 restores only fuel-cut bytes and preserves edited throttle limiter 8.
     assert _reply(model, proto.build_scalar_revert(7))[1] == proto.Status.OK
     assert model.ms_limiter_shadow[0:8] == model.ms_fuel_cut_tables[2]
-    assert model.ms_limiter_shadow[24:26] == b"\x1C\x3D"
-    assert bytes(model.throttle_runtime_mirror) == b"\x1C\x3D"
+    assert model.ms_limiter_shadow[24:26] == b"\x1c\x3d"
+    assert bytes(model.throttle_runtime_mirror) == b"\x1c\x3d"
 
     # Out-of-range active_map_slot (>= 5) clamps to slot 0 on revert of 8.
     model.active_map_slot = 9
@@ -808,9 +899,17 @@ def test_scalars_limiters_mirror_isolated_revert_slot_clamp_and_read():
     assert bytes(model.throttle_runtime_mirror) == expected_slot0_throttle
 
     # LT_READ works across all 4 regions even while locked.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
-    assert _reply(model, proto.build_unlock(model.config.session_key, proto.UNLOCK_MODE_LOCK_KEEP_RAM))[1] == proto.Status.OK
+    assert (
+        _reply(
+            model, proto.build_unlock(model.config.session_key, proto.UNLOCK_MODE_LOCK_KEEP_RAM)
+        )[1]
+        == proto.Status.OK
+    )
 
     _, r0_st, r0_d = _reply(model, proto.build_read(proto.READ_REGION_POOL, 0, 4))
     assert r0_st == proto.Status.OK and r0_d == b"\x00\x01\x02\x03"
@@ -824,10 +923,19 @@ def test_scalars_limiters_mirror_isolated_revert_slot_clamp_and_read():
     # Without MSCF, scalar_id 7/8 and READ_REGION_MS_LIMITERS return ERR_UNAVAILABLE.
     no_mscf = _make_model(mscf_present=False)
     _unlock(no_mscf)
-    assert _reply(no_mscf, proto.build_scalar_set(7, 0, 7000, width=2))[1] == proto.Status.ERR_UNAVAILABLE
-    assert _reply(no_mscf, proto.build_scalar_set(8, 8, 6800, width=2))[1] == proto.Status.ERR_UNAVAILABLE
+    assert (
+        _reply(no_mscf, proto.build_scalar_set(7, 0, 7000, width=2))[1]
+        == proto.Status.ERR_UNAVAILABLE
+    )
+    assert (
+        _reply(no_mscf, proto.build_scalar_set(8, 8, 6800, width=2))[1]
+        == proto.Status.ERR_UNAVAILABLE
+    )
     assert _reply(no_mscf, proto.build_scalar_revert(7))[1] == proto.Status.ERR_UNAVAILABLE
-    assert _reply(no_mscf, proto.build_read(proto.READ_REGION_MS_LIMITERS, 0, 4))[1] == proto.Status.ERR_UNAVAILABLE
+    assert (
+        _reply(no_mscf, proto.build_read(proto.READ_REGION_MS_LIMITERS, 0, 4))[1]
+        == proto.Status.ERR_UNAVAILABLE
+    )
 
 
 def test_slot_gen_lifecycle_across_commit_ping_pong_unmap_revert_and_reset():
@@ -837,18 +945,29 @@ def test_slot_gen_lifecycle_across_commit_ping_pong_unmap_revert_and_reset():
     assert model.slot_info(0)[4] == 0
 
     # 1. LT_MAP_COMMIT increments gen 0 -> 1.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
     assert model.slot_info(0)[4] == 1
 
     # 2. Ping-pong swap increments gen 1 -> 2.
     replacement = bytes(range(0x20, 0x30))
-    assert _reply(model, proto.build_stream_set(0x0040, 16, proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0040, 16, proto.STREAM_MODE_INACTIVE_POOL))[1]
+        == proto.Status.OK
+    )
     for seq in range(4):
         chunk = replacement[seq * 4 : seq * 4 + 4]
         assert _reply(model, proto.build_stream_data(seq, chunk))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc16_ccitt_false(replacement), 0, proto.COMMIT_MODE_PING_PONG))[1]
+        _reply(
+            model,
+            proto.build_stream_commit(
+                crc16_ccitt_false(replacement), 0, proto.COMMIT_MODE_PING_PONG
+            ),
+        )[1]
         == proto.Status.OK
     )
     assert model.slot_info(0)[4] == 2
@@ -858,7 +977,10 @@ def test_slot_gen_lifecycle_across_commit_ping_pong_unmap_revert_and_reset():
     assert model.slot_info(0) == (0, 0, 0, 0, 2)
 
     # 4. Re-mapping slot 0 increments gen 2 -> 3.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
     assert model.slot_info(0)[4] == 3
 
@@ -868,7 +990,10 @@ def test_slot_gen_lifecycle_across_commit_ping_pong_unmap_revert_and_reset():
 
     # 6. startup_reset also resets gen to 0.
     _unlock(model)
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
     assert model.slot_info(0)[4] == 1
     model.startup_reset()
@@ -884,14 +1009,18 @@ def test_write_small_cancels_stream_rejects_nonzero_val1_and_odd_axis_boundary()
     assert (
         _reply(
             model,
-            proto.build_map_prep(0, 0x0000A120, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U8_MONO),
+            proto.build_map_prep(
+                0, 0x0000A120, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U8_MONO
+            ),
         )[1]
         == proto.Status.OK
     )
     assert _reply(model, proto.build_map_commit(0, 0x0020, 5))[1] == proto.Status.OK
 
     # Aligned 2-byte LT_WRITE_SMALL at 0x0024 crosses the odd axis tail byte 0x0024 -> ERR_ARG.
-    assert _reply(model, proto.build_write_small(0x0024, 0x99AA, width=2))[1] == proto.Status.ERR_ARG
+    assert (
+        _reply(model, proto.build_write_small(0x0024, 0x99AA, width=2))[1] == proto.Status.ERR_ARG
+    )
     assert model.pool[0x0024] == 50
     assert model.pool[0x0025] == 0
 
@@ -901,7 +1030,10 @@ def test_write_small_cancels_stream_rejects_nonzero_val1_and_odd_axis_boundary()
 
     # Active mode=1 stream is cancelled by LT_WRITE_SMALL, preventing a CRC bypass.
     payload = b"\x01\x02\x03\x04"
-    assert _reply(model, proto.build_stream_set(0x0100, 4, proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0100, 4, proto.STREAM_MODE_INACTIVE_POOL))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, payload))[1] == proto.Status.OK
     assert model.stream_active is True
     assert _reply(model, proto.build_write_small(0x0100, 0xFF, width=1))[1] == proto.Status.OK
@@ -930,9 +1062,17 @@ def test_axis_unsigned_monotonicity_min_lengths_and_map_commit_no_copy():
     _unlock(model)
 
     def _stage_inactive(pool_off: int, data: bytes) -> None:
-        assert _reply(model, proto.build_stream_set(pool_off, len(data), proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+        assert (
+            _reply(
+                model, proto.build_stream_set(pool_off, len(data), proto.STREAM_MODE_INACTIVE_POOL)
+            )[1]
+            == proto.Status.OK
+        )
         for seq, pos in enumerate(range(0, len(data), 4)):
-            assert _reply(model, proto.build_stream_data(seq & 0xFF, data[pos : pos + 4]))[1] == proto.Status.OK
+            assert (
+                _reply(model, proto.build_stream_data(seq & 0xFF, data[pos : pos + 4]))[1]
+                == proto.Status.OK
+            )
         assert (
             _reply(
                 model,
@@ -944,36 +1084,72 @@ def test_axis_unsigned_monotonicity_min_lengths_and_map_commit_no_copy():
         )
 
     # Minimum axis lengths rejected by LT_MAP_COMMIT.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A100, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U8_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(
+            model,
+            proto.build_map_prep(
+                0, 0x0000A100, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U8_MONO
+            ),
+        )[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 1))[1] == proto.Status.ERR_ARG
 
-    assert _reply(model, proto.build_map_prep(0, 0x0000A200, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U16_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(
+            model,
+            proto.build_map_prep(
+                0, 0x0000A200, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U16_MONO
+            ),
+        )[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 2))[1] == proto.Status.ERR_ARG
 
-    assert _reply(model, proto.build_map_prep(0, 0x0000A200, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U16_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(
+            model,
+            proto.build_map_prep(
+                0, 0x0000A200, proto.MAP_FLAG_COPY_FLASH | proto.MAP_FLAG_AXIS_U16_MONO
+            ),
+        )[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 5))[1] == proto.Status.ERR_ARG
 
     # Non-monotonic u8 and u16 axes rejected in LT_MAP_COMMIT(copy_flash=0).
     _stage_inactive(0x0000, bytes((0x80, 0x7F, 0xFF)))
-    assert _reply(model, proto.build_map_prep(0, 0x0000A100, proto.MAP_FLAG_AXIS_U8_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A100, proto.MAP_FLAG_AXIS_U8_MONO))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 3))[1] == proto.Status.ERR_ARG
     assert model.slot_info(0)[0] == 0
 
     _stage_inactive(0x0020, struct.pack(">3H", 0x8000, 0x7FFF, 0xFFFF))
-    assert _reply(model, proto.build_map_prep(1, 0x0000A200, proto.MAP_FLAG_AXIS_U16_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(1, 0x0000A200, proto.MAP_FLAG_AXIS_U16_MONO))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(1, 0x0020, 6))[1] == proto.Status.ERR_ARG
     assert model.slot_info(1)[0] == 0
 
     # Unsigned boundary monotonicity (0x7F -> 0x80 -> 0xFF and 0x7FFF -> 0x8000 -> 0xFFFF) accepted.
     u8_unsigned = bytes((0x7F, 0x80, 0xFF))
     _stage_inactive(0x0000, u8_unsigned)
-    assert _reply(model, proto.build_map_prep(0, 0x0000A100, proto.MAP_FLAG_AXIS_U8_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A100, proto.MAP_FLAG_AXIS_U8_MONO))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 3))[1] == proto.Status.OK
     assert model.pool[0x0000:0x0003] == u8_unsigned
 
     u16_unsigned = struct.pack(">3H", 0x7FFF, 0x8000, 0xFFFF)
     _stage_inactive(0x0020, u16_unsigned)
-    assert _reply(model, proto.build_map_prep(1, 0x0000A200, proto.MAP_FLAG_AXIS_U16_MONO))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(1, 0x0000A200, proto.MAP_FLAG_AXIS_U16_MONO))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(1, 0x0020, 6))[1] == proto.Status.OK
     assert model.pool[0x0020:0x0026] == u16_unsigned
 
@@ -984,7 +1160,10 @@ def test_max_1024_byte_stream_seq_wrap_and_257th_frame_rejected():
 
     payload = bytes((i * 37 + 11) & 0xFF for i in range(proto.MAX_SLOT_LENGTH))
     assert len(payload) == 1024
-    assert _reply(model, proto.build_stream_set(0x0000, 1024, proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0000, 1024, proto.STREAM_MODE_INACTIVE_POOL))[1]
+        == proto.Status.OK
+    )
 
     for idx in range(256):
         seq = idx & 0xFF
@@ -996,7 +1175,9 @@ def test_max_1024_byte_stream_seq_wrap_and_257th_frame_rejected():
     assert model.stream_seq == 0
     assert model.stream_pos == 1024
     # 257th frame must fail with ERR_BOUNDS rather than overwriting past length.
-    assert _reply(model, proto.build_stream_data(0, b"\xAA\xBB\xCC\xDD"))[1] == proto.Status.ERR_BOUNDS
+    assert (
+        _reply(model, proto.build_stream_data(0, b"\xaa\xbb\xcc\xdd"))[1] == proto.Status.ERR_BOUNDS
+    )
     assert (
         _reply(
             model,
@@ -1014,13 +1195,19 @@ def test_stream_commit_fail_closed_modes_cross_slot_and_overlap():
     _unlock(model)
 
     # Map slot 0 at 0x0000..0x0010 and slot 1 at 0x0010..0x0020.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
     model.set_rom_bytes(0x0000A040, bytes(range(0x40, 0x50)))
-    assert _reply(model, proto.build_map_prep(1, 0x0000A040, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(1, 0x0000A040, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(1, 0x0010, 16))[1] == proto.Status.OK
 
-    chunk4 = b"\xDE\xAD\xBE\xEF"
+    chunk4 = b"\xde\xad\xbe\xef"
     crc4 = crc16_ccitt_false(chunk4)
 
     # Mode mismatch: STREAM_MODE_STAGING with COMMIT_MODE_PING_PONG / COMMIT_MODE_VERIFY_ONLY.
@@ -1028,43 +1215,74 @@ def test_stream_commit_fail_closed_modes_cross_slot_and_overlap():
         (proto.COMMIT_MODE_PING_PONG, 0),
         (proto.COMMIT_MODE_VERIFY_ONLY, proto.SLOT_NONE),
     ):
-        assert _reply(model, proto.build_stream_set(0x0040, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+        assert (
+            _reply(model, proto.build_stream_set(0x0040, 4, proto.STREAM_MODE_STAGING))[1]
+            == proto.Status.OK
+        )
         assert _reply(model, proto.build_stream_data(0, chunk4))[1] == proto.Status.OK
-        assert _reply(model, proto.build_stream_commit(crc4, target_slot, bad_commit_mode))[1] == proto.Status.ERR_ARG
+        assert (
+            _reply(model, proto.build_stream_commit(crc4, target_slot, bad_commit_mode))[1]
+            == proto.Status.ERR_ARG
+        )
 
     # Mode mismatch: STREAM_MODE_INACTIVE_POOL with COMMIT_MODE_STAGING.
-    assert _reply(model, proto.build_stream_set(0x0040, 4, proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0040, 4, proto.STREAM_MODE_INACTIVE_POOL))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, chunk4))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc4, proto.SLOT_NONE, proto.COMMIT_MODE_STAGING))[1]
+        _reply(model, proto.build_stream_commit(crc4, proto.SLOT_NONE, proto.COMMIT_MODE_STAGING))[
+            1
+        ]
         == proto.Status.ERR_ARG
     )
 
     # Cross-slot commit_mode=0 (straddling slot 0 into slot 1, and targeting slot 1 via slot 0).
     chunk8 = b"\x11\x22\x33\x44\x55\x66\x77\x88"
-    assert _reply(model, proto.build_stream_set(0x000C, 8, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x000C, 8, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, chunk8[:4]))[1] == proto.Status.OK
     assert _reply(model, proto.build_stream_data(1, chunk8[4:]))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc16_ccitt_false(chunk8), 0, proto.COMMIT_MODE_STAGING))[1]
+        _reply(
+            model,
+            proto.build_stream_commit(crc16_ccitt_false(chunk8), 0, proto.COMMIT_MODE_STAGING),
+        )[1]
         == proto.Status.ERR_BOUNDS
     )
     assert model.pool[0x000C:0x0014] == bytes((12, 13, 14, 15, 0x40, 0x41, 0x42, 0x43))
 
-    assert _reply(model, proto.build_stream_set(0x0010, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
-    assert _reply(model, proto.build_stream_data(0, chunk4))[1] == proto.Status.OK
-    assert _reply(model, proto.build_stream_commit(crc4, 0, proto.COMMIT_MODE_STAGING))[1] == proto.Status.ERR_BOUNDS
-
-    # slot=0xFF (SLOT_NONE) overlapping active slot rejected with ERR_BOUNDS.
-    assert _reply(model, proto.build_stream_set(0x0008, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0010, 4, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, chunk4))[1] == proto.Status.OK
     assert (
-        _reply(model, proto.build_stream_commit(crc4, proto.SLOT_NONE, proto.COMMIT_MODE_STAGING))[1]
+        _reply(model, proto.build_stream_commit(crc4, 0, proto.COMMIT_MODE_STAGING))[1]
+        == proto.Status.ERR_BOUNDS
+    )
+
+    # slot=0xFF (SLOT_NONE) overlapping active slot rejected with ERR_BOUNDS.
+    assert (
+        _reply(model, proto.build_stream_set(0x0008, 4, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
+    assert _reply(model, proto.build_stream_data(0, chunk4))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_commit(crc4, proto.SLOT_NONE, proto.COMMIT_MODE_STAGING))[
+            1
+        ]
         == proto.Status.ERR_BOUNDS
     )
 
     # commit_mode=2 (COMMIT_MODE_VERIFY_ONLY) with slot != 0xFF rejected with ERR_ARG.
-    assert _reply(model, proto.build_stream_set(0x0040, 4, proto.STREAM_MODE_INACTIVE_POOL))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0040, 4, proto.STREAM_MODE_INACTIVE_POOL))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_stream_data(0, chunk4))[1] == proto.Status.OK
     assert (
         _reply(model, proto.build_stream_commit(crc4, 0, proto.COMMIT_MODE_VERIFY_ONLY))[1]
@@ -1077,32 +1295,57 @@ def test_unlock_clears_prep_and_stream_on_lock_unlock_and_failure():
     _unlock(model)
 
     # 1. Lock (LOCK_KEEP_RAM) clears prep_valid and stream_active.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert model.prep_valid is True
-    assert _reply(model, proto.build_unlock(model.config.session_key, proto.UNLOCK_MODE_LOCK_KEEP_RAM))[1] == proto.Status.OK
+    assert (
+        _reply(
+            model, proto.build_unlock(model.config.session_key, proto.UNLOCK_MODE_LOCK_KEEP_RAM)
+        )[1]
+        == proto.Status.OK
+    )
     assert model.locked is True
     assert model.prep_valid is False
     assert model.stream_active is False
 
     # 2. Unlock clears active stream and prep state.
     _unlock(model)
-    assert _reply(model, proto.build_stream_set(0x0000, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0000, 4, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert model.stream_active is True
-    assert _reply(model, proto.build_unlock(model.config.session_key, proto.UNLOCK_MODE_UNLOCK))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_unlock(model.config.session_key, proto.UNLOCK_MODE_UNLOCK))[1]
+        == proto.Status.OK
+    )
     assert model.locked is False
     assert model.prep_valid is False
     assert model.stream_active is False
 
     # 3. Failed unlock (wrong key) and invalid mode both clear prep_valid/stream_active and lock.
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert model.prep_valid is True
-    assert _reply(model, proto.build_unlock(model.config.session_key ^ 0x55, proto.UNLOCK_MODE_UNLOCK))[1] == proto.Status.ERR_LOCKED
+    assert (
+        _reply(
+            model, proto.build_unlock(model.config.session_key ^ 0x55, proto.UNLOCK_MODE_UNLOCK)
+        )[1]
+        == proto.Status.ERR_LOCKED
+    )
     assert model.locked is True
     assert model.prep_valid is False
     assert model.stream_active is False
 
     _unlock(model)
-    assert _reply(model, proto.build_stream_set(0x0000, 4, proto.STREAM_MODE_STAGING))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_stream_set(0x0000, 4, proto.STREAM_MODE_STAGING))[1]
+        == proto.Status.OK
+    )
     assert model.stream_active is True
     assert _reply(model, proto.build_unlock(model.config.session_key, 2))[1] == proto.Status.ERR_ARG
     assert model.locked is True
@@ -1146,7 +1389,10 @@ def test_read_region3_metadata_bounds_and_adjacent_window_rejection():
     model = _make_model()
     _unlock(model)
 
-    assert _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(model, proto.build_map_prep(0, 0x0000A000, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(model, proto.build_map_commit(0, 0x0000, 16))[1] == proto.Status.OK
 
     # Region 3 offsets 128..191 read redirect_meta ({u16 length, u8 flags, u8 gen}).
@@ -1154,16 +1400,38 @@ def test_read_region3_metadata_bounds_and_adjacent_window_rejection():
     assert st_meta0 == proto.Status.OK
     assert proto.parse_redirect_meta(d_meta0) == (16, proto.MAP_FLAG_COPY_FLASH, 1)
 
-    _, st_meta_last, d_meta_last = _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 188, 4))
+    _, st_meta_last, d_meta_last = _reply(
+        model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 188, 4)
+    )
     assert st_meta_last == proto.Status.OK
     assert proto.parse_redirect_meta(d_meta_last) == (0, 0, 0)
 
     # LT_READ bounds and argument validation across all regions.
-    assert _reply(model, proto.build_read(proto.READ_REGION_POOL, lt.JK08A_POOL_SIZE - 2, 4))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_read(proto.READ_REGION_SCALARS, lt.JK08A_SCALAR_SHADOW_SIZE - 2, 4))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_read(proto.READ_REGION_MS_LIMITERS, lt.JK08A_MS_LIMITER_SHADOW_SIZE - 2, 4))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 190, 4))[1] == proto.Status.ERR_BOUNDS
-    assert _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 192, 1))[1] == proto.Status.ERR_BOUNDS
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_POOL, lt.JK08A_POOL_SIZE - 2, 4))[1]
+        == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(
+            model, proto.build_read(proto.READ_REGION_SCALARS, lt.JK08A_SCALAR_SHADOW_SIZE - 2, 4)
+        )[1]
+        == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(
+            model,
+            proto.build_read(proto.READ_REGION_MS_LIMITERS, lt.JK08A_MS_LIMITER_SHADOW_SIZE - 2, 4),
+        )[1]
+        == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 190, 4))[1]
+        == proto.Status.ERR_BOUNDS
+    )
+    assert (
+        _reply(model, proto.build_read(proto.READ_REGION_REDIRECT_TABLE, 192, 1))[1]
+        == proto.Status.ERR_BOUNDS
+    )
     assert _reply(model, proto.build_read(proto.READ_REGION_POOL, 0, 0))[1] == proto.Status.ERR_ARG
     assert _reply(model, proto.build_read(proto.READ_REGION_POOL, 0, 5))[1] == proto.Status.ERR_ARG
     assert _reply(model, proto.build_read(4, 0, 1))[1] == proto.Status.ERR_ARG
@@ -1176,13 +1444,22 @@ def test_read_region3_metadata_bounds_and_adjacent_window_rejection():
     adj_model = lt.LiveTuningModel(config=adj_cfg)
     _unlock(adj_model)
 
-    assert _reply(adj_model, proto.build_map_prep(0, 0x0000A0FC, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(adj_model, proto.build_map_prep(0, 0x0000A0FC, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(adj_model, proto.build_map_commit(0, 0x0000, 4))[1] == proto.Status.OK
 
-    assert _reply(adj_model, proto.build_map_prep(1, 0x0000A100, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(adj_model, proto.build_map_prep(1, 0x0000A100, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(adj_model, proto.build_map_commit(1, 0x0004, 4))[1] == proto.Status.OK
 
-    assert _reply(adj_model, proto.build_map_prep(2, 0x0000A0FE, proto.MAP_FLAG_COPY_FLASH))[1] == proto.Status.OK
+    assert (
+        _reply(adj_model, proto.build_map_prep(2, 0x0000A0FE, proto.MAP_FLAG_COPY_FLASH))[1]
+        == proto.Status.OK
+    )
     assert _reply(adj_model, proto.build_map_commit(2, 0x0008, 4))[1] == proto.Status.ERR_BOUNDS
 
 
@@ -1276,9 +1553,7 @@ def test_ltcf_structural_tampering_rejected_fail_closed(
         lt.require_jk08a_structural_config(bad_cfg)
 
     with pytest.raises(ValueError, match=label):
-        live_tuning_compose.compose(
-            base=composed_base4, layout=layout, configuration=bad_cfg
-        )
+        live_tuning_compose.compose(base=composed_base4, layout=layout, configuration=bad_cfg)
 
     bad_profile = replace(
         build_rom.builtin_profile("JK08A"),
@@ -1286,13 +1561,9 @@ def test_ltcf_structural_tampering_rejected_fail_closed(
         live_tuning_explicit=True,
     )
     with pytest.raises(build_rom.BuildError, match=label):
-        build_rom.build_image(
-            target.stock_image.data, rom="JK08A", profile=bad_profile
-        )
+        build_rom.build_image(target.stock_image.data, rom="JK08A", profile=bad_profile)
 
-    composed5 = bytearray(
-        live_tuning_compose.compose(base=composed_base4, layout=layout).data
-    )
+    composed5 = bytearray(live_tuning_compose.compose(base=composed_base4, layout=layout).data)
     composed5[layout.configuration.start : layout.configuration.end] = bad_raw
     tampered_rom = bytes(jk08a_checksums.recalculate(composed5))
 

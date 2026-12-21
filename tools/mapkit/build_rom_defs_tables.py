@@ -274,13 +274,9 @@ def _title_word(word: str, *, is_edge: bool) -> str:
     if upper in _DTC_ACRONYMS:
         return upper
     if "/" in word:
-        return "/".join(
-            _title_word(part, is_edge=True) for part in word.split("/")
-        )
+        return "/".join(_title_word(part, is_edge=True) for part in word.split("/"))
     if "-" in word:
-        return "-".join(
-            _title_word(part, is_edge=True) for part in word.split("-")
-        )
+        return "-".join(_title_word(part, is_edge=True) for part in word.split("-"))
     low = word.lower()
     if not is_edge and low in _DTC_SMALL_WORDS:
         return low
@@ -304,8 +300,7 @@ def _format_dtc_short_title(note: str, dtc_code: str) -> str:
     tokens = cleaned.split()
     last_idx = len(tokens) - 1
     return " ".join(
-        _title_word(tok, is_edge=(idx == 0 or idx == last_idx))
-        for idx, tok in enumerate(tokens)
+        _title_word(tok, is_edge=(idx == 0 or idx == last_idx)) for idx, tok in enumerate(tokens)
     )
 
 
@@ -381,18 +376,13 @@ def _build_json_dtc_switches(
         has_attribute_switch = stock_attribute != disabled_attribute
 
         short = _format_dtc_short_title(record_info["note"], dtc_code)
-        title = (
-            f"DTC {dtc_code} - {short}"
-            if short
-            else f"DTC {dtc_code} [index {rec_index}]"
-        )
+        title = f"DTC {dtc_code} - {short}" if short else f"DTC {dtc_code} [index {rec_index}]"
         if title in used_dtc_titles:
             title = f"{title} [index {rec_index}]"
         used_dtc_titles.add(title)
 
         common_description = (
-            f"Internal DTC record {rec_index} "
-            f"({record_info['group']}): {record_info['note']}. "
+            f"Internal DTC record {rec_index} ({record_info['group']}): {record_info['note']}. "
         )
         if has_attribute_switch:
             desc = " ".join(
@@ -448,9 +438,7 @@ def _build_json_dtc_switches(
                 },
                 {
                     "name": "Disabled",
-                    "data_hex": definition_model.hex_bytes(
-                        bytes(definition_model.DTC_RECORD_SIZE)
-                    ),
+                    "data_hex": definition_model.hex_bytes(bytes(definition_model.DTC_RECORD_SIZE)),
                 },
             ]
             total_bytes = definition_model.DTC_RECORD_SIZE

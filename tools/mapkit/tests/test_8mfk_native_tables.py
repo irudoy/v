@@ -50,8 +50,7 @@ NAMES = {
 
 def _words(image, address):
     return [
-        int.from_bytes(image.data[at : at + 2], "big")
-        for at in range(address, address + 16, 2)
+        int.from_bytes(image.data[at : at + 2], "big") for at in range(address, address + 16, 2)
     ]
 
 
@@ -73,7 +72,11 @@ def test_registry_binds_the_word_curves_to_the_writer_literals(rom):
     axis_address, axis_sites = expected[AXIS]
     axis = axes[AXIS]
     assert (axis.address, axis.length, axis.storagetype, axis.kind) == (
-        axis_address, 8, "uint16", "rpm")
+        axis_address,
+        8,
+        "uint16",
+        "rpm",
+    )
     assert (axis.scale_expr, axis.scale_conf) == ("x*12.5", "code")
     assert _bindings(axis) == {(site, writer, 0) for site in axis_sites}
     for role in (BASE, CONDITIONAL):
@@ -81,10 +84,17 @@ def test_registry_binds_the_word_curves_to_the_writer_literals(rom):
         table = tables[role]
 
         assert (table.address, table.width, table.height, table.storagetype) == (
-            address, 8, 1, "uint16")
+            address,
+            8,
+            1,
+            "uint16",
+        )
         assert table.axis_x == (axis_address,)
         assert (table.units, table.scale_expr, table.scale_conf) == (
-            "deg after intake TDC", "x*4-590", "code")
+            "deg after intake TDC",
+            "x*4-590",
+            "code",
+        )
         assert table.name == NAMES[role]
         assert _bindings(table) == {(site, writer, 0) for site in sites}
 
@@ -93,9 +103,7 @@ def test_registry_binds_the_word_curves_to_the_writer_literals(rom):
 def test_apply_target_publishes_the_stock_word_curves(rom):
     expected = END_OF_INJECTION[rom]
     image = romkit.load(rom)
-    maps, axes, overrides = vq37_native_tables.apply_target(
-        rom, {}, {}, {"table": {}}, image
-    )
+    maps, axes, overrides = vq37_native_tables.apply_target(rom, {}, {}, {"table": {}}, image)
     axis_key = f"{expected[AXIS][0]:08x}"
 
     assert axes[axis_key]["values"] == AXIS_WORDS
@@ -117,14 +125,20 @@ def test_registry_refuses_a_byte_reading_of_a_word_curve(rom):
     # The relocated JK08A model reads eight uint8 cells, which cover half of
     # the word curve and miss its reviewed digest.
     table = next(
-        table for table in vq37_native_tables.load_registry()[rom].tables
+        table
+        for table in vq37_native_tables.load_registry()[rom].tables
         if table.identifier == BASE
     )
 
     with pytest.raises(vq37_native_tables.NativeTableError, match="values differ"):
         vq37_native_tables._verify_block(
-            rom, romkit.load(rom), f"{table.address:08x}", table.address,
-            table.width, "uint8", table.values_sha256,
+            rom,
+            romkit.load(rom),
+            f"{table.address:08x}",
+            table.address,
+            table.width,
+            "uint8",
+            table.values_sha256,
         )
 
 
@@ -133,6 +147,7 @@ def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
     expected = END_OF_INJECTION[rom]
     axis_address = expected[AXIS][0]
     from tools.mapkit import rom_defs_pack
+
     roms_by_id = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
     json_tables = {table["name"]: table for table in roms_by_id[rom]["tables"]}
 
@@ -140,25 +155,32 @@ def test_definitions_publish_the_word_curves_on_the_explicit_axis(rom):
         address = expected[role][0]
         jt = json_tables[NAMES[role]]
         assert (jt["type"], jt["storage_type"], jt["address"], jt["size_x"]) == (
-            "2D", "uint16", address, 8)
+            "2D",
+            "uint16",
+            address,
+            8,
+        )
         assert jt["scaling"]["expression"] == "x*4-590"
         jx = jt["x_axis"]
         assert (jx["kind"], jx["storage_type"], jx["address"], jx["length"]) == (
-            "rom", "uint16", axis_address, 8)
+            "rom",
+            "uint16",
+            axis_address,
+            8,
+        )
         assert jx["scaling"]["expression"] == "x*12.5"
 
 
 def test_jk08a_keeps_the_byte_curves_on_the_implicit_axis():
     from tools.mapkit import rom_defs_pack
+
     roms_by_id = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
     tables = {table["name"]: table for table in roms_by_id["JK08A"]["tables"]}
 
     for role, address in ((BASE, 0x12302), (CONDITIONAL, 0x1230A)):
         table = tables[NAMES[role]]
 
-        assert (table["storage_type"], table["address"], table["size_x"]) == (
-            "uint8", address, 8
-        )
+        assert (table["storage_type"], table["address"], table["size_x"]) == ("uint8", address, 8)
         assert table["x_axis"]["kind"] == "static"
 
 
@@ -202,11 +224,15 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
         ("intake_cvtc_target_main_word", "Intake CVTC Target - Main"),
         ("intake_cvtc_target_cold_word", "Intake CVTC Target - Cold"),
         ("intake_cvtc_target_high_detonation_word", "Intake CVTC Target - Main (High-Detonation)"),
-        ("intake_cvtc_target_cold_high_detonation_word", "Intake CVTC Target - Cold (High-Detonation)"),
+        (
+            "intake_cvtc_target_cold_high_detonation_word",
+            "Intake CVTC Target - Cold (High-Detonation)",
+        ),
     )
     cvtc_axes = ("intake_cvtc_target_word_bfs_axis", "intake_cvtc_target_word_rpm_axis")
     registry = vq37_native_tables.load_registry()
     from tools.mapkit import rom_defs_pack
+
     roms_by_id = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
 
     for rom, (base_addr, axis_addr, cond_addr) in expected_eoi.items():
@@ -227,9 +253,7 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
         assert reg_tables[BASE].pointer_bindings
         assert reg_tables[CONDITIONAL].pointer_bindings
         image = romkit.load(rom)
-        maps, axes, _overrides = vq37_native_tables.apply_target(
-            rom, {}, {}, {"table": {}}, image
-        )
+        maps, axes, _overrides = vq37_native_tables.apply_target(rom, {}, {}, {"table": {}}, image)
         assert f"{axis_addr:08x}" in axes
         assert f"{base_addr:08x}" in maps
         assert f"{cond_addr:08x}" in maps
@@ -244,20 +268,36 @@ def test_extended_sh7058_eoi_targets_publish_word_curves_on_explicit_axis():
                 assert reg_tables[role].pointer_bindings
                 assert f"{addr:08x}" in maps
                 jt = json_tables[label]
-                assert (jt["type"], jt["storage_type"], jt["address"], jt["size_x"], jt["size_y"]) == (
-                    "3D", "uint16", addr, 16, 16
-                )
+                assert (
+                    jt["type"],
+                    jt["storage_type"],
+                    jt["address"],
+                    jt["size_x"],
+                    jt["size_y"],
+                ) == ("3D", "uint16", addr, 16, 16)
                 assert jt["scaling"]["expression"] == "(x-32768)*0.5"
-                assert (jt["x_axis"]["address"], jt["x_axis"]["scaling"]["expression"]) == (bfs_a, "x*0.78125")
-                assert (jt["y_axis"]["address"], jt["y_axis"]["scaling"]["expression"]) == (rpm_a, "x*50")
+                assert (jt["x_axis"]["address"], jt["x_axis"]["scaling"]["expression"]) == (
+                    bfs_a,
+                    "x*0.78125",
+                )
+                assert (jt["y_axis"]["address"], jt["y_axis"]["scaling"]["expression"]) == (
+                    rpm_a,
+                    "x*50",
+                )
         for role, addr in ((BASE, base_addr), (CONDITIONAL, cond_addr)):
             jt = json_tables[NAMES[role]]
             assert (jt["type"], jt["storage_type"], jt["address"], jt["size_x"]) == (
-                "2D", "uint16", addr, 8
+                "2D",
+                "uint16",
+                addr,
+                8,
             )
             assert jt["scaling"]["expression"] == "x*4-590"
             jx = jt["x_axis"]
             assert (jx["kind"], jx["storage_type"], jx["address"], jx["length"]) == (
-                "rom", "uint16", axis_addr, 8
+                "rom",
+                "uint16",
+                axis_addr,
+                8,
             )
             assert jx["scaling"]["expression"] == "x*12.5"

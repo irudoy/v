@@ -153,7 +153,8 @@ def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), 
                     n.is_thunk = (r.is_thunk = 'true'),
                     n.is_external = (r.is_external = 'true')
                 """,
-                rom=rom, rows=func_stub_rows,
+                rom=rom,
+                rows=func_stub_rows,
             )
         reg_stub_rows = []
         for addr in sorted(needed_regs):
@@ -166,19 +167,23 @@ def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), 
                 MERGE (n:Reg {rom:$rom, addr:r.addr})
                 ON CREATE SET n.region = r.region, n.name = r.name
                 """,
-                rom=rom, rows=reg_stub_rows,
+                rom=rom,
+                rows=reg_stub_rows,
             )
     else:
         present = {
-            r["addr"] for r in tx.run(
-                "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs "
-                "RETURN n.addr AS addr",
-                rom=code_rom, addrs=func_addrs,
+            r["addr"]
+            for r in tx.run(
+                "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
+                rom=code_rom,
+                addrs=func_addrs,
             )
         }
         missing = sorted(set(func_addrs) - present)
         if missing:
-            raise LoadError(f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}")
+            raise LoadError(
+                f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}"
+            )
 
         # Some manual Reg nodes use base+offset addressing and have no direct xref. vars.csv may
         # legitimately introduce such a Reg; an arbitrary evidence target without a vars row
@@ -190,15 +195,17 @@ def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), 
                 MERGE (n:Reg {rom:$rom, addr:r.addr})
                 ON CREATE SET n.region = r.region, n.name = r.name
                 """,
-                rom=rom, rows=var_rows,
+                rom=rom,
+                rows=var_rows,
             )
         else:
             var_addrs = [r["addr"] for r in vars_]
             present_vars = {
-                r["addr"] for r in tx.run(
-                    "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs "
-                    "RETURN n.addr AS addr",
-                    rom=code_rom, addrs=var_addrs,
+                r["addr"]
+                for r in tx.run(
+                    "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
+                    rom=code_rom,
+                    addrs=var_addrs,
                 )
             }
             missing_vars = sorted(set(var_addrs) - present_vars)
@@ -211,10 +218,11 @@ def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), 
     for label, rows in (("Map", maps), ("Axis", axes)):
         addrs = [r["addr"] for r in rows]
         present = {
-            r["addr"] for r in tx.run(
-                f"MATCH (n:{label} {{rom:$rom}}) WHERE n.addr IN $addrs "
-                "RETURN n.addr AS addr",
-                rom=rom, addrs=addrs,
+            r["addr"]
+            for r in tx.run(
+                f"MATCH (n:{label} {{rom:$rom}}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
+                rom=rom,
+                addrs=addrs,
             )
         }
         missing = sorted(set(addrs) - present)
@@ -261,7 +269,9 @@ def project_properties(tx, rom, source_rom, funcs, vars_, maps, axes, code_rom=N
                 n.confidence = r.confidence, n.evidence = r.evidence,
                 n.annotation_source = $source_rom
             """,
-            rom=rom, source_rom=source_rom, rows=funcs,
+            rom=rom,
+            source_rom=source_rom,
+            rows=funcs,
         )
         tx.run(
             """
@@ -271,7 +281,9 @@ def project_properties(tx, rom, source_rom, funcs, vars_, maps, axes, code_rom=N
                 n.confidence = r.confidence, n.evidence = r.evidence,
                 n.annotation_source = $source_rom
             """,
-            rom=rom, source_rom=source_rom, rows=vars_,
+            rom=rom,
+            source_rom=source_rom,
+            rows=vars_,
         )
     tx.run(
         """
@@ -280,7 +292,9 @@ def project_properties(tx, rom, source_rom, funcs, vars_, maps, axes, code_rom=N
         SET n.evidence = r.evidence, n.scale_evidence = r.scale_evidence,
             n.annotation_source = $source_rom
         """,
-        rom=rom, source_rom=source_rom, rows=maps,
+        rom=rom,
+        source_rom=source_rom,
+        rows=maps,
     )
     tx.run(
         """
@@ -289,7 +303,9 @@ def project_properties(tx, rom, source_rom, funcs, vars_, maps, axes, code_rom=N
         SET n.scale_evidence = r.scale_evidence,
             n.annotation_source = $source_rom
         """,
-        rom=rom, source_rom=source_rom, rows=axes,
+        rom=rom,
+        source_rom=source_rom,
+        rows=axes,
     )
 
 
@@ -346,22 +362,25 @@ def project_edges(tx, rom, dependencies, code_rom=None):
             f"MATCH (n:{label} {{rom:$rom}})-[e:RESTS_ON]->() DELETE e",
             rom=rom,
         )
-    rows = [{
-        "source": dep.source.addr,
-        "source_prop": dep.source.prop,
-        "role": dep.role,
-        "target": dep.target_addr,
-        "target_prop": dep.target_prop,
-        "ref": dep.ref,
-        "source_label": dep.source.label,
-        "target_label": dep.target_label,
-    } for dep in dependencies]
+    rows = [
+        {
+            "source": dep.source.addr,
+            "source_prop": dep.source.prop,
+            "role": dep.role,
+            "target": dep.target_addr,
+            "target_prop": dep.target_prop,
+            "ref": dep.ref,
+            "source_label": dep.source.label,
+            "target_label": dep.target_label,
+        }
+        for dep in dependencies
+    ]
     for source_label in owned_sources:
         for target_label in ("Func", "Reg", "Map", "Axis"):
             part = [
-                row for row in rows
-                if row["source_label"] == source_label
-                and row["target_label"] == target_label
+                row
+                for row in rows
+                if row["source_label"] == source_label and row["target_label"] == target_label
             ]
             if not part:
                 continue
@@ -385,7 +404,9 @@ def actual_projection(tx, rom, code_rom=None):
     for source_label in ("Func", "Reg", "Map", "Axis"):
         src_rom = _owner_rom(rom, code_rom, source_label)
         for target_label in ("Func", "Reg", "Map", "Axis"):
-            dst_rom = code_rom if source_label in CODE_LABELS else _owner_rom(rom, code_rom, target_label)
+            dst_rom = (
+                code_rom if source_label in CODE_LABELS else _owner_rom(rom, code_rom, target_label)
+            )
             rows = tx.run(
                 f"""
                 MATCH (a:{source_label} {{rom:$src_rom}})-[e:RESTS_ON]->
@@ -397,16 +418,19 @@ def actual_projection(tx, rom, code_rom=None):
                 src_rom=src_rom,
                 dst_rom=dst_rom,
             )
-            actual.extend((
-                source_label,
-                row["source"],
-                row["source_prop"] or "",
-                row["role"] or "",
-                target_label,
-                row["target"],
-                row["target_prop"] or "",
-                row["ref"] or "",
-            ) for row in rows)
+            actual.extend(
+                (
+                    source_label,
+                    row["source"],
+                    row["source_prop"] or "",
+                    row["role"] or "",
+                    target_label,
+                    row["target"],
+                    row["target_prop"] or "",
+                    row["ref"] or "",
+                )
+                for row in rows
+            )
     return actual
 
 
@@ -415,8 +439,10 @@ def exact_audit(tx, rom, dependencies, code_rom=None):
     actual = actual_projection(tx, rom, code_rom=code_rom)
     diff = compare_projection(expected, actual)
     if not diff.clean:
+
         def sample(counter):
             return list(counter.items())[:10]
+
         raise LoadError(
             "RESTS_ON projection differs from its source: "
             f"missing={sample(diff.missing)}, extra={sample(diff.extra)}, "
@@ -429,35 +455,35 @@ def exact_audit(tx, rom, dependencies, code_rom=None):
 def report_analysis(claims, dependencies, levels, grounded, gaps):
     analysis = analyze_claims(levels, dependencies, grounded)
     declared_code = {
-        claim: level for claim, level in levels.items()
-        if level in ("code", "silicon")
+        claim: level for claim, level in levels.items() if level in ("code", "silicon")
     }
     below = {
         claim: effective
         for claim, effective in analysis.below_declared(levels).items()
         if claim in declared_code
     }
-    ungrounded = [
-        claim for claim in declared_code if not analysis.grounded[claim]
-    ]
+    ungrounded = [claim for claim in declared_code if not analysis.grounded[claim]]
     source_keys = {item["claim"] for item in claims}
-    report_only = {
-        item["claim"] for item in claims if not item["strict"]
-    }
+    report_only = {item["claim"] for item in claims if not item["strict"]}
     debt = sorted(
-        claim for claim in report_only
-        if claim in declared_code and not analysis.grounded[claim]
+        claim for claim in report_only if claim in declared_code and not analysis.grounded[claim]
     )
 
     roles = Counter(dep.role for dep in dependencies)
     targets = Counter(dep.target_label for dep in dependencies)
-    print(f"  :RESTS_ON: {len(dependencies)} "
-          f"(targets: {', '.join(f'{k}={n}' for k, n in targets.most_common())})")
+    print(
+        f"  :RESTS_ON: {len(dependencies)} "
+        f"(targets: {', '.join(f'{k}={n}' for k, n in targets.most_common())})"
+    )
     print("  by role: " + ", ".join(f"{k}={n}" for k, n in roles.most_common()))
-    print(f"  ranked claims: {len(levels)}; source claims: {len(source_keys)}; "
-          f"cyclic SCCs: {len(analysis.cyclic_components)}")
-    print(f"  effective below declared for code/silicon: {len(below)}; "
-          f"without grounding: {len(ungrounded)}")
+    print(
+        f"  ranked claims: {len(levels)}; source claims: {len(source_keys)}; "
+        f"cyclic SCCs: {len(analysis.cyclic_components)}"
+    )
+    print(
+        f"  effective below declared for code/silicon: {len(below)}; "
+        f"without grounding: {len(ungrounded)}"
+    )
     print(f"  report-only debt for Map/Axis code without grounding: {len(debt)}")
     if gaps:
         print(f"  catalog gaps: {len(gaps)}")
@@ -465,8 +491,7 @@ def report_analysis(claims, dependencies, levels, grounded, gaps):
         print("  weakest links (first 10):")
         for claim in sorted(below)[:10]:
             weak = analysis.weakest[claim]
-            print(f"    {claim.short()} {levels[claim]} -> {below[claim]} "
-                  f"through {weak.short()}")
+            print(f"    {claim.short()} {levels[claim]} -> {below[claim]} through {weak.short()}")
     if analysis.ungrounded_cycles:
         print(f"  ungrounded cycles: {len(analysis.ungrounded_cycles)}")
     return analysis
@@ -475,17 +500,24 @@ def report_analysis(claims, dependencies, levels, grounded, gaps):
 def load(driver, rom, paths, root, code_rom=None, l0_dir=None):
     """Load reviewed claims from views of the compiler's current model."""
     code_rom = code_rom or rom
-    model = rom_sources.resolve(rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv")
+    model = rom_sources.resolve(
+        rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv"
+    )
     rom_sources.verify_image_binding(model, root / "rom-images/roms.csv")
     funcs = rom_sources.materialize_rows(model, "Func", read_rows(paths["Func"], FUNC_FIELDS))
     vars_ = rom_sources.materialize_rows(model, "Reg", read_rows(paths["Reg"], VAR_FIELDS))
     maps = rom_sources.materialize_rows(model, "Map", read_rows(paths["Map"], MAP_FIELDS))
     axes = rom_sources.materialize_rows(model, "Axis", read_rows(paths["Axis"], AXIS_FIELDS))
     check_func_contracts(funcs, paths["Func"])
-    claims = source_claims(rom, [
-        ("Func", funcs, paths["Func"]), ("Reg", vars_, paths["Reg"]),
-        ("Map", maps, paths["Map"]), ("Axis", axes, paths["Axis"]),
-    ])
+    claims = source_claims(
+        rom,
+        [
+            ("Func", funcs, paths["Func"]),
+            ("Reg", vars_, paths["Reg"]),
+            ("Map", maps, paths["Map"]),
+            ("Axis", axes, paths["Axis"]),
+        ],
+    )
 
     print(
         f"Provenance layer {rom}: annotation source={model.source}, "
@@ -499,13 +531,22 @@ def load(driver, rom, paths, root, code_rom=None, l0_dir=None):
         tx = session.begin_transaction()
         try:
             ensure_sources(
-                tx, rom, funcs, vars_, maps, axes,
-                code_rom=code_rom, claims=claims, l0_dir=l0_dir,
+                tx,
+                rom,
+                funcs,
+                vars_,
+                maps,
+                axes,
+                code_rom=code_rom,
+                claims=claims,
+                l0_dir=l0_dir,
             )
             project_properties(tx, rom, model.source, funcs, vars_, maps, axes, code_rom=code_rom)
             for label, rows in (("Func", funcs), ("Reg", vars_), ("Map", maps), ("Axis", axes)):
                 check_source_claim_properties(tx, rom, label, rows, code_rom=code_rom)
-            dependencies, gaps, levels, grounded = resolve_dependencies(tx, rom, claims, code_rom=code_rom)
+            dependencies, gaps, levels, grounded = resolve_dependencies(
+                tx, rom, claims, code_rom=code_rom
+            )
             require_no_gaps(gaps)
             project_edges(tx, rom, dependencies, code_rom=code_rom)
             exact_audit(tx, rom, dependencies, code_rom=code_rom)

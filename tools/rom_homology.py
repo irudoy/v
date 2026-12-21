@@ -141,9 +141,7 @@ def _row_stage(row: dict[str, str], has_stage: bool, path: Path) -> str:
     return stage
 
 
-def load_images(
-    path: Path = IMAGE_REGISTRY, *, include_parked: bool = False
-) -> dict[str, Image]:
+def load_images(path: Path = IMAGE_REGISTRY, *, include_parked: bool = False) -> dict[str, Image]:
     path = Path(path)
     try:
         with path.open(newline="", encoding="utf-8") as source:
@@ -184,9 +182,7 @@ def load_images(
         actual = hashlib.sha256(data).hexdigest()
         expected = row.get("sha256", "")
         if actual != expected:
-            raise HomologyError(
-                f"{image_path}: SHA-256 is {actual}, expected {expected}"
-            )
+            raise HomologyError(f"{image_path}: SHA-256 is {actual}, expected {expected}")
         images[label] = Image(
             label=label,
             path=image_path,
@@ -285,12 +281,8 @@ def validate_layouts(row, context, seen):
 
 
 def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
-    active_images = {
-        label: image for label, image in images.items() if image.stage == STAGE_ACTIVE
-    }
-    parked_labels = {
-        label for label, image in images.items() if image.stage == STAGE_PARKED
-    }
+    active_images = {label: image for label, image in images.items() if image.stage == STAGE_ACTIVE}
+    parked_labels = {label for label, image in images.items() if image.stage == STAGE_PARKED}
     declared = []
     allowed_kinds = {"exact-code", "near-code", "distinct-code"}
     required = {
@@ -314,8 +306,7 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
         missing = required - set(row)
         if missing or unknown:
             raise HomologyError(
-                f"{context}: fields differ; missing={sorted(missing)}; "
-                f"extra={sorted(unknown)}"
+                f"{context}: fields differ; missing={sorted(missing)}; extra={sorted(unknown)}"
             )
         if "l0" in row and type(row["l0"]) is not bool:
             raise HomologyError(f"{context}: l0 must be a boolean")
@@ -341,10 +332,7 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
             or not row["mcu"].strip()
             or type(row["flash_size"]) is not int
             or not isinstance(row["software_ids"], list)
-            or any(
-                not isinstance(item, str) or not item.strip()
-                for item in row["software_ids"]
-            )
+            or any(not isinstance(item, str) or not item.strip() for item in row["software_ids"])
             or type(row["same_address_inheritance"]) is not bool
             or not isinstance(row["evidence"], str)
             or not row["evidence"].strip()
@@ -360,14 +348,10 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
         if row["kind"] == "exact-code":
             if not exact_ranges or not calibration_region:
                 raise HomologyError(
-                    f"{context}: exact-code families require exact_ranges and "
-                    "calibration_region"
+                    f"{context}: exact-code families require exact_ranges and calibration_region"
                 )
             canonical = active_images[row["canonical"]].data
-            parsed = [
-                _parse_range(value, f"{context}.exact_ranges")
-                for value in exact_ranges
-            ]
+            parsed = [_parse_range(value, f"{context}.exact_ranges") for value in exact_ranges]
             if parsed != sorted(parsed) or any(
                 left[1] > right[0] for left, right in zip(parsed, parsed[1:])
             ):
@@ -382,9 +366,7 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
                             f"in declared exact range 0x{start:06x}:0x{end:06x}"
                         )
         elif exact_ranges or calibration_region:
-            raise HomologyError(
-                f"{context}: only exact-code families may declare exact ranges"
-            )
+            raise HomologyError(f"{context}: only exact-code families may declare exact ranges")
 
     if len(declared) != len(set(declared)):
         raise HomologyError(f"{path}: a ROM belongs to more than one family")
@@ -398,24 +380,16 @@ def validate_families(images, families, path: Path = HOMOLOGY_REGISTRY):
 
 def validate_parked(images: dict[str, Image], path: Path = IMAGE_REGISTRY):
     """Enforce the lightweight intake gate on every parked stock ROM."""
-    parked = [
-        images[label]
-        for label in sorted(images)
-        if images[label].stage == STAGE_PARKED
-    ]
+    parked = [images[label] for label in sorted(images) if images[label].stage == STAGE_PARKED]
     if not parked:
         return
 
     for image in parked:
         context = f"{path} parked {image.label}"
         if len(image.data) not in SUPPORTED_FLASH_SIZES:
-            raise HomologyError(
-                f"{context}: unsupported flash size 0x{len(image.data):x}"
-            )
+            raise HomologyError(f"{context}: unsupported flash size 0x{len(image.data):x}")
         sidecar = image.path.with_name(image.path.name + ".md5")
-        expected_md5 = (
-            f"{hashlib.md5(image.data).hexdigest()} *{image.path.name}\n"
-        )
+        expected_md5 = f"{hashlib.md5(image.data).hexdigest()} *{image.path.name}\n"
         try:
             actual_md5 = sidecar.read_text(encoding="ascii")
         except OSError as error:
@@ -459,27 +433,19 @@ def validate_software_ids(images, families, path: Path = HOMOLOGY_REGISTRY):
         context = f"{path} [family.{key}]"
         declared = row["software_ids"]
         if not declared:
-            raise HomologyError(
-                f"{context}: software_ids must name at least one identifier"
-            )
+            raise HomologyError(f"{context}: software_ids must name at least one identifier")
         carried = {
             member: {block for block in read_identity(images[member].data)[1] if block}
             for member in row["members"]
         }
         unseen = sorted(
-            value
-            for value in declared
-            if not any(value in found for found in carried.values())
+            value for value in declared if not any(value in found for found in carried.values())
         )
         if unseen:
             raise HomologyError(f"{context}: no member image carries {unseen}")
-        unnamed = sorted(
-            member for member, found in carried.items() if not found & set(declared)
-        )
+        unnamed = sorted(member for member, found in carried.items() if not found & set(declared))
         if unnamed:
-            raise HomologyError(
-                f"{context}: members {unnamed} carry no declared identifier"
-            )
+            raise HomologyError(f"{context}: members {unnamed} carry no declared identifier")
 
 
 def validate_relationships(families, relationships, path: Path = HOMOLOGY_REGISTRY):
@@ -518,8 +484,9 @@ def validate_relationships(families, relationships, path: Path = HOMOLOGY_REGIST
             raise HomologyError(f"{context}: invalid relationship metadata")
 
 
-def build_report(image_registry=IMAGE_REGISTRY, homology_registry=HOMOLOGY_REGISTRY, *,
-                 homology_text=None):
+def build_report(
+    image_registry=IMAGE_REGISTRY, homology_registry=HOMOLOGY_REGISTRY, *, homology_text=None
+):
     """Render a validated report, including a proposed registry without writing it."""
     images = load_images(image_registry, include_parked=True)
     settings, families, relationships = load_homology(homology_registry, text=homology_text)
@@ -528,9 +495,7 @@ def build_report(image_registry=IMAGE_REGISTRY, homology_registry=HOMOLOGY_REGIS
     validate_relationships(families, relationships, homology_registry)
     validate_parked(images, image_registry)
     return render_csv(
-        measure_pairs(
-            images, settings, anchors=anchor_labels(families), families=families
-        )
+        measure_pairs(images, settings, anchors=anchor_labels(families), families=families)
     )
 
 
@@ -565,8 +530,9 @@ def main(argv=None):
             try:
                 check_report(args.output, report)
             except HomologyError as error:
-                raise HomologyError(f"{error}; regenerate with "
-                                    f"{Path(__file__).relative_to(ROOT)}") from error
+                raise HomologyError(
+                    f"{error}; regenerate with {Path(__file__).relative_to(ROOT)}"
+                ) from error
             print(f"status=PASS report={args.output} pairs={report.count(chr(10)) - 1}")
         else:
             args.output.parent.mkdir(parents=True, exist_ok=True)

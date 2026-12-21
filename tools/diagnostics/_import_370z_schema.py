@@ -169,10 +169,7 @@ def source_fragment(
     heading: str = "",
 ) -> dict[str, object]:
     fragment = {
-        "id": (
-            f"{document_id(relative_path)}:"
-            f"l{line_start:04d}-l{line_end:04d}:{slug(kind)}"
-        ),
+        "id": (f"{document_id(relative_path)}:l{line_start:04d}-l{line_end:04d}:{slug(kind)}"),
         "dataset_id": DATASET_ID,
         "document_id": document_id(relative_path),
         "line_start": line_start,
@@ -201,9 +198,7 @@ def read_csv_rows(
             end = reader.line_num
             previous_line = end
             normalized = {
-                str(key): (value or "").strip()
-                for key, value in row.items()
-                if key is not None
+                str(key): (value or "").strip() for key, value in row.items() if key is not None
             }
             text = json.dumps(normalized, ensure_ascii=False, sort_keys=True)
             fragment = source_fragment(
@@ -342,9 +337,7 @@ def build_parameters_and_requests(
     requests: list[dict[str, object]] = []
     fragments: list[dict[str, object]] = []
 
-    consult_rows, source_fragments = read_csv_rows(
-        source_root, "candata/consult.csv"
-    )
+    consult_rows, source_fragments = read_csv_rows(source_root, "candata/consult.csv")
     fragments.extend(source_fragments)
     for row in consult_rows:
         name = row["Monitor Item"]
@@ -372,9 +365,7 @@ def build_parameters_and_requests(
             )
         )
 
-    extended_rows, source_fragments = read_csv_rows(
-        source_root, "candata/extended_pids.csv"
-    )
+    extended_rows, source_fragments = read_csv_rows(source_root, "candata/extended_pids.csv")
     fragments.extend(source_fragments)
     for row in extended_rows:
         pid = row["PID"].upper()
@@ -415,9 +406,7 @@ def build_parameters_and_requests(
             )
         )
 
-    standard_rows, source_fragments = read_csv_rows(
-        source_root, "candata/standard_pids.csv"
-    )
+    standard_rows, source_fragments = read_csv_rows(source_root, "candata/standard_pids.csv")
     fragments.extend(source_fragments)
     for row in standard_rows:
         pid = row["PID"].upper()

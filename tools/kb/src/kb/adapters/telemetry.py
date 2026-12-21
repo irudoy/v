@@ -49,9 +49,17 @@ WIRE_KEYS = (
     "watch_max_bytes_per_group",
 )
 ADDRESS_KEYS = ("table_address", "table_end", "configuration_address", "state_address")
-DOCUMENT_KEYS = frozenset({
-    "schema_version", "rom", "mailbox", "frame", "field", *WIRE_KEYS, *ADDRESS_KEYS,
-})
+DOCUMENT_KEYS = frozenset(
+    {
+        "schema_version",
+        "rom",
+        "mailbox",
+        "frame",
+        "field",
+        *WIRE_KEYS,
+        *ADDRESS_KEYS,
+    }
+)
 FRAME_KEYS = frozenset({"frame", "name", "rate_div", "phase"})
 FIELD_KEYS = frozenset({"name", "frame", "offset", "width", "source", "kind", "signed", "scale"})
 OPTIONAL_FIELD_KEYS = frozenset({"dashboard"})
@@ -92,7 +100,7 @@ def parse_scale(text, units):
         return keys
     for key, prefix in NAMED.items():
         if text.startswith(prefix):
-            entries = [ENTRY.fullmatch(item) for item in text[len(prefix):].split(", ")]
+            entries = [ENTRY.fullmatch(item) for item in text[len(prefix) :].split(", ")]
             if all(entries):
                 return {key: [{key: int(item[1]), "name": item[2].lower()} for item in entries]}
     return None
@@ -118,7 +126,9 @@ def declare(b, root):
 def declare_profile(b, document, regions, src):
     if document.get("schema_version") != SCHEMA_VERSION:
         b.issue(
-            "schema", src, "schema_version",
+            "schema",
+            src,
+            "schema_version",
             f"schema_version {document.get('schema_version')!r}; the adapter reads {SCHEMA_VERSION}",
         )
         return
@@ -131,19 +141,31 @@ def declare_profile(b, document, regions, src):
     for index, item in enumerate(document.get("frame", ())):
         if set(item) != FRAME_KEYS:
             b.issue(
-                "schema", src, f"frame.{item.get('frame', index)}",
+                "schema",
+                src,
+                f"frame.{item.get('frame', index)}",
                 f"keys {sorted(item)}; the adapter reads {sorted(FRAME_KEYS)}",
             )
             continue
         frames.append(dict(item))
-    b.entity("feature", FEATURE, src, props={
-        **{name: document[name] for name in WIRE_KEYS if name in document},
-        "frames": frames,
-    })
-    b.target(FEATURE, CANONICAL, src, props={
-        "mailbox_index": document.get("mailbox"),
-        **{name: hexed(document[name]) for name in ADDRESS_KEYS if name in document},
-    })
+    b.entity(
+        "feature",
+        FEATURE,
+        src,
+        props={
+            **{name: document[name] for name in WIRE_KEYS if name in document},
+            "frames": frames,
+        },
+    )
+    b.target(
+        FEATURE,
+        CANONICAL,
+        src,
+        props={
+            "mailbox_index": document.get("mailbox"),
+            **{name: hexed(document[name]) for name in ADDRESS_KEYS if name in document},
+        },
+    )
     units = frozenset(b.config.get("vocab", {}).get("unit", ()))
     owners = b.stash.get("signal_fields", {})
     scaled = b.stash.setdefault("telemetry_units", set())
@@ -188,7 +210,9 @@ def declare_profile(b, document, regions, src):
                 parsed = parse_scale(item["scale"], units)
             if parsed is None:
                 b.issue(
-                    "fields", src, subject,
+                    "fields",
+                    src,
+                    subject,
                     f"scale {item['scale']!r} gives the source meaning no keys",
                 )
             else:
@@ -209,7 +233,9 @@ def declare_profile(b, document, regions, src):
     for name, signal in sorted(owners.items()):
         if name not in seen:
             b.issue(
-                "references", src, f"signal.{signal}",
+                "references",
+                src,
+                f"signal.{signal}",
                 f"current field {name} is no field of the profile",
             )
 
@@ -220,7 +246,9 @@ def _ecu_source(b, item, src, subject):
     inside = any(start <= address < end for start, end, _ in b.stash.get("feature_ram", ()))
     if kind is None or inside:
         b.issue(
-            "fields", src, subject,
+            "fields",
+            src,
+            subject,
             f"ecu_ram source {address:08x} lies outside the RAM and peripherals of the stock program",
         )
         return None
@@ -239,7 +267,9 @@ def _allocation(b, item, spans, src, subject):
     )
     if owner is None:
         b.issue(
-            "fields", src, subject,
+            "fields",
+            src,
+            subject,
             f"{item['kind']} source {address:08x} lies outside "
             f"{', '.join(f'{start:08x}-{end:08x}' for start, end, _ in spans)}",
         )
@@ -249,7 +279,9 @@ def _allocation(b, item, spans, src, subject):
     allocations = b.target(owner, CANONICAL, src).props.setdefault("allocations", {})
     if allocations.setdefault(name, entry) != entry:
         b.issue(
-            "audit", src, f"{owner}.{name}",
+            "audit",
+            src,
+            f"{owner}.{name}",
             f"allocation {entry} disagrees with {allocations[name]}",
         )
     return f"{owner}.{name}"
@@ -286,8 +318,9 @@ TOKEN = re.compile(r"x|\d+(?:\.\d+)?|[-+*/]")
 def fields(model):
     """The field entities in wire order: by frame, then byte offset."""
     found = [entity for (kind, _), entity in sorted(model.entities.items()) if kind == "field"]
-    return sorted(found, key=lambda entity: (entity.props.get("frame", -1),
-                                             entity.props.get("offset", -1)))
+    return sorted(
+        found, key=lambda entity: (entity.props.get("frame", -1), entity.props.get("offset", -1))
+    )
 
 
 def scale_text(props):
@@ -401,10 +434,15 @@ def _block(header, item, order, subject, optional=False):
     blocks = ["\n".join(lines)]
     table = header.strip("[]") if header else None
     if item.get("dashboard"):
-        blocks.append(_block(
-            f"[{table}.dashboard]", item["dashboard"], DASHBOARD_ORDER,
-            f"{subject}.dashboard", optional=True,
-        ))
+        blocks.append(
+            _block(
+                f"[{table}.dashboard]",
+                item["dashboard"],
+                DASHBOARD_ORDER,
+                f"{subject}.dashboard",
+                optional=True,
+            )
+        )
     return "\n\n".join(blocks)
 
 
@@ -453,4 +491,5 @@ def scale_changes(text, document):
 def profile(root=repo.ROOT):
     """The text of `patches/can-telemetry-profile.toml` from the model."""
     from kb import compile
+
     return render_profile(profile_document(compile.cached(root)))

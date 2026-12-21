@@ -45,9 +45,7 @@ IDENTITY_STATEMENTS = {
         ".word TELEMETRY_MAX_BASE_CAN_ID",
         ".word TELEMETRY_SCHEMA_CRC",
     ),
-    "control": (
-        "add TELEMETRY_CONTROL_CAN_ID_OFFSET,r0",
-    ),
+    "control": ("add TELEMETRY_CONTROL_CAN_ID_OFFSET,r0",),
 }
 
 
@@ -68,10 +66,7 @@ def render_payloads(layout, blobs):
         blob = layout_model.validate_assembled_blob(unit, blobs[unit.key])
         encoded = blob.hex()
         lines.extend((f'{unit.key} = """',))
-        lines.extend(
-            encoded[index : index + 64]
-            for index in range(0, len(encoded), 64)
-        )
+        lines.extend(encoded[index : index + 64] for index in range(0, len(encoded), 64))
         lines.append('"""')
     return "\n".join(lines) + "\n"
 
@@ -255,11 +250,19 @@ def _validate_identity_symbols(source, unit_key):
 def _validate_wrappers(parsed):
     texts = _texts(parsed)
     if texts[:13] != [
-        "sts.l pr,@-r15", "mov.l @(telemetry_main_stock,pc),r0",
-        "jsr @r0", "nop",
-        "mov.l @(telemetry_control_poll_entry,pc),r0", "jsr @r0", "nop",
+        "sts.l pr,@-r15",
+        "mov.l @(telemetry_main_stock,pc),r0",
+        "jsr @r0",
+        "nop",
+        "mov.l @(telemetry_control_poll_entry,pc),r0",
+        "jsr @r0",
+        "nop",
         "mov.l @(telemetry_capture_entry,pc),r0",
-        "jsr @r0", "nop", "lds.l @r15+,pr", "rts", "nop",
+        "jsr @r0",
+        "nop",
+        "lds.l @r15+,pr",
+        "rts",
+        "nop",
     ]:
         raise ValueError("main telemetry wrapper ABI differs")
     if (
@@ -282,19 +285,28 @@ def _validate_capture(parsed):
         raise ValueError("capture idle-start path differs")
     if texts.count("mov.w r0,@r1") != 1:
         raise ValueError("request path must write TXPR exactly once")
-    if not _contains(texts, [
-        "mov.l @(telemetry_mailbox_ctrl,pc),r5",
-        "mov.w @r4+,r0",
-        "mov.w r0,@r5",
-        "add 0x8,r5",
-    ]):
+    if not _contains(
+        texts,
+        [
+            "mov.l @(telemetry_mailbox_ctrl,pc),r5",
+            "mov.w @r4+,r0",
+            "mov.w r0,@r5",
+            "add 0x8,r5",
+        ],
+    ):
         raise ValueError("request_frame must reprogram mailbox CONTROL0 before copying data")
     for required in (
-        "telemetry_capture_due", "telemetry_capture_busy_bank",
-        "telemetry_capture_idle", "telemetry_watch_slot", "telemetry_crc16",
-        "telemetry_build_bank", "telemetry_emit_core_frame",
-        "telemetry_build_margin_rearm_loop", "telemetry_knock_margin_wrapper",
-        "telemetry_request_frame", "telemetry_build_watch",
+        "telemetry_capture_due",
+        "telemetry_capture_busy_bank",
+        "telemetry_capture_idle",
+        "telemetry_watch_slot",
+        "telemetry_crc16",
+        "telemetry_build_bank",
+        "telemetry_emit_core_frame",
+        "telemetry_build_margin_rearm_loop",
+        "telemetry_knock_margin_wrapper",
+        "telemetry_request_frame",
+        "telemetry_build_watch",
         "telemetry_build_watch_corrupt",
     ):
         if required not in parsed.labels:
@@ -304,7 +316,11 @@ def _validate_capture(parsed):
 def _validate_completion(parsed):
     texts = _texts(parsed)
     prologue = [f"mov.l r{index},@-r15" for index in range(8)] + ["sts.l pr,@-r15"]
-    epilogue = ["lds.l @r15+,pr"] + [f"mov.l @r15+,r{index}" for index in range(7, -1, -1)] + ["rte", "nop"]
+    epilogue = (
+        ["lds.l @r15+,pr"]
+        + [f"mov.l @r15+,r{index}" for index in range(7, -1, -1)]
+        + ["rte", "nop"]
+    )
     if texts[:9] != prologue:
         raise ValueError("SLE1 handler register prologue differs")
     restore = texts.index("lds.l @r15+,pr")
@@ -315,9 +331,11 @@ def _validate_completion(parsed):
     if texts.count("mov.w r5,@r6") != 2 or texts.count("mov.w r5,@r4") != 2:
         raise ValueError("mailbox 28 and mailbox 26 acknowledgment counts differ")
     for required in (
-        "telemetry_queue_corrupt", "telemetry_control_dispatch",
+        "telemetry_queue_corrupt",
+        "telemetry_control_dispatch",
         "telemetry_cmd_watch_slot",
-        "telemetry_cmd_watch_commit", "telemetry_cmd_fail",
+        "telemetry_cmd_watch_commit",
+        "telemetry_cmd_fail",
     ):
         if required not in parsed.labels:
             raise ValueError(f"completion lacks {required}")
@@ -339,30 +357,37 @@ def _validate_control(parsed):
         raise ValueError("control poll must clear RXPR, RFPR, UMSR on both paths")
     if texts.count("tst 0x8,r0") != 1:
         raise ValueError("control poll must reject extended ID frames")
-    if not _contains(texts, [
-        "mov.w @(0x8,r4),r0",
-        "shll16 r0",
-        "mov r0,r1",
-        "mov.w @(0xa,r4),r0",
-        "extu.w r0,r0",
-        "or r0,r1",
-        "mov.w @(0xc,r4),r0",
-        "shll16 r0",
-        "mov r0,r5",
-        "mov.w @(0xe,r4),r0",
-        "extu.w r0,r0",
-        "or r0,r5",
-        "mov r1,r4",
-    ]):
+    if not _contains(
+        texts,
+        [
+            "mov.w @(0x8,r4),r0",
+            "shll16 r0",
+            "mov r0,r1",
+            "mov.w @(0xa,r4),r0",
+            "extu.w r0,r0",
+            "or r0,r1",
+            "mov.w @(0xc,r4),r0",
+            "shll16 r0",
+            "mov r0,r5",
+            "mov.w @(0xe,r4),r0",
+            "extu.w r0,r0",
+            "or r0,r5",
+            "mov r1,r4",
+        ],
+    ):
         raise ValueError("control poll must read HCAN-II MB31 data via 16-bit mov.w accesses")
     for text in texts:
         if text.startswith("mov.l @(0x") and ",r4)," in text:
             raise ValueError(f"prohibited 32-bit mov.l on HCAN-II MB31: {text}")
     for required in (
-        "telemetry_control_init_return", "telemetry_control_poll_data",
-        "telemetry_control_poll_clear", "telemetry_control_start",
-        "telemetry_control_stop", "telemetry_control_autostart",
-        "telemetry_control_watch_clear", "telemetry_control_ecu_dispatch",
+        "telemetry_control_init_return",
+        "telemetry_control_poll_data",
+        "telemetry_control_poll_clear",
+        "telemetry_control_start",
+        "telemetry_control_stop",
+        "telemetry_control_autostart",
+        "telemetry_control_watch_clear",
+        "telemetry_control_ecu_dispatch",
         "telemetry_control_record_status",
     ):
         if required not in parsed.labels:
@@ -441,26 +466,22 @@ def validate_assembly_sources(layout=None):
             raise ValueError(f"{unit.key}: long literal contract differs")
         if unit.key in expected_words:
             published = common._word_literals(parsed)
-            carried = {
-                label: published.get(label)
-                for label in expected_words[unit.key]
-            }
+            carried = {label: published.get(label) for label in expected_words[unit.key]}
             if carried != expected_words[unit.key]:
-                raise ValueError(
-                    f"{unit.key}: wire identity literals differ from the manifest"
-                )
+                raise ValueError(f"{unit.key}: wire identity literals differ from the manifest")
         if unit.key == "wrappers":
             _validate_wrappers(parsed)
         elif unit.key == "capture":
             _validate_capture(parsed)
             _validate_identity_symbols(source, unit.key)
-            if not _contains(_texts(parsed), [
-                "mov.b @(0x2,r4),r0",
-                f"cmp/eq 0x{identity['version']:x},r0",
-            ]):
-                raise ValueError(
-                    "capture: protocol version guard differs from the manifest"
-                )
+            if not _contains(
+                _texts(parsed),
+                [
+                    "mov.b @(0x2,r4),r0",
+                    f"cmp/eq 0x{identity['version']:x},r0",
+                ],
+            ):
+                raise ValueError("capture: protocol version guard differs from the manifest")
         elif unit.key == "completion":
             _validate_completion(parsed)
         elif unit.key == "control":
@@ -490,13 +511,15 @@ def validate_instruction_semantics(layout, parsed_by_unit, blobs):
     audits = []
     for unit in layout.assembly_units:
         blob = layout_model.validate_assembled_blob(unit, blobs[unit.key])
-        audits.append(common.validate_source_blob(
-            parsed_by_unit[unit.key],
-            blob,
-            unit.span.start,
-            addresses,
-            allow_tail_restore=False,
-        ))
+        audits.append(
+            common.validate_source_blob(
+                parsed_by_unit[unit.key],
+                blob,
+                unit.span.start,
+                addresses,
+                allow_tail_restore=False,
+            )
+        )
     return common.InstructionAudit(
         instructions=sum(item.instructions for item in audits),
         delayed_transfers=sum(item.delayed_transfers for item in audits),

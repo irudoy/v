@@ -19,15 +19,19 @@ PRND_ID = 0x421
 DASHBOARD_STATE_ID = 0x551
 DEFAULT_BITRATE = 500_000
 BASE_TICK_SECONDS = can_telemetry.TICK_SECONDS
-OBSERVED_IDS = tuple(dict.fromkeys((
-    *stock.STOCK_IDS,
-    TCM_GEAR_ID,
-    STOCK_RPM_ID,
-    ASCD_BUTTON_ID,
-    VEHICLE_SPEED_ID,
-    PRND_ID,
-    DASHBOARD_STATE_ID,
-)))
+OBSERVED_IDS = tuple(
+    dict.fromkeys(
+        (
+            *stock.STOCK_IDS,
+            TCM_GEAR_ID,
+            STOCK_RPM_ID,
+            ASCD_BUTTON_ID,
+            VEHICLE_SPEED_ID,
+            PRND_ID,
+            DASHBOARD_STATE_ID,
+        )
+    )
+)
 
 PRND_CODES = {
     0x08: "P",
@@ -159,18 +163,18 @@ def _packed_display(field):
     else:
         conversion = packed["conversion"]
         digits = field.get("dashboard", {}).get("digits", 0)
-        unit = can_telemetry.DISPLAY_UNITS.get(
-            packed.get("unit", ""), packed.get("unit", "")
-        )
+        unit = can_telemetry.DISPLAY_UNITS.get(packed.get("unit", ""), packed.get("unit", ""))
 
         def value_text(value):
             number = value * conversion["factor"] + conversion["offset"]
             return f"{number:.{digits}f}" + (f" {unit}" if unit else "")
 
-    return lambda raw: ", ".join((
-        value_text(raw >> packed["low"] & mask),
-        *(name for bit, name in bits if raw >> bit & 1),
-    ))
+    return lambda raw: ", ".join(
+        (
+            value_text(raw >> packed["low"] & mask),
+            *(name for bit, name in bits if raw >> bit & 1),
+        )
+    )
 
 
 def field_display(field, calibration=None):
@@ -186,9 +190,7 @@ def field_display(field, calibration=None):
         return lambda code: names.get(code, f"0x{code:02X}")
     if "bits" in field:
         bits = tuple((entry["bit"], _spelled(entry["name"])) for entry in field["bits"])
-        return lambda mask: ", ".join(
-            name for bit, name in bits if mask >> bit & 1
-        ) or "none"
+        return lambda mask: ", ".join(name for bit, name in bits if mask >> bit & 1) or "none"
     return None
 
 
@@ -249,19 +251,13 @@ class FrameClock:
         self._elapsed = 0.0
 
     def elapsed(self, frame, fallback: float):
-        host_time = (
-            frame.received_monotonic
-            if _finite(frame.received_monotonic)
-            else fallback
-        )
+        host_time = frame.received_monotonic if _finite(frame.received_monotonic) else fallback
         if not _finite(self.started) or not _finite(host_time):
             return None
         if host_time < self.started:
             return None
         source_time = (
-            frame.timestamp
-            if _finite(frame.timestamp) and frame.timestamp >= 0.0
-            else None
+            frame.timestamp if _finite(frame.timestamp) and frame.timestamp >= 0.0 else None
         )
         if (
             self._host_time is not None
@@ -284,9 +280,7 @@ class FrameClock:
         host_step = max(host_time - self._host_time, 0.0)
         source_step = (
             source_time - self._source_time
-            if self.source_clock
-            and source_time is not None
-            and self._source_time is not None
+            if self.source_clock and source_time is not None and self._source_time is not None
             else None
         )
         if source_step is None:
@@ -326,9 +320,7 @@ class DriveObserver:
         if can_id == self.can_id and len(data) == 8:
             self.map.tick(time, data[0])
         elif can_id == VEHICLE_SPEED_ID and len(data) >= 6:
-            self.acceleration.speed(
-                time, int.from_bytes(data[4:6], "big") / 100.0
-            )
+            self.acceleration.speed(time, int.from_bytes(data[4:6], "big") / 100.0)
         elif can_id == ASCD_BUTTON_ID and len(data) >= 4:
             self.map.button(time, data[3])
         elif can_id == DASHBOARD_STATE_ID and len(data) >= 6:

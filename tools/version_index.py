@@ -30,8 +30,7 @@ def _single(path, pattern):
     found = re.findall(pattern, _text(path), re.MULTILINE)
     if len(found) != 1:
         raise VersionError(
-            f"{path} carries {len(found)} pins matching {pattern!r}, "
-            "exactly one is required"
+            f"{path} carries {len(found)} pins matching {pattern!r}, exactly one is required"
         )
     return found[0]
 
@@ -52,9 +51,7 @@ def check_execution_image():
     """Require the execution image tag to name the simulator the gate demands."""
     expected = simulator_version()
     for path in IMAGE_SCRIPTS:
-        tag = _single(
-            path, r"^image_name=\$\{VQ_SH_ELF_IMAGE:-vq-sh-elf-run:(\S+)\}$"
-        )
+        tag = _single(path, r"^image_name=\$\{VQ_SH_ELF_IMAGE:-vq-sh-elf-run:(\S+)\}$")
         if tag != expected:
             raise VersionError(
                 f"{path} runs vq-sh-elf-run:{tag}, the gate requires the "

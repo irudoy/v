@@ -13,14 +13,34 @@ import re
 from kb import repo
 from kb.repo import KbError
 
-KINDS = ("fn", "ram", "reg", "tbl", "axis", "const", "hook", "did", "dtc", "stage", "block",
-         "endpoint", "chain", "signal", "field", "feature")
-FULL = re.compile(r"(?P<name>[a-z][a-z0-9_-]*)/(?P<kind>[a-z]+)/(?P<layout>[0-9a-z]+)-"
-                  r"(?P<address>[0-9a-f]{8})")
+KINDS = (
+    "fn",
+    "ram",
+    "reg",
+    "tbl",
+    "axis",
+    "const",
+    "hook",
+    "did",
+    "dtc",
+    "stage",
+    "block",
+    "endpoint",
+    "chain",
+    "signal",
+    "field",
+    "feature",
+)
+FULL = re.compile(
+    r"(?P<name>[a-z][a-z0-9_-]*)/(?P<kind>[a-z]+)/(?P<layout>[0-9a-z]+)-"
+    r"(?P<address>[0-9a-f]{8})"
+)
 LOCATION = re.compile(r"(?P<layout>[0-9a-z]+):(?:0x)?(?P<address>[0-9a-fA-F]{1,8})")
 ADDRESS = re.compile(r"(?:0x)?(?P<address>[0-9a-fA-F]{1,8})")
-NAMED = re.compile(r"(?P<name>[a-z][a-z0-9_-]*)(?:/(?P<second>[0-9a-z]+))?"
-                   r"(?:/(?P<third>[0-9a-z]+))?")
+NAMED = re.compile(
+    r"(?P<name>[a-z][a-z0-9_-]*)(?:/(?P<second>[0-9a-z]+))?"
+    r"(?:/(?P<third>[0-9a-z]+))?"
+)
 
 SYMBOL_RETURN = "OPTIONAL MATCH (m:Kb:Meaning)-[:HAS]->(s) RETURN s, m ORDER BY s.layout, s.kind"
 
@@ -55,18 +75,28 @@ def location_ref(layout, address):
 
 
 def _symbols(graph, where, match="MATCH (s:Kb:Symbol)", **params):
-    return [(dict(row["s"]), dict(row["m"]) if row["m"] is not None else None)
-            for row in graph.run(f"{match} WHERE {where} {SYMBOL_RETURN}", **params)]
+    return [
+        (dict(row["s"]), dict(row["m"]) if row["m"] is not None else None)
+        for row in graph.run(f"{match} WHERE {where} {SYMBOL_RETURN}", **params)
+    ]
 
 
 def _meanings(graph, where, **params):
-    return [dict(row["m"]) for row in
-            graph.run(f"MATCH (m:Kb:Meaning) WHERE {where} RETURN m ORDER BY m.kind", **params)]
+    return [
+        dict(row["m"])
+        for row in graph.run(
+            f"MATCH (m:Kb:Meaning) WHERE {where} RETURN m ORDER BY m.kind", **params
+        )
+    ]
 
 
 def _entities(graph, where, **params):
-    return [dict(row["e"]) for row in
-            graph.run(f"MATCH (e:Kb:Entity) WHERE {where} RETURN e ORDER BY e.kind", **params)]
+    return [
+        dict(row["e"])
+        for row in graph.run(
+            f"MATCH (e:Kb:Entity) WHERE {where} RETURN e ORDER BY e.kind", **params
+        )
+    ]
 
 
 def _symbol(found, note=None):
@@ -89,9 +119,13 @@ def _narrow(graph, ref, layout):
     """The symbol of a meaning on a layout, or the meaning with a note."""
     if layout is None or ref.kind != "meaning":
         return ref
-    found = _symbols(graph, "s.layout = $layout",
-                     match="MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol)",
-                     layout=layout, key=ref.node["key"])
+    found = _symbols(
+        graph,
+        "s.layout = $layout",
+        match="MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol)",
+        layout=layout,
+        key=ref.node["key"],
+    )
     if found:
         return _symbol(found[0], ref.note)
     ref.layout = layout
@@ -122,10 +156,13 @@ def resolve(graph, text, layout=None, root=repo.ROOT, many=False):
             if ref.text != text:
                 ref.note = f"stale reference {text}; current {ref.text}"
             return ref
-        found = _symbols(graph, "s.layout = $layout AND s.kind = $kind AND "
-                         "(s.name = $name OR $name IN s.former)",
-                         layout=match.group("layout"), kind=match.group("kind"),
-                         name=match.group("name"))
+        found = _symbols(
+            graph,
+            "s.layout = $layout AND s.kind = $kind AND (s.name = $name OR $name IN s.former)",
+            layout=match.group("layout"),
+            kind=match.group("kind"),
+            name=match.group("name"),
+        )
         if found:
             ref = _symbol(found[0])
             ref.note = f"stale reference {text}; current {ref.text}"
@@ -139,9 +176,15 @@ def resolve(graph, text, layout=None, root=repo.ROOT, many=False):
         if layout is not None and layout != location_layout:
             raise KbError(f"{text!r} and --layout {layout} disagree", code=2)
         address = int(match.group("address"), 16)
-        refs = [_symbol(found) for found in
-                _symbols(graph, "s.layout = $layout AND s.address = $address",
-                         layout=location_layout, address=address)]
+        refs = [
+            _symbol(found)
+            for found in _symbols(
+                graph,
+                "s.layout = $layout AND s.address = $address",
+                layout=location_layout,
+                address=address,
+            )
+        ]
         if not refs:
             refs = [Ref("location", layout=location_layout, address=address)]
         return refs if many else _single(text, refs)
@@ -181,19 +224,30 @@ def resolve(graph, text, layout=None, root=repo.ROOT, many=False):
 
 
 def _retired(graph, text):
-    rows = graph.run('MATCH (n:Kb:Retired) WHERE n.key = $text OR $text IN n.references '
-                     'OR $text IN n.names RETURN n.key AS key', text=text)
+    rows = graph.run(
+        "MATCH (n:Kb:Retired) WHERE n.key = $text OR $text IN n.references "
+        "OR $text IN n.names RETURN n.key AS key",
+        text=text,
+    )
     if rows:
-        raise KbError(f'{rows[0]["key"]} is retired; its names remain reserved', code=5)
+        raise KbError(f"{rows[0]['key']} is retired; its names remain reserved", code=5)
 
 
 def _named(graph, name, kind):
     kind_clause = " AND m.kind = $kind" if kind else ""
-    refs = [Ref("meaning", node) for node in
-            _meanings(graph, "m.name = $name" + kind_clause, name=name, kind=kind)]
-    refs += [Ref("entity", node) for node in
-             _entities(graph, "e.key = $key" if kind else "e.key STARTS WITH $prefix",
-                       key=f"{name}/{kind}", prefix=f"{name}/")]
+    refs = [
+        Ref("meaning", node)
+        for node in _meanings(graph, "m.name = $name" + kind_clause, name=name, kind=kind)
+    ]
+    refs += [
+        Ref("entity", node)
+        for node in _entities(
+            graph,
+            "e.key = $key" if kind else "e.key STARTS WITH $prefix",
+            key=f"{name}/{kind}",
+            prefix=f"{name}/",
+        )
+    ]
     meanings = {ref.node["key"] for ref in refs}
     symbol_clause = " AND s.kind = $kind" if kind else ""
     for found in _symbols(graph, "s.generated = $name" + symbol_clause, name=name, kind=kind):
@@ -204,8 +258,10 @@ def _named(graph, name, kind):
 
 def _former(graph, name, kind):
     kind_clause = " AND m.kind = $kind" if kind else ""
-    refs = [Ref("meaning", node, note=f"former name {name}; current {node['key']}") for node in
-            _meanings(graph, "$name IN m.former" + kind_clause, name=name, kind=kind)]
+    refs = [
+        Ref("meaning", node, note=f"former name {name}; current {node['key']}")
+        for node in _meanings(graph, "$name IN m.former" + kind_clause, name=name, kind=kind)
+    ]
     # A former name of a meaning is also the name of the former references of
     # its symbols; those symbols are no further candidates.
     meanings = {ref.node["key"] for ref in refs}

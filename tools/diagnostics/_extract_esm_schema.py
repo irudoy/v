@@ -57,11 +57,7 @@ class SourcePack:
 def load_pack(path: Path) -> SourcePack:
     with path.open("rb") as source:
         raw = tomllib.load(source)
-    missing = [
-        key
-        for key in ("id", "vehicle_id", "expected_documents")
-        if key not in raw
-    ]
+    missing = [key for key in ("id", "vehicle_id", "expected_documents") if key not in raw]
     if missing:
         raise CatalogError(f"{path}: source pack omits {', '.join(missing)}")
     expected = {}
@@ -78,13 +74,9 @@ def load_pack(path: Path) -> SourcePack:
         isinstance(vehicle, str) and ENGINE_TAG_RE.fullmatch(f"[{tag}]")
         for tag, vehicle in sections.items()
     ):
-        raise CatalogError(
-            f"{path}: engine_sections must map engine tags to vehicle ids"
-        )
+        raise CatalogError(f"{path}: engine_sections must map engine tags to vehicle ids")
     if sections and str(raw["vehicle_id"]) not in sections.values():
-        raise CatalogError(
-            f"{path}: engine_sections omits the pack vehicle {raw['vehicle_id']}"
-        )
+        raise CatalogError(f"{path}: engine_sections omits the pack vehicle {raw['vehicle_id']}")
     return SourcePack(
         path=path,
         dataset_id=str(raw["id"]),
@@ -100,10 +92,9 @@ def validate_inventory(pack: SourcePack, catalog: dict[str, list[dict[str, objec
     expected = dict(pack.expected_counts)
     expected["expected_documents"] = pack.expected_documents
     counts = {key: len(rows) for key, rows in catalog.items()}
-    counts["ecm_dtc"] = len({
-        row["code"] for row in catalog["dtc_definitions"]
-        if str(row["ecu_id"]).endswith(":ecm")
-    })
+    counts["ecm_dtc"] = len(
+        {row["code"] for row in catalog["dtc_definitions"] if str(row["ecu_id"]).endswith(":ecm")}
+    )
     failures = [
         f"{key}: extracted {counts[EXPECTED_COUNTS[key]]}, expected {value}"
         for key, value in sorted(expected.items())
@@ -124,16 +115,9 @@ def page_vehicle_id(text: str, pack: SourcePack, where: str) -> str:
     if not sections:
         return pack.vehicle_id
     header = [line for line in text.splitlines() if line.strip()][:HEADER_LINES]
-    tags = {
-        tag
-        for line in header
-        for tag in ENGINE_TAG_RE.findall(line)
-        if tag in sections
-    }
+    tags = {tag for line in header for tag in ENGINE_TAG_RE.findall(line) if tag in sections}
     if len(tags) > 1:
-        raise CatalogError(
-            f"{where}: running header names engines {', '.join(sorted(tags))}"
-        )
+        raise CatalogError(f"{where}: running header names engines {', '.join(sorted(tags))}")
     return sections[tags.pop()] if tags else pack.vehicle_id
 
 
@@ -261,22 +245,14 @@ KIND_PATTERNS = {
         r"(?:[A-Z]{1,4}\s*)?(?:INFOID|$)"
     ),
     "fail_safe": re.compile(r"(?mi)^\s*Fail[- ]?Safe\s*(?:INFOID|$)"),
-    "can_signal_matrix": re.compile(
-        r"(?mi)^\s*CAN Communication Signal Chart\s*(?:INFOID|$)"
-    ),
+    "can_signal_matrix": re.compile(r"(?mi)^\s*CAN Communication Signal Chart\s*(?:INFOID|$)"),
     "terminal_reference": re.compile(
         r"(?mi)^\s*(?:ECU DIAGNOSIS|ECM Terminals and Reference Value|"
         r"Reference Value)\s*(?:INFOID|$)"
     ),
-    "freeze_frame": re.compile(
-        r"(?mi)^\s*(?:DTC AND FREEZE FRAME DATA|Freeze Frame Data)"
-    ),
-    "srt": re.compile(
-        r"(?mi)^\s*(?:How to Set SRT Code|SRT STATUS|SRT WORK SUPPORT)"
-    ),
-    "service_06": re.compile(
-        r"(?mi)^\s*(?:Test Value and Test Limit|Service \$06)"
-    ),
+    "freeze_frame": re.compile(r"(?mi)^\s*(?:DTC AND FREEZE FRAME DATA|Freeze Frame Data)"),
+    "srt": re.compile(r"(?mi)^\s*(?:How to Set SRT Code|SRT STATUS|SRT WORK SUPPORT)"),
+    "service_06": re.compile(r"(?mi)^\s*(?:Test Value and Test Limit|Service \$06)"),
 }
 MENTION_PATTERNS = {
     kind: re.compile(pattern, re.IGNORECASE)
@@ -411,9 +387,7 @@ RESERVED_PREFIXES = (
     "WORK SUPPORT",
 )
 TABLE_MARKERS = {
-    "data_monitor": re.compile(
-        r"(?i)\b(?:Monitored item|Monitor item|Display item(?: List)?)\b"
-    ),
+    "data_monitor": re.compile(r"(?i)\b(?:Monitored item|Monitor item|Display item(?: List)?)\b"),
     "active_test": re.compile(r"(?i)\bTEST ITEM\b"),
     "work_support": re.compile(r"(?i)\bWORK ITEM\b"),
 }
@@ -555,10 +529,7 @@ def strip_page_sidebar(
         sidebar_start is not None
         and match.start(1) >= sidebar_start - 3
         and (
-            (
-                len(match.group(1)) == 1
-                and match.group(1) in "ABCDEFGHIJKLMNOP"
-            )
+            (len(match.group(1)) == 1 and match.group(1) in "ABCDEFGHIJKLMNOP")
             or match.group(1) in PAGE_SIDEBAR_CODES
         )
     ):

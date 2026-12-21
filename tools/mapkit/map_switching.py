@@ -59,13 +59,9 @@ def _validate_family_model(family, calibration, presentation):
             f"manifest geometry {family.width}x{family.height}"
         )
     if not presentation.get("name") or not presentation.get("category"):
-        raise ValueError(
-            f"{family.key}: canonical presentation needs name and category"
-        )
+        raise ValueError(f"{family.key}: canonical presentation needs name and category")
     if not presentation.get("emit", False):
-        raise ValueError(
-            f"{family.key}: canonical table is not enabled for definitions"
-        )
+        raise ValueError(f"{family.key}: canonical table is not enabled for definitions")
 
 
 def project_definition_model(maps, overrides, layout: Layout | None = None):
@@ -83,21 +79,17 @@ def project_definition_model(maps, overrides, layout: Layout | None = None):
         raise ValueError("definition overrides must contain a table mapping")
 
     canonical_to_family = {
-        address_key(family.canonical_address): family
-        for family in layout.families
+        address_key(family.canonical_address): family for family in layout.families
     }
     switchable_addresses = {
-        address_key(address)
-        for family in layout.families
-        for address in family.all_slot_addresses
+        address_key(address) for family in layout.families for address in family.all_slot_addresses
     }
     canonical_addresses = set(canonical_to_family)
     copy_addresses = switchable_addresses - canonical_addresses
     collisions = copy_addresses & set(projected_maps)
     if collisions:
         raise ValueError(
-            "slot storage collides with canonical graph maps: "
-            + ", ".join(sorted(collisions))
+            "slot storage collides with canonical graph maps: " + ", ".join(sorted(collisions))
         )
 
     for canonical, family in canonical_to_family.items():
@@ -118,14 +110,10 @@ def project_definition_model(maps, overrides, layout: Layout | None = None):
             projected_maps[target] = projected
 
             slot_presentation = deepcopy(presentation)
-            slot_presentation["name"] = slot_name(
-                slot, presentation["name"]
-            )
+            slot_presentation["name"] = slot_name(slot, presentation["name"])
             slot_presentation["category"] = presentation["category"]
             slot_presentation["emit"] = True
-            slot_presentation["order"] = (
-                slot * 100000 + presentation.get("order", 0)
-            )
+            slot_presentation["order"] = slot * 100000 + presentation.get("order", 0)
             table_overrides[target] = slot_presentation
 
     projected_views = []
@@ -163,9 +151,7 @@ def validate_projection(projection, source_maps, source_overrides, layout=None):
     """Validate cardinality, addresses, and preservation of global objects."""
     layout = layout or load_layout()
     expected_addresses = {
-        address_key(address)
-        for family in layout.families
-        for address in family.all_slot_addresses
+        address_key(address) for family in layout.families for address in family.all_slot_addresses
     }
     if projection.switchable_addresses != expected_addresses:
         raise ValueError("definition projection address set differs from layout")
@@ -178,10 +164,7 @@ def validate_projection(projection, source_maps, source_overrides, layout=None):
         if address not in projection.overrides["table"]:
             raise ValueError(f"projected presentation {address} is absent")
 
-    canonical = {
-        address_key(family.canonical_address)
-        for family in layout.families
-    }
+    canonical = {address_key(family.canonical_address) for family in layout.families}
     for address, calibration in source_maps.items():
         if address not in canonical:
             if projection.maps.get(address) != calibration:
@@ -189,9 +172,7 @@ def validate_projection(projection, source_maps, source_overrides, layout=None):
     for address, presentation in source_overrides.get("table", {}).items():
         if address not in canonical:
             if projection.overrides["table"].get(address) != presentation:
-                raise ValueError(
-                    f"global presentation {address} changed during projection"
-                )
+                raise ValueError(f"global presentation {address} changed during projection")
 
     for family in layout.families:
         source = address_key(family.canonical_address)
@@ -207,8 +188,6 @@ def validate_projection(projection, source_maps, source_overrides, layout=None):
                 raise ValueError(f"{target}: slot is absent from table name")
             source_category = source_overrides["table"][source]["category"]
             if presentation["category"] != source_category:
-                raise ValueError(
-                    f"{target}: slot category differs from canonical table"
-                )
+                raise ValueError(f"{target}: slot category differs from canonical table")
 
     return projection

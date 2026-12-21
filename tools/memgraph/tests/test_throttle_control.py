@@ -28,10 +28,10 @@ class ThrottleControlContractTest(unittest.TestCase):
             cls.hardware_results = tomllib.load(source)
 
     def u16(self, address):
-        return int.from_bytes(self.rom[address:address + 2], "big")
+        return int.from_bytes(self.rom[address : address + 2], "big")
 
     def u32(self, address):
-        return int.from_bytes(self.rom[address:address + 4], "big")
+        return int.from_bytes(self.rom[address : address + 4], "big")
 
     def test_stock_pedal_and_target_constants(self):
         self.assertEqual(self.u16(0x8FF2), 1500)
@@ -79,19 +79,13 @@ class ThrottleControlContractTest(unittest.TestCase):
     def test_transmission_can_and_variant_selectors_match_stock_rom(self):
         self.assertEqual(self.rom[0x83C1], 0x2C)
         self.assertEqual(self.rom[0x870C], 0x44)
-        self.assertEqual(
-            self.rom[0x9782:0x9786], bytes.fromhex("01 06 2e e0")
-        )
-        self.assertEqual(
-            self.rom[0x9786:0x978A], bytes.fromhex("01 08 2e 80")
-        )
+        self.assertEqual(self.rom[0x9782:0x9786], bytes.fromhex("01 06 2e e0"))
+        self.assertEqual(self.rom[0x9786:0x978A], bytes.fromhex("01 08 2e 80"))
         self.assertEqual(self.u16(0xC3C56), 0x2E80)
         self.assertEqual(self.u16(0xC3C5A), 0x2EE0)
 
     def test_hardware_registry_records_transmission_payload_evidence(self):
-        result = self.hardware_results["can_telemetry"][
-            "current_wide54_divisor1"
-        ]
+        result = self.hardware_results["can_telemetry"]["current_wide54_divisor1"]
         self.assertEqual(result["transmission_target_current_can_id"], 0x174)
         self.assertEqual(result["transmission_target_current_byte_offset"], 3)
         self.assertEqual(result["transmission_gear_phase_can_id"], 0x177)
@@ -104,9 +98,7 @@ class ThrottleControlContractTest(unittest.TestCase):
 
     def test_rev_limiter_scale_rests_on_the_vehicle_comparison(self):
         row = self.findings["0000942c"]
-        result = self.hardware_results["throttle_rev_limiter"][
-            "vehicle_2026_09_21"
-        ]
+        result = self.hardware_results["throttle_rev_limiter"]["vehicle_2026_09_21"]
         self.assertEqual(row["scale_conf"], "silicon")
         self.assertIn(
             "spec:hardware-results:throttle_rev_limiter.vehicle_2026_09_21",
@@ -234,7 +226,6 @@ class ThrottleControlContractTest(unittest.TestCase):
         ):
             with self.subTest(token=token):
                 self.assertIn(token, text)
-
 
 
 if __name__ == "__main__":

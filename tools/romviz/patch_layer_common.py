@@ -165,31 +165,37 @@ def _published_definition_entries(manifest, root):
                         continue
                     seg_size = max(
                         1,
-                        max(len(bytes.fromhex(st["segments"][seg_idx]["data_hex"])) for st in states),
+                        max(
+                            len(bytes.fromhex(st["segments"][seg_idx]["data_hex"])) for st in states
+                        ),
                     )
-                    entries.append({
-                        "start": int(seg_addr),
-                        "end": int(seg_addr) + seg_size,
-                        "name": name,
-                        "category": category,
-                        "type": table_type,
-                        "storage": storage,
-                        "axes": [],
-                    })
+                    entries.append(
+                        {
+                            "start": int(seg_addr),
+                            "end": int(seg_addr) + seg_size,
+                            "name": name,
+                            "category": category,
+                            "type": table_type,
+                            "storage": storage,
+                            "axes": [],
+                        }
+                    )
                 continue
             address = table.get("address")
             if address is None:
                 continue
             size = max(1, max(len(bytes.fromhex(st["data_hex"])) for st in states)) if states else 1
-            entries.append({
-                "start": int(address),
-                "end": int(address) + size,
-                "name": name,
-                "category": category,
-                "type": table_type,
-                "storage": storage,
-                "axes": [],
-            })
+            entries.append(
+                {
+                    "start": int(address),
+                    "end": int(address) + size,
+                    "name": name,
+                    "category": category,
+                    "type": table_type,
+                    "storage": storage,
+                    "axes": [],
+                }
+            )
             continue
 
         address = table.get("address")
@@ -213,22 +219,26 @@ def _published_definition_entries(manifest, root):
                 axis_len = max(1, int(axis.get("length", 1)))
             except (TypeError, ValueError):
                 axis_len = 1
-            axes.append({
-                "address": int(axis["address"]),
-                "size": max(1, axis_len * axis_width),
-                "name": (axis.get("name") or "").strip(),
-                "type": axis_type,
-                "storage": axis_storage,
-            })
-        entries.append({
-            "start": int(address),
-            "end": int(address) + size,
-            "name": name,
-            "category": category,
-            "type": table_type,
-            "storage": storage,
-            "axes": axes,
-        })
+            axes.append(
+                {
+                    "address": int(axis["address"]),
+                    "size": max(1, axis_len * axis_width),
+                    "name": (axis.get("name") or "").strip(),
+                    "type": axis_type,
+                    "storage": axis_storage,
+                }
+            )
+        entries.append(
+            {
+                "start": int(address),
+                "end": int(address) + size,
+                "name": name,
+                "category": category,
+                "type": table_type,
+                "storage": storage,
+                "axes": axes,
+            }
+        )
     return display, entries
 
 
@@ -281,14 +291,16 @@ def discover_patch_specs(manifest, family, root, display_path):
             patch_id = layout_path.stem.removesuffix("-layout")
             if patch_id in declared_ids:
                 continue
-            specs.append({
-                "id": patch_id,
-                "label": PATCH_LABELS.get(patch_id, _humanize(patch_id)),
-                "kind": "layout",
-                "status": "composed" if rom in runtime_targets.SUPPORTED_ROMS else "candidate",
-                "source_rom": source_rom,
-                "path": display_path(layout_path),
-            })
+            specs.append(
+                {
+                    "id": patch_id,
+                    "label": PATCH_LABELS.get(patch_id, _humanize(patch_id)),
+                    "kind": "layout",
+                    "status": "composed" if rom in runtime_targets.SUPPORTED_ROMS else "candidate",
+                    "source_rom": source_rom,
+                    "path": display_path(layout_path),
+                }
+            )
             declared_ids.add(patch_id)
             declared_paths.add(resolved)
 
@@ -297,13 +309,17 @@ def discover_patch_specs(manifest, family, root, display_path):
         if default_registry.is_file():
             profiles_by_rom = rom_address_profiles.load_registry(default_registry)
             if rom in profiles_by_rom:
-                specs.append({
-                    "id": "runtime-address-profile",
-                    "label": "Unified production runtime profile",
-                    "kind": "address-profile",
-                    "status": "composed" if rom in runtime_targets.SUPPORTED_ROMS else "candidate",
-                    "path": display_path(default_registry),
-                })
+                specs.append(
+                    {
+                        "id": "runtime-address-profile",
+                        "label": "Unified production runtime profile",
+                        "kind": "address-profile",
+                        "status": "composed"
+                        if rom in runtime_targets.SUPPORTED_ROMS
+                        else "candidate",
+                        "path": display_path(default_registry),
+                    }
+                )
 
     return specs
 
@@ -341,24 +357,28 @@ class _PatchLayerBuilder:
         if p_id in self.registered_patches:
             return
         self.registered_patches.add(p_id)
-        self.patches_meta.append({
-            "id": p_id,
-            "label": p_label,
-            "status": p_status,
-            "kind": p_kind,
-            "roms": list(p_roms),
-            "profiles": [p_status],
-            "source": p_source,
-        })
-        self.blocks_meta.append({
-            "id": f"patch:{p_id}",
-            "name": p_label,
-            "patch": p_id,
-            "status": p_status,
-            "profiles": [p_status],
-            "roms": list(p_roms),
-            "source": p_source,
-        })
+        self.patches_meta.append(
+            {
+                "id": p_id,
+                "label": p_label,
+                "status": p_status,
+                "kind": p_kind,
+                "roms": list(p_roms),
+                "profiles": [p_status],
+                "source": p_source,
+            }
+        )
+        self.blocks_meta.append(
+            {
+                "id": f"patch:{p_id}",
+                "name": p_label,
+                "patch": p_id,
+                "status": p_status,
+                "profiles": [p_status],
+                "roms": list(p_roms),
+                "source": p_source,
+            }
+        )
 
     def link_address_objects(self, node_id, ids):
         linked = []

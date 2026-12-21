@@ -224,9 +224,7 @@ class VqLiveTuningTransport:
                 return (
                     None,
                     None,
-                    LiveTuningProtocolError(
-                        f"ECU reported ERR_CRC for {opcode.name}"
-                    ),
+                    LiveTuningProtocolError(f"ECU reported ERR_CRC for {opcode.name}"),
                 )
             if expected_seq is not None and status == ltp.Status.OK:
                 if ltp.parse_seq_response(data4) != (expected_seq & 0xFF):
@@ -282,9 +280,7 @@ class VqLiveTuningTransport:
                         )
                         if q_status is not None and q_data4 is not None:
                             return q_status, q_data4
-                        if q_err is not None and not isinstance(
-                            q_err, LiveTuningTimeoutError
-                        ):
+                        if q_err is not None and not isinstance(q_err, LiveTuningTimeoutError):
                             last_error = q_err
                         self._drain_rx()
                 finally:

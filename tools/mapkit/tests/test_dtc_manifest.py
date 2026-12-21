@@ -30,7 +30,8 @@ class DtcManifestTest(unittest.TestCase):
                 attribute = int(row["attribute_addr"], 16)
                 self.assertEqual(record, 0x19360 + index * 12)
                 self.assertEqual(
-                    dtc_projection.dtc_code(self.rom[record:record + 12]), row["dtc"],
+                    dtc_projection.dtc_code(self.rom[record : record + 12]),
+                    row["dtc"],
                 )
                 pointer_offset = 0x1A14C + index * 4
                 self.assertEqual(

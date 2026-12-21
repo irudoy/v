@@ -81,8 +81,12 @@ def main(argv: list[str] | None = None) -> int:
         default="gs_usb",
         help="CAN interface: gs_usb (auto hw ISO-TP + sw fallback), candlelight-isotp, pcan, socketcan",
     )
-    parser.add_argument("--channel", default="0", help="CAN channel (e.g. 0 for gs_usb, PCAN_USBBUS1 for pcan)")
-    parser.add_argument("--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)")
+    parser.add_argument(
+        "--channel", default="0", help="CAN channel (e.g. 0 for gs_usb, PCAN_USBBUS1 for pcan)"
+    )
+    parser.add_argument(
+        "--bitrate", type=int, default=500_000, help="CAN bitrate (default: 500000)"
+    )
     parser.add_argument(
         "--no-hw-isotp",
         action="store_true",
@@ -100,15 +104,21 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="Optional local stock ROM to extract 27 FA/FB security params without pre-identify",
     )
-    parser.add_argument("--no-verify-reboot", action="store_true", help="Skip post-reboot ident check")
+    parser.add_argument(
+        "--no-verify-reboot", action="store_true", help="Skip post-reboot ident check"
+    )
 
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("probe", help="Read-only launch, PING, READ_SR, full CRC-16, and clean reboot")
-    sub.add_parser("reboot", help="Send 0xA7 REBOOT directly to an already-running EEPROM RAM-kernel")
+    sub.add_parser(
+        "reboot", help="Send 0xA7 REBOOT directly to an already-running EEPROM RAM-kernel"
+    )
 
     p_read = sub.add_parser("read", help="Read-only full 4 KiB EEPROM dump via RAM-kernel")
-    p_read.add_argument("-o", "--output", type=Path, required=True, help="Output 4 KiB EEPROM dump path")
+    p_read.add_argument(
+        "-o", "--output", type=Path, required=True, help="Output 4 KiB EEPROM dump path"
+    )
     p_read.add_argument(
         "--compare",
         type=Path,
@@ -118,9 +128,15 @@ def main(argv: list[str] | None = None) -> int:
 
     p_write = sub.add_parser("write", help="Write-gated 4 KiB EEPROM restore via RAM-kernel")
     p_write.add_argument("input", type=Path, help="Input 4 KiB EEPROM image to write")
-    p_write.add_argument("--backup", type=Path, required=True, help="Path to save pre-write backup of current EEPROM")
-    p_write.add_argument("--allow-write", action="store_true", help="Explicitly confirm EEPROM write")
-    p_write.add_argument("--force-all-pages", action="store_true", help="Write all 128 pages even if unchanged")
+    p_write.add_argument(
+        "--backup", type=Path, required=True, help="Path to save pre-write backup of current EEPROM"
+    )
+    p_write.add_argument(
+        "--allow-write", action="store_true", help="Explicitly confirm EEPROM write"
+    )
+    p_write.add_argument(
+        "--force-all-pages", action="store_true", help="Write all 128 pages even if unchanged"
+    )
 
     args = parser.parse_args(argv)
 
@@ -139,7 +155,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         target_bytes = args.input.read_bytes()
         if len(target_bytes) != EEP_TOTAL_SIZE:
-            print(f"Input {args.input} must be {EEP_TOTAL_SIZE} bytes, got {len(target_bytes)}", file=sys.stderr)
+            print(
+                f"Input {args.input} must be {EEP_TOTAL_SIZE} bytes, got {len(target_bytes)}",
+                file=sys.stderr,
+            )
             return 2
         if args.backup.exists() or args.backup.is_symlink():
             print(f"Refusing to overwrite existing backup path: {args.backup}", file=sys.stderr)
@@ -151,7 +170,10 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         compare_bytes = args.compare.read_bytes()
         if len(compare_bytes) != EEP_TOTAL_SIZE:
-            print(f"Compare file {args.compare} must be {EEP_TOTAL_SIZE} bytes, got {len(compare_bytes)}", file=sys.stderr)
+            print(
+                f"Compare file {args.compare} must be {EEP_TOTAL_SIZE} bytes, got {len(compare_bytes)}",
+                file=sys.stderr,
+            )
             return 2
 
     if args.command != "reboot":
@@ -198,7 +220,9 @@ def main(argv: list[str] | None = None) -> int:
         assert kernel_bytes is not None
         a_arg = ref_sec27[0] if ref_sec27 is not None else None
         c_arg = ref_sec27[1] if ref_sec27 is not None else None
-        print(f"Transport={transport_kind} | Launching 10 FA RAM-kernel ({len(kernel_bytes)} bytes)...")
+        print(
+            f"Transport={transport_kind} | Launching 10 FA RAM-kernel ({len(kernel_bytes)} bytes)..."
+        )
         with _open_eep_kernel_session(
             flasher,
             kernel_image=kernel_bytes,
@@ -226,7 +250,9 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 if compare_bytes is not None:
                     if compare_bytes != rep.data:
-                        diffs = [i for i in range(EEP_TOTAL_SIZE) if compare_bytes[i] != rep.data[i]]
+                        diffs = [
+                            i for i in range(EEP_TOTAL_SIZE) if compare_bytes[i] != rep.data[i]
+                        ]
                         print(
                             f"PARITY MISMATCH vs {args.compare}: "
                             f"{len(diffs)} differing bytes (first offsets: {diffs[:10]})",
@@ -241,7 +267,9 @@ def main(argv: list[str] | None = None) -> int:
                     raise EepKernelError(f"M95320 EEPROM busy before write (SR=0x{sr.sr:02X})")
                 cur = client.read_all()
                 bkp_path, bkp_sha = save_atomic_backup(cur.data, args.backup, overwrite=False)
-                print(f"Saved pre-write backup -> {bkp_path} (sha256={bkp_sha}, crc16=0x{cur.crc16_ecu:04X})")
+                print(
+                    f"Saved pre-write backup -> {bkp_path} (sha256={bkp_sha}, crc16=0x{cur.crc16_ecu:04X})"
+                )
                 wrep = client.write_image(
                     target_bytes,
                     current_image=cur.data,

@@ -9,9 +9,7 @@ FEATURES = ("map_switching", "rolling_launch", "can_telemetry")
 IGNITION_TEMPLATE_LAYOUT = "1nd"
 # The one-bit telemetry fields and their named bits. The wire carries the bit
 # of 7mfk; the capture of a layout that keeps the bit elsewhere moves it.
-MOVED_FIELD_BITS = (
-    ("knock_surface_state", "high_detonation"),
-)
+MOVED_FIELD_BITS = (("knock_surface_state", "high_detonation"),)
 
 
 def field_bits(layout, root=repo.ROOT):
@@ -32,13 +30,20 @@ def document(root=repo.ROOT):
     found = {
         "schema_version": 1,
         "canonical_layout": targets.CANONICAL,
-        "images": {image: layout.id for layout in repo.layouts(root).values()
-                   if layout.id in layouts for image in layout.images},
-        "canonical_symbols": {feature: targets.canonical_symbols(feature, root)
-                              for feature in FEATURES},
+        "images": {
+            image: layout.id
+            for layout in repo.layouts(root).values()
+            if layout.id in layouts
+            for image in layout.images
+        },
+        "canonical_symbols": {
+            feature: targets.canonical_symbols(feature, root) for feature in FEATURES
+        },
         "map_hook_keys": {
-            layout: {f"{address:08x}": key for address, key in sorted(
-                targets.hook_keys("map_switching", layout, root).items())}
+            layout: {
+                f"{address:08x}": key
+                for address, key in sorted(targets.hook_keys("map_switching", layout, root).items())
+            }
             for layout in layouts
         },
         "ignition_state_template": {},

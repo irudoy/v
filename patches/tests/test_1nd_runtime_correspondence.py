@@ -68,9 +68,7 @@ def test_1nd_telemetry_correspondence_covers_the_complete_schema():
 
 
 def test_1nd_runtime_capabilities_are_explicit():
-    rows = {
-        row["key"]: row for row in _rows() if row["domain"] == "capability"
-    }
+    rows = {row["key"]: row for row in _rows() if row["domain"] == "capability"}
     assert set(rows) == {"map_switching", "rolling_launch", "can_telemetry"}
     assert rows["map_switching"]["status"] == "target-specific"
     assert rows["rolling_launch"]["status"] == "target-specific"
@@ -93,17 +91,16 @@ def test_1nd_native_fuel_cut_evidence_matches_the_exact_registry():
     assert int(rows[("map_symbol", "rev_fuel_cut_selector")]["target"], 16) == (
         native.selector_address
     )
-    assert int(rows[("map_symbol", "rev_fuel_cut_state")]["target"], 16) == (
-        native.state_address
-    )
+    assert int(rows[("map_symbol", "rev_fuel_cut_state")]["target"], 16) == (native.state_address)
     delay = rows[("map_symbol", "rev_fuel_cut_delay")]
     assert int(delay["target"], 16) == native.delay_address
-    assert int(
-        rows[(
-            "map_native", "rev_limit_fuel_cut_delay_calibration"
-        )]["target"],
-        16,
-    ) == native.delay_calibration_address
+    assert (
+        int(
+            rows[("map_native", "rev_limit_fuel_cut_delay_calibration")]["target"],
+            16,
+        )
+        == native.delay_calibration_address
+    )
     assert not any(domain.startswith("rolling_") for domain, _key in rows)
     hook_keys = (
         "rev_fuel_cut_caps_base",
@@ -116,7 +113,4 @@ def test_1nd_native_fuel_cut_evidence_matches_the_exact_registry():
             int(rows[("map_hook", key)]["stock"], 16),
         )
         for key in hook_keys
-    ) == tuple(
-        (binding.site, binding.target)
-        for binding in native.pointer_bindings
-    )
+    ) == tuple((binding.site, binding.target) for binding in native.pointer_bindings)

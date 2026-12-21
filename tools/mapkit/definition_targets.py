@@ -75,9 +75,7 @@ def _load_identities(path=DEFAULT_IDENTITIES):
             f"definition identity registry cannot be loaded: {path}: {error}"
         ) from error
     if set(document) != {"schema_version", "rom"}:
-        raise DefinitionTargetError(
-            f"{path}: expected only schema_version and rom"
-        )
+        raise DefinitionTargetError(f"{path}: expected only schema_version and rom")
     if document["schema_version"] != SCHEMA_VERSION:
         raise DefinitionTargetError(
             f"{path}: unsupported schema_version {document['schema_version']!r}"
@@ -96,9 +94,7 @@ def _load_identities(path=DEFAULT_IDENTITIES):
             )
         for field in ROMID_STR_FIELDS:
             if not isinstance(row[field], str) or not row[field]:
-                raise DefinitionTargetError(
-                    f"{path} [rom.{rom}]: {field} must be non-empty text"
-                )
+                raise DefinitionTargetError(f"{path} [rom.{rom}]: {field} must be non-empty text")
         for field in ROMID_INT_FIELDS:
             if type(row[field]) is not int or row[field] <= 0:
                 raise DefinitionTargetError(
@@ -145,9 +141,7 @@ def load_target(rom, identity_path=DEFAULT_IDENTITIES):
             definition_projections.verify_image_binding(definition_projection)
             source_model = rom_sources.resolve(definition_projection.source)
             if source_model.inherited:
-                raise DefinitionTargetError(
-                    f"{rom}: relocated definition source must be canonical"
-                )
+                raise DefinitionTargetError(f"{rom}: relocated definition source must be canonical")
             source = definition_projection.source
         image = romkit.load(rom)
     except (
@@ -168,8 +162,7 @@ def load_target(rom, identity_path=DEFAULT_IDENTITIES):
     actual = image.data[address : address + len(expected)]
     if actual != expected:
         raise DefinitionTargetError(
-            f"{rom}: stock bytes at {address:#x} are {actual!r}, "
-            f"expected {expected!r}"
+            f"{rom}: stock bytes at {address:#x} are {actual!r}, expected {expected!r}"
         )
     if romid["filesize"] != len(image.data):
         raise DefinitionTargetError(
@@ -192,10 +185,7 @@ def _materialize_target_token(value, target):
     if isinstance(value, list):
         return [_materialize_target_token(item, target) for item in value]
     if isinstance(value, dict):
-        return {
-            key: _materialize_target_token(item, target)
-            for key, item in value.items()
-        }
+        return {key: _materialize_target_token(item, target) for key, item in value.items()}
     return value
 
 

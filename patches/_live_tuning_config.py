@@ -117,8 +117,7 @@ def require_jk08a_structural_config(cfg: LiveTuningConfig) -> LiveTuningConfig:
             if getattr(cfg, field) != getattr(expected, field)
         ]
         raise ValueError(
-            "LTCF structural fields differ from the JK08A contract: "
-            + ", ".join(mismatched)
+            "LTCF structural fields differ from the JK08A contract: " + ", ".join(mismatched)
         )
     return cfg
 
@@ -172,8 +171,7 @@ def require_1me3b_structural_config(cfg: LiveTuningConfig) -> LiveTuningConfig:
             if getattr(cfg, field) != getattr(expected, field)
         ]
         raise ValueError(
-            "LTCF structural fields differ from the 1ME3B contract: "
-            + ", ".join(mismatched)
+            "LTCF structural fields differ from the 1ME3B contract: " + ", ".join(mismatched)
         )
     return cfg
 
@@ -189,22 +187,14 @@ def default_config_for_rom(
     """Return the canonical ``LTCF v1`` configuration for ``rom``."""
     canonical = _normalize_rom(rom)
     if canonical == "JK08A":
-        fp = (
-            JK08A_DEFAULT_BUILD_FINGERPRINT
-            if build_fingerprint is None
-            else build_fingerprint
-        )
+        fp = JK08A_DEFAULT_BUILD_FINGERPRINT if build_fingerprint is None else build_fingerprint
         return default_jk08a_config(
             mscf_present=mscf_present,
             dual_maf=dual_maf,
             build_fingerprint=fp,
             session_key=session_key,
         )
-    fp = (
-        ME3B_DEFAULT_BUILD_FINGERPRINT
-        if build_fingerprint is None
-        else build_fingerprint
-    )
+    fp = ME3B_DEFAULT_BUILD_FINGERPRINT if build_fingerprint is None else build_fingerprint
     return default_1me3b_config(
         mscf_present=mscf_present,
         dual_maf=dual_maf,
@@ -227,19 +217,14 @@ def require_structural_config_for_rom(
 def validate_config(cfg: LiveTuningConfig) -> None:
     """Validate all ``LTCF v1`` structural and fail-closed bounds invariants."""
     if cfg.protocol_version != PROTOCOL_VERSION:
-        raise ValueError(
-            f"protocol_version must be {PROTOCOL_VERSION}, got {cfg.protocol_version}"
-        )
+        raise ValueError(f"protocol_version must be {PROTOCOL_VERSION}, got {cfg.protocol_version}")
     if not (1 <= cfg.max_slots <= MAX_SLOTS):
         raise ValueError(f"max_slots must be 1..{MAX_SLOTS}, got {cfg.max_slots}")
     if not (0 <= cfg.scalar_count <= MAX_SCALAR_RECORDS):
-        raise ValueError(
-            f"scalar_count must be 0..{MAX_SCALAR_RECORDS}, got {cfg.scalar_count}"
-        )
+        raise ValueError(f"scalar_count must be 0..{MAX_SCALAR_RECORDS}, got {cfg.scalar_count}")
     if (cfg.cap_flags & CAP_MSCF_PRESENT) and cfg.scalar_count > 7:
         raise ValueError(
-            f"scalar_count cannot exceed 7 when MSCF limiters occupy IDs 7+, "
-            f"got {cfg.scalar_count}"
+            f"scalar_count cannot exceed 7 when MSCF limiters occupy IDs 7+, got {cfg.scalar_count}"
         )
     if not (4 <= cfg.pool_size <= 0x8000) or (cfg.pool_size & 3) != 0:
         raise ValueError(
@@ -248,17 +233,12 @@ def validate_config(cfg: LiveTuningConfig) -> None:
     if (cfg.cap_flags & ~CAP_VALID_MASK) != 0:
         raise ValueError(f"unknown cap_flags bits set: {cfg.cap_flags:#06x}")
     if not (1 <= cfg.build_fingerprint <= 0xFFFFFFFF):
-        raise ValueError(
-            f"build_fingerprint must be non-zero u32, got {cfg.build_fingerprint:#x}"
-        )
+        raise ValueError(f"build_fingerprint must be non-zero u32, got {cfg.build_fingerprint:#x}")
     if not (1 <= cfg.session_key <= 0xFFFFFFFF):
-        raise ValueError(
-            f"session_key must be non-zero u32, got {cfg.session_key:#x}"
-        )
+        raise ValueError(f"session_key must be non-zero u32, got {cfg.session_key:#x}")
     if not (1 <= len(cfg.allowed_windows) <= MAX_WINDOWS):
         raise ValueError(
-            f"allowed_windows must contain 1..{MAX_WINDOWS} entries, "
-            f"got {len(cfg.allowed_windows)}"
+            f"allowed_windows must contain 1..{MAX_WINDOWS} entries, got {len(cfg.allowed_windows)}"
         )
     prev_end = 0
     for idx, window in enumerate(cfg.allowed_windows):
@@ -266,13 +246,10 @@ def validate_config(cfg: LiveTuningConfig) -> None:
             raise ValueError(f"window[{idx}] must be (start, end)")
         start, end = window
         if not (0 < start < end <= 0x01000000):
-            raise ValueError(
-                f"window[{idx}] [{start:#x}, {end:#x}) outside valid 24-bit ROM range"
-            )
+            raise ValueError(f"window[{idx}] [{start:#x}, {end:#x}) outside valid 24-bit ROM range")
         if start < prev_end:
             raise ValueError(
-                f"window[{idx}] [{start:#x}, {end:#x}) is not sorted/disjoint "
-                f"after {prev_end:#x}"
+                f"window[{idx}] [{start:#x}, {end:#x}) is not sorted/disjoint after {prev_end:#x}"
             )
         prev_end = end
 
@@ -307,9 +284,7 @@ def decode_config(data: bytes) -> LiveTuningConfig:
     """Deserialize and validate a 128-byte ``LTCF v1`` ROM configuration record."""
     raw = bytes(data)
     if len(raw) != CONFIG_SIZE:
-        raise ValueError(
-            f"LTCF config record must be {CONFIG_SIZE} bytes, got {len(raw)}"
-        )
+        raise ValueError(f"LTCF config record must be {CONFIG_SIZE} bytes, got {len(raw)}")
     (
         magic,
         protocol_version,
@@ -367,8 +342,7 @@ def encode_scalar_table(
     """
     if len(scalars) > MAX_SCALAR_RECORDS:
         raise ValueError(
-            f"scalar table supports at most {MAX_SCALAR_RECORDS} records, "
-            f"got {len(scalars)}"
+            f"scalar table supports at most {MAX_SCALAR_RECORDS} records, got {len(scalars)}"
         )
     out = bytearray()
     for expected_id, spec in enumerate(scalars):
@@ -399,9 +373,7 @@ def encode_scalar_table(
                 f"must equal {expected_sub_offs}"
             )
         if spec.shadow_off + total_bytes > SCALAR_SHADOW_SIZE:
-            raise ValueError(
-                f"scalar {spec.name!r} exceeds {SCALAR_SHADOW_SIZE}-byte shadow block"
-            )
+            raise ValueError(f"scalar {spec.name!r} exceeds {SCALAR_SHADOW_SIZE}-byte shadow block")
         if spec.width == 2 and (spec.shadow_off & 1) != 0:
             raise ValueError(
                 f"u16 scalar {spec.name!r} shadow_off {spec.shadow_off:#x} must be 2-byte aligned"

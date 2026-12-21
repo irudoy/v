@@ -23,12 +23,9 @@ COMMON_TABLES = {
     "Target Mixture Multiplier - High-Detonation State": "Fuelling / Target Mixture",
     "Base Fuel Schedule K-Value": "Fuelling / MAF Scaling",
     "Internal Load Normalization Reference": "Fuelling / Load Model",
-    "Ignition Timing Surface - Cold State":
-        "Ignition Timing / State Surfaces",
-    "Knock-State Path Enable - Cold State":
-        "Ignition Timing / State Control",
-    "Knock Threshold by Evaluator Channel":
-        "Ignition Timing / Knock Control / Thresholds",
+    "Ignition Timing Surface - Cold State": "Ignition Timing / State Surfaces",
+    "Knock-State Path Enable - Cold State": "Ignition Timing / State Control",
+    "Knock Threshold by Evaluator Channel": "Ignition Timing / Knock Control / Thresholds",
     "MAF Sensor Transfer - Bank 1": "Fuelling / MAF Scaling",
     "MAF Sensor Transfer - Bank 2": "Fuelling / MAF Scaling",
     "Stationary Engine Speed Limit": "Limiters / Engine Speed / Stationary",
@@ -36,56 +33,47 @@ COMMON_TABLES = {
     "Launch Control Rolling Enable by Map": "Launch Control / Map Enable",
 }
 
-COMMON_TABLES.update({
-    control.name: control.category
-    for control in launch_projection.ALL_CONTROLS
-})
-COMMON_TABLES.update({
-    "Rotational Idle Enable by Map": "Rotational Idle / Map Enable",
-    "Rotational Idle Maximum Cut Fraction (Engineering)": "Rotational Idle / Engineering",
-    "Rotational Idle PI Proportional Gain (Engineering)": "Rotational Idle / Engineering",
-    "Rotational Idle PI Integral Gain (Engineering)": "Rotational Idle / Engineering",
-})
-COMMON_TABLES.update({
-    f"Rotational Idle Map {slot} {label}": f"Rotational Idle / Map {slot}"
-    for slot in range(1, 6)
-    for label in (
-        "Target RPM", "Air Addition", "Fixed Ignition Timing",
-    )
-})
+COMMON_TABLES.update({control.name: control.category for control in launch_projection.ALL_CONTROLS})
+COMMON_TABLES.update(
+    {
+        "Rotational Idle Enable by Map": "Rotational Idle / Map Enable",
+        "Rotational Idle Maximum Cut Fraction (Engineering)": "Rotational Idle / Engineering",
+        "Rotational Idle PI Proportional Gain (Engineering)": "Rotational Idle / Engineering",
+        "Rotational Idle PI Integral Gain (Engineering)": "Rotational Idle / Engineering",
+    }
+)
+COMMON_TABLES.update(
+    {
+        f"Rotational Idle Map {slot} {label}": f"Rotational Idle / Map {slot}"
+        for slot in range(1, 6)
+        for label in (
+            "Target RPM",
+            "Air Addition",
+            "Fixed Ignition Timing",
+        )
+    }
+)
 
 DEFAULT_VISIBLE_TABLES = {
-    "Accelerator Pedal High-State Hysteresis":
-        "Electronic Throttle Control / Accelerator Pedal / Thresholds",
-    "Stationary Limiter Readiness Threshold":
-        "Limiters / Engine Speed / Stationary",
-    "Intake CVTC Target Correction - High-Detonation State":
-        "Variable Valve Timing / Intake Cam",
+    "Accelerator Pedal High-State Hysteresis": "Electronic Throttle Control / Accelerator Pedal / Thresholds",
+    "Stationary Limiter Readiness Threshold": "Limiters / Engine Speed / Stationary",
+    "Intake CVTC Target Correction - High-Detonation State": "Variable Valve Timing / Intake Cam",
     "Intake CVTC Target - Main": "Variable Valve Timing / Intake Cam",
     "Intake CVTC Target - Cold": "Variable Valve Timing / Intake Cam",
     "Exhaust CVTC Target - Cold": "Variable Valve Timing / Exhaust Cam",
-    "Exhaust CVTC Target Correction - High-Detonation State":
-        "Variable Valve Timing / Exhaust Cam",
-    "Exhaust CVTC Target - Standstill Override":
-        "Variable Valve Timing / Exhaust Cam",
-    "Exhaust CVTC Standstill Override - RPM Floor":
-        "Variable Valve Timing / Exhaust Cam",
-    "Exhaust CVTC Standstill Override - RPM Ceiling":
-        "Variable Valve Timing / Exhaust Cam",
-    "Exhaust CVTC Standstill Override - Speed Threshold":
-        "Variable Valve Timing / Exhaust Cam",
-    "Requested Torque Conversion by QH0":
-        "Electronic Throttle Control / Requested Torque",
+    "Exhaust CVTC Target Correction - High-Detonation State": "Variable Valve Timing / Exhaust Cam",
+    "Exhaust CVTC Target - Standstill Override": "Variable Valve Timing / Exhaust Cam",
+    "Exhaust CVTC Standstill Override - RPM Floor": "Variable Valve Timing / Exhaust Cam",
+    "Exhaust CVTC Standstill Override - RPM Ceiling": "Variable Valve Timing / Exhaust Cam",
+    "Exhaust CVTC Standstill Override - Speed Threshold": "Variable Valve Timing / Exhaust Cam",
+    "Requested Torque Conversion by QH0": "Electronic Throttle Control / Requested Torque",
     "Engine Torque Surface": "Torque Model / Engine Torque",
-    "Stationary Limiter Readiness Step":
-        "Limiters / Engine Speed / Stationary",
+    "Stationary Limiter Readiness Step": "Limiters / Engine Speed / Stationary",
     "Injection Pulse Channel Multiplier": "Fuelling / Injection",
     "End of Injection Angle - Base": "Fuelling / Injection",
     "End of Injection Angle - Conditional": "Fuelling / Injection",
-    "Throttle Angle-to-Area Conversion":
-        "Electronic Throttle Control / Throttle Geometry",
-    "Engine Torque Correction Coefficient vs RPM":
-        "Torque Model / Engine Torque",
+    "Throttle Angle-to-Area Conversion": "Electronic Throttle Control / Throttle Geometry",
+    "Engine Torque Correction Coefficient vs RPM": "Torque Model / Engine Torque",
     "Engine Torque Base Term vs RPM": "Torque Model / Engine Torque",
 }
 
@@ -95,23 +83,15 @@ SLOT_TABLES = {
     "DFCO Entry RPM Threshold": "Fuelling / Deceleration Fuel Cut",
     "DFCO Full Restore RPM Threshold": "Fuelling / Deceleration Fuel Cut",
     "DFCO Hold RPM Threshold": "Fuelling / Deceleration Fuel Cut",
-    "DFCO Low-Speed Intermediate Restore RPM Threshold":
-        "Fuelling / Deceleration Fuel Cut",
-    "Ignition Timing Surface - High-Octane State":
-        "Ignition Timing / State Surfaces",
-    "Knock-State Path Enable - High-Octane State":
-        "Ignition Timing / State Control",
-    "Ignition Timing Surface - High-Detonation State":
-        "Ignition Timing / State Surfaces",
-    "Knock-State Path Enable - High-Detonation State":
-        "Ignition Timing / State Control",
+    "DFCO Low-Speed Intermediate Restore RPM Threshold": "Fuelling / Deceleration Fuel Cut",
+    "Ignition Timing Surface - High-Octane State": "Ignition Timing / State Surfaces",
+    "Knock-State Path Enable - High-Octane State": "Ignition Timing / State Control",
+    "Ignition Timing Surface - High-Detonation State": "Ignition Timing / State Surfaces",
+    "Knock-State Path Enable - High-Detonation State": "Ignition Timing / State Control",
     "Engine Speed Limit - Fuel Cut": "Limiters / Engine Speed / Driving",
-    "Engine Speed Limit - Throttle Request":
-        "Limiters / Engine Speed / Driving",
-    "Timing-State Addend - Default/Post-Transition":
-        "Ignition Timing / State Corrections",
-    "Timing-State Addend - Warm DFCO Transition":
-        "Ignition Timing / State Corrections",
+    "Engine Speed Limit - Throttle Request": "Limiters / Engine Speed / Driving",
+    "Timing-State Addend - Default/Post-Transition": "Ignition Timing / State Corrections",
+    "Timing-State Addend - Warm DFCO Transition": "Ignition Timing / State Corrections",
 }
 
 
@@ -121,6 +101,7 @@ def slot_name(slot, name):
 
 def load_jk08a_rom():
     from tools.mapkit import rom_defs_pack
+
     return rom_defs_pack.unfreeze(
         rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")["JK08A"]
     )
@@ -162,9 +143,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         }
 
     def test_direct_row_major_map_accepts_two_static_axes(self):
-        self.assertIsNone(
-            definition_model.emittable(self.map, {}, self.presentation)
-        )
+        self.assertIsNone(definition_model.emittable(self.map, {}, self.presentation))
 
     def test_definition_gate_requires_presentation_metadata(self):
         pres = dict(self.presentation)
@@ -175,9 +154,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         )
 
     def test_definition_gate_accepts_a_complete_visible_map(self):
-        self.assertIsNone(
-            definition_model.definition_failure(self.map, {}, self.presentation)
-        )
+        self.assertIsNone(definition_model.definition_failure(self.map, {}, self.presentation))
 
     def test_direct_row_major_map_rejects_wrong_axis_length(self):
         pres = dict(self.presentation)
@@ -209,13 +186,9 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
             "static_axis_name": "Channel",
             "static_axis": [1, 2, 3, 4, 5, 6],
         }
-        self.assertIsNone(
-            definition_model.emittable(direct_map, {}, pres)
-        )
+        self.assertIsNone(definition_model.emittable(direct_map, {}, pres))
         overrides = {"table": {direct_map["addr"]: pres}}
-        x_axis, y_axis = build_rom_defs._build_table_axes(
-            direct_map, pres, overrides, {}
-        )
+        x_axis, y_axis = build_rom_defs._build_table_axes(direct_map, pres, overrides, {})
         self.assertEqual(x_axis["kind"], "static")
         self.assertEqual(x_axis["name"], "Channel")
         self.assertEqual(x_axis["static_values"], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0])
@@ -238,13 +211,9 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
             "static_axis_name": "Coolant Temperature [deg C]",
             "static_axis": list(range(-40, 120, 10)),
         }
-        self.assertIsNone(
-            definition_model.emittable(implicit_map, {}, pres)
-        )
+        self.assertIsNone(definition_model.emittable(implicit_map, {}, pres))
         overrides = {"table": {implicit_map["addr"]: pres}}
-        x_axis, y_axis = build_rom_defs._build_table_axes(
-            implicit_map, pres, overrides, {}
-        )
+        x_axis, y_axis = build_rom_defs._build_table_axes(implicit_map, pres, overrides, {})
         self.assertEqual(x_axis["name"], "Coolant Temperature [deg C]")
         self.assertEqual(x_axis["static_values"][0], -40.0)
         self.assertNotIn("Raw input", x_axis["name"])
@@ -265,9 +234,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
             "name": "Base Fuel Schedule K-Value",
             "category": "Fuelling / MAF Scaling",
         }
-        self.assertIsNone(
-            definition_model.emittable(scalar, {}, pres)
-        )
+        self.assertIsNone(definition_model.emittable(scalar, {}, pres))
         self.assertTrue(definition_model.is_scalar_1d(scalar))
         self.assertEqual(build_rom_defs._table_shape(scalar), ("1D", 1, 1))
         x_axis, y_axis = build_rom_defs._build_table_axes(
@@ -291,9 +258,7 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
 
     def test_candidate_map_keeps_a_functional_category(self):
         self.assertEqual(
-            presentation.category_name(
-                "Ignition Timing / Knock Control (traced) (candidate)"
-            ),
+            presentation.category_name("Ignition Timing / Knock Control (traced) (candidate)"),
             "Ignition Timing / Knock Control",
         )
 
@@ -302,19 +267,19 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         pres["mask"] = "7F"
         overrides = {
             "table": {self.map["addr"]: pres},
-            "masked_view": [{
-                "source": self.map["addr"],
-                "name": "Knock Window",
-                "category": "Ignition Timing / Knock Control",
-                "mask": "8000",
-                "units": "Knock Window (0: Off | 1: On)",
-                "expression": "x",
-                "to_byte": "x",
-            }],
+            "masked_view": [
+                {
+                    "source": self.map["addr"],
+                    "name": "Knock Window",
+                    "category": "Ignition Timing / Knock Control",
+                    "mask": "8000",
+                    "units": "Knock Window (0: Off | 1: On)",
+                    "expression": "x",
+                    "to_byte": "x",
+                }
+            ],
         }
-        entries, grouped = definition_model.masked_views(
-            overrides, {self.map["addr"]: self.map}
-        )
+        entries, grouped = definition_model.masked_views(overrides, {self.map["addr"]: self.map})
         self.assertEqual(len(entries), 1)
         view = grouped[self.map["addr"]][0]
         self.assertEqual(view["mask"], "8000")
@@ -326,9 +291,7 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
         category = "Ignition Timing / Knock Control / Thresholds"
         self.assertEqual(presentation.category_name(category), category)
         self.assertEqual(
-            presentation.category_name(
-                "Ignition Timing / Main (traced) (candidate)"
-            ),
+            presentation.category_name("Ignition Timing / Main (traced) (candidate)"),
             "Ignition Timing / Main",
         )
 
@@ -345,9 +308,7 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
 
     def test_visibility_controls_reject_non_boolean_values(self):
         with self.assertRaisesRegex(SystemExit, "default_emit must be a boolean"):
-            definition_model.presentation_default_emit(
-                {"presentation": {"default_emit": "false"}}
-            )
+            definition_model.presentation_default_emit({"presentation": {"default_emit": "false"}})
         with self.assertRaisesRegex(SystemExit, "emit must be a boolean"):
             definition_model.table_emit_enabled({"emit": 1}, False, "0000991a")
 
@@ -372,32 +333,28 @@ class DefinitionPresentationPolicyTest(unittest.TestCase):
         }
         self.assertGreater(len(explicitly_hidden), 0)
         self.assertIn("000094b2", explicitly_hidden)
-        self.assertTrue(all(
-            entry.get("category") in internal_hidden_categories
-            or address in presentation_audit.NON_TUNING_TABLES
-            for address, entry in explicitly_hidden.items()
-        ))
-        self.assertTrue(all(
-            entry.get("emit") is False
-            for entry in overrides["table"].values()
-            if entry.get("category") in internal_hidden_categories
-        ))
         self.assertTrue(
-            set(presentation_audit.NON_TUNING_TABLES) <= set(explicitly_hidden)
+            all(
+                entry.get("category") in internal_hidden_categories
+                or address in presentation_audit.NON_TUNING_TABLES
+                for address, entry in explicitly_hidden.items()
+            )
         )
         self.assertTrue(
-            {"000126e4", "0001298c"} <= set(overrides["table"])
+            all(
+                entry.get("emit") is False
+                for entry in overrides["table"].values()
+                if entry.get("category") in internal_hidden_categories
+            )
         )
+        self.assertTrue(set(presentation_audit.NON_TUNING_TABLES) <= set(explicitly_hidden))
+        self.assertTrue({"000126e4", "0001298c"} <= set(overrides["table"]))
         self.assertNotIn("axisview", overrides)
 
     def test_map_switching_visibility_requires_a_boolean(self):
         self.assertFalse(definition_model.map_switching_enabled({}))
-        with self.assertRaisesRegex(
-            SystemExit, "map_switching.enabled must be a boolean"
-        ):
-            definition_model.map_switching_enabled(
-                {"map_switching": {"enabled": "true"}}
-            )
+        with self.assertRaisesRegex(SystemExit, "map_switching.enabled must be a boolean"):
+            definition_model.map_switching_enabled({"map_switching": {"enabled": "true"}})
 
 
 class DefinitionSwitchValidationTest(unittest.TestCase):
@@ -440,18 +397,12 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             seen.add(key)
             return key
 
-        switches = build_rom_defs._build_json_dtc_switches(
-            records, lt_ctx=None, next_id=next_id
-        )
+        switches = build_rom_defs._build_json_dtc_switches(records, lt_ctx=None, next_id=next_id)
         self.assertEqual(len(switches), len(records))
         self.assertEqual(len({switch["name"] for switch in switches}), len(switches))
-        self.assertEqual({switch["category"] for switch in switches},
-                         {"Diagnostics / DTC"})
+        self.assertEqual({switch["category"] for switch in switches}, {"Diagnostics / DTC"})
 
-        p0420 = next(
-            switch for switch in switches
-            if switch["name"].startswith("DTC P0420 - ")
-        )
+        p0420 = next(switch for switch in switches if switch["name"].startswith("DTC P0420 - "))
         self.assertEqual(p0420["address"], 0x1942C)
         self.assertEqual(p0420["storage_type"], "uint8")
         self.assertEqual(p0420["size_x"], 14)
@@ -483,10 +434,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
 
     def test_p1610_emits_only_descriptor_switch(self):
         records = definition_model.dtc_records("JK08A")
-        p1610 = [
-            record for record in records
-            if record["dtc"] == "P1610" and record["index"] == 40
-        ]
+        p1610 = [record for record in records if record["dtc"] == "P1610" and record["index"] == 40]
         self.assertEqual(len(p1610), 1)
         switches = build_rom_defs._build_json_dtc_switches(
             p1610, lt_ctx=None, next_id=lambda addr, name: f"0x{addr:05X}:{name}"
@@ -501,14 +449,9 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         )
 
     def test_tracked_json_contains_exact_generated_dtc_switches(self):
-        switches = {
-            table["name"]: table
-            for table in self.tables
-            if table["type"] == "Switch"
-        }
+        switches = {table["name"]: table for table in self.tables if table["type"] == "Switch"}
         dtc_actual = {
-            name: table for name, table in switches.items()
-            if table["category"] == DTC_CATEGORY
+            name: table for name, table in switches.items() if table["category"] == DTC_CATEGORY
         }
         records = definition_model.dtc_records("JK08A")
         self.assertEqual(len(dtc_actual), len(records))
@@ -519,10 +462,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
                 "Cruise Control Switch",
             },
         )
-        p0420 = next(
-            table for name, table in dtc_actual.items()
-            if name.startswith("DTC P0420 - ")
-        )
+        p0420 = next(table for name, table in dtc_actual.items() if name.startswith("DTC P0420 - "))
         self.assertEqual(
             p0420["states"],
             [
@@ -550,7 +490,8 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         )
         self.assertEqual(
             [
-                table["name"] for table in self.tables
+                table["name"]
+                for table in self.tables
                 if table["type"] == "3D" and table["category"] == DTC_CATEGORY
             ],
             [],
@@ -558,27 +499,29 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
 
     def test_tracked_json_exposes_default_visible_inventory(self):
         tuner_items = {
-            table["name"]: table
-            for table in self.tables
-            if table["category"] != DTC_CATEGORY
+            table["name"]: table for table in self.tables if table["category"] != DTC_CATEGORY
         }
         categories = {table["category"] for table in self.tables}
         expected = dict(COMMON_TABLES)
         expected.update(DEFAULT_VISIBLE_TABLES)
-        expected.update({
-            slot_name(slot, name): category
-            for slot in range(1, 6)
-            for name, category in SLOT_TABLES.items()
-        })
+        expected.update(
+            {
+                slot_name(slot, name): category
+                for slot in range(1, 6)
+                for name, category in SLOT_TABLES.items()
+            }
+        )
         self.assertEqual(set(tuner_items), set(expected))
         for name, category in expected.items():
             with self.subTest(name=name):
                 self.assertEqual(tuner_items[name]["category"], category)
         self.assertEqual(categories, set(expected.values()) | {DTC_CATEGORY})
-        self.assertTrue(all(
-            "(candidate)" not in category and "(traced)" not in category
-            for category in categories
-        ))
+        self.assertTrue(
+            all(
+                "(candidate)" not in category and "(traced)" not in category
+                for category in categories
+            )
+        )
 
     def test_tracked_json_omits_telemetry_startup_switch(self):
         self.assertNotIn("CAN Telemetry at Startup", self.by_name)
@@ -587,8 +530,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         switches = {
             table["name"]: table
             for table in self.tables
-            if table["type"] == "BitwiseSwitch"
-            and table["name"].startswith("Launch Control")
+            if table["type"] == "BitwiseSwitch" and table["name"].startswith("Launch Control")
         }
         self.assertEqual(
             set(switches),
@@ -602,10 +544,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             self.assertEqual(switch["address"], addr)
             self.assertEqual(
                 [(bit["name"], bit["position"]) for bit in switch["bits"]],
-                [
-                    (f"Map {slot} - {branch_label} Launch Enable", slot - 1)
-                    for slot in range(1, 6)
-                ],
+                [(f"Map {slot} - {branch_label} Launch Enable", slot - 1) for slot in range(1, 6)],
             )
         self.assertNotIn("Rolling Launch Enable Mask (Raw)", self.by_name)
 
@@ -630,10 +569,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         self.assertEqual(enable_switch["type"], "BitwiseSwitch")
         self.assertEqual(
             [(bit["name"], bit["position"]) for bit in enable_switch["bits"]],
-            [
-                (f"Map {slot} - Rotational Idle Enable", slot - 1)
-                for slot in range(1, 6)
-            ],
+            [(f"Map {slot} - Rotational Idle Enable", slot - 1) for slot in range(1, 6)],
         )
 
     def test_tracked_json_has_launch_control_activation_controls(self):
@@ -693,26 +629,20 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
                 self.assertEqual(scale["to_raw"], "x+64")
 
     def test_internal_tables_remain_outside_the_working_definition(self):
-        addresses = {
-            table["address"]
-            for table in self.tables
-            if table["type"] != "Switch"
-        }
-        self.assertTrue({
-            0xAB0A,
-            0xB23A,
-            0x11F6A,
-            0x120BE,
-            0x121A6,
-            0x14E52,
-        }.isdisjoint(addresses))
+        addresses = {table["address"] for table in self.tables if table["type"] != "Switch"}
+        self.assertTrue(
+            {
+                0xAB0A,
+                0xB23A,
+                0x11F6A,
+                0x120BE,
+                0x121A6,
+                0x14E52,
+            }.isdisjoint(addresses)
+        )
 
     def test_timing_state_addends_reach_the_working_definition(self):
-        by_address = {
-            table["address"]: table
-            for table in self.tables
-            if table["type"] != "Switch"
-        }
+        by_address = {table["address"]: table for table in self.tables if table["type"] != "Switch"}
         expected = {
             0x12196: slot_name(
                 1,
@@ -746,17 +676,16 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         self.assertNotIn(0x121A6, by_address)
 
     def test_default_visible_tables_reach_the_working_definition(self):
-        addresses = {
-            table["address"]
-            for table in self.tables
-            if table["type"] != "Switch"
-        }
-        self.assertTrue({
-            0x08FDC,
-            0x0911C,
-            0x1108E,
-            0x124D2,
-        } <= addresses)
+        addresses = {table["address"] for table in self.tables if table["type"] != "Switch"}
+        self.assertTrue(
+            {
+                0x08FDC,
+                0x0911C,
+                0x1108E,
+                0x124D2,
+            }
+            <= addresses
+        )
 
     def test_maf_tables_use_reviewed_candidate_voltage_axes(self):
         for name in (
@@ -778,8 +707,7 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             slot_name(1, "DFCO Hold RPM Threshold"): 0x126E4,
             slot_name(1, "DFCO Entry RPM Threshold"): 0x12718,
             slot_name(1, "DFCO Full Restore RPM Threshold"): 0x12818,
-            slot_name(1, "DFCO Low-Speed Intermediate Restore RPM Threshold"):
-                0x1298C,
+            slot_name(1, "DFCO Low-Speed Intermediate Restore RPM Threshold"): 0x1298C,
         }
         for name, address in expected.items():
             with self.subTest(name=name):

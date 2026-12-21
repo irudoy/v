@@ -63,8 +63,16 @@ class VetoTest(unittest.TestCase):
 
     def test_the_tooth_gap_moves_the_arming_earlier(self):
         cases = {
-            0: 0, 15: 0, 20: 0, 39: 0,
-            140: 120, 150: 120, 159: 120, 160: 150, 170: 160, 255: 240,
+            0: 0,
+            15: 0,
+            20: 0,
+            39: 0,
+            140: 120,
+            150: 120,
+            159: 120,
+            160: 150,
+            170: 160,
+            255: 240,
         }
         for command, arming in cases.items():
             with self.subTest(command=command):
@@ -149,8 +157,7 @@ class VetoTest(unittest.TestCase):
         active = active_indices(simulated)
         middle = active[len(active) // 2]
         samples = (
-            configure(simulated, *RL6_LAW)[:middle]
-            + configure(simulated, *RL6_INPUTS)[middle:]
+            configure(simulated, *RL6_LAW)[:middle] + configure(simulated, *RL6_INPUTS)[middle:]
         )
         (run,) = audit.audit_hold(samples, SPEED_SETTINGS)
         self.assertEqual(run.veto.covered_ticks, active[-1] - middle + 1)
@@ -192,21 +199,19 @@ class VetoTest(unittest.TestCase):
         late = [replace(s, dwell=112) for s in configure(speed_run(), *RL6_INPUTS)]
         status, output = run_main(late, SPEED_SETTINGS)
         self.assertEqual(status, 0, output)
-        self.assertIn(
-            "id5 coverage=14/14 classified=14 share=1.000 rpm=4000.0..4000.0", output
-        )
+        self.assertIn("id5 coverage=14/14 classified=14 share=1.000 rpm=4000.0..4000.0", output)
         status, output = run_main(configure(speed_run(), *RL6_LAW), SPEED_SETTINGS)
         self.assertEqual(status, 0, output)
         self.assertIn("id5 coverage gap: no ACTIVE snapshot of configuration 5", output)
         # The counter bounds of configuration 4 remain the verdict.
         samples = configure(speed_run(), *RL6_ACTUATION)
         chain = [
-            index for index in active_indices(samples)
-            if samples[index].consumed_q_sum is not None
+            index for index in active_indices(samples) if samples[index].consumed_q_sum is not None
         ]
         extra = [
             replace(s, cut_requests=(s.cut_requests + 6) & 0xFF)
-            if s.cut_requests is not None and index >= chain[2] else s
+            if s.cut_requests is not None and index >= chain[2]
+            else s
             for index, s in enumerate(samples)
         ]
         self.assertEqual(run_main(extra, SPEED_SETTINGS)[0], 1)
@@ -220,7 +225,7 @@ class VetoTest(unittest.TestCase):
             with self.subTest(name):
                 samples = configure(simulation(), *RL6_INPUTS)
                 active = active_indices(samples)
-                later = set(active[len(active) // 2:])
+                later = set(active[len(active) // 2 :])
                 samples = [
                     replace(s, dwell=112) if index in later and s.dwell is not None else s
                     for index, s in enumerate(samples)
@@ -231,8 +236,11 @@ class VetoTest(unittest.TestCase):
                 self.assertTrue(classified)
                 rpm = kind == model.Branch.STATIONARY
                 target = (
-                    settings.slot(0).stationary_rpm_native if rpm else next(
-                        samples[index].selected_target for index in active
+                    settings.slot(0).stationary_rpm_native
+                    if rpm
+                    else next(
+                        samples[index].selected_target
+                        for index in active
                         if samples[index].selected_target is not None
                     )
                 )
@@ -240,9 +248,9 @@ class VetoTest(unittest.TestCase):
                 def errors(members):
                     values = (
                         [s.rpm_raw - target for s in members]
-                        if rpm else [
-                            s.speed_sample - target for s in members
-                            if s.speed_sample is not None
+                        if rpm
+                        else [
+                            s.speed_sample - target for s in members if s.speed_sample is not None
                         ]
                     )
                     return min(values), statistics.fmean(values), max(values)
@@ -327,15 +335,9 @@ def endpoint_image(key):
     """The current JK08A build with a flashed endpoint in place of the
     current Rolling Launch layer."""
     target = runtime_targets.load_runtime_target("JK08A")
-    built = build_rom.build_image(
-        target.stock_image.data, source_name="JK08A stock"
-    ).data
-    source = endpoint_images.with_endpoint(
-        target, built, key, endpoint_images.record(key)
-    )
-    return bytes(
-        rom_checksums.recalculate(bytearray(source), target.checksum_layout)
-    )
+    built = build_rom.build_image(target.stock_image.data, source_name="JK08A stock").data
+    source = endpoint_images.with_endpoint(target, built, key, endpoint_images.record(key))
+    return bytes(rom_checksums.recalculate(bytearray(source), target.checksum_layout))
 
 
 class EndpointCalibrationTest(unittest.TestCase):
@@ -346,9 +348,7 @@ class EndpointCalibrationTest(unittest.TestCase):
         self.assertTrue(calibration.hold)
         self.assertEqual(calibration.slots, TRIM_CALIBRATION.slots)
         self.assertEqual(calibration.table, TRIM_TABLE)
-        self.assertEqual(
-            calibration.speed_frame_age_limit, TRIM_CALIBRATION.speed_frame_age_limit
-        )
+        self.assertEqual(calibration.speed_frame_age_limit, TRIM_CALIBRATION.speed_frame_age_limit)
 
     def test_a_uniform_gain_record_holds_its_gain_in_every_map(self):
         key = "schema-4-uniform-gain"
@@ -359,12 +359,15 @@ class EndpointCalibrationTest(unittest.TestCase):
         self.assertTrue(calibration.hold)
         self.assertEqual(
             calibration.slots,
-            (audit.HoldSlot(integral_gain=3),)
-            * runtime_endpoints.SPEED_HOLD_SLOT_COUNT,
+            (audit.HoldSlot(integral_gain=3),) * runtime_endpoints.SPEED_HOLD_SLOT_COUNT,
         )
         for name in (
-            "window_top", "window_width", "u_rate_limit", "integrator_limit",
-            "abort_above", "abort_below",
+            "window_top",
+            "window_width",
+            "u_rate_limit",
+            "integrator_limit",
+            "abort_above",
+            "abort_below",
         ):
             self.assertEqual(getattr(calibration, name), fields[name], name)
 
@@ -391,7 +394,8 @@ class EndpointCalibrationTest(unittest.TestCase):
                 MODEL_CALIBRATION.to_bytes(), "current", b"\xff" * model.EFFICIENCY_TABLE_SIZE
             )
         earlier = next(
-            endpoint for endpoint in runtime_endpoints.HISTORICAL_ROLLING_ENDPOINTS
+            endpoint
+            for endpoint in runtime_endpoints.HISTORICAL_ROLLING_ENDPOINTS
             if endpoint.configuration_schema_version
             not in runtime_endpoints.SPEED_HOLD_SCHEMA_FORMATS
         )
@@ -407,18 +411,14 @@ class EndpointCalibrationTest(unittest.TestCase):
                     image = endpoint_image(key)
                     path.write_bytes(image)
                     calibration = audit.read_calibration(path)
-                    state = runtime_endpoints.classify_runtime(
-                        image, target, key
-                    ).rolling
+                    state = runtime_endpoints.classify_runtime(image, target, key).rolling
                     # A current runtime that composes the endpoint classifies
                     # as current and reads the same settings.
                     self.assertIn(state, (key, "current"))
                     self.assertEqual(calibration.endpoint, state)
                     self.assertEqual(
                         replace(calibration, endpoint=key),
-                        audit.endpoint_calibration(
-                            endpoint_images.record(key), key
-                        ),
+                        audit.endpoint_calibration(endpoint_images.record(key), key),
                     )
             path.write_bytes(target.stock_image.data)
             with self.assertRaisesRegex(ValueError, "no Rolling Launch runtime"):
@@ -467,7 +467,8 @@ def demo_trc(directory, preset_id):
             elapsed = tick * dashboard.BASE_TICK_SECONDS
             context = (
                 generator.stock_context(tick, elapsed, bus_detail=True)
-                if tick == 1 or tick % 10 == 0 else ()
+                if tick == 1 or tick % 10 == 0
+                else ()
             )
             for frame in (*context, *generator.group(tick, elapsed)):
                 number += 1
@@ -484,9 +485,7 @@ class DemoRecordingTest(unittest.TestCase):
             for preset_id in (None, "lc_regulator", "lc_actuation", "lc_inputs"):
                 with self.subTest(preset=preset_id):
                     capture = audit.read_trc(demo_trc(directory, preset_id))
-                    (run,) = audit.audit_hold(
-                        capture.samples, settings, timing=capture.timing
-                    )
+                    (run,) = audit.audit_hold(capture.samples, settings, timing=capture.timing)
                     if preset_id is None:
                         self.assertIsNotNone(run.gap)
                     else:
@@ -522,10 +521,7 @@ class DemoRecordingTest(unittest.TestCase):
             active = [s for s in capture.samples if s.phase == model.Phase.ACTIVE]
             self.assertGreater(len(active), 0)
             self.assertTrue(
-                all(
-                    s.control_error is not None and s.law_output is not None
-                    for s in active
-                )
+                all(s.control_error is not None and s.law_output is not None for s in active)
             )
 
 
@@ -541,9 +537,15 @@ class BusJoinTest(unittest.TestCase):
         }
         release = (2 + len(SPEEDS)) * 10.0
         timing = audit.TraceTiming(
-            times, tuple(t + 3 for t in times),
-            ((0, model.BUTTON_RELEASED), (10, model.BUTTON_CANCEL),
-             (release, model.BUTTON_RELEASED)), (), bus,
+            times,
+            tuple(t + 3 for t in times),
+            (
+                (0, model.BUTTON_RELEASED),
+                (10, model.BUTTON_CANCEL),
+                (release, model.BUTTON_RELEASED),
+            ),
+            (),
+            bus,
         )
         return audit.Capture(Path("test.trc"), "0" * 64, samples, timing)
 
@@ -556,16 +558,17 @@ class BusJoinTest(unittest.TestCase):
     def test_trc_reader_keeps_standard_bus_frames_without_telemetry(self):
         frames = (
             audit.peak_trc_audit.Frame(1, 10, "Rx", 0x284, b"\x00" * 8),
-            audit.peak_trc_audit.Frame(2, 11, "Rx", 0x284, b"\x01" * 8,
-                                      is_extended=True),
+            audit.peak_trc_audit.Frame(2, 11, "Rx", 0x284, b"\x01" * 8, is_extended=True),
             audit.peak_trc_audit.Frame(3, 12, "Rx", 0x284, b"", remote=True),
         )
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "bus.trc"
             path.write_bytes(b"")
-            with mock.patch.object(audit.peak_trc_audit, "load_trace",
-                                   return_value=SimpleNamespace(
-                                       frames=frames, incomplete_tail=None)):
+            with mock.patch.object(
+                audit.peak_trc_audit,
+                "load_trace",
+                return_value=SimpleNamespace(frames=frames, incomplete_tail=None),
+            ):
                 capture = audit.read_trc(path)
         self.assertEqual(capture.timing.bus_frames[0x284], ((10, b"\x00" * 8),))
 
@@ -591,8 +594,7 @@ class BusJoinTest(unittest.TestCase):
             contextlib.redirect_stdout(io.StringIO()) as output,
         ):
             audit.main(["--image", "image.bin", "test.trc"])
-        self.assertIn(f"  incomplete last row 6 of {len(cut)} bytes excluded\n",
-                      output.getvalue())
+        self.assertIn(f"  incomplete last row 6 of {len(cut)} bytes excluded\n", output.getvalue())
 
     def test_equal_estimates_do_not_establish_physical_torque_recovery(self):
         capture = self.capture()
@@ -623,9 +625,9 @@ class BusJoinTest(unittest.TestCase):
 
     def test_reference_join_survives_a_tick_wrap_before_the_mlg_starts(self):
         reference = self.capture()
-        wrapped = replace(reference, samples=tuple(
-            replace(s, tick=s.tick + 65536) for s in reference.samples
-        ))
+        wrapped = replace(
+            reference, samples=tuple(replace(s, tick=s.tick + 65536) for s in reference.samples)
+        )
         runs = audit.audit_hold(reference.samples, CALIBRATION)
         (row,) = audit.audit_bus(wrapped, runs, reference=reference)["holds"]
         self.assertTrue(row["covered"])
@@ -637,12 +639,14 @@ class BusJoinTest(unittest.TestCase):
         times = capture.timing.first_page_ms
         speed = (850).to_bytes(2, "big") + (2000).to_bytes(2, "big") + b"\x00" * 4
         selector = next(iter(audit.tcm_shift_audit.DRIVE_SELECTORS))
-        bus.update({
-            0x174: tuple((t + 0.2, bytes.fromhex("ffffff2200000000")) for t in times),
-            0x176: tuple((t + 0.4, speed) for t in times),
-            0x177: tuple((t + 0.6, bytes.fromhex("0000010000780000")) for t in times),
-            0x421: tuple((t, bytes([selector])) for t in times),
-        })
+        bus.update(
+            {
+                0x174: tuple((t + 0.2, bytes.fromhex("ffffff2200000000")) for t in times),
+                0x176: tuple((t + 0.4, speed) for t in times),
+                0x177: tuple((t + 0.6, bytes.fromhex("0000010000780000")) for t in times),
+                0x421: tuple((t, bytes([selector])) for t in times),
+            }
+        )
         capture = replace(capture, timing=replace(capture.timing, bus_frames=bus))
         runs = audit.audit_hold(capture.samples, CALIBRATION)
         result = audit.audit_bus(capture, runs)
@@ -662,35 +666,31 @@ class BusJoinTest(unittest.TestCase):
 
     def test_reference_join_refuses_another_run_or_ambiguous_ticks(self):
         reference = self.capture()
-        different = replace(reference, samples=(
-            replace(reference.samples[0], rpm_raw=99), *reference.samples[1:]
-        ))
+        different = replace(
+            reference, samples=(replace(reference.samples[0], rpm_raw=99), *reference.samples[1:])
+        )
         with self.assertRaisesRegex(ValueError, "snapshots differ"):
             audit.audit_bus(different, (), reference=reference)
-        ambiguous = replace(reference, samples=(
-            *reference.samples, replace(reference.samples[0], tick=65536)
-        ))
+        ambiguous = replace(
+            reference, samples=(*reference.samples, replace(reference.samples[0], tick=65536))
+        )
         with self.assertRaisesRegex(ValueError, "ambiguous repeated tick"):
             audit.audit_bus(ambiguous, (), reference=reference)
-        unrelated = replace(reference, samples=tuple(
-            replace(s, tick=s.tick + 1000) for s in reference.samples
-        ))
+        unrelated = replace(
+            reference, samples=tuple(replace(s, tick=s.tick + 1000) for s in reference.samples)
+        )
         with self.assertRaisesRegex(ValueError, "no matching snapshots"):
             audit.audit_bus(unrelated, (), reference=reference)
 
     def test_speed_error_selects_the_constant_target_of_284(self):
-        samples = [replace(s, speed_error=e) for s, e in zip(
-            simulate(SPEEDS), (0, 10, 20)
-        )]
+        samples = [replace(s, speed_error=e) for s, e in zip(simulate(SPEEDS), (0, 10, 20))]
 
         def speed(word):
             return b"\x00" * 4 + word.to_bytes(2, "big")
 
         bus = {
-            0x284: audit._BusIndex([(0, speed(5000)), (20, speed(5100)),
-                                   (40, speed(5200))]),
-            0x280: audit._BusIndex([(0, speed(6000)), (20, speed(6000)),
-                                   (40, speed(6000))]),
+            0x284: audit._BusIndex([(0, speed(5000)), (20, speed(5100)), (40, speed(5200))]),
+            0x280: audit._BusIndex([(0, speed(6000)), (20, speed(6000)), (40, speed(6000))]),
         }
         result = audit._speed_targets(samples, (1, 21, 41), bus)
         self.assertEqual(result["0x284"]["target_intersection_raw"], [500, 500])
@@ -702,8 +702,10 @@ class BusJoinTest(unittest.TestCase):
 
     def test_source_needs_a_common_discrete_word_not_only_overlapping_ranges(self):
         samples = [replace(s, speed_error=0) for s in simulate(SPEEDS)[:3]]
-        frames = [(time, b"\x00" * 4 + word.to_bytes(2, "big"))
-                  for time, word in [(0, 1000), (10, 3000), (20, 2000), (30, 1000)]]
+        frames = [
+            (time, b"\x00" * 4 + word.to_bytes(2, "big"))
+            for time, word in [(0, 1000), (10, 3000), (20, 2000), (30, 1000)]
+        ]
         bus = {can_id: audit._BusIndex(frames) for can_id in (0x280, 0x284)}
         result = audit._speed_targets(samples, (11, 21, 31), bus)["0x284"]
         self.assertEqual(result["target_intersection_raw"], [200, 200])
@@ -717,15 +719,23 @@ class ReleaseCutTimingTest(unittest.TestCase):
         counters = [250, 251, 252, 254, 255, 0, 2, 2, 2, 2, 2, 2]
         if late_cut:
             counters[8:] = [3] * 4
-        samples = tuple(replace(
-            s, phase=1 if 1 <= i < 6 or next_hold and i >= 10 else 2,
-            button=2 if i < 3 else 32, cut_requests=counters[i],
-        ) for i, s in enumerate(base))
+        samples = tuple(
+            replace(
+                s,
+                phase=1 if 1 <= i < 6 or next_hold and i >= 10 else 2,
+                button=2 if i < 3 else 32,
+                cut_requests=counters[i],
+            )
+            for i, s in enumerate(base)
+        )
         return BusJoinTest.capture(samples)
 
     def result(self, capture, release=25):
         return audit.release_cut_request_timing(
-            capture, 1, 6, release,
+            capture,
+            1,
+            6,
+            release,
             audit._BusIndex(capture.timing.bus_frames[0x180]),
         )
 
@@ -774,8 +784,9 @@ class ReleaseCutTimingTest(unittest.TestCase):
 
     def test_a_stream_pause_does_not_form_continuous_counter_coverage(self):
         capture = self.capture()
-        times = tuple(t + (100 if i >= 7 else 0)
-                      for i, t in enumerate(capture.timing.first_page_ms))
+        times = tuple(
+            t + (100 if i >= 7 else 0) for i, t in enumerate(capture.timing.first_page_ms)
+        )
         capture = replace(capture, timing=replace(capture.timing, first_page_ms=times))
         result = self.result(capture)
         self.assertFalse(result["counter_window_complete"])
@@ -813,7 +824,9 @@ class ReleaseCutTimingTest(unittest.TestCase):
         capture = audit.Capture(Path("stat.trc"), "0" * 64, tuple(samples), timing)
         bus_report = audit.audit_bus(capture, (run,))
         self.assertEqual(bus_report["holds"][0]["release_ms"], release_ms)
-        self.assertIn("ecu_release_inferred_ms_bounds", bus_report["holds"][0]["cut_request_release"])
+        self.assertIn(
+            "ecu_release_inferred_ms_bounds", bus_report["holds"][0]["cut_request_release"]
+        )
 
 
 if __name__ == "__main__":

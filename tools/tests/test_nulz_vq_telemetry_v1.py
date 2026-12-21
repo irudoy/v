@@ -207,9 +207,7 @@ def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors(
         vq_watch.encode_apply_frames(bad_range)
 
     # Rejected send_frame (False) must record last_error and keep provider inactive.
-    good_plan = DynamicWatchPlan(
-        groups=((_sig("ok", 0xFFFF0000, 2),),), divider=1, generation=1
-    )
+    good_plan = DynamicWatchPlan(groups=((_sig("ok", 0xFFFF0000, 2),),), divider=1, generation=1)
 
     class _RejectConn:
         def send_frame(self, _cid: int, _data: bytes) -> bool:
@@ -285,7 +283,9 @@ def test_demo_generator_stock_and_ecu_parity_with_telemetry_model(
     for tick in range(1, 20):
         t = 1.0 + tick * telemetry_model.BASE_TICK_SECONDS
         ws_frames = (
-            telemetry_model.FrameRecord(0x284, struct.pack(">HHH", 12000, 12000, 6000), timestamp=t),
+            telemetry_model.FrameRecord(
+                0x284, struct.pack(">HHH", 12000, 12000, 6000), timestamp=t
+            ),
             telemetry_model.FrameRecord(0x285, struct.pack(">HH", 12240, 12240), timestamp=t),
         )
         for frame in (*gen.stock_context(tick, t), *ws_frames, *gen.group(tick, t)):
@@ -418,7 +418,10 @@ def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
         ("SessionPreset", SessionPreset),
         ("VehicleDynoProfile", VehicleDynoProfile),
         ("VirtualParam", VirtualParam),
-        ("tire_diameter_mm_from_size", lambda w, a, r: float(w) * float(a) / 50.0 + float(r) * 25.4),
+        (
+            "tire_diameter_mm_from_size",
+            lambda w, a, r: float(w) * float(a) / 50.0 + float(r) * 25.4,
+        ),
         ("EventRecord", EventRecord),
         ("EventRule", EventRule),
         ("EventRuleProvider", EventRuleProvider),
@@ -647,7 +650,11 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
     py_caps: set[str] | None = None
     py_ver: str | None = None
     for node in plugin_ast.body:
-        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "VQ_PLUGIN_CAPABILITIES":
+        if (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id == "VQ_PLUGIN_CAPABILITIES"
+        ):
             py_caps = set(ast.literal_eval(node.value))
         elif isinstance(node, ast.Assign):
             for tgt in node.targets:

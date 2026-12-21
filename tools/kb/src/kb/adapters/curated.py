@@ -20,13 +20,17 @@ HEADERS = {
         "# RenameFuncs.java applies them to a Ghidra program of the layout; the Memgraph\n"
         "# loaders and the ROM atlas read them with tools/rom_sources.py.\n"
         "# Format: addr,name,note (addr is eight hexadecimal digits; note becomes the\n"
-        "# function plate comment and holds no comma).\n"),
+        "# function plate comment and holds no comma).\n"
+    ),
 }
 
 
 def inputs(root):
-    return [path.relative_to(root).as_posix()
-            for path in sorted((root / DIRECTORY).glob("*.csv")) if path.stem != "7mfk"]
+    return [
+        path.relative_to(root).as_posix()
+        for path in sorted((root / DIRECTORY).glob("*.csv"))
+        if path.stem != "7mfk"
+    ]
 
 
 def rows(root, layout):
@@ -67,8 +71,13 @@ def render(model):
         if marker is None:
             continue
         layout, order = symbol.layout, marker.get("order")
-        if (layout not in HEADERS or symbol.kind != "fn" or type(order) is not int
-                or order < 0 or order in selected[layout]):
+        if (
+            layout not in HEADERS
+            or symbol.kind != "fn"
+            or type(order) is not int
+            or order < 0
+            or order in selected[layout]
+        ):
             raise KbError(f"{symbol.key.key}: invalid or duplicate curated selector", code=3)
         meaning = symbol.meaning
         name = marker.get("name", meaning.name)
@@ -78,17 +87,26 @@ def render(model):
         notes = meaning.props.get("note", ())
         notes = [notes] if isinstance(notes, str) else notes
         indices = marker.get("notes", [])
-        if (not isinstance(indices, list) or any(type(index) is not int or index < 0
-                                                or index >= len(notes) for index in indices)
-                or len(indices) > 1 or (marker.get("title") and indices)
-                or ("title" in marker and type(marker["title"]) is not bool)
-                or (marker.get("title") and not meaning.props.get("title"))):
+        if (
+            not isinstance(indices, list)
+            or any(type(index) is not int or index < 0 or index >= len(notes) for index in indices)
+            or len(indices) > 1
+            or (marker.get("title") and indices)
+            or ("title" in marker and type(marker["title"]) is not bool)
+            or (marker.get("title") and not meaning.props.get("title"))
+        ):
             raise KbError(f"{symbol.key.key}: invalid curated note selector", code=3)
-        note = meaning.props.get("title", "") if marker.get("title") else (
-            notes[indices[0]] if indices else "")
+        note = (
+            meaning.props.get("title", "")
+            if marker.get("title")
+            else (notes[indices[0]] if indices else "")
+        )
         if any(character in note for character in ',"\r\n'):
-            raise KbError(f"{symbol.key.key}: curated note must be a single line "
-                          "without commas or double quotes", code=3)
+            raise KbError(
+                f"{symbol.key.key}: curated note must be a single line "
+                "without commas or double quotes",
+                code=3,
+            )
         selected[layout][order] = dict(addr=f"{symbol.address:08x}", name=name, note=note)
     output = {}
     for layout, entries in selected.items():
@@ -106,4 +124,5 @@ def render(model):
 def registry(root=repo.ROOT):
     """The 1nd curated view of the primary compiler model."""
     from kb import compile
+
     return render(compile.cached(root))[(DIRECTORY / "1nd.csv").as_posix()]

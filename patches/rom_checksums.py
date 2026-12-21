@@ -26,9 +26,7 @@ LAYOUT_FIELDS = frozenset(
     }
 )
 SUM16_FIELDS = frozenset({"key", "field", "start", "end", "exclusions"})
-RUNTIME32_FIELDS = frozenset(
-    {"key", "xor_field", "sum_field", "start", "end", "exclusions"}
-)
+RUNTIME32_FIELDS = frozenset({"key", "xor_field", "sum_field", "start", "end", "exclusions"})
 VALUE_FIELDS = (
     "sum16_a",
     "sum16_b",
@@ -158,10 +156,7 @@ class ChecksumLayout:
 
     @property
     def checksum_fields(self):
-        return tuple(
-            (domain.key, domain.field, 2)
-            for domain in self.sum16_domains
-        ) + tuple(
+        return tuple((domain.key, domain.field, 2) for domain in self.sum16_domains) + tuple(
             field
             for domain in self.runtime32_domains
             for field in (
@@ -229,8 +224,7 @@ def _require_int(row, key, context):
 def _validate_range(start, end, alignment, limit, context):
     if start >= end or start % alignment or end % alignment or end > limit:
         raise ChecksumError(
-            f"{context} must be a nonempty {alignment}-byte-aligned range "
-            f"inside 0x0..{limit:#x}"
+            f"{context} must be a nonempty {alignment}-byte-aligned range inside 0x0..{limit:#x}"
         )
 
 
@@ -255,9 +249,7 @@ def _parse_exclusions(row, start, end, alignment, context):
     ):
         raise ChecksumError(f"{context}.exclusions must be a unique integer array")
     if any(value % alignment or not start <= value < end for value in raw):
-        raise ChecksumError(
-            f"{context}.exclusions contains an unaligned or out-of-range value"
-        )
+        raise ChecksumError(f"{context}.exclusions contains an unaligned or out-of-range value")
     return frozenset(raw)
 
 
@@ -311,15 +303,15 @@ def _parse_layout(key, row, context):
         _validate_range(start, end, 2, rom_size, domain_context)
         if field % 2 or field + 2 > rom_size:
             raise ChecksumError(f"{domain_context}.field is not an in-image u16")
-        sum16_domains.append(Sum16Domain(
-            key=domain_key,
-            field=field,
-            start=start,
-            end=end,
-            exclusions=_parse_exclusions(
-                domain_row, start, end, 2, domain_context
-            ),
-        ))
+        sum16_domains.append(
+            Sum16Domain(
+                key=domain_key,
+                field=field,
+                start=start,
+                end=end,
+                exclusions=_parse_exclusions(domain_row, start, end, 2, domain_context),
+            )
+        )
 
     runtime32_domains = []
     for domain_row, domain_context in _parse_domain_rows(
@@ -335,18 +327,16 @@ def _parse_layout(key, row, context):
         }
         for name, field in field_values.items():
             if field % 4 or field + 4 > rom_size:
-                raise ChecksumError(
-                    f"{domain_context}.{name} is not an in-image u32"
-                )
-        runtime32_domains.append(Runtime32Domain(
-            key=domain_key,
-            start=start,
-            end=end,
-            exclusions=_parse_exclusions(
-                domain_row, start, end, 4, domain_context
-            ),
-            **field_values,
-        ))
+                raise ChecksumError(f"{domain_context}.{name} is not an in-image u32")
+        runtime32_domains.append(
+            Runtime32Domain(
+                key=domain_key,
+                start=start,
+                end=end,
+                exclusions=_parse_exclusions(domain_row, start, end, 4, domain_context),
+                **field_values,
+            )
+        )
 
     domains = tuple(sum16_domains) + tuple(runtime32_domains)
     domain_keys = tuple(domain.key for domain in domains)
@@ -358,13 +348,10 @@ def _parse_layout(key, row, context):
         or len(order) != len(set(order))
         or set(order) != set(domain_keys)
     ):
-        raise ChecksumError(
-            f"{context}.recalculation_order must contain every domain key once"
-        )
+        raise ChecksumError(f"{context}.recalculation_order must contain every domain key once")
 
     checksum_fields = tuple(
-        (domain.key, domain.key, domain.field, 2)
-        for domain in sum16_domains
+        (domain.key, domain.key, domain.field, 2) for domain in sum16_domains
     ) + tuple(
         field
         for domain in runtime32_domains
@@ -384,17 +371,12 @@ def _parse_layout(key, row, context):
         required = {
             offset
             for field_domain, _name, field, width in checksum_fields
-            if (
-                field_domain == domain.key
-                or order_index[field_domain] > order_index[domain.key]
-            )
+            if (field_domain == domain.key or order_index[field_domain] > order_index[domain.key])
             for offset in range(field, field + width, 2)
             if domain.start <= offset < domain.end
         }
         if not required <= domain.exclusions:
-            missing = ", ".join(
-                hex(value) for value in sorted(required - domain.exclusions)
-            )
+            missing = ", ".join(hex(value) for value in sorted(required - domain.exclusions))
             raise ChecksumError(
                 f"{context}.{domain.key}.exclusions misses stored fields: {missing}"
             )
@@ -434,10 +416,7 @@ def _parse_layout(key, row, context):
             for domain in sum16_domains
         ):
             raise ChecksumError(f"{prefix_context}.retained_sum16 must lie entirely in the prefix")
-        if any(
-            field < end < field + width
-            for _, _, field, width in checksum_fields
-        ):
+        if any(field < end < field + width for _, _, field, width in checksum_fields):
             raise ChecksumError(f"{prefix_context}.end bisects a checksum field")
         prefix = BuildStockPrefix(end, digest, retained)
 
@@ -469,8 +448,7 @@ def load_registry(path=DEFAULT_REGISTRY):
     if not isinstance(raw_layouts, dict) or not raw_layouts:
         raise ChecksumError(f"{path}: no [layout.*] entries")
     layouts = {
-        key: _parse_layout(key, row, f"{path} [layout.{key}]")
-        for key, row in raw_layouts.items()
+        key: _parse_layout(key, row, f"{path} [layout.{key}]") for key, row in raw_layouts.items()
     }
     by_rom = {}
     for layout in layouts.values():
@@ -504,7 +482,7 @@ def _validated_data(image, layout):
 
 def _require_stock_prefix(data, layout):
     prefix = layout.build_stock_prefix
-    if prefix is not None and sha256(data[:prefix.end]).hexdigest() != prefix.sha256:
+    if prefix is not None and sha256(data[: prefix.end]).hexdigest() != prefix.sha256:
         raise ChecksumError(f"{layout.key}: bytes below {prefix.end:#x} differ from stock")
 
 
@@ -523,17 +501,21 @@ def _native_words(data, start, end, width, exclusions):
     require no per-word membership test after preparation. Other argument
     shapes retain the scalar reader's partial-range and input behavior.
     """
-    if (type(data) not in (bytes, bytearray)
-            or type(start) is not int or type(end) is not int
-            or type(exclusions) is not frozenset
-            or any(type(offset) is not int for offset in exclusions)
-            or not 0 <= start <= end <= len(data) or (end - start) % width):
+    if (
+        type(data) not in (bytes, bytearray)
+        or type(start) is not int
+        or type(end) is not int
+        or type(exclusions) is not frozenset
+        or any(type(offset) is not int for offset in exclusions)
+        or not 0 <= start <= end <= len(data)
+        or (end - start) % width
+    ):
         return None
-    words = array('H' if width == 2 else 'I')
+    words = array("H" if width == 2 else "I")
     if words.itemsize != width:
         return None
     words.frombytes(memoryview(data)[start:end])
-    if sys.byteorder != 'big':
+    if sys.byteorder != "big":
         words.byteswap()
     for offset in exclusions:
         if start <= offset < end and (offset - start) % width == 0:
@@ -569,33 +551,18 @@ def _runtime32(data, start, end, exclusions=frozenset()):
 
 
 def _checksum_values(values):
-    standard = {
-        key: values[key]
-        for key in VALUE_FIELDS
-        if key in values
-    }
-    extra = tuple(
-        (key, value)
-        for key, value in values.items()
-        if key not in VALUE_FIELDS
-    )
+    standard = {key: values[key] for key in VALUE_FIELDS if key in values}
+    extra = tuple((key, value) for key, value in values.items() if key not in VALUE_FIELDS)
     return ChecksumValues(**standard, extra=extra)
 
 
 def stored_values(image, layout):
     """Read every stored checksum reference for one layout."""
     data = _validated_data(image, layout)
-    values = {
-        domain.key: _read_unsigned(data, domain.field, 2)
-        for domain in layout.sum16_domains
-    }
+    values = {domain.key: _read_unsigned(data, domain.field, 2) for domain in layout.sum16_domains}
     for domain in layout.runtime32_domains:
-        values[f"{domain.key}_xor"] = _read_unsigned(
-            data, domain.xor_field, 4
-        )
-        values[f"{domain.key}_sum"] = _read_unsigned(
-            data, domain.sum_field, 4
-        )
+        values[f"{domain.key}_xor"] = _read_unsigned(data, domain.xor_field, 4)
+        values[f"{domain.key}_sum"] = _read_unsigned(data, domain.sum_field, 4)
     return _checksum_values(values)
 
 
@@ -603,15 +570,11 @@ def calculate_values(image, layout):
     """Calculate every reference from the currently stored image."""
     data = _validated_data(image, layout)
     values = {
-        domain.key: _sum16(
-            data, domain.start, domain.end, domain.exclusions
-        )
+        domain.key: _sum16(data, domain.start, domain.end, domain.exclusions)
         for domain in layout.sum16_domains
     }
     for domain in layout.runtime32_domains:
-        xor_value, sum_value = _runtime32(
-            data, domain.start, domain.end, domain.exclusions
-        )
+        xor_value, sum_value = _runtime32(data, domain.start, domain.end, domain.exclusions)
         values[f"{domain.key}_xor"] = xor_value
         values[f"{domain.key}_sum"] = sum_value
     return _checksum_values(values)
@@ -649,23 +612,17 @@ def recalculate(image, layout):
     prefix = layout.build_stock_prefix
     prefix_end = 0 if prefix is None else prefix.end
     sum16_by_key = {domain.key: domain for domain in layout.sum16_domains}
-    runtime32_by_key = {
-        domain.key: domain for domain in layout.runtime32_domains
-    }
+    runtime32_by_key = {domain.key: domain for domain in layout.runtime32_domains}
     for key in layout.recalculation_order:
         if key in sum16_by_key:
             domain = sum16_by_key[key]
             if domain.field < prefix_end:
                 continue
-            value = _sum16(
-                data, domain.start, domain.end, domain.exclusions
-            )
+            value = _sum16(data, domain.start, domain.end, domain.exclusions)
             _write_unsigned(data, domain.field, 2, value)
         else:
             domain = runtime32_by_key[key]
-            xor_value, sum_value = _runtime32(
-                data, domain.start, domain.end, domain.exclusions
-            )
+            xor_value, sum_value = _runtime32(data, domain.start, domain.end, domain.exclusions)
             if domain.sum_field >= prefix_end:
                 _write_unsigned(data, domain.sum_field, 4, sum_value)
             if domain.xor_field >= prefix_end:

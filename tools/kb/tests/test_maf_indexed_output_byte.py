@@ -25,20 +25,27 @@ SPANS = (
     (0x3ACA6, "021284f37211670c60730264021272116073062c"),
 )
 EVIDENCE = [
-    {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:0003ab7c",
-     "value": "ffff3968"},
-    {"kind": "l0-context", "supports": "identity", "at": "7mfk:0003acb0",
-     "key": "reference", "value": {"span": 1, "named": [
-         "0003aa12", "0003ab7c", "ffff3968", "ffff3979"]}},
-    {"kind": "l0-context", "supports": "identity", "at": "7mfk:0003acb8",
-     "key": "reference", "value": {"span": 1, "named": [
-         "0003aa12", "0003ab7c", "ffff3968", "ffff3979"]}},
+    {"kind": "rom-bytes", "supports": "identity", "at": "7mfk:0003ab7c", "value": "ffff3968"},
+    {
+        "kind": "l0-context",
+        "supports": "identity",
+        "at": "7mfk:0003acb0",
+        "key": "reference",
+        "value": {"span": 1, "named": ["0003aa12", "0003ab7c", "ffff3968", "ffff3979"]},
+    },
+    {
+        "kind": "l0-context",
+        "supports": "identity",
+        "at": "7mfk:0003acb8",
+        "key": "reference",
+        "value": {"span": 1, "named": ["0003aa12", "0003ab7c", "ffff3968", "ffff3979"]},
+    },
     {"kind": "test", "supports": "identity", "path": PATH, "key": KEY},
 ]
 
 
 def _insn(data, pc):
-    raw = data[pc:pc + 2]
+    raw = data[pc : pc + 2]
     assert len(raw) == 2
     return sh2.decode(int.from_bytes(raw, "big"), pc)
 
@@ -58,7 +65,7 @@ def verify_indexed_byte(data, symbol):
     assert (symbol.layout, symbol.kind, symbol.address) == ("7mfk", "ram", ADDRESS)
     for pc, expected in SPANS:
         raw = bytes.fromhex(expected)
-        assert data[pc:pc + len(raw)] == raw, f"stock slice at {pc:08x} differs"
+        assert data[pc : pc + len(raw)] == raw, f"stock slice at {pc:08x} differs"
     _value(data, 0x3AA22, 0, ("pool", 0x3AB7C, 4))
     assert _insn(data, 0x3AA24).gbr == ("copy", 0)
     gbr = int.from_bytes(data[0x3AB7C:0x3AB80], "big")
@@ -79,8 +86,7 @@ def verify_indexed_byte(data, symbol):
             if zero_denominator:
                 address = _address(data, 0x3AC74, 0x3AC76, gbr, index)
                 branch = _insn(data, 0x3AC78)
-                assert (branch.flow, branch.target, branch.delayed) == (
-                    "branch", 0x3ACAE, True)
+                assert (branch.flow, branch.target, branch.delayed) == ("branch", 0x3ACAE, True)
                 _value(data, 0x3AC7A, 6, ("const", sh2.MASK))  # delay slot
                 results = (sh2.MASK,)
             else:
@@ -116,7 +122,9 @@ def compiled_placement():
     symbol = model.symbols[SymbolKey("7mfk", "ram", ADDRESS)]
     assert symbol.sources == {store.path_of("ram", symbol.meaning.name).as_posix()}
     assert symbol.value("level") == "code" and symbol.value("unit") == "raw"
-    assert len(symbol.evidence) == len(EVIDENCE) and all(item in symbol.evidence for item in EVIDENCE)
+    assert len(symbol.evidence) == len(EVIDENCE) and all(
+        item in symbol.evidence for item in EVIDENCE
+    )
     assert checks._owned(model, symbol)
     assert levels.held(model, symbol)
     # Actual derived L0 references already hold this byte. An invented
@@ -127,9 +135,12 @@ def compiled_placement():
     for item in symbol.evidence:
         assert match.verify(model, symbol, item) is None
     for relation in ("writer", "reader"):
-        assert any(link.type == relation and link.owner is symbol.meaning
-                   and link.to.symbols["7mfk"].address == FUNCTION
-                   for link in symbol.meaning.links)
+        assert any(
+            link.type == relation
+            and link.owner is symbol.meaning
+            and link.to.symbols["7mfk"].address == FUNCTION
+            for link in symbol.meaning.links
+        )
     images = dict(match.images(model, "7mfk"))
     assert set(images) == set(IMAGES)
     return symbol, images
@@ -141,15 +152,25 @@ def test_maf_indexed_output_byte_placement(compiled_placement, rom):
     data = images[rom]
     verify_indexed_byte(data, symbol)
     for pc, raw in (
-        (0x3AB7C, "ffff3969"), (0x3AA22, "d055"), (0x3AA24, "411e"),
-        (0x3AA32, "674d"), (0x3AA38, "80f2"), (0x3ACA8, "84f2"),
-        (0x3AC76, "7212"), (0x3ACAA, "7210"), (0x3ACB4, "7212"),
-        (0x3AC78, "a01a"), (0x3AC7A, "e600"), (0x3ACAC, "670d"),
-        (0x3ACB0, "0274"), (0x3ACB0, "0265"), (0x3ACB8, "062d"),
+        (0x3AB7C, "ffff3969"),
+        (0x3AA22, "d055"),
+        (0x3AA24, "411e"),
+        (0x3AA32, "674d"),
+        (0x3AA38, "80f2"),
+        (0x3ACA8, "84f2"),
+        (0x3AC76, "7212"),
+        (0x3ACAA, "7210"),
+        (0x3ACB4, "7212"),
+        (0x3AC78, "a01a"),
+        (0x3AC7A, "e600"),
+        (0x3ACAC, "670d"),
+        (0x3ACB0, "0274"),
+        (0x3ACB0, "0265"),
+        (0x3ACB8, "062d"),
     ):
         changed = bytearray(data)
         replacement = bytes.fromhex(raw)
-        changed[pc:pc + len(replacement)] = replacement
+        changed[pc : pc + len(replacement)] = replacement
         assert changed != data
         with pytest.raises(AssertionError):
             verify_indexed_byte(bytes(changed), symbol)

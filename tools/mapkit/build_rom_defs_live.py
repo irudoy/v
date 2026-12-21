@@ -29,32 +29,38 @@ _ME3B_DUAL_MAF_LINKED: dict[int, tuple[int, ...]] = {
 }
 # Verified direct-indexed 1ME3B native arrays in 0x000B2F2C that read via
 # mov.w @(r0, rN) without invoking any of the 39 hooked interpolation routines.
-_ME3B_DIRECT_MEMORY_NATIVE_ADDRS: frozenset[int] = frozenset({
-    0x00015D54,
-    0x00016AF6,
-})
+_ME3B_DIRECT_MEMORY_NATIVE_ADDRS: frozenset[int] = frozenset(
+    {
+        0x00015D54,
+        0x00016AF6,
+    }
+)
 # Tables and axes with verified direct Flash reads outside the hooked
 # interpolation routines (ETCS/DBW primary + validation copies and the Ignition
 # Engine Load axis whose terminal breakpoint is read directly by
 # ignition_bfs_ramp_builder).
-_JK08A_DIRECT_READ_FLASH_ONLY_ADDRS: frozenset[int] = frozenset({
-    0x0000E98E,  # Requested Torque Conversion by QH0 (primary)
-    0x000175C8,  # Requested Torque Conversion by QH0 (validation mirror)
-    0x00011D0C,  # Requested Torque Conversion by QH0 Y-axis (primary)
-    0x00018716,  # Requested Torque Conversion by QH0 Y-axis (validation mirror)
-    0x00013202,  # Throttle Angle-to-Area Conversion (primary)
-    0x00018766,  # Throttle Angle-to-Area Conversion (validation mirror)
-    0x00011EBE,  # Ignition Engine Load X-axis (direct top-breakpoint read at 0x0004BCD0)
-})
-_ME3B_DIRECT_READ_FLASH_ONLY_ADDRS: frozenset[int] = frozenset({
-    0x0000FA7C,  # Requested Torque Conversion by QH0 (primary)
-    0x00019C34,  # Requested Torque Conversion by QH0 (validation mirror)
-    0x00013561,  # Requested Torque Conversion by QH0 Y-axis (primary)
-    0x0001B018,  # Requested Torque Conversion by QH0 Y-axis (validation mirror)
-    0x00014832,  # Throttle Angle-to-Area Conversion (primary)
-    0x0001B078,  # Throttle Angle-to-Area Conversion (validation mirror)
-    0x00013716,  # Ignition Engine Load X-axis (direct top-breakpoint clamp at 0x000743B8)
-})
+_JK08A_DIRECT_READ_FLASH_ONLY_ADDRS: frozenset[int] = frozenset(
+    {
+        0x0000E98E,  # Requested Torque Conversion by QH0 (primary)
+        0x000175C8,  # Requested Torque Conversion by QH0 (validation mirror)
+        0x00011D0C,  # Requested Torque Conversion by QH0 Y-axis (primary)
+        0x00018716,  # Requested Torque Conversion by QH0 Y-axis (validation mirror)
+        0x00013202,  # Throttle Angle-to-Area Conversion (primary)
+        0x00018766,  # Throttle Angle-to-Area Conversion (validation mirror)
+        0x00011EBE,  # Ignition Engine Load X-axis (direct top-breakpoint read at 0x0004BCD0)
+    }
+)
+_ME3B_DIRECT_READ_FLASH_ONLY_ADDRS: frozenset[int] = frozenset(
+    {
+        0x0000FA7C,  # Requested Torque Conversion by QH0 (primary)
+        0x00019C34,  # Requested Torque Conversion by QH0 (validation mirror)
+        0x00013561,  # Requested Torque Conversion by QH0 Y-axis (primary)
+        0x0001B018,  # Requested Torque Conversion by QH0 Y-axis (validation mirror)
+        0x00014832,  # Throttle Angle-to-Area Conversion (primary)
+        0x0001B078,  # Throttle Angle-to-Area Conversion (validation mirror)
+        0x00013716,  # Ignition Engine Load X-axis (direct top-breakpoint clamp at 0x000743B8)
+    }
+)
 _PARENT_LIVE_AXIS_CAPS: frozenset[str] = frozenset(
     {"2d_finisher", "explicit_1d", "ms_limiter_shadow"}
 )
@@ -83,9 +89,7 @@ def _table_byte_len(table: dict) -> int:
         for st in table.get("states") or ():
             segs = st.get("segments")
             if segs:
-                lengths.append(
-                    sum(len(bytes.fromhex(seg["data_hex"])) for seg in segs)
-                )
+                lengths.append(sum(len(bytes.fromhex(seg["data_hex"])) for seg in segs))
             else:
                 lengths.append(len(bytes.fromhex(st["data_hex"])))
         return max(lengths)
@@ -96,12 +100,9 @@ def _table_byte_len(table: dict) -> int:
     )
 
 
-def _in_allowed_windows(
-    windows: tuple[tuple[int, int], ...], address: int, byte_len: int
-) -> bool:
+def _in_allowed_windows(windows: tuple[tuple[int, int], ...], address: int, byte_len: int) -> bool:
     return byte_len > 0 and any(
-        start <= address and address + byte_len <= end
-        for start, end in windows
+        start <= address and address + byte_len <= end for start, end in windows
     )
 
 
@@ -117,9 +118,7 @@ def _live_table_meta(
     if capability == "flash_only":
         return {"live_tunable": False, "mode": "flash_only"}
     mode = (
-        "direct_scalar"
-        if capability in ("direct_scalar", "ms_limiter_shadow")
-        else "ram_overlay"
+        "direct_scalar" if capability in ("direct_scalar", "ms_limiter_shadow") else "ram_overlay"
     )
     proto: dict = {"capability": capability}
     if scalar_id is not None:
@@ -164,9 +163,7 @@ def _load_7mfk_live_tuning_context() -> dict:
     cfg = live_tuning_patch.default_jk08a_config()
     ms_layout = map_switching_layout.load_layout()
 
-    scalar_by_name = {
-        spec.name: spec for spec in live_tuning_patch.JK08A_DIRECT_SCALARS
-    }
+    scalar_by_name = {spec.name: spec for spec in live_tuning_patch.JK08A_DIRECT_SCALARS}
     direct_scalars = tuple(
         spec
         for spec in live_tuning_patch.JK08A_DIRECT_SCALARS
@@ -201,9 +198,7 @@ def _load_7mfk_live_tuning_context() -> dict:
             "max_slots": cfg.max_slots,
             "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
             "staging_size": live_tuning_protocol.STAGING_SIZE,
-            "direct_scalars": _serialize_direct_scalars(
-                live_tuning_patch.JK08A_DIRECT_SCALARS
-            ),
+            "direct_scalars": _serialize_direct_scalars(live_tuning_patch.JK08A_DIRECT_SCALARS),
         },
     }
     return {
@@ -228,9 +223,7 @@ def _load_1me3b_live_tuning_context() -> dict:
     target = runtime_targets.load_runtime_target("1ME3B")
     ms_layout = target.map_layout
 
-    scalar_by_name = {
-        spec.name: spec for spec in live_tuning_patch.ME3B_DIRECT_SCALARS
-    }
+    scalar_by_name = {spec.name: spec for spec in live_tuning_patch.ME3B_DIRECT_SCALARS}
     direct_scalars = tuple(
         spec
         for spec in live_tuning_patch.ME3B_DIRECT_SCALARS
@@ -290,9 +283,7 @@ def _load_1me3b_live_tuning_context() -> dict:
             "max_slots": cfg.max_slots,
             "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
             "staging_size": live_tuning_protocol.STAGING_SIZE,
-            "direct_scalars": _serialize_direct_scalars(
-                live_tuning_patch.ME3B_DIRECT_SCALARS
-            ),
+            "direct_scalars": _serialize_direct_scalars(live_tuning_patch.ME3B_DIRECT_SCALARS),
         },
     }
     return {
@@ -302,8 +293,7 @@ def _load_1me3b_live_tuning_context() -> dict:
         "direct_scalars": direct_scalars,
         "ms_limiters": ms_limiters,
         "hooked_implicit_1d": frozenset(
-            {_ME3B_DUAL_MAF_BANK1_ADDR, _ME3B_DUAL_MAF_BANK2_ADDR}
-            | native_hooked_1d_implicit
+            {_ME3B_DUAL_MAF_BANK1_ADDR, _ME3B_DUAL_MAF_BANK2_ADDR} | native_hooked_1d_implicit
         ),
         "all_implicit_1d_hooked": True,
         "native_hooked_2d": frozenset(native_hooked_2d),
@@ -415,10 +405,7 @@ def _classify_live_tuning_table(
 
     if (
         m["dims"] == 2
-        and (
-            family in ("explicit", "implicit-2d")
-            or address in ctx["native_hooked_2d"]
-        )
+        and (family in ("explicit", "implicit-2d") or address in ctx["native_hooked_2d"])
         and byte_len <= max_slot_length
         and _in_allowed_windows(windows, address, byte_len)
     ):
@@ -444,9 +431,7 @@ def _annotate_live_tuning(tables: list[dict], ctx: dict) -> None:
     """Finalize axis and mirrored-table live_tuning metadata after mirror folding."""
     windows = ctx["allowed_windows"]
     excluded = ctx["direct_read_flash_only_addrs"]
-    pool_caps = frozenset(
-        {"2d_finisher", "explicit_1d", "explicit_axis", "hooked_implicit_1d"}
-    )
+    pool_caps = frozenset({"2d_finisher", "explicit_1d", "explicit_axis", "hooked_implicit_1d"})
     for table in tables:
         lt = table.get("live_tuning")
         cap = (lt.get("protocol_meta") or {}).get("capability") if isinstance(lt, dict) else None
@@ -455,10 +440,7 @@ def _annotate_live_tuning(tables: list[dict], ctx: dict) -> None:
             mirrors = table.get("mirrors") or ()
             if mirrors and (
                 any(addr in excluded for addr in mirrors)
-                or not all(
-                    _in_allowed_windows(windows, addr, byte_len)
-                    for addr in mirrors
-                )
+                or not all(_in_allowed_windows(windows, addr, byte_len) for addr in mirrors)
             ):
                 table["live_tuning"] = _live_table_meta("flash_only")
                 cap = None

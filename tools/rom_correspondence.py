@@ -164,12 +164,7 @@ def write_reference_matches(path, matches):
         )
         writer.writeheader()
         for match in matches:
-            writer.writerow(
-                {
-                    field: getattr(match, field)
-                    for field in REFERENCE_OUTPUT_FIELDS
-                }
-            )
+            writer.writerow({field: getattr(match, field) for field in REFERENCE_OUTPUT_FIELDS})
 
 
 def write_exact_storage_matches(path, matches):
@@ -182,10 +177,7 @@ def write_exact_storage_matches(path, matches):
         )
         writer.writeheader()
         for match in matches:
-            writer.writerow({
-                field: getattr(match, field)
-                for field in EXACT_STORAGE_FIELDS
-            })
+            writer.writerow({field: getattr(match, field) for field in EXACT_STORAGE_FIELDS})
 
 
 def write_storage_accessor_matches(path, matches):
@@ -198,10 +190,7 @@ def write_storage_accessor_matches(path, matches):
         )
         writer.writeheader()
         for match in matches:
-            writer.writerow({
-                field: getattr(match, field)
-                for field in STORAGE_ACCESSOR_FIELDS
-            })
+            writer.writerow({field: getattr(match, field) for field in STORAGE_ACCESSOR_FIELDS})
 
 
 def main(argv=None):
@@ -247,10 +236,7 @@ def main(argv=None):
         if key not in source:
             raise CorrespondenceError(f"source function {address} is absent")
         candidates = explain_candidates(source[key], target)
-        rendered = ", ".join(
-            f"{row.addr}:{kind}:size={row.size}"
-            for kind, row in candidates
-        )
+        rendered = ", ".join(f"{row.addr}:{kind}:size={row.size}" for kind, row in candidates)
         print(f"{key} -> {rendered or 'no signature candidate'}")
     if args.output is not None:
         write_matches(args.output, matches)
@@ -264,10 +250,7 @@ def main(argv=None):
             target_image=args.target_image,
         )
         write_reference_matches(args.reference_output, references)
-        print(
-            f"references={len(references)} "
-            f"output={args.reference_output}"
-        )
+        print(f"references={len(references)} output={args.reference_output}")
     interp_options = (args.source_interp, args.target_interp)
     if args.entity_output is not None:
         if any(item is None for item in interp_options):
@@ -297,8 +280,7 @@ def main(argv=None):
     if any(item is not None for item in structural_outputs):
         if any(item is None for item in interp_options):
             raise CorrespondenceError(
-                "--source-interp and --target-interp are required with "
-                "structural outputs"
+                "--source-interp and --target-interp are required with structural outputs"
             )
         structural_matches = match_structural_functions(
             args.source_export,
@@ -309,9 +291,7 @@ def main(argv=None):
             args.interp_correspondence,
         )
         kinds = Counter(match.kind for match in structural_matches)
-        rendered_kinds = ",".join(
-            f"{kind}={count}" for kind, count in sorted(kinds.items())
-        )
+        rendered_kinds = ",".join(f"{kind}={count}" for kind, count in sorted(kinds.items()))
         print(
             f"structural_functions={len(structural_matches)} "
             f"added={len(structural_matches) - len(matches)} "
@@ -338,9 +318,7 @@ def main(argv=None):
                 args.interp_correspondence,
             )
             write_entities(args.structural_entity_output, structural_entities)
-            structural_unique = sum(
-                match.status == "unique" for match in structural_entities
-            )
+            structural_unique = sum(match.status == "unique" for match in structural_entities)
             print(
                 f"structural_accessors={len(structural_accessors)} "
                 f"structural_entities={len(structural_entities)} "
@@ -391,12 +369,8 @@ def main(argv=None):
             args.interp_correspondence,
         )
         if args.storage_accessor_output is not None:
-            write_storage_accessor_matches(
-                args.storage_accessor_output, accessor_matches
-            )
-            accessor_unique = sum(
-                match.status == "unique" for match in accessor_matches
-            )
+            write_storage_accessor_matches(args.storage_accessor_output, accessor_matches)
+            accessor_unique = sum(match.status == "unique" for match in accessor_matches)
             print(
                 f"storage_accessors={len(accessor_matches)} "
                 f"unique={accessor_unique} "
@@ -413,9 +387,7 @@ def main(argv=None):
                 args.interp_correspondence,
             )
             write_entities(args.ordered_entity_output, ordered_entities)
-            ordered_unique = sum(
-                match.status == "unique" for match in ordered_entities
-            )
+            ordered_unique = sum(match.status == "unique" for match in ordered_entities)
             print(
                 f"ordered_entities={len(ordered_entities)} "
                 f"unique={ordered_unique} "

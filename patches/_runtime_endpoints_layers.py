@@ -51,24 +51,17 @@ def require_coherent_rolling_endpoint(
     the ROM."""
     expected_units = set(layout.assembly_unit_by_key)
     if set(payloads) != expected_units:
-        raise EndpointError(
-            "internal Rolling Launch payload set differs from the layout"
-        )
+        raise EndpointError("internal Rolling Launch payload set differs from the layout")
 
     unit_bytes = {
-        unit.key: source[unit.span.start : unit.span.end]
-        for unit in layout.assembly_units
+        unit.key: source[unit.span.start : unit.span.end] for unit in layout.assembly_units
     }
     hook_values = {
-        hook.key: read_integer(
-            source, hook.address, hook.width, layout.byte_order
-        )
+        hook.key: read_integer(source, hook.address, hook.width, layout.byte_order)
         for hook in layout.hooks
     }
     did_values = {
-        item.did: read_integer(
-            source, item.pointer_address, 4, layout.byte_order
-        )
+        item.did: read_integer(source, item.pointer_address, 4, layout.byte_order)
         for item in layout.diagnostics
     }
     configuration = configuration_record(source, layout, "current")
@@ -85,41 +78,31 @@ def require_coherent_rolling_endpoint(
         )
         for hook in layout.hooks
     )
-    dids_stock = all(
-        did_values[item.did] == item.stock for item in layout.diagnostics
-    )
+    dids_stock = all(did_values[item.did] == item.stock for item in layout.diagnostics)
     # The stock words that the removed fuel path replaced hold their stock
     # values in the absent and the current state alike.
     words_restored = all(
-        read_integer(source, item.address, item.width, layout.byte_order)
-        == item.value
+        read_integer(source, item.address, item.width, layout.byte_order) == item.value
         for item in layout.restored_words
     )
     if claimed_erased and hooks_stock and dids_stock and words_restored:
         return "absent"
 
-    hooks_current = all(
-        hook_values[hook.key] == hook.replacement for hook in layout.hooks
-    )
-    dids_current = all(
-        did_values[item.did] == item.target for item in layout.diagnostics
-    )
+    hooks_current = all(hook_values[hook.key] == hook.replacement for hook in layout.hooks)
+    dids_current = all(did_values[item.did] == item.target for item in layout.diagnostics)
     if hooks_current and dids_current:
         # The current runtime keeps its retired records and removed code
         # erased.
-        current_units = all(
-            unit_bytes[unit.key] == payloads[unit.key]
-            for unit in layout.assembly_units
-        ) and all(
-            _erased(source, span)
-            for span in (
-                *layout.retired_configuration_spans, *layout.erased_rom_ranges
+        current_units = (
+            all(unit_bytes[unit.key] == payloads[unit.key] for unit in layout.assembly_units)
+            and all(
+                _erased(source, span)
+                for span in (*layout.retired_configuration_spans, *layout.erased_rom_ranges)
             )
-        ) and words_restored
+            and words_restored
+        )
         try:
-            current_configuration = launch_control.Calibration.from_bytes(
-                configuration
-            ).is_valid()
+            current_configuration = launch_control.Calibration.from_bytes(configuration).is_valid()
             current_efficiency = launch_control.EfficiencyTable.from_bytes(
                 source[layout.efficiency.start : layout.efficiency.end]
             ).is_valid()
@@ -135,9 +118,7 @@ def require_coherent_rolling_endpoint(
         ):
             return endpoint.key
 
-    raise EndpointError(
-        f"{context}: partial or unknown Rolling Launch state"
-    )
+    raise EndpointError(f"{context}: partial or unknown Rolling Launch state")
 
 
 def require_coherent_telemetry_endpoint(
@@ -148,40 +129,29 @@ def require_coherent_telemetry_endpoint(
         return "absent"
     expected_units = set(layout.assembly_unit_by_key)
     if set(payloads) != expected_units:
-        raise EndpointError(
-            "internal CAN telemetry payload set differs from the layout"
-        )
+        raise EndpointError("internal CAN telemetry payload set differs from the layout")
 
     erased_units = all(
-        source[unit.span.start : unit.span.end]
-        == bytes([0xFF]) * unit.span.size
+        source[unit.span.start : unit.span.end] == bytes([0xFF]) * unit.span.size
         for unit in layout.assembly_units
     )
     current_units = all(
         source[unit.span.start : unit.span.end] == payloads[unit.key]
         for unit in layout.assembly_units
     )
-    configuration = source[
-        layout.configuration.start : layout.configuration.end
-    ]
-    configuration_erased = (
-        configuration == bytes([0xFF]) * layout.configuration.size
-    )
+    configuration = source[layout.configuration.start : layout.configuration.end]
+    configuration_erased = configuration == bytes([0xFF]) * layout.configuration.size
     reserve_erased = (
         source[layout.reserved_rom.start : layout.reserved_rom.end]
         == bytes([0xFF]) * layout.reserved_rom.size
     )
     hook_values = {
-        hook.key: read_integer(
-            source, hook.address, hook.width, layout.byte_order
-        )
+        hook.key: read_integer(source, hook.address, hook.width, layout.byte_order)
         for hook in layout.hooks
     }
     lower_hook_values = {}
     if launch_layout is not None:
-        lower_hook_values = {
-            hook.address: hook.stock for hook in launch_layout.hooks
-        }
+        lower_hook_values = {hook.address: hook.stock for hook in launch_layout.hooks}
 
     def hook_is_lower(hook):
         allowed = {hook.stock}
@@ -190,21 +160,19 @@ def require_coherent_telemetry_endpoint(
         return hook_values[hook.key] in allowed
 
     hooks_stock = all(hook_is_lower(hook) for hook in layout.hooks)
-    hooks_current = all(
-        hook_values[hook.key] == hook.replacement for hook in layout.hooks
-    )
+    hooks_current = all(hook_values[hook.key] == hook.replacement for hook in layout.hooks)
     record_start = layout.mailbox_record_address
     mailbox_record = source[record_start : record_start + 4]
-    stock_mailbox_record = layout.mailbox_record_stock.to_bytes(
-        4, layout.byte_order
-    )
-    if all((
-        erased_units,
-        configuration_erased,
-        reserve_erased,
-        hooks_stock,
-        mailbox_record == stock_mailbox_record,
-    )):
+    stock_mailbox_record = layout.mailbox_record_stock.to_bytes(4, layout.byte_order)
+    if all(
+        (
+            erased_units,
+            configuration_erased,
+            reserve_erased,
+            hooks_stock,
+            mailbox_record == stock_mailbox_record,
+        )
+    ):
         return "absent"
 
     try:
@@ -213,21 +181,21 @@ def require_coherent_telemetry_endpoint(
     except (TypeError, ValueError):
         model = None
         configuration_current = False
-    if all((
-        current_units,
-        configuration_current,
-        reserve_erased,
-        hooks_current,
-        model is not None and mailbox_record == model.mailbox_record(),
-    )):
+    if all(
+        (
+            current_units,
+            configuration_current,
+            reserve_erased,
+            hooks_current,
+            model is not None and mailbox_record == model.mailbox_record(),
+        )
+    ):
         return "current"
 
     raise EndpointError(f"{context}: partial or unknown CAN telemetry state")
 
 
-def strip_telemetry_endpoint(
-    source, layout, state, checksum_layout=None
-):
+def strip_telemetry_endpoint(source, layout, state, checksum_layout=None):
     """Restore the exact lower-layer bytes used by endpoint validation."""
     if state == "absent" or layout is None:
         return bytes(source)
@@ -236,9 +204,7 @@ def strip_telemetry_endpoint(
         raise EndpointError(f"unsupported CAN telemetry endpoint {state!r}")
     data = bytearray(source)
     for unit in layout.assembly_units:
-        data[unit.span.start : unit.span.end] = (
-            bytes([0xFF]) * unit.span.size
-        )
+        data[unit.span.start : unit.span.end] = bytes([0xFF]) * unit.span.size
     data[layout.configuration.start : layout.configuration.end] = (
         bytes([0xFF]) * layout.configuration.size
     )
@@ -247,9 +213,7 @@ def strip_telemetry_endpoint(
             hook.width, layout.byte_order
         )
     start = layout.mailbox_record_address
-    data[start : start + 4] = layout.mailbox_record_stock.to_bytes(
-        4, layout.byte_order
-    )
+    data[start : start + 4] = layout.mailbox_record_stock.to_bytes(4, layout.byte_order)
     return bytes(rom_checksums.recalculate(data, checksum_layout))
 
 
@@ -273,9 +237,7 @@ def require_complete_map_endpoint(
         else:
             record = bytes(source[cf_span.start : cf_span.end])
             try:
-                decoded = map_switching_cruise_free.CruiseFreeConfig.from_bytes(
-                    record
-                )
+                decoded = map_switching_cruise_free.CruiseFreeConfig.from_bytes(record)
                 valid_cfg = decoded.is_valid() and decoded.to_bytes() == record
             except (TypeError, ValueError):
                 valid_cfg = False
@@ -296,14 +258,8 @@ def require_complete_map_endpoint(
                 )
             ee_record = bytes(source[ee_span.start : ee_span.end])
             try:
-                decoded_ee = (
-                    map_switching_eeprom.EepromPersistenceConfig.from_bytes(
-                        ee_record
-                    )
-                )
-                valid_ee = (
-                    decoded_ee.is_valid() and decoded_ee.to_bytes() == ee_record
-                )
+                decoded_ee = map_switching_eeprom.EepromPersistenceConfig.from_bytes(ee_record)
+                valid_ee = decoded_ee.is_valid() and decoded_ee.to_bytes() == ee_record
             except (TypeError, ValueError):
                 valid_ee = False
             if not valid_ee:
@@ -332,58 +288,44 @@ def require_complete_map_endpoint(
             if unit.key in CRUISE_FREE_UNIT_KEYS | EEPROM_UNIT_KEYS:
                 if not _erased(source, unit.span):
                     raise EndpointError(
-                        f"{context}: partial or unknown patch state; "
-                        f"map unit {unit.key} differs"
+                        f"{context}: partial or unknown patch state; map unit {unit.key} differs"
                     )
                 continue
             if unit.key in LEGACY_JK08A_MAP_UNITS_SHA256:
                 if sha256(actual) in LEGACY_JK08A_MAP_UNITS_SHA256[unit.key]:
                     continue
                 raise EndpointError(
-                    f"{context}: partial or unknown patch state; "
-                    f"map unit {unit.key} differs"
+                    f"{context}: partial or unknown patch state; map unit {unit.key} differs"
                 )
         elif legacy_pre_eeprom:
             if unit.key in EEPROM_UNIT_KEYS:
                 if not _erased(source, unit.span):
                     raise EndpointError(
-                        f"{context}: partial or unknown patch state; "
-                        f"map unit {unit.key} differs"
+                        f"{context}: partial or unknown patch state; map unit {unit.key} differs"
                     )
                 continue
             if unit.key == "startup_wrapper":
                 if sha256(actual) == LEGACY_PRE_EEPROM_STARTUP_WRAPPER_SHA256:
                     continue
                 raise EndpointError(
-                    f"{context}: partial or unknown patch state; "
-                    f"map unit {unit.key} differs"
+                    f"{context}: partial or unknown patch state; map unit {unit.key} differs"
                 )
-        expected = map_switching_compose.endpoint_unit_bytes(
-            map_layout, map_payloads, unit
-        )
+        expected = map_switching_compose.endpoint_unit_bytes(map_layout, map_payloads, unit)
         if actual != expected and unit.key == "cruise_feedback_engine":
-            offset = (
-                map_layout.feedback.phase_counts_address - unit.span.start
-            )
+            offset = map_layout.feedback.phase_counts_address - unit.span.start
             historical = []
             for on_frames, off_frames in HISTORICAL_FEEDBACK_FRAME_COUNTS:
                 candidate = bytearray(expected)
-                candidate[offset : offset + 2] = bytes(
-                    (on_frames, off_frames)
-                )
+                candidate[offset : offset + 2] = bytes((on_frames, off_frames))
                 historical.append(bytes(candidate))
-            if (
-                actual in historical
-                or (
-                    map_layout.cruise_free is None
-                    and sha256(actual) in HISTORICAL_FEEDBACK_ENGINE_SHA256
-                )
+            if actual in historical or (
+                map_layout.cruise_free is None
+                and sha256(actual) in HISTORICAL_FEEDBACK_ENGINE_SHA256
             ):
                 continue
         if actual != expected:
             raise EndpointError(
-                f"{context}: partial or unknown patch state; "
-                f"map unit {unit.key} differs"
+                f"{context}: partial or unknown patch state; map unit {unit.key} differs"
             )
 
     # A Rolling Launch layer may own a map hook word: the current layer with
@@ -391,35 +333,24 @@ def require_complete_map_endpoint(
     rolling_hook_values = {}
     if launch_layout is not None:
         for hook in launch_layout.hooks:
-            rolling_hook_values.setdefault(hook.address, set()).add(
-                hook.replacement
-            )
+            rolling_hook_values.setdefault(hook.address, set()).add(hook.replacement)
         for endpoint in historical_endpoints(rom):
             for hook in endpoint.hooks:
-                rolling_hook_values.setdefault(hook.address, set()).add(
-                    hook.value
-                )
+                rolling_hook_values.setdefault(hook.address, set()).add(hook.value)
     for hook in map_layout.hooks:
-        actual = read_integer(
-            source, hook.address, hook.width, map_layout.byte_order
-        )
-        if (
-            (legacy_pre_cf and hook.key in CRUISE_FREE_HOOK_KEYS | EEPROM_HOOK_KEYS)
-            or (legacy_pre_eeprom and hook.key in EEPROM_HOOK_KEYS)
+        actual = read_integer(source, hook.address, hook.width, map_layout.byte_order)
+        if (legacy_pre_cf and hook.key in CRUISE_FREE_HOOK_KEYS | EEPROM_HOOK_KEYS) or (
+            legacy_pre_eeprom and hook.key in EEPROM_HOOK_KEYS
         ):
             if actual != hook.stock:
                 raise EndpointError(
-                    f"{context}: partial or unknown patch state; "
-                    f"map hook {hook.key} is {actual:#x}"
+                    f"{context}: partial or unknown patch state; map hook {hook.key} is {actual:#x}"
                 )
             continue
-        allowed = {hook.replacement} | rolling_hook_values.get(
-            hook.address, set()
-        )
+        allowed = {hook.replacement} | rolling_hook_values.get(hook.address, set())
         if actual not in allowed:
             raise EndpointError(
-                f"{context}: partial or unknown patch state; "
-                f"map hook {hook.key} is {actual:#x}"
+                f"{context}: partial or unknown patch state; map hook {hook.key} is {actual:#x}"
             )
 
     for family in map_layout.families:
@@ -428,22 +359,15 @@ def require_complete_map_endpoint(
         actual = source[start : start + len(expected)]
         if actual != expected:
             raise EndpointError(
-                f"{context}: partial or unknown patch state; "
-                f"pointer table {family.key} differs"
+                f"{context}: partial or unknown patch state; pointer table {family.key} differs"
             )
 
     if launch_layout is None:
         if launch_payloads:
-            raise EndpointError(
-                "disabled Rolling Launch has unexpected payloads"
-            )
+            raise EndpointError("disabled Rolling Launch has unexpected payloads")
         return "current"
     alternate_stock_hooks = (
-        {
-            hook.address: hook.stock
-            for hook in map_layout.hooks
-            if hook.key in CRUISE_FREE_HOOK_KEYS
-        }
+        {hook.address: hook.stock for hook in map_layout.hooks if hook.key in CRUISE_FREE_HOOK_KEYS}
         if legacy_pre_cf
         else None
     )
@@ -457,9 +381,7 @@ def require_complete_map_endpoint(
     )
 
 
-def require_coherent_rotational_idle_endpoint(
-    source, layout, payloads, context
-):
+def require_coherent_rotational_idle_endpoint(source, layout, payloads, context):
     """Classify the optional Rotational Idle layer as 'absent', 'current', or a
     registered historical endpoint key."""
     erased_units = all(_erased(source, unit.span) for unit in layout.assembly_units)
@@ -474,29 +396,23 @@ def require_coherent_rotational_idle_endpoint(
         hook.key: read_integer(source, hook.address, hook.width, layout.byte_order)
         for hook in layout.hooks
     }
-    hooks_none_replacement = all(
-        hook_values[hook.key] != hook.replacement for hook in layout.hooks
-    )
-    hooks_current = all(
-        hook_values[hook.key] == hook.replacement for hook in layout.hooks
-    )
+    hooks_none_replacement = all(hook_values[hook.key] != hook.replacement for hook in layout.hooks)
+    hooks_current = all(hook_values[hook.key] == hook.replacement for hook in layout.hooks)
     did_values = {
         diag.did: read_integer(source, diag.pointer_address, 4, layout.byte_order)
         for diag in layout.diagnostics
     }
-    dids_stock = all(
-        did_values[diag.did] == diag.stock for diag in layout.diagnostics
-    )
-    dids_current = all(
-        did_values[diag.did] == diag.target for diag in layout.diagnostics
-    )
-    if all((
-        erased_units,
-        configuration_erased,
-        reserve_erased,
-        hooks_none_replacement,
-        dids_stock,
-    )):
+    dids_stock = all(did_values[diag.did] == diag.stock for diag in layout.diagnostics)
+    dids_current = all(did_values[diag.did] == diag.target for diag in layout.diagnostics)
+    if all(
+        (
+            erased_units,
+            configuration_erased,
+            reserve_erased,
+            hooks_none_replacement,
+            dids_stock,
+        )
+    ):
         return "absent"
 
     try:
@@ -504,13 +420,15 @@ def require_coherent_rotational_idle_endpoint(
         configuration_current = model.is_valid() and model.to_bytes() == configuration
     except (TypeError, ValueError):
         configuration_current = False
-    if all((
-        current_units,
-        configuration_current,
-        reserve_erased,
-        hooks_current,
-        dids_current,
-    )):
+    if all(
+        (
+            current_units,
+            configuration_current,
+            reserve_erased,
+            hooks_current,
+            dids_current,
+        )
+    ):
         return "current"
 
     if all((configuration_current, reserve_erased, dids_current)):
@@ -533,9 +451,7 @@ def require_coherent_rotational_idle_endpoint(
     raise EndpointError(f"{context}: partial or unknown Rotational Idle state")
 
 
-def strip_rotational_idle_endpoint(
-    source, layout, state, checksum_layout=None
-):
+def strip_rotational_idle_endpoint(source, layout, state, checksum_layout=None):
     """Restore the exact lower-layer bytes below the Rotational Idle layer."""
     if state == "absent":
         return bytes(source)
@@ -568,23 +484,17 @@ def _parsed_live_tuning_wrappers(source_name, start, end):
     )
 
 
-def require_coherent_live_tuning_endpoint(
-    source, lt_layout, lt_payloads, context="image"
-):
+def require_coherent_live_tuning_endpoint(source, lt_layout, lt_payloads, context="image"):
     """Classify the optional Live Tuning layer as 'absent' or 'current'."""
     if lt_layout is None:
         return "absent"
     expected_units = set(lt_layout.assembly_unit_by_key)
     if lt_payloads is None or set(lt_payloads) != expected_units:
-        raise EndpointError(
-            "internal Live Tuning payload set differs from the layout"
-        )
+        raise EndpointError("internal Live Tuning payload set differs from the layout")
 
     owned_erased = _erased(source, lt_layout.owned_rom)
     hook_values = {
-        hook.key: read_integer(
-            source, hook.address, hook.width, lt_layout.byte_order
-        )
+        hook.key: read_integer(source, hook.address, hook.width, lt_layout.byte_order)
         for hook in lt_layout.hooks
     }
     lower_layer_hook_keys = (
@@ -605,22 +515,14 @@ def require_coherent_live_tuning_endpoint(
         source[unit.span.start : unit.span.end] == lt_payloads[unit.key]
         for unit in lt_layout.assembly_units
     )
-    configuration = bytes(
-        source[lt_layout.configuration.start : lt_layout.configuration.end]
-    )
-    scalar_table = bytes(
-        source[lt_layout.scalar_table.start : lt_layout.scalar_table.end]
-    )
+    configuration = bytes(source[lt_layout.configuration.start : lt_layout.configuration.end])
+    scalar_table = bytes(source[lt_layout.scalar_table.start : lt_layout.scalar_table.end])
     reserve_erased = _erased(source, lt_layout.reserved_rom)
-    hooks_current = all(
-        hook_values[hook.key] == hook.replacement for hook in lt_layout.hooks
-    )
+    hooks_current = all(hook_values[hook.key] == hook.replacement for hook in lt_layout.hooks)
     try:
         model = live_tuning.decode_config(configuration)
         live_tuning.require_structural_config_for_rom(lt_layout.rom, model)
-        configuration_current = (
-            live_tuning.encode_config(model) == configuration
-        )
+        configuration_current = live_tuning.encode_config(model) == configuration
     except (TypeError, ValueError):
         configuration_current = False
     scalar_table_current = scalar_table == live_tuning.encode_scalar_table(
@@ -645,22 +547,22 @@ def require_coherent_live_tuning_endpoint(
             standalone_can_current = False
     else:
         standalone_can_current = True
-    if all((
-        current_units,
-        configuration_current,
-        scalar_table_current,
-        reserve_erased,
-        hooks_current,
-        standalone_can_current,
-    )):
+    if all(
+        (
+            current_units,
+            configuration_current,
+            scalar_table_current,
+            reserve_erased,
+            hooks_current,
+            standalone_can_current,
+        )
+    ):
         return "current"
 
     raise EndpointError(f"{context}: partial or unknown Live Tuning state")
 
 
-def strip_live_tuning_endpoint(
-    source, lt_layout, state, checksum_layout=None
-):
+def strip_live_tuning_endpoint(source, lt_layout, state, checksum_layout=None):
     """Restore the exact lower-layer bytes below the Live Tuning layer."""
     if state == "absent" or lt_layout is None:
         return bytes(source)

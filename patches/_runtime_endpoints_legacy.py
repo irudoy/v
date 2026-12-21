@@ -22,28 +22,39 @@ HISTORICAL_FEEDBACK_ENGINE_SHA256 = frozenset(
 # before the cruise-free extension keep 0xD6800..0xD6D80 erased and leave the
 # three cruise-free hook words at their stock values.
 LEGACY_JK08A_MAP_UNITS_SHA256 = {
-    "selector_host": frozenset({
-        "ebc0fb3e4ccd177e47c4420b90fb49a360e00f3bedceca11b3cdf2a4590e6e4c",
-    }),
-    "startup_wrapper": frozenset({
-        "352db08c013f1f3b91551afea5a12db60cb160698d7239e1e8ac7271054ac4a3",
-    }),
-    "cruise_feedback_engine": HISTORICAL_FEEDBACK_ENGINE_SHA256 | frozenset({
-        "b09a19482834455913747b2e1c48b8ff92a58e38e7a982e3ef8cb768ab124da2",
-        "84dd96b34f3f67e88a396905540410d0031c517289a65be470d8cc7edf8effb9",
-        "ba22128505c18a4f6c635f35e20bcdb65b6fae9c6f98f538fda674bcc0ae215a",
-    }),
+    "selector_host": frozenset(
+        {
+            "ebc0fb3e4ccd177e47c4420b90fb49a360e00f3bedceca11b3cdf2a4590e6e4c",
+        }
+    ),
+    "startup_wrapper": frozenset(
+        {
+            "352db08c013f1f3b91551afea5a12db60cb160698d7239e1e8ac7271054ac4a3",
+        }
+    ),
+    "cruise_feedback_engine": HISTORICAL_FEEDBACK_ENGINE_SHA256
+    | frozenset(
+        {
+            "b09a19482834455913747b2e1c48b8ff92a58e38e7a982e3ef8cb768ab124da2",
+            "84dd96b34f3f67e88a396905540410d0031c517289a65be470d8cc7edf8effb9",
+            "ba22128505c18a4f6c635f35e20bcdb65b6fae9c6f98f538fda674bcc0ae215a",
+        }
+    ),
 }
-CRUISE_FREE_UNIT_KEYS = frozenset({
-    "cruise_free_selector",
-    "cruise_free_feedback",
-    "cruise_free_menu",
-})
-CRUISE_FREE_HOOK_KEYS = frozenset({
-    "stationary_rx_dispatch",
-    "tach_180_serializer",
-    "tach_1f9_serializer",
-})
+CRUISE_FREE_UNIT_KEYS = frozenset(
+    {
+        "cruise_free_selector",
+        "cruise_free_feedback",
+        "cruise_free_menu",
+    }
+)
+CRUISE_FREE_HOOK_KEYS = frozenset(
+    {
+        "stationary_rx_dispatch",
+        "tach_180_serializer",
+        "tach_1f9_serializer",
+    }
+)
 # Exact JK08A cruise-free-only Map Switching startup wrapper (before EEPROM
 # persistence): images built on that generation keep 0xD7200..0xD79A0 erased
 # and leave eeprom_periodic_task at its stock vector.
@@ -52,75 +63,95 @@ LEGACY_PRE_EEPROM_STARTUP_WRAPPER_SHA256 = (
 )
 # Exact pre-hardening cruise-free unit pairs (before shared MSCF+7 validator
 # and live tach recheck), keyed per ROM. Both units must match together.
-HISTORICAL_JK08A_CRUISE_FREE_PAIRS = frozenset({
-    (
-        "1db97450d7da261a989717986de00d7b5ecf5ee251050c44d9762a033a6d0bf9",
-        "6b0dd72ee0ea3eb3829e43a425b04efe484a0ec32b927be52ef9c43299270753",
-    ),
-})
+HISTORICAL_JK08A_CRUISE_FREE_PAIRS = frozenset(
+    {
+        (
+            "1db97450d7da261a989717986de00d7b5ecf5ee251050c44d9762a033a6d0bf9",
+            "6b0dd72ee0ea3eb3829e43a425b04efe484a0ec32b927be52ef9c43299270753",
+        ),
+    }
+)
 HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
     **{rom: HISTORICAL_JK08A_CRUISE_FREE_PAIRS for rom in runtime_targets.EXACT_ROMS},
-    "JK00C": frozenset({
-        (
-            "e92eb5a8ff323401e12021003fcc75d4179ecb7bda54e74ad65e920259f315b9",
-            "e278f8e5965045c6a35db09a1d86f7f0a2d7426c64e80682afa614cbf65e141d",
-        ),
-    }),
-    "JK00D": frozenset({
-        (
-            "24fb2c8fbcbc8a8d72b347b00403c550fa4f89d3500e8f25eb059f18ed717e90",
-            "7647d816e3845bb2b0dca4f79f4505761cbac1dfef048cd11be4d0581cc4445b",
-        ),
-    }),
-    "1ND0A": frozenset({
-        (
-            "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
-            "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
-        ),
-    }),
-    "1ND3B": frozenset({
-        (
-            "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
-            "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
-        ),
-    }),
-    "JU66B": frozenset({
-        (
-            "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
-            "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
-        ),
-    }),
-    "1ME3B": frozenset({
-        (
-            "a2e2edc14b48184522e49709e0065d601b1124d7ac4ce2d1acde31337482ff74",
-            "0b300af7d2accbb9918b4f82edb683fb0b8631e0feb03802a3a83832273df155",
-        ),
-    }),
-    "1EK7A": frozenset({
-        (
-            "bf8798f85666fb57398dcc4d528358d98522fb841cf9ee5af748a7079fcbd78a",
-            "ea7b1852a23d59a1136f7ede99b344d2cb7f34872768c79567a9fe5dd7ab9fbd",
-        ),
-    }),
-    "JK78C": frozenset({
-        (
-            "d64bf6a9ada86eb36a755dccc65b73d0539b3b239a50c9786c4a5f0a180e1db8",
-            "2977ce1454e83c5be5b273abd1479249702a2fe47f17976a31bd5b0c63759e2c",
-        ),
-    }),
+    "JK00C": frozenset(
+        {
+            (
+                "e92eb5a8ff323401e12021003fcc75d4179ecb7bda54e74ad65e920259f315b9",
+                "e278f8e5965045c6a35db09a1d86f7f0a2d7426c64e80682afa614cbf65e141d",
+            ),
+        }
+    ),
+    "JK00D": frozenset(
+        {
+            (
+                "24fb2c8fbcbc8a8d72b347b00403c550fa4f89d3500e8f25eb059f18ed717e90",
+                "7647d816e3845bb2b0dca4f79f4505761cbac1dfef048cd11be4d0581cc4445b",
+            ),
+        }
+    ),
+    "1ND0A": frozenset(
+        {
+            (
+                "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
+                "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
+            ),
+        }
+    ),
+    "1ND3B": frozenset(
+        {
+            (
+                "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
+                "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
+            ),
+        }
+    ),
+    "JU66B": frozenset(
+        {
+            (
+                "2bd9dc61e0767a97d2a5dee21141c521d8aa767f47d244cbc092b0afeda6b91c",
+                "6f1279949c94dd93ab48da03d53fe80f03699da2325c691abfcfdf13ea51c22d",
+            ),
+        }
+    ),
+    "1ME3B": frozenset(
+        {
+            (
+                "a2e2edc14b48184522e49709e0065d601b1124d7ac4ce2d1acde31337482ff74",
+                "0b300af7d2accbb9918b4f82edb683fb0b8631e0feb03802a3a83832273df155",
+            ),
+        }
+    ),
+    "1EK7A": frozenset(
+        {
+            (
+                "bf8798f85666fb57398dcc4d528358d98522fb841cf9ee5af748a7079fcbd78a",
+                "ea7b1852a23d59a1136f7ede99b344d2cb7f34872768c79567a9fe5dd7ab9fbd",
+            ),
+        }
+    ),
+    "JK78C": frozenset(
+        {
+            (
+                "d64bf6a9ada86eb36a755dccc65b73d0539b3b239a50c9786c4a5f0a180e1db8",
+                "2977ce1454e83c5be5b273abd1479249702a2fe47f17976a31bd5b0c63759e2c",
+            ),
+        }
+    ),
 }
-EEPROM_UNIT_KEYS = frozenset({
-    "eeprom_persistence",
-})
-EEPROM_HOOK_KEYS = frozenset({
-    "eeprom_periodic_task",
-})
+EEPROM_UNIT_KEYS = frozenset(
+    {
+        "eeprom_persistence",
+    }
+)
+EEPROM_HOOK_KEYS = frozenset(
+    {
+        "eeprom_periodic_task",
+    }
+)
 
 # Exact erased SHA-256 of the 192-byte isc_freeze span (0x000D8040..0x000D8100),
 # which remained 0xFF in every RICF v2 generation before ISC freeze.
-ERASED_ISC_FREEZE_SHA256 = (
-    "8f62c344eff1568474fb693b8c18526629db443b9653a84264189c97693605de"
-)
+ERASED_ISC_FREEZE_SHA256 = "8f62c344eff1568474fb693b8c18526629db443b9653a84264189c97693605de"
 # Hook keys that remained at their stock words in historical RICF v2 endpoints
 # built before the closed-loop and learned ISC freeze hooks were added.
 PRE_ISC_FREEZE_STOCK_HOOKS = frozenset({"isc_learning", "isc_feedback"})
@@ -166,21 +197,22 @@ HISTORICAL_ROTATIONAL_IDLE_STOCK_HOOKS = {
 # Switching adapter literals are owned by the lower layer; main_loop_transport
 # and hcan1_sle1_vector must retain their stock values when Live Tuning is
 # absent.
-LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS = frozenset({
-    "startup_chain",
-    "ms_ignition_adapter_29ba8",
-    "ms_fuel_comp_adapter_298b4",
-    "ms_idle_ign_pool2_adapter_2a9f4",
-    "ms_full_dfco_adapter_2aa48",
-    "ms_idle_ign_adapter_2a9f4",
-    "ms_ign_state_adapter_293d8",
-})
-LIVE_TUNING_LOWER_LAYER_HOOK_KEYS = (
-    LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS
-    | frozenset({
+LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS = frozenset(
+    {
+        "startup_chain",
+        "ms_ignition_adapter_29ba8",
+        "ms_fuel_comp_adapter_298b4",
+        "ms_idle_ign_pool2_adapter_2a9f4",
+        "ms_full_dfco_adapter_2aa48",
+        "ms_idle_ign_adapter_2a9f4",
+        "ms_ign_state_adapter_293d8",
+    }
+)
+LIVE_TUNING_LOWER_LAYER_HOOK_KEYS = LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS | frozenset(
+    {
         "main_loop_transport",
         "hcan1_sle1_vector",
         "r4_26388_d24c8",
         "r4_26370_d402c",
-    })
+    }
 )

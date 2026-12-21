@@ -143,9 +143,7 @@ class SpeedRun:
         current = (time, kmh)
         self._sample = current
         self.now = time
-        if previous is not None and not (
-            0.0 <= time - previous[0] <= MAX_SAMPLE_GAP_SECONDS
-        ):
+        if previous is not None and not (0.0 <= time - previous[0] <= MAX_SAMPLE_GAP_SECONDS):
             previous = None
             self._idle(kmh)
             return
@@ -156,10 +154,7 @@ class SpeedRun:
             if kmh > self._peak:
                 self._peak = kmh
                 self._peak_at = time
-            elif (
-                self._peak - kmh > DROP_KMH
-                or time - self._peak_at > STALL_SECONDS
-            ):
+            elif self._peak - kmh > DROP_KMH or time - self._peak_at > STALL_SECONDS:
                 self._idle(kmh)
                 return
             if time - self.started_at > self.max_seconds:

@@ -43,15 +43,15 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
         "cruise_feedback_engine": "map-switching-jk08a-feedback-engine.s",
     }
     if profile.map_variant in VQ37_MAP_VARIANTS:
-        custom_sources.update({
-            "lookup_adapters": "map-switching-vq37-adapters.s",
-            "limiter_commit": "map-switching-vq37-limiter-commit.s",
-        })
+        custom_sources.update(
+            {
+                "lookup_adapters": "map-switching-vq37-adapters.s",
+                "limiter_commit": "map-switching-vq37-limiter-commit.s",
+            }
+        )
     unit_prototypes = []
     for unit in base.assembly_units:
-        prototype = replace(
-            unit, source=custom_sources.get(unit.key, unit.source)
-        )
+        prototype = replace(unit, source=custom_sources.get(unit.key, unit.source))
         if profile.map_variant in VQ37_MAP_VARIANTS:
             if unit.key == "limiter_commit":
                 prototype = replace(
@@ -62,18 +62,11 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
                         unit.span.key,
                     ),
                 )
-        if (
-            profile.map_variant in VQ37_MAP_VARIANTS
-            and unit.key == "lookup_adapters"
-        ):
+        if profile.map_variant in VQ37_MAP_VARIANTS and unit.key == "lookup_adapters":
             prototype = replace(
                 prototype,
                 code_regions=tuple(
-                    (
-                        "idle_ignition_pool_2_adapter"
-                        if key == "cvtc_target_adapter"
-                        else key
-                    )
+                    ("idle_ignition_pool_2_adapter" if key == "cvtc_target_adapter" else key)
                     for key in unit.code_regions
                 ),
             )
@@ -81,9 +74,7 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
 
     equ_header = target_symbols.render_equ_header(profile.rom)
     source_texts = {
-        unit.key: _bind_target_source(
-            profile.rom, unit.source, equ_header=equ_header
-        )
+        unit.key: _bind_target_source(profile.rom, unit.source, equ_header=equ_header)
         for unit in unit_prototypes
     }
     if profile.map_variant == "dual-cvtc":
@@ -120,62 +111,67 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
     for item in base.code_regions:
         if item.key in extension_region_bounds:
             start, end = extension_region_bounds[item.key]
-            code_regions.append(replace(
-                item,
-                span=map_switching_layout.AddressRange(
-                    start, end, item.span.key
-                ),
-                entry=start,
-            ))
+            code_regions.append(
+                replace(
+                    item,
+                    span=map_switching_layout.AddressRange(start, end, item.span.key),
+                    entry=start,
+                )
+            )
             continue
-        if (
-            profile.map_variant in VQ37_MAP_VARIANTS
-            and item.key == "cvtc_target_adapter"
-        ):
-            code_regions.append(replace(
-                item,
-                key="idle_ignition_pool_2_adapter",
-                span=map_switching_layout.AddressRange(
-                    item.span.start + delta,
-                    item.span.end + delta,
-                    "idle_ignition_pool_2_adapter",
-                ),
-                entry=item.entry + delta,
-            ))
+        if profile.map_variant in VQ37_MAP_VARIANTS and item.key == "cvtc_target_adapter":
+            code_regions.append(
+                replace(
+                    item,
+                    key="idle_ignition_pool_2_adapter",
+                    span=map_switching_layout.AddressRange(
+                        item.span.start + delta,
+                        item.span.end + delta,
+                        "idle_ignition_pool_2_adapter",
+                    ),
+                    entry=item.entry + delta,
+                )
+            )
             continue
         target_end = item.span.end
         if profile.map_variant in VQ37_MAP_VARIANTS:
             if item.key == "limiter_commit":
                 target_end = 0x000D36E0
-        code_regions.append(replace(
-            item,
-            span=map_switching_layout.AddressRange(
-                item.span.start + delta,
-                target_end + delta,
-                item.span.key,
-            ),
-            entry=item.entry + delta,
-        ))
+        code_regions.append(
+            replace(
+                item,
+                span=map_switching_layout.AddressRange(
+                    item.span.start + delta,
+                    target_end + delta,
+                    item.span.key,
+                ),
+                entry=item.entry + delta,
+            )
+        )
     if profile.map_variant == "dual-cvtc":
-        code_regions.append(map_switching_layout.CodeRegion(
-            "secondary_cvtc_target_adapter",
-            map_switching_layout.AddressRange(
-                profile.extra_cvtc_storage.adapter.start,
-                profile.extra_cvtc_storage.adapter.end,
+        code_regions.append(
+            map_switching_layout.CodeRegion(
                 "secondary_cvtc_target_adapter",
-            ),
-            profile.extra_cvtc_storage.adapter.start,
-        ))
+                map_switching_layout.AddressRange(
+                    profile.extra_cvtc_storage.adapter.start,
+                    profile.extra_cvtc_storage.adapter.end,
+                    "secondary_cvtc_target_adapter",
+                ),
+                profile.extra_cvtc_storage.adapter.start,
+            )
+        )
     if state_storage is not None:
-        code_regions.append(map_switching_layout.CodeRegion(
-            "ignition_state_adapter",
-            map_switching_layout.AddressRange(
-                state_storage.adapter.start,
-                state_storage.adapter.end,
+        code_regions.append(
+            map_switching_layout.CodeRegion(
                 "ignition_state_adapter",
-            ),
-            state_storage.adapter.start,
-        ))
+                map_switching_layout.AddressRange(
+                    state_storage.adapter.start,
+                    state_storage.adapter.end,
+                    "ignition_state_adapter",
+                ),
+                state_storage.adapter.start,
+            )
+        )
     code_regions = tuple(code_regions)
 
     extension_unit_bounds = {
@@ -258,48 +254,44 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
     families = []
     if profile.map_variant == "dual-cvtc":
         for family in base.families:
-            key = (
-                "intake_cvtc_target"
-                if family.key == "exhaust_cvtc_target"
-                else family.key
-            )
+            key = "intake_cvtc_target" if family.key == "exhaust_cvtc_target" else family.key
             canonical_address = target_families[key]
-            families.append(replace(
-                family,
-                key=key,
-                name=(
-                    INTAKE_CVTC_TARGET_NAME
-                    if family.key == "exhaust_cvtc_target"
-                    else family.name
-                ),
-                canonical_address=canonical_address,
-                copies=tuple(address + delta for address in family.copies),
-                pointer_table=family.pointer_table + delta,
-                stock_container_start=(
-                    canonical_address - family.selected_offset
-                ),
-                shadow_start=(
-                    None
-                    if family.shadow_start is None
-                    else family.shadow_start + ram_delta
-                ),
-                runtime_shadow_address=(
-                    None
-                    if family.runtime_shadow_address is None
-                    else profile.map_symbol_by_key["throttle_runtime"]
-                ),
-            ))
+            families.append(
+                replace(
+                    family,
+                    key=key,
+                    name=(
+                        INTAKE_CVTC_TARGET_NAME
+                        if family.key == "exhaust_cvtc_target"
+                        else family.name
+                    ),
+                    canonical_address=canonical_address,
+                    copies=tuple(address + delta for address in family.copies),
+                    pointer_table=family.pointer_table + delta,
+                    stock_container_start=(canonical_address - family.selected_offset),
+                    shadow_start=(
+                        None if family.shadow_start is None else family.shadow_start + ram_delta
+                    ),
+                    runtime_shadow_address=(
+                        None
+                        if family.runtime_shadow_address is None
+                        else profile.map_symbol_by_key["throttle_runtime"]
+                    ),
+                )
+            )
         exhaust = base.family_by_key["exhaust_cvtc_target"]
         exhaust_address = target_families["exhaust_cvtc_target"]
-        families.append(replace(
-            exhaust,
-            key="exhaust_cvtc_target",
-            canonical_address=exhaust_address,
-            copies=profile.extra_cvtc_storage.copies,
-            pointer_table=profile.extra_cvtc_storage.pointer_table,
-            stock_container_start=exhaust_address,
-            adapter="secondary_cvtc_target_adapter",
-        ))
+        families.append(
+            replace(
+                exhaust,
+                key="exhaust_cvtc_target",
+                canonical_address=exhaust_address,
+                copies=profile.extra_cvtc_storage.copies,
+                pointer_table=profile.extra_cvtc_storage.pointer_table,
+                stock_container_start=exhaust_address,
+                adapter="secondary_cvtc_target_adapter",
+            )
+        )
     else:
         storage_keys = {
             "idle_ignition_timing_alternate": "rev_limit_fuel_cut",
@@ -309,9 +301,7 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
             "over_run_fuel_hold": "over_run_fuel_hold",
             "over_run_fuel_cut": "over_run_fuel_cut",
             "over_run_fuel_restore": "over_run_fuel_restore",
-            "over_run_fuel_intermediate_restore": (
-                "over_run_fuel_intermediate_restore"
-            ),
+            "over_run_fuel_intermediate_restore": ("over_run_fuel_intermediate_restore"),
             "ignition_surface_hot": "high_octane_timing_state",
             "ignition_surface_cold": "high_detonation_timing_state",
             "cold_idle_ignition_timing": "cold_idle_ignition_timing",
@@ -331,126 +321,124 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
             source = base.family_by_key[source_key]
             storage = base.family_by_key[storage_keys.get(key, source_key)]
             canonical_address = target_families[key]
-            families.append(replace(
-                source,
-                key=key,
-                name=family_names.get(
-                    key,
-                    f"{source.name} - {key.rsplit('_', 1)[-1].title()}",
-                ),
-                canonical_address=canonical_address,
-                copies=tuple(address + delta for address in storage.copies),
-                pointer_table=storage.pointer_table + delta,
-                stock_container_start=canonical_address,
-                adapter=(
-                    "idle_ignition_pool_2_adapter"
-                    if key == "idle_ignition_timing_alternate"
-                    else source.adapter
-                ),
-            ))
+            families.append(
+                replace(
+                    source,
+                    key=key,
+                    name=family_names.get(
+                        key,
+                        f"{source.name} - {key.rsplit('_', 1)[-1].title()}",
+                    ),
+                    canonical_address=canonical_address,
+                    copies=tuple(address + delta for address in storage.copies),
+                    pointer_table=storage.pointer_table + delta,
+                    stock_container_start=canonical_address,
+                    adapter=(
+                        "idle_ignition_pool_2_adapter"
+                        if key == "idle_ignition_timing_alternate"
+                        else source.adapter
+                    ),
+                )
+            )
         if state_storage is not None:
             for item in state_storage.families:
                 state_address = target_families[item.key]
-                families.append(map_switching_layout.Family(
-                    key=item.key,
-                    group="ignition",
-                    name=IGNITION_STATE_FAMILY_NAMES[item.key],
-                    canonical_address=state_address,
-                    width=8,
-                    height=8,
-                    storage_type="uint8",
-                    access_kind="adapter",
-                    adapter="ignition_state_adapter",
-                    copy_alignment=64,
-                    copies=item.copies,
-                    pointer_table=item.pointer_table,
-                    stock_container_start=state_address,
-                    stock_container_size=64,
-                    selected_offset=0,
-                    shadow_start=None,
-                    runtime_shadow_address=None,
-                ))
+                families.append(
+                    map_switching_layout.Family(
+                        key=item.key,
+                        group="ignition",
+                        name=IGNITION_STATE_FAMILY_NAMES[item.key],
+                        canonical_address=state_address,
+                        width=8,
+                        height=8,
+                        storage_type="uint8",
+                        access_kind="adapter",
+                        adapter="ignition_state_adapter",
+                        copy_alignment=64,
+                        copies=item.copies,
+                        pointer_table=item.pointer_table,
+                        stock_container_start=state_address,
+                        stock_container_size=64,
+                        selected_offset=0,
+                        shadow_start=None,
+                        runtime_shadow_address=None,
+                    )
+                )
         throttle = base.family_by_key["rev_limit_throttle_cut"]
         throttle_address = target_families["rev_limit_throttle_cut"]
         fuel_shadow_start = base.ram.fuel_cut_shadow.start + ram_delta
-        throttle_shadow_start = (
-            base.ram.throttle_shadow.start + ram_delta + 0x18
+        throttle_shadow_start = base.ram.throttle_shadow.start + ram_delta + 0x18
+        families.extend(
+            (
+                map_switching_layout.Family(
+                    key="rev_limit_fuel_cut_caps",
+                    group="rev_limiter",
+                    name="Engine Speed Limit - Fuel Cut Caps",
+                    canonical_address=target_families["rev_limit_fuel_cut_caps"],
+                    width=2,
+                    height=1,
+                    storage_type="uint16",
+                    access_kind="ram_shadow",
+                    adapter=None,
+                    copy_alignment=4,
+                    copies=tuple(
+                        address + delta
+                        for address in (
+                            0x000D24F4,
+                            0x000D24F8,
+                            0x000D24FC,
+                            0x000D353C,
+                        )
+                    ),
+                    pointer_table=0x000D22EC + delta,
+                    stock_container_start=target_families["rev_limit_fuel_cut_caps"],
+                    stock_container_size=4,
+                    selected_offset=0,
+                    shadow_start=fuel_shadow_start,
+                    runtime_shadow_address=None,
+                ),
+                map_switching_layout.Family(
+                    key="rev_limit_fuel_cut_curves",
+                    group="rev_limiter",
+                    name="Engine Speed Limit - Fuel Cut Curves",
+                    canonical_address=target_families["rev_limit_fuel_cut_curves"],
+                    width=8,
+                    height=2,
+                    storage_type="uint16",
+                    access_kind="ram_shadow",
+                    adapter=None,
+                    copy_alignment=32,
+                    copies=tuple(
+                        address + delta
+                        for address in (
+                            0x000D36E0,
+                            0x000D3700,
+                            0x000D3720,
+                            0x000D3740,
+                        )
+                    ),
+                    pointer_table=0x000D4068 + delta,
+                    stock_container_start=target_families["rev_limit_fuel_cut_curves"],
+                    stock_container_size=32,
+                    selected_offset=0,
+                    shadow_start=fuel_shadow_start + 4,
+                    runtime_shadow_address=None,
+                ),
+            )
         )
-        families.extend((
-            map_switching_layout.Family(
-                key="rev_limit_fuel_cut_caps",
-                group="rev_limiter",
-                name="Engine Speed Limit - Fuel Cut Caps",
-                canonical_address=target_families[
-                    "rev_limit_fuel_cut_caps"
-                ],
-                width=2,
-                height=1,
-                storage_type="uint16",
-                access_kind="ram_shadow",
-                adapter=None,
-                copy_alignment=4,
-                copies=tuple(
-                    address + delta
-                    for address in (
-                        0x000D24F4,
-                        0x000D24F8,
-                        0x000D24FC,
-                        0x000D353C,
-                    )
-                ),
-                pointer_table=0x000D22EC + delta,
-                stock_container_start=target_families[
-                    "rev_limit_fuel_cut_caps"
-                ],
-                stock_container_size=4,
+        families.append(
+            replace(
+                throttle,
+                canonical_address=throttle_address,
+                copies=tuple(address + delta for address in throttle.copies),
+                pointer_table=throttle.pointer_table + delta,
+                stock_container_start=throttle_address,
+                stock_container_size=throttle.byte_length,
                 selected_offset=0,
-                shadow_start=fuel_shadow_start,
+                shadow_start=throttle_shadow_start,
                 runtime_shadow_address=None,
-            ),
-            map_switching_layout.Family(
-                key="rev_limit_fuel_cut_curves",
-                group="rev_limiter",
-                name="Engine Speed Limit - Fuel Cut Curves",
-                canonical_address=target_families[
-                    "rev_limit_fuel_cut_curves"
-                ],
-                width=8,
-                height=2,
-                storage_type="uint16",
-                access_kind="ram_shadow",
-                adapter=None,
-                copy_alignment=32,
-                copies=tuple(
-                    address + delta
-                    for address in (
-                        0x000D36E0,
-                        0x000D3700,
-                        0x000D3720,
-                        0x000D3740,
-                    )
-                ),
-                pointer_table=0x000D4068 + delta,
-                stock_container_start=target_families[
-                    "rev_limit_fuel_cut_curves"
-                ],
-                stock_container_size=32,
-                selected_offset=0,
-                shadow_start=fuel_shadow_start + 4,
-                runtime_shadow_address=None,
-            ),
-        ))
-        families.append(replace(
-            throttle,
-            canonical_address=throttle_address,
-            copies=tuple(address + delta for address in throttle.copies),
-            pointer_table=throttle.pointer_table + delta,
-            stock_container_start=throttle_address,
-            stock_container_size=throttle.byte_length,
-            selected_offset=0,
-            shadow_start=throttle_shadow_start,
-            runtime_shadow_address=None,
-        ))
+            )
+        )
 
     hooks = tuple(
         map_switching_layout.Hook(
@@ -473,20 +461,15 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
         config_record=can_symbols["feedback_config_record_value"],
         serializer=map_symbols["feedback_serializer"],
         dispatch_literal=can_symbols["feedback_dispatch_literal"],
-        serializer_payload_base_literal=can_symbols[
-            "feedback_payload_base_literal"
-        ],
+        serializer_payload_base_literal=can_symbols["feedback_payload_base_literal"],
         serializer_payload_base=can_symbols["feedback_payload_base"],
         payload_offset=can_symbols["feedback_payload_offset"],
         payload_start=(
-            can_symbols["feedback_payload_base"]
-            + can_symbols["feedback_payload_offset"]
+            can_symbols["feedback_payload_base"] + can_symbols["feedback_payload_offset"]
         ),
         status_byte_address=map_symbols["feedback_status_byte"],
         phase_counts_address=feedback_base.phase_counts_address + delta,
-        encoding_evidence=(
-            f"exact_{profile.map_variant}_serializer_target_binding"
-        ),
+        encoding_evidence=(f"exact_{profile.map_variant}_serializer_target_binding"),
     )
     vq37 = profile.map_variant in VQ37_MAP_VARIANTS
     fuel_shadow_start = base.ram.fuel_cut_shadow.start + ram_delta
@@ -507,26 +490,16 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
         ),
         fuel_cut_shadow=map_switching_layout.AddressRange(
             fuel_shadow_start,
-            (
-                fuel_shadow_start + 36
-                if vq37
-                else base.ram.fuel_cut_shadow.end + ram_delta
-            ),
+            (fuel_shadow_start + 36 if vq37 else base.ram.fuel_cut_shadow.end + ram_delta),
             base.ram.fuel_cut_shadow.key,
         ),
         throttle_shadow=map_switching_layout.AddressRange(
             throttle_shadow_start,
-            (
-                throttle_shadow_start + 2
-                if vq37
-                else base.ram.throttle_shadow.end + ram_delta
-            ),
+            (throttle_shadow_start + 2 if vq37 else base.ram.throttle_shadow.end + ram_delta),
             base.ram.throttle_shadow.key,
         ),
         throttle_selected_offset=(
-            base.ram.throttle_selected_offset
-            if profile.map_variant == "dual-cvtc"
-            else 0
+            base.ram.throttle_selected_offset if profile.map_variant == "dual-cvtc" else 0
         ),
         stock_throttle_runtime=map_symbols.get("throttle_runtime", 0),
         extension=map_switching_layout.AddressRange(
@@ -620,11 +593,7 @@ def _project_map(profile, source_sha256, mapping, payloads=None):
         ),
     )
     base_anchors = (
-        tuple(
-            anchor
-            for anchor in base.anchors
-            if anchor.key == "startup_clear_start_stock"
-        )
+        tuple(anchor for anchor in base.anchors if anchor.key == "startup_clear_start_stock")
         if profile.map_variant == "dual-cvtc"
         else ()
     )

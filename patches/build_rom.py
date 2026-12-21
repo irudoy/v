@@ -195,10 +195,7 @@ def build_image(
         or not profile.telemetry.is_valid()
     ):
         raise BuildError("profile CAN telemetry configuration is invalid")
-    if (
-        target.rolling_layout is not None
-        and not profile.calibration.is_valid()
-    ):
+    if target.rolling_layout is not None and not profile.calibration.is_valid():
         raise BuildError("Rolling Launch calibration is invalid")
     if target.rolling_layout is None and (
         profile.calibration.stationary_enable_mask != 0
@@ -209,9 +206,7 @@ def build_image(
             "must leave stationary_enabled_maps and rolling_enabled_maps empty"
         )
     if (
-        not isinstance(
-            profile.map_switching, map_switching_cruise_free.CruiseFreeConfig
-        )
+        not isinstance(profile.map_switching, map_switching_cruise_free.CruiseFreeConfig)
         or not profile.map_switching.is_valid()
     ):
         raise BuildError("profile map_switching configuration is invalid")
@@ -222,26 +217,21 @@ def build_image(
         )
         or not profile.map_switching_eeprom.is_valid()
     ):
-        raise BuildError(
-            "profile map_switching EEPROM persistence configuration is invalid"
-        )
+        raise BuildError("profile map_switching EEPROM persistence configuration is invalid")
     map_layout = target.map_layout
     if (
         map_layout.cruise_free is None
         and profile.map_switching != map_switching_cruise_free.CruiseFreeConfig()
     ):
         raise BuildError(
-            f"{selected_rom}: cruise-free map switching settings are not "
-            "supported on this ROM"
+            f"{selected_rom}: cruise-free map switching settings are not supported on this ROM"
         )
     if (
         map_layout.eeprom_persistence is None
-        and profile.map_switching_eeprom
-        != map_switching_eeprom.EepromPersistenceConfig()
+        and profile.map_switching_eeprom != map_switching_eeprom.EepromPersistenceConfig()
     ):
         raise BuildError(
-            f"{selected_rom}: EEPROM persistence settings are not "
-            "supported on this ROM"
+            f"{selected_rom}: EEPROM persistence settings are not supported on this ROM"
         )
     if (
         not isinstance(profile.rotational_idle, rotational_idle.Calibration)
@@ -252,34 +242,21 @@ def build_image(
         target.rotational_idle_layout is None
         and profile.rotational_idle != rotational_idle.Calibration()
     ):
-        raise BuildError(
-            f"{selected_rom}: Rotational Idle settings are not "
-            "supported on this ROM"
-        )
+        raise BuildError(f"{selected_rom}: Rotational Idle settings are not supported on this ROM")
     if not isinstance(profile.live_tuning, live_tuning.LiveTuningConfig):
         raise BuildError("profile Live Tuning configuration is invalid")
     if target.live_tuning_layout is None:
-        if (
-            profile.live_tuning_explicit
-            or profile.live_tuning != _default_live_tuning_for_scope(selected_rom)
+        if profile.live_tuning_explicit or profile.live_tuning != _default_live_tuning_for_scope(
+            selected_rom
         ):
-            raise BuildError(
-                f"{selected_rom}: Live Tuning settings are not "
-                "supported on this ROM"
-            )
+            raise BuildError(f"{selected_rom}: Live Tuning settings are not supported on this ROM")
     else:
         try:
-            live_tuning.require_structural_config_for_rom(
-                selected_rom, profile.live_tuning
-            )
+            live_tuning.require_structural_config_for_rom(selected_rom, profile.live_tuning)
         except ValueError as error:
-            raise BuildError(
-                f"profile Live Tuning configuration is invalid: {error}"
-            ) from error
+            raise BuildError(f"profile Live Tuning configuration is invalid: {error}") from error
     cruise_free_bytes = (
-        profile.map_switching.to_bytes()
-        if map_layout.cruise_free is not None
-        else None
+        profile.map_switching.to_bytes() if map_layout.cruise_free is not None else None
     )
     eeprom_bytes = (
         profile.map_switching_eeprom.to_bytes()
@@ -425,9 +402,7 @@ def build_image(
         series=context.key,
         detection=detection,
         profile=profile,
-        configuration=(
-            b"" if launch_result is None else launch_result.configuration
-        ),
+        configuration=(b"" if launch_result is None else launch_result.configuration),
         telemetry_configuration=(
             b"" if telemetry_result is None else telemetry_result.configuration
         ),
@@ -449,49 +424,27 @@ def build_image(
         permitted_write_bytes=permitted,
         checksum_changed_bytes=checksum_changed,
         map_instruction_count=map_layout.assembled_instruction_count,
-        rolling_instruction_count=(
-            0 if launch_result is None else launch_result.instruction_count
-        ),
-        rolling_code_entry_count=(
-            0 if launch_result is None else launch_result.code_entry_count
-        ),
+        rolling_instruction_count=(0 if launch_result is None else launch_result.instruction_count),
+        rolling_code_entry_count=(0 if launch_result is None else launch_result.code_entry_count),
         telemetry_instruction_count=(
             0 if telemetry_result is None else telemetry_result.instruction_count
         ),
         telemetry_code_entry_count=(
             0 if telemetry_result is None else telemetry_result.code_entry_count
         ),
-        diagnostic_count=(
-            0 if launch_result is None else launch_result.diagnostic_count
-        ),
-        rolling_efficiency=(
-            b"" if launch_layout is None else efficiency.to_bytes()
-        ),
+        diagnostic_count=(0 if launch_result is None else launch_result.diagnostic_count),
+        rolling_efficiency=(b"" if launch_layout is None else efficiency.to_bytes()),
         map_switching_configuration=cruise_free_bytes or b"",
         map_switching_eeprom_configuration=eeprom_bytes or b"",
         telemetry_stage_sha256=sha256(telemetry_stage),
-        rotational_idle_configuration=(
-            b"" if ri_result is None else ri_result.configuration
-        ),
-        rotational_idle_instruction_count=(
-            0 if ri_result is None else ri_result.instruction_count
-        ),
-        rotational_idle_code_entry_count=(
-            0 if ri_result is None else ri_result.code_entry_count
-        ),
-        rotational_idle_diagnostic_count=(
-            0 if ri_result is None else ri_result.diagnostic_count
-        ),
+        rotational_idle_configuration=(b"" if ri_result is None else ri_result.configuration),
+        rotational_idle_instruction_count=(0 if ri_result is None else ri_result.instruction_count),
+        rotational_idle_code_entry_count=(0 if ri_result is None else ri_result.code_entry_count),
+        rotational_idle_diagnostic_count=(0 if ri_result is None else ri_result.diagnostic_count),
         rotational_idle_stage_sha256=sha256(rotational_idle_stage),
-        live_tuning_configuration=(
-            b"" if lt_result is None else lt_result.configuration
-        ),
-        live_tuning_instruction_count=(
-            0 if lt_result is None else lt_result.instruction_count
-        ),
-        live_tuning_code_entry_count=(
-            0 if lt_result is None else lt_result.code_entry_count
-        ),
+        live_tuning_configuration=(b"" if lt_result is None else lt_result.configuration),
+        live_tuning_instruction_count=(0 if lt_result is None else lt_result.instruction_count),
+        live_tuning_code_entry_count=(0 if lt_result is None else lt_result.code_entry_count),
     )
 
 
@@ -519,11 +472,17 @@ def main(argv=None):
         action="store_true",
         help="build and verify in memory without writing artifacts",
     )
-    parser.add_argument("--upgrade", action="store_true",
-                        help="preserve calibration and runtime settings from a registered existing image; "
-                             "--profile replaces its Rolling Launch settings")
-    parser.add_argument("--disable-launch-control", action="store_true",
-                        help="with --upgrade, build with Launch Control disabled on every map")
+    parser.add_argument(
+        "--upgrade",
+        action="store_true",
+        help="preserve calibration and runtime settings from a registered existing image; "
+        "--profile replaces its Rolling Launch settings",
+    )
+    parser.add_argument(
+        "--disable-launch-control",
+        action="store_true",
+        help="with --upgrade, build with Launch Control disabled on every map",
+    )
     parser.add_argument(
         "--allow-supersession",
         action="store_true",
@@ -564,17 +523,16 @@ def main(argv=None):
                 discard_source_calibrations=args.discard_source_calibrations,
             )
         elif args.upgrade:
-            result = upgrade_image(source, rom=args.rom, source_name=str(args.input), profile=profile)
+            result = upgrade_image(
+                source, rom=args.rom, source_name=str(args.input), profile=profile
+            )
         else:
             result = build_image(source, rom=args.rom, profile=profile, source_name=str(args.input))
     except (OSError, BuildError) as error:
         parser.error(str(error))
 
     calibration = result.profile.calibration
-    print(
-        f"status=PASS series={result.series} rom={result.rom} "
-        f"detection={result.detection}"
-    )
+    print(f"status=PASS series={result.series} rom={result.rom} detection={result.detection}")
     if result.supersession is not None:
         sup = result.supersession
         print(
@@ -626,9 +584,7 @@ def main(argv=None):
         output_path = args.output or default_output_path(args.input)
         if output_path.resolve() == args.input.resolve():
             parser.error("input and output paths must differ")
-        created = write_artifacts(
-            result, args.input, output_path
-        )
+        created = write_artifacts(result, args.input, output_path)
     except (OSError, BuildError) as error:
         parser.error(str(error))
     state = "created" if created else "already_exact"

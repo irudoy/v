@@ -8,7 +8,7 @@ import time
 
 ROOT = Path(__file__).resolve().parents[2]
 
-BLOCKED = '''
+BLOCKED = """
 import subprocess
 import sys
 
@@ -18,9 +18,9 @@ def test_waits_on_a_blocked_child():
         [sys.executable, "-c", "import time; time.sleep(20)"],
         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
     )
-'''
+"""
 
-BOUNDED = '''
+BOUNDED = """
 import time
 
 import pytest
@@ -33,10 +33,10 @@ def test_returns_within_the_limit():
 @pytest.mark.slow
 def test_slow_check_has_no_limit():
     time.sleep(3)
-'''
+"""
 
 
-OVER_BUDGET = '''
+OVER_BUDGET = """
 import time
 
 import pytest
@@ -54,7 +54,7 @@ def test_slow_is_exempt_from_fast_budget():
 @pytest.mark.graph
 def test_graph_is_exempt_from_fast_budget():
     time.sleep(0.35)
-'''
+"""
 
 
 def run(tmp_path, source, *options):
@@ -67,9 +67,23 @@ def run(tmp_path, source, *options):
     env.pop("PYTEST_ADDOPTS", None)
     started = time.monotonic()
     result = subprocess.run(
-        [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
-         "-p", "tools.pytest_timeout_guard", *options, "test_probe.py"],
-        cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60,
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            "-p",
+            "tools.pytest_timeout_guard",
+            *options,
+            "test_probe.py",
+        ],
+        cwd=tmp_path,
+        env=env,
+        capture_output=True,
+        text=True,
+        timeout=60,
     )
     return result, time.monotonic() - started
 
@@ -92,8 +106,12 @@ def test_a_slow_check_and_a_prompt_test_pass_under_the_limit(tmp_path):
 
 def test_the_limit_refuses_the_faulthandler_timeout(tmp_path):
     result, _elapsed = run(
-        tmp_path, BOUNDED,
-        "-o", "fast_test_timeout=1", "-o", "faulthandler_timeout=5",
+        tmp_path,
+        BOUNDED,
+        "-o",
+        "fast_test_timeout=1",
+        "-o",
+        "faulthandler_timeout=5",
     )
     assert result.returncode == 4
     assert "both arm the one faulthandler watchdog" in result.stderr

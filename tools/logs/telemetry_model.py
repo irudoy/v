@@ -83,9 +83,7 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         self.can_id = can_id
         self.tick_divisor = tick_divisor
         self.schema_path = Path(schema_path)
-        self.decoder = can_telemetry.Decoder(
-            can_id, self.schema_path, watch_session=watch_session
-        )
+        self.decoder = can_telemetry.Decoder(can_id, self.schema_path, watch_session=watch_session)
         self.raw: dict[str, int] = {}
         self.engineering: dict[str, object] = {}
         self.updated_at: dict[str, float] = {}
@@ -288,10 +286,7 @@ class DashboardModel(_DashboardRecordsMixin, _DashboardValuesMixin):
         return frame.timestamp if _finite(frame.timestamp) else now
 
     def _accept_snapshot(self, snapshot, now):
-        if (
-            snapshot.run != self.last_run
-            or snapshot.schema_verified != self.schema_verified
-        ):
+        if snapshot.run != self.last_run or snapshot.schema_verified != self.schema_verified:
             self._clear_telemetry()
         if self.last_run is not None and snapshot.run != self.last_run:
             self.last_tick = None

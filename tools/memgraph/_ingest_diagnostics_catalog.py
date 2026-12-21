@@ -163,11 +163,7 @@ class Catalog:
     datasets: list[Dataset]
 
     def all(self, collection: str) -> list[dict[str, Any]]:
-        return [
-            row
-            for dataset in self.datasets
-            for row in dataset.collections.get(collection, [])
-        ]
+        return [row for dataset in self.datasets for row in dataset.collections.get(collection, [])]
 
     @property
     def dataset_ids(self) -> list[str]:
@@ -217,9 +213,7 @@ def validate_expected(dataset: Dataset) -> None:
         actual = len(dataset.collections[collection])
         expected = int(dataset.pack[pack_key])
         if actual != expected:
-            raise CatalogError(
-                f"{dataset.id}: {collection}={actual}, expected {expected}"
-            )
+            raise CatalogError(f"{dataset.id}: {collection}={actual}, expected {expected}")
     if "expected_service_22" in dataset.pack:
         actual = sum(
             str(row.get("service_id", "")).lower() == "0x22"
@@ -227,40 +221,26 @@ def validate_expected(dataset: Dataset) -> None:
         )
         expected = int(dataset.pack["expected_service_22"])
         if actual != expected:
-            raise CatalogError(
-                f"{dataset.id}: service 0x22 requests={actual}, expected {expected}"
-            )
+            raise CatalogError(f"{dataset.id}: service 0x22 requests={actual}, expected {expected}")
     if "expected_ecm_dtc" in dataset.pack:
         rows = dataset.collections["dtc_definitions"]
         actual = len(
-            {
-                str(row["code"])
-                for row in rows
-                if str(row.get("ecu_id", "")).endswith(":ecm")
-            }
+            {str(row["code"]) for row in rows if str(row.get("ecu_id", "")).endswith(":ecm")}
         )
         expected = int(dataset.pack["expected_ecm_dtc"])
         if actual != expected:
-            raise CatalogError(
-                f"{dataset.id}: ECM DTC={actual}, expected {expected}"
-            )
+            raise CatalogError(f"{dataset.id}: ECM DTC={actual}, expected {expected}")
     expected_unique = dataset.pack.get("expected_unique_dtc")
     if isinstance(expected_unique, dict):
         rows = dataset.collections["rom_dtc_descriptors"]
         for rom, expected in expected_unique.items():
-            actual = len(
-                {str(row["code"]) for row in rows if row.get("rom") == rom}
-            )
+            actual = len({str(row["code"]) for row in rows if row.get("rom") == rom})
             if actual != int(expected):
-                raise CatalogError(
-                    f"{dataset.id}: {rom} unique DTC={actual}, expected {expected}"
-                )
+                raise CatalogError(f"{dataset.id}: {rom} unique DTC={actual}, expected {expected}")
 
 
 def validate_catalog(catalog: Catalog) -> None:
-    require_unique_ids(
-        [{"id": dataset.id} for dataset in catalog.datasets], "SourcePack"
-    )
+    require_unique_ids([{"id": dataset.id} for dataset in catalog.datasets], "SourcePack")
     for dataset in catalog.datasets:
         validate_expected(dataset)
         for collection, rows in dataset.collections.items():
@@ -272,12 +252,8 @@ def validate_catalog(catalog: Catalog) -> None:
                         f"dataset_id={row.get('dataset_id')!r}"
                     )
 
-        documents = {
-            str(row["id"]): row for row in dataset.collections["documents"]
-        }
-        fragments = {
-            str(row["id"]): row for row in dataset.collections["fragments"]
-        }
+        documents = {str(row["id"]): row for row in dataset.collections["documents"]}
+        fragments = {str(row["id"]): row for row in dataset.collections["fragments"]}
         for fragment in fragments.values():
             if str(fragment.get("document_id", "")) not in documents:
                 raise CatalogError(
@@ -296,32 +272,18 @@ def validate_catalog(catalog: Catalog) -> None:
             for row in dataset.collections[collection]:
                 fragment_id = str(row.get("source_fragment_id", ""))
                 if fragment_id not in fragments:
-                    raise CatalogError(
-                        f"{row['id']}: unknown source fragment {fragment_id!r}"
-                    )
+                    raise CatalogError(f"{row['id']}: unknown source fragment {fragment_id!r}")
 
-        requests = {
-            str(row["id"]): row
-            for row in dataset.collections["diagnostic_requests"]
-        }
-        parameters = {
-            str(row["id"]): row
-            for row in dataset.collections["diagnostic_parameters"]
-        }
+        requests = {str(row["id"]): row for row in dataset.collections["diagnostic_requests"]}
+        parameters = {str(row["id"]): row for row in dataset.collections["diagnostic_parameters"]}
         for link in dataset.collections["request_parameters"]:
             if str(link.get("request_id", "")) not in requests:
-                raise CatalogError(
-                    f"{link['id']}: unknown request {link.get('request_id')!r}"
-                )
+                raise CatalogError(f"{link['id']}: unknown request {link.get('request_id')!r}")
             if str(link.get("parameter_id", "")) not in parameters:
-                raise CatalogError(
-                    f"{link['id']}: unknown parameter {link.get('parameter_id')!r}"
-                )
+                raise CatalogError(f"{link['id']}: unknown parameter {link.get('parameter_id')!r}")
             direction = str(link.get("direction", "receive")).strip().lower()
             if direction not in {"receive", "send"}:
-                raise CatalogError(
-                    f"{link['id']}: invalid parameter direction {direction!r}"
-                )
+                raise CatalogError(f"{link['id']}: invalid parameter direction {direction!r}")
 
         for row in dataset.collections["dtc_definitions"]:
             code = str(row.get("code", "")).upper()
@@ -334,18 +296,14 @@ def validate_catalog(catalog: Catalog) -> None:
         for fragment in fragments.values():
             for code in split_list(fragment.get("dtc_codes", [])):
                 if not DTC_RE.fullmatch(code.upper()):
-                    raise CatalogError(
-                        f"{fragment['id']}: invalid referenced DTC {code!r}"
-                    )
+                    raise CatalogError(f"{fragment['id']}: invalid referenced DTC {code!r}")
         for row in dataset.collections["diagnostic_requests"]:
             request = str(row.get("request_hex", "")).strip()
             if request:
                 normalize_hex(request)
         for row in dataset.collections["diagnostic_operations"]:
             if str(row.get("executable", "")).lower() != "false":
-                raise CatalogError(
-                    f"{row['id']}: diagnostic operations must remain non-executable"
-                )
+                raise CatalogError(f"{row['id']}: diagnostic operations must remain non-executable")
 
 
 def typed_value(field: str, value: Any) -> Any:

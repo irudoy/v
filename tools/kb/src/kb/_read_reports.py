@@ -26,22 +26,26 @@ CENSUS_MAPS = (
     "MATCH (m:Map {rom: i.key}) OPTIONAL MATCH (m)-[r:AXIS_X|AXIS_Y]->(x:Axis {rom: i.key}) "
     "RETURN DISTINCT l.key AS layout, m.addr AS map, m.width AS width, m.height AS height, "
     "m.storagetype AS storage, type(r) AS relation, x.addr AS axis, x.len AS points, "
-    "x.storagetype AS axis_storage")
+    "x.storagetype AS axis_storage"
+)
 CENSUS_TABLES = (
     "MATCH (t:Kb:Meaning)-[:HAS]->(s:Kb:Symbol {kind: 'tbl'})-[:AT]->(c:Kb:Location) "
     "WHERE $layout IS NULL OR c.layout = $layout "
-    "RETURN c.key AS location, t.key AS table, t.note AS notes, s.note AS note")
+    "RETURN c.key AS location, t.key AS table, t.note AS notes, s.note AS note"
+)
 HELD_LOCATIONS = (
     "MATCH (:Kb:Symbol)-[:AT]->(c:Kb:Location) WHERE $layout IS NULL OR c.layout = $layout "
-    "RETURN DISTINCT c.key AS location")
+    "RETURN DISTINCT c.key AS location"
+)
 CENSUS_SLOTS = {"AXIS_X": "x", "AXIS_Y": "y"}
 NOTE_CITATION = re.compile(r"\[\[(?P<ref>[^\[\]]+)\]\]")
 
 
 # kb find ---------------------------------------------------------------------------------------
 
+
 def _trigrams(text):
-    return {text[index:index + 3] for index in range(len(text) - 2)}
+    return {text[index : index + 3] for index in range(len(text) - 2)}
 
 
 def find(graph, words, limit=15, root=repo.ROOT):
@@ -55,17 +59,29 @@ def find(graph, words, limit=15, root=repo.ROOT):
         "m.summary AS summary, m.former AS former, symbols, false AS designed "
         "UNION ALL MATCH (e:Kb:Entity) "
         "RETURN e.key AS key, e.slug AS name, e.kind AS kind, null AS home, e.title AS title, "
-        "e.summary AS summary, [] AS former, [] AS symbols, true AS designed")
+        "e.summary AS summary, [] AS former, [] AS symbols, true AS designed"
+    )
     docs = []
     for row in rows:
-        fields = [row["name"] or "", " ".join(row["former"] or ()), row["title"] or "",
-                  row["summary"] or ""]
-        home = next((symbol for symbol in row["symbols"] if symbol["layout"] == row["home"]),
-                    None)
+        fields = [
+            row["name"] or "",
+            " ".join(row["former"] or ()),
+            row["title"] or "",
+            row["summary"] or "",
+        ]
+        home = next((symbol for symbol in row["symbols"] if symbol["layout"] == row["home"]), None)
         text = [field.lower() for field in fields]
-        docs.append({"key": row["key"], "fields": text, "row": row, "home": home,
-                     "tokens": [WORD.findall(field.replace("_", " ").replace("-", " "))
-                                for field in text]})
+        docs.append(
+            {
+                "key": row["key"],
+                "fields": text,
+                "row": row,
+                "home": home,
+                "tokens": [
+                    WORD.findall(field.replace("_", " ").replace("-", " ")) for field in text
+                ],
+            }
+        )
     grams = [_trigrams(word) for word in query]
     phrase = " ".join(query)
     ident = "_".join(query)
@@ -79,8 +95,7 @@ def find(graph, words, limit=15, root=repo.ROOT):
     ranked = []
     for doc in docs:
         blob = " ".join(doc["fields"])
-        if not any(gram <= _trigrams(blob) or len(word) < 3
-                   for word, gram in zip(query, grams)):
+        if not any(gram <= _trigrams(blob) or len(word) < 3 for word, gram in zip(query, grams)):
             continue
         matched = [word for word in query if has(doc, word)]
         if not matched:
@@ -96,17 +111,22 @@ def find(graph, words, limit=15, root=repo.ROOT):
         else:
             tier = 3
         score = (sum(idf[word] for word in matched) / total) ** 2
-        field_counts = [sum(any(token.startswith(word) for token in tokens) for word in matched)
-                        for tokens in doc["tokens"]]
+        field_counts = [
+            sum(any(token.startswith(word) for token in tokens) for word in matched)
+            for tokens in doc["tokens"]
+        ]
         field = max(range(len(field_counts)), key=field_counts.__getitem__)
         ranked.append((tier, -score, (-field_counts[field], field), doc["key"], score, doc))
     ranked.sort(key=lambda item: item[:4])
     answer = Answer(f"kb find {' '.join(words)} --budget <tokens>")
-    head = [f"find {' '.join(query)}: {len(ranked)} matches"
-            + (f", first {limit}" if len(ranked) > limit else "")]
+    head = [
+        f"find {' '.join(query)}: {len(ranked)} matches"
+        + (f", first {limit}" if len(ranked) > limit else "")
+    ]
     if len(ranked) > 1 and ranked[0][0] == ranked[1][0] and ranked[1][4] >= 0.9 * ranked[0][4]:
-        close = sum(1 for item in ranked if item[0] == ranked[0][0]
-                    and item[4] >= 0.9 * ranked[0][4])
+        close = sum(
+            1 for item in ranked if item[0] == ranked[0][0] and item[4] >= 0.9 * ranked[0][4]
+        )
         head.append(f"ambiguous: {close} matches score within 10 percent of the first")
     answer.section(None, IDENTITY, head)
     lines, data = [], []
@@ -114,16 +134,22 @@ def find(graph, words, limit=15, root=repo.ROOT):
         row = doc["row"]
         ref = symbol_ref(doc["home"]) if doc["home"] else key
         lines.append(f"  {ref}  {headline(row, 72)}")
-        data.append({"ref": ref, "entity" if row["designed"] else "meaning": key,
-                     "tier": ("exact", "prefix", "substring", "words")[tier],
-                     "score": round(score, 4), "field": ("name", "former", "title",
-                                                         "summary")[field]})
+        data.append(
+            {
+                "ref": ref,
+                "entity" if row["designed"] else "meaning": key,
+                "tier": ("exact", "prefix", "substring", "words")[tier],
+                "score": round(score, 4),
+                "field": ("name", "former", "title", "summary")[field],
+            }
+        )
     answer.section(None, FACTS, lines)
     answer.data = {"query": query, "results": data, "total": len(ranked)}
     return answer
 
 
 # kb gaps ----------------------------------------------------------------------------------------
+
 
 def gap_rows(graph, feature=None, layout=None):
     """[{feature, layout, field, meaning, status, current}] of the required
@@ -156,18 +182,34 @@ def gap_rows(graph, feature=None, layout=None):
         "properties(r) AS status, substring(l.l0, 0, 16) AS current, "
         "NOT x:Meaning AND t IS NOT NULL "
         "AND x.slug IN keys(coalesce(t.roles, {})) AS filled, unsupported",
-        feature=feature, layout=layout)
+        feature=feature,
+        layout=layout,
+    )
     rows = [row for row in map(_target_gap, rows) if row is not None]
     if feature is None:
         listed = {(row["meaning"], row["layout"]) for row in rows}
-        rows += [row for row in graph.run(
-            "MATCH (m:Kb:Meaning)-[r:STATUS {state: 'unknown'}]->(l:Kb:Layout) "
-            "WHERE ($layout IS NULL OR l.key = $layout) AND $family IN r.required "
-            "RETURN $family AS feature, l.key AS layout, null AS field, m.key AS meaning, "
-            "properties(r) AS status, substring(l.l0, 0, 16) AS current",
-            layout=layout, family=FAMILY) if (row["meaning"], row["layout"]) not in listed]
-    return sorted(rows, key=lambda row: (row["feature"] == FAMILY, row["feature"],
-                                         row["layout"], row["field"] or "", row["meaning"]))
+        rows += [
+            row
+            for row in graph.run(
+                "MATCH (m:Kb:Meaning)-[r:STATUS {state: 'unknown'}]->(l:Kb:Layout) "
+                "WHERE ($layout IS NULL OR l.key = $layout) AND $family IN r.required "
+                "RETURN $family AS feature, l.key AS layout, null AS field, m.key AS meaning, "
+                "properties(r) AS status, substring(l.l0, 0, 16) AS current",
+                layout=layout,
+                family=FAMILY,
+            )
+            if (row["meaning"], row["layout"]) not in listed
+        ]
+    return sorted(
+        rows,
+        key=lambda row: (
+            row["feature"] == FAMILY,
+            row["feature"],
+            row["layout"],
+            row["field"] or "",
+            row["meaning"],
+        ),
+    )
 
 
 def _target_gap(row):
@@ -201,20 +243,28 @@ def gap_detail(row):
     typed = [item for item in evidence if item.get("kind") != "registry"]
     if typed:
         item = typed[0]
-        return "  ".join(str(part) for part in (item["kind"], item.get("at") or item.get("to"))
-                         if part)
+        return "  ".join(
+            str(part) for part in (item["kind"], item.get("at") or item.get("to")) if part
+        )
     return " ".join(sorted({item.get("kind", "?") for item in evidence}))
 
 
 def gap_summary(rows):
     """Totals of the same required binding rows that `kb gaps` lists."""
+
     def counts(key):
         return dict(sorted(Counter(row[key] for row in rows).items()))
 
     states = Counter((row["status"] or {}).get("state", "unknown") for row in rows)
-    return {"total": len(rows), "features": counts("feature"), "layouts": counts("layout"),
-            "states": {state: states[state] for state in
-                       GAP_STATES + tuple(sorted(set(states) - set(GAP_STATES)))}}
+    return {
+        "total": len(rows),
+        "features": counts("feature"),
+        "layouts": counts("layout"),
+        "states": {
+            state: states[state]
+            for state in GAP_STATES + tuple(sorted(set(states) - set(GAP_STATES)))
+        },
+    }
 
 
 def gap_priorities(graph, rows, limit=5):
@@ -223,28 +273,54 @@ def gap_priorities(graph, rows, limit=5):
     bindings = {}
     for row in rows:
         key = row["meaning"], row["layout"]
-        item = bindings.setdefault(key, {"meaning": row["meaning"], "layout": row["layout"],
-                                        "state": (row["status"] or {}).get("state", "unknown"),
-                                        "features": set(), "fields": set()})
+        item = bindings.setdefault(
+            key,
+            {
+                "meaning": row["meaning"],
+                "layout": row["layout"],
+                "state": (row["status"] or {}).get("state", "unknown"),
+                "features": set(),
+                "fields": set(),
+            },
+        )
         item["features"].add(row["feature"])
         if row["field"]:
             item["fields"].add(row["field"])
     if not bindings:
         return []
-    degrees = {row["key"]: row["degree"] for row in graph.run(
-        "MATCH (m:Kb:Meaning) WHERE m.key IN $keys OPTIONAL MATCH (m)-[r]-(:Kb:Meaning) "
-        "RETURN m.key AS key, count(r) AS degree", keys=sorted({key[0] for key in bindings}))}
-    ranked = sorted(bindings.values(), key=lambda item: (
-        -len(item["features"] - {FAMILY}), -len(item["fields"]),
-        -degrees.get(item["meaning"], 0), item["layout"], item["meaning"]))
-    return [{**item, "features": sorted(item["features"]), "fields": sorted(item["fields"]),
-             "degree": degrees.get(item["meaning"], 0)} for item in ranked[:limit]]
+    degrees = {
+        row["key"]: row["degree"]
+        for row in graph.run(
+            "MATCH (m:Kb:Meaning) WHERE m.key IN $keys OPTIONAL MATCH (m)-[r]-(:Kb:Meaning) "
+            "RETURN m.key AS key, count(r) AS degree",
+            keys=sorted({key[0] for key in bindings}),
+        )
+    }
+    ranked = sorted(
+        bindings.values(),
+        key=lambda item: (
+            -len(item["features"] - {FAMILY}),
+            -len(item["fields"]),
+            -degrees.get(item["meaning"], 0),
+            item["layout"],
+            item["meaning"],
+        ),
+    )
+    return [
+        {
+            **item,
+            "features": sorted(item["features"]),
+            "fields": sorted(item["fields"]),
+            "degree": degrees.get(item["meaning"], 0),
+        }
+        for item in ranked[:limit]
+    ]
 
 
 def gaps(graph, feature=None, layout=None, root=repo.ROOT):
     if feature is not None and not graph.run(
-            "MATCH (f:Kb:Entity {kind: 'feature', slug: $feature}) RETURN f.key AS key",
-            feature=feature):
+        "MATCH (f:Kb:Entity {kind: 'feature', slug: $feature}) RETURN f.key AS key", feature=feature
+    ):
         raise KbError(f"no feature {feature}; kb find {feature} lists near names", code=5)
     if layout is not None and layout not in repo.layouts(root):
         raise KbError(f"no layout {layout}", code=2)
@@ -265,15 +341,21 @@ def gaps(graph, feature=None, layout=None, root=repo.ROOT):
     groups = defaultdict(list)
     for row in rows:
         state = (row["status"] or {}).get("state", "unknown")
-        columns = [f"{row['layout']:<6}" if not layout else None,
-                   row["feature"] if not feature and len(features) > 1 else None,
-                   row["field"], row["meaning"], gap_detail(row)]
+        columns = [
+            f"{row['layout']:<6}" if not layout else None,
+            row["feature"] if not feature and len(features) > 1 else None,
+            row["field"],
+            row["meaning"],
+            gap_detail(row),
+        ]
         groups[state].append("  " + "  ".join(part for part in columns if part))
     for state in GAP_STATES + tuple(sorted(set(groups) - set(GAP_STATES))):
         if groups.get(state):
             answer.section(f"{state}: {len(groups[state])}", FACTS, groups[state])
-    answer.data = {"gaps": [{**row, "state": (row["status"] or {}).get("state", "unknown")}
-                            for row in rows], "gap_summary": gap_summary(rows)}
+    answer.data = {
+        "gaps": [{**row, "state": (row["status"] or {}).get("state", "unknown")} for row in rows],
+        "gap_summary": gap_summary(rows),
+    }
     return answer
 
 
@@ -314,25 +396,45 @@ def census_axes(graph, layout=None, root=repo.ROOT):
         if location not in tables:
             continue
         start = int(row["map"], 16)
-        size = ((row["width"] or 1) * (row["height"] or 1)
-                * STORAGE_BYTES.get(row["storage"], 1))
+        size = (row["width"] or 1) * (row["height"] or 1) * STORAGE_BYTES.get(row["storage"], 1)
         extents[row["layout"]].add((start, start + size, location))
         if row["axis"] and f"{row['layout']}:{row['axis']}" not in held:
-            edges.add((row["layout"], row["axis"], row["relation"], row["points"],
-                       row["axis_storage"], row["map"]))
+            edges.add(
+                (
+                    row["layout"],
+                    row["axis"],
+                    row["relation"],
+                    row["points"],
+                    row["axis_storage"],
+                    row["map"],
+                )
+            )
     rows = []
     for place, axis, relation, points, storage, address in sorted(edges):
         location, value = f"{place}:{address}", int(axis, 16)
-        containing = {other for start, end, other in extents[place]
-                      if start <= value < end and other != location}
+        containing = {
+            other
+            for start, end, other in extents[place]
+            if start <= value < end and other != location
+        }
         for table, notes in tables[location]:
-            within = sorted({name for other in containing for name, _ in tables[other]}
-                            - {table})
-            rows.append({"layout": place, "axis": axis, "slot": CENSUS_SLOTS[relation],
-                         "points": points, "storage": storage, "map": address, "table": table,
-                         "within": within, "reason": census_axis_reason(notes, within)})
-    rows.sort(key=lambda row: (not row["within"], row["layout"], row["axis"], row["slot"],
-                               row["table"]))
+            within = sorted({name for other in containing for name, _ in tables[other]} - {table})
+            rows.append(
+                {
+                    "layout": place,
+                    "axis": axis,
+                    "slot": CENSUS_SLOTS[relation],
+                    "points": points,
+                    "storage": storage,
+                    "map": address,
+                    "table": table,
+                    "within": within,
+                    "reason": census_axis_reason(notes, within),
+                }
+            )
+    rows.sort(
+        key=lambda row: (not row["within"], row["layout"], row["axis"], row["slot"], row["table"])
+    )
     inside = [row for row in rows if row["within"]]
     head = f"{len(rows)} census axes of tables with a symbol hold no symbol"
     if layout:
@@ -343,15 +445,24 @@ def census_axes(graph, layout=None, root=repo.ROOT):
         head += f" ({len(inside)} inside another table)"
     answer = Answer("kb gaps --census-axes --layout <layout>")
     answer.section(None, IDENTITY, [head])
-    for title, chosen, level in (("inside another table", inside, FACTS),
-                                 ("outside other tables", rows[len(inside):], DETAIL)):
+    for title, chosen, level in (
+        ("inside another table", inside, FACTS),
+        ("outside other tables", rows[len(inside) :], DETAIL),
+    ):
         lines = []
         for row in chosen:
-            columns = [f"{row['layout']:<6}" if not layout else None, row["axis"], row["slot"],
-                       f"{row['points']} {row['storage']}", row["table"]]
+            columns = [
+                f"{row['layout']:<6}" if not layout else None,
+                row["axis"],
+                row["slot"],
+                f"{row['points']} {row['storage']}",
+                row["table"],
+            ]
             if row["within"]:
-                columns += [f"in {', '.join(row['within'])}",
-                            row["reason"] or "no note of the table cites it"]
+                columns += [
+                    f"in {', '.join(row['within'])}",
+                    row["reason"] or "no note of the table cites it",
+                ]
             lines.append("  " + "  ".join(str(part) for part in columns if part))
         answer.section(f"{title}: {len(chosen)}", level, lines)
     answer.data = {"census_axes": rows}
@@ -359,6 +470,7 @@ def census_axes(graph, layout=None, root=repo.ROOT):
 
 
 # kb brief ---------------------------------------------------------------------------------------
+
 
 def bench(root=repo.ROOT):
     return tomllib.loads((root / BENCH).read_text(encoding="utf-8"))
@@ -370,53 +482,79 @@ def brief(graph, root=repo.ROOT):
     answer = Answer("kb brief --budget <tokens>")
     meta = kbgraph.meta(graph) or {}
     data = {"meta": meta}
-    answer.section(None, IDENTITY, [
-        f"graph {graph.uri}: fingerprint {str(meta.get('fingerprint', '?'))[:16]}, commit "
-        f"{str(meta.get('commit', '?'))[:10]}{' dirty' if meta.get('dirty') else ''}, loaded "
-        f"{meta.get('loaded_at', '?')}, compiler {meta.get('compiler', '?')}, schema "
-        f"{meta.get('schema', '?')}"])
-    functions = {row["layout"]: row["n"] for row in graph.run(
-        "MATCH (f:Kb:Function) RETURN f.layout AS layout, count(f) AS n")}
+    answer.section(
+        None,
+        IDENTITY,
+        [
+            f"graph {graph.uri}: fingerprint {str(meta.get('fingerprint', '?'))[:16]}, commit "
+            f"{str(meta.get('commit', '?'))[:10]}{' dirty' if meta.get('dirty') else ''}, loaded "
+            f"{meta.get('loaded_at', '?')}, compiler {meta.get('compiler', '?')}, schema "
+            f"{meta.get('schema', '?')}"
+        ],
+    )
+    functions = {
+        row["layout"]: row["n"]
+        for row in graph.run("MATCH (f:Kb:Function) RETURN f.layout AS layout, count(f) AS n")
+    }
     symbols = defaultdict(dict)
-    for row in graph.run("MATCH (s:Kb:Symbol) RETURN s.layout AS layout, s.kind AS kind, "
-                         "count(s) AS n"):
+    for row in graph.run(
+        "MATCH (s:Kb:Symbol) RETURN s.layout AS layout, s.kind AS kind, count(s) AS n"
+    ):
         symbols[row["layout"]][row["kind"]] = row["n"]
     statuses = defaultdict(dict)
-    for row in graph.run("MATCH (:Kb:Meaning)-[r:STATUS]->(l:Kb:Layout) "
-                         "RETURN l.key AS layout, r.state AS state, count(r) AS n"):
+    for row in graph.run(
+        "MATCH (:Kb:Meaning)-[r:STATUS]->(l:Kb:Layout) "
+        "RETURN l.key AS layout, r.state AS state, count(r) AS n"
+    ):
         statuses[row["layout"]][row["state"]] = row["n"]
     lines = []
     for layout, info in repo.layouts(root).items():
         kinds = symbols.get(layout, {})
         text = ", ".join(f"{kinds[kind]} {kind}" for kind in sorted(kinds, key=lambda k: -kinds[k]))
         states = ", ".join(f"{count} {state}" for state, count in sorted(statuses[layout].items()))
-        fn_col = f"{functions.get(layout, 0):>5} functions" if repo.has_l0(info) else "      non-l0   "
-        lines.append(f"  {layout:<6} {info.family:<18} {fn_col}  "
-                     f"{sum(kinds.values()):>5} symbols ({text or 'none'})"
-                     + (f"  statuses: {states}" if states else ""))
+        fn_col = (
+            f"{functions.get(layout, 0):>5} functions" if repo.has_l0(info) else "      non-l0   "
+        )
+        lines.append(
+            f"  {layout:<6} {info.family:<18} {fn_col}  "
+            f"{sum(kinds.values()):>5} symbols ({text or 'none'})"
+            + (f"  statuses: {states}" if states else "")
+        )
     answer.section("layouts", FACTS, lines)
-    data["layouts"] = {layout: {"has_l0": repo.has_l0(info), "functions": functions.get(layout, 0),
-                                "symbols": symbols[layout], "statuses": statuses[layout]}
-                       for layout, info in repo.layouts(root).items()}
+    data["layouts"] = {
+        layout: {
+            "has_l0": repo.has_l0(info),
+            "functions": functions.get(layout, 0),
+            "symbols": symbols[layout],
+            "statuses": statuses[layout],
+        }
+        for layout, info in repo.layouts(root).items()
+    }
     config = bench(root)
-    owners = [{"registry": spec.plain(row[0]), "owner": spec.plain(row[2])}
-              for row in spec.table(spec.OWNERSHIP, root)]
-    answer.section("fact owners", FACTS,
-                   [f"  {row['registry']}: {row['owner']}" for row in owners])
+    owners = [
+        {"registry": spec.plain(row[0]), "owner": spec.plain(row[2])}
+        for row in spec.table(spec.OWNERSHIP, root)
+    ]
+    answer.section("fact owners", FACTS, [f"  {row['registry']}: {row['owner']}" for row in owners])
     data["owners"] = owners
     research_rows = graph.run(
         "MATCH (c:Kb:Entity {kind: 'chain'})-[:STEP]->(s:Kb:Step) "
-        "WHERE s.research IS NOT NULL RETURN c.key AS chain, count(s) AS n ORDER BY chain")
-    research_total = sum(row['n'] for row in research_rows)
-    answer.section(f"unresolved semantic review: {research_total} source-bound steps", FACTS,
-                   [f"  {row['chain']}: {row['n']}" for row in research_rows] or ['  none'])
-    data['research'] = {'total': research_total, 'chains': research_rows}
+        "WHERE s.research IS NOT NULL RETURN c.key AS chain, count(s) AS n ORDER BY chain"
+    )
+    research_total = sum(row["n"] for row in research_rows)
+    answer.section(
+        f"unresolved semantic review: {research_total} source-bound steps",
+        FACTS,
+        [f"  {row['chain']}: {row['n']}" for row in research_rows] or ["  none"],
+    )
+    data["research"] = {"total": research_total, "chains": research_rows}
     required = gap_rows(graph)
     summary = gap_summary(required)
     priorities = gap_priorities(graph, required)
     unresolved = graph.run(
         "MATCH (m:Kb:Meaning)-[r:STATUS {state: 'unresolved'}]->(l:Kb:Layout) "
-        "RETURN m.key AS key, l.key AS layout, r.l0 AS l0, substring(l.l0, 0, 16) AS current")
+        "RETURN m.key AS key, l.key AS layout, r.l0 AS l0, substring(l.l0, 0, 16) AS current"
+    )
     stale = [row for row in unresolved if row["l0"] and row["l0"] != row["current"]]
     candidates = graph.run("MATCH (c:Kb:Candidate) RETURN count(c) AS n")[0]["n"]
 
@@ -426,25 +564,48 @@ def brief(graph, root=repo.ROOT):
     head = f"open gaps: {summary['total']} required meanings unavailable"
     if required:
         head += f" on {len(summary['layouts'])} layouts"
-    answer.section(head, FACTS, [f"  by {key[:-1]}: {totals(summary[key])}"
-                                for key in ("features", "layouts", "states")])
-    answer.section("priority gaps: affected features, fields, then link degree", LINKS, [
-        f"  {row['meaning']} on {row['layout']}  {row['state']}  "
-        f"features {', '.join(row['features'])}; fields {', '.join(row['fields']) or 'none'}; "
-        f"degree {row['degree']}" for row in priorities] or ["  none"])
+    answer.section(
+        head,
+        FACTS,
+        [f"  by {key[:-1]}: {totals(summary[key])}" for key in ("features", "layouts", "states")],
+    )
+    answer.section(
+        "priority gaps: affected features, fields, then link degree",
+        LINKS,
+        [
+            f"  {row['meaning']} on {row['layout']}  {row['state']}  "
+            f"features {', '.join(row['features'])}; fields {', '.join(row['fields']) or 'none'}; "
+            f"degree {row['degree']}"
+            for row in priorities
+        ]
+        or ["  none"],
+    )
     # A new L0 of a layout leaves every search of its statuses stale, so the
     # text counts them per layout and the data lists each one.
     stale_layouts = dict(sorted(Counter(row["layout"] for row in stale).items()))
-    answer.section(f"stale searches: {len(stale)}; pending candidates: {candidates}", LINKS,
-                   [f"  by layout: {totals(stale_layouts)}",
-                    "  kb brief --json lists each search under stale"] if stale else ["  none"])
-    data.update({"gaps": [{**row, "state": (row["status"] or {}).get("state", "unknown")}
-                          for row in required], "gap_summary": summary,
-                 "gap_priorities": priorities, "stale": stale, "candidates": candidates})
+    answer.section(
+        f"stale searches: {len(stale)}; pending candidates: {candidates}",
+        LINKS,
+        [f"  by layout: {totals(stale_layouts)}", "  kb brief --json lists each search under stale"]
+        if stale
+        else ["  none"],
+    )
+    data.update(
+        {
+            "gaps": [
+                {**row, "state": (row["status"] or {}).get("state", "unknown")} for row in required
+            ],
+            "gap_summary": summary,
+            "gap_priorities": priorities,
+            "stale": stale,
+            "candidates": candidates,
+        }
+    )
     questions = []
     for item in config["question"]:
-        questions.append(f"  {item['id']:>2}  {item['command']:<46} {item['budget']:>5}"
-                         f"  {item['question']}")
+        questions.append(
+            f"  {item['id']:>2}  {item['command']:<46} {item['budget']:>5}  {item['question']}"
+        )
     answer.section("questions: command, budget in tokens", DETAIL, questions)
     data["questions"] = config["question"]
     answer.data = data
@@ -452,6 +613,7 @@ def brief(graph, root=repo.ROOT):
 
 
 # kb log and kb raw --------------------------------------------------------------------------------
+
 
 def log(graph, text, root=repo.ROOT):
     from kb import history
@@ -466,9 +628,21 @@ def log(graph, text, root=repo.ROOT):
     meaning = (ref.meaning if ref.kind == "symbol" else ref.node) or {}
     for name in meaning.get("former") or ():
         lines.append(f"  {'former':<15} meaning name {name}")
-    members = ([ref.node] if ref.kind == "symbol" else [row["s"] for row in graph.run(
-        "MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol) RETURN s ORDER BY s.layout",
-        key=meaning.get("key"))]) if ref.kind != "entity" else []
+    members = (
+        (
+            [ref.node]
+            if ref.kind == "symbol"
+            else [
+                row["s"]
+                for row in graph.run(
+                    "MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol) RETURN s ORDER BY s.layout",
+                    key=meaning.get("key"),
+                )
+            ]
+        )
+        if ref.kind != "entity"
+        else []
+    )
     symbols = []
     for node in members:
         former = history.former_references(node, meaning.get("src") or (), root)
@@ -480,24 +654,44 @@ def log(graph, text, root=repo.ROOT):
             lines.append(f"  symbol          {current}")
             for previous in former:
                 full = refs.FULL.fullmatch(previous)
-                lines.append(f"  former          symbol {'reference' if full else 'name'} "
-                             f"{previous}" + (f" -> {current}" if full else ""))
+                lines.append(
+                    f"  former          symbol {'reference' if full else 'name'} "
+                    f"{previous}" + (f" -> {current}" if full else "")
+                )
             if generated:
                 lines.append(f"  generated name {generated}")
             symbols.append({"ref": current, "former": former, "generated": generated})
-    changes = history.profile_changes(graph, meaning["key"], ref.layout if ref.kind == "symbol"
-                                      else None, root) if meaning.get("key") and members else []
-    sources = sorted(set(meaning.get("src") or ()) | set(
-        (ref.node.get("src") or ()) if ref.kind == "symbol" else ()))
+    changes = (
+        history.profile_changes(
+            graph, meaning["key"], ref.layout if ref.kind == "symbol" else None, root
+        )
+        if meaning.get("key") and members
+        else []
+    )
+    sources = sorted(
+        set(meaning.get("src") or ())
+        | set((ref.node.get("src") or ()) if ref.kind == "symbol" else ())
+    )
     lines.append(f"  sources: {', '.join(sources)}")
     if len(lines) == 2 + bool(ref.note) and not changes:
         lines.insert(1 + bool(ref.note), "  no rename or redirect recorded")
     answer.section(None, IDENTITY, lines)
-    answer.section("recorded profile address corrections", FACTS, [
-        f"  {item['commit'][:7]}  {item['layout']}  {item['table']}.{item['key']}: "
-        f"{item['old']} -> {item['new']}  {item['source']}" for item in changes])
-    answer.data = {"ref": ref.text, "former": list(meaning.get("former") or ()),
-                   "symbols": symbols, "history": changes, "sources": sources}
+    answer.section(
+        "recorded profile address corrections",
+        FACTS,
+        [
+            f"  {item['commit'][:7]}  {item['layout']}  {item['table']}.{item['key']}: "
+            f"{item['old']} -> {item['new']}  {item['source']}"
+            for item in changes
+        ],
+    )
+    answer.data = {
+        "ref": ref.text,
+        "former": list(meaning.get("former") or ()),
+        "symbols": symbols,
+        "history": changes,
+        "sources": sources,
+    }
     return answer
 
 
@@ -521,29 +715,51 @@ def raw(graph, text, root=repo.ROOT):
         slug = owner["key"].split("/")[0]
         for path in sorted(sources):
             if not _stored(path):
-                rows.update(((path, number), line)
-                            for number, line in _records(root, path, slug, whole=True))
+                rows.update(
+                    ((path, number), line)
+                    for number, line in _records(root, path, slug, whole=True)
+                )
     else:
-        members = [symbol] if symbol else [row["s"] for row in graph.run(
-            "MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol) RETURN s", key=owner["key"])]
+        members = (
+            [symbol]
+            if symbol
+            else [
+                row["s"]
+                for row in graph.run(
+                    "MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol) RETURN s",
+                    key=owner["key"],
+                )
+            ]
+        )
         for member in members:
             address = f"{member['address']:08x}"
             member_sources = set(member.get("src") or ())
             sources |= member_sources
-            for path in sorted(member_sources | set(owner.get("src") or ())
-                               | {names.PATH.as_posix()}):
+            for path in sorted(
+                member_sources | set(owner.get("src") or ()) | {names.PATH.as_posix()}
+            ):
                 if not _stored(path):
-                    rows.update(((path, number), line) for number, line in _records(
-                        root, path, address, (member["layout"], member["kind"])))
+                    rows.update(
+                        ((path, number), line)
+                        for number, line in _records(
+                            root, path, address, (member["layout"], member["kind"])
+                        )
+                    )
     records = [f"  {path}:{number}: {line}" for (path, number), line in sorted(rows.items())]
-    files = {path: (root / path).read_text(encoding="utf-8")
-             for path in sorted(sources) if _stored(path) and (root / path).is_file()}
+    files = {
+        path: (root / path).read_text(encoding="utf-8")
+        for path in sorted(sources)
+        if _stored(path) and (root / path).is_file()
+    }
     answer = Answer(f"kb raw {ref.text} --budget <tokens>")
     answer.section(None, IDENTITY, [ref.text])
     for path, content in files.items():
         answer.section(f"--- {path}", FACTS, content.rstrip("\n").split("\n"))
-    answer.section("--- registry rows" if files else None, DETAIL,
-                   records or ([] if files else ["  no file or registry row states it"]))
+    answer.section(
+        "--- registry rows" if files else None,
+        DETAIL,
+        records or ([] if files else ["  no file or registry row states it"]),
+    )
     answer.data = {"ref": ref.text, "files": files, "records": records}
     return answer
 
@@ -558,8 +774,9 @@ def _records(root, path, address, key=None, whole=False):
     lines = file.read_text(encoding="utf-8").splitlines()
     out = []
     if path.endswith(".csv"):
-        numbered = [(number, line) for number, line in enumerate(lines, 1)
-                    if not line.startswith("#")]
+        numbered = [
+            (number, line) for number, line in enumerate(lines, 1) if not line.startswith("#")
+        ]
         for number, line in numbered[1:]:
             row = next(csv.reader([line]), [])
             cells = {cell.lower().removeprefix("0x") for cell in row}
@@ -567,5 +784,8 @@ def _records(root, path, address, key=None, whole=False):
                 out.append((number, line))
         return [numbered[0], *out] if out else []
     word = re.compile(rf"(?<![\w-]){re.escape(address)}(?![\w-])")
-    return [(number, line.strip()) for number, line in enumerate(lines, 1)
-            if (word.search(line.lower()) if whole else address in line.lower())]
+    return [
+        (number, line.strip())
+        for number, line in enumerate(lines, 1)
+        if (word.search(line.lower()) if whole else address in line.lower())
+    ]

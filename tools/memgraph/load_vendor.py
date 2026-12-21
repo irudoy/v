@@ -40,7 +40,6 @@ import os
 import sys
 
 
-
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CATALOG = os.path.join(ROOT, "refs", "vendor", "catalog.csv")
 FACTS = os.path.join(ROOT, "refs", "vendor", "facts.csv")
@@ -141,8 +140,9 @@ def load(driver, family, catalog, facts_path):
 
     vendors = sorted({e["vendor"] for e in entries})
     factory = sum(1 for e in entries if e["origin"] == "factory")
-    print(f"Vendor vocabularies: {len(entries)} catalog entries, {len(facts)} facts; "
-          f"family={family}")
+    print(
+        f"Vendor vocabularies: {len(entries)} catalog entries, {len(facts)} facts; family={family}"
+    )
     print(f"Vocabularies: {', '.join(vendors)}")
     print(f"origin=factory (usable for stock ROM): {factory} of {len(entries)}")
 
@@ -180,12 +180,8 @@ def load(driver, family, catalog, facts_path):
             """,
             rows=facts,
         )
-        n = s.run(
-            "MATCH (e:VendorEntry {family:$f}) RETURN count(e) AS n", f=family
-        ).single()["n"]
-        m = s.run(
-            "MATCH (f:VendorFact {family:$f}) RETURN count(f) AS n", f=family
-        ).single()["n"]
+        n = s.run("MATCH (e:VendorEntry {family:$f}) RETURN count(e) AS n", f=family).single()["n"]
+        m = s.run("MATCH (f:VendorFact {family:$f}) RETURN count(f) AS n", f=family).single()["n"]
         print(f"Memgraph: {n} :VendorEntry, {m} :VendorFact")
 
         print("Factory names by vocabulary (Stage 5 matching input):")
@@ -235,7 +231,6 @@ def load(driver, family, catalog, facts_path):
             f=family,
         ):
             print(f"  {r['kind']:<11} {r['vendor']:<8} {r['subject']}")
-
 
 
 def main():

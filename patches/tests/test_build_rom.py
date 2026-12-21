@@ -27,12 +27,7 @@ from tools import rom_supersessions
 
 
 ROOT = Path(__file__).resolve().parents[2]
-STOCK = (
-    ROOT
-    / "rom-images"
-    / "23710-JK08A"
-    / "1JK08A-20260726-stock.bin"
-)
+STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
 
 
 def profile_text(*, rom="JK08A", telemetry=None, live_tuning=None, **overrides):
@@ -67,24 +62,20 @@ def profile_text(*, rom="JK08A", telemetry=None, live_tuning=None, **overrides):
         "rolling_ki": "3",
     }
     values.update(overrides)
-    body = "\n".join(
-        f"{key} = {value}" for key, value in values.items() if value is not None
-    )
-    result = (
-        "schema_version = 5\n"
-        f'rom = "{rom}"\n'
-        'name = "hold-test"\n\n'
-        "[launch_control]\n"
-        f"{body}\n"
-    )
+    body = "\n".join(f"{key} = {value}" for key, value in values.items() if value is not None)
+    result = f'schema_version = 5\nrom = "{rom}"\nname = "hold-test"\n\n[launch_control]\n{body}\n'
     if telemetry is not None:
-        result += "\n[can_telemetry]\n" + "\n".join(
-            f"{key} = {value}" for key, value in telemetry.items()
-        ) + "\n"
+        result += (
+            "\n[can_telemetry]\n"
+            + "\n".join(f"{key} = {value}" for key, value in telemetry.items())
+            + "\n"
+        )
     if live_tuning is not None:
-        result += "\n[live_tuning]\n" + "\n".join(
-            f"{key} = {value}" for key, value in live_tuning.items()
-        ) + "\n"
+        result += (
+            "\n[live_tuning]\n"
+            + "\n".join(f"{key} = {value}" for key, value in live_tuning.items())
+            + "\n"
+        )
     return result
 
 
@@ -110,14 +101,16 @@ class ProfileSchemaTest(unittest.TestCase):
         cls.stock = STOCK.read_bytes()
 
     def test_slot_keys_take_scalars_or_per_map_values(self):
-        profile = parse(profile_text(
-            stationary_rpm_native="[240, 320, 400, 480, 560]",
-            stationary_soft_width_native="[0, 16, 32, 0, 39]",
-            rolling_ki="[0, 2, 4, 2, 0]",
-            stationary_trim="[0, 10, 20, 30, 40]",
-            rolling_trim="[40, 0, 7, 20, 0]",
-            floor_command="[120, 110, 0, 120, 60]",
-        ))
+        profile = parse(
+            profile_text(
+                stationary_rpm_native="[240, 320, 400, 480, 560]",
+                stationary_soft_width_native="[0, 16, 32, 0, 39]",
+                rolling_ki="[0, 2, 4, 2, 0]",
+                stationary_trim="[0, 10, 20, 30, 40]",
+                rolling_trim="[40, 0, 7, 20, 0]",
+                floor_command="[120, 110, 0, 120, 60]",
+            )
+        )
         slots = profile.calibration.slots
         self.assertEqual(
             [slot.stationary_rpm_native for slot in slots],
@@ -128,15 +121,9 @@ class ProfileSchemaTest(unittest.TestCase):
             [0, 16, 32, 0, 39],
         )
         self.assertEqual([slot.rolling_ki for slot in slots], [0, 2, 4, 2, 0])
-        self.assertEqual(
-            [slot.stationary_trim for slot in slots], [0, 10, 20, 30, 40]
-        )
-        self.assertEqual(
-            [slot.rolling_trim for slot in slots], [40, 0, 7, 20, 0]
-        )
-        self.assertEqual(
-            [slot.floor_command for slot in slots], [120, 110, 0, 120, 60]
-        )
+        self.assertEqual([slot.stationary_trim for slot in slots], [0, 10, 20, 30, 40])
+        self.assertEqual([slot.rolling_trim for slot in slots], [40, 0, 7, 20, 0])
+        self.assertEqual([slot.floor_command for slot in slots], [120, 110, 0, 120, 60])
         text = build_rom.profile_text("slots", "JK08A", profile.calibration)
         self.assertIn("stationary_soft_width_native = [0, 16, 32, 0, 39]", text)
         self.assertIn("stationary_trim = [0, 10, 20, 30, 40]", text)
@@ -145,9 +132,7 @@ class ProfileSchemaTest(unittest.TestCase):
 
     def test_optional_trims_and_floor_default_to_zero(self):
         profile = parse(profile_text())
-        self.assertEqual(
-            profile.calibration.slots, (hold_slot(),) * launch_control.SLOT_COUNT
-        )
+        self.assertEqual(profile.calibration.slots, (hold_slot(),) * launch_control.SLOT_COUNT)
 
     def test_retired_and_old_schema_keys_are_refused(self):
         for key in ("mode", "max_trim", "launch_speed_threshold", "integral_gain"):
@@ -155,9 +140,7 @@ class ProfileSchemaTest(unittest.TestCase):
                 with self.assertRaisesRegex(build_rom.BuildError, "unexpected keys"):
                     parse(profile_text(**{key: "8"}))
         old = profile_text().replace("schema_version = 5", "schema_version = 4")
-        with self.assertRaisesRegex(
-            build_rom.BuildError, "unsupported profile schema 4"
-        ):
+        with self.assertRaisesRegex(build_rom.BuildError, "unsupported profile schema 4"):
             parse(old)
 
     def test_invalid_slot_values_name_the_map(self):
@@ -182,10 +165,13 @@ class ProfileSchemaTest(unittest.TestCase):
                     parse(profile_text(stationary_rpm_native=value))
 
     def test_builtin_profile_is_the_disabled_record_of_every_family(self):
-        for rom in (build_rom.ROM_SERIES, *(
-            runtime_targets.load_runtime_target(item).family
-            for item in runtime_targets.RELOCATED_ROMS
-        )):
+        for rom in (
+            build_rom.ROM_SERIES,
+            *(
+                runtime_targets.load_runtime_target(item).family
+                for item in runtime_targets.RELOCATED_ROMS
+            ),
+        ):
             with self.subTest(rom=rom):
                 profile = build_rom.builtin_profile(rom)
                 self.assertEqual(profile.name, build_rom.DISABLED_PROFILE_NAME)
@@ -196,12 +182,10 @@ class ProfileSchemaTest(unittest.TestCase):
 
     def test_efficiency_table_derives_from_the_f_curve_of_the_image(self):
         axis = self.stock[
-            build_rom.TRIM_AXIS_ADDRESS :
-            build_rom.TRIM_AXIS_ADDRESS + build_rom.TRIM_POINTS
+            build_rom.TRIM_AXIS_ADDRESS : build_rom.TRIM_AXIS_ADDRESS + build_rom.TRIM_POINTS
         ]
         values = self.stock[
-            build_rom.TRIM_TABLE_ADDRESS :
-            build_rom.TRIM_TABLE_ADDRESS + build_rom.TRIM_POINTS
+            build_rom.TRIM_TABLE_ADDRESS : build_rom.TRIM_TABLE_ADDRESS + build_rom.TRIM_POINTS
         ]
         table = build_rom.efficiency_table(self.stock)
         self.assertEqual(
@@ -340,9 +324,7 @@ class BuildRomTest(unittest.TestCase):
     def setUpClass(cls):
         cls.stock = STOCK.read_bytes()
         cls.map_layout = map_switching_layout.load_layout()
-        cls.base_result = build_rom.build_image(
-            cls.stock, source_name="exact stock"
-        )
+        cls.base_result = build_rom.build_image(cls.stock, source_name="exact stock")
         cls.family_images = rom_homology.load_images()
         cls.family_results = {
             rom: (
@@ -364,18 +346,14 @@ class BuildRomTest(unittest.TestCase):
         }
 
     def test_auto_and_explicit_selection_build_identical_jk08a(self):
-        explicit = build_rom.build_image(
-            self.stock, rom="jk08a", source_name="explicit stock"
-        )
+        explicit = build_rom.build_image(self.stock, rom="jk08a", source_name="explicit stock")
         self.assertEqual(self.base_result.rom, "JK08A")
         self.assertEqual(self.base_result.detection, "auto")
         self.assertEqual(explicit.detection, "explicit")
         self.assertEqual(explicit.data, self.base_result.data)
 
     def test_auto_detection_does_not_use_filename(self):
-        selected, detection = build_rom.select_rom(
-            self.stock, build_rom.AUTO_ROM
-        )
+        selected, detection = build_rom.select_rom(self.stock, build_rom.AUTO_ROM)
         self.assertEqual((selected, detection), ("JK08A", "auto"))
 
     def test_exact_family_builds_preserve_each_target_identity_and_calibration(self):
@@ -416,22 +394,17 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.data[identity], source[identity])
                 changed = {
                     offset
-                    for offset, (before, after) in enumerate(
-                        zip(source, result.data)
-                    )
+                    for offset, (before, after) in enumerate(zip(source, result.data))
                     if before != after
                 }
                 self.assertEqual(changed - permitted, set())
                 for family in self.map_layout.families:
                     canonical = source[
-                        family.canonical_address :
-                        family.canonical_address + family.byte_length
+                        family.canonical_address : family.canonical_address + family.byte_length
                     ]
                     for address in family.copies:
                         self.assertEqual(
-                            result.data[
-                                address : address + family.byte_length
-                            ],
+                            result.data[address : address + family.byte_length],
                             canonical,
                         )
                 output_hashes.add(result.output_sha256)
@@ -460,24 +433,21 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.series, target.family)
                 self.assertEqual(result.detection, build_rom.AUTO_ROM)
                 self.assertEqual(result.profile.rom, target.family)
-                self.assertEqual(
-                    result.profile.name, build_rom.DISABLED_PROFILE_NAME
-                )
+                self.assertEqual(result.profile.name, build_rom.DISABLED_PROFILE_NAME)
                 self.assertEqual(build_rom.select_rom(source), (rom, "auto"))
                 explicit = build_rom.build_image(
                     source, rom=rom.lower(), source_name=f"explicit {rom}"
                 )
                 self.assertEqual(explicit.detection, "explicit")
                 self.assertEqual(explicit.data, result.data)
-                self.assertTrue(
-                    rom_checksums.verify(result.data, checksum_layout).valid
-                )
+                self.assertTrue(rom_checksums.verify(result.data, checksum_layout).valid)
                 # The SH7059 layouts add the 30-instruction state-code
                 # ignition adapter to the VQ37 map stage.
                 self.assertEqual(
                     result.map_instruction_count,
                     2230
-                    if rom in (
+                    if rom
+                    in (
                         runtime_targets.SH7059_1ND_ROMS
                         + runtime_targets.SH7059_1ME3B_ROMS
                         + runtime_targets.SH7059_1EK7A_ROMS
@@ -527,8 +497,7 @@ class BuildRomTest(unittest.TestCase):
                 self.assertEqual(result.data[identity], source[identity])
                 for family in target.map_layout.families:
                     canonical = source[
-                        family.canonical_address :
-                        family.canonical_address + family.byte_length
+                        family.canonical_address : family.canonical_address + family.byte_length
                     ]
                     for address in family.copies:
                         self.assertEqual(
@@ -542,9 +511,10 @@ class BuildRomTest(unittest.TestCase):
         result = self.relocated_results["1EK7A"]
         manifest = build_rom.manifest_data(result, "stock.bin", "output.bin")
         self.assertEqual(manifest["output"]["checksums"]["vector_sum16"], 0x7C56)
-        self.assertEqual(manifest["audit"]["retained_checksums"], {
-            "vector_sum16": {"stored": 0x7C56, "calculated": 0x73DA}
-        })
+        self.assertEqual(
+            manifest["audit"]["retained_checksums"],
+            {"vector_sum16": {"stored": 0x7C56, "calculated": 0x73DA}},
+        )
 
     def test_a_relocated_target_refuses_a_profile_that_enables_rolling_launch(self):
         pairs = (
@@ -559,9 +529,7 @@ class BuildRomTest(unittest.TestCase):
                     calibration=parse(profile_text()).calibration,
                 )
                 source = self.family_images[rom].data
-                with self.assertRaisesRegex(
-                    build_rom.BuildError, "Launch Control is unsupported"
-                ):
+                with self.assertRaisesRegex(build_rom.BuildError, "Launch Control is unsupported"):
                     build_rom.build_image(source, profile=profile)
 
     def test_a_relocated_target_refuses_non_default_live_tuning_settings(self):
@@ -680,9 +648,7 @@ class BuildRomTest(unittest.TestCase):
         )
         cal_addr = target_1me3b.map_layout.families[0].canonical_address
         mscf_only[cal_addr] ^= 0x05
-        mscf_only = bytes(
-            rom_checksums.recalculate(mscf_only, target_1me3b.checksum_layout)
-        )
+        mscf_only = bytes(rom_checksums.recalculate(mscf_only, target_1me3b.checksum_layout))
         upgraded = build_rom.upgrade_image(mscf_only, rom="1ME3B")
         self.assertEqual(upgraded.data[cal_addr], mscf_only[cal_addr])
         self.assertEqual(upgraded.live_tuning_instruction_count, 2134)
@@ -695,23 +661,15 @@ class BuildRomTest(unittest.TestCase):
 
     def test_unknown_identity_and_unsupported_rom_are_rejected(self):
         wrong_identity = bytearray(self.stock)
-        wrong_identity[
-            map_switching_layout.COMPATIBLE_IDENTITY_START
-        ] ^= 1
-        with self.assertRaisesRegex(
-            build_rom.BuildError, "could not be detected"
-        ):
+        wrong_identity[map_switching_layout.COMPATIBLE_IDENTITY_START] ^= 1
+        with self.assertRaisesRegex(build_rom.BuildError, "could not be detected"):
             build_rom.select_rom(wrong_identity)
-        with self.assertRaisesRegex(
-            build_rom.BuildError, "unsupported ROM selector"
-        ):
+        with self.assertRaisesRegex(build_rom.BuildError, "unsupported ROM selector"):
             build_rom.select_rom(self.stock, "NOT-A-ROM")
 
     def test_explicit_series_still_requires_matching_identity(self):
         wrong_identity = bytearray(self.stock)
-        wrong_identity[
-            map_switching_layout.COMPATIBLE_IDENTITY_START
-        ] ^= 1
+        wrong_identity[map_switching_layout.COMPATIBLE_IDENTITY_START] ^= 1
         wrong_identity = checksums.recalculate(wrong_identity)
         with self.assertRaisesRegex(
             build_rom.BuildError, "is not the registered JK08A stock image"
@@ -735,9 +693,7 @@ class BuildRomTest(unittest.TestCase):
         ) | set(checksums.checksum_byte_offsets())
         changed = {
             offset
-            for offset, (before, after) in enumerate(
-                zip(self.stock, result.data)
-            )
+            for offset, (before, after) in enumerate(zip(self.stock, result.data))
             if before != after
         }
         self.assertEqual(changed - permitted, set())
@@ -770,9 +726,10 @@ class BuildRomTest(unittest.TestCase):
                 "invalid checksum": calibrated,
             }
             for name, source in cases.items():
-                with self.subTest(rom=rom, case=name), mock.patch.object(
-                    build_rom.apply_map_switching, "patch_image"
-                ) as compose:
+                with (
+                    self.subTest(rom=rom, case=name),
+                    mock.patch.object(build_rom.apply_map_switching, "patch_image") as compose,
+                ):
                     with self.assertRaisesRegex(
                         build_rom.BuildError,
                         f"input is not the registered {rom} stock image",
@@ -801,20 +758,18 @@ class BuildRomTest(unittest.TestCase):
         self.assertEqual(profile.calibration.stationary_enable_mask, 0x05)
         self.assertEqual(profile.calibration.rolling_enable_mask, 0x05)
         self.assertEqual(profile.calibration.target_speed_offset, -20)
-        self.assertEqual(
-            profile.calibration.slots, (hold_slot(),) * launch_control.SLOT_COUNT
-        )
+        self.assertEqual(profile.calibration.slots, (hold_slot(),) * launch_control.SLOT_COUNT)
         result = build_rom.build_image(self.stock, profile=profile)
-        self.assertEqual(
-            result.configuration, profile.calibration.to_bytes()
-        )
+        self.assertEqual(result.configuration, profile.calibration.to_bytes())
 
     def test_build_writes_the_record_and_the_efficiency_table_of_the_source(self):
-        profile = parse(profile_text(
-            stationary_trim="[0, 0, 0, 20, 7]",
-            rolling_trim="[7, 20, 0, 0, 0]",
-            floor_command="120",
-        ))
+        profile = parse(
+            profile_text(
+                stationary_trim="[0, 0, 0, 20, 7]",
+                rolling_trim="[7, 20, 0, 0, 0]",
+                floor_command="120",
+            )
+        )
         result = build_rom.build_image(self.stock, profile=profile)
         self.assertEqual(result.configuration, profile.calibration.to_bytes())
         span = launch_control_layout.load_layout().efficiency
@@ -842,9 +797,7 @@ class BuildRomTest(unittest.TestCase):
             can_telemetry.Configuration(True, 0x6B0, 5),
         )
         result = build_rom.build_image(self.stock, profile=profile)
-        self.assertEqual(
-            result.telemetry_configuration, profile.telemetry.to_bytes()
-        )
+        self.assertEqual(result.telemetry_configuration, profile.telemetry.to_bytes())
         self.assertEqual(
             result.telemetry_mailbox_record,
             profile.telemetry.mailbox_record(),
@@ -859,25 +812,22 @@ class BuildRomTest(unittest.TestCase):
             result.profile.telemetry.mailbox_record(),
         )
         layout = build_rom.can_telemetry_layout.load_layout()
-        self.assertTrue(all(
-            result.data[unit.span.start : unit.span.end]
-            != bytes([0xFF]) * unit.span.size
-            for unit in layout.assembly_units
-            if unit.key != "tables"
-        ))
+        self.assertTrue(
+            all(
+                result.data[unit.span.start : unit.span.end] != bytes([0xFF]) * unit.span.size
+                for unit in layout.assembly_units
+                if unit.key != "tables"
+            )
+        )
 
     def test_profile_accepts_rolling_min_speed_equal_to_stationary_max(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "profile.toml"
-            path.write_text(
-                profile_text(rolling_min_speed="30"), encoding="utf-8"
-            )
+            path.write_text(profile_text(rolling_min_speed="30"), encoding="utf-8")
             profile = build_rom.load_profile(path)
         self.assertEqual(profile.calibration.rolling_min_speed, 30)
         result = build_rom.build_image(self.stock, profile=profile)
-        self.assertEqual(
-            result.configuration, profile.calibration.to_bytes()
-        )
+        self.assertEqual(result.configuration, profile.calibration.to_bytes())
 
     def test_profile_rom_must_match_selected_series(self):
         profile = replace(build_rom.builtin_profile(), rom="JK03A")
@@ -887,25 +837,17 @@ class BuildRomTest(unittest.TestCase):
     def test_profile_rejects_extra_fields_and_invalid_calibration(self):
         with tempfile.TemporaryDirectory() as directory:
             extra = Path(directory) / "extra.toml"
-            extra.write_text(
-                profile_text() + "unexpected = 1\n", encoding="utf-8"
-            )
+            extra.write_text(profile_text() + "unexpected = 1\n", encoding="utf-8")
             with self.assertRaisesRegex(build_rom.BuildError, "unexpected keys"):
                 build_rom.load_profile(extra)
 
             invalid = Path(directory) / "invalid.toml"
-            invalid.write_text(
-                profile_text(window_width="0"), encoding="utf-8"
-            )
-            with self.assertRaisesRegex(
-                build_rom.BuildError, "calibration is invalid"
-            ):
+            invalid.write_text(profile_text(window_width="0"), encoding="utf-8")
+            with self.assertRaisesRegex(build_rom.BuildError, "calibration is invalid"):
                 build_rom.load_profile(invalid)
 
     def test_production_entry_point_imports_no_historical_overlay_builder(self):
-        source = (ROOT / "patches" / "build_rom.py").read_text(
-            encoding="utf-8"
-        )
+        source = (ROOT / "patches" / "build_rom.py").read_text(encoding="utf-8")
         tree = ast.parse(source)
         imports = []
         for node in ast.walk(tree):
@@ -913,9 +855,7 @@ class BuildRomTest(unittest.TestCase):
                 imports.extend(alias.name for alias in node.names)
             elif isinstance(node, ast.ImportFrom):
                 imports.extend(alias.name for alias in node.names)
-        self.assertFalse(
-            any(name.startswith("build_map_switching_") for name in imports)
-        )
+        self.assertFalse(any(name.startswith("build_map_switching_") for name in imports))
 
 
 class BuildArtifactsTest(unittest.TestCase):
@@ -929,14 +869,10 @@ class BuildArtifactsTest(unittest.TestCase):
             input_path = Path(directory) / "source.bin"
             output_path = Path(directory) / "result.bin"
             input_path.write_bytes(self.stock)
-            created = build_rom.write_artifacts(
-                self.base_result, input_path, output_path
-            )
+            created = build_rom.write_artifacts(self.base_result, input_path, output_path)
             self.assertEqual(len(created), 4)
             self.assertEqual(
-                build_rom.write_artifacts(
-                    self.base_result, input_path, output_path
-                ),
+                build_rom.write_artifacts(self.base_result, input_path, output_path),
                 (),
             )
             self.assertEqual(output_path.read_bytes(), self.base_result.data)
@@ -945,19 +881,11 @@ class BuildArtifactsTest(unittest.TestCase):
             self.assertEqual(manifest["schema_version"], build_rom.MANIFEST_SCHEMA_VERSION)
             self.assertEqual(manifest["series"], build_rom.ROM_SERIES)
             self.assertEqual(manifest["rom"], "JK08A")
-            self.assertEqual(
-                set(manifest["input"]), {"path", "sha256", "checksums"}
-            )
+            self.assertEqual(set(manifest["input"]), {"path", "sha256", "checksums"})
             launch = manifest["output"]["configuration"]["rolling_launch"]
-            self.assertEqual(
-                launch["configuration_hex"], self.base_result.configuration.hex()
-            )
-            self.assertEqual(
-                launch["efficiency_hex"], self.base_result.rolling_efficiency.hex()
-            )
-            self.assertEqual(
-                manifest["output"]["hardware_status"], "UNTESTED"
-            )
+            self.assertEqual(launch["configuration_hex"], self.base_result.configuration.hex())
+            self.assertEqual(launch["efficiency_hex"], self.base_result.rolling_efficiency.hex())
+            self.assertEqual(manifest["output"]["hardware_status"], "UNTESTED")
             self.assertEqual(
                 manifest["output"]["sha256"],
                 self.base_result.output_sha256,
@@ -975,15 +903,9 @@ class BuildArtifactsTest(unittest.TestCase):
                 manifest["output"]["configuration"]["live_tuning"],
             )
 
-            Path(f"{output_path}.sha256").write_text(
-                "different\n", encoding="ascii"
-            )
-            with self.assertRaisesRegex(
-                build_rom.BuildError, "artifact differs"
-            ):
-                build_rom.write_artifacts(
-                    self.base_result, input_path, output_path
-                )
+            Path(f"{output_path}.sha256").write_text("different\n", encoding="ascii")
+            with self.assertRaisesRegex(build_rom.BuildError, "artifact differs"):
+                build_rom.write_artifacts(self.base_result, input_path, output_path)
 
     def test_default_output_path_is_adjacent_and_non_destructive(self):
         self.assertEqual(
@@ -1045,7 +967,9 @@ class BuildArtifactsTest(unittest.TestCase):
                         raise failure("injected publication failure")
                     link(source, destination)
 
-                with mock.patch.object(build_rom.apply_map_switching.os, "link", side_effect=publish):
+                with mock.patch.object(
+                    build_rom.apply_map_switching.os, "link", side_effect=publish
+                ):
                     with self.assertRaises(failure):
                         build_rom.write_artifacts(self.base_result, STOCK, output)
                 remaining = {digest}
@@ -1076,7 +1000,10 @@ class BuildArtifactsTest(unittest.TestCase):
 
     def test_stock_input_requires_explicit_output_but_allows_verify_only(self):
         with mock.patch.object(build_rom, "build_image", return_value=self.base_result):
-            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            with (
+                contextlib.redirect_stdout(io.StringIO()),
+                contextlib.redirect_stderr(io.StringIO()),
+            ):
                 with mock.patch.object(build_rom, "write_artifacts") as write:
                     with self.assertRaises(SystemExit) as stopped:
                         build_rom.main([str(STOCK)])
@@ -1098,7 +1025,9 @@ class SupersessionBuildTest(unittest.TestCase):
         cls.jk00d = cls.images["JK00D"].data
 
     @staticmethod
-    def _synthetic_unregistered_v2(base_stock: bytes, source_id: str, stamp_xor: int = 0x5A) -> bytes:
+    def _synthetic_unregistered_v2(
+        base_stock: bytes, source_id: str, stamp_xor: int = 0x5A
+    ) -> bytes:
         """Create a synthetic unregistered v2 backup sharing [0x0000..0x6EFE) with distinct [0x7000..0x702F] stamp."""
         raw = bytearray(base_stock)
         # Distinct HIEOLPG/low-ROM stamp outside [0x0000..0x6EFE)
@@ -1217,9 +1146,7 @@ class SupersessionBuildTest(unittest.TestCase):
         self.assertEqual(result.rom, "1EK7A")
         self.assertEqual(result.detection, "supersession-explicit")
         self.assertEqual(result.data[:0x8200], v2[:0x8200])
-        self.assertEqual(
-            dict(result.retained_checksum_calculations).keys(), {"vector_sum16"}
-        )
+        self.assertEqual(dict(result.retained_checksum_calculations).keys(), {"vector_sum16"})
 
     def test_bootloader_key32_boot_sum16_and_runtime_magic_rejections(self):
         bl_sha = rom_supersessions.bootloader_sha256(self.jk00d)

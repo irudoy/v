@@ -13,16 +13,17 @@ from patches import map_switching_layout
 
 CAN_COVERAGE_UNITS = ("wrappers", "control", "ecu_control", "capture", "completion")
 CAPTURE_MEASURED_REGIONS = (
-    "capture", "watch_slot", "build_bank", "knock_margin_wrapper",
+    "capture",
+    "watch_slot",
+    "build_bank",
+    "knock_margin_wrapper",
     "request_frame",
 )
 COMPLETION_MEASURED_REGIONS = ("sle1_isr", "completion", "control_dispatch")
 # Simulator-only staging block of the knock evaluator stub inside the test RAM
 # window: destination address, 32-bit value, call count.
 EVALUATOR_STAGE_ADDRESS = 0x0100FF00
-EVALUATOR_STUB_CODE = bytes.fromhex(
-    "d105621253112232501270011102e4ffe5ffe6ff000be7ff"
-)
+EVALUATOR_STUB_CODE = bytes.fromhex("d105621253112232501270011102e4ffe5ffe6ff000be7ff")
 
 
 class VerificationError(RuntimeError):
@@ -38,9 +39,7 @@ def knock_evaluator_stub(address):
     channel state before the stock call observes the stale metric instead.
     """
     if address % 4:
-        raise VerificationError(
-            f"knock evaluator stub is not aligned at {address:#x}"
-        )
+        raise VerificationError(f"knock evaluator stub is not aligned at {address:#x}")
     return EVALUATOR_STUB_CODE + EVALUATOR_STAGE_ADDRESS.to_bytes(4, "big")
 
 
@@ -58,8 +57,11 @@ def _bounded_capture_callers(parsed_by_unit):
             pool = None
             if row.text == "jsr @r0":
                 previous = by_address.get(row.address - 2)
-                if not (previous and previous.kind == "instruction"
-                        and previous.text == "mov.l @(telemetry_completion_request_frame,pc),r0"):
+                if not (
+                    previous
+                    and previous.kind == "instruction"
+                    and previous.text == "mov.l @(telemetry_completion_request_frame,pc),r0"
+                ):
                     continue
                 pool = parsed.labels["telemetry_completion_request_frame"]
             elif row.text not in {"bsr telemetry_request_frame", "bsr telemetry_build_bank"}:
@@ -97,7 +99,8 @@ def _measured_statements(key, parsed, layout):
         return parsed.statements
     spans = tuple(layout.code_region_by_key[name].span for name in regions)
     return tuple(
-        row for row in parsed.statements
+        row
+        for row in parsed.statements
         if any(span.start <= row.address < span.end for span in spans)
     )
 
@@ -134,10 +137,9 @@ def require_no_hcan_mailbox_movl(parsed_by_unit):
                         f"{unit_key} {row.address:#x}: prohibited 32-bit mov.l on "
                         f"16-bit HCAN-II mailbox register ({row.text})"
                     )
-                if (
-                    re.match(rf"(?:mov(?:\.[bwl])?|sub|and|or|xor|shl|shr|ext)\S*\s+.*,\s*{reg}$", text)
-                    or re.match(rf"add\s+r\d+,\s*{reg}$", text)
-                ):
+                if re.match(
+                    rf"(?:mov(?:\.[bwl])?|sub|and|or|xor|shl|shr|ext)\S*\s+.*,\s*{reg}$", text
+                ) or re.match(rf"add\s+r\d+,\s*{reg}$", text):
                     mb_regs.discard(reg)
             if text.startswith(("jsr ", "bsr ", "rts", "rte", "jmp ")):
                 mb_regs.clear()
@@ -150,25 +152,39 @@ def require_wrapper_instruction_bytes(fixture, composed, parsed_by_unit, layout)
         for row in _measured_statements(key, parsed, layout):
             if row.kind != "instruction":
                 continue
-            if fixture[row.address:row.address + 2] != composed[row.address:row.address + 2]:
-                raise VerificationError(f"simulator changes CAN wrapper instruction at {row.address:#010x}")
+            if fixture[row.address : row.address + 2] != composed[row.address : row.address + 2]:
+                raise VerificationError(
+                    f"simulator changes CAN wrapper instruction at {row.address:#010x}"
+                )
             if map_switching_assembly._mnemonic(row) != "jsr":
                 continue
             previous = parsed.statement_by_address.get(row.address - 2)
-            literal = map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous and previous.kind == "instruction" else None
-            if (row.text != "jsr @r0" or literal is None or literal.group("width") != "l"
-                    or literal.group("register") != "r0"):
+            literal = (
+                map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text)
+                if previous and previous.kind == "instruction"
+                else None
+            )
+            if (
+                row.text != "jsr @r0"
+                or literal is None
+                or literal.group("width") != "l"
+                or literal.group("register") != "r0"
+            ):
                 raise VerificationError(f"unbound CAN wrapper call at {row.address:#010x}")
             pool = parsed.labels[literal.group("label")]
             operand = parsed.statement_by_address.get(pool)
             if operand is None or operand.kind != "long" or operand.size != 4:
-                raise VerificationError(f"CAN wrapper call pool is not one typed long at {pool:#010x}")
-            if fixture[pool:pool + 4] != composed[pool:pool + 4]:
-                raise VerificationError(f"simulator changes CAN wrapper control literal at {pool:#010x}")
+                raise VerificationError(
+                    f"CAN wrapper call pool is not one typed long at {pool:#010x}"
+                )
+            if fixture[pool : pool + 4] != composed[pool : pool + 4]:
+                raise VerificationError(
+                    f"simulator changes CAN wrapper control literal at {pool:#010x}"
+                )
     for address, pool in _bounded_capture_callers(parsed_by_unit):
-        if fixture[address:address + 4] != composed[address:address + 4]:
+        if fixture[address : address + 4] != composed[address : address + 4]:
             raise VerificationError("simulator changes bounded capture caller")
-        if pool is not None and fixture[pool:pool + 4] != composed[pool:pool + 4]:
+        if pool is not None and fixture[pool : pool + 4] != composed[pool : pool + 4]:
             raise VerificationError("simulator changes bounded capture caller")
 
 
@@ -177,13 +193,14 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
     evaluator = layout.hook_by_key["knock_margin_latch"].stock
     evaluator_return = evaluator + len(EVALUATOR_STUB_CODE) - 4
     stub = knock_evaluator_stub(evaluator)
-    if fixture[evaluator:evaluator + len(stub)] != stub:
+    if fixture[evaluator : evaluator + len(stub)] != stub:
         raise VerificationError("CAN knock evaluator stand-in differs")
     capture_parsed = parsed_by_unit["capture"]
     config_entry = capture_parsed.labels["telemetry_config_valid"]
     config_end = layout.code_region_by_key["capture"].span.end
     private_returns = {
-        row.address for row in capture_parsed.statements
+        row.address
+        for row in capture_parsed.statements
         if row.kind == "instruction"
         and config_entry <= row.address < config_end
         and map_switching_assembly._mnemonic(row) == "rts"
@@ -202,10 +219,18 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
     tail_chain = getattr(layout, "variant", "") == "mailbox26-tail-chain"
     stock_isr = layout.hook_by_key["hcan1_sle1_vector"].stock if tail_chain else None
     instructions, outcomes, slots, call_targets, direct_targets, tail_targets, config_calls = (
-        {}, set(), set(), {}, {}, {}, set())
+        {},
+        set(),
+        set(),
+        {},
+        {},
+        {},
+        set(),
+    )
     if (
         startup_chain is not None
-        and startup_chain == launch_control_layout.load_layout().code_region_by_key["startup_wrapper"].entry
+        and startup_chain
+        == launch_control_layout.load_layout().code_region_by_key["startup_wrapper"].entry
     ):
         lc_layout = launch_control_layout.load_layout()
         lc_span = lc_layout.code_region_by_key["startup_wrapper"].span
@@ -223,7 +248,7 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
             if row.kind != "instruction":
                 continue
             pc = row.address
-            instructions[pc] = int.from_bytes(fixture[pc:pc + 2], "big")
+            instructions[pc] = int.from_bytes(fixture[pc : pc + 2], "big")
             mnemonic = map_switching_assembly._mnemonic(row)
             if mnemonic == "jmp":
                 in_isr = tail_chain and isr_span.start <= pc < isr_span.end
@@ -235,23 +260,37 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                 if not ((in_isr or in_startup) and row.text == "jmp @r0"):
                     raise VerificationError(f"unsupported CAN wrapper transfer at {pc:#010x}")
                 previous = parsed.statement_by_address.get(pc - 2)
-                literal = map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
-                if (literal is None or literal.group("width") != "l" or literal.group("register") != "r0"):
+                literal = (
+                    map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text)
+                    if previous
+                    else None
+                )
+                if (
+                    literal is None
+                    or literal.group("width") != "l"
+                    or literal.group("register") != "r0"
+                ):
                     raise VerificationError(f"unbound CAN wrapper call at {pc:#010x}")
                 pool = parsed.labels[literal.group("label")]
                 expected_target = stock_isr if in_isr else startup_chain
-                if int.from_bytes(fixture[pool:pool + 4], "big") != expected_target:
-                    raise VerificationError(f"CAN tail does not target {expected_target:#010x} at {pc:#010x}")
+                if int.from_bytes(fixture[pool : pool + 4], "big") != expected_target:
+                    raise VerificationError(
+                        f"CAN tail does not target {expected_target:#010x} at {pc:#010x}"
+                    )
                 tail_targets[pc] = expected_target
                 slots.add(pc + 2)
                 continue
             if mnemonic == "rte" and not (isr_span.start <= pc < isr_span.end):
                 raise VerificationError(f"unsupported CAN wrapper transfer at {pc:#010x}")
-            if mnemonic in (map_switching_assembly.DIRECT_BRANCH_MNEMONICS
-                            | map_switching_assembly.INDIRECT_CONTROL_MNEMONICS) - {"bt", "bf", "bra", "bsr", "jsr", "rts", "rte"}:
+            if mnemonic in (
+                map_switching_assembly.DIRECT_BRANCH_MNEMONICS
+                | map_switching_assembly.INDIRECT_CONTROL_MNEMONICS
+            ) - {"bt", "bf", "bra", "bsr", "jsr", "rts", "rte"}:
                 raise VerificationError(f"unsupported CAN wrapper transfer at {pc:#010x}")
             if mnemonic in {"bt", "bf", "bra", "bsr"}:
-                target = map_switching_assembly._validate_direct_branch_encoding(parsed, row, instructions[pc])
+                target = map_switching_assembly._validate_direct_branch_encoding(
+                    parsed, row, instructions[pc]
+                )
                 if mnemonic in {"bt", "bf"}:
                     outcomes.update(((pc, target), (pc, pc + 2)))
                 elif mnemonic == "bra":
@@ -260,7 +299,11 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                     if target == config_entry:
                         call_targets[pc] = target
                         config_calls.add(pc)
-                    elif target in capture_callees or _in_measured_region(target, layout) or target in parsed.labels.values():
+                    elif (
+                        target in capture_callees
+                        or _in_measured_region(target, layout)
+                        or target in parsed.labels.values()
+                    ):
                         call_targets[pc] = target
                     else:
                         raise VerificationError(f"unsupported CAN BSR target at {pc:#010x}")
@@ -268,26 +311,43 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                 slots.add(pc + 2)
             if mnemonic == "jsr":
                 previous = parsed.statement_by_address.get(pc - 2)
-                literal = map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
-                if (row.text != "jsr @r0" or literal is None or literal.group("width") != "l"
-                        or literal.group("register") != "r0"):
+                literal = (
+                    map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text)
+                    if previous
+                    else None
+                )
+                if (
+                    row.text != "jsr @r0"
+                    or literal is None
+                    or literal.group("width") != "l"
+                    or literal.group("register") != "r0"
+                ):
                     raise VerificationError(f"unbound CAN wrapper call at {pc:#010x}")
                 pool = parsed.labels[literal.group("label")]
-                target = int.from_bytes(fixture[pool:pool + 4], "big")
+                target = int.from_bytes(fixture[pool : pool + 4], "big")
                 call_targets[pc] = target
                 if target == config_entry:
                     config_calls.add(pc)
     if not entries <= instructions.keys() or not private_returns or not config_calls:
         raise VerificationError("CAN entries/private returns lack typed instructions")
-    expected_config_returns = {(call, config_entry, returned, call + 4)
-                               for call in config_calls for returned in private_returns}
+    expected_config_returns = {
+        (call, config_entry, returned, call + 4)
+        for call in config_calls
+        for returned in private_returns
+    }
     observed_config_returns = set()
     bounded_callers = {address for address, _pool in _bounded_capture_callers(parsed_by_unit)}
-    seen, observed_outcomes, observed_slots, returned, call_returns = set(), set(), set(), set(), set()
+    seen, observed_outcomes, observed_slots, returned, call_returns = (
+        set(),
+        set(),
+        set(),
+        set(),
+        set(),
+    )
     frames = []
     for index, (pc, word, delay) in enumerate(records):
         if 0 <= pc < len(fixture) - 1:
-            expected = int.from_bytes(fixture[pc:pc + 2], "big")
+            expected = int.from_bytes(fixture[pc : pc + 2], "big")
         elif pc in invoke_words:
             expected = invoke_words[pc]
         else:
@@ -304,30 +364,42 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
             frames.append((None, isr_entry, None))
         if pc in instructions and not frames:
             raise VerificationError(f"CAN wrapper instruction lacks its invoke frame at {pc:#010x}")
-        if pc in instructions and word & 0xff00 in {0x8900, 0x8b00}:
+        if pc in instructions and word & 0xFF00 in {0x8900, 0x8B00}:
             successor = base_verifier._trace_successor(records, index, False)
             if (pc, successor) not in outcomes:
                 raise VerificationError(f"executed CAN conditional successor differs at {pc:#010x}")
             observed_outcomes.add((pc, successor))
-        if pc + 2 in slots and word != 0x002b:
+        if pc + 2 in slots and word != 0x002B:
             base_verifier._trace_successor(records, index, True)
-        if pc in direct_targets and base_verifier._trace_successor(records, index, True) != direct_targets[pc]:
+        if (
+            pc in direct_targets
+            and base_verifier._trace_successor(records, index, True) != direct_targets[pc]
+        ):
             raise VerificationError(f"executed CAN BRA successor differs at {pc:#010x}")
-        if pc in tail_targets and base_verifier._trace_successor(records, index, True) != tail_targets[pc]:
+        if (
+            pc in tail_targets
+            and base_verifier._trace_successor(records, index, True) != tail_targets[pc]
+        ):
             raise VerificationError(f"executed CAN SLE1 tail differs at {pc:#010x}")
-        is_call = word & 0xf0ff == 0x400b or word & 0xf000 == 0xb000
+        is_call = word & 0xF0FF == 0x400B or word & 0xF000 == 0xB000
         if is_call:
             target = base_verifier._trace_successor(records, index, True)
             if pc in call_targets and target != call_targets[pc]:
                 raise VerificationError(f"executed CAN callee differs at {pc:#010x}")
             if target == config_entry and pc not in config_calls:
                 raise VerificationError(f"unbound CAN config caller at {pc:#010x}")
-            if (not frames and target in entries and pc not in invoke_words
-                    and pc not in bounded_callers):
-                raise VerificationError(f"CAN wrapper origin is outside bound invoke code at {pc:#010x}")
+            if (
+                not frames
+                and target in entries
+                and pc not in invoke_words
+                and pc not in bounded_callers
+            ):
+                raise VerificationError(
+                    f"CAN wrapper origin is outside bound invoke code at {pc:#010x}"
+                )
             if frames or target in entries or pc in call_targets:
                 frames.append((pc, target, pc + 4))
-        elif word == 0x002b and pc in instructions:
+        elif word == 0x002B and pc in instructions:
             following = index + 1
             if following >= len(records) or records[following][0::2] != (pc + 2, 1):
                 raise VerificationError(f"missing executed delay slot at {pc + 2:#010x}")
@@ -337,10 +409,14 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
             if entry != isr_entry or continuation is not None or call is not None:
                 raise VerificationError(f"CAN exception return leaves frame {entry:#010x}")
             returned.add(entry)
-        elif word == 0x000b and (frames or pc in instructions):
+        elif word == 0x000B and (frames or pc in instructions):
             target = base_verifier._trace_successor(records, index, True)
-            if (pc not in instructions and len(frames) == 1 and frames[0][1] == isr_entry
-                    and frames[0][2] is None):
+            if (
+                pc not in instructions
+                and len(frames) == 1
+                and frames[0][1] == isr_entry
+                and frames[0][2] is None
+            ):
                 continue
             if not frames:
                 raise VerificationError(f"CAN wrapper return lacks its invoke frame at {pc:#010x}")
@@ -357,7 +433,7 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                 returned.add(entry)
             if entry in entries or call in call_targets:
                 call_returns.add((call, entry, continuation))
-        elif word == 0x002b and tail_chain and pc == stock_isr:
+        elif word == 0x002B and tail_chain and pc == stock_isr:
             following = index + 1
             if following >= len(records) or records[following][0::2] != (pc + 2, 1):
                 raise VerificationError(f"missing executed delay slot at {pc + 2:#010x}")
@@ -365,31 +441,48 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                 raise VerificationError(f"CAN exception return leaves frame at {pc:#010x}")
             frames.pop()
             returned.add(isr_entry)
-        elif word == 0x002b and pc not in instructions and frames:
-            raise VerificationError(f"unsupported transfer in active CAN wrapper frame at {pc:#010x}")
-        elif frames and pc not in tail_targets and (word & 0xff00 == 0xc300
-                         or word & 0xf0ff in {0x0003, 0x0023, 0x402b}):
-            raise VerificationError(f"unsupported transfer in active CAN wrapper frame at {pc:#010x}")
+        elif word == 0x002B and pc not in instructions and frames:
+            raise VerificationError(
+                f"unsupported transfer in active CAN wrapper frame at {pc:#010x}"
+            )
+        elif (
+            frames
+            and pc not in tail_targets
+            and (word & 0xFF00 == 0xC300 or word & 0xF0FF in {0x0003, 0x0023, 0x402B})
+        ):
+            raise VerificationError(
+                f"unsupported transfer in active CAN wrapper frame at {pc:#010x}"
+            )
     for missing in sorted(entries - seen):
         raise VerificationError(f"uncovered CAN wrapper entry {missing:#010x}")
     for pc, target in sorted(outcomes - observed_outcomes):
         raise VerificationError(f"uncovered CAN wrapper outcome {pc:#010x}->{target:#010x}")
     for missing in sorted(instructions.keys() - seen):
         raise VerificationError(f"uncovered CAN wrapper instruction {missing:#010x}")
-    for call, entry, returned_pc, continuation in sorted(expected_config_returns - observed_config_returns):
-        raise VerificationError(f"uncovered CAN config return {call:#010x}->{returned_pc:#010x}->{continuation:#010x}")
+    for call, entry, returned_pc, continuation in sorted(
+        expected_config_returns - observed_config_returns
+    ):
+        raise VerificationError(
+            f"uncovered CAN config return {call:#010x}->{returned_pc:#010x}->{continuation:#010x}"
+        )
     if frames or entries - returned or call_targets.keys() - {row[0] for row in call_returns}:
         raise VerificationError("uncovered CAN wrapper call/return path")
     for missing in sorted(slots - observed_slots):
         raise VerificationError(f"uncovered CAN wrapper delay slot {missing:#010x}")
-    for name, entry in (("request", request_entry),
-                        ("completion", completion_entry)):
-        if not any(call in invoke_words and returned_entry == entry
-                   for call, returned_entry, _continuation in call_returns):
+    for name, entry in (("request", request_entry), ("completion", completion_entry)):
+        if not any(
+            call in invoke_words and returned_entry == entry
+            for call, returned_entry, _continuation in call_returns
+        ):
             raise VerificationError(f"uncovered CAN {name} invoke return {entry:#010x}")
-    return dict(entries=len(entries & seen), instructions=len(instructions.keys() & seen),
-                outcomes=len(outcomes & observed_outcomes), delay_slots=len(slots & observed_slots),
-                call_return_paths=len(call_returns), config_return_paths=len(observed_config_returns & expected_config_returns))
+    return dict(
+        entries=len(entries & seen),
+        instructions=len(instructions.keys() & seen),
+        outcomes=len(outcomes & observed_outcomes),
+        delay_slots=len(slots & observed_slots),
+        call_return_paths=len(call_returns),
+        config_return_paths=len(observed_config_returns & expected_config_returns),
+    )
 
 
 def _verify_emitted_wire_roundtrip(stdout):

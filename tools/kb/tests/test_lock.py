@@ -64,9 +64,11 @@ def test_wait_outlasts_the_limit_while_the_same_sync_makes_progress(tmp_path, mo
 @pytest.mark.parametrize("last_update,expired", [(None, 3), (2, 5)])
 def test_a_sync_without_new_progress_keeps_the_timeout(tmp_path, monkeypatch, last_update, expired):
     with lock.held(tmp_path, timeout=3), lock.syncing(tmp_path, "stalled accesses") as progress:
+
         def advance(now):
             if now == last_update:
                 progress("stalled accesses")
+
         now = virtual_time(monkeypatch, advance)
         with pytest.raises(KbError, match="stalled accesses") as caught:
             with lock.held(tmp_path, timeout=3, log=io.StringIO()):
@@ -75,7 +77,7 @@ def test_a_sync_without_new_progress_keeps_the_timeout(tmp_path, monkeypatch, la
         assert now[0] == expired
 
 
-@pytest.mark.parametrize("damaged", ['{"version":', b'\xff', 'pid 42: kb sync'])
+@pytest.mark.parametrize("damaged", ['{"version":', b"\xff", "pid 42: kb sync"])
 def test_incomplete_or_legacy_status_cannot_extend_the_wait(tmp_path, monkeypatch, damaged):
     with lock.held(tmp_path, timeout=3):
         if isinstance(damaged, bytes):
@@ -134,8 +136,9 @@ def test_old_counters_and_ordinary_status_cannot_renew_a_deadline(tmp_path, monk
         state = json.loads(path.read_text())
 
         def advance(now):
-            changed = ({"operation": None, "progress": now + 1} if ordinary
-                       else {"progress": now % 2})
+            changed = (
+                {"operation": None, "progress": now + 1} if ordinary else {"progress": now % 2}
+            )
             path.write_text(json.dumps({**state, **changed}))
 
         now = virtual_time(monkeypatch, advance)
@@ -161,6 +164,7 @@ def test_sync_status_and_lock_are_released_after_a_loader_failure(tmp_path):
 
 def test_shared_readers_run_concurrently_without_writing_lock_status(tmp_path):
     import threading
+
     barrier = threading.Barrier(2, timeout=3)
     errors = []
 
@@ -182,6 +186,7 @@ def test_shared_readers_run_concurrently_without_writing_lock_status(tmp_path):
 
 def test_writer_preference_turnstile_blocks_new_readers_and_prevents_starvation(tmp_path):
     import threading
+
     order = []
     reader1_ready = threading.Event()
     writer_waiting = threading.Event()
@@ -242,6 +247,7 @@ def test_writer_preference_turnstile_blocks_new_readers_and_prevents_starvation(
 
 def test_nested_shared_lock_reenters_without_turnstile_self_deadlock(tmp_path):
     import threading
+
     outer_ready = threading.Event()
     writer_waiting = threading.Event()
     nested_done = threading.Event()
@@ -287,10 +293,18 @@ def test_shared_lock_forbids_in_place_upgrade_and_syncing(tmp_path):
 
 def test_dead_pid_stale_status_cannot_renew_wait_and_reports_active_readers(tmp_path, monkeypatch):
     import threading
-    stale_payload = json.dumps({
-        "version": 1, "pid": 99999999, "token": "dead-token",
-        "command": ["kb", "sync"], "operation": "sync", "stage": "claims", "progress": 5,
-    })
+
+    stale_payload = json.dumps(
+        {
+            "version": 1,
+            "pid": 99999999,
+            "token": "dead-token",
+            "command": ["kb", "sync"],
+            "operation": "sync",
+            "stage": "claims",
+            "progress": 5,
+        }
+    )
     (tmp_path / lock.PATH).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / lock.PATH).write_text(stale_payload + "\n")
     monkeypatch.setattr(lock, "_pid_alive", lambda pid: False)
@@ -318,10 +332,17 @@ def test_dead_pid_stale_status_cannot_renew_wait_and_reports_active_readers(tmp_
 
 
 def test_active_sync_requires_actual_exclusive_flock_not_stale_json(tmp_path):
-    stale_payload = json.dumps({
-        "version": 1, "pid": os.getpid(), "token": "zombie-or-reused",
-        "command": ["kb", "sync"], "operation": "sync", "stage": "claims", "progress": 5,
-    })
+    stale_payload = json.dumps(
+        {
+            "version": 1,
+            "pid": os.getpid(),
+            "token": "zombie-or-reused",
+            "command": ["kb", "sync"],
+            "operation": "sync",
+            "stage": "claims",
+            "progress": 5,
+        }
+    )
     (tmp_path / lock.PATH).parent.mkdir(parents=True, exist_ok=True)
     (tmp_path / lock.PATH).write_text(stale_payload + "\n")
     # Even with a live PID in stale JSON, unlocked .kb/lock is NOT an active sync.

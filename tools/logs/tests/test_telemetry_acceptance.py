@@ -16,9 +16,7 @@ from tools.logs import can_telemetry, can_telemetry_schema, telemetry_acceptance
 from tools.logs import trc_to_mlg
 
 
-EPOCH = trc_to_mlg.trace_start_epoch(
-    SimpleNamespace(start_time="46333.5"), "Asia/Vladivostok"
-)
+EPOCH = trc_to_mlg.trace_start_epoch(SimpleNamespace(start_time="46333.5"), "Asia/Vladivostok")
 HEADER = raw_log.header(EPOCH)
 
 
@@ -142,11 +140,7 @@ class TelemetryAcceptanceV3Test(unittest.TestCase):
 
     def test_missing_frame_fails_transport(self):
         def drop(tick, frames):
-            return (
-                frames
-                if tick != 10
-                else [f for f in frames if f.arbitration_id != 0x6F1]
-            )
+            return frames if tick != 10 else [f for f in frames if f.arbitration_id != 0x6F1]
 
         report = self.qualified(self.capture(mutate=drop))
         self.assertGreater(report["groups"]["incomplete_groups"], 0)
@@ -200,15 +194,21 @@ class TelemetryAcceptanceV3Test(unittest.TestCase):
         trc, mlg, baseline = self.capture()
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            rc = audit.main([
-                str(trc),
-                str(mlg),
-                "--bitrate", "500000",
-                "--baseline", str(baseline),
-                "--cadence-tolerance-ms", "0.001",
-                "--can-capture-evidence", "Synthetic fixture",
-                "--json",
-            ])
+            rc = audit.main(
+                [
+                    str(trc),
+                    str(mlg),
+                    "--bitrate",
+                    "500000",
+                    "--baseline",
+                    str(baseline),
+                    "--cadence-tolerance-ms",
+                    "0.001",
+                    "--can-capture-evidence",
+                    "Synthetic fixture",
+                    "--json",
+                ]
+            )
         self.assertEqual(rc, 2)
         parsed = json.loads(out.getvalue())
         self.assertEqual(parsed["transport_status"], "PASS")

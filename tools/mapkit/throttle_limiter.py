@@ -19,7 +19,7 @@ def _u8(data: bytes, address: int) -> int:
 
 
 def _u16(data: bytes, address: int) -> int:
-    return int.from_bytes(data[address:address + 2], "big")
+    return int.from_bytes(data[address : address + 2], "big")
 
 
 def _s16(value: int) -> int:
@@ -76,8 +76,7 @@ class ThrottleLimiterCalibration:
             ramp_mode_load=_u8(data, 0x8A9B),
             ramp_transition=_s16(_u16(data, 0x8F2C)),
             auxiliary_requests=tuple(
-                _u16(data, 0x14384 + index * 2) - 0x8000
-                for index in range(5)
+                _u16(data, 0x14384 + index * 2) - 0x8000 for index in range(5)
             ),
         )
 
@@ -186,7 +185,7 @@ def step_throttle_limiter(
         speed_filtered = min(0xFFFF, 4 * speed_raw)
         blend_speed = speed_filtered
 
-    coolant_compare = (inputs.raw_coolant & 0xFF)
+    coolant_compare = inputs.raw_coolant & 0xFF
     if state.coolant_latched:
         coolant_compare += calibration.coolant_hysteresis
     coolant_latched = coolant_compare >= calibration.coolant_set_threshold
@@ -211,8 +210,7 @@ def step_throttle_limiter(
         dynamic_threshold = min(dynamic_threshold, calibration.mode_cap)
 
     blended_threshold = _clamp_u16(
-        blend_speed
-        + (calibration.blend_gain * (dynamic_threshold - blend_speed) >> 10)
+        blend_speed + (calibration.blend_gain * (dynamic_threshold - blend_speed) >> 10)
     )
     request_delta = blended_threshold - speed_filtered
 
@@ -242,19 +240,13 @@ def step_throttle_limiter(
         ramp_mode = calibration.ramp_mode_load
         ramp_latched = False
 
-    request = _clamp_s16(
-        request_base + (calibration.final_rate * request_delta >> 7)
-    )
+    request = _clamp_s16(request_base + (calibration.final_rate * request_delta >> 7))
 
     recovery = _s16(state.recovery)
     current_gear = inputs.current_gear_index & 0xFF
     target_gear = inputs.target_gear_index & 0xFF
     gear_phase = inputs.gear_phase_index & 0xFF
-    if (
-        request < recovery
-        and request < app_request
-        and target_gear > current_gear
-    ):
+    if request < recovery and request < app_request and target_gear > current_gear:
         recovery = request
     else:
         recovery_rate = (

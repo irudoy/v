@@ -35,7 +35,8 @@ class TcmShiftRecordTest(unittest.TestCase):
         cls.status = cls.result["term_status"]
         cls.session = _lookup(cls.registry, cls.result["session"])
         cls.captures = {
-            row["capture_name"]: row for row in _lookup(cls.registry, cls.result["capture_registry"])
+            row["capture_name"]: row
+            for row in _lookup(cls.registry, cls.result["capture_registry"])
         }
         with LAYOUT.open("rb") as source:
             cls.hooks = {hook["key"]: hook for hook in tomllib.load(source)["hook"]}
@@ -84,7 +85,9 @@ class TcmShiftRecordTest(unittest.TestCase):
                 passes,
                 result["request_identity_passes"][index] + result["request_mismatch_passes"][index],
             )
-            self.assertEqual(result["tcm_group_count"][index] - 1, result["counter_pair_count"][index])
+            self.assertEqual(
+                result["tcm_group_count"][index] - 1, result["counter_pair_count"][index]
+            )
             self.assertEqual(
                 result["divergence_passes"][index],
                 result["divergence_in_burst_passes"][index]
@@ -95,7 +98,9 @@ class TcmShiftRecordTest(unittest.TestCase):
                 result["event_count"][index],
                 result["upshift_count"][index] + result["downshift_count"][index],
             )
-            self.assertLessEqual(result["binding_equal_passes"][index], result["binding_passes"][index])
+            self.assertLessEqual(
+                result["binding_equal_passes"][index], result["binding_passes"][index]
+            )
             self.assertEqual(
                 len(result["binding_unequal_s"][index]),
                 result["binding_passes"][index] - result["binding_equal_passes"][index],
@@ -138,7 +143,9 @@ class TcmShiftRecordTest(unittest.TestCase):
         self.assertEqual(self.total("word_b_other_outside_episodes"), 0)
         self.assertEqual(self.total("request_mismatch_outside_episodes"), 0)
         self.assertEqual(self.total("request_mismatch_without_status"), 0)
-        self.assertLessEqual(max(result["request_mismatch_status_lag_max_s"]), result["code_hold_s"])
+        self.assertLessEqual(
+            max(result["request_mismatch_status_lag_max_s"]), result["code_hold_s"]
+        )
         self.assertEqual(result["limited_equals_request_passes"], result["pass_count"])
         self.assertEqual(status["shift_code_floor"], "partial")
         self.assertEqual(self.total("event_shift_code_constant_count"), self.total("event_count"))
@@ -152,8 +159,9 @@ class TcmShiftRecordTest(unittest.TestCase):
             capture = result["episode_capture_index"][index]
             self.assertEqual(count, result["code_floor_passes"][code])
             self.assertEqual(result["episode_floor_tick_span"][index], count)
-            self.assertIn(result["episode_floor_start_s"][index][0],
-                          result["binding_unequal_s"][capture])
+            self.assertIn(
+                result["episode_floor_start_s"][index][0], result["binding_unequal_s"][capture]
+            )
         self.assertLess(len(floors), len(result["episode_shift"]))
         self.assertEqual(status["reduction_burst"], "partial")
         self.assertEqual(self.total("bursts_outside_events"), 0)

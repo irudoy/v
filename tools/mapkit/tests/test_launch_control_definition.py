@@ -126,7 +126,8 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             native_bitwise_switches=bitwise,
         )
         rom_entry = build_rom_defs.build_rom_entry(
-            model, checksum_layout=None,
+            model,
+            checksum_layout=None,
         )
         json_tables = rom_entry["tables"]
         self.assertEqual(len(json_tables), 55)
@@ -139,8 +140,7 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             self.assertIsNone(t["x_axis"])
             self.assertIsNone(t["y_axis"])
         offset_tbl = next(
-            tbl for tbl in cal_json
-            if tbl["name"] == "Rolling Launch Target Speed Offset"
+            tbl for tbl in cal_json if tbl["name"] == "Rolling Launch Target Speed Offset"
         )
         self.assertEqual(offset_tbl["storage_type"], "int16")
         bw_bit_names = {bit["name"] for t in bw_json for bit in t["bits"]}

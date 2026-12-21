@@ -145,9 +145,7 @@ def build_can_frames(
                 "period_ms": parse_period_ms(row.get("Frequency/Interval", "")),
                 "source": row.get("Source/Function (Inferred)", ""),
                 "function": row.get("Source/Function (Inferred)", ""),
-                "interpretation": row.get(
-                    "Data Bytes (Interpretation of Key Bytes)", ""
-                ),
+                "interpretation": row.get("Data Bytes (Interpretation of Key Bytes)", ""),
                 "verification_status": "community_inferred",
                 "applicability_status": "homologous_community",
                 "source_fragment_id": fragment_id,
@@ -228,9 +226,7 @@ def decoder_fragments(
                     end = number - 1
                     break
         text = "\n".join(lines[start - 1 : end]) + "\n"
-        fragment = source_fragment(
-            relative_path, start, end, "can_decoder", text, can_id
-        )
+        fragment = source_fragment(relative_path, start, end, "can_decoder", text, can_id)
         result[can_id] = fragment
         fragments.append(fragment)
     return result, fragments
@@ -271,9 +267,7 @@ def binding(
         "unit": unit,
         "formula": formula,
         "value_map": value_map,
-        "verification_status": (
-            "community_approximate" if approximate else "community_defined"
-        ),
+        "verification_status": ("community_approximate" if approximate else "community_defined"),
         "applicability_status": "homologous_community",
         "source_fragment_id": fragment_id,
     }
@@ -431,18 +425,11 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
     else:
         require_pinned_git_tree(source_root, REVISION, SOURCE_FILES)
     documents = build_documents(source_root)
-    parameters, requests, parameter_fragments = build_parameters_and_requests(
-        source_root
-    )
+    parameters, requests, parameter_fragments = build_parameters_and_requests(source_root)
     frames, frame_fragments = build_can_frames(source_root)
     signals, signal_fragments = build_can_signals(source_root)
     bindings, decoder_source_fragments = build_can_bindings(source_root)
-    fragments = (
-        parameter_fragments
-        + frame_fragments
-        + signal_fragments
-        + decoder_source_fragments
-    )
+    fragments = parameter_fragments + frame_fragments + signal_fragments + decoder_source_fragments
 
     for rows, key in (
         (documents, ("id",)),
@@ -458,9 +445,7 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
     for collection in (parameters, requests, frames, signals, bindings):
         for row in collection:
             if row["source_fragment_id"] not in fragment_ids:
-                raise CatalogError(
-                    f"{row['id']}: missing fragment {row['source_fragment_id']}"
-                )
+                raise CatalogError(f"{row['id']}: missing fragment {row['source_fragment_id']}")
     return {
         "documents": documents,
         "fragments": fragments,
@@ -487,16 +472,16 @@ def write(output: Path, catalog: dict[str, list[dict[str, object]]]) -> None:
     )
     write_csv(output / "can_frames.csv", CAN_FRAME_FIELDS, catalog["can_frames"])
     write_csv(output / "can_signals.csv", CAN_SIGNAL_FIELDS, catalog["can_signals"])
-    write_csv(
-        output / "can_bindings.csv", CAN_BINDING_FIELDS, catalog["can_bindings"]
-    )
+    write_csv(output / "can_bindings.csv", CAN_BINDING_FIELDS, catalog["can_bindings"])
 
 
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("source_root", type=Path, nargs="?", default=DEFAULT_SOURCE_ROOT)
     result.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    result.add_argument("--check", action="store_true", help="validate and byte-compare outputs without writing")
+    result.add_argument(
+        "--check", action="store_true", help="validate and byte-compare outputs without writing"
+    )
     return result
 
 

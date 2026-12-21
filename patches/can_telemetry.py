@@ -25,14 +25,16 @@ class Configuration:
 
     def is_valid(self, manifest=None):
         manifest = manifest or can_telemetry_profile.load_manifest()
-        return all((
-            type(self.enabled) is bool,
-            type(self.can_id) is int,
-            1 <= self.can_id <= MAX_BASE_CAN_ID,
-            type(self.tick_divisor) is int,
-            1 <= self.tick_divisor <= 0xFF,
-            manifest.protocol_version == CONFIG_VERSION,
-        ))
+        return all(
+            (
+                type(self.enabled) is bool,
+                type(self.can_id) is int,
+                1 <= self.can_id <= MAX_BASE_CAN_ID,
+                type(self.tick_divisor) is int,
+                1 <= self.tick_divisor <= 0xFF,
+                manifest.protocol_version == CONFIG_VERSION,
+            )
+        )
 
     def to_bytes(self, manifest=None):
         manifest = manifest or can_telemetry_profile.load_manifest()
@@ -58,8 +60,7 @@ class Configuration:
         data = bytes(data)
         if len(data) != CONFIG_SIZE:
             raise ValueError(
-                f"CAN telemetry configuration is {len(data)} bytes, "
-                f"expected {CONFIG_SIZE}"
+                f"CAN telemetry configuration is {len(data)} bytes, expected {CONFIG_SIZE}"
             )
         (
             magic,
@@ -75,17 +76,19 @@ class Configuration:
         ) = struct.unpack(">H6BHHI", data)
         if enabled not in (0, 1):
             raise ValueError("CAN telemetry enable byte is invalid")
-        if not all((
-            magic == CONFIG_MAGIC,
-            version == CONFIG_VERSION,
-            reserved0 == 0,
-            reserved1 == 0,
-            tick_divisor != 0,
-            reserved2 == 0,
-            1 <= can_id <= MAX_BASE_CAN_ID,
-            schema_crc == manifest.schema_crc16,
-            integrity == CONFIG_INTEGRITY,
-        )):
+        if not all(
+            (
+                magic == CONFIG_MAGIC,
+                version == CONFIG_VERSION,
+                reserved0 == 0,
+                reserved1 == 0,
+                tick_divisor != 0,
+                reserved2 == 0,
+                1 <= can_id <= MAX_BASE_CAN_ID,
+                schema_crc == manifest.schema_crc16,
+                integrity == CONFIG_INTEGRITY,
+            )
+        ):
             raise ValueError("CAN telemetry configuration contract differs")
         result = cls(bool(enabled), can_id, tick_divisor)
         if not result.is_valid(manifest):

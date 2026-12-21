@@ -247,41 +247,25 @@ def classify_runtime(source, target, context):
         _require_stock_outside_history(
             lower_source, target, rolling_state, telemetry_state, context
         )
-    if (
-        telemetry_state != "absent"
-        and rolling_state not in TELEMETRY_LOWER_ROLLING_STATES
-    ):
+    if telemetry_state != "absent" and rolling_state not in TELEMETRY_LOWER_ROLLING_STATES:
         raise EndpointError(
-            f"{context}: CAN telemetry is not layered "
-            "over the current lower runtime endpoint"
+            f"{context}: CAN telemetry is not layered over the current lower runtime endpoint"
         )
     if ri_state != "absent" and (
-        telemetry_state != "current"
-        or rolling_state not in TELEMETRY_LOWER_ROLLING_STATES
+        telemetry_state != "current" or rolling_state not in TELEMETRY_LOWER_ROLLING_STATES
     ):
         raise EndpointError(
-            f"{context}: Rotational Idle is not layered "
-            "over the current CAN telemetry endpoint"
+            f"{context}: Rotational Idle is not layered over the current CAN telemetry endpoint"
         )
     if lt_state != "absent":
         if target.live_tuning_layout.standalone_can:
-            if (
-                ri_state != "absent"
-                or telemetry_state != "absent"
-                or rolling_state != "current"
-            ):
+            if ri_state != "absent" or telemetry_state != "absent" or rolling_state != "current":
                 raise EndpointError(
-                    f"{context}: Live Tuning is not layered "
-                    "over the current Map Switching endpoint"
+                    f"{context}: Live Tuning is not layered over the current Map Switching endpoint"
                 )
-        elif (
-            ri_state != "current"
-            or telemetry_state != "current"
-            or rolling_state != "current"
-        ):
+        elif ri_state != "current" or telemetry_state != "current" or rolling_state != "current":
             raise EndpointError(
-                f"{context}: Live Tuning is not layered "
-                "over the current Rotational Idle endpoint"
+                f"{context}: Live Tuning is not layered over the current Rotational Idle endpoint"
             )
     if target.rolling_layout is None:
         # The map endpoint is the complete lower runtime of a target

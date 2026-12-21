@@ -117,6 +117,7 @@ def counted(layout):
     source_texts = layout.source_text_by_unit
     units = []
     from patches import target_symbols
+
     rom_symbols = target_symbols.symbols_for_rom(layout.rom)
     for unit in layout.assembly_units:
         source_path = source_dir / unit.source
@@ -126,11 +127,13 @@ def counted(layout):
         parsed = common.parse_source_text(
             source, source_path, unit.span.start, unit.span.end, symbols=rom_symbols
         )
-        units.append(replace(
-            unit,
-            instruction_count=parsed.instruction_count,
-            data_bytes=parsed.data_bytes,
-        ))
+        units.append(
+            replace(
+                unit,
+                instruction_count=parsed.instruction_count,
+                data_bytes=parsed.data_bytes,
+            )
+        )
     return replace(layout, assembly_units=tuple(units))
 
 
@@ -152,22 +155,20 @@ def derive(layout, parsed_by_unit, blobs, base=None):
     for unit in layout.assembly_units:
         blob = bytes(blobs[unit.key])
         if len(blob) != unit.span.size:
-            raise LockError(
-                f"{unit.key}: blob has {len(blob)} bytes, expected {unit.span.size}"
-            )
+            raise LockError(f"{unit.key}: blob has {len(blob)} bytes, expected {unit.span.size}")
         parsed = parsed_by_unit[unit.key]
-        units.append(UnitLock(
-            key=unit.key,
-            expected_sha256=sha256(blob),
-            instruction_count=parsed.instruction_count,
-            data_bytes=parsed.data_bytes,
-        ))
+        units.append(
+            UnitLock(
+                key=unit.key,
+                expected_sha256=sha256(blob),
+                instruction_count=parsed.instruction_count,
+                data_bytes=parsed.data_bytes,
+            )
+        )
     unit_locked = apply(layout, Locks(tuple(units), ZERO_SHA256))
     # A zero composition lock leaves the default composition unchecked, so
     # compose validates the sources, instructions and write set alone.
-    composition = can_telemetry_compose.compose(
-        layout=unit_locked, base=base, blobs=blobs
-    )
+    composition = can_telemetry_compose.compose(layout=unit_locked, base=base, blobs=blobs)
     return Locks(tuple(units), composition.sha256)
 
 
@@ -183,11 +184,13 @@ def changes(layout, locks):
             if before != after:
                 result.append((f"{unit.key}.{field}", before, after))
     if declared.expected_composition_sha256 != locks.expected_composition_sha256:
-        result.append((
-            COMPOSITION_FIELD,
-            declared.expected_composition_sha256,
-            locks.expected_composition_sha256,
-        ))
+        result.append(
+            (
+                COMPOSITION_FIELD,
+                declared.expected_composition_sha256,
+                locks.expected_composition_sha256,
+            )
+        )
     return tuple(result)
 
 
@@ -216,12 +219,10 @@ def render(text, locks, context="can-telemetry-layout.toml"):
     seen = {}
     for number, raw in enumerate(lines, 1):
         body = raw.rstrip("\r\n")
-        ending = raw[len(body):]
+        ending = raw[len(body) :]
         header = _TABLE_RE.fullmatch(body)
         if header:
-            table = (
-                header.group(2) if header.group(1) == "[[" else f"[{header.group(2)}]"
-            )
+            table = header.group(2) if header.group(1) == "[[" else f"[{header.group(2)}]"
             unit = None
             output.append(raw)
             continue
@@ -245,15 +246,11 @@ def render(text, locks, context="can-telemetry-layout.toml"):
             body = _rewrite(body, name, locks.expected_composition_sha256, f"{context}:{number}")
         elif table == "assembly_unit" and name in UNIT_FIELDS:
             if unit is None:
-                raise LockError(
-                    f"{context}:{number}: {name} precedes the unit key"
-                )
+                raise LockError(f"{context}:{number}: {name} precedes the unit key")
             if name in seen[unit]:
                 raise LockError(f"{context}:{number}: {unit}.{name} is declared twice")
             seen[unit].add(name)
-            body = _rewrite(
-                body, name, getattr(by_key[unit], name), f"{context}:{number}"
-            )
+            body = _rewrite(body, name, getattr(by_key[unit], name), f"{context}:{number}")
         output.append(body + ending)
     if COMPOSITION_FIELD not in seen.get(None, ()):
         raise LockError(f"{context}: {COMPOSITION_FIELD} is not declared")
@@ -262,9 +259,7 @@ def render(text, locks, context="can-telemetry-layout.toml"):
         raise LockError(f"{context}: locked units {missing_units} are not declared")
     for key, fields in seen.items():
         if key is not None and fields != set(UNIT_FIELDS):
-            raise LockError(
-                f"{context}: unit {key!r} lacks {sorted(set(UNIT_FIELDS) - fields)}"
-            )
+            raise LockError(f"{context}: unit {key!r} lacks {sorted(set(UNIT_FIELDS) - fields)}")
     rendered = "".join(output)
     _require_lock_fields_only(text, rendered, locks, context)
     return rendered

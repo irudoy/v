@@ -23,33 +23,15 @@ FAMILIES = LAYOUT.family_by_key
 SLOT_COUNT = LAYOUT.slot_count
 TIMEOUT_TICKS = 100
 
-STOCK_OVER_RUN_HOLD_BASE = FAMILIES[
-    "over_run_fuel_hold"
-].canonical_address
-OVER_RUN_HOLD_BASES = FAMILIES[
-    "over_run_fuel_hold"
-].all_slot_addresses
-STOCK_OVER_RUN_HOLD_BYTES = bytes.fromhex(
-    "78 78 78 78 78 70 6c 68 64 60 58 50 48 48 48 48"
-)
-STOCK_OVER_RUN_CUT_BASE = FAMILIES[
-    "over_run_fuel_cut"
-].canonical_address
-OVER_RUN_CUT_BASES = FAMILIES[
-    "over_run_fuel_cut"
-].all_slot_addresses
-STOCK_OVER_RUN_CUT_BYTES = bytes.fromhex(
-    "78 78 78 78 78 70 58 54 50 4c 48 38 2a 2a 2a 38"
-)
-STOCK_OVER_RUN_RESTORE_BASE = FAMILIES[
-    "over_run_fuel_restore"
-].canonical_address
-OVER_RUN_RESTORE_BASES = FAMILIES[
-    "over_run_fuel_restore"
-].all_slot_addresses
-STOCK_OVER_RUN_RESTORE_BYTES = bytes.fromhex(
-    "50 50 50 50 50 48 44 40 3c 38 38 30 24 24 24 30"
-)
+STOCK_OVER_RUN_HOLD_BASE = FAMILIES["over_run_fuel_hold"].canonical_address
+OVER_RUN_HOLD_BASES = FAMILIES["over_run_fuel_hold"].all_slot_addresses
+STOCK_OVER_RUN_HOLD_BYTES = bytes.fromhex("78 78 78 78 78 70 6c 68 64 60 58 50 48 48 48 48")
+STOCK_OVER_RUN_CUT_BASE = FAMILIES["over_run_fuel_cut"].canonical_address
+OVER_RUN_CUT_BASES = FAMILIES["over_run_fuel_cut"].all_slot_addresses
+STOCK_OVER_RUN_CUT_BYTES = bytes.fromhex("78 78 78 78 78 70 58 54 50 4c 48 38 2a 2a 2a 38")
+STOCK_OVER_RUN_RESTORE_BASE = FAMILIES["over_run_fuel_restore"].canonical_address
+OVER_RUN_RESTORE_BASES = FAMILIES["over_run_fuel_restore"].all_slot_addresses
+STOCK_OVER_RUN_RESTORE_BYTES = bytes.fromhex("50 50 50 50 50 48 44 40 3c 38 38 30 24 24 24 30")
 STOCK_OVER_RUN_INTERMEDIATE_RESTORE_BASE = FAMILIES[
     "over_run_fuel_intermediate_restore"
 ].canonical_address
@@ -60,42 +42,18 @@ STOCK_OVER_RUN_INTERMEDIATE_RESTORE_BYTES = bytes.fromhex(
     "6c 6c 6c 6c 6c 64 60 5c 58 54 4c 30 24 24 24 30"
 )
 
-STOCK_HIGH_OCTANE_TIMING_STATE_BASE = FAMILIES[
-    "high_octane_timing_state"
-].canonical_address
-HIGH_OCTANE_TIMING_STATE_BASES = FAMILIES[
-    "high_octane_timing_state"
-].all_slot_addresses
-STOCK_HIGH_DETONATION_TIMING_STATE_BASE = FAMILIES[
-    "high_detonation_timing_state"
-].canonical_address
-HIGH_DETONATION_TIMING_STATE_BASES = FAMILIES[
-    "high_detonation_timing_state"
-].all_slot_addresses
-STOCK_EXHAUST_CVTC_TARGET_BASE = FAMILIES[
-    "exhaust_cvtc_target"
-].canonical_address
-EXHAUST_CVTC_TARGET_BASES = FAMILIES[
-    "exhaust_cvtc_target"
-].all_slot_addresses
-STOCK_FUEL_COMPENSATION_BASE = FAMILIES[
-    "fuel_compensation_main"
-].canonical_address
-FUEL_COMPENSATION_BASES = FAMILIES[
-    "fuel_compensation_main"
-].all_slot_addresses
-STOCK_REV_FUEL_CUT_BASE = FAMILIES[
-    "rev_limit_fuel_cut"
-].canonical_address
-REV_FUEL_CUT_BASES = FAMILIES[
-    "rev_limit_fuel_cut"
-].all_slot_addresses
-STOCK_REV_THROTTLE_CUT_BASE = FAMILIES[
-    "rev_limit_throttle_cut"
-].canonical_address
-REV_THROTTLE_CUT_BASES = FAMILIES[
-    "rev_limit_throttle_cut"
-].all_slot_addresses
+STOCK_HIGH_OCTANE_TIMING_STATE_BASE = FAMILIES["high_octane_timing_state"].canonical_address
+HIGH_OCTANE_TIMING_STATE_BASES = FAMILIES["high_octane_timing_state"].all_slot_addresses
+STOCK_HIGH_DETONATION_TIMING_STATE_BASE = FAMILIES["high_detonation_timing_state"].canonical_address
+HIGH_DETONATION_TIMING_STATE_BASES = FAMILIES["high_detonation_timing_state"].all_slot_addresses
+STOCK_EXHAUST_CVTC_TARGET_BASE = FAMILIES["exhaust_cvtc_target"].canonical_address
+EXHAUST_CVTC_TARGET_BASES = FAMILIES["exhaust_cvtc_target"].all_slot_addresses
+STOCK_FUEL_COMPENSATION_BASE = FAMILIES["fuel_compensation_main"].canonical_address
+FUEL_COMPENSATION_BASES = FAMILIES["fuel_compensation_main"].all_slot_addresses
+STOCK_REV_FUEL_CUT_BASE = FAMILIES["rev_limit_fuel_cut"].canonical_address
+REV_FUEL_CUT_BASES = FAMILIES["rev_limit_fuel_cut"].all_slot_addresses
+STOCK_REV_THROTTLE_CUT_BASE = FAMILIES["rev_limit_throttle_cut"].canonical_address
+REV_THROTTLE_CUT_BASES = FAMILIES["rev_limit_throttle_cut"].all_slot_addresses
 
 ADAPTER_FAMILY_BASES = {
     family.canonical_address: family.all_slot_addresses
@@ -327,9 +285,7 @@ def _rom_bytes(rom):
 def _read_exact(data, address, size, label):
     value = data[address : address + size]
     if len(value) != size:
-        raise ValueError(
-            f"{label}: [{address:#x}, {address + size:#x}) exceeds ROM"
-        )
+        raise ValueError(f"{label}: [{address:#x}, {address + size:#x}) exceeds ROM")
     return value
 
 
@@ -365,9 +321,7 @@ def prepare_calibration_commit(rom, active_index):
         f"{fuel_cut.key}.map_{active_index + 1}",
     )
     fuel_start = fuel_cut.selected_offset
-    fuel_container[
-        fuel_start : fuel_start + fuel_cut.byte_length
-    ] = fuel_selected
+    fuel_container[fuel_start : fuel_start + fuel_cut.byte_length] = fuel_selected
 
     throttle_container = bytearray(
         _read_exact(
@@ -384,12 +338,8 @@ def prepare_calibration_commit(rom, active_index):
         f"{throttle.key}.map_{active_index + 1}",
     )
     throttle_start = throttle.selected_offset
-    throttle_container[
-        throttle_start : throttle_start + throttle.byte_length
-    ] = throttle_selected
-    runtime_scalar = int.from_bytes(
-        throttle_selected, LAYOUT.byte_order
-    )
+    throttle_container[throttle_start : throttle_start + throttle.byte_length] = throttle_selected
+    runtime_scalar = int.from_bytes(throttle_selected, LAYOUT.byte_order)
 
     return PreparedCalibration(
         active_index=active_index,
@@ -419,17 +369,13 @@ def publish_calibration_commit(previous, prepared):
         raise ValueError("prepared throttle shadow has the wrong size")
     throttle = FAMILIES["rev_limit_throttle_cut"]
     scalar_bytes = prepared.throttle_shadow[
-        throttle.selected_offset :
-        throttle.selected_offset + throttle.byte_length
+        throttle.selected_offset : throttle.selected_offset + throttle.byte_length
     ]
     if (
         not 0 <= prepared.throttle_runtime_scalar <= 0xFFFF
-        or int.from_bytes(scalar_bytes, LAYOUT.byte_order)
-        != prepared.throttle_runtime_scalar
+        or int.from_bytes(scalar_bytes, LAYOUT.byte_order) != prepared.throttle_runtime_scalar
     ):
-        raise ValueError(
-            "prepared throttle runtime scalar differs from the shadow"
-        )
+        raise ValueError("prepared throttle runtime scalar differs from the shadow")
     return CalibrationRuntime(
         active_index=prepared.active_index,
         fuel_cut_shadow=prepared.fuel_cut_shadow,
@@ -521,10 +467,7 @@ def _validate_feedback_state(state):
     if phase == FeedbackPhase.IDLE:
         if state.pulses_remaining != 0 or state.phase_ticks != 0:
             return FeedbackState(), False
-    elif (
-        not 1 <= state.pulses_remaining <= SLOT_COUNT
-        or not 0 <= state.phase_ticks <= 0xFF
-    ):
+    elif not 1 <= state.pulses_remaining <= SLOT_COUNT or not 0 <= state.phase_ticks <= 0xFF:
         return FeedbackState(), False
     return FeedbackState(
         pulses_remaining=state.pulses_remaining,
@@ -542,9 +485,7 @@ def feedback_active(state):
 def _override_feedback_status(stock_status_byte, value):
     if not 0 <= stock_status_byte <= 0xFF:
         raise ValueError("stock CAN status byte must fit in one byte")
-    return (
-        stock_status_byte & (~FEEDBACK_STATUS_MASK & 0xFF)
-    ) | value
+    return (stock_status_byte & (~FEEDBACK_STATUS_MASK & 0xFF)) | value
 
 
 def advance_visual_feedback(
@@ -631,9 +572,7 @@ def advance_configured_visual_feedback(
             raise ValueError("stock CAN status byte must fit in one byte")
         return FeedbackState(), stock_status_byte
     if on_ticks == 0 or off_ticks == 0:
-        raise ValueError(
-            "feedback phase lengths must both be zero or both be nonzero"
-        )
+        raise ValueError("feedback phase lengths must both be zero or both be nonzero")
     return advance_visual_feedback(
         state,
         stock_status_byte,

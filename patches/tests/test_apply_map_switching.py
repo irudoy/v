@@ -18,12 +18,7 @@ from tools.mapkit import rom as romkit
 
 
 ROOT = Path(__file__).resolve().parents[2]
-STOCK = (
-    ROOT
-    / "rom-images"
-    / "23710-JK08A"
-    / "1JK08A-20260726-stock.bin"
-)
+STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
 
 
 class ApplyMapSwitchingTest(unittest.TestCase):
@@ -33,7 +28,7 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         cls.stock = STOCK.read_bytes()
         tuned = bytearray(cls.stock)
         tuned[0x8725] = 0x00
-        tuned[0x942C : 0x942E] = b"\xff\xff"
+        tuned[0x942C:0x942E] = b"\xff\xff"
         tuned[0x09A1A] ^= 0x11
         tuned[0x09B1A] ^= 0x22
         tuned[0x0A29A] ^= 0x33
@@ -52,25 +47,19 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         )
 
     def test_tracked_payload_bundle_matches_every_manifest_lock(self):
-        self.assertEqual(
-            set(self.blobs), set(self.layout.assembly_unit_by_key)
-        )
+        self.assertEqual(set(self.blobs), set(self.layout.assembly_unit_by_key))
         for unit in self.layout.assembly_units:
             with self.subTest(unit=unit.key):
                 self.assertEqual(len(self.blobs[unit.key]), unit.span.size)
                 self.assertEqual(
-                    layout_model.validate_assembled_blob(
-                        unit, self.blobs[unit.key]
-                    ),
+                    layout_model.validate_assembled_blob(unit, self.blobs[unit.key]),
                     self.blobs[unit.key],
                 )
 
     def test_patcher_accepts_calibration_changes_and_recalculates_checksums(self):
         self.assertTrue(checksums.verify(self.tuned).valid)
         self.assertTrue(checksums.verify(self.result.data).valid)
-        self.assertNotEqual(
-            self.result.source_sha256, self.result.output_sha256
-        )
+        self.assertNotEqual(self.result.source_sha256, self.result.output_sha256)
         self.assertGreater(self.result.final_changed_bytes, 0)
         self.assertGreater(self.result.checksum_changed_bytes, 0)
 
@@ -83,9 +72,7 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         permitted.update(checksums.checksum_byte_offsets())
         changed_outside = {
             offset
-            for offset, (source, output) in enumerate(
-                zip(self.tuned, self.result.data)
-            )
+            for offset, (source, output) in enumerate(zip(self.tuned, self.result.data))
             if source != output and offset not in permitted
         }
         self.assertEqual(changed_outside, set())
@@ -105,22 +92,17 @@ class ApplyMapSwitchingTest(unittest.TestCase):
             0x1219E,
         ):
             with self.subTest(offset=offset):
-                self.assertEqual(
-                    self.result.data[offset], self.tuned[offset]
-                )
+                self.assertEqual(self.result.data[offset], self.tuned[offset])
 
     def test_maps_two_through_five_start_as_input_map_one(self):
         for family in self.layout.families:
             source = self.tuned[
-                family.canonical_address :
-                family.canonical_address + family.byte_length
+                family.canonical_address : family.canonical_address + family.byte_length
             ]
             for slot, address in enumerate(family.copies, 2):
                 with self.subTest(family=family.key, slot=slot):
                     self.assertEqual(
-                        self.result.data[
-                            address : address + family.byte_length
-                        ],
+                        self.result.data[address : address + family.byte_length],
                         source,
                     )
 
@@ -128,9 +110,7 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         for hook in self.layout.hooks:
             with self.subTest(hook=hook.key):
                 actual = int.from_bytes(
-                    self.result.data[
-                        hook.address : hook.address + hook.width
-                    ],
+                    self.result.data[hook.address : hook.address + hook.width],
                     self.layout.byte_order,
                 )
                 self.assertEqual(actual, hook.replacement)
@@ -141,56 +121,36 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         corrupt = bytearray(self.tuned)
         corrupt[0x8725] ^= 0x01
         with self.assertRaisesRegex(patcher.PatchError, "checksum mismatch"):
-            patcher.patch_image(
-                corrupt, self.layout, self.blobs, "bad checksum"
-            )
+            patcher.patch_image(corrupt, self.layout, self.blobs, "bad checksum")
 
     def test_changed_read_only_anchor_is_rejected(self):
         corrupt = bytearray(self.tuned)
         corrupt[0x29CC] ^= 0x01
         corrupt = checksums.recalculate(corrupt)
-        with self.assertRaisesRegex(
-            patcher.PatchError, "startup_clear_start_stock"
-        ):
-            patcher.patch_image(
-                corrupt, self.layout, self.blobs, "changed anchor"
-            )
+        with self.assertRaisesRegex(patcher.PatchError, "startup_clear_start_stock"):
+            patcher.patch_image(corrupt, self.layout, self.blobs, "changed anchor")
 
     def test_changed_protected_upper_rom_is_rejected(self):
         corrupt = bytearray(self.tuned)
         corrupt[0x30000] ^= 0x01
         corrupt = checksums.recalculate(corrupt)
-        with self.assertRaisesRegex(
-            patcher.PatchError, "protected upper ROM differs"
-        ):
-            patcher.patch_image(
-                corrupt, self.layout, self.blobs, "changed code"
-            )
+        with self.assertRaisesRegex(patcher.PatchError, "protected upper ROM differs"):
+            patcher.patch_image(corrupt, self.layout, self.blobs, "changed code")
 
     def test_changed_vector_prefix_is_rejected(self):
         corrupt = bytearray(self.tuned)
         corrupt[0x100] ^= 0x01
         self.assertTrue(checksums.verify(corrupt).valid)
-        with self.assertRaisesRegex(
-            patcher.PatchError, "protected ROM differs"
-        ):
-            patcher.patch_image(
-                corrupt, self.layout, self.blobs, "changed vector prefix"
-            )
+        with self.assertRaisesRegex(patcher.PatchError, "protected ROM differs"):
+            patcher.patch_image(corrupt, self.layout, self.blobs, "changed vector prefix")
 
     def test_occupied_allocation_and_already_patched_rom_are_rejected(self):
         occupied = bytearray(self.tuned)
         occupied[self.layout.claimed_rom.start] = 0x00
         occupied = checksums.recalculate(occupied)
-        with self.assertRaisesRegex(
-            patcher.PatchError, "claimed ROM is not erased"
-        ):
-            patcher.patch_image(
-                occupied, self.layout, self.blobs, "occupied allocation"
-            )
-        with self.assertRaisesRegex(
-            patcher.PatchError, "claimed ROM is not erased"
-        ):
+        with self.assertRaisesRegex(patcher.PatchError, "claimed ROM is not erased"):
+            patcher.patch_image(occupied, self.layout, self.blobs, "occupied allocation")
+        with self.assertRaisesRegex(patcher.PatchError, "claimed ROM is not erased"):
             patcher.patch_image(
                 self.result.data,
                 self.layout,
@@ -202,32 +162,18 @@ class ApplyMapSwitchingTest(unittest.TestCase):
         corrupt = bytearray(self.tuned)
         corrupt[layout_model.COMPATIBLE_IDENTITY_START] ^= 0x01
         corrupt = checksums.recalculate(corrupt)
-        with self.assertRaisesRegex(
-            patcher.PatchError, "calibration identity"
-        ):
-            patcher.patch_image(
-                corrupt, self.layout, self.blobs, "wrong identity"
-            )
+        with self.assertRaisesRegex(patcher.PatchError, "calibration identity"):
+            patcher.patch_image(corrupt, self.layout, self.blobs, "wrong identity")
 
     def test_output_and_md5_sidecar_are_idempotent_and_never_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:
             output = Path(directory) / "image-map-switching.bin"
-            self.assertTrue(
-                patcher.write_output(output, self.result.data)
-            )
-            self.assertFalse(
-                patcher.write_output(output, self.result.data)
-            )
-            self.assertTrue(
-                patcher.write_md5_sidecar(output, self.result.data)
-            )
-            self.assertFalse(
-                patcher.write_md5_sidecar(output, self.result.data)
-            )
+            self.assertTrue(patcher.write_output(output, self.result.data))
+            self.assertFalse(patcher.write_output(output, self.result.data))
+            self.assertTrue(patcher.write_md5_sidecar(output, self.result.data))
+            self.assertFalse(patcher.write_md5_sidecar(output, self.result.data))
             output.write_bytes(b"different")
-            with self.assertRaisesRegex(
-                patcher.PatchError, "existing output differs"
-            ):
+            with self.assertRaisesRegex(patcher.PatchError, "existing output differs"):
                 patcher.write_output(output, self.result.data)
 
     def test_default_output_path_is_adjacent_and_non_destructive(self):
@@ -256,8 +202,11 @@ class ApplyMapSwitchingTest(unittest.TestCase):
                 sidecar = Path(f"{output}.md5")
                 sidecar.write_bytes(b"foreign MD5")
                 error = io.StringIO()
-                with (mock.patch.object(module, "patch_image", return_value=result),
-                      contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(error)):
+                with (
+                    mock.patch.object(module, "patch_image", return_value=result),
+                    contextlib.redirect_stdout(io.StringIO()),
+                    contextlib.redirect_stderr(error),
+                ):
                     with self.assertRaises(SystemExit) as stopped:
                         module.main([str(input_path), "--output", str(output)])
                 self.assertEqual(stopped.exception.code, 2)
@@ -336,9 +285,7 @@ class ArtifactPublicationTest(unittest.TestCase):
                 with mock.patch.object(patcher.os, "link", side_effect=publish):
                     with self.assertRaisesRegex(OSError, "publication failure"):
                         patcher.write_output_with_md5(output, self.image)
-                self.assertEqual(
-                    list(Path(directory).iterdir()), [sidecar] if existing else []
-                )
+                self.assertEqual(list(Path(directory).iterdir()), [sidecar] if existing else [])
                 self.assertTrue(patcher.write_output_with_md5(output, self.image))
 
     def test_foreign_sidecar_prevents_rom_publication(self):

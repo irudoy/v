@@ -8,27 +8,77 @@ from kb import l0_store, l0graph, repo
 from kb.refs import location_ref, symbol_ref
 
 BENCH = "tools/kb/bench.toml"
-LINK_TYPES = ("WRITER", "READER", "INPUT", "COPY", "INDEX", "AXIS", "LOOKUP", "SELECTOR",
-              "THRESHOLD", "BASE", "TARGET", "SOURCE", "MONITOR", "DEPENDS")
+LINK_TYPES = (
+    "WRITER",
+    "READER",
+    "INPUT",
+    "COPY",
+    "INDEX",
+    "AXIS",
+    "LOOKUP",
+    "SELECTOR",
+    "THRESHOLD",
+    "BASE",
+    "TARGET",
+    "SOURCE",
+    "MONITOR",
+    "DEPENDS",
+)
 # "<owner> FORWARD[type] <to>" and "<to> BACKWARD[type] <owner>" for a link
 # stored at its owner.
 FORWARD = {
-    "WRITER": "written by", "READER": "read by", "INPUT": "computed from", "COPY": "copy of",
-    "INDEX": "indexed by", "AXIS": "has axis", "LOOKUP": "lookup of", "SELECTOR": "selected by",
-    "THRESHOLD": "compares with", "BASE": "based at", "TARGET": "points at", "SOURCE": "returns",
-    "MONITOR": "set by", "DEPENDS": "depends on", "CITES": "cites", "OBSERVES": "observes",
-    "CARRIES": "carries", "SERVES": "serves", "TARGETS": "targets", "BLOCK": "in block",
-    "STAGE": "in stage", "REGISTER": "registers", "FUNCTION": "functions", "OUTPUT": "computes",
+    "WRITER": "written by",
+    "READER": "read by",
+    "INPUT": "computed from",
+    "COPY": "copy of",
+    "INDEX": "indexed by",
+    "AXIS": "has axis",
+    "LOOKUP": "lookup of",
+    "SELECTOR": "selected by",
+    "THRESHOLD": "compares with",
+    "BASE": "based at",
+    "TARGET": "points at",
+    "SOURCE": "returns",
+    "MONITOR": "set by",
+    "DEPENDS": "depends on",
+    "CITES": "cites",
+    "OBSERVES": "observes",
+    "CARRIES": "carries",
+    "SERVES": "serves",
+    "TARGETS": "targets",
+    "BLOCK": "in block",
+    "STAGE": "in stage",
+    "REGISTER": "registers",
+    "FUNCTION": "functions",
+    "OUTPUT": "computes",
     "REQUIRES": "requires",
 }
 BACKWARD = {
-    "WRITER": "writes", "READER": "reads", "INPUT": "input of", "COPY": "copied to",
-    "INDEX": "indexes", "AXIS": "axis of", "LOOKUP": "looked up into", "SELECTOR": "selects",
-    "THRESHOLD": "threshold of", "BASE": "base of", "TARGET": "target of", "SOURCE": "source of",
-    "MONITOR": "sets", "DEPENDS": "needed by", "CITES": "cited by", "OBSERVES": "observed by",
-    "CARRIES": "carried by", "SERVES": "served by", "TARGETS": "targeted by", "BLOCK": "holds",
-    "STAGE": "holds", "REGISTER": "register of", "FUNCTION": "function of",
-    "OUTPUT": "output of", "REQUIRES": "required by",
+    "WRITER": "writes",
+    "READER": "reads",
+    "INPUT": "input of",
+    "COPY": "copied to",
+    "INDEX": "indexes",
+    "AXIS": "axis of",
+    "LOOKUP": "looked up into",
+    "SELECTOR": "selects",
+    "THRESHOLD": "threshold of",
+    "BASE": "base of",
+    "TARGET": "target of",
+    "SOURCE": "source of",
+    "MONITOR": "sets",
+    "DEPENDS": "needed by",
+    "CITES": "cited by",
+    "OBSERVES": "observed by",
+    "CARRIES": "carried by",
+    "SERVES": "served by",
+    "TARGETS": "targeted by",
+    "BLOCK": "holds",
+    "STAGE": "holds",
+    "REGISTER": "register of",
+    "FUNCTION": "function of",
+    "OUTPUT": "output of",
+    "REQUIRES": "required by",
 }
 # The `to` end of a reader link depends on its owner; for every other type the
 # owner depends on `to`. A `depends` link takes its direction from its legacy
@@ -42,20 +92,59 @@ MODE_NAMES = {"read": "load", "write": "store", "read_write": "update"}
 STORE_MODES = {"store", "update"}
 LOAD_MODES = {"load", "update", "data", "param", "copy"}
 SHAPE_KEYS = {
-    "ram": ("width", "signed", "unit"), "reg": ("width", "signed", "unit"),
-    "tbl": ("cols", "rows", "storage"), "axis": ("points", "storage", "quantity"),
-    "fn": ("role",), "const": ("width", "count", "storage"), "hook": ("width",),
-    "did": ("number", "width"), "dtc": ("code", "group"),
+    "ram": ("width", "signed", "unit"),
+    "reg": ("width", "signed", "unit"),
+    "tbl": ("cols", "rows", "storage"),
+    "axis": ("points", "storage", "quantity"),
+    "fn": ("role",),
+    "const": ("width", "count", "storage"),
+    "hook": ("width",),
+    "did": ("number", "width"),
+    "dtc": ("code", "group"),
 }
-FACT_KEYS = ("unit", "scale", "to_raw", "scale_level", "access", "contract", "contract_level",
-             "disabled", "index", "attribute")
+FACT_KEYS = (
+    "unit",
+    "scale",
+    "to_raw",
+    "scale_level",
+    "access",
+    "contract",
+    "contract_level",
+    "disabled",
+    "index",
+    "attribute",
+)
 # Keys that a symbol states for its own layout: the images it applies to and
 # the overrides of the keys of its meaning.
-SYMBOL_KEYS = ("images", "width", "signed", "storage", "cols", "rows", "points", "count",
-               "quantity", "unit", "scale", "to_raw", "scale_level", "index", "attribute",
-               "interp", "editor", "bit")
-STORAGE_BYTES = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4,
-                 "float32": 4}
+SYMBOL_KEYS = (
+    "images",
+    "width",
+    "signed",
+    "storage",
+    "cols",
+    "rows",
+    "points",
+    "count",
+    "quantity",
+    "unit",
+    "scale",
+    "to_raw",
+    "scale_level",
+    "index",
+    "attribute",
+    "interp",
+    "editor",
+    "bit",
+)
+STORAGE_BYTES = {
+    "uint8": 1,
+    "int8": 1,
+    "uint16": 2,
+    "int16": 2,
+    "uint32": 4,
+    "int32": 4,
+    "float32": 4,
+}
 HUB_PERCENTILE = 99
 # Shortest paths that `kb path` ranks before it prints the first `--limit`.
 PATH_CANDIDATES = 64
@@ -65,6 +154,7 @@ EVIDENCE_KEYS = ("supports", "at", "to", "relies", "count", "value", "mode", "pa
 
 
 # Text ------------------------------------------------------------------------------
+
 
 def field(label, value):
     """One labelled line of an answer."""
@@ -78,7 +168,7 @@ def headline(node, limit=96):
     text = node.get("title") or node.get("summary") or ""
     if not node.get("title"):
         text = SENTENCE.split(text, maxsplit=1)[0]
-    return text if len(text) <= limit else text[:limit - 3].rstrip() + "..."
+    return text if len(text) <= limit else text[: limit - 3].rstrip() + "..."
 
 
 def merged(symbol, meaning):
@@ -176,8 +266,11 @@ def evidence_lines(items, names=None, limit=8):
     for item in items:
         if names and item.get("to") in names:
             item = {**item, "to": names[item["to"]]}
-        rest = tuple((key, str(item.get(key))) for key in ("kind",) + EVIDENCE_KEYS
-                     if key != "at" and item.get(key) not in (None, ""))
+        rest = tuple(
+            (key, str(item.get(key)))
+            for key in ("kind",) + EVIDENCE_KEYS
+            if key != "at" and item.get(key) not in (None, "")
+        )
         groups.setdefault(rest, []).append(item.get("at"))
     lines = []
     for rest, places in groups.items():
@@ -201,19 +294,27 @@ def hexes(sites, limit=6):
 
 # Graph reads -------------------------------------------------------------------------
 
+
 def symbol_names(graph, keys):
     """{symbol key: full reference} of the keys that name symbols."""
     if not keys:
         return {}
-    return {row["s"]["key"]: symbol_ref(row["s"]) for row in graph.run(
-        "MATCH (s:Kb:Symbol) WHERE s.key IN $keys RETURN s", keys=sorted(keys))}
+    return {
+        row["s"]["key"]: symbol_ref(row["s"])
+        for row in graph.run("MATCH (s:Kb:Symbol) WHERE s.key IN $keys RETURN s", keys=sorted(keys))
+    }
 
 
 def symbols_at(graph, layout, address):
-    return [(row["s"], row["m"]) for row in graph.run(
-        "MATCH (s:Kb:Symbol {layout: $layout, address: $address}) "
-        "OPTIONAL MATCH (m:Kb:Meaning)-[:HAS]->(s) RETURN s, m ORDER BY s.kind",
-        layout=layout, address=address)]
+    return [
+        (row["s"], row["m"])
+        for row in graph.run(
+            "MATCH (s:Kb:Symbol {layout: $layout, address: $address}) "
+            "OPTIONAL MATCH (m:Kb:Meaning)-[:HAS]->(s) RETURN s, m ORDER BY s.kind",
+            layout=layout,
+            address=address,
+        )
+    ]
 
 
 def symbol_links(graph, key):
@@ -227,7 +328,8 @@ def symbol_links(graph, key):
         "RETURN 'in' AS dir, type(r) AS type, null AS verified, null AS role, o AS other "
         "UNION ALL MATCH (s:Kb:Symbol {key: $key})<-[:HAS]-(:Kb:Meaning)<-[r]-(o:Kb:Entity) "
         "RETURN 'in' AS dir, type(r) AS type, null AS verified, null AS role, o AS other",
-        key=key)
+        key=key,
+    )
     return rows
 
 
@@ -238,7 +340,9 @@ def meaning_links(graph, key):
         "UNION ALL MATCH (m:Kb:Meaning {key: $key})<-[r]-(o:Kb:Meaning) "
         "RETURN 'in' AS dir, type(r) AS type, properties(r) AS props, o AS other "
         "UNION ALL MATCH (m:Kb:Meaning {key: $key})<-[r]-(o:Kb:Entity) "
-        "RETURN 'in' AS dir, type(r) AS type, properties(r) AS props, o AS other", key=key)
+        "RETURN 'in' AS dir, type(r) AS type, properties(r) AS props, o AS other",
+        key=key,
+    )
     return rows
 
 
@@ -287,22 +391,32 @@ def accessors(graph, layout, address, root=repo.ROOT):
         "OPTIONAL MATCH (s:Kb:Symbol {kind: 'fn'})-[:AT]->(f) "
         "RETURN f.key AS function, f.address AS address, a.producer AS producer, "
         "a.modes AS modes, s AS symbol",
-        key=location_ref(layout, address))
+        key=location_ref(layout, address),
+    )
     if not rows:
         return []
     has_inline_sites = any("sites" in row for row in rows)
     by_func = None if has_inline_sites else l0graph.access_sites(layout, root).get(address, {})
     found = {}
     for row in rows:
-        entry = found.setdefault(row["function"], {
-            "function": row["function"], "address": row["address"], "symbol": row["symbol"],
-            "producers": set(), "modes": set(), "sites": {}})
+        entry = found.setdefault(
+            row["function"],
+            {
+                "function": row["function"],
+                "address": row["address"],
+                "symbol": row["symbol"],
+                "producers": set(),
+                "modes": set(),
+                "sites": {},
+            },
+        )
         entry["producers"].add(row["producer"])
         entry["modes"].update(MODE_NAMES.get(mode, mode) for mode in row["modes"] or ())
         if has_inline_sites:
             for site in row.get("sites") or ():
                 entry["sites"].setdefault(site["site"], set()).add(
-                    MODE_NAMES.get(site["mode"], site["mode"]))
+                    MODE_NAMES.get(site["mode"], site["mode"])
+                )
     if by_func is not None:
         for entry in found.values():
             for site, mode in by_func.get(entry["address"], ()):
@@ -349,7 +463,8 @@ def function_facts(graph, layout, address):
         "OPTIONAL MATCH (f)-[d:CALL]->(h:Kb:Function) WITH f, callers, count(h) AS callees "
         "OPTIONAL MATCH (f)-[a:ACCESS]->(l:Kb:Location) "
         "RETURN f, callers, callees, count(DISTINCT l) AS locations",
-        key=location_ref(layout, address))
+        key=location_ref(layout, address),
+    )
     return rows[0] if rows else None
 
 
@@ -358,16 +473,20 @@ def callers(graph, layout, address):
         "MATCH (:Kb:Function {key: $key})<-[c:CALL]-(g:Kb:Function) "
         "OPTIONAL MATCH (s:Kb:Symbol {kind: 'fn'})-[:AT]->(g) "
         "RETURN g.key AS function, g.address AS address, c.sites AS sites, s AS symbol "
-        "ORDER BY g.address", key=location_ref(layout, address))
+        "ORDER BY g.address",
+        key=location_ref(layout, address),
+    )
 
 
 def location_node(graph, layout, address):
-    rows = graph.run("MATCH (l:Kb:Location {key: $key}) RETURN l",
-                     key=location_ref(layout, address))
+    rows = graph.run(
+        "MATCH (l:Kb:Location {key: $key}) RETURN l", key=location_ref(layout, address)
+    )
     return rows[0]["l"] if rows else None
 
 
 # L0 files ------------------------------------------------------------------------------
+
 
 def instructions_at(layout, address, root=repo.ROOT):
     """(function entry, ordinal, instruction) of every L0 function whose body
@@ -401,7 +520,10 @@ def containing_datum(graph, layout, address):
         "MATCH (s:Kb:Symbol {layout: $layout}) WHERE s.kind IN ['tbl', 'axis', 'const'] "
         "AND s.address < $address AND s.address >= $low "
         "OPTIONAL MATCH (m:Kb:Meaning)-[:HAS]->(s) RETURN s, m ORDER BY s.address DESC LIMIT 16",
-        layout=layout, address=address, low=address - 0x1000)
+        layout=layout,
+        address=address,
+        low=address - 0x1000,
+    )
     for row in rows:
         keys = merged(row["s"], row["m"])
         size = STORAGE_BYTES.get(keys.get("storage"), 1)
@@ -420,9 +542,11 @@ def allocations_at(graph, layout, address):
     hold an address."""
     found = []
     for row in graph.run(
-            "MATCH (f:Kb:Entity {kind: 'feature'})-[t:TARGETS]->(:Kb:Layout {key: $layout}) "
-            "WHERE t.allocations IS NOT NULL RETURN f.slug AS feature, "
-            "t.allocations AS allocations ORDER BY feature", layout=layout):
+        "MATCH (f:Kb:Entity {kind: 'feature'})-[t:TARGETS]->(:Kb:Layout {key: $layout}) "
+        "WHERE t.allocations IS NOT NULL RETURN f.slug AS feature, "
+        "t.allocations AS allocations ORDER BY feature",
+        layout=layout,
+    ):
         for name, entry in sorted(row["allocations"].items()):
             start = int(entry["address"], 16)
             if start <= address < start + entry["width"]:
@@ -435,5 +559,8 @@ def neighbours(graph, layout, address):
         "MATCH (s:Kb:Symbol {layout: $layout}) WHERE s.address < $address "
         "RETURN s ORDER BY s.address DESC LIMIT 1 "
         "UNION ALL MATCH (s:Kb:Symbol {layout: $layout}) WHERE s.address > $address "
-        "RETURN s ORDER BY s.address LIMIT 1", layout=layout, address=address)
+        "RETURN s ORDER BY s.address LIMIT 1",
+        layout=layout,
+        address=address,
+    )
     return [row["s"] for row in rows]

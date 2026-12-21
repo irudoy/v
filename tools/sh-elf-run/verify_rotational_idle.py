@@ -66,12 +66,10 @@ def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> byte
     pad = addr & 3
     prefix = ".section .text\n" + (".word 0x0009\n" if pad == 2 else "")
     src.write_text(prefix + asm_text + "\n", encoding="utf-8")
-    base_verifier.run_command([
-        base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)
-    ])
-    base_verifier.run_command([
-        base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)
-    ])
+    base_verifier.run_command([base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)])
+    base_verifier.run_command(
+        [base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)]
+    )
     return raw.read_bytes()[pad:]
 
 
@@ -298,9 +296,7 @@ def assemble_all_units(layout, parsed_by_unit, build_dir: Path, verbose=False):
                 f"{unit.key}: GNU sh-elf-as output differs from tracked payload"
             )
         if digest != unit.expected_sha256:
-            raise VerificationError(
-                f"{unit.key}: GNU SHA-256 {digest} != {unit.expected_sha256}"
-            )
+            raise VerificationError(f"{unit.key}: GNU SHA-256 {digest} != {unit.expected_sha256}")
         assembled[unit.key] = blob
         if verbose:
             print(f"assembled {unit.key}: {len(blob)} bytes sha256={digest}")
@@ -320,9 +316,7 @@ def verify_composed_startup_chain(
     lc_parsed = launch_control_assembly.validate_assembly_sources(
         launch_control_layout.load_layout()
     )
-    ct_parsed = can_telemetry_assembly.validate_assembly_sources(
-        can_telemetry_layout.load_layout()
-    )
+    ct_parsed = can_telemetry_assembly.validate_assembly_sources(can_telemetry_layout.load_layout())
 
     fixture = bytearray(composition_data)
     base_verifier.relocate_assembly_ram_literals(fixture, ms_parsed, keep_mmio=True)
@@ -375,39 +369,59 @@ def verify_composed_startup_chain(
     fixture_path = build_dir / "composed-startup.sim-fixture"
     rom_obj = build_dir / "composed-startup-rom.o"
     fixture_path.write_bytes(bytes(fixture))
-    base_verifier.run_command([
-        base_verifier.OBJCOPY,
-        "-I", "binary",
-        "-O", "elf32-sh",
-        "-B", "sh",
-        "--rename-section", ".data=.rom,alloc,load,code,data,contents",
-        str(fixture_path),
-        str(rom_obj),
-    ])
+    base_verifier.run_command(
+        [
+            base_verifier.OBJCOPY,
+            "-I",
+            "binary",
+            "-O",
+            "elf32-sh",
+            "-B",
+            "sh",
+            "--rename-section",
+            ".data=.rom,alloc,load,code,data,contents",
+            str(fixture_path),
+            str(rom_obj),
+        ]
+    )
 
     invoke_obj = build_dir / "invoke.o"
     elf_path = build_dir / "composed_startup_harness.elf"
-    base_verifier.run_command([
-        base_verifier.GCC,
-        "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-        f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
-        "-Wl,--section-start=.rom=0",
-        "-o", str(elf_path),
-        str(COMPOSED_STARTUP_HARNESS_SOURCE), str(invoke_obj), str(rom_obj),
-    ], timeout=120)
+    base_verifier.run_command(
+        [
+            base_verifier.GCC,
+            "-m2e",
+            "-mb",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
+            "-Wl,--section-start=.rom=0",
+            "-o",
+            str(elf_path),
+            str(COMPOSED_STARTUP_HARNESS_SOURCE),
+            str(invoke_obj),
+            str(rom_obj),
+        ],
+        timeout=120,
+    )
     try:
         require_separate_storage(elf_path, ((base_verifier.TEST_RAM_BASE, 65536),))
     except (ELFStorageError, OSError) as error:
         raise VerificationError(f"composed startup ELF storage: {error}") from error
 
     trace_path = build_dir / "composed_startup.pc-trace"
-    trace_ranges = ",".join((
-        "d22a0:d2300",
-        "d38a0:d38fc",
-        "d42f0:d4340",
-        "d7330:d73c0",
-        "d8100:d8130",
-    ))
+    trace_ranges = ",".join(
+        (
+            "d22a0:d2300",
+            "d38a0:d38fc",
+            "d42f0:d4340",
+            "d7330:d73c0",
+            "d8100:d8130",
+        )
+    )
     env = {
         **os.environ,
         "VQ_SH_PC_TRACE_FILE": str(trace_path),
@@ -448,9 +462,7 @@ def verify_composed_startup_chain(
         if addr not in executed_pcs
     ]
     if missing:
-        raise VerificationError(
-            f"composed startup chain missed entries: {', '.join(missing)}"
-        )
+        raise VerificationError(f"composed startup chain missed entries: {', '.join(missing)}")
 
 
 def verify(verbose=False, check_toolchain=True) -> dict:
@@ -480,30 +492,54 @@ def verify(verbose=False, check_toolchain=True) -> dict:
         fixture_path = build_dir / "rotational-idle.sim-fixture"
         rom_obj = build_dir / "rotational-idle-rom.o"
         fixture_path.write_bytes(bytes(fixture))
-        base_verifier.run_command([
-            base_verifier.OBJCOPY,
-            "-I", "binary",
-            "-O", "elf32-sh",
-            "-B", "sh",
-            "--rename-section", ".data=.rom,alloc,load,code,data,contents",
-            str(fixture_path),
-            str(rom_obj),
-        ])
+        base_verifier.run_command(
+            [
+                base_verifier.OBJCOPY,
+                "-I",
+                "binary",
+                "-O",
+                "elf32-sh",
+                "-B",
+                "sh",
+                "--rename-section",
+                ".data=.rom,alloc,load,code,data,contents",
+                str(fixture_path),
+                str(rom_obj),
+            ]
+        )
 
         invoke_obj = build_dir / "invoke.o"
         elf_path = build_dir / "rotational_idle_harness.elf"
-        base_verifier.run_command([
-            base_verifier.AS, "--big", "--isa=sh2e",
-            "-o", str(invoke_obj), str(TOOL_DIR / "invoke.s"),
-        ])
-        base_verifier.run_command([
-            base_verifier.GCC,
-            "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-            f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
-            "-Wl,--section-start=.rom=0",
-            "-o", str(elf_path),
-            str(HARNESS_SOURCE), str(invoke_obj), str(rom_obj),
-        ], timeout=120)
+        base_verifier.run_command(
+            [
+                base_verifier.AS,
+                "--big",
+                "--isa=sh2e",
+                "-o",
+                str(invoke_obj),
+                str(TOOL_DIR / "invoke.s"),
+            ]
+        )
+        base_verifier.run_command(
+            [
+                base_verifier.GCC,
+                "-m2e",
+                "-mb",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
+                "-Wl,--section-start=.rom=0",
+                "-o",
+                str(elf_path),
+                str(HARNESS_SOURCE),
+                str(invoke_obj),
+                str(rom_obj),
+            ],
+            timeout=120,
+        )
         try:
             require_separate_storage(elf_path, ((base_verifier.TEST_RAM_BASE, 65536),))
         except (ELFStorageError, OSError) as error:
@@ -517,7 +553,11 @@ def verify(verbose=False, check_toolchain=True) -> dict:
             "VQ_SH_PC_TRACE_RANGES": f"{layout.owned_rom.start:x}:{layout.owned_rom.end:x}",
         }
         result = base_verifier.run_command(
-            [base_verifier.RUN, f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k", str(elf_path)],
+            [
+                base_verifier.RUN,
+                f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k",
+                str(elf_path),
+            ],
             timeout=120,
             env=env,
         )

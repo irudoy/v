@@ -9,6 +9,7 @@ _LOCK = RLock()
 
 def allocation_phase(function):
     """Run one independent phase with automatic GC paused, then restore its caller."""
+
     @wraps(function)
     def call(*args, **kwargs):
         with _LOCK:
@@ -18,4 +19,5 @@ def allocation_phase(function):
                 return function(*args, **kwargs)
             finally:
                 (gc.enable if collecting else gc.disable)()
+
     return call

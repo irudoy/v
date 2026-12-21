@@ -15,23 +15,28 @@ def ledger():
 def _require_both_state_spans(actual):
     assert sorted(
         (item.span.start, item.span.end)
-        for item in actual.active_ram if item.owner == "rolling_launch"
+        for item in actual.active_ram
+        if item.owner == "rolling_launch"
     ) == [
         (0xFFFF5D40, 0xFFFF5D6C),
         (0xFFFF6100, 0xFFFF6120),
         (0xFFFF6120, 0xFFFF6140),
     ]
-    reservations.validate_ledger(replace(
-        actual, active_ram=tuple(reversed(actual.active_ram)),
-        future_ram=tuple(reversed(actual.future_ram)),
-        future_rom=tuple(reversed(actual.future_rom)),
-    ))
+    reservations.validate_ledger(
+        replace(
+            actual,
+            active_ram=tuple(reversed(actual.active_ram)),
+            future_ram=tuple(reversed(actual.future_ram)),
+            future_rom=tuple(reversed(actual.future_rom)),
+        )
+    )
 
 
 def test_abi_only_ledger_checks_both_rolling_launch_state_spans(monkeypatch):
     layout = launch_control_layout.load_layout()
     monkeypatch.setattr(
-        reservations.launch_control_layout, "load_layout",
+        reservations.launch_control_layout,
+        "load_layout",
         lambda: replace(layout, payloads_ready=False),
     )
 
@@ -73,7 +78,8 @@ def test_active_state_cannot_omit_the_extension(ledger):
 def test_same_owner_active_and_future_spans_cannot_overlap(ledger):
     rows = tuple(
         replace(item, span=replace(item.span, start=0xFFFF6130))
-        if item.span.start == 0xFFFF6140 else item
+        if item.span.start == 0xFFFF6140
+        else item
         for item in ledger.future_ram
     )
     with pytest.raises(ValueError, match="all RAM: rolling_launch overlaps rolling_launch"):
@@ -83,7 +89,8 @@ def test_same_owner_active_and_future_spans_cannot_overlap(ledger):
 def test_ram_reserve_must_stay_inside_proven_free_space(ledger):
     rows = tuple(
         replace(item, span=replace(item.span, end=0xFFFF7001))
-        if item.span.end == 0xFFFF7000 else item
+        if item.span.end == 0xFFFF7000
+        else item
         for item in ledger.future_ram
     )
     with pytest.raises(ValueError, match="RAM lies outside the free range"):
@@ -93,7 +100,8 @@ def test_ram_reserve_must_stay_inside_proven_free_space(ledger):
 def test_live_tuning_rom_reserve_cannot_drift_from_layout(ledger):
     rows = tuple(
         replace(item, span=replace(item.span, start=0x000DB010))
-        if item.owner == "live_tuning" else item
+        if item.owner == "live_tuning"
+        else item
         for item in ledger.future_rom
     )
     with pytest.raises(ValueError, match="Live Tuning ROM reserve differs"):
@@ -103,7 +111,8 @@ def test_live_tuning_rom_reserve_cannot_drift_from_layout(ledger):
 def test_live_tuning_claimed_rom_blocks_overlapping_future_reserve(ledger):
     rows = tuple(
         replace(item, span=replace(item.span, start=0x000DA000, end=0x000DA100))
-        if item.owner == "rolling_launch" else item
+        if item.owner == "rolling_launch"
+        else item
         for item in ledger.future_rom
     )
     with pytest.raises(ValueError, match="ROM reserve overlaps active write"):
@@ -117,14 +126,18 @@ def test_additional_can_rom_span_cannot_hide_behind_the_declared_reserve(ledger)
         reservations.validate_ledger(replace(ledger, future_rom=(extra,) + ledger.future_rom))
 
 
-@pytest.mark.parametrize("start,end,message", (
-    (0, 4, "ROM reserve lies outside free ROM"),
-    (0xD9E80, 0xDA000, "ROM reserve overlaps active write"),
-))
+@pytest.mark.parametrize(
+    "start,end,message",
+    (
+        (0, 4, "ROM reserve lies outside free ROM"),
+        (0xD9E80, 0xDA000, "ROM reserve overlaps active write"),
+    ),
+)
 def test_abi_only_layout_still_checks_rom_bounds_and_writes(ledger, start, end, message):
     rows = tuple(
         replace(item, span=replace(item.span, start=start, end=end))
-        if item.owner == "rolling_launch" else item
+        if item.owner == "rolling_launch"
+        else item
         for item in ledger.future_rom
     )
     with pytest.raises(ValueError, match=message):

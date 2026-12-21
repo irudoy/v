@@ -95,16 +95,17 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
     nfind, nmanual = findings
     d2 = sum(1 for i in interps.values() if i["dims"] == 2)
     callsites = {row["callsite"] for row in rows}
-    projected = {
-        (row["accessor"], row["callsite"], row["base"])
-        for row in accesses
-    }
+    projected = {(row["accessor"], row["callsite"], row["base"]) for row in accesses}
     print(f"censuses: {', '.join(sorted(os.path.basename(p) for p in taken))}")
-    print(f"CSV: {len(rows)} rows for {len(callsites)} call sites, "
-          f"{len(set(kernels.values()))} cores, {len(kernels)} entries")
-    print(f"Layer: {len(maps)} maps, {len(axes)} axes, {len(interps)} interpolation nodes "
-          f"({d2} 2D entries), {len(accesses)} access rows / "
-          f"{len(projected)} unique")
+    print(
+        f"CSV: {len(rows)} rows for {len(callsites)} call sites, "
+        f"{len(set(kernels.values()))} cores, {len(kernels)} entries"
+    )
+    print(
+        f"Layer: {len(maps)} maps, {len(axes)} axes, {len(interps)} interpolation nodes "
+        f"({d2} 2D entries), {len(accesses)} access rows / "
+        f"{len(projected)} unique"
+    )
     if dropped:
         print(f"  r6 at 1D entries not treated as an axis: {dropped} values (not a call argument)")
 
@@ -124,13 +125,17 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
     if not shared:
         print(f"  table censuses are disjoint ({len(per_table)} bases)")
 
-    print(f"  manual layer: {nfind} findings, of which {nmanual} declare a map outside "
-          f"access models; {naxes} axes annotated")
+    print(
+        f"  manual layer: {nfind} findings, of which {nmanual} declare a map outside "
+        f"access models; {naxes} axes annotated"
+    )
     scaled = sum(1 for m in maps.values() if m["scale_expr"])
     named = sum(1 for m in maps.values() if m["semantics"])
     both = sum(1 for m in maps.values() if m["semantics"] and m["scale_expr"])
-    print(f"  interpretable (semantics + scaling): {both} maps; semantics on {named}, "
-          f"scaling on {scaled}")
+    print(
+        f"  interpretable (semantics + scaling): {both} maps; semantics on {named}, "
+        f"scaling on {scaled}"
+    )
     lvl = {}
     for m in maps.values():
         lvl[m["confidence"]] = lvl.get(m["confidence"], 0) + 1
@@ -143,48 +148,58 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
     # Sites where an operand did not reduce to one value: fallback recovered one path or no
     # value. These feed Stage 6 because branching selects the operand.
     sel = [a for a in accesses if a["kind"] == "sp"]
-    sel_projected = {
-        (a["accessor"], a["callsite"], a["base"])
-        for a in sel
-    }
-    print(f"  base not reduced by the decompiler (kind=sp): {len(sel)} rows / "
-          f"{len(sel_projected)} unique accesses - Stage 6 input")
+    sel_projected = {(a["accessor"], a["callsite"], a["base"]) for a in sel}
+    print(
+        f"  base not reduced by the decompiler (kind=sp): {len(sel)} rows / "
+        f"{len(sel_projected)} unique accesses - Stage 6 input"
+    )
     axsel = [a for a in accesses if "sp" in (a["kind5"], a["kind6"])]
     axsel_sites = {a["callsite"] for a in axsel}
     weak = [x for x in axes.values() if x["confidence"] == "pattern"]
-    print(f"  axis not reduced by the decompiler (kind5/kind6=sp): "
-          f"{len(axsel)} accesses at {len(axsel_sites)} call sites; "
-          f"{len(weak)} axes rely only on fallback evidence (pattern confidence) - same input")
+    print(
+        f"  axis not reduced by the decompiler (kind5/kind6=sp): "
+        f"{len(axsel)} accesses at {len(axsel_sites)} call sites; "
+        f"{len(weak)} axes rely only on fallback evidence (pattern confidence) - same input"
+    )
 
     # Stage 4 captures what the image itself says about the layer. Deduplication includes
     # both contents and shape: identical bytes with different shapes are different tables.
     print(f"  measured from the image: {len(maps)} maps, {len(axes)} axes")
     seen_ax = {tuple(x["values"]) for x in axes.values()}
-    seen_m = {(m["values_hash"], m["width"], m["height"], m["storagetype"])
-              for m in maps.values()}
-    print(f"    distinct by contents: {len(seen_ax)} axes of {len(axes)} "
-          f"(several maps sharing an axis is normal), {len(seen_m)} maps of {len(maps)}")
+    seen_m = {(m["values_hash"], m["width"], m["height"], m["storagetype"]) for m in maps.values()}
+    print(
+        f"    distinct by contents: {len(seen_ax)} axes of {len(axes)} "
+        f"(several maps sharing an axis is normal), {len(seen_m)} maps of {len(maps)}"
+    )
 
     # Increasing order is a core requirement rather than a semantic guess. A reverse linear
     # scan from the highest point reads only an increasing array; a nonincreasing array
     # cannot work as an axis.
     bad = sorted(x["addr"] for x in axes.values() if not x["monotonic"])
     if bad:
-        print(f"    WARNING: array is not increasing and the core cannot read it with reverse linear search: "
-              f"{', '.join(bad)}")
-    blank_ax = [x["addr"] for x in axes.values()
-                if romkit.erased(x["values"], x["storagetype"])]
-    blank_m = [m["addr"] for m in maps.values()
-               if m["vmin"] == m["vmax"] == romkit.ERASED[m["storagetype"]]]
+        print(
+            f"    WARNING: array is not increasing and the core cannot read it with reverse linear search: "
+            f"{', '.join(bad)}"
+        )
+    blank_ax = [x["addr"] for x in axes.values() if romkit.erased(x["values"], x["storagetype"])]
+    blank_m = [
+        m["addr"]
+        for m in maps.values()
+        if m["vmin"] == m["vmax"] == romkit.ERASED[m["storagetype"]]
+    ]
     if blank_ax or blank_m:
-        print(f"    all 0xFF (unprogrammed flash or saturated limit; a trace distinguishes them): "
-              f"{len(blank_ax)} axes, {len(blank_m)} maps")
+        print(
+            f"    all 0xFF (unprogrammed flash or saturated limit; a trace distinguishes them): "
+            f"{len(blank_ax)} axes, {len(blank_m)} maps"
+        )
 
 
 def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
     """Load geometry and measurements from the compiler's current views."""
     code_rom = code_rom or rom
-    source_model = rom_sources.resolve(rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv")
+    source_model = rom_sources.resolve(
+        rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv"
+    )
     rom_sources.verify_image_binding(source_model, root / "rom-images/roms.csv")
 
     reg = read_registry(registry)
@@ -195,11 +210,11 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
     naxes = apply_axis_facts(axfile, axes, source_model)
     img = romkit.load(rom, root / "rom-images/roms.csv")
     characterize(img, maps, axes)
-    print(f"rom={rom}; registry: {os.path.relpath(registry)} ({len(reg)} entries); "
-          f"manual layer: {os.path.relpath(findings)}, {os.path.relpath(axfile)}")
     print(
-        f"annotation source={source_model.source}, mode={source_model.kind}"
+        f"rom={rom}; registry: {os.path.relpath(registry)} ({len(reg)} entries); "
+        f"manual layer: {os.path.relpath(findings)}, {os.path.relpath(axfile)}"
     )
+    print(f"annotation source={source_model.source}, mode={source_model.kind}")
     print(f"image: {os.path.relpath(img.path)} ({len(img)} B, SHA-256 verified)")
     report(rows, maps, axes, interps, kernels, accesses, dropped, taken, found, naxes)
 
@@ -334,11 +349,15 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
             rom=rom,
             code_rom=code_rom,
         ).single()
-        print(f"Memgraph: {counts['maps']} :Map, {counts['axes']} :Axis, "
-              f"{counts['acc']} :ACCESSES, {counts['via']} :VIA")
+        print(
+            f"Memgraph: {counts['maps']} :Map, {counts['axes']} :Axis, "
+            f"{counts['acc']} :ACCESSES, {counts['via']} :VIA"
+        )
         if orphan:
-            print(f"WARNING: {orphan} accessors are absent from funcs.csv - the L0 export predates "
-                  f"Stage 0 definitions; re-export with RecoverFuncs.java + ExportGraph.java")
+            print(
+                f"WARNING: {orphan} accessors are absent from funcs.csv - the L0 export predates "
+                f"Stage 0 definitions; re-export with RecoverFuncs.java + ExportGraph.java"
+            )
 
         print("Maps by interpolation entry (Stage 2 catalog):")
         rows_out = s.run(
@@ -352,8 +371,7 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
         )
         for r in rows_out:
             shape = f"{r['width']}x{r['height']}" if r["height"] else f"1D-{r['width']}"
-            print(f"  {r['family']:<8} entry {r['wrapper']}  {shape:<7}  "
-                  f"maps {r['maps']:>3}")
+            print(f"  {r['family']:<8} entry {r['wrapper']}  {shape:<7}  maps {r['maps']:>3}")
 
 
 def main():

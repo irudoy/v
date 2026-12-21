@@ -49,13 +49,11 @@ def test_exact_rom_binds_table_to_rpm_drop_path() -> None:
     assert struct.unpack_from(">I", rom, 0x3E150)[0] == 0xA2C2
     assert struct.unpack_from(">I", rom, 0x3E154)[0] == 0x21BBC
     assert rom[0x84A4] == 64
-    assert tuple(rom[0x11CB5 : 0x11CB9]) == (4, 8, 12, 32)
-    assert tuple(rom[0x1299C : 0x129A0]) == RESTORE_FLOORS_RPM25
+    assert tuple(rom[0x11CB5:0x11CB9]) == (4, 8, 12, 32)
+    assert tuple(rom[0x1299C:0x129A0]) == RESTORE_FLOORS_RPM25
 
     # PHDR bit 1 (PH1DR, tst #2) is tested and copied directly to ffff2451.bit7.
-    assert rom[0x3870E : 0x3871C] == bytes.fromhex(
-        "8522600dc80260d38d01c97fcb80"
-    )
+    assert rom[0x3870E:0x3871C] == bytes.fromhex("8522600dc80260d38d01c97fcb80")
 
 
 def test_filter_and_boolean_gate_model() -> None:

@@ -40,23 +40,44 @@ FRAME = 0x200
 WITHOUT_SWITCH = {"jk78c": ("JK78C", 0x894F), "1me3b": ("1ME3B", 0x8A62)}
 # The selector byte of the second ICC ladder per image.
 SELECTORS = {
-    "JK00C": 0x8B64, "JK00D": 0x8B65, "1NF2D": 0x8A3F,
-    "1ND0A": 0x8A1D, "1ND3B": 0x8A1D, "1ME3B": 0x8A6E, "1EK7A": 0x8AE6,
+    "JK00C": 0x8B64,
+    "JK00D": 0x8B65,
+    "1NF2D": 0x8A3F,
+    "1ND0A": 0x8A1D,
+    "1ND3B": 0x8A1D,
+    "1ME3B": 0x8A6E,
+    "1EK7A": 0x8AE6,
 }
 # Count 400 lies between the CANCEL and DISTANCE windows of the first ladder and
 # in the CANCEL window of the second ladder.
 SECOND_LADDER_CANCEL = 400
 FIRST_LADDERS = {"JK08A": 0x24C08, "1NF2D": 0x252D8, "1EK7A": 0x26BD0}
-RETURN_GATES = {"1NF2D": (0x8A44, 0x000ED216), "1ND0A": (0x8A23, 0x0012B424),
-                "1ND3B": (0x8A23, 0x0012B424), "1EK7A": (0x8AEC, 0x0015A0D4)}
+RETURN_GATES = {
+    "1NF2D": (0x8A44, 0x000ED216),
+    "1ND0A": (0x8A23, 0x0012B424),
+    "1ND3B": (0x8A23, 0x0012B424),
+    "1EK7A": (0x8AEC, 0x0015A0D4),
+}
 # Mailbox table per layout and the ICC records of JK08A: identifier, type, DLC.
-MAILBOXES = {"7mfk": (0x975A, 32), "jk00c": (0x9822, 32), "jk00d": (0x9832, 32),
-             "1nf2d": (0x9624, 36), "1nd": (0x975C, 32), "1ek7a": (0x9944, 36)}
+MAILBOXES = {
+    "7mfk": (0x975A, 32),
+    "jk00c": (0x9822, 32),
+    "jk00d": (0x9832, 32),
+    "1nf2d": (0x9624, 36),
+    "1nd": (0x975C, 32),
+    "1ek7a": (0x9944, 36),
+}
 ICC_RECORDS = {0x975A: (0x239, 3, 5), 0x975E: (0x2B0, 1, 8), 0x979A: (0x1A5, 1, 5)}
 COMMON_FRAMES = {0x551, 0x580, 0x6E2}
 # DTC group enable table per layout and the byte of the steering switch group.
-GROUP_TABLES = {"7mfk": 0x186C8, "jk00c": 0x1B638, "jk00d": 0x1B658, "1nf2d": 0x1226C,
-                "1nd": 0x1AEDC, "1ek7a": 0x1B9E0}
+GROUP_TABLES = {
+    "7mfk": 0x186C8,
+    "jk00c": 0x1B638,
+    "jk00d": 0x1B658,
+    "1nf2d": 0x1226C,
+    "1nd": 0x1AEDC,
+    "1ek7a": 0x1B9E0,
+}
 GROUP_BYTE = 0x28
 # Monitor entry, literal load of the configuration byte, literal load of the
 # group table.
@@ -305,8 +326,10 @@ def _records(data: bytes, base: int, count: int):
 
 
 def test_images_with_the_switch_configure_no_icc_mailbox() -> None:
-    jk08a = {at: (identifier, kind, length)
-             for at, kind, length, identifier in _records(romkit.load("JK08A").data, *MAILBOXES["7mfk"])}
+    jk08a = {
+        at: (identifier, kind, length)
+        for at, kind, length, identifier in _records(romkit.load("JK08A").data, *MAILBOXES["7mfk"])
+    }
     for at, record in ICC_RECORDS.items():
         assert jk08a[at] == record, hex(at)
     icc = {identifier for identifier, _, _ in ICC_RECORDS.values()}
@@ -326,7 +349,7 @@ def _literal(data: bytes, pc: int) -> tuple[int, int]:
     word = u16(data, pc)
     assert word >> 12 == 0xD, hex(pc)
     at = (pc & ~3) + 4 + (word & 0xFF) * 4
-    return (word >> 8) & 0xF, int.from_bytes(data[at:at + 4], "big")
+    return (word >> 8) & 0xF, int.from_bytes(data[at : at + 4], "big")
 
 
 def _branch(pc: int, word: int) -> int:
@@ -401,7 +424,8 @@ def _resolve_json_roms(pack_raw: dict) -> dict[str, dict]:
 
 def _json_switches(pack_by_rom: dict, image: str) -> list[dict]:
     return [
-        table for table in pack_by_rom[image]["tables"]
+        table
+        for table in pack_by_rom[image]["tables"]
         if table["type"] == "Switch" and table["name"] == NAME
     ]
 
@@ -412,6 +436,7 @@ def test_definitions_list_the_stock_state_first() -> None:
     assert int(entry["address"], 16) == _site("JK08A")[2]
     assert {state["name"]: int(state["data"], 16) for state in entry["state"]} == STATES
     from tools.mapkit import rom_defs_pack
+
     pack_by_rom = rom_defs_pack.load_resolved_pack(ROOT / "defs/rom-defs")
     for image, _, byte, stock, state in SITES:
         (other,) = [name for name in STATES if name != state]
@@ -438,5 +463,3 @@ def test_calibration_transfer_carries_the_configuration_byte(image: str) -> None
     assert result.rom == image
     assert result.data[byte] == STATES[ICC]
     assert rom_checksums.verify(result.data, layout).valid
-
-

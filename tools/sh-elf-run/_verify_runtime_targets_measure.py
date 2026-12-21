@@ -32,21 +32,32 @@ def _stock_warm_binding(target, composed_image, map_image=None):
     )
     warm_return = ee.startup_warm_return_pc
     warm_call = warm_return - 4
-    if stock[warm_return : warm_return + len(POP_PR_RETURN_STUB)] != composed_image[warm_return : warm_return + len(POP_PR_RETURN_STUB)]:
-        raise VerificationError(f"{target.rom}: composed image alters warm return boundary at {warm_return:#x}")
+    if (
+        stock[warm_return : warm_return + len(POP_PR_RETURN_STUB)]
+        != composed_image[warm_return : warm_return + len(POP_PR_RETURN_STUB)]
+    ):
+        raise VerificationError(
+            f"{target.rom}: composed image alters warm return boundary at {warm_return:#x}"
+        )
     if ee.startup_shared_pointer:
         if stock[warm_call : warm_call + 4] != composed_image[warm_call : warm_call + 4]:
-            raise VerificationError(f"{target.rom}: composed image alters stock warm BSR at {warm_call:#x}")
+            raise VerificationError(
+                f"{target.rom}: composed image alters stock warm BSR at {warm_call:#x}"
+            )
         bsr_word = int.from_bytes(stock[warm_call : warm_call + 2], "big")
         nop_word = int.from_bytes(stock[warm_call + 2 : warm_call + 4], "big")
         if (bsr_word & 0xF000) != 0xB000 or nop_word != 0x0009:
-            raise VerificationError(f"{target.rom}: unexpected warm call opcode {bsr_word:04x}/{nop_word:04x} at {warm_call:#x}")
+            raise VerificationError(
+                f"{target.rom}: unexpected warm call opcode {bsr_word:04x}/{nop_word:04x} at {warm_call:#x}"
+            )
         disp = bsr_word & 0x0FFF
         if disp & 0x0800:
             disp -= 0x1000
         trampoline = warm_call + 4 + disp * 2
         if stock[trampoline : trampoline + 6] != composed_image[trampoline : trampoline + 6]:
-            raise VerificationError(f"{target.rom}: composed image alters warm trampoline at {trampoline:#x}")
+            raise VerificationError(
+                f"{target.rom}: composed image alters warm trampoline at {trampoline:#x}"
+            )
         mov_word = int.from_bytes(stock[trampoline : trampoline + 2], "big")
         jmp_word = int.from_bytes(stock[trampoline + 2 : trampoline + 4], "big")
         tramp_nop = int.from_bytes(stock[trampoline + 4 : trampoline + 6], "big")
@@ -54,13 +65,19 @@ def _stock_warm_binding(target, composed_image, map_image=None):
             raise VerificationError(f"{target.rom}: unexpected warm trampoline at {trampoline:#x}")
         cell = ((trampoline + 4) & ~3) + (mov_word & 0xFF) * 4
         if cell != hook.address:
-            raise VerificationError(f"{target.rom}: warm trampoline loads {cell:#x}, expected shared hook {hook.address:#x}")
+            raise VerificationError(
+                f"{target.rom}: warm trampoline loads {cell:#x}, expected shared hook {hook.address:#x}"
+            )
         if int.from_bytes(stock[cell : cell + 4], "big") != hook.stock:
             raise VerificationError(f"{target.rom}: stock shared pointer at {cell:#x} differs")
         if int.from_bytes(composed_image[cell : cell + 4], "big") != can_wrap:
-            raise VerificationError(f"{target.rom}: composed shared pointer at {cell:#x} differs from CAN wrapper {can_wrap:#x}")
+            raise VerificationError(
+                f"{target.rom}: composed shared pointer at {cell:#x} differs from CAN wrapper {can_wrap:#x}"
+            )
         if map_image is not None and int.from_bytes(map_image[cell : cell + 4], "big") != map_wrap:
-            raise VerificationError(f"{target.rom}: map-stage shared pointer at {cell:#x} differs from map wrapper {map_wrap:#x}")
+            raise VerificationError(
+                f"{target.rom}: map-stage shared pointer at {cell:#x} differs from map wrapper {map_wrap:#x}"
+            )
         return {
             "shared": True,
             "entry": warm_call,
@@ -74,7 +91,9 @@ def _stock_warm_binding(target, composed_image, map_image=None):
         }
     warm_entry = warm_call - 2
     if stock[warm_entry : warm_entry + 6] != composed_image[warm_entry : warm_entry + 6]:
-        raise VerificationError(f"{target.rom}: composed image alters stock warm load/JSR at {warm_entry:#x}")
+        raise VerificationError(
+            f"{target.rom}: composed image alters stock warm load/JSR at {warm_entry:#x}"
+        )
     mov_word = int.from_bytes(stock[warm_entry : warm_entry + 2], "big")
     jsr_word = int.from_bytes(stock[warm_call : warm_call + 2], "big")
     nop_word = int.from_bytes(stock[warm_call + 2 : warm_call + 4], "big")
@@ -82,7 +101,9 @@ def _stock_warm_binding(target, composed_image, map_image=None):
         raise VerificationError(f"{target.rom}: unexpected SH7059 warm sequence at {warm_entry:#x}")
     cell = ((warm_entry + 4) & ~3) + (mov_word & 0xFF) * 4
     if cell == hook.address:
-        raise VerificationError(f"{target.rom}: separate SH7059 warm pointer aliases cold hook {hook.address:#x}")
+        raise VerificationError(
+            f"{target.rom}: separate SH7059 warm pointer aliases cold hook {hook.address:#x}"
+        )
     stock_ptr = int.from_bytes(stock[cell : cell + 4], "big")
     comp_ptr = int.from_bytes(composed_image[cell : cell + 4], "big")
     if stock_ptr != hook.stock or comp_ptr != hook.stock:
@@ -90,7 +111,9 @@ def _stock_warm_binding(target, composed_image, map_image=None):
             f"{target.rom}: SH7059 warm pointer at {cell:#x} differs: stock={stock_ptr:#x} composed={comp_ptr:#x} expected={hook.stock:#x}"
         )
     if map_image is not None and int.from_bytes(map_image[cell : cell + 4], "big") != hook.stock:
-        raise VerificationError(f"{target.rom}: SH7059 map-stage warm pointer at {cell:#x} differs from stock")
+        raise VerificationError(
+            f"{target.rom}: SH7059 map-stage warm pointer at {cell:#x} differs from stock"
+        )
     return {
         "shared": False,
         "entry": warm_entry,
@@ -177,7 +200,11 @@ def _require_stock_warm_trace(records, target, warm):
                 )
             after_tramp = pcs[5]
             if can_wrap != map_wrap and after_tramp == can_wrap:
-                if pcs.count(can_wrap) != 1 or pcs.count(map_wrap) != 1 or pcs.index(can_wrap) >= pcs.index(map_wrap):
+                if (
+                    pcs.count(can_wrap) != 1
+                    or pcs.count(map_wrap) != 1
+                    or pcs.index(can_wrap) >= pcs.index(map_wrap)
+                ):
                     raise VerificationError(
                         f"{target.rom}: CAN-wrapped warm window did not chain once CAN -> Map startup"
                     )
@@ -198,9 +225,7 @@ def _require_stock_warm_trace(records, target, warm):
                     f"{target.rom}: stock warm trace missing route (can={saw_can}, direct={saw_direct})"
                 )
         elif not saw_direct:
-            raise VerificationError(
-                f"{target.rom}: stock warm trace missing direct route"
-            )
+            raise VerificationError(f"{target.rom}: stock warm trace missing direct route")
     else:
         if len(windows) != 1:
             raise VerificationError(
@@ -229,42 +254,49 @@ def _can_omissions(layout, parsed, fixture):
     control = parsed["control"]
     config_entry = control.labels["telemetry_control_config_valid"]
     magic = next(
-        row for row in control.statements
-        if row.kind == "instruction" and row.address >= config_entry
+        row
+        for row in control.statements
+        if row.kind == "instruction"
+        and row.address >= config_entry
         and map_switching_assembly._mnemonic(row) == "bf"
     )
-    magic_word = int.from_bytes(fixture[magic.address:magic.address + 2], "big")
+    magic_word = int.from_bytes(fixture[magic.address : magic.address + 2], "big")
     magic_target = map_switching_assembly._validate_direct_branch_encoding(
         control, magic, magic_word
     )
     capture = parsed["capture"]
     measured_capture = can_verifier._measured_statements("capture", capture, layout)
     zero = next(
-        row for row in measured_capture
-        if row.kind == "instruction" and row.text == "bt telemetry_margin_return"
+        row
+        for row in measured_capture
+        if row.kind == "instruction"
+        and row.text == "bt telemetry_margin_return"
         and capture.statement_by_address[row.address - 2].text == "tst r4,r4"
     )
-    zero_word = int.from_bytes(fixture[zero.address:zero.address + 2], "big")
-    zero_target = map_switching_assembly._validate_direct_branch_encoding(
-        capture, zero, zero_word
-    )
+    zero_word = int.from_bytes(fixture[zero.address : zero.address + 2], "big")
+    zero_target = map_switching_assembly._validate_direct_branch_encoding(capture, zero, zero_word)
     clamp = next(
-        row for row in measured_capture
+        row
+        for row in measured_capture
         if row.kind == "instruction" and row.text == "bf telemetry_build_context_valid"
     )
     capture_fail = min(
-        (row for row in measured_capture
-         if row.kind == "instruction" and row.text == "bf telemetry_capture_return"),
+        (
+            row
+            for row in measured_capture
+            if row.kind == "instruction" and row.text == "bf telemetry_capture_return"
+        ),
         key=lambda row: row.address,
     )
-    capture_word = int.from_bytes(fixture[capture_fail.address:capture_fail.address + 2], "big")
+    capture_word = int.from_bytes(fixture[capture_fail.address : capture_fail.address + 2], "big")
     capture_target = map_switching_assembly._validate_direct_branch_encoding(
         capture, capture_fail, capture_word
     )
     completion = parsed["completion"]
     measured_completion = can_verifier._measured_statements("completion", completion, layout)
     idle_ack = next(
-        row for row in measured_completion
+        row
+        for row in measured_completion
         if row.kind == "instruction" and row.text == "bt telemetry_completion_busy_valid"
     )
     request_entry = layout.code_region_by_key["request_page"].entry
@@ -278,56 +310,88 @@ def _can_omissions(layout, parsed, fixture):
         "        if (((txack | aback) & MAILBOX26_MASK) != 0)\n"
         "            write_u16(ram_pointer(IRR1), 0x0100);\n    }"
     )
+
     def one(name, old, new, reason):
         return name, ((old, new),), reason
 
     return (
-        one("main",
+        one(
+            "main",
             "(void)invoke_r4(MAIN_WRAPPER, 0);",
             "(void)invoke_r4(CONTROL_POLL, 0);\n    (void)invoke_r4(CAPTURE, 0);",
-            f"uncovered CAN wrapper entry {layout.code_region_by_key['main_wrapper'].entry:#010x}"),
-        one("config-magic",
+            f"uncovered CAN wrapper entry {layout.code_region_by_key['main_wrapper'].entry:#010x}",
+        ),
+        one(
+            "config-magic",
             "mutate_configuration(mutation);\n    (void)invoke_r4(CONTROL_POLL, 0);",
             "mutate_configuration(mutation);\n    if (mutation != CONFIG_MAGIC)\n"
             "        (void)invoke_r4(CONTROL_POLL, 0);",
-            f"uncovered CAN wrapper outcome {magic.address:#010x}->{magic_target:#010x}"),
-        one("margin-zero",
+            f"uncovered CAN wrapper outcome {magic.address:#010x}->{magic_target:#010x}",
+        ),
+        one(
+            "margin-zero",
             "(void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0);",
             "(void)invoke_r4((selector == 0 && primary == 0 && channel == 0) ? "
             f"{layout.hook_by_key['knock_margin_latch'].stock:#010x}U : KNOCK_MARGIN_WRAPPER, 0);",
-            f"uncovered CAN wrapper outcome {zero.address:#010x}->{zero_target:#010x}"),
-        ("request-page", (
-            ("(void)invoke_r4(REQUEST_PAGE, 0);\n    if (!expect_bytes(\n            \"request-a\"",
-             request_copy.format(bank="BANK_A", offset=80)
-             + "\n    if (!expect_bytes(\n            \"request-a\""),
-            ("(void)invoke_r4(REQUEST_PAGE, 0);\n    if (!expect_bytes(\n            \"request-b\"",
-             request_copy.format(bank="BANK_B", offset=32)
-             + "\n    if (!expect_bytes(\n            \"request-b\""),
-        ), f"uncovered CAN request invoke return {request_entry:#010x}"),
-        one("build-clamp",
+            f"uncovered CAN wrapper outcome {zero.address:#010x}->{zero_target:#010x}",
+        ),
+        (
+            "request-page",
+            (
+                (
+                    '(void)invoke_r4(REQUEST_PAGE, 0);\n    if (!expect_bytes(\n            "request-a"',
+                    request_copy.format(bank="BANK_A", offset=80)
+                    + '\n    if (!expect_bytes(\n            "request-a"',
+                ),
+                (
+                    '(void)invoke_r4(REQUEST_PAGE, 0);\n    if (!expect_bytes(\n            "request-b"',
+                    request_copy.format(bank="BANK_B", offset=32)
+                    + '\n    if (!expect_bytes(\n            "request-b"',
+                ),
+            ),
+            f"uncovered CAN request invoke return {request_entry:#010x}",
+        ),
+        one(
+            "build-clamp",
             "    state[6] = 0xFF;\n",
             "    state[6] = 0;\n",
-            f"uncovered CAN wrapper outcome {clamp.address:#010x}->{clamp.address + 2:#010x}"),
-        one("capture-magic",
+            f"uncovered CAN wrapper outcome {clamp.address:#010x}->{clamp.address + 2:#010x}",
+        ),
+        one(
+            "capture-magic",
             "        mutate_configuration(mutation);\n        (void)invoke_r4(CAPTURE, 0);",
             "        mutate_configuration(mutation);\n"
             "        if (mutation != CONFIG_MAGIC)\n"
             "            (void)invoke_r4(CAPTURE, 0);",
-            f"uncovered CAN wrapper outcome {capture_fail.address:#010x}->{capture_target:#010x}"),
-        one("ack-idle",
+            f"uncovered CAN wrapper outcome {capture_fail.address:#010x}->{capture_target:#010x}",
+        ),
+        one(
+            "ack-idle",
             "    state[3] = 4;\n    signal_ack(MAILBOX26_MASK);\n"
             "    (void)invoke_r4(COMPLETION, 0);\n",
             "    state[3] = 4;\n    signal_ack(MAILBOX26_MASK);\n",
-            f"uncovered CAN wrapper outcome {idle_ack.address:#010x}->{idle_ack.address + 2:#010x}"),
-        one("sle1-entry",
+            f"uncovered CAN wrapper outcome {idle_ack.address:#010x}->{idle_ack.address + 2:#010x}",
+        ),
+        one(
+            "sle1-entry",
             "    invoke_exception_probe(registers);",
             "    " + isr_standin,
-            f"uncovered CAN wrapper entry {layout.code_region_by_key['sle1_isr'].entry:#010x}"),
+            f"uncovered CAN wrapper entry {layout.code_region_by_key['sle1_isr'].entry:#010x}",
+        ),
     )
 
 
 def _measure_can_telemetry(
-    target, source, command, invoke, elf, fixture, composed, parsed, build_dir, marker,
+    target,
+    source,
+    command,
+    invoke,
+    elf,
+    fixture,
+    composed,
+    parsed,
+    build_dir,
+    marker,
 ):
     """Trace one relocated telemetry harness and require its measured regions."""
     rom = target.rom
@@ -337,9 +401,7 @@ def _measure_can_telemetry(
 
     def execute(path):
         try:
-            ranges, invokes = base_verifier._invoke_trace_bindings(
-                path, invoke, fixture, build_dir
-            )
+            ranges, invokes = base_verifier._invoke_trace_bindings(path, invoke, fixture, build_dir)
             trace = build_dir / f"{path.stem}.pc-trace"
             environment = _simulator_env(
                 os.environ,
@@ -351,7 +413,8 @@ def _measure_can_telemetry(
             before = path.read_bytes()
             result = base_verifier.run_command(
                 [base_verifier.RUN, f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k", path],
-                timeout=180, env=environment,
+                timeout=180,
+                env=environment,
             )
             if path.read_bytes() != before:
                 raise VerificationError(f"{rom} telemetry ELF changes during execution")
@@ -362,9 +425,7 @@ def _measure_can_telemetry(
 
     def coverage(records, invokes):
         try:
-            return can_verifier.require_wrapper_coverage(
-                records, fixture, layout, parsed, invokes
-            )
+            return can_verifier.require_wrapper_coverage(records, fixture, layout, parsed, invokes)
         except can_verifier.VerificationError as error:
             raise VerificationError(f"{rom} telemetry coverage: {error}") from error
 
@@ -373,8 +434,7 @@ def _measure_can_telemetry(
     if marker not in result.stdout:
         detail = result.stdout.rstrip()
         raise VerificationError(
-            f"{rom} telemetry lacks its semantic PASS marker"
-            + (f"\n{detail}" if detail else "")
+            f"{rom} telemetry lacks its semantic PASS marker" + (f"\n{detail}" if detail else "")
         )
     negatives = []
     for name, edits, reason in _can_omissions(layout, parsed, fixture):
@@ -415,19 +475,20 @@ def _measure_can_telemetry(
         if negative_source.read_text(encoding="utf-8") != text:
             raise VerificationError(f"{rom} telemetry negative source changes during execution")
         negatives.append(
-            f"VQ_SH_ELF_RUNTIME_CAN_NEGATIVE status=PASS rom={rom} "
-            f"omitted={name} {reason}"
+            f"VQ_SH_ELF_RUNTIME_CAN_NEGATIVE status=PASS rom={rom} omitted={name} {reason}"
         )
     if source.read_text(encoding="utf-8") != snapshot:
         raise VerificationError(f"{rom} rendered telemetry source changes during execution")
-    scope = ",".join((
-        "wrappers", "control",
-        *can_verifier.CAPTURE_MEASURED_REGIONS,
-        *can_verifier.COMPLETION_MEASURED_REGIONS,
-    ))
-    report = (
-        f"VQ_SH_ELF_RUNTIME_CAN_COVERAGE status=PASS rom={rom} scope={scope} "
-        + " ".join(f"{key}={value}" for key, value in covered.items())
+    scope = ",".join(
+        (
+            "wrappers",
+            "control",
+            *can_verifier.CAPTURE_MEASURED_REGIONS,
+            *can_verifier.COMPLETION_MEASURED_REGIONS,
+        )
+    )
+    report = f"VQ_SH_ELF_RUNTIME_CAN_COVERAGE status=PASS rom={rom} scope={scope} " + " ".join(
+        f"{key}={value}" for key, value in covered.items()
     )
     return "\n".join((result.stdout.strip(), report, *negatives))
 
@@ -451,11 +512,15 @@ def _measure_map_switching(
     storage_regions,
 ):
     """Trace one relocated map-switching harness and enforce negative omissions."""
+
     def execute(elf):
         try:
             base_verifier.require_map_fixture_bindings(
-                fixture, composed_image, map_parsed, target.map_layout)
-            ranges, invokes = base_verifier._invoke_trace_bindings(elf, objects[0], fixture, build_dir)
+                fixture, composed_image, map_parsed, target.map_layout
+            )
+            ranges, invokes = base_verifier._invoke_trace_bindings(
+                elf, objects[0], fixture, build_dir
+            )
             trace = build_dir / f"{elf.stem}.pc-trace"
             environment = _simulator_env(
                 os.environ,
@@ -478,9 +543,7 @@ def _measure_map_switching(
                 )
             run_args.append(elf)
             before = elf.read_bytes()
-            result = base_verifier.run_command(
-                run_args,
-                timeout=180, env=environment)
+            result = base_verifier.run_command(run_args, timeout=180, env=environment)
             if elf.read_bytes() != before:
                 raise VerificationError(f"{target.rom} map ELF changes during execution")
             records = base_verifier.read_pc_trace(trace)
@@ -494,8 +557,13 @@ def _measure_map_switching(
 
     def coverage(records, invokes):
         covered_map = base_verifier.require_payload_coverage(
-            records, fixture, map_parsed, invokes, composed_image=composed_image,
-            adapter_layout=target.map_layout)
+            records,
+            fixture,
+            map_parsed,
+            invokes,
+            composed_image=composed_image,
+            adapter_layout=target.map_layout,
+        )
         _require_stock_warm_trace(records, target, warm_binding)
         return covered_map
 
@@ -507,9 +575,13 @@ def _measure_map_switching(
     if marker not in result.stdout:
         raise VerificationError(f"{target.rom} map lacks its semantic PASS marker")
     layout = target.map_layout
+
     def entry(key):
-        return min(layout.code_region_by_key[region].entry
-                   for region in layout.assembly_unit_by_key[key].code_regions)
+        return min(
+            layout.code_region_by_key[region].entry
+            for region in layout.assembly_unit_by_key[key].code_regions
+        )
+
     adapter_entries = [entry(key) for key in base_verifier._adapter_coverage_units(layout)]
     omissions = [
         (
@@ -521,34 +593,54 @@ def _measure_map_switching(
             ),
             f"uncovered entry {entry('startup_wrapper'):#010x}",
         ),
-        ("adapters", ("if (!run_adapter_cases())",), f"uncovered entry {min(adapter_entries):#010x}"),
-        ("selector", ("if (!run_selector_cases())",), f"uncovered entry {entry('selector_host'):#010x}"),
-        ("feedback", ("if (!run_feedback_cases(&feedback_invocations))",), f"uncovered entry {entry('cruise_feedback_wrapper'):#010x}"),
+        (
+            "adapters",
+            ("if (!run_adapter_cases())",),
+            f"uncovered entry {min(adapter_entries):#010x}",
+        ),
+        (
+            "selector",
+            ("if (!run_selector_cases())",),
+            f"uncovered entry {entry('selector_host'):#010x}",
+        ),
+        (
+            "feedback",
+            ("if (!run_feedback_cases(&feedback_invocations))",),
+            f"uncovered entry {entry('cruise_feedback_wrapper'):#010x}",
+        ),
     ]
     if layout.cruise_free is not None:
-        omissions.append((
-            "cruise-free",
-            ("if (!run_cruise_free_cases())",),
-            f"uncovered entry {layout.code_region_by_key['stationary_rx_wrapper'].entry:#010x}",
-        ))
+        omissions.append(
+            (
+                "cruise-free",
+                ("if (!run_cruise_free_cases())",),
+                f"uncovered entry {layout.code_region_by_key['stationary_rx_wrapper'].entry:#010x}",
+            )
+        )
     if layout.eeprom_persistence is not None:
-        omissions.append((
-            "eeprom",
-            ("if (!run_eeprom_cases())",),
-            f"uncovered entry {layout.code_region_by_key['eeprom_task_wrapper'].entry:#010x}",
-        ))
+        omissions.append(
+            (
+                "eeprom",
+                ("if (!run_eeprom_cases())",),
+                f"uncovered entry {layout.code_region_by_key['eeprom_task_wrapper'].entry:#010x}",
+            )
+        )
     if warm_binding is not None:
-        omissions.append((
-            "stock-warm",
-            ("if (!run_stock_warm_reinit_cases())",),
-            f"uncovered stock warm entry {warm_binding['entry']:#010x}",
-        ))
+        omissions.append(
+            (
+                "stock-warm",
+                ("if (!run_stock_warm_reinit_cases())",),
+                f"uncovered stock warm entry {warm_binding['entry']:#010x}",
+            )
+        )
     negatives = []
     for omitted, calls, expected_reason in omissions:
         negative_text = source_snapshot
         for call in calls:
             if negative_text.count(call) != 1:
-                raise VerificationError(f"{target.rom} negative lacks its unique {omitted} call {call!r}")
+                raise VerificationError(
+                    f"{target.rom} negative lacks its unique {omitted} call {call!r}"
+                )
             negative_text = negative_text.replace(call, call.replace("if (", "if (0 && ", 1))
         negative_source = build_dir / f"{target.rom.lower()}-no-{omitted}-cases.c"
         negative_source.write_text(negative_text, encoding="utf-8")
@@ -560,7 +652,9 @@ def _measure_map_switching(
         try:
             require_separate_storage(negative_elf, storage_regions)
         except (ELFStorageError, OSError) as error:
-            raise VerificationError(f"{target.rom} negative ELF storage separation: {error}") from error
+            raise VerificationError(
+                f"{target.rom} negative ELF storage separation: {error}"
+            ) from error
         negative, records, invokes = execute(negative_elf)
         if marker not in negative.stdout:
             raise VerificationError(f"{target.rom} negative loses its semantic PASS marker")
@@ -568,12 +662,16 @@ def _measure_map_switching(
             coverage(records, invokes)
         except (base_verifier.VerificationError, VerificationError) as error:
             if str(error) != expected_reason:
-                raise VerificationError(f"{target.rom} negative fails outside its omitted entry: {error}") from error
+                raise VerificationError(
+                    f"{target.rom} negative fails outside its omitted entry: {error}"
+                ) from error
         else:
             raise VerificationError(f"{target.rom} coverage accepts the omitted {omitted} cases")
         if negative_source.read_text(encoding="utf-8") != negative_text:
             raise VerificationError(f"{target.rom} negative source changes during execution")
-        negatives.append(f"VQ_SH_ELF_RUNTIME_MAP_NEGATIVE status=PASS rom={target.rom} omitted={omitted} {expected_reason}")
+        negatives.append(
+            f"VQ_SH_ELF_RUNTIME_MAP_NEGATIVE status=PASS rom={target.rom} omitted={omitted} {expected_reason}"
+        )
     if source.read_text(encoding="utf-8") != source_snapshot:
         raise VerificationError(f"{target.rom} rendered source changes during execution")
     scope = ",".join(layout.assembly_unit_by_key)

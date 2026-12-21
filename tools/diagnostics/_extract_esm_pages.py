@@ -50,10 +50,7 @@ def page_heading(text: str) -> str:
 
 
 def table_of_contents_page(text: str) -> bool:
-    leader_rows = sum(
-        bool(re.search(r"\.{3,}\s*\d+(?:\s|$)", line))
-        for line in text.splitlines()
-    )
+    leader_rows = sum(bool(re.search(r"\.{3,}\s*\d+(?:\s|$)", line)) for line in text.splitlines())
     return leader_rows >= 3
 
 
@@ -66,10 +63,14 @@ def explicit_kinds(text: str) -> list[str]:
     result = [kind for _position, kind in sorted(matches)]
     if not result:
         dtcs = extract_dtc_codes(text)
-        if dtcs and not table_of_contents_page(text) and re.search(
-            r"(?i)\b(?:DTC Logic|Diagnosis Procedure|Possible Cause|"
-            r"Confirmation Procedure|Component Diagnosis)\b",
-            text,
+        if (
+            dtcs
+            and not table_of_contents_page(text)
+            and re.search(
+                r"(?i)\b(?:DTC Logic|Diagnosis Procedure|Possible Cause|"
+                r"Confirmation Procedure|Component Diagnosis)\b",
+                text,
+            )
         ):
             result.append("dtc_detail")
     return result
@@ -121,9 +122,7 @@ def infer_ecu_id(
     vehicle_id: str = VEHICLE_ID,
 ) -> str:
     header_lines = [
-        re.sub(r"\s+", " ", line.strip())
-        for line in text.splitlines()
-        if line.strip()
+        re.sub(r"\s+", " ", line.strip()) for line in text.splitlines() if line.strip()
     ][:20]
     top_line = header_lines[0] if header_lines else ""
     if top_line.upper().startswith("DIAGNOSIS SYSTEM"):
@@ -141,10 +140,7 @@ def infer_ecu_id(
 
     normalized = top_line.upper()
     for label, key in ECU_LABEL_ALIASES:
-        if (
-            normalized == label
-            or normalized.startswith(f"{label} (")
-        ):
+        if normalized == label or normalized.startswith(f"{label} ("):
             return f"{vehicle_id}:{key}"
 
     known = {
@@ -165,9 +161,7 @@ def infer_ecu_id(
 
 def parse_dtc_title(line: str, code: str) -> tuple[str, str]:
     chunks = [
-        re.sub(r"\s+", " ", chunk.strip())
-        for chunk in re.split(r"\s{2,}", line)
-        if chunk.strip()
+        re.sub(r"\s+", " ", chunk.strip()) for chunk in re.split(r"\s{2,}", line) if chunk.strip()
     ]
     normalized = [chunk.strip("[]() ").upper() for chunk in chunks]
     native = ""
@@ -268,9 +262,8 @@ def previous_dtc_qualifier(lines: list[str], index: int) -> str:
             continue
         if re.fullmatch(r"\[[A-Z0-9 _,/-]{2,}\]", upper):
             return candidate
-        if (
-            not any(character.islower() for character in candidate)
-            and re.search(r"[A-Z]", candidate)
+        if not any(character.islower() for character in candidate) and re.search(
+            r"[A-Z]", candidate
         ):
             return ""
     return ""
@@ -355,43 +348,26 @@ def dtc_definitions(fragment: dict[str, object]) -> list[dict[str, object]]:
                 if chunk.strip()
             ]
             if before_chunks:
-                candidate = (
-                    before_chunks[-1]
-                    .lstrip("•*- ")
-                    .rstrip("[ ")
-                    .strip()
-                )
-                if (
-                    not re.fullmatch(r"\d+(?:-\d+)?", candidate)
-                    and not re.fullmatch(
-                        r"\[?[PBCU][0-9A-F]{4}\s*(?:-|TO)\s*"
-                        r"(?:[PBCU])?[0-9A-F]{4}\]?",
-                        candidate,
-                        re.IGNORECASE,
-                    )
+                candidate = before_chunks[-1].lstrip("•*- ").rstrip("[ ").strip()
+                if not re.fullmatch(r"\d+(?:-\d+)?", candidate) and not re.fullmatch(
+                    r"\[?[PBCU][0-9A-F]{4}\s*(?:-|TO)\s*"
+                    r"(?:[PBCU])?[0-9A-F]{4}\]?",
+                    candidate,
+                    re.IGNORECASE,
                 ):
                     candidates[code].append((native, candidate))
             if code in suffix_codes and before:
-                candidate = (
-                    re.sub(r"\s+", " ", before)
-                    .lstrip("•*- ")
-                    .rstrip("[ ")
-                    .strip()
-                )
+                candidate = re.sub(r"\s+", " ", before).lstrip("•*- ").rstrip("[ ").strip()
                 if candidate:
                     candidates[code].append((native, candidate[:120]))
             candidates[code].append((native, title))
             if starts_with_code:
-                qualifier = (
-                    previous_dtc_qualifier(lines, line_index)
-                    or next_dtc_qualifier(lines, line_index)
+                qualifier = previous_dtc_qualifier(lines, line_index) or next_dtc_qualifier(
+                    lines, line_index
                 )
             else:
                 qualifier = ""
-            if starts_with_code and (
-                title_score(title)[0] < 0
-                or (srs_layout and qualifier)
-            ):
+            if starts_with_code and (title_score(title)[0] < 0 or (srs_layout and qualifier)):
                 previous = previous_dtc_title(lines, line_index)
                 if previous:
                     if qualifier:
@@ -454,9 +430,7 @@ def can_signals(fragment: dict[str, object]) -> list[dict[str, object]]:
         return []
     try:
         matrix_start = next(
-            index
-            for index, line in enumerate(lines)
-            if "Signal name/Connecting unit" in line
+            index for index, line in enumerate(lines) if "Signal name/Connecting unit" in line
         )
     except StopIteration:
         return []

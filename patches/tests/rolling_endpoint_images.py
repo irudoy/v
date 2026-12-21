@@ -32,10 +32,7 @@ def fixture(key):
     """Return the unit payloads and built-in record of a fixture endpoint."""
     with (FIXTURES / UNIT_FIXTURES[key]).open("rb") as source:
         raw = tomllib.load(source)
-    units = {
-        name: bytes.fromhex("".join(text.split()))
-        for name, text in raw["units"].items()
-    }
+    units = {name: bytes.fromhex("".join(text.split())) for name, text in raw["units"].items()}
     return units, bytes.fromhex(raw["configuration"])
 
 
@@ -48,9 +45,7 @@ def record(key):
 def fixture_payloads():
     """Return every fixture unit payload by its SHA-256."""
     return {
-        sha256(payload): payload
-        for key in UNIT_FIXTURES
-        for payload in fixture(key)[0].values()
+        sha256(payload): payload for key in UNIT_FIXTURES for payload in fixture(key)[0].values()
     }
 
 
@@ -80,9 +75,7 @@ def unit_payload(endpoint, name, payloads=()):
     if sha256(erased) == placed.sha256:
         return erased
     if placed.sha256 not in library:
-        raise ValueError(
-            f"no payload for unit {name} of {_endpoint(endpoint).key}"
-        )
+        raise ValueError(f"no payload for unit {name} of {_endpoint(endpoint).key}")
     return library[placed.sha256]
 
 
@@ -92,9 +85,8 @@ def telemetry_hooks(target, data):
     return {
         item.address
         for item in layout.hooks
-        if int.from_bytes(
-            data[item.address : item.address + item.width], layout.byte_order
-        ) == item.replacement
+        if int.from_bytes(data[item.address : item.address + item.width], layout.byte_order)
+        == item.replacement
     }
 
 
@@ -161,23 +153,20 @@ def with_endpoint(target, data, endpoint, configuration, payloads=()):
     owned = telemetry_hooks(target, data)
     source = without_rolling_layer(target, data)
     for placed in endpoint.units:
-        source[placed.start : placed.end] = unit_payload(
-            endpoint, placed.key, payloads
-        )
+        source[placed.start : placed.end] = unit_payload(endpoint, placed.key, payloads)
     for placed in endpoint.hooks:
         if placed.address not in owned:
-            source[placed.address : placed.address + placed.width] = (
-                placed.value.to_bytes(placed.width, byte_order)
+            source[placed.address : placed.address + placed.width] = placed.value.to_bytes(
+                placed.width, byte_order
             )
     for item in endpoint.dids:
-        source[item.pointer_address : item.pointer_address + 4] = (
-            item.target.to_bytes(4, byte_order)
+        source[item.pointer_address : item.pointer_address + 4] = item.target.to_bytes(
+            4, byte_order
         )
     span = endpoint.record
     if len(configuration) != span.size:
         raise ValueError(
-            f"record of {endpoint.key} has {len(configuration)} bytes, "
-            f"expected {span.size}"
+            f"record of {endpoint.key} has {len(configuration)} bytes, expected {span.size}"
         )
     source[span.start : span.end] = configuration
     return source

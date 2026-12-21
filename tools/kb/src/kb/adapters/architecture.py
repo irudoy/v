@@ -37,13 +37,16 @@ from kb.model import SymbolKey
 ARCHITECTURE = Path("defs/registries/JK08A.architecture.toml")
 SCHEMA_VERSION = 1
 CANONICAL = "7mfk"
-DOCUMENT_KEYS = frozenset({"schema_version", "rom", "summary", "sources", "stage", "block",
-                           "endpoint", "chain"})
+DOCUMENT_KEYS = frozenset(
+    {"schema_version", "rom", "summary", "sources", "stage", "block", "endpoint", "chain"}
+)
 STAGE_KEYS = frozenset({"id", "name", "lane", "summary"})
-BLOCK_KEYS = frozenset({"id", "name", "stage", "summary", "specs", "functions", "maps",
-                        "signals", "generic"})
-ENDPOINT_KEYS = frozenset({"id", "name", "direction", "block", "peripheral", "summary",
-                           "registers", "functions", "specs"})
+BLOCK_KEYS = frozenset(
+    {"id", "name", "stage", "summary", "specs", "functions", "maps", "signals", "generic"}
+)
+ENDPOINT_KEYS = frozenset(
+    {"id", "name", "direction", "block", "peripheral", "summary", "registers", "functions", "specs"}
+)
 CHAIN_KEYS = frozenset({"id", "name", "summary", "quantity", "output", "specs", "step"})
 STEP_KEYS = frozenset({"from", "to", "effect", "sign", "via", "note", "specs", "research"})
 REFERENCE = re.compile(r"(?:(function|map|axis|signal|register):)?([0-9a-f]{8})")
@@ -72,9 +75,13 @@ def relate(b, root):
 
 def relate_architecture(b, document, src):
     if document.get("schema_version") != SCHEMA_VERSION:
-        b.issue("schema", src, "schema_version",
-                f"schema_version {document.get('schema_version')!r}; the adapter reads "
-                f"{SCHEMA_VERSION}")
+        b.issue(
+            "schema",
+            src,
+            "schema_version",
+            f"schema_version {document.get('schema_version')!r}; the adapter reads "
+            f"{SCHEMA_VERSION}",
+        )
         return
     for name in sorted(set(document) - DOCUMENT_KEYS):
         b.issue("schema", src, name, "unknown key")
@@ -85,13 +92,22 @@ def relate_architecture(b, document, src):
     for order, item in enumerate(document.get("stage", ()), start=1):
         if _keys(b, src, "stage", item, STAGE_KEYS, STAGE_KEYS):
             stages.add(slug(item["id"]))
-            b.entity("stage", slug(item["id"]), src, props={
-                "title": item["name"], "lane": item["lane"], "summary": item["summary"],
-                "order": order})
+            b.entity(
+                "stage",
+                slug(item["id"]),
+                src,
+                props={
+                    "title": item["name"],
+                    "lane": item["lane"],
+                    "summary": item["summary"],
+                    "order": order,
+                },
+            )
     blocks = set()
     for order, item in enumerate(document.get("block", ()), start=1):
-        if not _keys(b, src, "block", item, BLOCK_KEYS,
-                     {"id", "name", "stage", "summary", "functions"}):
+        if not _keys(
+            b, src, "block", item, BLOCK_KEYS, {"id", "name", "stage", "summary", "functions"}
+        ):
             continue
         name = slug(item["id"])
         subject = f"block.{item['id']}"
@@ -101,32 +117,62 @@ def relate_architecture(b, document, src):
             refs["stage"] = [("stage", slug(item["stage"]))]
         else:
             b.issue("references", src, subject, f"stage {item['stage']!r} is no stage")
-        b.entity("block", name, src, props={
-            "title": item["name"], "summary": item["summary"], "specs": item.get("specs"),
-            "generic": item.get("generic") or None, "home": CANONICAL,
-            "order": order}, refs=refs)
+        b.entity(
+            "block",
+            name,
+            src,
+            props={
+                "title": item["name"],
+                "summary": item["summary"],
+                "specs": item.get("specs"),
+                "generic": item.get("generic") or None,
+                "home": CANONICAL,
+                "order": order,
+            },
+            refs=refs,
+        )
         for field, kinds in BLOCK_LISTS.items():
             for text in item.get(field, ()):
                 key = _listed(b, src, f"{subject}.{field}", text, kinds)
                 if key is not None:
                     b.props(key, {"block": f"{name}/block"}, src)
     for order, item in enumerate(document.get("endpoint", ()), start=1):
-        if not _keys(b, src, "endpoint", item, ENDPOINT_KEYS,
-                     {"id", "name", "direction", "block", "peripheral", "summary"}):
+        if not _keys(
+            b,
+            src,
+            "endpoint",
+            item,
+            ENDPOINT_KEYS,
+            {"id", "name", "direction", "block", "peripheral", "summary"},
+        ):
             continue
         subject = f"endpoint.{item['id']}"
-        refs = {field: [key for text in item.get(field, ())
-                        if (key := _listed(b, src, f"{subject}.{field}", text, kinds))]
-                for field, kinds in (("registers", ("reg", "ram")), ("functions", ("fn",)))}
+        refs = {
+            field: [
+                key
+                for text in item.get(field, ())
+                if (key := _listed(b, src, f"{subject}.{field}", text, kinds))
+            ]
+            for field, kinds in (("registers", ("reg", "ram")), ("functions", ("fn",)))
+        }
         if slug(item["block"]) in blocks:
             refs["block"] = [("block", slug(item["block"]))]
         else:
             b.issue("references", src, subject, f"block {item['block']!r} is no block")
-        b.entity("endpoint", slug(item["id"]), src, props={
-            "title": item["name"], "direction": item["direction"],
-            "peripheral": item["peripheral"], "summary": item["summary"],
-            "specs": item.get("specs"), "order": order},
-            refs={name: keys for name, keys in refs.items() if keys})
+        b.entity(
+            "endpoint",
+            slug(item["id"]),
+            src,
+            props={
+                "title": item["name"],
+                "direction": item["direction"],
+                "peripheral": item["peripheral"],
+                "summary": item["summary"],
+                "specs": item.get("specs"),
+                "order": order,
+            },
+            refs={name: keys for name, keys in refs.items() if keys},
+        )
     for order, item in enumerate(document.get("chain", ()), start=1):
         if _keys(b, src, "chain", item, CHAIN_KEYS, CHAIN_KEYS - {"specs"}):
             _chain(b, src, item, order)
@@ -148,10 +194,20 @@ def _chain(b, src, item, order=1):
     name = slug(item["id"])
     subject = f"chain.{item['id']}"
     output = _reference(b, src, f"{subject}.output", item["output"], CHAIN_KINDS)
-    entity = b.entity("chain", name, src, props={
-        "title": item["name"], "summary": item["summary"], "quantity": item["quantity"],
-        "specs": item.get("specs"), "home": CANONICAL, "order": order},
-        refs={"output": [output]} if output else None)
+    entity = b.entity(
+        "chain",
+        name,
+        src,
+        props={
+            "title": item["name"],
+            "summary": item["summary"],
+            "quantity": item["quantity"],
+            "specs": item.get("specs"),
+            "home": CANONICAL,
+            "order": order,
+        },
+        refs={"output": [output]} if output else None,
+    )
     for order, step in enumerate(item["step"], start=1):
         where = f"{subject}.step.{order}"
         unknown = sorted(set(step) - STEP_KEYS)
@@ -162,16 +218,26 @@ def _chain(b, src, item, order=1):
         for field, allowed in (("effect", vocab.STEP_EFFECTS), ("sign", vocab.STEP_SIGNS)):
             if step[field] not in allowed:
                 b.issue("schema", src, where, f"{field} {step[field]!r}")
-        ends = [_reference(b, src, f"{where}.{field}", step[field], CHAIN_KINDS)
-                for field in ("from", "to")]
+        ends = [
+            _reference(b, src, f"{where}.{field}", step[field], CHAIN_KINDS)
+            for field in ("from", "to")
+        ]
         via = [_reference(b, src, f"{where}.via", text, ("fn",)) for text in step.get("via", ())]
         if None in ends or None in via:
             continue
-        entity.steps.append({"from": ends[0], "to": ends[1], "effect": step["effect"],
-                             "sign": step["sign"], "via": via, "note": step.get("note"),
-                             "specs": step.get("specs")})
-        if 'research' in step:
-            entity.steps[-1]['research'] = step['research']
+        entity.steps.append(
+            {
+                "from": ends[0],
+                "to": ends[1],
+                "effect": step["effect"],
+                "sign": step["sign"],
+                "via": via,
+                "note": step.get("note"),
+                "specs": step.get("specs"),
+            }
+        )
+        if "research" in step:
+            entity.steps[-1]["research"] = step["research"]
 
 
 def _parse(b, src, subject, text):
@@ -185,8 +251,9 @@ def _parse(b, src, subject, text):
 def _prefixed(b, src, subject, text, prefix, address, kinds):
     kind = PREFIXES[prefix]
     if kind not in kinds:
-        b.issue("references", src, subject, f"{text} names a {kind}; the list holds "
-                f"{'/'.join(kinds)}")
+        b.issue(
+            "references", src, subject, f"{text} names a {kind}; the list holds {'/'.join(kinds)}"
+        )
         return None
     if SymbolKey(CANONICAL, kind, address) not in b.at(CANONICAL, address):
         b.issue("references", src, subject, f"no {kind} symbol of {CANONICAL} at {address:08x}")
@@ -204,8 +271,12 @@ def _listed(b, src, subject, text, kinds):
     present = {key.kind for key in b.at(CANONICAL, address)}
     kind = next((kind for kind in kinds if kind in present), None)
     if kind is None:
-        b.issue("references", src, subject, f"no {' or '.join(kinds)} symbol of {CANONICAL} "
-                f"at {address:08x}")
+        b.issue(
+            "references",
+            src,
+            subject,
+            f"no {' or '.join(kinds)} symbol of {CANONICAL} at {address:08x}",
+        )
         return None
     return b.symbol(CANONICAL, kind, address, src)
 
@@ -219,6 +290,10 @@ def _reference(b, src, subject, text, kinds):
         return _prefixed(b, src, subject, text, prefix, address, kinds)
     key = b.resolve(CANONICAL, address, kinds, src)
     if key is None:
-        b.issue("references", src, subject, f"{address:08x} admits no {'/'.join(kinds)} "
-                f"symbol of {CANONICAL}")
+        b.issue(
+            "references",
+            src,
+            subject,
+            f"{address:08x} admits no {'/'.join(kinds)} symbol of {CANONICAL}",
+        )
     return key

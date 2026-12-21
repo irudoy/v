@@ -49,9 +49,7 @@ class InjectionTimingSequencerTest(unittest.TestCase):
 
     def test_end_of_injection_tables_carry_the_intake_tdc_coordinate(self):
         self.assertEqual(self.rom[0x12302:0x1230A], bytes([133] * 8))
-        self.assertEqual(
-            self.rom[0x1230A:0x12312], bytes.fromhex("a0a0a0a5aab9c8c8")
-        )
+        self.assertEqual(self.rom[0x1230A:0x12312], bytes.fromhex("a0a0a0a5aab9c8c8"))
         # Reference tooth 7 is 110 degrees before compression TDC of event
         # cylinder c0 and the injected cylinder c0 + 1 fires 120 degrees later.
         self.assertEqual(self.rom[0x83D5], 110)

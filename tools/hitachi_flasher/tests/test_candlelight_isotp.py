@@ -49,7 +49,11 @@ from tools.hitachi_flasher.isotp import (
     open_python_can_transport,
 )
 from tools.hitachi_flasher.protocol import HitachiCanFlasher, HitachiFlasherConfig
-from tools.hitachi_flasher.simulator import HitachiEcuSimulator, build_synthetic_rom, recalc_dual_sum16
+from tools.hitachi_flasher.simulator import (
+    HitachiEcuSimulator,
+    build_synthetic_rom,
+    recalc_dual_sum16,
+)
 
 
 class FakeCandleLightUsb:
@@ -139,12 +143,15 @@ class FakeCandleLightUsb:
         assert magic == GS_ISOTP_PKT_MAGIC
         pdu = data[8 : 8 + tx_len]
         if cmd == GS_ISOTP_CMD_FLUSH:
-            self._pending_reads.append(struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, seq, GS_ISOTP_OK, 0, 1))
+            self._pending_reads.append(
+                struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, seq, GS_ISOTP_OK, 0, 1)
+            )
             return len(data)
         if self.pdu_handler is not None:
             status, resp, elapsed_100us = self.pdu_handler(cmd, pdu, timeout_ms, seq)
             self._pending_reads.append(
-                struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, seq, status, len(resp), elapsed_100us) + resp
+                struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, seq, status, len(resp), elapsed_100us)
+                + resp
             )
         return len(data)
 
@@ -183,9 +190,15 @@ def test_probe_candlelight_isotp_detects_patched_and_stock() -> None:
 def test_owned_and_borrowed_lifecycle() -> None:
     released = []
     dev = FakeCandleLightUsb(
-        pdu_handler=lambda cmd, pdu, _t, _s: (GS_ISOTP_OK, bytes(((pdu[0] + 0x40) & 0xFF,)) + pdu[1:], 158)
+        pdu_handler=lambda cmd, pdu, _t, _s: (
+            GS_ISOTP_OK,
+            bytes(((pdu[0] + 0x40) & 0xFF,)) + pdu[1:],
+            158,
+        )
     )
-    tr = CandleLightIsoTpTransport(dev, bitrate=500_000, manage_bus=True, release_fn=lambda: released.append(True))
+    tr = CandleLightIsoTpTransport(
+        dev, bitrate=500_000, manage_bus=True, release_fn=lambda: released.append(True)
+    )
     breqs = [entry[1] for entry in dev.ctrl_log]
     assert GS_USB_BREQ_HOST_FORMAT in breqs
     assert GS_USB_BREQ_BT_CONST in breqs
@@ -197,7 +210,10 @@ def test_owned_and_borrowed_lifecycle() -> None:
     assert dev.last_config[0] == 0x7E0
     assert dev.last_config[1] == 0x7E8
     assert dev.last_config[2] == (
-        GS_ISOTP_CFG_ENABLE | GS_ISOTP_CFG_PAD_ENABLE | GS_ISOTP_CFG_HW_FILTER | GS_ISOTP_CFG_HANDLE_NRC78
+        GS_ISOTP_CFG_ENABLE
+        | GS_ISOTP_CFG_PAD_ENABLE
+        | GS_ISOTP_CFG_HW_FILTER
+        | GS_ISOTP_CFG_HANDLE_NRC78
     )
 
     resp = tr.request(b"\x10\x85")
@@ -221,11 +237,11 @@ def test_owned_and_borrowed_lifecycle() -> None:
     # Borrowed mode (manage_bus=False) must NOT touch BITTIMING or MODE,
     # and must drain any stale pre-buffered gs_usb frames from OS USB IN queue.
     borrowed_dev = FakeCandleLightUsb(
-        pdu_handler=lambda cmd, pdu, _t, _s: (GS_ISOTP_OK, b"\x50\xC0", 12)
+        pdu_handler=lambda cmd, pdu, _t, _s: (GS_ISOTP_OK, b"\x50\xc0", 12)
     )
-    borrowed_dev._pending_reads.append(b"\xFF" * 24)  # stale raw gs_usb broadcast frame
+    borrowed_dev._pending_reads.append(b"\xff" * 24)  # stale raw gs_usb broadcast frame
     tr_b = CandleLightIsoTpTransport(borrowed_dev, manage_bus=False)
-    assert tr_b.request(b"\x10\xC0") == b"\x50\xC0"
+    assert tr_b.request(b"\x10\xc0") == b"\x50\xc0"
     tr_b.close()
     borrowed_breqs = [entry[1] for entry in borrowed_dev.ctrl_log]
     assert GS_USB_BREQ_BITTIMING not in borrowed_breqs
@@ -242,7 +258,7 @@ def test_error_mapping_stale_seq_and_usb_timeout_reset() -> None:
             return GS_ISOTP_ERR_SEQ, b"", 10
         if pdu == b"\x03":
             return GS_ISOTP_ERR_TIMEOUT, b"", 20000
-        return GS_ISOTP_OK, b"\x50\xC0", 25
+        return GS_ISOTP_OK, b"\x50\xc0", 25
 
     dev = FakeCandleLightUsb(pdu_handler=_handler)
     tr = CandleLightIsoTpTransport(dev, manage_bus=False)
@@ -255,13 +271,15 @@ def test_error_mapping_stale_seq_and_usb_timeout_reset() -> None:
         tr.request(b"\x03")
 
     # Stale out-of-order response with wrong seq must be discarded in favor of matching seq.
-    dev._pending_reads.append(struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, 0xEE, GS_ISOTP_OK, 2, 1) + b"\x7F\x10")
-    assert tr.request(b"\x10\xC0") == b"\x50\xC0"
+    dev._pending_reads.append(
+        struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, 0xEE, GS_ISOTP_OK, 2, 1) + b"\x7f\x10"
+    )
+    assert tr.request(b"\x10\xc0") == b"\x50\xc0"
 
     # USB read timeout must issue ISOTP_RESET to resync firmware FSM.
     dev.pdu_handler = None
     with pytest.raises(TransportTimeoutError):
-        tr.request(b"\x10\xC0", timeout_s=0.05)
+        tr.request(b"\x10\xc0", timeout_s=0.05)
     assert dev.reset_calls == 1
 
     # USB disconnect raises TransportDisconnectedError.
@@ -272,7 +290,7 @@ def test_error_mapping_stale_seq_and_usb_timeout_reset() -> None:
 
     dev.write = _boom  # type: ignore[method-assign]
     with pytest.raises(TransportDisconnectedError):
-        tr.request(b"\x10\xC0")
+        tr.request(b"\x10\xc0")
     tr.close()
 
 
@@ -280,7 +298,7 @@ def test_end_to_end_hitachi_flasher_through_candlelight_isotp_wire() -> None:
     """Drive full identify + read + 34 81 cal-only write across the exact USB wire protocol."""
     stock_rom = build_synthetic_rom(rom_size=0x100000)
     tuned_rom = bytearray(stock_rom)
-    tuned_rom[0x1FF00:0x1FF04] = b"\xDE\xAD\xBE\xEF"
+    tuned_rom[0x1FF00:0x1FF04] = b"\xde\xad\xbe\xef"
     recalc_dual_sum16(tuned_rom)
     tuned_bytes = bytes(tuned_rom)
 
@@ -364,7 +382,9 @@ def test_arm_verification_short_write_zlp_coalesced_and_io_error() -> None:
     dev_stuck = FakeCandleLightUsb()
     orig_ctrl = dev_stuck.ctrl_transfer
 
-    def _never_activate(bm: int, breq: int, wv: int = 0, wi: int = 0, data: Any = None, timeout: int | None = None) -> bytes:
+    def _never_activate(
+        bm: int, breq: int, wv: int = 0, wi: int = 0, data: Any = None, timeout: int | None = None
+    ) -> bytes:
         res = orig_ctrl(bm, breq, wv, wi, data, timeout)
         if breq == GS_USB_BREQ_ISOTP_CONFIG:
             dev_stuck.isotp_enabled = False
@@ -374,33 +394,38 @@ def test_arm_verification_short_write_zlp_coalesced_and_io_error() -> None:
     with pytest.raises(TransportError, match="did not activate"):
         CandleLightIsoTpTransport(dev_stuck, manage_bus=True)
     mode_resets = [
-        p for _, b, _, p in dev_stuck.ctrl_log
+        p
+        for _, b, _, p in dev_stuck.ctrl_log
         if b == GS_USB_BREQ_MODE and struct.unpack("<II", p)[0] == GS_CAN_MODE_RESET
     ]
     assert len(mode_resets) >= 2  # initial RESET + rollback RESET on failed arm
 
     # 2) Borrowed mode: >16 stale gs_usb frames, coalesced 32B gs_usb + "IT" response, and stray 0-byte ZLP.
-    dev = FakeCandleLightUsb(pdu_handler=lambda _c, p, _t, _s: (GS_ISOTP_OK, b"\x50\xC0", 2))
+    dev = FakeCandleLightUsb(pdu_handler=lambda _c, p, _t, _s: (GS_ISOTP_OK, b"\x50\xc0", 2))
     tr = CandleLightIsoTpTransport(dev, manage_bus=False)
     for _ in range(25):
         dev._pending_reads.append(b"\x00" * 20)
     # Coalesced 32B padded gs_usb frame + valid "IT" response for seq=1!
     expected_seq = 1
-    coalesced = (b"\xAA" * 32) + struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, expected_seq, GS_ISOTP_OK, 2, 5) + b"\x50\xC0"
+    coalesced = (
+        (b"\xaa" * 32)
+        + struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, expected_seq, GS_ISOTP_OK, 2, 5)
+        + b"\x50\xc0"
+    )
     dev._pending_reads.append(coalesced)
-    assert tr.request(b"\x10\xC0") == b"\x50\xC0"
+    assert tr.request(b"\x10\xc0") == b"\x50\xc0"
     # Consume the auto-generated response queued by FakeCandleLightUsb.write() via stray ZLP test next.
     dev._pending_reads.clear()
 
     # Stray 0-byte ZLP must be discarded even after _skip_stale_gs_usb is False.
     dev._pending_reads.append(b"")
-    assert tr.request(b"\x10\xC0") == b"\x50\xC0"
+    assert tr.request(b"\x10\xc0") == b"\x50\xc0"
 
     # Short write triggers firmware reset and TransportError.
     orig_write = dev.write
     dev.write = lambda ep, data, timeout=None: len(data) - 1  # type: ignore[method-assign]
     with pytest.raises(TransportError, match="short candleLight USB Bulk OUT write"):
-        tr.request(b"\x10\xC0")
+        tr.request(b"\x10\xc0")
     assert dev.reset_calls == 1
 
     # LIBUSB_ERROR_IO (-1) maps to retryable TransportError, NOT TransportDisconnectedError.
@@ -412,18 +437,18 @@ def test_arm_verification_short_write_zlp_coalesced_and_io_error() -> None:
 
     dev.write = _io_err  # type: ignore[method-assign]
     with pytest.raises(TransportError) as exc_info:
-        tr.request(b"\x10\xC0")
+        tr.request(b"\x10\xc0")
     assert not isinstance(exc_info.value, TransportDisconnectedError)
 
     # Restore write & verify bounded seq mismatch cap with constant clock.
     dev.write = orig_write  # type: ignore[method-assign]
     tr._clock = lambda: 0.0
     dev._pending_reads = [
-        struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, 0xEE, GS_ISOTP_OK, 2, 1) + b"\x50\xC0"
+        struct.pack("<2sBBHH", GS_ISOTP_PKT_MAGIC, 0xEE, GS_ISOTP_OK, 2, 1) + b"\x50\xc0"
         for _ in range(40)
     ]
     with pytest.raises(TransportTimeoutError, match="sequence mismatch"):
-        tr.request(b"\x10\xC0")
+        tr.request(b"\x10\xc0")
     tr.close()
 
 
@@ -442,7 +467,9 @@ def test_ebusy_channel_zero_does_not_open_second_adapter_and_invalid_channel_fai
     dev0 = _FakeDev(1, 2, "SN-ZERO")
     dev1 = _FakeDev(1, 3, "SN-ONE")
 
-    with patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[dev0, dev1]):
+    with patch(
+        "tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[dev0, dev1]
+    ):
         matched, idx = _candidate_gs_usb_devices("SN-ONE")
         assert matched == [dev1] and idx == 0
         with pytest.raises(TransportError, match="invalid gs_usb channel"):
@@ -461,7 +488,10 @@ def test_ebusy_channel_zero_does_not_open_second_adapter_and_invalid_channel_fai
 
     with (
         patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
-        patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[dev0, dev1]),
+        patch(
+            "tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices",
+            return_value=[dev0, dev1],
+        ),
         patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
     ):
         with pytest.raises(TransportError, match="busy"):
@@ -483,13 +513,18 @@ def test_open_python_can_transport_gs_usb_uses_native_bus_without_python_can() -
         def close(self) -> None:
             captured["closed"] = True
 
-    def _fake_open_native(*, channel: str | int = "0", bitrate: int = 500_000, **_kw: Any) -> _FakeNativeBus:
+    def _fake_open_native(
+        *, channel: str | int = "0", bitrate: int = 500_000, **_kw: Any
+    ) -> _FakeNativeBus:
         captured["channel"] = channel
         captured["bitrate"] = bitrate
         return _FakeNativeBus()
 
     with (
-        patch("tools.hitachi_flasher.candlelight_isotp.open_native_gs_usb_bus", side_effect=_fake_open_native),
+        patch(
+            "tools.hitachi_flasher.candlelight_isotp.open_native_gs_usb_bus",
+            side_effect=_fake_open_native,
+        ),
         patch.dict("sys.modules", {"can": None}),
     ):
         tr, bus = open_python_can_transport(
@@ -540,7 +575,10 @@ def test_ensure_pyusb_libusb_backend_wires_bundled_library() -> None:
         assert fake_libusb1.get_backend() == "custom:/bundled/libusb-1.0"
         broken[0] = True
         assert fake_libusb1.get_backend() == "system-backend"
-        assert fake_libusb1.get_backend(find_library=lambda n: f"/explicit/{n}") == "custom:/explicit/libusb-1.0"
+        assert (
+            fake_libusb1.get_backend(find_library=lambda n: f"/explicit/{n}")
+            == "custom:/explicit/libusb-1.0"
+        )
 
 
 def test_isotp_transport_flush_skips_zero_timeout_on_gs_usb_adapter() -> None:
@@ -589,8 +627,13 @@ def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast()
         # 1) Hung ghost followed by live adapter: ghost is skipped WITHOUT calling release(), live opens cleanly.
         with (
             patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
-            patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[hung_dev, live_dev]),
-            patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
+            patch(
+                "tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices",
+                return_value=[hung_dev, live_dev],
+            ),
+            patch(
+                "tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim
+            ),
         ):
             tr = try_open_candlelight_isotp_transport(channel="0", ep0_hard_timeout_s=0.08)
             assert tr is not None
@@ -601,10 +644,17 @@ def test_hung_ep0_ghost_device_skipped_without_release_and_all_hung_fails_fast()
         # 2) Only hung ghost present: raises TransportError fail-fast instead of returning None into GsUsbBus.
         with (
             patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
-            patch("tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices", return_value=[hung_dev]),
-            patch("tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim),
+            patch(
+                "tools.hitachi_flasher.candlelight_isotp._find_gs_usb_devices",
+                return_value=[hung_dev],
+            ),
+            patch(
+                "tools.hitachi_flasher.candlelight_isotp._claim_usb_interface", side_effect=_claim
+            ),
         ):
-            with pytest.raises(TransportError, match="128:2.*did not complete EP0 control transfer"):
+            with pytest.raises(
+                TransportError, match="128:2.*did not complete EP0 control transfer"
+            ):
                 try_open_candlelight_isotp_transport(channel="0", ep0_hard_timeout_s=0.08)
     finally:
         unblock.set()
@@ -631,7 +681,9 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
         errno = 60
 
     class _FakeUsbDev:
-        def __init__(self, feature: int, reads: list[bytes | Exception], *, bus: int = 128, address: int = 1) -> None:
+        def __init__(
+            self, feature: int, reads: list[bytes | Exception], *, bus: int = 128, address: int = 1
+        ) -> None:
             self.bus = bus
             self.address = address
             self.feature = feature
@@ -645,7 +697,15 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
         def reset(self) -> None:
             self.reset_called = True
 
-        def ctrl_transfer(self, bm: int, breq: int, wval: int, _widx: int, data_or_len: Any, timeout: int | None = None) -> Any:
+        def ctrl_transfer(
+            self,
+            bm: int,
+            breq: int,
+            wval: int,
+            _widx: int,
+            data_or_len: Any,
+            timeout: int | None = None,
+        ) -> Any:
             if bm == 0xC1 and breq == GS_USB_BREQ_BT_CONST:
                 return struct.pack("<10I", self.feature, 48_000_000, 1, 16, 1, 8, 4, 1, 1024, 1)
             self.ctrl_calls.append((breq, wval, bytes(data_or_len)))
@@ -667,16 +727,23 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
         def set_interface_altsetting(self, intf: int, alt: int) -> None:
             self.alt_resets.append((intf, alt))
 
-    def _pack_frame(cid: int, payload: bytes, ts_us: int, echo_id: int = GS_USB_NONE_ECHO_ID) -> bytes:
-        return struct.pack("<IIBBBB8sI", echo_id, cid, len(payload), 0, 0, 0, payload.ljust(8, b"\x00"), ts_us)
+    def _pack_frame(
+        cid: int, payload: bytes, ts_us: int, echo_id: int = GS_USB_NONE_ECHO_ID
+    ) -> bytes:
+        return struct.pack(
+            "<IIBBBB8sI", echo_id, cid, len(payload), 0, 0, 0, payload.ljust(8, b"\x00"), ts_us
+        )
 
     # 1) Patched firmware advertising BATCH_RX: 1 USB read of 512 B skips TX echo and yields 2 RX frames.
     batch_pkt = (
-        _pack_frame(0x7E0, b"\x02\x3E\x00", 500, echo_id=0)
-        + _pack_frame(0x7E8, b"\x02\x7E\x00", 1000)
-        + _pack_frame(0x180, b"\xAA\xBB", 2000)
+        _pack_frame(0x7E0, b"\x02\x3e\x00", 500, echo_id=0)
+        + _pack_frame(0x7E8, b"\x02\x7e\x00", 1000)
+        + _pack_frame(0x180, b"\xaa\xbb", 2000)
     )
-    dev_batch = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [batch_pkt, _FakeUsbTimeout("timed out")])
+    dev_batch = _FakeUsbDev(
+        GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX,
+        [batch_pkt, _FakeUsbTimeout("timed out")],
+    )
     bus_batch = NativeGsUsbBus(dev_batch, bitrate=500_000, macos_ep1_recover=True)
     assert dev_batch.reset_called is False
     assert bus_batch.batch_rx_enabled is True
@@ -684,7 +751,7 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
     assert bus_batch.supports_nonblocking_flush is False
 
     f1 = bus_batch.recv(0.05)
-    assert f1 is not None and f1.arbitration_id == 0x7E8 and f1.data == b"\x02\x7E\x00"
+    assert f1 is not None and f1.arbitration_id == 0x7E8 and f1.data == b"\x02\x7e\x00"
     # extract_gs_usb_device_from_python_can clears buffered batch queue and returns public usb_dev.
     assert extract_gs_usb_device_from_python_can(bus_batch) is dev_batch
     assert bus_batch.recv(0.0) is None
@@ -700,7 +767,7 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
     assert struct.unpack("<II", dev_batch.ctrl_calls[-1][2]) == (GS_CAN_MODE_RESET, 0)
 
     # 2) Stock firmware without BATCH_RX: stays on single-frame 24B Bulk IN reads.
-    dev_stock = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP, [_pack_frame(0x7E8, b"\x02\x7E\x00", 500)])
+    dev_stock = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP, [_pack_frame(0x7E8, b"\x02\x7e\x00", 500)])
     bus_stock = NativeGsUsbBus(dev_stock, bitrate=500_000, macos_ep1_recover=False)
     assert bus_stock.batch_rx_enabled is False
     f_stock = bus_stock.recv(0.05)
@@ -721,8 +788,12 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
             unblock.wait(2.0)
             return b""
 
-    live_dev0 = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [], bus=128, address=1)
-    live_dev1 = _FakeUsbDev(GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [], bus=128, address=3)
+    live_dev0 = _FakeUsbDev(
+        GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [], bus=128, address=1
+    )
+    live_dev1 = _FakeUsbDev(
+        GS_CAN_MODE_HW_TIMESTAMP | GS_CAN_FEATURE_BATCH_RX, [], bus=128, address=3
+    )
     try:
         with (
             patch.dict("sys.modules", {"usb": object(), "usb.core": object()}),
@@ -732,10 +803,12 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
             ),
             patch(
                 "tools.hitachi_flasher.candlelight_isotp._claim_usb_interface",
-                side_effect=lambda d: (lambda addr=d.address: released.append(addr)),
+                side_effect=lambda d: lambda addr=d.address: released.append(addr),
             ),
         ):
-            opened = open_native_gs_usb_bus(channel="1", bitrate=500_000, ep0_hard_timeout_s=0.08, macos_ep1_recover=False)
+            opened = open_native_gs_usb_bus(
+                channel="1", bitrate=500_000, ep0_hard_timeout_s=0.08, macos_ep1_recover=False
+            )
             assert opened.usb_dev is live_dev1
             assert live_dev0.ctrl_calls == []  # non-target live adapter was NOT reset
             opened.close()
@@ -763,8 +836,20 @@ def test_native_gs_usb_bus_batch_rx_stock_fallback_ep1_recovery_and_extract() ->
         hung_start_released: list[bool] = []
 
         class _HungStartDev(_FakeUsbDev):
-            def ctrl_transfer(self, bm: int, breq: int, wval: int, widx: int, data_or_len: Any, timeout: int | None = None) -> Any:
-                if bm == 0x41 and breq == GS_USB_BREQ_MODE and struct.unpack("<II", bytes(data_or_len))[0] == GS_CAN_MODE_START:
+            def ctrl_transfer(
+                self,
+                bm: int,
+                breq: int,
+                wval: int,
+                widx: int,
+                data_or_len: Any,
+                timeout: int | None = None,
+            ) -> Any:
+                if (
+                    bm == 0x41
+                    and breq == GS_USB_BREQ_MODE
+                    and struct.unpack("<II", bytes(data_or_len))[0] == GS_CAN_MODE_START
+                ):
                     unblock.wait(2.0)
                 return super().ctrl_transfer(bm, breq, wval, widx, data_or_len, timeout=timeout)
 

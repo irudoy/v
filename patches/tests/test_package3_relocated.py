@@ -29,9 +29,7 @@ EXPECTED_P3_MATRIX = {
 
 @pytest.mark.parametrize("rom", runtime_targets.RELOCATED_ROMS)
 def test_package3_no_thunk_layout_and_hooks_match_matrix(rom):
-    c_start, e_start, e_end, hook_addr, hook_stock, cr_start, er_start = (
-        EXPECTED_P3_MATRIX[rom]
-    )
+    c_start, e_start, e_end, hook_addr, hook_stock, cr_start, er_start = EXPECTED_P3_MATRIX[rom]
     target = runtime_targets.load_runtime_target(rom)
     layout = target.map_layout
     cf = layout.cruise_free
@@ -114,9 +112,7 @@ def test_relocated_feedback_validator_rejects_stock_clearing_mil_block():
         else unit
         for unit in layout.assembly_units
     )
-    bad_layout = replace(
-        layout, source_texts=bad_sources, assembly_units=bad_units
-    )
+    bad_layout = replace(layout, source_texts=bad_sources, assembly_units=bad_units)
     with pytest.raises(ValueError, match="MIL mask handling differs"):
         map_switching_assembly.validate_assembly_sources(bad_layout)
 
@@ -178,9 +174,7 @@ def test_package3_build_and_extract_round_trips_custom_configs(rom):
         map_switching_explicit=True,
         map_switching_eeprom_explicit=True,
     )
-    built = build_rom.build_image(
-        target.stock_image.data, rom=rom, profile=custom_profile
-    )
+    built = build_rom.build_image(target.stock_image.data, rom=rom, profile=custom_profile)
     extracted = extract_calibration.extract(built.data, rom=rom)
     assert extracted.map_switching == custom_cf
     assert extracted.map_switching_eeprom == custom_ee

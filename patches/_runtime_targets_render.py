@@ -33,8 +33,7 @@ def _add_mapping(mapping, source, target, context):
     previous = mapping.setdefault(source, target)
     if previous != target:
         raise RuntimeTargetError(
-            f"{context}: {source:#010x} maps to both "
-            f"{previous:#010x} and {target:#010x}"
+            f"{context}: {source:#010x} maps to both {previous:#010x} and {target:#010x}"
         )
 
 
@@ -51,9 +50,7 @@ def _address_mapping(profile):
     if profile.map_variant == "dual-cvtc":
         family_keys = {
             family.key: (
-                "intake_cvtc_target"
-                if family.key == "exhaust_cvtc_target"
-                else family.key
+                "intake_cvtc_target" if family.key == "exhaust_cvtc_target" else family.key
             )
             for family in canonical_map.families
         }
@@ -62,9 +59,7 @@ def _address_mapping(profile):
             "over_run_fuel_hold": "over_run_fuel_hold",
             "over_run_fuel_cut": "over_run_fuel_cut",
             "over_run_fuel_restore": "over_run_fuel_restore",
-            "over_run_fuel_intermediate_restore": (
-                "over_run_fuel_intermediate_restore"
-            ),
+            "over_run_fuel_intermediate_restore": ("over_run_fuel_intermediate_restore"),
             "high_octane_timing_state": "ignition_surface_hot",
             "high_detonation_timing_state": "ignition_surface_cold",
             "cold_idle_ignition_timing": "cold_idle_ignition_timing",
@@ -85,27 +80,20 @@ def _address_mapping(profile):
     if profile.map_variant in VQ37_MAP_VARIANTS:
         _add_mapping(
             mapping,
-            canonical_map.family_by_key[
-                "exhaust_cvtc_target"
-            ].canonical_address,
+            canonical_map.family_by_key["exhaust_cvtc_target"].canonical_address,
             family_targets["fuel_compensation_main_alternate"],
             f"{profile.rom}.fuel_compensation_main_alternate",
         )
         _add_mapping(
             mapping,
-            canonical_map.family_by_key[
-                "rev_limit_fuel_cut"
-            ].canonical_address,
+            canonical_map.family_by_key["rev_limit_fuel_cut"].canonical_address,
             family_targets["idle_ignition_timing_alternate"],
             f"{profile.rom}.idle_ignition_timing_alternate",
         )
     if "rev_limit_fuel_cut" in family_targets:
         _add_mapping(
             mapping,
-            canonical_map.family_by_key[
-                "rev_limit_fuel_cut"
-            ].canonical_address
-            + 8,
+            canonical_map.family_by_key["rev_limit_fuel_cut"].canonical_address + 8,
             family_targets["rev_limit_fuel_cut"] + 8,
             f"{profile.rom}.rev_limit_fuel_cut_tail",
         )
@@ -153,17 +141,13 @@ def _address_mapping(profile):
     for field_item in _canonical_telemetry_fields():
         if field_item.kind != "ecu_ram":
             continue
-        target = target_sources.get(
-            field_item.name, profile.telemetry_zero_source
-        )
+        target = target_sources.get(field_item.name, profile.telemetry_zero_source)
         if target is None:
             raise RuntimeTargetError(
                 f"{profile.rom}: telemetry field {field_item.name} has no source"
             )
         for index in range(field_item.width):
-            _add_mapping(
-                mapping, field_item.source + index, target + index, profile.rom
-            )
+            _add_mapping(mapping, field_item.source + index, target + index, profile.rom)
     return mapping
 
 
@@ -187,9 +171,7 @@ def _render_harness_text(source, profile, mapping, overrides=None):
 
     def replace_number(match):
         value = int(match.group(0), 16)
-        projected = overrides.get(
-            value, _project_value(value, profile, mapping)
-        )
+        projected = overrides.get(value, _project_value(value, profile, mapping))
         width = len(match.group(0)) - 2
         return f"0x{projected:0{width}X}"
 
@@ -211,9 +193,7 @@ def can_dynamic_window_overrides(profile):
 def render_target_text(rom, source, overrides=None):
     """Render numeric target bindings in C test harness source text."""
     profile = rom_address_profiles.profile_for_rom(str(rom).upper())
-    return _render_harness_text(
-        source, profile, _address_mapping(profile), overrides
-    )
+    return _render_harness_text(source, profile, _address_mapping(profile), overrides)
 
 
 def _read_source(name):
@@ -222,11 +202,7 @@ def _read_source(name):
 
 def _bind_target_source(rom, source_name, *, equ_header=None):
     """Combine a target's ``.equ`` symbol header with a symbolic ``.s`` template."""
-    header = (
-        target_symbols.render_equ_header(rom)
-        if equ_header is None
-        else equ_header
-    )
+    header = target_symbols.render_equ_header(rom) if equ_header is None else equ_header
     return header + "\n" + _read_source(source_name)
 
 
@@ -244,9 +220,7 @@ def _move_field_bits(source, profile):
     context = "capture fixed page loop"
     moves = bit_moves(_binding(runtime_bindings.layout_of, profile.rom))
     if not moves:
-        return _replace_source_once(
-            source, FIXED_PAGE_LOOP_END, FIXED_PAGE_LOOP_END, context
-        )
+        return _replace_source_once(source, FIXED_PAGE_LOOP_END, FIXED_PAGE_LOOP_END, context)
     manifest = can_telemetry_profile.load_manifest()
     if f"cmp/eq 0x{manifest.fixed_page_count:X},r0" not in FIXED_PAGE_LOOP_END:
         raise RuntimeTargetError(f"{context}: fixed page count differs")
@@ -265,28 +239,29 @@ def _move_field_bits(source, profile):
     for move in moves:
         offset = move.byte - base
         done = f"telemetry_bit_move_{move.field}_done"
-        comment = (
-            f"// Move bit {move.source} of {move.field} into wire bit "
-            f"{move.wire}"
-        )
+        comment = f"// Move bit {move.source} of {move.field} into wire bit {move.wire}"
         if move.configuration is not None:
-            lines.extend((
-                f"{comment} while the dynamic page carries its default row.",
-                f"mov.b @(0x{move.configuration - base:X},r1),r0",
-                "tst r0,r0",
-                f"bf {done}",
-            ))
+            lines.extend(
+                (
+                    f"{comment} while the dynamic page carries its default row.",
+                    f"mov.b @(0x{move.configuration - base:X},r1),r0",
+                    "tst r0,r0",
+                    f"bf {done}",
+                )
+            )
         else:
             lines.append(f"{comment}.")
         distance = abs(move.source - move.wire)
         shift = "shlr" if move.source > move.wire else "shll"
-        lines.extend((
-            f"mov.b @(0x{offset:X},r1),r0",
-            f"and 0x{1 << move.source:02X},r0",
-            *[f"{shift}2 r0"] * (distance // 2),
-            *[f"{shift} r0"] * (distance % 2),
-            f"mov.b r0,@(0x{offset:X},r1)",
-        ))
+        lines.extend(
+            (
+                f"mov.b @(0x{offset:X},r1),r0",
+                f"and 0x{1 << move.source:02X},r0",
+                *[f"{shift}2 r0"] * (distance // 2),
+                *[f"{shift} r0"] * (distance % 2),
+                f"mov.b r0,@(0x{offset:X},r1)",
+            )
+        )
         if move.configuration is not None:
             lines.append(f"{done}:")
     return _replace_source_once(
@@ -306,9 +281,7 @@ def _render_relocated_telemetry_tables(profile):
     slot_addrs = {}
     for field_item in manifest.fields:
         if field_item.kind == "ecu_ram":
-            base_addr = target_sources.get(
-                field_item.name, profile.telemetry_zero_source
-            )
+            base_addr = target_sources.get(field_item.name, profile.telemetry_zero_source)
             if base_addr is None:
                 raise RuntimeTargetError(
                     f"{profile.rom}: telemetry field {field_item.name} has no source"
@@ -318,18 +291,14 @@ def _render_relocated_telemetry_tables(profile):
         else:
             base_addr = field_item.source + ram_delta
         for index in range(field_item.width):
-            slot_addrs[(field_item.frame, field_item.offset + index)] = (
-                base_addr + index
-            )
+            slot_addrs[(field_item.frame, field_item.offset + index)] = base_addr + index
     lines = [
         f"// Relocated CAN Telemetry v3 source-pointer table for {profile.rom}.",
         f".org 0x{manifest.table_address + delta:08X}",
         "telemetry_frame_source_table:",
     ]
     for frame in manifest.frames:
-        addrs = ", ".join(
-            f"0x{slot_addrs[(frame.frame, off)]:08X}" for off in range(8)
-        )
+        addrs = ", ".join(f"0x{slot_addrs[(frame.frame, off)]:08X}" for off in range(8))
         lines.append(
             f"// Frame {frame.frame} (base+0x{frame.frame:X}, {frame.name}, "
             f"div={frame.rate_div}, phase={frame.phase})"
@@ -342,29 +311,23 @@ def _source_literals(source_texts, units):
     result = []
     for unit in units:
         parsed = map_switching_assembly.parse_source_text(
-            source_texts[unit.key], unit.source,
-            unit.span.start, unit.span.end,
+            source_texts[unit.key],
+            unit.source,
+            unit.span.start,
+            unit.span.end,
         )
-        literals = (
-            {}
-            if unit.key == "tables"
-            else map_switching_assembly._long_literals(parsed)
-        )
+        literals = {} if unit.key == "tables" else map_switching_assembly._long_literals(parsed)
         result.append((unit.key, tuple(sorted(literals.items()))))
     return tuple(result)
 
 
 def _projected_unit(unit, source, start, end, regions, payloads):
-    parsed = map_switching_assembly.parse_source_text(
-        source, unit.source, start, end
-    )
+    parsed = map_switching_assembly.parse_source_text(source, unit.source, start, end)
     blob = None if payloads is None else payloads.get(unit.key)
     return map_switching_layout.AssemblyUnit(
         key=unit.key,
         source=unit.source,
-        span=map_switching_layout.AddressRange(
-            start, end, f"assembly.{unit.key}"
-        ),
+        span=map_switching_layout.AddressRange(start, end, f"assembly.{unit.key}"),
         fill=unit.fill,
         language=unit.language,
         expected_sha256=ZERO_SHA256 if blob is None else _sha256(blob),
@@ -375,6 +338,4 @@ def _projected_unit(unit, source, start, end, regions, payloads):
 
 
 def _shift_range(item, delta):
-    return map_switching_layout.AddressRange(
-        item.start + delta, item.end + delta, item.key
-    )
+    return map_switching_layout.AddressRange(item.start + delta, item.end + delta, item.key)

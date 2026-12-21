@@ -299,12 +299,10 @@ def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> byte
     pad = addr & 3
     prefix = ".section .text\n" + (".word 0x0009\n" if pad == 2 else "")
     src.write_text(prefix + asm_text + "\n", encoding="utf-8")
-    base_verifier.run_command([
-        base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)
-    ])
-    base_verifier.run_command([
-        base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)
-    ])
+    base_verifier.run_command([base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)])
+    base_verifier.run_command(
+        [base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)]
+    )
     return raw.read_bytes()[pad:]
 
 
@@ -411,7 +409,10 @@ def _assert_unstubbed_regions_intact(
     composed: bytes,
     layout: live_tuning_layout.Layout,
 ) -> None:
-    if fixture[layout.owned_rom.start : layout.owned_rom.end] != composed[layout.owned_rom.start : layout.owned_rom.end]:
+    if (
+        fixture[layout.owned_rom.start : layout.owned_rom.end]
+        != composed[layout.owned_rom.start : layout.owned_rom.end]
+    ):
         raise VerificationError("simulator fixture mutated Live Tuning owned_rom bytes")
     for name, start, end in PROTECTED_UNSTUBBED_RANGES:
         if fixture[start:end] != composed[start:end]:
@@ -423,11 +424,7 @@ def _assert_unstubbed_regions_intact(
 
 def _clean_simulator_env(**overrides: str) -> dict[str, str]:
     """Return a child environment stripped of inherited VQ_SH_* variables."""
-    env = {
-        key: value
-        for key, value in os.environ.items()
-        if not key.startswith("VQ_SH_")
-    }
+    env = {key: value for key, value in os.environ.items() if not key.startswith("VQ_SH_")}
     env.update(overrides)
     return env
 
@@ -465,16 +462,13 @@ def _expected_post_unmask_pc(parsed_unit, unmask_pc: int) -> int:
     common = live_tuning_assembly.common
     next_st = parsed_unit.statement_by_address.get(unmask_pc + 2)
     if next_st is None or next_st.kind != "instruction":
-        raise VerificationError(
-            f"missing instruction after SR unmask at {unmask_pc:#010x}"
-        )
+        raise VerificationError(f"missing instruction after SR unmask at {unmask_pc:#010x}")
     mnemonic = common._mnemonic(next_st)
     if mnemonic == "bra":
         return common._source_target(parsed_unit, next_st)
     if mnemonic in common.DELAYED_CONTROL_MNEMONICS:
         raise VerificationError(
-            f"unsupported delayed transfer {next_st.text!r} after SR unmask "
-            f"at {unmask_pc:#010x}"
+            f"unsupported delayed transfer {next_st.text!r} after SR unmask at {unmask_pc:#010x}"
         )
     return unmask_pc + 4
 
@@ -565,9 +559,7 @@ def _run_irq_atomicity_passes(
             rows[1],
         )
         if not entry_match or not return_match:
-            raise VerificationError(
-                f"IRQ atomicity pass {target} malformed report:\n{report_text}"
-            )
+            raise VerificationError(f"IRQ atomicity pass {target} malformed report:\n{report_text}")
         rep_trig = int(entry_match.group(1), 16)
         rep_acc = int(entry_match.group(2), 16)
         rep_handler = int(entry_match.group(3), 16)
@@ -602,9 +594,7 @@ def _run_irq_atomicity_passes(
                 f"IRQ atomicity {target}: returned={rep_ret:#010x} != accepted={rep_acc:#010x}"
             )
         if rep_sp == 0 or (rep_sp & 3) != 0:
-            raise VerificationError(
-                f"IRQ atomicity {target}: invalid returned sp={rep_sp:#010x}"
-            )
+            raise VerificationError(f"IRQ atomicity {target}: invalid returned sp={rep_sp:#010x}")
         if verbose:
             print(
                 f"IRQ atomicity {target}: triggered={rep_trig:#010x} "
@@ -612,13 +602,15 @@ def _run_irq_atomicity_passes(
                 f"handler={rep_handler:#010x} returned={rep_ret:#010x} "
                 f"sp={rep_sp:#010x} sr={rep_sr:#010x}"
             )
-        results.append({
-            "target": target,
-            "trigger_pc": trigger_pc,
-            "unmask_pc": unmask_pc,
-            "accepted_pc": rep_acc,
-            "handler_pc": rep_handler,
-            "returned_pc": rep_ret,
-            "sp": rep_sp,
-        })
+        results.append(
+            {
+                "target": target,
+                "trigger_pc": trigger_pc,
+                "unmask_pc": unmask_pc,
+                "accepted_pc": rep_acc,
+                "handler_pc": rep_handler,
+                "returned_pc": rep_ret,
+                "sp": rep_sp,
+            }
+        )
     return results

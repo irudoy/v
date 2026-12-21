@@ -6,10 +6,10 @@ from kb import compile, l0graph, match, repo, write
 from kb.answer import Answer, DETAIL, FACTS, IDENTITY
 from kb.repo import KbError
 
-PROCEDURE = 'leiden_community_detection.get_subgraph'
+PROCEDURE = "leiden_community_detection.get_subgraph"
 RW_MODES = tuple(sorted(l0graph.RAM_ACCESS_MODES))
 RESOLUTION = 0.05
-QUERY = '''
+QUERY = """
 MATCH (f:Kb:Function {layout: $layout})
 OPTIONAL MATCH (f)-[c:CALL]->(b:Kb:Function {layout: $layout})
 WITH collect(DISTINCT f) AS fns, collect(DISTINCT c) AS calls
@@ -26,21 +26,28 @@ OPTIONAL MATCH (m)-[:BLOCK]->(b:Kb:Entity {kind: 'block'})
 RETURN node.address AS address, community_id AS community,
        s.name AS name, m.key AS meaning, b.key AS block
 ORDER BY address
-'''
+"""
 
 
 def symbol_channels(result):
     """Retain each independent search channel without promoting its candidates."""
     channels = defaultdict(list)
-    for address, candidate in sorted(result.candidates.items(),
-                                     key=lambda item: (-item[1].votes, item[0])):
+    for address, candidate in sorted(
+        result.candidates.items(), key=lambda item: (-item[1].votes, item[0])
+    ):
         grouped = defaultdict(list)
         for item in candidate.items or [candidate.evidence]:
-            if item not in grouped[item['kind']]:
-                grouped[item['kind']].append(item)
+            if item not in grouped[item["kind"]]:
+                grouped[item["kind"]].append(item)
         for kind, items in grouped.items():
-            channels[kind].append({'address': address, 'votes': candidate.votes,
-                                   'evidence': items, 'producer': 'candidate'})
+            channels[kind].append(
+                {
+                    "address": address,
+                    "votes": candidate.votes,
+                    "evidence": items,
+                    "producer": "candidate",
+                }
+            )
     return dict(sorted(channels.items()))
 
 
@@ -51,27 +58,48 @@ def symbols(graph, reference, layout_id, root=repo.ROOT):
     meaning, origin = write.graph_resolver(graph, model, root, log=lambda message: None)(reference)
     origin = origin or meaning.home_symbol
     if origin is None:
-        raise KbError(f'{reference}: no source symbol for suggestions', code=5)
-    answer = Answer(f'kb suggest {reference} --layout {layout}')
-    answer.section(None, IDENTITY, [f'{origin.key.location} {meaning.key}: candidates on {layout}'])
+        raise KbError(f"{reference}: no source symbol for suggestions", code=5)
+    answer = Answer(f"kb suggest {reference} --layout {layout}")
+    answer.section(None, IDENTITY, [f"{origin.key.location} {meaning.key}: candidates on {layout}"])
     held = meaning.symbols.get(layout)
     if held is not None:
-        answer.section(None, FACTS, [f'Existing binding: {held.key.location}; no candidate is recorded.'])
-        answer.data = {'source': origin.key.location, 'layout': layout,
-                       'existing': held.key.location, 'channels': {}}
+        answer.section(
+            None, FACTS, [f"Existing binding: {held.key.location}; no candidate is recorded."]
+        )
+        answer.data = {
+            "source": origin.key.location,
+            "layout": layout,
+            "existing": held.key.location,
+            "channels": {},
+        }
         return answer
     result = match.search(model, origin, layout)
     channels = symbol_channels(result)
     if not channels:
-        answer.section(None, FACTS, [f'No candidates from {result.method}; correspondence is unresolved.'])
+        answer.section(
+            None, FACTS, [f"No candidates from {result.method}; correspondence is unresolved."]
+        )
     for kind, rows in channels.items():
-        answer.section(None, FACTS, [f'[candidate] {kind}: {len(rows)} candidates; evidence kind {kind}'])
-        answer.section(None, DETAIL, [
-            f'  {layout}:{row["address"]:08x} votes {row["votes"]}; '
-            f'{len(row["evidence"])} source placements' for row in rows])
-    answer.section(None, FACTS, ['Suggestions do not bind symbols or change knowledge levels.'])
-    answer.data = {'source': origin.key.location, 'layout': layout,
-                   'method': result.method, 'channels': channels, 'producer': 'candidate'}
+        answer.section(
+            None, FACTS, [f"[candidate] {kind}: {len(rows)} candidates; evidence kind {kind}"]
+        )
+        answer.section(
+            None,
+            DETAIL,
+            [
+                f"  {layout}:{row['address']:08x} votes {row['votes']}; "
+                f"{len(row['evidence'])} source placements"
+                for row in rows
+            ],
+        )
+    answer.section(None, FACTS, ["Suggestions do not bind symbols or change knowledge levels."])
+    answer.data = {
+        "source": origin.key.location,
+        "layout": layout,
+        "method": result.method,
+        "channels": channels,
+        "producer": "candidate",
+    }
     return answer
 
 
@@ -79,32 +107,44 @@ def communities(rows):
     """Dominant placed blocks guide candidates; ties remain alternatives."""
     groups = defaultdict(list)
     for row in rows:
-        groups[row['community']].append(row)
+        groups[row["community"]].append(row)
     found = []
     for members in groups.values():
-        unplaced = [row for row in members if not row.get('block')]
+        unplaced = [row for row in members if not row.get("block")]
         if not unplaced:
             continue
-        votes = Counter(row['block'] for row in members if row.get('block'))
+        votes = Counter(row["block"] for row in members if row.get("block"))
         most = max(votes.values(), default=0)
         blocks = sorted(block for block, count in votes.items() if count == most)
-        found.append({'community': members[0]['community'], 'members': len(members),
-                      'placed': sum(votes.values()), 'votes': dict(sorted(votes.items())),
-                      'blocks': blocks, 'new_block': not blocks,
-                      'functions': sorted(unplaced, key=lambda row: row['address'])})
-    return sorted(found, key=lambda item: item['functions'][0]['address'])
+        found.append(
+            {
+                "community": members[0]["community"],
+                "members": len(members),
+                "placed": sum(votes.values()),
+                "votes": dict(sorted(votes.items())),
+                "blocks": blocks,
+                "new_block": not blocks,
+                "functions": sorted(unplaced, key=lambda row: row["address"]),
+            }
+        )
+    return sorted(found, key=lambda item: item["functions"][0]["address"])
 
 
 def blocks(graph, layout_id, root=repo.ROOT):
     layout = repo.layout(layout_id, root).id
-    available = graph.run('CALL mg.procedures() YIELD name, is_write '
-                          'WHERE name = $name RETURN name, is_write', name=PROCEDURE)
-    if not available or available[0]['is_write']:
-        raise KbError(f'no read-only {PROCEDURE} is installed; block candidates require '
-                      'the configured MAGE procedure', code=6)
+    available = graph.run(
+        "CALL mg.procedures() YIELD name, is_write WHERE name = $name RETURN name, is_write",
+        name=PROCEDURE,
+    )
+    if not available or available[0]["is_write"]:
+        raise KbError(
+            f"no read-only {PROCEDURE} is installed; block candidates require "
+            "the configured MAGE procedure",
+            code=6,
+        )
     rows = graph.run(QUERY, layout=layout, rw=RW_MODES, resolution=RESOLUTION)
     groups = communities(rows)
-    unplaced = sum(len(item['functions']) for item in groups)
+    unplaced = sum(len(item["functions"]) for item in groups)
     stats = graph.run(
         "MATCH (a:Kb:Function {layout: $layout})-[r:CALL]->"
         "(b:Kb:Function {layout: $layout}) "
@@ -114,28 +154,55 @@ def blocks(graph, layout_id, root=repo.ROOT):
         "(l:Kb:Location {layout: $layout, space: 'ram'}) "
         "WHERE any(m IN coalesce(r.modes, []) WHERE m IN $rw) "
         "RETURN 'ACCESS' AS kind, count(r) AS count",
-        layout=layout, rw=RW_MODES)
-    counts = {row['kind']: row['count'] for row in stats}
-    answer = Answer(f'kb suggest --blocks --layout {layout}')
-    answer.section(None, IDENTITY, [
-        f'[candidate] leiden_community_detection on {layout}: calls and RAM accesses'])
-    answer.section(None, FACTS, [
-        f'{len(rows)} functions; {counts.get("CALL", 0)} calls; '
-        f'{counts.get("ACCESS", 0)} RAM accesses; '
-        f'{unplaced} unplaced functions in {len(groups)} candidate communities',
-        'Candidates require review; they do not change blocks or knowledge levels.'])
+        layout=layout,
+        rw=RW_MODES,
+    )
+    counts = {row["kind"]: row["count"] for row in stats}
+    answer = Answer(f"kb suggest --blocks --layout {layout}")
+    answer.section(
+        None,
+        IDENTITY,
+        [f"[candidate] leiden_community_detection on {layout}: calls and RAM accesses"],
+    )
+    answer.section(
+        None,
+        FACTS,
+        [
+            f"{len(rows)} functions; {counts.get('CALL', 0)} calls; "
+            f"{counts.get('ACCESS', 0)} RAM accesses; "
+            f"{unplaced} unplaced functions in {len(groups)} candidate communities",
+            "Candidates require review; they do not change blocks or knowledge levels.",
+        ],
+    )
     for item in groups:
-        targets = ', '.join(item['blocks']) if item['blocks'] else 'new block'
-        votes = ', '.join(f'{block} {count}' for block, count in item['votes'].items())
-        answer.section(None, DETAIL, [
-            f'[candidate] {targets}: {item["placed"]}/{item["members"]} placed'
-            + (f'; votes {votes}' if votes else ''),
-            *(f'  {layout}:{row["address"]:08x} '
-              f'{row.get("meaning") or row.get("name") or "unreviewed function"}'
-              for row in item['functions'])])
-    answer.data = {'producer': 'candidate', 'layout': layout, 'procedure': PROCEDURE,
-                   'params': {'weight_property': 'weight', 'gamma': 1.0, 'theta': 0.01,
-                              'resolution_parameter': RESOLUTION},
-                   'functions': len(rows), 'edges': counts, 'unplaced': unplaced,
-                   'communities': groups}
+        targets = ", ".join(item["blocks"]) if item["blocks"] else "new block"
+        votes = ", ".join(f"{block} {count}" for block, count in item["votes"].items())
+        answer.section(
+            None,
+            DETAIL,
+            [
+                f"[candidate] {targets}: {item['placed']}/{item['members']} placed"
+                + (f"; votes {votes}" if votes else ""),
+                *(
+                    f"  {layout}:{row['address']:08x} "
+                    f"{row.get('meaning') or row.get('name') or 'unreviewed function'}"
+                    for row in item["functions"]
+                ),
+            ],
+        )
+    answer.data = {
+        "producer": "candidate",
+        "layout": layout,
+        "procedure": PROCEDURE,
+        "params": {
+            "weight_property": "weight",
+            "gamma": 1.0,
+            "theta": 0.01,
+            "resolution_parameter": RESOLUTION,
+        },
+        "functions": len(rows),
+        "edges": counts,
+        "unplaced": unplaced,
+        "communities": groups,
+    }
     return answer

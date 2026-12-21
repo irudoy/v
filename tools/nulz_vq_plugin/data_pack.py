@@ -39,9 +39,7 @@ _REPO_ROM_DEFS_DIR_REL = Path("defs") / _DEFAULT_ROM_DEFS_DIR
 
 def _validate_shard_filename(raw: Any, *, field_name: str) -> str:
     if not isinstance(raw, str) or not raw.strip():
-        raise ValueError(
-            f"sharded index {field_name} must be a non-empty filename string"
-        )
+        raise ValueError(f"sharded index {field_name} must be a non-empty filename string")
     name = raw.strip()
     if (
         "/" in name
@@ -66,9 +64,7 @@ def _parse_sharded_index_doc(
         raise ValueError(f"{source_label}: sharded index root must be a JSON object")
     ver = doc.get("schema_version")
     if not isinstance(ver, int) or isinstance(ver, bool) or ver != 1:
-        raise ValueError(
-            f"{source_label}: unsupported schema_version {ver!r} (expected 1)"
-        )
+        raise ValueError(f"{source_label}: unsupported schema_version {ver!r} (expected 1)")
     if doc.get("pack_format") != _SHARDED_PACK_FORMAT:
         raise ValueError(
             f"{source_label}: unsupported pack_format {doc.get('pack_format')!r} "
@@ -220,7 +216,11 @@ class VqDataPack:
     def has_telemetry_schema(self) -> bool:
         return bool(
             (self.schema_path is not None and self.schema_path.is_file())
-            or (self.zip_archive is not None and self.zip_archive.is_file() and self.zip_schema_member)
+            or (
+                self.zip_archive is not None
+                and self.zip_archive.is_file()
+                and self.zip_schema_member
+            )
         )
 
     @property
@@ -238,7 +238,11 @@ class VqDataPack:
     def has_watch_catalog(self) -> bool:
         return bool(
             (self.watch_catalog_path is not None and self.watch_catalog_path.is_file())
-            or (self.zip_archive is not None and self.zip_archive.is_file() and self.zip_watch_member)
+            or (
+                self.zip_archive is not None
+                and self.zip_archive.is_file()
+                and self.zip_watch_member
+            )
         )
 
     @property
@@ -302,9 +306,7 @@ class VqDataPack:
         merged = self.load_rom_defs()
         if merged is None:
             return None
-        return (
-            json.dumps(merged, separators=(",", ":"), ensure_ascii=True) + "\n"
-        ).encode("utf-8")
+        return (json.dumps(merged, separators=(",", ":"), ensure_ascii=True) + "\n").encode("utf-8")
 
     def _load_sharded_docs(
         self,
@@ -318,25 +320,19 @@ class VqDataPack:
         for fname, expected_roms in shards:
             shard_doc = read_json(fname, "shard")
             if not isinstance(shard_doc, dict) or not isinstance(shard_doc.get("roms"), list):
-                raise ValueError(
-                    f"shard {fname!r} must be a JSON object with a 'roms' list"
-                )
+                raise ValueError(f"shard {fname!r} must be a JSON object with a 'roms' list")
             actual = {
                 str(e["rom_id"]["xmlid"]).strip().upper()
                 for e in shard_doc["roms"]
                 if isinstance(e, dict) and isinstance(e.get("rom_id"), dict)
             }
             if actual != {r.upper() for r in expected_roms}:
-                raise ValueError(
-                    f"shard {fname!r} ROM set differs from index declaration"
-                )
+                raise ValueError(f"shard {fname!r} ROM set differs from index declaration")
             docs.append(shard_doc)
         if sup_file is not None:
             sup_doc = read_json(sup_file, "supersessions file")
             if isinstance(sup_doc, dict) and sup_doc.get("roms"):
-                raise ValueError(
-                    f"supersessions file {sup_file!r} must not declare 'roms' entries"
-                )
+                raise ValueError(f"supersessions file {sup_file!r} must not declare 'roms' entries")
             docs.append(sup_doc)
         return _merge_rom_defs_documents(docs)
 
@@ -367,9 +363,7 @@ class VqDataPack:
                 )
             return json.loads(archive.read(member).decode("utf-8"))
 
-        return self._load_sharded_docs(
-            index_doc, source_label=index_member, read_json=_read_zip
-        )
+        return self._load_sharded_docs(index_doc, source_label=index_member, read_json=_read_zip)
 
     def load_rom_defs(self) -> dict[str, Any] | None:
         """Load and decode ROM definitions from a sharded pack, split set, or single file."""
@@ -390,10 +384,7 @@ class VqDataPack:
                 files = _dir_romdef_files(self.rom_defs_path)
                 if not files:
                     return None
-                docs = [
-                    json.loads(p.read_text(encoding="utf-8"))
-                    for p in files
-                ]
+                docs = [json.loads(p.read_text(encoding="utf-8")) for p in files]
                 return _merge_rom_defs_documents(docs)
         if self.zip_archive is not None and self.zip_archive.is_file():
             if self.zip_rom_defs_index_member:
@@ -636,12 +627,8 @@ def load_data_pack(path: Path | str) -> VqDataPack:
         pack_id=base_dir.name,
         version="local",
         schema_path=_first_existing(_DEFAULT_SCHEMA_NAME, _REPO_SCHEMA_REL),
-        telemetry_def_path=_first_existing(
-            _DEFAULT_TELEMETRY_DEF_NAME, _REPO_TELEMETRY_DEF_REL
-        ),
-        watch_catalog_path=_first_existing(
-            _DEFAULT_WATCH_CATALOG_NAME, _REPO_WATCH_CATALOG_REL
-        ),
+        telemetry_def_path=_first_existing(_DEFAULT_TELEMETRY_DEF_NAME, _REPO_TELEMETRY_DEF_REL),
+        watch_catalog_path=_first_existing(_DEFAULT_WATCH_CATALOG_NAME, _REPO_WATCH_CATALOG_REL),
         rom_defs_path=rom_defs_found,
         source_dir=base_dir,
     )
@@ -699,7 +686,12 @@ def discover_default_data_pack(
     zip_archive = _detect_zip_archive()
     if zip_archive is not None:
         pack = load_data_pack_from_zip(zip_archive)
-        if pack.has_telemetry_schema or pack.has_telemetry_def or pack.has_watch_catalog or pack.has_rom_defs:
+        if (
+            pack.has_telemetry_schema
+            or pack.has_telemetry_def
+            or pack.has_watch_catalog
+            or pack.has_rom_defs
+        ):
             return pack
 
     # 5. Bundled data/ directory beside this plugin module
@@ -707,7 +699,12 @@ def discover_default_data_pack(
     bundled_dir = module_dir / "data"
     if bundled_dir.is_dir():
         pack = load_data_pack(bundled_dir)
-        if pack.has_telemetry_schema or pack.has_telemetry_def or pack.has_watch_catalog or pack.has_rom_defs:
+        if (
+            pack.has_telemetry_schema
+            or pack.has_telemetry_def
+            or pack.has_watch_catalog
+            or pack.has_rom_defs
+        ):
             return pack
 
     # 6. Auto-discover from a local vq repository checkout

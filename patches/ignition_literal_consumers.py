@@ -8,7 +8,7 @@ classifying the earlier coordinator as unreachable.
 from dataclasses import dataclass
 
 
-ROM = '1ME3B'
+ROM = "1ME3B"
 LOOKUP = 0x00029BA8
 HOT = 0x0000A344
 COLD = 0x0000A444
@@ -55,8 +55,18 @@ CONSUMERS = (
     Consumer(0x7957E, 0x796F4, 11, 0x79580, 0x7971C, COLD, 0x796E8, 0x796EC),
     Consumer(0x795A2, 0x796F4, 14, 0x795A4, 0x796F0, HOT, 0x796E8, 0x796EC),
     Consumer(0x795C4, 0x796F4, 11, 0x795C6, 0x7971C, COLD, 0x796E8, 0x796EC),
-    Consumer(0x795E8, 0x796F4, 14, 0x795EC, 0x796F0, HOT, 0x796E8, 0x796EC,
-             first_axis_load=0x795DC, stack_store=0x795EA),
+    Consumer(
+        0x795E8,
+        0x796F4,
+        14,
+        0x795EC,
+        0x796F0,
+        HOT,
+        0x796E8,
+        0x796EC,
+        first_axis_load=0x795DC,
+        stack_store=0x795EA,
+    ),
     Consumer(0x79676, 0x796F4, 11, 0x79678, 0x796F0, HOT, 0x796E8, 0x796EC),
     Consumer(0x7969E, 0x796F4, 13, 0x796A0, 0x796F0, HOT, 0x796E8, 0x796EC),
     Consumer(0x796DA, 0x796F4, 11, 0x796DC, 0x796F0, HOT, 0x796E8, 0x796EC),
@@ -70,8 +80,18 @@ CONSUMERS = (
     Consumer(0x79BBC, 0x79CAC, 11, 0x79BBE, 0x79CA8, COLD, 0x79CA0, 0x79CA4),
     Consumer(0x79BE0, 0x79CAC, 14, 0x79BE2, 0x79CB0, HOT, 0x79CA0, 0x79CA4),
     Consumer(0x79C02, 0x79CAC, 11, 0x79C04, 0x79CA8, COLD, 0x79CA0, 0x79CA4),
-    Consumer(0x79C26, 0x79CAC, 14, 0x79C2A, 0x79CB0, HOT, 0x79CA0, 0x79CA4,
-             first_axis_load=0x79C1A, stack_store=0x79C28),
+    Consumer(
+        0x79C26,
+        0x79CAC,
+        14,
+        0x79C2A,
+        0x79CB0,
+        HOT,
+        0x79CA0,
+        0x79CA4,
+        first_axis_load=0x79C1A,
+        stack_store=0x79C28,
+    ),
     Consumer(0x79CF4, 0x79E24, 11, 0x79CF6, 0x79E20, HOT, 0x79E18, 0x79E1C),
     Consumer(0x79D1C, 0x79E24, 13, 0x79D1E, 0x79E20, HOT, 0x79E18, 0x79E1C),
     Consumer(0x79D58, 0x79E24, 11, 0x79D5A, 0x79E20, HOT, 0x79E18, 0x79E1C),
@@ -103,8 +123,18 @@ CONSUMERS_1EK7A = (
     Consumer(0x7AC66, 0x7ADDC, 11, 0x7AC68, 0x7AE04, 0x0A4FC, 0x7ADD0, 0x7ADD4),
     Consumer(0x7AC8A, 0x7ADDC, 14, 0x7AC8C, 0x7ADD8, 0x0A3FC, 0x7ADD0, 0x7ADD4),
     Consumer(0x7ACAC, 0x7ADDC, 11, 0x7ACAE, 0x7AE04, 0x0A4FC, 0x7ADD0, 0x7ADD4),
-    Consumer(0x7ACD0, 0x7ADDC, 14, 0x7ACD4, 0x7ADD8, 0x0A3FC, 0x7ADD0, 0x7ADD4,
-             first_axis_load=0x7ACC4, stack_store=0x7ACD2),
+    Consumer(
+        0x7ACD0,
+        0x7ADDC,
+        14,
+        0x7ACD4,
+        0x7ADD8,
+        0x0A3FC,
+        0x7ADD0,
+        0x7ADD4,
+        first_axis_load=0x7ACC4,
+        stack_store=0x7ACD2,
+    ),
     Consumer(0x7AD5E, 0x7ADDC, 11, 0x7AD60, 0x7ADD8, 0x0A3FC, 0x7ADD0, 0x7ADD4),
     Consumer(0x7AD86, 0x7ADDC, 13, 0x7AD88, 0x7ADD8, 0x0A3FC, 0x7ADD0, 0x7ADD4),
     Consumer(0x7ADC2, 0x7ADDC, 11, 0x7ADC4, 0x7ADD8, 0x0A3FC, 0x7ADD0, 0x7ADD4),
@@ -118,8 +148,18 @@ CONSUMERS_1EK7A = (
     Consumer(0x7B2A4, 0x7B394, 11, 0x7B2A6, 0x7B390, 0x0A4FC, 0x7B388, 0x7B38C),
     Consumer(0x7B2C8, 0x7B394, 14, 0x7B2CA, 0x7B398, 0x0A3FC, 0x7B388, 0x7B38C),
     Consumer(0x7B2EA, 0x7B394, 11, 0x7B2EC, 0x7B390, 0x0A4FC, 0x7B388, 0x7B38C),
-    Consumer(0x7B30E, 0x7B394, 14, 0x7B312, 0x7B398, 0x0A3FC, 0x7B388, 0x7B38C,
-             first_axis_load=0x7B302, stack_store=0x7B310),
+    Consumer(
+        0x7B30E,
+        0x7B394,
+        14,
+        0x7B312,
+        0x7B398,
+        0x0A3FC,
+        0x7B388,
+        0x7B38C,
+        first_axis_load=0x7B302,
+        stack_store=0x7B310,
+    ),
     Consumer(0x7B3DC, 0x7B50C, 11, 0x7B3DE, 0x7B508, 0x0A3FC, 0x7B500, 0x7B504),
     Consumer(0x7B404, 0x7B50C, 13, 0x7B406, 0x7B508, 0x0A3FC, 0x7B500, 0x7B504),
     Consumer(0x7B440, 0x7B50C, 11, 0x7B442, 0x7B508, 0x0A3FC, 0x7B500, 0x7B504),
@@ -172,14 +212,32 @@ class IgnitionBinding:
 
 BINDINGS = {
     ROM: IgnitionBinding(
-        'sh7059-1me3b', LOOKUP, LITERALS, CONSUMERS, (FIRST_AXIS, SECOND_AXIS),
-        STATE_LOOKUP, STATE_BASES, STATE_LITERALS, STATE_REGION_CONSUMERS, (0x13DC6, 0x13DCE), 0x22,
+        "sh7059-1me3b",
+        LOOKUP,
+        LITERALS,
+        CONSUMERS,
+        (FIRST_AXIS, SECOND_AXIS),
+        STATE_LOOKUP,
+        STATE_BASES,
+        STATE_LITERALS,
+        STATE_REGION_CONSUMERS,
+        (0x13DC6, 0x13DCE),
+        0x22,
     ),
-    '1EK7A': IgnitionBinding(
-        'sh7059-1ek7a', 0x2A73C, (0x7AB08, 0x7ADDC, 0x7B08C, 0x7B394, 0x7B50C),
-        CONSUMERS_1EK7A, (0x13BC6, 0x13BD6), 0x29F6C, (0xA5FC, 0xA6FC, 0xA67C, 0xA6BC),
-        (0x7AAEC, 0x7B07C), STATE_CONSUMERS_1EK7A, (0x1424E, 0x14256), 0x24,
-        REFERENCE_1EK7A, (0x13BAE, 0x13BB6),
+    "1EK7A": IgnitionBinding(
+        "sh7059-1ek7a",
+        0x2A73C,
+        (0x7AB08, 0x7ADDC, 0x7B08C, 0x7B394, 0x7B50C),
+        CONSUMERS_1EK7A,
+        (0x13BC6, 0x13BD6),
+        0x29F6C,
+        (0xA5FC, 0xA6FC, 0xA67C, 0xA6BC),
+        (0x7AAEC, 0x7B07C),
+        STATE_CONSUMERS_1EK7A,
+        (0x1424E, 0x14256),
+        0x24,
+        REFERENCE_1EK7A,
+        (0x13BAE, 0x13BB6),
     ),
 }
 
@@ -192,22 +250,24 @@ def binding_for_rom(rom):
     try:
         return BINDINGS[rom]
     except KeyError as error:
-        raise LiteralConsumerError(f'{rom}: no exact ignition lookup consumer binding') from error
+        raise LiteralConsumerError(f"{rom}: no exact ignition lookup consumer binding") from error
 
 
 def _word(data, address, size=2):
     if type(address) is not int or address < 0 or address + size > len(data):
-        raise LiteralConsumerError('ignition lookup consumer is outside the image')
-    return int.from_bytes(data[address:address + size], 'big')
+        raise LiteralConsumerError("ignition lookup consumer is outside the image")
+    return int.from_bytes(data[address : address + size], "big")
 
 
 def _require_long_load(data, address, register, literal):
     displacement = literal - ((address & ~3) + 4)
     if displacement % 4 or not 0 <= displacement <= 1020:
-        raise LiteralConsumerError('ignition lookup consumer has an invalid PC-relative operand')
+        raise LiteralConsumerError("ignition lookup consumer has an invalid PC-relative operand")
     expected = 0xD000 | register << 8 | displacement // 4
     if _word(data, address) != expected:
-        raise LiteralConsumerError(f'ignition lookup consumer at {address:#x} changes its literal or register')
+        raise LiteralConsumerError(
+            f"ignition lookup consumer at {address:#x} changes its literal or register"
+        )
 
 
 def _require_call(data, consumer, axes, stack_r7_displacement=0):
@@ -217,25 +277,40 @@ def _require_call(data, consumer, axes, stack_r7_displacement=0):
     axis_load = consumer.load - 6 if consumer.first_axis_load is None else consumer.first_axis_load
     _require_long_load(data, axis_load, 6, consumer.first_axis_pool)
     if consumer.first_axis_load is not None and (
-            axis_load != consumer.load - 12
-            or tuple(_word(data, axis_load + offset) for offset in (2, 4, 6))
-            != (0x6D0C, 0xE000 | stack_r7_displacement, 0x07CD)):
-        raise LiteralConsumerError('ignition lookup consumer changes its intervening argument preparation')
-    for site, value in ((consumer.table_pool, consumer.table),
-                        (consumer.first_axis_pool, axes[0]),
-                        (consumer.second_axis_pool, axes[1])):
+        axis_load != consumer.load - 12
+        or tuple(_word(data, axis_load + offset) for offset in (2, 4, 6))
+        != (0x6D0C, 0xE000 | stack_r7_displacement, 0x07CD)
+    ):
+        raise LiteralConsumerError(
+            "ignition lookup consumer changes its intervening argument preparation"
+        )
+    for site, value in (
+        (consumer.table_pool, consumer.table),
+        (consumer.first_axis_pool, axes[0]),
+        (consumer.second_axis_pool, axes[1]),
+    ):
         if _word(data, site, 4) != value:
-            raise LiteralConsumerError(f'ignition lookup argument pool at {site:#x} changes its value')
+            raise LiteralConsumerError(
+                f"ignition lookup argument pool at {site:#x} changes its value"
+            )
     if consumer.stack_store is None:
         if consumer.call != consumer.load + 2:
-            raise LiteralConsumerError('ignition lookup consumer omits its intervening instructions')
-    elif (consumer.stack_store != consumer.load + 2
-            or consumer.call != consumer.load + 4
-            or _word(data, consumer.stack_store) != 0x2FD2):
-        raise LiteralConsumerError('ignition lookup consumer changes its fifth-argument store')
-    if (_word(data, consumer.call) != 0x400B | consumer.register << 8
-            or _word(data, consumer.call + 2) != 0x677D):
-        raise LiteralConsumerError('ignition lookup consumer changes its indirect call or delay slot')
+            raise LiteralConsumerError(
+                "ignition lookup consumer omits its intervening instructions"
+            )
+    elif (
+        consumer.stack_store != consumer.load + 2
+        or consumer.call != consumer.load + 4
+        or _word(data, consumer.stack_store) != 0x2FD2
+    ):
+        raise LiteralConsumerError("ignition lookup consumer changes its fifth-argument store")
+    if (
+        _word(data, consumer.call) != 0x400B | consumer.register << 8
+        or _word(data, consumer.call + 2) != 0x677D
+    ):
+        raise LiteralConsumerError(
+            "ignition lookup consumer changes its indirect call or delay slot"
+        )
 
 
 def require_consumers(data, rom=ROM):
@@ -251,7 +326,9 @@ def require_consumers(data, rom=ROM):
 def _require_lookup_words(data, literals, lookup):
     for literal in literals:
         if _word(data, literal, 4) != lookup:
-            raise LiteralConsumerError(f'ignition lookup literal at {literal:#x} changes its stock target')
+            raise LiteralConsumerError(
+                f"ignition lookup literal at {literal:#x} changes its stock target"
+            )
 
 
 def _require_literal_loads(data, literals, consumers):
@@ -269,21 +346,31 @@ def _require_literal_loads(data, literals, consumers):
             else:
                 literal, size = (address & ~3) + 4 + (word & 0xFF) * 4, 1
             if any(literal < site + 4 and site < literal + size for site in literals):
-                raise LiteralConsumerError('ignition lookup literal has an undeclared narrow or address reference')
+                raise LiteralConsumerError(
+                    "ignition lookup literal has an undeclared narrow or address reference"
+                )
     expected = sorted((row.load, row.literal, row.register) for row in consumers)
     if found != expected:
-        raise LiteralConsumerError('ignition lookup literal-load encodings differ from the declared windows')
+        raise LiteralConsumerError(
+            "ignition lookup literal-load encodings differ from the declared windows"
+        )
 
 
 def require_hooks(profile, adapter_entry):
     """Require every declared site to redirect to the same existing adapter."""
     binding = binding_for_rom(profile.rom)
-    hooks = tuple(hook for hook in profile.map_hooks if hook.key.startswith('ignition_lookup_'))
-    if (type(adapter_entry) is not int or adapter_entry <= 0 or adapter_entry % 2
-            or tuple(sorted(hook.address for hook in hooks)) != binding.literals
-            or any(hook.stock != binding.lookup for hook in hooks)
-            or any(hook.replacement != adapter_entry for hook in hooks)):
-        raise LiteralConsumerError('ignition lookup hooks do not cover the exact declared literal sites')
+    hooks = tuple(hook for hook in profile.map_hooks if hook.key.startswith("ignition_lookup_"))
+    if (
+        type(adapter_entry) is not int
+        or adapter_entry <= 0
+        or adapter_entry % 2
+        or tuple(sorted(hook.address for hook in hooks)) != binding.literals
+        or any(hook.stock != binding.lookup for hook in hooks)
+        or any(hook.replacement != adapter_entry for hook in hooks)
+    ):
+        raise LiteralConsumerError(
+            "ignition lookup hooks do not cover the exact declared literal sites"
+        )
 
 
 def paired_state_loads(data, bases, hook_sites, rom=ROM):
@@ -295,9 +382,13 @@ def paired_state_loads(data, bases, hook_sites, rom=ROM):
     """
     data = bytes(data)
     binding = binding_for_rom(rom)
-    if (tuple(sorted(bases)) != tuple(sorted(binding.state_bases))
-            or tuple(sorted(hook_sites)) != binding.state_literals):
-        raise LiteralConsumerError('ignition state lookup coverage changes its exact bases or hook sites')
+    if (
+        tuple(sorted(bases)) != tuple(sorted(binding.state_bases))
+        or tuple(sorted(hook_sites)) != binding.state_literals
+    ):
+        raise LiteralConsumerError(
+            "ignition state lookup coverage changes its exact bases or hook sites"
+        )
     _require_lookup_words(data, hook_sites, binding.state_lookup)
     for consumer in binding.state_consumers:
         _require_call(data, consumer, binding.state_axes)
@@ -307,8 +398,10 @@ def paired_state_loads(data, bases, hook_sites, rom=ROM):
         literals = set(hook_sites) | {row.literal for row in binding.reference_consumers}
         stock_sites = set(_aligned_literal_sites(data, binding.state_lookup))
         if stock_sites != literals:
-            raise LiteralConsumerError('ignition state lookup changes its stock literal inventory')
-        _require_literal_loads(data, literals, (*binding.state_consumers, *binding.reference_consumers))
+            raise LiteralConsumerError("ignition state lookup changes its stock literal inventory")
+        _require_literal_loads(
+            data, literals, (*binding.state_consumers, *binding.reference_consumers)
+        )
     found = []
     for base in bases:
         sites = tuple(_aligned_literal_sites(data, base))
@@ -319,25 +412,34 @@ def paired_state_loads(data, bases, hook_sites, rom=ROM):
                 if word >> 12 == 0xD and (pc & ~3) + 4 + (word & 255) * 4 == site:
                     loaders.append(pc)
             if not loaders:
-                raise LiteralConsumerError('ignition state-family base lacks its declared PC-relative consumer')
+                raise LiteralConsumerError(
+                    "ignition state-family base lacks its declared PC-relative consumer"
+                )
             for pc in loaders:
                 if _word(data, pc) >> 8 != 0xD4:
-                    raise LiteralConsumerError('ignition state-family base is not the lookup R4 argument')
+                    raise LiteralConsumerError(
+                        "ignition state-family base is not the lookup R4 argument"
+                    )
                 word = _word(data, pc + 2)
                 lookup_site = ((pc + 2) & ~3) + 4 + (word & 255) * 4
                 register = word >> 8 & 15
-                if (word >> 12 != 0xD or lookup_site not in hook_sites
-                        or _word(data, pc + 4) != 0x400B | register << 8
-                        or _word(data, pc + 6) != 0x677D):
-                    raise LiteralConsumerError('ignition state-family consumer bypasses its declared lookup hook')
+                if (
+                    word >> 12 != 0xD
+                    or lookup_site not in hook_sites
+                    or _word(data, pc + 4) != 0x400B | register << 8
+                    or _word(data, pc + 6) != 0x677D
+                ):
+                    raise LiteralConsumerError(
+                        "ignition state-family consumer bypasses its declared lookup hook"
+                    )
                 found.append((base, site, pc, lookup_site, pc + 4))
         if not sites:
-            raise LiteralConsumerError('ignition state-family base has no literal site')
+            raise LiteralConsumerError("ignition state-family base has no literal site")
     return tuple(found)
 
 
 def _aligned_literal_sites(data, value):
-    needle = value.to_bytes(4, 'big')
+    needle = value.to_bytes(4, "big")
     position = data.find(needle)
     while position != -1:
         if position % 4 == 0:
@@ -348,10 +450,19 @@ def _aligned_literal_sites(data, value):
 def require_state_hooks(profile, adapter_entry):
     """Bind both state lookup pointers without excluding the earlier region."""
     binding = binding_for_rom(profile.rom)
-    keys = ('ignition_state_lookup', 'ignition_state_lookup_earlier')
+    keys = ("ignition_state_lookup", "ignition_state_lookup_earlier")
     hooks = tuple(hook for hook in profile.map_hooks if hook.key in keys)
-    if (type(adapter_entry) is not int or adapter_entry <= 0 or adapter_entry % 2
-            or tuple(sorted(hook.address for hook in hooks)) != binding.state_literals
-            or {hook.key for hook in hooks} != set(keys)
-            or any(hook.stock != binding.state_lookup or hook.replacement != adapter_entry for hook in hooks)):
-        raise LiteralConsumerError('ignition state lookup hooks do not cover both declared literal sites')
+    if (
+        type(adapter_entry) is not int
+        or adapter_entry <= 0
+        or adapter_entry % 2
+        or tuple(sorted(hook.address for hook in hooks)) != binding.state_literals
+        or {hook.key for hook in hooks} != set(keys)
+        or any(
+            hook.stock != binding.state_lookup or hook.replacement != adapter_entry
+            for hook in hooks
+        )
+    ):
+        raise LiteralConsumerError(
+            "ignition state lookup hooks do not cover both declared literal sites"
+        )

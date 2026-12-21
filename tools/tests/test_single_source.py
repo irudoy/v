@@ -13,15 +13,17 @@ def test_new_non_ignored_sources_are_checked_before_staging(tmp_path, monkeypatc
     (tmp_path / ".gitignore").write_text("ignored.py\n")
     (tmp_path / "new.py").write_text("DEFAULT_CAN_ID = 0x6F2\n")
     (tmp_path / "ignored.py").write_text("DEFAULT_CAN_ID = 0x6F2\n")
-    subprocess.run(["git", "-C", str(tmp_path), "add", "tracked.py", ".gitignore"],
-                   check=True, capture_output=True)
+    subprocess.run(
+        ["git", "-C", str(tmp_path), "add", "tracked.py", ".gitignore"],
+        check=True,
+        capture_output=True,
+    )
     monkeypatch.setattr(single_source, "ROOT", tmp_path)
     monkeypatch.setattr(single_source, "telemetry_can_id", lambda: 0x6F0)
     assert list(single_source._tracked(".py")) == ["new.py", "tracked.py"]
     with pytest.raises(single_source.SourceError, match="new.py defaults"):
         single_source.check_can_id()
-    subprocess.run(["git", "-C", str(tmp_path), "add", "new.py"],
-                   check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(tmp_path), "add", "new.py"], check=True, capture_output=True)
     assert list(single_source._tracked(".py")) == ["new.py", "tracked.py"]
     with pytest.raises(single_source.SourceError, match="new.py defaults"):
         single_source.check_can_id()
@@ -47,8 +49,11 @@ def test_benchmark_content_contracts_are_required_by_the_source_gate(monkeypatch
     read = single_source._toml
     config = read(single_source.KB_BENCH)
     config["question"][-1]["expect"] = expected
-    monkeypatch.setattr(single_source, "_toml", lambda path: config
-                        if path == single_source.KB_BENCH else read(path))
+    monkeypatch.setattr(
+        single_source,
+        "_toml",
+        lambda path: config if path == single_source.KB_BENCH else read(path),
+    )
     with pytest.raises(single_source.SourceError, match="question .*: expect"):
         single_source.check_kb_questions()
 
@@ -58,8 +63,11 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
     read = single_source._toml
     config = read(single_source.KB_BENCH)
     config["question"][-1]["needs"] = needs
-    monkeypatch.setattr(single_source, "_toml", lambda path: config
-                        if path == single_source.KB_BENCH else read(path))
+    monkeypatch.setattr(
+        single_source,
+        "_toml",
+        lambda path: config if path == single_source.KB_BENCH else read(path),
+    )
     with pytest.raises(single_source.SourceError, match="question .*: needs"):
         single_source.check_kb_questions()
 
@@ -116,6 +124,8 @@ def test_a_copy_that_leaves_its_owner_fails(monkeypatch, check, path, old, new):
     with pytest.raises(single_source.SourceError) as error:
         check()
     assert path in str(error.value) or "unregistered" in str(error.value)
+
+
 def test_machine_checks_do_not_read_markdown(monkeypatch):
     read = single_source._text
 
@@ -155,9 +165,7 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
         is not None
     )
     assert (
-        single_source._imports_can_dashboard(
-            "tools/__init__.py", "from . import can_dashboard\n"
-        )
+        single_source._imports_can_dashboard("tools/__init__.py", "from . import can_dashboard\n")
         is not None
     )
     assert (
@@ -180,12 +188,12 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
     [
         (
             (
-                'schema_version = 1\n'
-                '[supersede.JK00A]\n'
+                "schema_version = 1\n"
+                "[supersede.JK00A]\n"
                 'target = "JK08A"\n'
                 'mcu = "SH7058"\n'
-                'flash_size = 0x100000\n'
-                'required_key32 = [0xca908466]\n'
+                "flash_size = 0x100000\n"
+                "required_key32 = [0xca908466]\n"
                 'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
                 'trim_scope = "test"\n'
                 'evidence = "test"\n'
@@ -194,12 +202,12 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
         ),
         (
             (
-                'schema_version = 1\n'
-                '[supersede.JK08A]\n'
+                "schema_version = 1\n"
+                "[supersede.JK08A]\n"
                 'target = "JK00D"\n'
                 'mcu = "SH7058"\n'
-                'flash_size = 0x100000\n'
-                'required_key32 = [0xca908466]\n'
+                "flash_size = 0x100000\n"
+                "required_key32 = [0xca908466]\n"
                 'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
                 'trim_scope = "test"\n'
                 'evidence = "test"\n'
@@ -208,12 +216,12 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
         ),
         (
             (
-                'schema_version = 1\n'
-                '[supersede.EY00C]\n'
+                "schema_version = 1\n"
+                "[supersede.EY00C]\n"
                 'target = "NOPE1"\n'
                 'mcu = "SH7059"\n'
-                'flash_size = 0x180000\n'
-                'required_key32 = [0xf8f6b875]\n'
+                "flash_size = 0x180000\n"
+                "required_key32 = [0xf8f6b875]\n"
                 'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
                 'trim_scope = "test"\n'
                 'evidence = "test"\n'
@@ -222,20 +230,20 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
         ),
         (
             (
-                'schema_version = 1\n'
-                '[supersede.V100A]\n'
+                "schema_version = 1\n"
+                "[supersede.V100A]\n"
                 'target = "V200B"\n'
                 'mcu = "SH7058"\n'
-                'flash_size = 0x100000\n'
-                'required_key32 = [0xca908466]\n'
+                "flash_size = 0x100000\n"
+                "required_key32 = [0xca908466]\n"
                 'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
                 'trim_scope = "test"\n'
                 'evidence = "test"\n'
-                '[supersede.V200B]\n'
+                "[supersede.V200B]\n"
                 'target = "JK08A"\n'
                 'mcu = "SH7058"\n'
-                'flash_size = 0x100000\n'
-                'required_key32 = [0xca908466]\n'
+                "flash_size = 0x100000\n"
+                "required_key32 = [0xca908466]\n"
                 'allowed_bootloader_sha256 = ["' + "a" * 64 + '"]\n'
                 'trim_scope = "test"\n'
                 'evidence = "test"\n'

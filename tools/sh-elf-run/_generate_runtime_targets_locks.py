@@ -61,12 +61,14 @@ def update_rotational_idle(layout, layout_text, assemble=None):
         ic = sum(1 for item in parsed[unit.key].statements if item.kind == "instruction")
         db = sum(item.size for item in parsed[unit.key].statements if item.kind != "instruction")
         counts_by_key[unit.key] = (ic, db)
-        units.append(replace(
-            unit,
-            expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest(),
-            instruction_count=ic,
-            data_bytes=db,
-        ))
+        units.append(
+            replace(
+                unit,
+                expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest(),
+                instruction_count=ic,
+                data_bytes=db,
+            )
+        )
     updated = replace(
         layout,
         assembly_units=tuple(units),
@@ -89,14 +91,14 @@ def update_rotational_idle(layout, layout_text, assemble=None):
             count=1,
         )
         block = re.sub(
-            r'instruction_count = \d+',
-            f'instruction_count = {ic}',
+            r"instruction_count = \d+",
+            f"instruction_count = {ic}",
             block,
             count=1,
         )
         block = re.sub(
-            r'data_bytes = \d+',
-            f'data_bytes = {db}',
+            r"data_bytes = \d+",
+            f"data_bytes = {db}",
             block,
             count=1,
         )
@@ -111,11 +113,13 @@ def update_rotational_idle(layout, layout_text, assemble=None):
         count=1,
     )
     if layout.expected_composition_sha256 != composition.sha256:
-        changed.append((
-            "expected_composition_sha256",
-            layout.expected_composition_sha256,
-            composition.sha256,
-        ))
+        changed.append(
+            (
+                "expected_composition_sha256",
+                layout.expected_composition_sha256,
+                composition.sha256,
+            )
+        )
     return rendered, rotational_idle_assembly.render_payloads(updated, blobs), changed
 
 
@@ -141,12 +145,14 @@ def update_live_tuning(layout, layout_text, assemble=None):
         ic = parsed[unit.key].instruction_count
         db = parsed[unit.key].data_bytes
         counts_by_key[unit.key] = (ic, db)
-        units.append(replace(
-            unit,
-            expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest(),
-            instruction_count=ic,
-            data_bytes=db,
-        ))
+        units.append(
+            replace(
+                unit,
+                expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest(),
+                instruction_count=ic,
+                data_bytes=db,
+            )
+        )
     provisional = replace(
         layout,
         payloads_ready=False,
@@ -176,14 +182,14 @@ def update_live_tuning(layout, layout_text, assemble=None):
             count=1,
         )
         block = re.sub(
-            r'instruction_count = \d+',
-            f'instruction_count = {ic}',
+            r"instruction_count = \d+",
+            f"instruction_count = {ic}",
             block,
             count=1,
         )
         block = re.sub(
-            r'data_bytes = \d+',
-            f'data_bytes = {db}',
+            r"data_bytes = \d+",
+            f"data_bytes = {db}",
             block,
             count=1,
         )
@@ -196,8 +202,8 @@ def update_live_tuning(layout, layout_text, assemble=None):
             changed.append((f"{key}.data_bytes", old_unit.data_bytes, db))
     rendered = "[[assembly_unit]]".join(blocks)
     rendered = re.sub(
-        r'payloads_ready = (?:true|false)',
-        'payloads_ready = true',
+        r"payloads_ready = (?:true|false)",
+        "payloads_ready = true",
         rendered,
         count=1,
     )
@@ -210,11 +216,13 @@ def update_live_tuning(layout, layout_text, assemble=None):
         count=1,
     )
     if layout.expected_composition_sha256 != composition.sha256:
-        changed.append((
-            "expected_composition_sha256",
-            layout.expected_composition_sha256,
-            composition.sha256,
-        ))
+        changed.append(
+            (
+                "expected_composition_sha256",
+                layout.expected_composition_sha256,
+                composition.sha256,
+            )
+        )
     return rendered, live_tuning_assembly.render_payloads(updated, blobs), changed
 
 
@@ -225,8 +233,10 @@ def update_rolling(layout, layout_text, assemble=None):
     parsed = launch_control_assembly.validate_assembly_sources(layout)
     with tempfile.TemporaryDirectory(prefix="vq-launch-payloads-") as directory:
         blobs = assemble(layout, parsed, Path(directory), canonical=True)
-    units = tuple(replace(unit, expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest())
-                  for unit in layout.assembly_units)
+    units = tuple(
+        replace(unit, expected_sha256=hashlib.sha256(blobs[unit.key]).hexdigest())
+        for unit in layout.assembly_units
+    )
     updated = replace(layout, assembly_units=units, expected_composition_sha256="0" * 64)
     composition = launch_control_compose.compose(
         layout=updated, blobs=blobs, require_expected_sha256=False
@@ -239,15 +249,22 @@ def update_rolling(layout, layout_text, assemble=None):
         key = re.match(r'\s*key = "([^"]+)"', block).group(1)
         old = layout.assembly_unit_by_key[key].expected_sha256
         new = updated.assembly_unit_by_key[key].expected_sha256
-        blocks[index] = re.sub(r'expected_sha256 = "[0-9a-f]{64}"',
-                               f'expected_sha256 = "{new}"', block, count=1)
+        blocks[index] = re.sub(
+            r'expected_sha256 = "[0-9a-f]{64}"', f'expected_sha256 = "{new}"', block, count=1
+        )
         if old != new:
             changed.append((f"{key}.sha256", old, new))
     rendered = "[[assembly_unit]]".join(blocks)
-    rendered = re.sub(r'expected_composition_sha256 = "[0-9a-f]{64}"',
-                      f'expected_composition_sha256 = "{composition.sha256}"', rendered, count=1)
+    rendered = re.sub(
+        r'expected_composition_sha256 = "[0-9a-f]{64}"',
+        f'expected_composition_sha256 = "{composition.sha256}"',
+        rendered,
+        count=1,
+    )
     if layout.expected_composition_sha256 != composition.sha256:
-        changed.append(("composition.sha256", layout.expected_composition_sha256, composition.sha256))
+        changed.append(
+            ("composition.sha256", layout.expected_composition_sha256, composition.sha256)
+        )
     return rendered, launch_control_assembly.render_payloads(updated, blobs), changed
 
 
@@ -292,9 +309,7 @@ def update_telemetry(layout, layout_text, assemble=None):
     rendered = can_telemetry_locks.render(
         layout_text, locks, can_telemetry_layout.DEFAULT_MANIFEST.name
     )
-    updated = replace(
-        can_telemetry_locks.load_text(rendered), source_texts=layout.source_texts
-    )
+    updated = replace(can_telemetry_locks.load_text(rendered), source_texts=layout.source_texts)
     can_telemetry_layout.validate_structure(updated)
     manifest = _checked_telemetry(updated, assemble)
     return rendered, manifest, can_telemetry_locks.changes(layout, locks)
@@ -323,10 +338,7 @@ def _replace_files(contents):
 
 def _hex_block(data):
     value = data.hex()
-    return "\n".join(
-        value[index : index + 64]
-        for index in range(0, len(value), 64)
-    )
+    return "\n".join(value[index : index + 64] for index in range(0, len(value), 64))
 
 
 def render(locks):
@@ -337,14 +349,16 @@ def render(locks):
         "schema_version = 1",
     ]
     for item in locks:
-        lines.extend([
-            "",
-            f"[target.{item.rom}]",
-            f'stock_sha256 = "{item.stock_sha256}"',
-            f'map_stage_sha256 = "{item.map_stage_sha256}"',
-            f'rolling_stage_sha256 = "{item.rolling_stage_sha256}"',
-            f'telemetry_stage_sha256 = "{item.telemetry_stage_sha256}"',
-        ])
+        lines.extend(
+            [
+                "",
+                f"[target.{item.rom}]",
+                f'stock_sha256 = "{item.stock_sha256}"',
+                f'map_stage_sha256 = "{item.map_stage_sha256}"',
+                f'rolling_stage_sha256 = "{item.rolling_stage_sha256}"',
+                f'telemetry_stage_sha256 = "{item.telemetry_stage_sha256}"',
+            ]
+        )
         for label, payloads in (
             ("map_units", item.map_payloads),
             ("rolling_units", item.rolling_payloads),
@@ -352,9 +366,11 @@ def render(locks):
         ):
             lines.extend(["", f"[target.{item.rom}.{label}]"])
             for key, data in payloads.items():
-                lines.extend([
-                    f'{key} = """',
-                    _hex_block(data),
-                    '"""',
-                ])
+                lines.extend(
+                    [
+                        f'{key} = """',
+                        _hex_block(data),
+                        '"""',
+                    ]
+                )
     return "\n".join(lines) + "\n"

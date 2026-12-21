@@ -32,28 +32,53 @@ from kb import ghidra_preparation as preparation
 # bytes, `s` text; `?` allows an empty cell.
 CORE = {
     "funcs.csv": (
-        ("addr", "a"), ("size", "i"), ("is_thunk", "b"), ("is_external", "b"),
+        ("addr", "a"),
+        ("size", "i"),
+        ("is_thunk", "b"),
+        ("is_external", "b"),
     ),
     "calls.csv": (("src", "a"), ("dst", "a")),
     "xrefs.csv": (("func_addr", "a"), ("periph_addr", "a"), ("kind", "s")),
     "function_signatures.csv": (
-        ("addr", "a"), ("size", "i"), ("instructions", "i"),
-        ("exact_sha256", "h"), ("mnemonic_sha256", "h"), ("shape_sha256", "h"),
+        ("addr", "a"),
+        ("size", "i"),
+        ("instructions", "i"),
+        ("exact_sha256", "h"),
+        ("mnemonic_sha256", "h"),
+        ("shape_sha256", "h"),
     ),
     "function_ranges.csv": (
-        ("func_addr", "a"), ("start", "a"), ("len", "i"),
+        ("func_addr", "a"),
+        ("start", "a"),
+        ("len", "i"),
     ),
     "function_references.csv": (
-        ("func_addr", "a"), ("ins_addr", "a"), ("ref_addr", "a"), ("ref_type", "s"),
+        ("func_addr", "a"),
+        ("ins_addr", "a"),
+        ("ref_addr", "a"),
+        ("ref_type", "s"),
     ),
 }
 ACCESSORS = (
-    ("kernel", "a"), ("wrapper", "a"), ("slot", "a?"), ("accessor", "a?"),
-    ("callsite", "a"), ("func", "s"),
-    ("bt_r4", "a?"), ("bt_r5", "a?"), ("bt_r6", "a?"),
-    ("df_r4", "a?"), ("df_r5", "a?"), ("df_r6", "a?"), ("df_r7", "a?"),
-    ("k4", "s"), ("k5", "s"), ("k6", "s"), ("k7", "s"),
-    ("verdict", "s"), ("branch", "i?"),
+    ("kernel", "a"),
+    ("wrapper", "a"),
+    ("slot", "a?"),
+    ("accessor", "a?"),
+    ("callsite", "a"),
+    ("func", "s"),
+    ("bt_r4", "a?"),
+    ("bt_r5", "a?"),
+    ("bt_r6", "a?"),
+    ("df_r4", "a?"),
+    ("df_r5", "a?"),
+    ("df_r6", "a?"),
+    ("df_r7", "a?"),
+    ("k4", "s"),
+    ("k5", "s"),
+    ("k6", "s"),
+    ("k7", "s"),
+    ("verdict", "s"),
+    ("branch", "i?"),
 )
 # Export columns that L0 leaves out: RenameFuncs.java writes project names
 # into programs, and names come from L1.
@@ -177,18 +202,18 @@ def normalize(name, text, where):
     extra = set(header) - set(wanted) - DROPPED.get(name, set())
     missing = set(wanted) - set(header)
     if extra or missing:
-        raise KbError(
-            f"{where}: columns differ; missing={sorted(missing)} extra={sorted(extra)}"
-        )
+        raise KbError(f"{where}: columns differ; missing={sorted(missing)} extra={sorted(extra)}")
     index = [header.index(column) for column in wanted]
     rows = []
     for number, raw in enumerate(reader, 2):
         if len(raw) != len(header):
             raise KbError(f"{where}:{number}: {len(raw)} cells, header has {len(header)}")
-        rows.append(tuple(
-            _cell(kind, raw[position], f"{where}:{number}:{column}")
-            for (column, kind), position in zip(columns, index)
-        ))
+        rows.append(
+            tuple(
+                _cell(kind, raw[position], f"{where}:{number}:{column}")
+                for (column, kind), position in zip(columns, index)
+            )
+        )
     return render(columns, rows)
 
 
@@ -224,8 +249,10 @@ def render_manifest(manifest):
     ]
     if "preparation" in manifest:
         lines += ["\n[preparation]\n", "schema_version = 1\n", "\n[preparation.inputs]\n"]
-        lines += [f"{_toml_string(path)} = {_toml_string(digest)}\n"
-                  for path, digest in sorted(manifest["preparation"]["inputs"].items())]
+        lines += [
+            f"{_toml_string(path)} = {_toml_string(digest)}\n"
+            for path, digest in sorted(manifest["preparation"]["inputs"].items())
+        ]
     for name, entry in sorted(manifest["files"].items()):
         lines.append(f"\n[files.{_toml_string(name)}]\n")
         lines.append(f"sha256 = {_toml_string(entry['sha256'])}\n")
@@ -241,12 +268,16 @@ def scripts(root=repo.ROOT):
 def resolve_program(image, root=repo.ROOT):
     """Program name and image digest through tools/ghidra/program_name.py."""
     command = [
-        sys.executable, "-m", "tools.ghidra.program_name", image,
-        "--project-dir", _project_dir(), "--project-name", _project_name(),
+        sys.executable,
+        "-m",
+        "tools.ghidra.program_name",
+        image,
+        "--project-dir",
+        _project_dir(),
+        "--project-name",
+        _project_name(),
     ]
-    result = subprocess.run(
-        command, cwd=root, capture_output=True, text=True, env=_root_env(root)
-    )
+    result = subprocess.run(command, cwd=root, capture_output=True, text=True, env=_root_env(root))
     if result.returncode != 0:
         raise KbError(result.stderr.strip() or f"program lookup failed for {image}")
     program, sha256 = result.stdout.strip().split("\t")
@@ -260,9 +291,7 @@ def _root_env(root):
 
 
 def _project_dir():
-    return os.environ.get(
-        "GHIDRA_PROJECT_DIR", os.path.expanduser("~/tools/ghidra-projects")
-    )
+    return os.environ.get("GHIDRA_PROJECT_DIR", os.path.expanduser("~/tools/ghidra-projects"))
 
 
 def _project_name():
@@ -271,19 +300,28 @@ def _project_name():
 
 def output_groups(plan):
     """Files sealed by the core session and every independent census session."""
-    return [("program.sha256", *sorted(CORE)),
-            *((Census.file(kernel),) for kernel in plan.kernels)]
+    return [("program.sha256", *sorted(CORE)), *((Census.file(kernel),) for kernel in plan.kernels)]
 
 
 def sessions(plan, stage, prepared=None, root=repo.ROOT):
     """Headless script arguments of every independently prepared session."""
     stage = str(stage)
-    runs = [[
-        "-postScript", "ProgramSha256.java", f"{stage}/program.sha256",
-        "-postScript", "ExportGraph.java", stage,
-        "-postScript", "ExportXrefs.java", stage,
-        "-postScript", "ExportFunctionSignatures.java", stage,
-    ]]
+    runs = [
+        [
+            "-postScript",
+            "ProgramSha256.java",
+            f"{stage}/program.sha256",
+            "-postScript",
+            "ExportGraph.java",
+            stage,
+            "-postScript",
+            "ExportXrefs.java",
+            stage,
+            "-postScript",
+            "ExportFunctionSignatures.java",
+            stage,
+        ]
+    ]
     # One session per kernel: a function that the resolver recovers in memory
     # must not carry over into the census of another kernel.
     for kernel in plan.kernels:
@@ -332,9 +370,16 @@ def run_sessions(jobs, root=repo.ROOT, workers=1, log=print):
             slot = slots.get()
             try:
                 command = [
-                    str(root / repo.GHIDRA_PIN), slot, project_name,
-                    "-process", program, "-noanalysis", "-readOnly",
-                    "-scriptPath", str(root / repo.GHIDRA_SCRIPTS), *arguments,
+                    str(root / repo.GHIDRA_PIN),
+                    slot,
+                    project_name,
+                    "-process",
+                    program,
+                    "-noanalysis",
+                    "-readOnly",
+                    "-scriptPath",
+                    str(root / repo.GHIDRA_SCRIPTS),
+                    *arguments,
                 ]
                 result = subprocess.run(command, capture_output=True, text=True)
                 Path(log_path).write_text(result.stdout + result.stderr)
@@ -371,8 +416,7 @@ def verify_stage(layout, stage, root=repo.ROOT):
     if recorded != expected:
         program = (Path(stage) / "program.txt").read_text().strip()
         raise KbError(
-            f"program {program} holds {recorded}; the registered {layout.image} "
-            f"image is {expected}"
+            f"program {program} holds {recorded}; the registered {layout.image} image is {expected}"
         )
 
 
@@ -462,9 +506,7 @@ def _functions(base, *, image_data=None, root=repo.ROOT):
         sizes = {int(row["addr"], 16): int(row["size"]) for row in csv.DictReader(source)}
     bodies = {
         entry: set(addrs)
-        for entry, addrs in l0_store.bodies_from_dir(
-            base, image_data=image_data, root=root
-        ).items()
+        for entry, addrs in l0_store.bodies_from_dir(base, image_data=image_data, root=root).items()
     }
     return sizes, bodies
 
@@ -485,16 +527,19 @@ def body_changes(old, new, names, *, image_data=None, root=repo.ROOT):
         label = f"{entry:08x} {names[entry]}"
         if entry not in new_sizes:
             where = ", ".join(f"{owner:08x}" for owner in sorted(holders.get(entry, ())))
-            lines.append(f"{label}: no function entry; the instruction lies in "
-                         f"{where or 'no function'}")
+            lines.append(
+                f"{label}: no function entry; the instruction lies in {where or 'no function'}"
+            )
             continue
         parts = []
         if new_sizes[entry] != old_sizes[entry]:
             parts.append(f"size {old_sizes[entry]} -> {new_sizes[entry]}")
         inside = sorted(added & old_bodies.get(entry, set()))
         if inside:
-            parts.append("new entries in the former body: "
-                         + ", ".join(f"{address:08x}" for address in inside))
+            parts.append(
+                "new entries in the former body: "
+                + ", ".join(f"{address:08x}" for address in inside)
+            )
         if parts:
             lines.append(f"{label}: " + "; ".join(parts))
     return lines
@@ -521,12 +566,24 @@ def proposed(layout_id, batch, root=repo.ROOT, log=print):
     renders, planned as `kb apply --dry-run` plans the batch; nothing is
     written."""
     from kb import write
+
     interp = census(layout_id, root).interp
     return write.registries(write.read_batch(Path(batch)), root, log)[interp]
 
 
-def export(layout_id, *, check=False, stage=None, from_stage=None, workers=1,
-           batch=None, family_draft=None, interp_draft=None, root=repo.ROOT, log=print):
+def export(
+    layout_id,
+    *,
+    check=False,
+    stage=None,
+    from_stage=None,
+    workers=1,
+    batch=None,
+    family_draft=None,
+    interp_draft=None,
+    root=repo.ROOT,
+    log=print,
+):
     """Export one layout into l0/<layout>/, or compare a fresh export with it.
     Each function with a `fn` symbol whose entry or body the export changes
     is logged as a `review:` line. With `batch`, a native batch file, the
@@ -553,23 +610,29 @@ def export(layout_id, *, check=False, stage=None, from_stage=None, workers=1,
             text = proposed(layout_id, batch, root, log)
             if from_stage:
                 if not source.is_file() or source.read_bytes() != text.encode("utf-8"):
-                    raise KbError(f"{source}: the stage holds the census registry of "
-                                  f"another change than {batch}")
+                    raise KbError(
+                        f"{source}: the stage holds the census registry of "
+                        f"another change than {batch}"
+                    )
             else:
                 staged.mkdir(parents=True, exist_ok=True)
                 source.write_bytes(text.encode("utf-8"))
         plan = census(layout_id, root, source)
         if batch is not None:
             added = sorted(set(plan.kernels) - set(census(layout_id, root).kernels))
-            log(f"census of {batch}: {len(plan.kernels)} kernels; new: "
-                f"{', '.join(added) or 'none'}")
+            log(
+                f"census of {batch}: {len(plan.kernels)} kernels; new: {', '.join(added) or 'none'}"
+            )
         if not from_stage:
             run_sessions(stage_jobs(layout, plan, staged, root), root, workers, log)
         built = scratch / "l0"
         build(layout, plan, staged, built, root)
         target = root / repo.L0 / layout_id
-        if (family_draft is None and (target / "funcs.csv").is_file()
-                and (target / "function_ranges.csv").is_file()):
+        if (
+            family_draft is None
+            and (target / "funcs.csv").is_file()
+            and (target / "function_ranges.csv").is_file()
+        ):
             for line in review(layout_id, target, built, root):
                 log(f"review: {line}")
         if check:
@@ -615,23 +678,36 @@ from kb._l0_check import (  # noqa: E402, F401
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Export the L0 of one layout.")
     parser.add_argument("layout")
-    parser.add_argument("--check", action="store_true",
-                        help="export into a temporary directory and compare")
+    parser.add_argument(
+        "--check", action="store_true", help="export into a temporary directory and compare"
+    )
     parser.add_argument("--stage", help="keep the raw export in this directory")
-    parser.add_argument("--from-stage",
-                        help="normalize a raw export instead of running Ghidra")
-    parser.add_argument("--jobs", type=int, default=1,
-                        help="parallel headless sessions, each on a copy of the project")
-    parser.add_argument("--batch",
-                        help="plan the census from the registry that this kb batch file "
-                             "renders, before kb apply writes the batch")
+    parser.add_argument("--from-stage", help="normalize a raw export instead of running Ghidra")
+    parser.add_argument(
+        "--jobs",
+        type=int,
+        default=1,
+        help="parallel headless sessions, each on a copy of the project",
+    )
+    parser.add_argument(
+        "--batch",
+        help="plan the census from the registry that this kb batch file "
+        "renders, before kb apply writes the batch",
+    )
     parser.add_argument("--family-draft", help="a proposed family from kb family new --draft")
     parser.add_argument("--interp-draft", help="a proposed interpolation registry for that layout")
     args = parser.parse_args(argv)
     try:
-        same = export(args.layout, check=args.check, stage=args.stage,
-                      from_stage=args.from_stage, workers=args.jobs, batch=args.batch,
-                      family_draft=args.family_draft, interp_draft=args.interp_draft)
+        same = export(
+            args.layout,
+            check=args.check,
+            stage=args.stage,
+            from_stage=args.from_stage,
+            workers=args.jobs,
+            batch=args.batch,
+            family_draft=args.family_draft,
+            interp_draft=args.interp_draft,
+        )
     except (KbError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
         return getattr(error, "code", 1)

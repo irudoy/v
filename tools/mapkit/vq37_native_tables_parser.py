@@ -17,58 +17,67 @@ INHERITED_TARGET_FIELDS = frozenset({"inherits", "stock_sha256"})
 INHERITED_OPTIONAL_FIELDS = frozenset({"values_sha256"})
 AXIS_KINDS = frozenset({"rpm", "load", "temp", "raw"})
 SCALE_FIELDS = frozenset({"units", "scale_conf", "scale_expr", "to_byte"})
-REQUIRED_TABLE_FIELDS = frozenset({
-    "id",
-    "address",
-    "width",
-    "height",
-    "storagetype",
-    "values_sha256",
-    "pointer_bindings",
-    "name",
-    "category",
-    "order",
-    "format",
-    "fine",
-    "coarse",
-    "confidence",
-    "semantics",
-    "note",
-})
-OPTIONAL_TABLE_FIELDS = SCALE_FIELDS | frozenset({
-    "axis_x",
-    "axis_y",
-    "mask",
-    "constant_content",
-    "static_axis_name",
-    "static_axis",
-    "static_axis_x_name",
-    "static_axis_x",
-    "static_axis_y_name",
-    "static_axis_y",
-})
-REQUIRED_AXIS_FIELDS = frozenset({
-    "id",
-    "address",
-    "length",
-    "storagetype",
-    "values_sha256",
-    "pointer_bindings",
-    "name",
-    "kind",
-    "format",
-    "fine",
-    "coarse",
-    "confidence",
-    "note",
-})
+REQUIRED_TABLE_FIELDS = frozenset(
+    {
+        "id",
+        "address",
+        "width",
+        "height",
+        "storagetype",
+        "values_sha256",
+        "pointer_bindings",
+        "name",
+        "category",
+        "order",
+        "format",
+        "fine",
+        "coarse",
+        "confidence",
+        "semantics",
+        "note",
+    }
+)
+OPTIONAL_TABLE_FIELDS = SCALE_FIELDS | frozenset(
+    {
+        "axis_x",
+        "axis_y",
+        "mask",
+        "constant_content",
+        "static_axis_name",
+        "static_axis",
+        "static_axis_x_name",
+        "static_axis_x",
+        "static_axis_y_name",
+        "static_axis_y",
+    }
+)
+REQUIRED_AXIS_FIELDS = frozenset(
+    {
+        "id",
+        "address",
+        "length",
+        "storagetype",
+        "values_sha256",
+        "pointer_bindings",
+        "name",
+        "kind",
+        "format",
+        "fine",
+        "coarse",
+        "confidence",
+        "note",
+    }
+)
 POINTER_FIELDS = frozenset({"site", "accessor"})
 OPTIONAL_POINTER_FIELDS = frozenset({"offset"})
 
 EVIDENCE_LEVELS = frozenset({"code", "candidate"})
 STORED_COUNT_SCALE = {
-    "units": "Stored count", "scale_expr": "x", "to_byte": "x",
-    "scale_conf": None, "stored_count": True,
+    "units": "Stored count",
+    "scale_expr": "x",
+    "to_byte": "x",
+    "scale_conf": None,
+    "stored_count": True,
 }
 STORED_COUNT_PRESENTATION = {"format": "0", "fine": 1, "coarse": 10}
 
@@ -162,9 +171,7 @@ def _text(value, context):
 
 def _evidence(value, context):
     if value not in EVIDENCE_LEVELS:
-        raise NativeTableError(
-            f"{context} must be one of {sorted(EVIDENCE_LEVELS)}"
-        )
+        raise NativeTableError(f"{context} must be one of {sorted(EVIDENCE_LEVELS)}")
     return value
 
 
@@ -237,8 +244,7 @@ def _fields(row, context, required, optional):
     extra = actual - required - optional
     if missing or extra:
         raise NativeTableError(
-            f"{context}: fields differ; missing={sorted(missing)}; "
-            f"extra={sorted(extra)}"
+            f"{context}: fields differ; missing={sorted(missing)}; extra={sorted(extra)}"
         )
 
 
@@ -269,11 +275,13 @@ def _pointers(raw_pointers, context):
         offset = pointer.get("offset", 0)
         if type(offset) is not int or offset < 0:
             raise NativeTableError(f"{pointer_context}.offset is invalid")
-        pointers.append(PointerBinding(
-            site=_address(pointer["site"], f"{pointer_context}.site"),
-            accessor=_address(pointer["accessor"], f"{pointer_context}.accessor"),
-            offset=offset,
-        ))
+        pointers.append(
+            PointerBinding(
+                site=_address(pointer["site"], f"{pointer_context}.site"),
+                accessor=_address(pointer["accessor"], f"{pointer_context}.accessor"),
+                offset=offset,
+            )
+        )
     # One literal pool word may reach several entities by displacement, so a
     # binding is unique by site and offset rather than by site alone.
     if len({(pointer.site, pointer.offset) for pointer in pointers}) != len(pointers):
@@ -291,9 +299,7 @@ def _mask(value, storagetype, context):
     field = int(value, 16)
     low = field & -field
     if not 0 < field < (1 << bits) - 1 or (field // low) & (field // low + 1):
-        raise NativeTableError(
-            f"{context} is not a contiguous partial bit field of uint{bits}"
-        )
+        raise NativeTableError(f"{context} is not a contiguous partial bit field of uint{bits}")
     return value.upper()
 
 
@@ -313,9 +319,7 @@ def _static_axis(row, key, length, context):
         isinstance(item, str) and item.strip() for item in labels
     )
     if not (numbers or texts) or len(labels) != length:
-        raise NativeTableError(
-            f"{context}.{key}: expected {length} integers or {length} labels"
-        )
+        raise NativeTableError(f"{context}.{key}: expected {length} integers or {length} labels")
     labels = tuple(labels)
     if numbers and not romkit.monotone(labels):
         raise NativeTableError(f"{context}.{key} is not monotone")
@@ -337,10 +341,7 @@ def _parse_table(row, context):
     axes = {}
     for key in ("axis_x", "axis_y"):
         value = row.get(key)
-        axes[key] = (
-            () if value is None
-            else (_address(value, f"{context}.{key}"),)
-        )
+        axes[key] = () if value is None else (_address(value, f"{context}.{key}"),)
     if height > 1 and bool(axes["axis_x"]) != bool(axes["axis_y"]):
         raise NativeTableError(f"{context}: axis pair is incomplete")
     if height == 1 and axes["axis_y"]:
@@ -436,9 +437,7 @@ def _parse_absent(raw, context):
     absent = {}
     for identifier, reason in raw.items():
         if not IDENTIFIER_RE.fullmatch(str(identifier)):
-            raise NativeTableError(
-                f"{context}.absent.{identifier} is not a lowercase identifier"
-            )
+            raise NativeTableError(f"{context}.absent.{identifier} is not a lowercase identifier")
         absent[identifier] = _text(reason, f"{context}.absent.{identifier}")
     return absent
 
@@ -451,22 +450,19 @@ def _parse_target(rom, row, context):
     extra = actual - TARGET_FIELDS - OPTIONAL_TARGET_FIELDS
     if missing or extra:
         raise NativeTableError(
-            f"{context}: fields differ; missing={sorted(missing)}; "
-            f"extra={sorted(extra)}"
+            f"{context}: fields differ; missing={sorted(missing)}; extra={sorted(extra)}"
         )
     raw_tables = row["table"]
     if not isinstance(raw_tables, list) or not raw_tables:
         raise NativeTableError(f"{context}: no tables")
     tables = tuple(
-        _parse_table(entry, f"{context}.table[{index}]")
-        for index, entry in enumerate(raw_tables)
+        _parse_table(entry, f"{context}.table[{index}]") for index, entry in enumerate(raw_tables)
     )
     raw_axes = row.get("axis", [])
     if not isinstance(raw_axes, list):
         raise NativeTableError(f"{context}: axis is not a list")
     axes = tuple(
-        _parse_axis(entry, f"{context}.axis[{index}]")
-        for index, entry in enumerate(raw_axes)
+        _parse_axis(entry, f"{context}.axis[{index}]") for index, entry in enumerate(raw_axes)
     )
     entities = (*tables, *axes)
     identifiers = [entity.identifier for entity in entities]
@@ -479,9 +475,7 @@ def _parse_target(rom, row, context):
     absent = _parse_absent(row.get("absent"), context)
     overlap = set(absent) & set(identifiers)
     if overlap:
-        raise NativeTableError(
-            f"{context}: absent roles are present: {sorted(overlap)}"
-        )
+        raise NativeTableError(f"{context}: absent roles are present: {sorted(overlap)}")
     return Target(
         rom=rom,
         stock_sha256=_sha256(row["stock_sha256"], f"{context}.stock_sha256"),
@@ -498,12 +492,9 @@ def _parse_inherited_target(rom, row, base, context):
     overrides = {}
     if raw_overrides is not None:
         if not isinstance(raw_overrides, dict) or not raw_overrides:
-            raise NativeTableError(
-                f"{context}.values_sha256 must be a non-empty mapping"
-            )
+            raise NativeTableError(f"{context}.values_sha256 must be a non-empty mapping")
         base_hashes = {
-            entity.identifier: entity.values_sha256
-            for entity in (*base.tables, *base.axes)
+            entity.identifier: entity.values_sha256 for entity in (*base.tables, *base.axes)
         }
         for identifier, digest in raw_overrides.items():
             if not IDENTIFIER_RE.fullmatch(str(identifier)):

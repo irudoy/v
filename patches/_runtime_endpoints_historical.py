@@ -24,23 +24,44 @@ HISTORICAL_SCHEMA_FORMATS = {
 # 6-byte map slots and end marker follow the head.
 SPEED_HOLD_HEAD_FORMAT = ">H6B4HhBB3H2B3H2B2H"
 SPEED_HOLD_HEAD_FIELDS = (
-    "magic", "schema_version", "mode", "enable_mask", "options",
-    "coolant_min", "coolant_max", "min_speed", "max_speed", "min_rpm_native",
-    "min_pedal", "target_speed_offset", "window_width", "window_top",
-    "u_rate_limit", "gain_word", "integrator_limit", "abort_above",
-    "abort_below", "rpm_ceiling_offset_native", "run_timeout_ticks",
-    "rearm_ticks", "speed_frame_age_limit", "rpm_ceiling_hysteresis_native",
-    "magic_inverse", "end_marker",
+    "magic",
+    "schema_version",
+    "mode",
+    "enable_mask",
+    "options",
+    "coolant_min",
+    "coolant_max",
+    "min_speed",
+    "max_speed",
+    "min_rpm_native",
+    "min_pedal",
+    "target_speed_offset",
+    "window_width",
+    "window_top",
+    "u_rate_limit",
+    "gain_word",
+    "integrator_limit",
+    "abort_above",
+    "abort_below",
+    "rpm_ceiling_offset_native",
+    "run_timeout_ticks",
+    "rearm_ticks",
+    "speed_frame_age_limit",
+    "rpm_ceiling_hysteresis_native",
+    "magic_inverse",
+    "end_marker",
 )
 SPEED_HOLD_SLOT_FORMAT = "hBBH"
 SPEED_HOLD_SLOT_FIELDS = (
-    "integral_gain", "max_trim", "floor_command", "trim_efficiency",
+    "integral_gain",
+    "max_trim",
+    "floor_command",
+    "trim_efficiency",
 )
 SPEED_HOLD_SLOT_COUNT = 5
 SPEED_HOLD_SCHEMA_FORMATS = {
     4: SPEED_HOLD_HEAD_FORMAT,
-    5: SPEED_HOLD_HEAD_FORMAT
-    + SPEED_HOLD_SLOT_FORMAT * SPEED_HOLD_SLOT_COUNT + "H",
+    5: SPEED_HOLD_HEAD_FORMAT + SPEED_HOLD_SLOT_FORMAT * SPEED_HOLD_SLOT_COUNT + "H",
 }
 # Mode names and limits of the schema 4 and 5 records.
 SPEED_HOLD_MODE_NAMES = ("observe", "hold")
@@ -58,9 +79,7 @@ def _speed_hold_fields(configuration, schema_version):
     """Return the named values of a schema 4 or 5 record, or None when its
     size or format differs."""
     try:
-        values = struct.unpack(
-            SPEED_HOLD_SCHEMA_FORMATS[schema_version], bytes(configuration)
-        )
+        values = struct.unpack(SPEED_HOLD_SCHEMA_FORMATS[schema_version], bytes(configuration))
     except (TypeError, struct.error):
         return None
     head = dict(zip(SPEED_HOLD_HEAD_FIELDS, values))
@@ -84,45 +103,49 @@ def _speed_hold_record_is_valid(configuration, schema_version):
     if parsed is None:
         return False
     head, slots = parsed
-    gain_word = (
-        0 <= head["gain_word"] <= 0x7FFF if schema_version == 4
-        else head["gain_word"] == 0
+    gain_word = 0 <= head["gain_word"] <= 0x7FFF if schema_version == 4 else head["gain_word"] == 0
+    common = all(
+        (
+            head["magic"] == HISTORICAL_RL_MAGIC,
+            head["schema_version"] == schema_version,
+            0 <= head["mode"] < len(SPEED_HOLD_MODE_NAMES),
+            0 <= head["enable_mask"] <= 0x1F,
+            head["options"] == 0,
+            0 <= head["coolant_min"] <= head["coolant_max"] <= 0xFF,
+            head["min_speed"] == 0
+            or head["max_speed"] == 0
+            or head["min_speed"] <= head["max_speed"],
+            0 < head["min_rpm_native"] <= 0xFFFF,
+            0 < head["abort_above"] <= 0xFF,
+            0 < head["abort_below"] <= 0xFF,
+            -head["abort_above"] < head["target_speed_offset"] < head["abort_below"],
+            0 < head["window_width"] <= 0xFF,
+            0 < head["u_rate_limit"] <= SPEED_HOLD_U_ONE,
+            gain_word,
+            0 <= head["integrator_limit"] <= SPEED_HOLD_U_ONE,
+            0 < head["rpm_ceiling_offset_native"] <= 0xFFFF,
+            0 < head["run_timeout_ticks"] <= 0x7FFF,
+            0 < head["rearm_ticks"] <= 0x7FFF,
+            0 < head["speed_frame_age_limit"] <= SPEED_HOLD_FRAME_AGE_LIMIT_MAX,
+            0
+            < head["rpm_ceiling_hysteresis_native"]
+            <= min(0xFF, head["rpm_ceiling_offset_native"]),
+            head["magic_inverse"] == HISTORICAL_RL_MAGIC_INVERSE,
+            head["end_marker"] == HISTORICAL_RL_END_MARKER,
+        )
     )
-    common = all((
-        head["magic"] == HISTORICAL_RL_MAGIC,
-        head["schema_version"] == schema_version,
-        0 <= head["mode"] < len(SPEED_HOLD_MODE_NAMES),
-        0 <= head["enable_mask"] <= 0x1F,
-        head["options"] == 0,
-        0 <= head["coolant_min"] <= head["coolant_max"] <= 0xFF,
-        head["min_speed"] == 0
-        or head["max_speed"] == 0
-        or head["min_speed"] <= head["max_speed"],
-        0 < head["min_rpm_native"] <= 0xFFFF,
-        0 < head["abort_above"] <= 0xFF,
-        0 < head["abort_below"] <= 0xFF,
-        -head["abort_above"] < head["target_speed_offset"] < head["abort_below"],
-        0 < head["window_width"] <= 0xFF,
-        0 < head["u_rate_limit"] <= SPEED_HOLD_U_ONE,
-        gain_word,
-        0 <= head["integrator_limit"] <= SPEED_HOLD_U_ONE,
-        0 < head["rpm_ceiling_offset_native"] <= 0xFFFF,
-        0 < head["run_timeout_ticks"] <= 0x7FFF,
-        0 < head["rearm_ticks"] <= 0x7FFF,
-        0 < head["speed_frame_age_limit"] <= SPEED_HOLD_FRAME_AGE_LIMIT_MAX,
-        0 < head["rpm_ceiling_hysteresis_native"]
-        <= min(0xFF, head["rpm_ceiling_offset_native"]),
-        head["magic_inverse"] == HISTORICAL_RL_MAGIC_INVERSE,
-        head["end_marker"] == HISTORICAL_RL_END_MARKER,
-    ))
     if schema_version == 4:
         return common
-    return common and head["slot_end_marker"] == HISTORICAL_RL_END_MARKER and all(
-        0 <= slot["integral_gain"] <= 0x7FFF
-        and 0 <= slot["max_trim"] <= SPEED_HOLD_TRIM_MAX
-        and 0 < slot["trim_efficiency"] <= SPEED_HOLD_U_ONE
-        and (slot["max_trim"] != 0 or slot["trim_efficiency"] == SPEED_HOLD_U_ONE)
-        for slot in slots
+    return (
+        common
+        and head["slot_end_marker"] == HISTORICAL_RL_END_MARKER
+        and all(
+            0 <= slot["integral_gain"] <= 0x7FFF
+            and 0 <= slot["max_trim"] <= SPEED_HOLD_TRIM_MAX
+            and 0 < slot["trim_efficiency"] <= SPEED_HOLD_U_ONE
+            and (slot["max_trim"] != 0 or slot["trim_efficiency"] == SPEED_HOLD_U_ONE)
+            for slot in slots
+        )
     )
 
 
@@ -130,16 +153,21 @@ def historical_configuration_fields(configuration, schema_version):
     """Return the named settings of a valid historical Rolling Launch record,
     which the current profile schema cannot express."""
     if not historical_configuration_is_valid(configuration, schema_version):
-        raise EndpointError(
-            f"no valid schema {schema_version} Rolling Launch record"
-        )
+        raise EndpointError(f"no valid schema {schema_version} Rolling Launch record")
     if schema_version in SPEED_HOLD_SCHEMA_FORMATS:
         head, slots = _speed_hold_fields(configuration, schema_version)
         fields = {
-            name: value for name, value in head.items()
-            if name not in (
-                "magic", "schema_version", "magic_inverse", "end_marker",
-                "slot_end_marker", "options", "gain_word",
+            name: value
+            for name, value in head.items()
+            if name
+            not in (
+                "magic",
+                "schema_version",
+                "magic_inverse",
+                "end_marker",
+                "slot_end_marker",
+                "options",
+                "gain_word",
             )
         }
         fields["mode"] = SPEED_HOLD_MODE_NAMES[head["mode"]]
@@ -148,9 +176,7 @@ def historical_configuration_fields(configuration, schema_version):
         else:
             fields["slots"] = slots
         return fields
-    values = struct.unpack(
-        HISTORICAL_SCHEMA_FORMATS[schema_version], bytes(configuration)
-    )
+    values = struct.unpack(HISTORICAL_SCHEMA_FORMATS[schema_version], bytes(configuration))
     fields = {
         "mode": HISTORICAL_MODE_NAMES[values[2]],
         "enable_mask": values[3],
@@ -159,31 +185,33 @@ def historical_configuration_fields(configuration, schema_version):
         "min_speed": values[7],
     }
     if schema_version == 3:
-        fields.update({
-            "retard_ramp_native": values[8],
+        fields.update(
+            {
+                "retard_ramp_native": values[8],
+                "min_rpm_native": values[9],
+                "min_pedal": values[10],
+                "rpm_offset_native": values[11],
+                "min_hysteresis_native": values[12],
+                "max_hysteresis_native": values[13],
+                "run_timeout_ticks": values[14],
+                "rearm_ticks": values[15],
+                "target_commands": tuple(values[16]),
+                "hysteresis_ratio_tenths": values[17],
+            }
+        )
+        return fields
+    fields.update(
+        {
+            ("speed_padding" if schema_version == 1 else "retard_ramp_native"): (values[8]),
             "min_rpm_native": values[9],
             "min_pedal": values[10],
             "rpm_offset_native": values[11],
-            "min_hysteresis_native": values[12],
-            "max_hysteresis_native": values[13],
-            "run_timeout_ticks": values[14],
-            "rearm_ticks": values[15],
-            "target_commands": tuple(values[16]),
-            "hysteresis_ratio_tenths": values[17],
-        })
-        return fields
-    fields.update({
-        ("speed_padding" if schema_version == 1 else "retard_ramp_native"): (
-            values[8]
-        ),
-        "min_rpm_native": values[9],
-        "min_pedal": values[10],
-        "rpm_offset_native": values[11],
-        "hysteresis_native": values[12],
-        "run_timeout_ticks": values[13],
-        "rearm_ticks": values[14],
-        "target_commands": tuple(values[15]),
-    })
+            "hysteresis_native": values[12],
+            "run_timeout_ticks": values[13],
+            "rearm_ticks": values[14],
+            "target_commands": tuple(values[15]),
+        }
+    )
     return fields
 
 
@@ -192,59 +220,63 @@ def historical_configuration_is_valid(configuration, schema_version):
     if schema_version in SPEED_HOLD_SCHEMA_FORMATS:
         return _speed_hold_record_is_valid(configuration, schema_version)
     if schema_version not in HISTORICAL_SCHEMA_FORMATS:
-        raise EndpointError(
-            "internal historical Rolling Launch schema is unsupported"
-        )
+        raise EndpointError("internal historical Rolling Launch schema is unsupported")
     try:
-        values = struct.unpack(
-            HISTORICAL_SCHEMA_FORMATS[schema_version], bytes(configuration)
-        )
+        values = struct.unpack(HISTORICAL_SCHEMA_FORMATS[schema_version], bytes(configuration))
         options = int(values[4])
     except (TypeError, ValueError, struct.error):
         return False
-    common = all((
-        values[0] == HISTORICAL_RL_MAGIC,
-        values[1] == schema_version,
-        0 <= values[2] < len(HISTORICAL_MODE_NAMES),
-        0 <= values[3] <= 0x1F,
-        options == 0,
-        0 <= values[5] <= values[6] <= 0xFF,
-        0 < values[9] <= 0xFFFF,
-        values[-2] == HISTORICAL_RL_MAGIC_INVERSE,
-        values[-1] == HISTORICAL_RL_END_MARKER,
-    ))
+    common = all(
+        (
+            values[0] == HISTORICAL_RL_MAGIC,
+            values[1] == schema_version,
+            0 <= values[2] < len(HISTORICAL_MODE_NAMES),
+            0 <= values[3] <= 0x1F,
+            options == 0,
+            0 <= values[5] <= values[6] <= 0xFF,
+            0 < values[9] <= 0xFFFF,
+            values[-2] == HISTORICAL_RL_MAGIC_INVERSE,
+            values[-1] == HISTORICAL_RL_END_MARKER,
+        )
+    )
     if schema_version == 3:
-        return all((
+        return all(
+            (
+                common,
+                0 < values[8] <= 0xFF,
+                0 < values[11] <= 0xFFFF,
+                0 < values[12] <= values[13] <= 0xFF,
+                values[13] < values[11],
+                values[8] <= values[11],
+                0 < values[14] <= 0x7FFF,
+                0 < values[15] <= 0x7FFF,
+                len(values[16]) == HISTORICAL_RL_SLOT_COUNT,
+                all(110 <= value <= 117 for value in values[16]),
+                0 < values[17] <= 0xFF,
+            )
+        )
+    common = all(
+        (
             common,
-            0 < values[8] <= 0xFF,
             0 < values[11] <= 0xFFFF,
-            0 < values[12] <= values[13] <= 0xFF,
-            values[13] < values[11],
-            values[8] <= values[11],
+            0 < values[12] < values[9],
+            0 < values[13] <= 0x7FFF,
             0 < values[14] <= 0x7FFF,
-            0 < values[15] <= 0x7FFF,
-            len(values[16]) == HISTORICAL_RL_SLOT_COUNT,
-            all(110 <= value <= 117 for value in values[16]),
-            0 < values[17] <= 0xFF,
-        ))
-    common = all((
-        common,
-        0 < values[11] <= 0xFFFF,
-        0 < values[12] < values[9],
-        0 < values[13] <= 0x7FFF,
-        0 < values[14] <= 0x7FFF,
-        len(values[15]) == HISTORICAL_RL_SLOT_COUNT,
-        all(110 <= value <= 117 for value in values[15]),
-        values[16] == 0,
-    ))
+            len(values[15]) == HISTORICAL_RL_SLOT_COUNT,
+            all(110 <= value <= 117 for value in values[15]),
+            values[16] == 0,
+        )
+    )
     if schema_version == 1:
         return common and 0 < values[7] <= 0xFF and values[8] == 0
-    return all((
-        common,
-        0 <= values[7] <= 0xFF,
-        0 < values[8] <= 0xFF,
-        values[12] < values[8] <= values[11],
-    ))
+    return all(
+        (
+            common,
+            0 <= values[7] <= 0xFF,
+            0 < values[8] <= 0xFF,
+            values[12] < values[8] <= values[11],
+        )
+    )
 
 
 def configuration_record(source, layout, state):
@@ -266,35 +298,32 @@ def require_valid_signature(endpoint):
     unit_keys = [key for key, _digest in endpoint.unit_sha256]
     hook_keys = [key for key, _value in endpoint.hook_values]
     published = (
-        HISTORICAL_ROLLING_DIDS if endpoint.published_dids is None
-        else endpoint.published_dids
+        HISTORICAL_ROLLING_DIDS if endpoint.published_dids is None else endpoint.published_dids
     )
-    valid = all((
-        endpoint.roms,
-        len(set(unit_keys)) == len(unit_keys),
-        len(set(hook_keys)) == len(hook_keys),
-        set(unit_keys) <= spans,
-        set(hook_keys) <= words,
-        set(published) <= {did for did, _pointer, _target in endpoint.addresses.did_slots},
-        all(
-            len(digest) == 64
-            and all(character in "0123456789abcdef" for character in digest)
-            for _key, digest in endpoint.unit_sha256
-        ),
-        any(
-            schema == endpoint.configuration_schema_version
-            for schema, _start, _size in endpoint.addresses.record_spans
-        ),
-    ))
+    valid = all(
+        (
+            endpoint.roms,
+            len(set(unit_keys)) == len(unit_keys),
+            len(set(hook_keys)) == len(hook_keys),
+            set(unit_keys) <= spans,
+            set(hook_keys) <= words,
+            set(published) <= {did for did, _pointer, _target in endpoint.addresses.did_slots},
+            all(
+                len(digest) == 64 and all(character in "0123456789abcdef" for character in digest)
+                for _key, digest in endpoint.unit_sha256
+            ),
+            any(
+                schema == endpoint.configuration_schema_version
+                for schema, _start, _size in endpoint.addresses.record_spans
+            ),
+        )
+    )
     if valid:
         ranges = endpoint.write_ranges()
-        valid = not any(
-            left.overlaps(right) for left, right in zip(ranges, ranges[1:])
-        )
+        valid = not any(left.overlaps(right) for left, right in zip(ranges, ranges[1:]))
     if not valid:
         raise EndpointError(
-            f"internal historical Rolling Launch endpoint "
-            f"{endpoint.key!r} is invalid"
+            f"internal historical Rolling Launch endpoint {endpoint.key!r} is invalid"
         )
 
 
@@ -311,20 +340,26 @@ def _layout_stock_bytes(layout, *, include_hooks=True):
         stock.update((offset, 0xFF) for offset in range(span.start, span.end))
     if include_hooks:
         for hook in layout.hooks:
-            stock.update(zip(
-                range(hook.address, hook.address + hook.width),
-                hook.stock.to_bytes(hook.width, layout.byte_order),
-            ))
+            stock.update(
+                zip(
+                    range(hook.address, hook.address + hook.width),
+                    hook.stock.to_bytes(hook.width, layout.byte_order),
+                )
+            )
     for item in layout.diagnostics:
-        stock.update(zip(
-            range(item.pointer_address, item.pointer_address + 4),
-            item.stock.to_bytes(4, layout.byte_order),
-        ))
+        stock.update(
+            zip(
+                range(item.pointer_address, item.pointer_address + 4),
+                item.stock.to_bytes(4, layout.byte_order),
+            )
+        )
     for item in layout.restored_words:
-        stock.update(zip(
-            range(item.address, item.address + item.width),
-            item.value.to_bytes(item.width, layout.byte_order),
-        ))
+        stock.update(
+            zip(
+                range(item.address, item.address + item.width),
+                item.value.to_bytes(item.width, layout.byte_order),
+            )
+        )
     return stock
 
 
@@ -345,45 +380,42 @@ def _matches_historical(source, layout, endpoint, *, alternate_stock_hooks=None)
     byte_order = endpoint.addresses.byte_order
     footprint = endpoint.write_offsets()
     record = endpoint.record
-    return all((
-        all(
-            sha256(source[unit.start : unit.end]) == unit.sha256
-            for unit in endpoint.units
-        ),
-        all(
-            read_integer(source, hook.address, hook.width, byte_order) == hook.value
-            for hook in endpoint.hooks
-        ),
-        all(
-            read_integer(source, item.pointer_address, 4, byte_order) == item.target
-            for item in endpoint.dids
-        ),
-        historical_configuration_is_valid(
-            source[record.start : record.end],
-            endpoint.configuration_schema_version,
-        ),
-        all(
-            source[offset] == value
-            for offset, value in _layout_stock_bytes(layout, include_hooks=False).items()
-            if offset not in footprint
-        ),
-        all(
-            _hook_matches_stock(source, hook, layout.byte_order, alternate_stock_hooks)
-            for hook in layout.hooks
-            if all(
-                offset not in footprint
-                for offset in range(hook.address, hook.address + hook.width)
-            )
-        ),
-    ))
+    return all(
+        (
+            all(sha256(source[unit.start : unit.end]) == unit.sha256 for unit in endpoint.units),
+            all(
+                read_integer(source, hook.address, hook.width, byte_order) == hook.value
+                for hook in endpoint.hooks
+            ),
+            all(
+                read_integer(source, item.pointer_address, 4, byte_order) == item.target
+                for item in endpoint.dids
+            ),
+            historical_configuration_is_valid(
+                source[record.start : record.end],
+                endpoint.configuration_schema_version,
+            ),
+            all(
+                source[offset] == value
+                for offset, value in _layout_stock_bytes(layout, include_hooks=False).items()
+                if offset not in footprint
+            ),
+            all(
+                _hook_matches_stock(source, hook, layout.byte_order, alternate_stock_hooks)
+                for hook in layout.hooks
+                if all(
+                    offset not in footprint
+                    for offset in range(hook.address, hook.address + hook.width)
+                )
+            ),
+        )
+    )
 
 
 def _current_write_offsets(layout):
     """Return the offsets that the current runtime composes: its units,
     records, efficiency table, hook words, DID slots and restored words."""
-    spans = [
-        (unit.span.start, unit.span.end) for unit in layout.assembly_units
-    ]
+    spans = [(unit.span.start, unit.span.end) for unit in layout.assembly_units]
     spans += [
         (span.start, span.end)
         for span in (
@@ -393,17 +425,9 @@ def _current_write_offsets(layout):
             *layout.erased_rom_ranges,
         )
     ]
-    spans += [
-        (hook.address, hook.address + hook.width) for hook in layout.hooks
-    ]
-    spans += [
-        (item.address, item.address + item.width)
-        for item in layout.restored_words
-    ]
-    spans += [
-        (item.pointer_address, item.pointer_address + 4)
-        for item in layout.diagnostics
-    ]
+    spans += [(hook.address, hook.address + hook.width) for hook in layout.hooks]
+    spans += [(item.address, item.address + item.width) for item in layout.restored_words]
+    spans += [(item.pointer_address, item.pointer_address + 4) for item in layout.diagnostics]
     return {offset for start, end in spans for offset in range(start, end)}
 
 
@@ -411,22 +435,13 @@ def _telemetry_layout_offsets(layout):
     """Return the offsets that the current CAN telemetry layout writes or
     keeps erased."""
     spans = [(unit.span.start, unit.span.end) for unit in layout.assembly_units]
-    spans += [
-        (span.start, span.end)
-        for span in (layout.configuration, layout.reserved_rom)
-    ]
-    spans.append(
-        (layout.mailbox_record_address, layout.mailbox_record_address + 4)
-    )
-    spans += [
-        (hook.address, hook.address + hook.width) for hook in layout.hooks
-    ]
+    spans += [(span.start, span.end) for span in (layout.configuration, layout.reserved_rom)]
+    spans.append((layout.mailbox_record_address, layout.mailbox_record_address + 4))
+    spans += [(hook.address, hook.address + hook.width) for hook in layout.hooks]
     return {offset for start, end in spans for offset in range(start, end)}
 
 
-def _require_stock_outside_history(
-    source, target, state, telemetry_state, context
-):
+def _require_stock_outside_history(source, target, state, telemetry_state, context):
     """Refuse the bytes of another registered Rolling Launch or CAN telemetry
     endpoint that lie outside the offsets that the classified states
     verified: for each layer the current composition, or the current layout

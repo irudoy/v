@@ -40,26 +40,16 @@ def validate():
         checksum_layout=rom_checksums.layout_for_rom(layout.rom, for_build=False),
     )
 
-    materialized = map_switching_layout.materialize_calibration_copies(
-        layout, image
-    )
+    materialized = map_switching_layout.materialize_calibration_copies(layout, image)
     for family in layout.families:
         source = materialized[
-            family.canonical_address :
-            family.canonical_address + family.byte_length
+            family.canonical_address : family.canonical_address + family.byte_length
         ]
         for address in family.all_slot_addresses:
-            if (
-                materialized[address : address + family.byte_length]
-                != source
-            ):
-                raise ValueError(
-                    f"{family.key}: slot at {address:#x} differs from map 1"
-                )
+            if materialized[address : address + family.byte_length] != source:
+                raise ValueError(f"{family.key}: slot at {address:#x} differs from map 1")
 
-    json_tables = {
-        (t["name"], t["address"], t["category"]): t for t in rom_json["tables"]
-    }
+    json_tables = {(t["name"], t["address"], t["category"]): t for t in rom_json["tables"]}
     json_by_name = {t["name"]: t for t in rom_json["tables"]}
 
     if "Map 5 - Exhaust CVTC Target - Main" not in json_by_name:
@@ -72,9 +62,7 @@ def validate():
     if any(t["category"].startswith("Map Switching") for t in rom_json["tables"]):
         raise ValueError("JSON projection creates a separate map-switching group")
     if projection.slot_editor_view_count != 70:
-        raise ValueError(
-            "runtime does not expose 70 slot-specific editor views"
-        )
+        raise ValueError("runtime does not expose 70 slot-specific editor views")
     launch = projection.rolling_launch
     configuration = launch_control_layout.load_layout().configuration.start
     if (
@@ -108,9 +96,7 @@ def validate():
             "zero legacy pedal switches"
         )
     if launch.bitwise_switch_count != 2 or launch.enable_bit_count != 10:
-        raise ValueError(
-            "runtime does not expose two five-bit map-enable switches"
-        )
+        raise ValueError("runtime does not expose two five-bit map-enable switches")
     for name, address in expected_controls.values():
         entry = json_by_name.get(name)
         if entry is None or entry["address"] != address:
@@ -120,9 +106,7 @@ def validate():
     bitwise_json = [t for t in rom_json["tables"] if t["type"] == "BitwiseSwitch"]
     if len(bitwise_json) != 3:
         raise ValueError("JSON projection lacks the expected three bitwise switches")
-    all_bit_names = {
-        bit["name"] for sw in bitwise_json for bit in (sw["bits"] or ())
-    }
+    all_bit_names = {bit["name"] for sw in bitwise_json for bit in (sw["bits"] or ())}
     if len(all_bit_names) != 15:
         raise ValueError("JSON bitwise switches do not contain fifteen bits")
     for slot in range(1, 6):
@@ -151,9 +135,7 @@ def validate():
             name = projection.overrides["table"][key]["name"]
             category = projection.overrides["table"][key]["category"]
             if (name, address, category) not in json_tables:
-                raise ValueError(
-                    f"JSON definition lacks {name} at {address:#x}"
-                )
+                raise ValueError(f"JSON definition lacks {name} at {address:#x}")
 
     pack_path = ROOT / "defs" / "rom-defs"
     pack = rom_defs_pack.load_resolved_pack(pack_path)
@@ -161,9 +143,7 @@ def validate():
         raise ValueError("JSON definition pack contains a separate MS5 identity")
     tracked_rom = pack.get(layout.rom)
     if tracked_rom is None or rom_defs_pack.unfreeze(tracked_rom) != rom_json:
-        raise ValueError(
-            "tracked defs/rom-defs JK08A entry differs from the projection"
-        )
+        raise ValueError("tracked defs/rom-defs JK08A entry differs from the projection")
 
     return {
         "canonical_graph_maps": model.catalog_map_count,
@@ -175,14 +155,10 @@ def validate():
         "slot_editor_views": projection.slot_editor_view_count,
         "rolling_launch_tables": projection.rolling_launch.table_count,
         "rolling_launch_switches": projection.rolling_launch.switch_count,
-        "rolling_launch_bitwise_switches": (
-            projection.rolling_launch.bitwise_switch_count
-        ),
+        "rolling_launch_bitwise_switches": (projection.rolling_launch.bitwise_switch_count),
         "rolling_launch_enable_bits": projection.rolling_launch.enable_bit_count,
         "rotational_idle_tables": projection.rotational_idle.table_count,
-        "rotational_idle_bitwise_switches": (
-            projection.rotational_idle.bitwise_switch_count
-        ),
+        "rotational_idle_bitwise_switches": (projection.rotational_idle.bitwise_switch_count),
         "json_tables": len(rom_json["tables"]),
     }
 

@@ -192,7 +192,9 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             transport = connection
         elif isinstance(connection, IsoTpRequestClient):
             transport = _NulzIsoTpAdapter(connection, hf)
-            read_vbatt = getattr(getattr(connection, "connection", None), "read_battery_voltage", None)
+            read_vbatt = getattr(
+                getattr(connection, "connection", None), "read_battery_voltage", None
+            )
             if callable(read_vbatt):
                 voltage_reader = read_vbatt
         elif isinstance(connection, TransportConnection):
@@ -504,7 +506,9 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 ecu_modified=False,
             )
         caps = self.capabilities()
-        total_blocks = len(caps.erase_blocks) if caps.erase_blocks else (len(image) // _AUTO_BLOCK_SIZE)
+        total_blocks = (
+            len(caps.erase_blocks) if caps.erase_blocks else (len(image) // _AUTO_BLOCK_SIZE)
+        )
         if total_blocks <= 0 or any(b < 0 or b >= total_blocks for b in block_set):
             return FlashResult(
                 ok=False,
@@ -522,9 +526,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             )
         ref = self._matching_reference(connection, len(image))
         cal_blocks = (
-            _AUTO_CAL_BLOCK_INDICES
-            if self._mcu_mode() == "AUTO"
-            else _EXPLICIT_CAL_BLOCK_INDICES
+            _AUTO_CAL_BLOCK_INDICES if self._mcu_mode() == "AUTO" else _EXPLICIT_CAL_BLOCK_INDICES
         )
         wrote_ok = False
         try:

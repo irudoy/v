@@ -116,8 +116,7 @@ def expression_value(node: ast.AST) -> Any:
         if isinstance(node.op, ast.Sub):
             return left - right
     raise CatalogError(
-        f"unsupported expression in PID definition at line "
-        f"{getattr(node, 'lineno', '?')}"
+        f"unsupported expression in PID definition at line {getattr(node, 'lineno', '?')}"
     )
 
 
@@ -156,8 +155,7 @@ def source_fragment(
 ) -> dict[str, object]:
     return {
         "id": (
-            f"{document_id(relative_path)}:"
-            f"l{line_start:04d}-l{line_end:04d}:entry-{ordinal:04d}"
+            f"{document_id(relative_path)}:l{line_start:04d}-l{line_end:04d}:entry-{ordinal:04d}"
         ),
         "dataset_id": DATASET_ID,
         "document_id": document_id(relative_path),
@@ -240,9 +238,7 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
         for ordinal, (line_start, line_end, values, segment) in enumerate(entries, 1):
             if len(values) < 8:
                 raise CatalogError(f"{path}:{line_start}: expected eight PID fields")
-            fragment = source_fragment(
-                relative_path, line_start, line_end, ordinal, segment
-            )
+            fragment = source_fragment(relative_path, line_start, line_end, ordinal, segment)
             fragments.append(fragment)
             header, command, example, name, unit, display, function, params = values[:8]
             command = normalize_hex(str(command))
@@ -252,13 +248,8 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
                 raise CatalogError(f"{path}:{line_start}: formula params are not a list")
             fields = formula_fields(str(function), params, source_kind)
             identifier = f"0x{command[2:].upper()}"
-            response_length = (
-                len(normalize_hex(str(example))) // 2 if str(example).strip() else ""
-            )
-            row_id = (
-                f"{fragment['id']}:parameter:"
-                f"{keyed_slug(str(name) + '-' + command)}"
-            )
+            response_length = len(normalize_hex(str(example))) // 2 if str(example).strip() else ""
+            row_id = f"{fragment['id']}:parameter:{keyed_slug(str(name) + '-' + command)}"
             parameters.append(
                 {
                     "id": row_id,
@@ -331,7 +322,9 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("source_root", type=Path)
     result.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    result.add_argument("--check", action="store_true", help="validate and byte-compare outputs without writing")
+    result.add_argument(
+        "--check", action="store_true", help="validate and byte-compare outputs without writing"
+    )
     return result
 
 

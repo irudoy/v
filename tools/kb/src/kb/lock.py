@@ -35,8 +35,15 @@ class _Holder:
     def __init__(self, handle, timeout):
         self.handle = handle
         self.timeout = timeout
-        self.state = dict(version=1, pid=os.getpid(), token=uuid.uuid4().hex,
-                          command=list(sys.argv), operation=None, stage="", progress=0)
+        self.state = dict(
+            version=1,
+            pid=os.getpid(),
+            token=uuid.uuid4().hex,
+            command=list(sys.argv),
+            operation=None,
+            stage="",
+            progress=0,
+        )
         self.publish()
 
     def publish(self):
@@ -70,16 +77,24 @@ def _status(handle, *, default_empty="another process (no valid lock status)"):
         state = json.loads(text)
     except (OSError, ValueError, TypeError):
         state = None
-    if (not isinstance(state, dict) or type(state.get("version")) is not int
-            or state["version"] != 1
-            or type(state.get("pid")) is not int or state["pid"] <= 0
-            or not isinstance(state.get("token"), str) or not state["token"]
-            or not isinstance(state.get("command"), list)
-            or not all(isinstance(item, str) for item in state["command"])
-            or "operation" not in state or state["operation"] not in (None, "sync")
-            or not isinstance(state.get("stage"), str)
-            or state["operation"] == "sync" and not state["stage"]
-            or type(state.get("progress")) is not int or state["progress"] < 0):
+    if (
+        not isinstance(state, dict)
+        or type(state.get("version")) is not int
+        or state["version"] != 1
+        or type(state.get("pid")) is not int
+        or state["pid"] <= 0
+        or not isinstance(state.get("token"), str)
+        or not state["token"]
+        or not isinstance(state.get("command"), list)
+        or not all(isinstance(item, str) for item in state["command"])
+        or "operation" not in state
+        or state["operation"] not in (None, "sync")
+        or not isinstance(state.get("stage"), str)
+        or state["operation"] == "sync"
+        and not state["stage"]
+        or type(state.get("progress")) is not int
+        or state["progress"] < 0
+    ):
         if text.startswith("pid "):
             return None, text
         return None, default_empty
@@ -214,17 +229,25 @@ def _acquire(handle, flags, status_fn, timeout, log, wait_state):
             elif description == "active reader(s)":
                 wait_state["observed"] = None
                 wait_state["renewed"] = False
-            if (state is not None or wait_state["holder"] is None
-                    or description.startswith("pid ") or description == "active reader(s)"):
+            if (
+                state is not None
+                or wait_state["holder"] is None
+                or description.startswith("pid ")
+                or description == "active reader(s)"
+            ):
                 if description != wait_state["holder"]:
                     notice = True
                 wait_state["holder"] = description
             if notice:
-                print(f"kb: waiting for {PATH}, held by {wait_state['holder']}", file=log, flush=True)
+                print(
+                    f"kb: waiting for {PATH}, held by {wait_state['holder']}", file=log, flush=True
+                )
             if now >= wait_state["deadline"]:
-                reason = (f"no new graph-sync progress for {timeout} s"
-                          if wait_state["renewed"] or state is not None and state["operation"] == "sync"
-                          else f"gave up after {timeout} s")
+                reason = (
+                    f"no new graph-sync progress for {timeout} s"
+                    if wait_state["renewed"] or state is not None and state["operation"] == "sync"
+                    else f"gave up after {timeout} s"
+                )
                 raise repo.KbError(
                     f"{PATH} is held by {wait_state['holder']}; {reason}", code=7
                 ) from None
@@ -239,6 +262,7 @@ def held(root=repo.ROOT, timeout=None, log=sys.stderr, *, recovery=False, shared
     the configured timeout. Holder and stage changes are shown to waiters.
     """
     from kb import publication
+
     root = Path(root)
     resolved = root.resolve()
     publication._no_links(resolved, resolved / PATH)
@@ -280,19 +304,30 @@ def held(root=repo.ROOT, timeout=None, log=sys.stderr, *, recovery=False, shared
     path = root / PATH
     queue_path = root / QUEUE_PATH
     path.parent.mkdir(parents=True, exist_ok=True)
-    wait_state = {"deadline": time.monotonic() + timeout, "holder": None,
-                  "observed": None, "renewed": False}
+    wait_state = {
+        "deadline": time.monotonic() + timeout,
+        "holder": None,
+        "observed": None,
+        "renewed": False,
+    }
 
     if shared:
         lock_handle = None
         queue_handle = _open_readonly(queue_path)
         try:
-            _acquire(queue_handle, fcntl.LOCK_SH,
-                     lambda: _read_status(path), timeout, log, wait_state)
+            _acquire(
+                queue_handle, fcntl.LOCK_SH, lambda: _read_status(path), timeout, log, wait_state
+            )
             try:
                 lock_handle = _open_readonly(path)
-                _acquire(lock_handle, fcntl.LOCK_SH,
-                         lambda: _status(lock_handle), timeout, log, wait_state)
+                _acquire(
+                    lock_handle,
+                    fcntl.LOCK_SH,
+                    lambda: _status(lock_handle),
+                    timeout,
+                    log,
+                    wait_state,
+                )
             finally:
                 fcntl.flock(queue_handle, fcntl.LOCK_UN)
         except BaseException:
@@ -320,13 +355,17 @@ def held(root=repo.ROOT, timeout=None, log=sys.stderr, *, recovery=False, shared
         return
 
     with queue_path.open("a+", encoding="utf-8") as queue_handle:
-        _acquire(queue_handle, fcntl.LOCK_EX,
-                 lambda: _read_status(path), timeout, log, wait_state)
+        _acquire(queue_handle, fcntl.LOCK_EX, lambda: _read_status(path), timeout, log, wait_state)
         try:
             with path.open("a+", encoding="utf-8") as handle:
-                _acquire(handle, fcntl.LOCK_EX,
-                         lambda: _status(handle, default_empty="active reader(s)"),
-                         timeout, log, wait_state)
+                _acquire(
+                    handle,
+                    fcntl.LOCK_EX,
+                    lambda: _status(handle, default_empty="active reader(s)"),
+                    timeout,
+                    log,
+                    wait_state,
+                )
                 state = _Holder(handle, timeout)
                 token = _holders.set({**_holders.get(), resolved: state})
                 try:

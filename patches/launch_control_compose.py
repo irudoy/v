@@ -67,9 +67,7 @@ def efficiency_table(image: bytes | bytearray) -> launch_control.EfficiencyTable
 def composition_write_ranges(layout: launch_control_layout.Layout):
     """Return the complete non-overlapping Launch Control write set."""
     ranges = [
-        map_switching_layout.AddressRange(
-            unit.span.start, unit.span.end, f"assembly.{unit.key}"
-        )
+        map_switching_layout.AddressRange(unit.span.start, unit.span.end, f"assembly.{unit.key}")
         for unit in layout.assembly_units
     ]
     ranges.append(layout.configuration)
@@ -141,9 +139,7 @@ def _validated_blobs(layout: launch_control_layout.Layout, blobs) -> dict[str, b
 
 def _validate_base_hooks(layout: launch_control_layout.Layout, base: bytes) -> None:
     for hook in layout.hooks:
-        actual = int.from_bytes(
-            base[hook.address : hook.address + hook.width], layout.byte_order
-        )
+        actual = int.from_bytes(base[hook.address : hook.address + hook.width], layout.byte_order)
         if actual != hook.stock:
             raise ValueError(
                 f"hook {hook.key} at {hook.address:#x} holds {actual:#010x}, "

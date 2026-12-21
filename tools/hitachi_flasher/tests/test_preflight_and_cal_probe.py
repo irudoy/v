@@ -46,7 +46,9 @@ ME3B_MSCF_ADDR = 0x0013F000
 ME3B_LTCF_ADDR = 0x00142300
 
 
-def _make_flasher(sim: HitachiEcuSimulator, *, clock_step: float = 0.001, **cfg_overrides) -> HitachiCanFlasher:
+def _make_flasher(
+    sim: HitachiEcuSimulator, *, clock_step: float = 0.001, **cfg_overrides
+) -> HitachiCanFlasher:
     t = [0.0]
 
     def _clk() -> float:
@@ -135,7 +137,7 @@ def test_identify_abort_if_engine_running_never_enters_10fb_or_sid23() -> None:
     # Must have read 22 12 01, returned to 10 81, and NEVER entered 10 FB or issued SID 0x23!
     assert b"\x22\x12\x01" in seen_pdus
     assert seen_pdus[-1] == b"\x10\x81"
-    assert b"\x10\xFB" not in seen_pdus
+    assert b"\x10\xfb" not in seen_pdus
     assert not any(pdu and pdu[0] == 0x23 for pdu in seen_pdus)
     assert sim.session == 0x81
 
@@ -164,9 +166,9 @@ def test_identify_abort_if_engine_running_never_enters_10fb_or_sid23() -> None:
     with pytest.raises(EngineRunningError, match=r"Engine is running \(800 RPM\)"):
         run_eeprom_kernel_read(eep_flasher, clock=lambda: 0.0, sleep=lambda _s: None)
 
-    assert b"\x10\xFB" not in seen_pdus
+    assert b"\x10\xfb" not in seen_pdus
     assert not any(pdu and pdu[0] == 0x23 for pdu in seen_pdus)
-    assert b"\x10\xFA" not in seen_pdus
+    assert b"\x10\xfa" not in seen_pdus
 
 
 def test_engine_running_passive_can_0x180_blocks_read_and_write() -> None:
@@ -212,7 +214,9 @@ def test_stale_0x180_rpm_frame_is_flushed_before_koeo_sniff() -> None:
 
 def test_busy_bus_more_than_64_non_0x180_frames_still_detects_running_rpm() -> None:
     # Simulate a busy 1000 fps powertrain CAN bus: 120 non-0x180 frames arrive before 0x180 (900 RPM).
-    noise = [CanFrame(arbitration_id=0x284, data=b"\x01\x02\x03\x04\x05\x06\x07\x08") for _ in range(120)]
+    noise = [
+        CanFrame(arbitration_id=0x284, data=b"\x01\x02\x03\x04\x05\x06\x07\x08") for _ in range(120)
+    ]
     rpm_raw = int(round(900.0 * 8.0))
     rpm_frame = CanFrame(arbitration_id=0x180, data=struct.pack(">H", rpm_raw) + b"\x00" * 6)
 
@@ -318,7 +322,9 @@ def test_single_preflight_pass_per_read_rom_and_write_rom() -> None:
     # 3. write_rom(auto_cal_only=True, baseline_image=stock) -> exactly 1 passive sniff and 1 SID 22 12 01!
     sniff_calls = 0
     sid22_rpm_calls = 0
-    rep = flasher.write_rom(bytes(tune), reference_image=None, auto_cal_only=True, baseline_image=stock)
+    rep = flasher.write_rom(
+        bytes(tune), reference_image=None, auto_cal_only=True, baseline_image=stock
+    )
     assert rep.ok is True
     assert rep.mode == "cal_only"
     assert sniff_calls == 1
@@ -346,7 +352,7 @@ def test_koeo_zero_rpm_and_unsupported_sid22_bench_ecu_are_accepted() -> None:
     class _NoRpmDidTransport:
         def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
             if pdu == b"\x22\x12\x01":
-                return b"\x7F\x22\x31"
+                return b"\x7f\x22\x31"
             return inner_tp.request(pdu, timeout_s=timeout_s)
 
         def flush(self) -> None:
@@ -408,7 +414,9 @@ def test_fast_sum16_b_probe_dynamic_headers_32b_and_fail_closed_rules(
 
     # 1. CRITICAL #2: baseline_image=None MUST fail closed to False / Full Flash 34 82!
     assert flasher.probe_cal_only_eligible(bytes(cal_tune), baseline_image=None) is False
-    rep_no_base = flasher.write_rom(bytes(cal_tune), reference_image=None, auto_cal_only=True, baseline_image=None)
+    rep_no_base = flasher.write_rom(
+        bytes(cal_tune), reference_image=None, auto_cal_only=True, baseline_image=None
+    )
     assert rep_no_base.ok is True
     assert rep_no_base.mode == "full"
 
@@ -439,7 +447,9 @@ def test_fast_sum16_b_probe_dynamic_headers_32b_and_fail_closed_rules(
     struct.pack_into(">H", map2_edit, 0x30000, (w0 + 1) & 0xFFFF)
     struct.pack_into(">H", map2_edit, 0x30002, (w1 - 1) & 0xFFFF)
     recalc_dual_sum16(map2_edit)
-    assert map2_edit[CAL_END : CAL_END + 2] == base_bytes[CAL_END : CAL_END + 2]  # SUM16_B collided!
+    assert (
+        map2_edit[CAL_END : CAL_END + 2] == base_bytes[CAL_END : CAL_END + 2]
+    )  # SUM16_B collided!
     assert flasher.probe_cal_only_eligible(bytes(map2_edit), baseline_image=base_bytes) is False
 
     # 4. Balanced edit in MSCF bytes +0x10..+0x1F (e.g. trailer a55a5aa5) OR LTCF bytes +0x10..+0x1F (LT01)
@@ -451,21 +461,26 @@ def test_fast_sum16_b_probe_dynamic_headers_32b_and_fail_closed_rules(
         struct.pack_into(">H", alt_base, hdr_addr + off_in_hdr, (w_a + 1) & 0xFFFF)
         struct.pack_into(">H", alt_base, hdr_addr + off_in_hdr + 2, (w_b - 1) & 0xFFFF)
         recalc_dual_sum16(alt_base)
-        assert alt_base[CAL_END : CAL_END + 2] == sim.flash[CAL_END : CAL_END + 2]  # SUM16_B collided!
+        assert (
+            alt_base[CAL_END : CAL_END + 2] == sim.flash[CAL_END : CAL_END + 2]
+        )  # SUM16_B collided!
 
         # Even if user opened alt_base as baseline_image, the ECU still has the old +0x14..+0x1F bytes!
         alt_tune = bytearray(alt_base)
         alt_tune[0x8520] ^= 0x05
         recalc_dual_sum16(alt_tune)
-        assert flasher.probe_cal_only_eligible(bytes(alt_tune), baseline_image=bytes(alt_base)) is False
+        assert (
+            flasher.probe_cal_only_eligible(bytes(alt_tune), baseline_image=bytes(alt_base))
+            is False
+        )
 
     # 5. Reverse direction: ECU has MSCF installed at canonical address (0x000D6800 / 0x0013F000),
     #    while target_image (and baseline_image) is unpatched stock (no MSCF magic in target!)
     #    with colliding SUM16_B -> canonical MSCF probe mismatches and returns False!
     stock_no_mscf = bytearray(cal_tune)
     # Remove MSCF & LTCF and compensate SUM16_B at 0x40000 so SUM16_B matches ECU!
-    stock_no_mscf[mscf_addr : mscf_addr + 32] = b"\xFF" * 32
-    stock_no_mscf[ltcf_addr : ltcf_addr + 32] = b"\xFF" * 32
+    stock_no_mscf[mscf_addr : mscf_addr + 32] = b"\xff" * 32
+    stock_no_mscf[ltcf_addr : ltcf_addr + 32] = b"\xff" * 32
     recalc_dual_sum16(stock_no_mscf)
     ecu_sum16_b = struct.unpack_from(">H", sim.flash, CAL_END)[0]
     cur_sum16_b = struct.unpack_from(">H", stock_no_mscf, CAL_END)[0]
@@ -473,10 +488,17 @@ def test_fast_sum16_b_probe_dynamic_headers_32b_and_fail_closed_rules(
     orig_word = struct.unpack_from(">H", stock_no_mscf, 0x40000)[0]
     struct.pack_into(">H", stock_no_mscf, 0x40000, (orig_word + diff_u16) & 0xFFFF)
     recalc_dual_sum16(stock_no_mscf)
-    assert stock_no_mscf[CAL_END : CAL_END + 2] == sim.flash[CAL_END : CAL_END + 2]  # SUM16_B collided!
+    assert (
+        stock_no_mscf[CAL_END : CAL_END + 2] == sim.flash[CAL_END : CAL_END + 2]
+    )  # SUM16_B collided!
     assert b"MSCF" not in stock_no_mscf[CAL_END:]
-    assert mscf_addr in (SH7058_CANONICAL_MSCF_ADDRS if rom_size == 0x100000 else SH7059_CANONICAL_MSCF_ADDRS)
-    assert flasher.probe_cal_only_eligible(bytes(stock_no_mscf), baseline_image=bytes(stock_no_mscf)) is False
+    assert mscf_addr in (
+        SH7058_CANONICAL_MSCF_ADDRS if rom_size == 0x100000 else SH7059_CANONICAL_MSCF_ADDRS
+    )
+    assert (
+        flasher.probe_cal_only_eligible(bytes(stock_no_mscf), baseline_image=bytes(stock_no_mscf))
+        is False
+    )
 
 
 def test_probe_cal_only_fails_closed_when_10fb_or_23_rejected() -> None:
@@ -488,9 +510,9 @@ def test_probe_cal_only_fails_closed_when_10fb_or_23_rejected() -> None:
     class _Reject10FbTransport:
         def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
             del timeout_s
-            if pdu == b"\x10\xFB":
-                return b"\x7F\x10\x22"
-            return b"\x7F\x23\x11"
+            if pdu == b"\x10\xfb":
+                return b"\x7f\x10\x22"
+            return b"\x7f\x23\x11"
 
         def flush(self) -> None:
             pass
@@ -499,7 +521,9 @@ def test_probe_cal_only_fails_closed_when_10fb_or_23_rejected() -> None:
     assert flasher.probe_cal_only_eligible(bytes(cal_tune), baseline_image=stock) is False
 
 
-def test_open_python_can_transport_includes_0x180_in_rx_filters(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_open_python_can_transport_includes_0x180_in_rx_filters(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     captured: dict[str, object] = {}
 
     class _FakeBus:

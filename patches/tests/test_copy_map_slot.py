@@ -39,15 +39,14 @@ def test_every_map_takes_the_source_map(rom):
     assert report.families == tuple(family.key for family in layout.families)
     assert report.runtime == "current"
     for family in layout.families:
-        tables = {bytes(data[item.start:item.stop]) for item in (
-            slot(family, index) for index in range(1, 6)
-        )}
-        assert tables == {bytes(source[slot(family, 3).start:slot(family, 3).stop])}
+        tables = {
+            bytes(data[item.start : item.stop])
+            for item in (slot(family, index) for index in range(1, 6))
+        }
+        assert tables == {bytes(source[slot(family, 3).start : slot(family, 3).stop])}
     checksum = set(rom_checksums.checksum_byte_offsets(target(rom).checksum_layout))
     expected = {
-        family.slot_address(index - 1)
-        for family in layout.families
-        for index in (1, 2, 4, 5)
+        family.slot_address(index - 1) for family in layout.families for index in (1, 2, 4, 5)
     }
     assert changed(source, data) - checksum == expected
     assert report.changed_bytes == len(expected)
@@ -67,9 +66,7 @@ def test_selected_target_maps_leave_the_others():
     )
     checksum = set(rom_checksums.checksum_byte_offsets(target("JK08A").checksum_layout))
     assert changed(source, data) - checksum == {
-        layout.family_by_key[key].slot_address(index - 1)
-        for key in families
-        for index in (1, 5)
+        layout.family_by_key[key].slot_address(index - 1) for key in families for index in (1, 5)
     }
 
 

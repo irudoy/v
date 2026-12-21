@@ -19,7 +19,7 @@ def _blob(words: list[int], base: int = 0x1000) -> tuple[bytes, list[int]]:
 class BitmaskDecodeTest(unittest.TestCase):
     def test_atomic_gbr_bit_operations(self):
         # tst.b #0x04,@(r0,gbr); and.b #0xf7,@(r0,gbr); or.b #0x10,@(r0,gbr); xor.b #0x02,@(r0,gbr)
-        data, addrs = _blob([0xCC04, 0xCDf7, 0xCF10, 0xCE02])
+        data, addrs = _blob([0xCC04, 0xCDF7, 0xCF10, 0xCE02])
         masks = bitmasks.analyze_function_ram_masks(
             addrs,
             data,
@@ -39,7 +39,9 @@ class BitmaskDecodeTest(unittest.TestCase):
         # mov.b @(0x4, gbr), r0; tst #0x80, r0; bf +0
         data, addrs = _blob([0xC404, 0xC880, 0x8B00])
         masks = bitmasks.analyze_function_ram_masks(
-            addrs, data, {0xFFFF4250: [(addrs[0], "read")]},
+            addrs,
+            data,
+            {0xFFFF4250: [(addrs[0], "read")]},
         )
         self.assertEqual(masks[0xFFFF4250], (0x80, 0x00))
 
@@ -124,4 +126,6 @@ class LiveBitmaskGraphTest(unittest.TestCase):
             readers = [(fn, rm) for fn, rm, _ in entries if rm]
             byte_edges = sum(1 for w, _ in writers for r, _ in readers if w != r)
             bit_edges = sum(1 for w, wm in writers for r, rm in readers if w != r and (wm & rm))
-            self.assertLess(bit_edges, byte_edges, f"{addr:08x} should drop disjoint-bit false edges")
+            self.assertLess(
+                bit_edges, byte_edges, f"{addr:08x} should drop disjoint-bit false edges"
+            )

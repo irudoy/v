@@ -118,12 +118,8 @@ def match_structural_functions(
     """Extend hash matches with reviewed contracts and unique graph fingerprints."""
     if minimum_neighbor_anchors < 2:
         raise CorrespondenceError("structural matching needs at least two anchors")
-    source_signatures = read_signatures(
-        Path(source_export) / "function_signatures.csv"
-    )
-    target_signatures = read_signatures(
-        Path(target_export) / "function_signatures.csv"
-    )
+    source_signatures = read_signatures(Path(source_export) / "function_signatures.csv")
+    target_signatures = read_signatures(Path(target_export) / "function_signatures.csv")
     correspondence_rows = (
         read_interp_correspondence(interp_correspondence)
         if interp_correspondence is not None
@@ -161,12 +157,8 @@ def match_structural_functions(
                 _fingerprint_digest((field, source, target)),
             )
 
-    source_rows = _accessor_contract_rows(
-        source_export, [source for source, _ in pairs]
-    )
-    target_rows = _accessor_contract_rows(
-        target_export, [target for _, target in pairs]
-    )
+    source_rows = _accessor_contract_rows(source_export, [source for source, _ in pairs])
+    target_rows = _accessor_contract_rows(target_export, [target for _, target in pairs])
     source_by_signature = defaultdict(list)
     target_by_signature = defaultdict(list)
     for accessor, rows in source_rows.items():
@@ -195,9 +187,7 @@ def match_structural_functions(
         for function in source_signatures:
             if function in mapping:
                 continue
-            fingerprint = _source_neighbor_fingerprint(
-                function, source_out, source_in, mapping
-            )
+            fingerprint = _source_neighbor_fingerprint(function, source_out, source_in, mapping)
             if len(fingerprint[0]) + len(fingerprint[1]) >= minimum_neighbor_anchors:
                 source_index[fingerprint].append(function)
         for function in target_signatures:
@@ -265,12 +255,8 @@ def structural_accessor_matches(
         read_interp(target_interp),
         correspondence_rows,
     )
-    source_rows = _accessor_contract_rows(
-        source_export, [source for source, _ in pairs]
-    )
-    target_rows = _accessor_contract_rows(
-        target_export, [target for _, target in pairs]
-    )
+    source_rows = _accessor_contract_rows(source_export, [source for source, _ in pairs])
+    target_rows = _accessor_contract_rows(target_export, [target for _, target in pairs])
     result = []
     for match in function_matches:
         source_contracts = set(source_rows.get(match.source, ()))
@@ -302,9 +288,7 @@ def read_function_sites(export_dir, image_data=None):
 
 def read_function_references(export_dir, image_data=None):
     try:
-        raw_rows = l0_store.read_references(
-            export_dir, image_data=image_data, need_ordinal=True
-        )
+        raw_rows = l0_store.read_references(export_dir, image_data=image_data, need_ordinal=True)
     except l0_store.L0StoreError as error:
         raise CorrespondenceError(
             f"function-reference export cannot be read: {export_dir}: {error}"
@@ -324,9 +308,8 @@ def read_function_references(export_dir, image_data=None):
             raise CorrespondenceError(f"{export_dir}: missing reference metadata")
         expected_hex_length = width * 2
         value_hex = row.value_hex
-        if (
-            len(value_hex) != expected_hex_length
-            or (value_hex and not re.fullmatch(r"[0-9a-f]+", value_hex))
+        if len(value_hex) != expected_hex_length or (
+            value_hex and not re.fullmatch(r"[0-9a-f]+", value_hex)
         ):
             raise CorrespondenceError(f"{export_dir}: invalid value_hex")
         key = (row.func_addr, row.ins_addr, row.ref_addr, row.ref_type)
@@ -334,9 +317,7 @@ def read_function_references(export_dir, image_data=None):
         if key in seen:
             if seen[key] == normalized:
                 continue
-            raise CorrespondenceError(
-                f"{export_dir}: conflicting duplicate reference"
-            )
+            raise CorrespondenceError(f"{export_dir}: conflicting duplicate reference")
         seen[key] = normalized
         rows.append(
             InstructionReference(

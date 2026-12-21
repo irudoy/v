@@ -38,9 +38,7 @@ def map_edits(rom):
     families = target(rom).map_layout.families
     edits = [(family.canonical_address, 0x01) for family in families]
     edits += [
-        (address, 0x02 + slot)
-        for family in families
-        for slot, address in enumerate(family.copies)
+        (address, 0x02 + slot) for family in families for slot, address in enumerate(family.copies)
     ]
     return edits
 
@@ -60,17 +58,13 @@ def custom_profile():
 
 
 def test_calibration_of_another_rom_is_refused():
-    calibration = extract_calibration.extract(
-        target("JK08A").stock_image.data
-    ).calibration
+    calibration = extract_calibration.extract(target("JK08A").stock_image.data).calibration
     with pytest.raises(apply_calibration.ApplicationError, match="belongs to JK08A"):
         apply_calibration.apply(target("JK00A").stock_image.data, calibration)
 
 
 def test_calibration_bound_to_another_stock_image_is_refused():
-    calibration = extract_calibration.extract(
-        target("JK08A").stock_image.data
-    ).calibration
+    calibration = extract_calibration.extract(target("JK08A").stock_image.data).calibration
     foreign = replace(calibration, stock_sha256="0" * 64)
     with pytest.raises(apply_calibration.ApplicationError, match="stock SHA-256"):
         apply_calibration.apply(target("JK08A").stock_image.data, foreign)
@@ -117,9 +111,7 @@ def test_build_with_other_settings_is_refused_unless_replaced():
         match="differ from the extracted settings: rolling_launch, can_telemetry",
     ):
         apply_calibration.apply(built("JK08A"), calibration)
-    result = apply_calibration.apply(
-        built("JK08A"), calibration, replace_settings=True
-    )
+    result = apply_calibration.apply(built("JK08A"), calibration, replace_settings=True)
     assert dict(result.settings) == {
         "rolling_launch": "replaced",
         "can_telemetry": "replaced",
@@ -131,8 +123,7 @@ def test_build_with_other_settings_is_refused_unless_replaced():
 @pytest.mark.parametrize(
     ("make_input", "message"),
     (
-        (lambda: edited("JK08A", built("JK08A"), ((0x8725, 0x01),)),
-         "first difference at 0x8725"),
+        (lambda: edited("JK08A", built("JK08A"), ((0x8725, 0x01),)), "first difference at 0x8725"),
         (lambda: target("JK08A").stock_image.data, "is not a fresh build"),
     ),
 )
@@ -154,7 +145,11 @@ def test_cli_creates_four_artifacts_once_and_refuses_tracked_output(tmp_path, ca
     calibration_path.write_text(calibration_file.dumps(calibration))
     output = tmp_path / "calibrated.bin"
     arguments = [
-        str(fresh), "--calibration", str(calibration_path), "--output", str(output),
+        str(fresh),
+        "--calibration",
+        str(calibration_path),
+        "--output",
+        str(output),
     ]
     assert apply_calibration.main(arguments) == 0
     assert "status=created" in capsys.readouterr().out

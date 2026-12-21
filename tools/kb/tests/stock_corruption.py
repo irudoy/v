@@ -13,7 +13,7 @@ def _samples(spans, stride):
         count = (end - start + stride - 1) // stride
         for position in sorted({0, count // 2, count - 1}):
             address = start + stride * position
-            result.append((address, f'{start:08x}..{end:08x}@{address:08x}'))
+            result.append((address, f"{start:08x}..{end:08x}@{address:08x}"))
     return tuple(result)
 
 
@@ -30,9 +30,13 @@ def byte_span_ids(spans):
 
 
 def _slices(slices, stride):
-    return _samples(((address, address + len(bytes.fromhex(data)
-                     if isinstance(data, str) else data))
-                     for address, data in slices), stride)
+    return _samples(
+        (
+            (address, address + len(bytes.fromhex(data) if isinstance(data, str) else data))
+            for address, data in slices
+        ),
+        stride,
+    )
 
 
 def slice_byte_samples(slices):

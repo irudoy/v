@@ -181,9 +181,7 @@ class _DashboardValuesMixin:
             out["longitudinal_g"] = float(lg)
         return out
 
-    def update_external_values(
-        self, values: Mapping[str, float], now: float | None = None
-    ) -> bool:
+    def update_external_values(self, values: Mapping[str, float], now: float | None = None) -> bool:
         """Merge finite external sensor readings (or clear keys on NaN) into live model state."""
         ts = time.monotonic() if now is None else float(now)
         changed = False

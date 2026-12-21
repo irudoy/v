@@ -20,41 +20,45 @@ DEFAULT_REGISTRY = ROOT / "defs" / "registries" / "vq37-native-fuel-cut.toml"
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 SUPPORTED_TARGETS = frozenset(native_targets.fuel_cut_targets())
 OPTIONAL_TARGET_FIELDS = frozenset({"state_armed_address"})
-INHERITED_OVERRIDE_FIELDS = frozenset({
-    "delay_calibration_value",
-    "axis_values",
-    "caps_values",
-    "curve_values",
-})
+INHERITED_OVERRIDE_FIELDS = frozenset(
+    {
+        "delay_calibration_value",
+        "axis_values",
+        "caps_values",
+        "curve_values",
+    }
+)
 INHERITED_TARGET_FIELDS = frozenset({"inherits", "stock_sha256"})
-TARGET_FIELDS = frozenset({
-    "stock_sha256",
-    "function_address",
-    "function_size",
-    "function_sha256",
-    "coordinator_address",
-    "coordinator_pointer_site",
-    "coordinator_predicate_ordinal",
-    "predicate_call_site",
-    "predicate_instruction_ordinal",
-    "selector_address",
-    "rpm_address",
-    "state_address",
-    "state_active_mask",
-    "state_armed_mask",
-    "delay_address",
-    "delay_calibration_address",
-    "delay_calibration_value",
-    "axis_address",
-    "axis_values",
-    "caps_address",
-    "caps_values",
-    "curves_address",
-    "curve_values",
-    "pointer_bindings",
-    "ram_pointer_bindings",
-    "evidence",
-})
+TARGET_FIELDS = frozenset(
+    {
+        "stock_sha256",
+        "function_address",
+        "function_size",
+        "function_sha256",
+        "coordinator_address",
+        "coordinator_pointer_site",
+        "coordinator_predicate_ordinal",
+        "predicate_call_site",
+        "predicate_instruction_ordinal",
+        "selector_address",
+        "rpm_address",
+        "state_address",
+        "state_active_mask",
+        "state_armed_mask",
+        "delay_address",
+        "delay_calibration_address",
+        "delay_calibration_value",
+        "axis_address",
+        "axis_values",
+        "caps_address",
+        "caps_values",
+        "curves_address",
+        "curve_values",
+        "pointer_bindings",
+        "ram_pointer_bindings",
+        "evidence",
+    }
+)
 
 
 class NativeFuelCutError(ValueError):
@@ -116,9 +120,7 @@ def _word_values(value, length, context):
         or len(value) != length
         or any(type(item) is not int or not 0 <= item <= 0xFFFF for item in value)
     ):
-        raise NativeFuelCutError(
-            f"{context}: expected {length} uint16 values"
-        )
+        raise NativeFuelCutError(f"{context}: expected {length} uint16 values")
     return tuple(value)
 
 
@@ -137,9 +139,7 @@ def load_registry(path=DEFAULT_REGISTRY):
     try:
         st = path.stat()
     except OSError as error:
-        raise NativeFuelCutError(
-            f"native fuel-cut registry cannot be read: {path}"
-        ) from error
+        raise NativeFuelCutError(f"native fuel-cut registry cannot be read: {path}") from error
     return dict(_load_registry_cached(path.resolve(), st.st_mtime_ns, st.st_size))
 
 
@@ -149,9 +149,7 @@ def _load_registry_cached(path, _mtime_ns, _size):
         with path.open("rb") as source:
             document = tomllib.load(source)
     except (OSError, tomllib.TOMLDecodeError) as error:
-        raise NativeFuelCutError(
-            f"native fuel-cut registry cannot be read: {path}"
-        ) from error
+        raise NativeFuelCutError(f"native fuel-cut registry cannot be read: {path}") from error
     if set(document) != {"schema_version", "target"} or document["schema_version"] != 1:
         raise NativeFuelCutError(f"{path}: unsupported registry schema")
     rows = document["target"]
@@ -183,9 +181,7 @@ def _load_registry_cached(path, _mtime_ns, _size):
             if base_rom == rom:
                 raise NativeFuelCutError(f"{context}: cannot inherit from itself")
             if base_rom not in rows:
-                raise NativeFuelCutError(
-                    f"{context}: unknown base target {base_rom!r}"
-                )
+                raise NativeFuelCutError(f"{context}: unknown base target {base_rom!r}")
             base_raw = rows[base_rom]
             if not isinstance(base_raw, dict) or "inherits" in base_raw:
                 raise NativeFuelCutError(
@@ -197,9 +193,8 @@ def _load_registry_cached(path, _mtime_ns, _size):
             }
         else:
             row = raw_row
-        if (
-            not isinstance(row, dict)
-            or not (TARGET_FIELDS <= set(row) <= (TARGET_FIELDS | OPTIONAL_TARGET_FIELDS))
+        if not isinstance(row, dict) or not (
+            TARGET_FIELDS <= set(row) <= (TARGET_FIELDS | OPTIONAL_TARGET_FIELDS)
         ):
             actual = set(row) if isinstance(row, dict) else set()
             raise NativeFuelCutError(
@@ -220,40 +215,32 @@ def _load_registry_cached(path, _mtime_ns, _size):
         if function_size % 2:
             raise NativeFuelCutError(f"{context}.function_size is not aligned")
         if type(ordinal) is not int or ordinal <= 0:
-            raise NativeFuelCutError(
-                f"{context}.coordinator_predicate_ordinal is invalid"
-            )
+            raise NativeFuelCutError(f"{context}.coordinator_predicate_ordinal is invalid")
         if type(instruction_ordinal) is not int or instruction_ordinal < 0:
-            raise NativeFuelCutError(
-                f"{context}.predicate_instruction_ordinal is invalid"
-            )
+            raise NativeFuelCutError(f"{context}.predicate_instruction_ordinal is invalid")
         pointer_groups = {}
         for key, allowed_lengths, ram_target in (
             ("pointer_bindings", {3}, False),
             ("ram_pointer_bindings", {3, 4}, True),
         ):
             raw_pointers = row[key]
-            if (
-                not isinstance(raw_pointers, list)
-                or len(raw_pointers) not in allowed_lengths
-            ):
+            if not isinstance(raw_pointers, list) or len(raw_pointers) not in allowed_lengths:
                 raise NativeFuelCutError(f"{context}.{key} is invalid")
             pointers = []
             for index, pointer in enumerate(raw_pointers):
                 pointer_context = f"{context}.{key}[{index}]"
-                if (
-                    not isinstance(pointer, dict)
-                    or set(pointer) != {"site", "target"}
-                ):
+                if not isinstance(pointer, dict) or set(pointer) != {"site", "target"}:
                     raise NativeFuelCutError(f"{pointer_context}: fields differ")
-                pointers.append(PointerBinding(
-                    site=_address(pointer["site"], f"{pointer_context}.site"),
-                    target=_address(
-                        pointer["target"],
-                        f"{pointer_context}.target",
-                        ram=ram_target,
-                    ),
-                ))
+                pointers.append(
+                    PointerBinding(
+                        site=_address(pointer["site"], f"{pointer_context}.site"),
+                        target=_address(
+                            pointer["target"],
+                            f"{pointer_context}.target",
+                            ram=ram_target,
+                        ),
+                    )
+                )
             pointer_groups[key] = tuple(pointers)
         evidence = row["evidence"]
         if not isinstance(evidence, str) or not evidence.strip():
@@ -309,19 +296,11 @@ def _load_registry_cached(path, _mtime_ns, _size):
             ),
             delay_calibration_value=row["delay_calibration_value"],
             axis_address=_address(row["axis_address"], f"{context}.axis_address"),
-            axis_values=_word_values(
-                row["axis_values"], 8, f"{context}.axis_values"
-            ),
+            axis_values=_word_values(row["axis_values"], 8, f"{context}.axis_values"),
             caps_address=_address(row["caps_address"], f"{context}.caps_address"),
-            caps_values=_word_values(
-                row["caps_values"], 2, f"{context}.caps_values"
-            ),
-            curves_address=_address(
-                row["curves_address"], f"{context}.curves_address"
-            ),
-            curve_values=_word_values(
-                row["curve_values"], 16, f"{context}.curve_values"
-            ),
+            caps_values=_word_values(row["caps_values"], 2, f"{context}.caps_values"),
+            curves_address=_address(row["curves_address"], f"{context}.curves_address"),
+            curve_values=_word_values(row["curve_values"], 16, f"{context}.curve_values"),
             pointer_bindings=pointer_groups["pointer_bindings"],
             ram_pointer_bindings=pointer_groups["ram_pointer_bindings"],
             evidence=evidence.strip(),
@@ -340,17 +319,11 @@ def _load_registry_cached(path, _mtime_ns, _size):
         if any(value > 0xFF for value in target.axis_values):
             raise NativeFuelCutError(f"{context}.axis_values exceed selector range")
         if target.caps_values[0] <= target.caps_values[1]:
-            raise NativeFuelCutError(
-                f"{context}: activation cap does not exceed release cap"
-            )
+            raise NativeFuelCutError(f"{context}: activation cap does not exceed release cap")
         if target.curve_values[:8] != (target.caps_values[0],) * 8:
-            raise NativeFuelCutError(
-                f"{context}: stock activation curve differs from its cap"
-            )
+            raise NativeFuelCutError(f"{context}: stock activation curve differs from its cap")
         if target.curve_values[8:] != (target.caps_values[1],) * 8:
-            raise NativeFuelCutError(
-                f"{context}: stock release curve differs from its cap"
-            )
+            raise NativeFuelCutError(f"{context}: stock release curve differs from its cap")
         if (
             type(target.state_active_mask) is not int
             or type(target.state_armed_mask) is not int
@@ -359,7 +332,10 @@ def _load_registry_cached(path, _mtime_ns, _size):
             or target.state_active_mask & (target.state_active_mask - 1)
             or target.state_armed_mask & (target.state_armed_mask - 1)
             or (
-                (target.state_armed_address is None or target.state_armed_address == target.state_address)
+                (
+                    target.state_armed_address is None
+                    or target.state_armed_address == target.state_address
+                )
                 and (target.state_active_mask & target.state_armed_mask)
             )
         ):
@@ -368,12 +344,8 @@ def _load_registry_cached(path, _mtime_ns, _size):
             type(target.delay_calibration_value) is not int
             or not 0 <= target.delay_calibration_value <= 0xFF
         ):
-            raise NativeFuelCutError(
-                f"{context}: delay calibration value is invalid"
-            )
-        pointer_targets = tuple(
-            binding.target for binding in target.pointer_bindings
-        )
+            raise NativeFuelCutError(f"{context}: delay calibration value is invalid")
+        pointer_targets = tuple(binding.target for binding in target.pointer_bindings)
         expected_pointer_targets = {
             (
                 target.caps_address,
@@ -387,29 +359,19 @@ def _load_registry_cached(path, _mtime_ns, _size):
             ),
         }
         if pointer_targets not in expected_pointer_targets:
-            raise NativeFuelCutError(
-                f"{context}: calibration pointer topology differs"
-            )
-        ram_bases = tuple(
-            binding.target for binding in target.ram_pointer_bindings
-        )
+            raise NativeFuelCutError(f"{context}: calibration pointer topology differs")
+        ram_bases = tuple(binding.target for binding in target.ram_pointer_bindings)
         if any(
             not any(base <= address < base + 0x100 for base in ram_bases)
             for address in (
                 target.selector_address,
                 target.rpm_address,
                 target.state_address,
-                *(
-                    (target.state_armed_address,)
-                    if target.state_armed_address is not None
-                    else ()
-                ),
+                *((target.state_armed_address,) if target.state_armed_address is not None else ()),
                 target.delay_address,
             )
         ):
-            raise NativeFuelCutError(
-                f"{context}: native RAM state lies outside bound bases"
-            )
+            raise NativeFuelCutError(f"{context}: native RAM state lies outside bound bases")
         all_pointer_sites = (
             target.coordinator_pointer_site,
             *(binding.site for binding in target.pointer_bindings),
@@ -431,16 +393,11 @@ def _load_registry_cached(path, _mtime_ns, _size):
         if any(address % 2 for address in word_addresses):
             raise NativeFuelCutError(f"{context}: word address is not aligned")
         if any(address % 4 for address in all_pointer_sites):
-            raise NativeFuelCutError(
-                f"{context}: long-pointer site is not aligned"
-            )
+            raise NativeFuelCutError(f"{context}: long-pointer site is not aligned")
         if target.predicate_call_site != (
-            target.coordinator_address
-            + target.predicate_instruction_ordinal * 2
+            target.coordinator_address + target.predicate_instruction_ordinal * 2
         ):
-            raise NativeFuelCutError(
-                f"{context}: predicate call ordinal differs"
-            )
+            raise NativeFuelCutError(f"{context}: predicate call ordinal differs")
         result[rom] = target
     return result
 
@@ -482,23 +439,17 @@ def apply_target(rom, maps, overrides, image, path=DEFAULT_REGISTRY):
     if target is None:
         return maps, overrides
     if image.rom != rom:
-        raise NativeFuelCutError(
-            f"native fuel-cut target is {rom}, image is {image.rom}"
-        )
+        raise NativeFuelCutError(f"native fuel-cut target is {rom}, image is {image.rom}")
     actual_sha256 = hashlib.sha256(image.data).hexdigest()
     if actual_sha256 != target.stock_sha256:
         raise NativeFuelCutError(
             f"{rom}: stock SHA-256 is {actual_sha256}, expected {target.stock_sha256}"
         )
-    function = image.data[
-        target.function_address : target.function_address + target.function_size
-    ]
+    function = image.data[target.function_address : target.function_address + target.function_size]
     if hashlib.sha256(function).hexdigest() != target.function_sha256:
         raise NativeFuelCutError(f"{rom}: native fuel-cut function bytes differ")
     coordinator_pointer = int.from_bytes(
-        image.data[
-            target.coordinator_pointer_site : target.coordinator_pointer_site + 4
-        ],
+        image.data[target.coordinator_pointer_site : target.coordinator_pointer_site + 4],
         "big",
     )
     if coordinator_pointer != target.coordinator_address:
@@ -522,15 +473,9 @@ def apply_target(rom, maps, overrides, image, path=DEFAULT_REGISTRY):
             f"{rom}: delay calibration is {delay_calibration:#x}, "
             f"expected {target.delay_calibration_value:#x}"
         )
-    axis_values = tuple(
-        image.values(_address_key(target.axis_address), 8, "uint16")
-    )
-    caps_values = tuple(
-        image.values(_address_key(target.caps_address), 2, "uint16")
-    )
-    curve_values = tuple(
-        image.values(_address_key(target.curves_address), 16, "uint16")
-    )
+    axis_values = tuple(image.values(_address_key(target.axis_address), 8, "uint16"))
+    caps_values = tuple(image.values(_address_key(target.caps_address), 2, "uint16"))
+    curve_values = tuple(image.values(_address_key(target.curves_address), 16, "uint16"))
     if axis_values != target.axis_values:
         raise NativeFuelCutError(f"{rom}: native fuel-cut axis bytes differ")
     if caps_values != target.caps_values:
@@ -541,8 +486,7 @@ def apply_target(rom, maps, overrides, image, path=DEFAULT_REGISTRY):
         actual = int.from_bytes(image.data[pointer.site : pointer.site + 4], "big")
         if actual != pointer.target:
             raise NativeFuelCutError(
-                f"{rom}: pointer at {pointer.site:#x} is {actual:#x}, "
-                f"expected {pointer.target:#x}"
+                f"{rom}: pointer at {pointer.site:#x} is {actual:#x}, expected {pointer.target:#x}"
             )
     for pointer in target.ram_pointer_bindings:
         actual = int.from_bytes(image.data[pointer.site : pointer.site + 4], "big")
@@ -570,9 +514,7 @@ def apply_target(rom, maps, overrides, image, path=DEFAULT_REGISTRY):
         or caps_key in tables
         or curves_key in tables
     ):
-        raise NativeFuelCutError(
-            f"{rom}: native fuel-cut address collides with projection"
-        )
+        raise NativeFuelCutError(f"{rom}: native fuel-cut address collides with projection")
     result_maps[caps_key] = _model(
         target,
         target.caps_address,
@@ -588,8 +530,7 @@ def apply_target(rom, maps, overrides, image, path=DEFAULT_REGISTRY):
         2,
         "Native VQ37 fuel-cut activation and release curves on the filtered raw "
         "oil-thermistor code; a lower code is a higher oil temperature.",
-        base_note
-        + " The two rows are interpolated independently; "
+        base_note + " The two rows are interpolated independently; "
         "no interpolation occurs between rows.",
         axis_y=(target.axis_address,),
     )

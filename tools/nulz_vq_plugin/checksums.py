@@ -93,9 +93,7 @@ def _calc_runtime32(
 def _normalize_xml_end(start: int, end: int, width: int, img_len: int) -> int:
     """Resolve RomRaider XML inclusive/half-open ``end`` into an exclusive aligned end."""
     if start < 0 or end < start or start % width != 0:
-        raise ChecksumError(
-            f"invalid checksum range [{start:#x}, {end:#x}] for width {width}"
-        )
+        raise ChecksumError(f"invalid checksum range [{start:#x}, {end:#x}] for width {width}")
     if (end - start) > 0 and (end - start) % width == 0 and end <= img_len:
         return end
     if (end - start + 1) % width == 0 and (end + 1) <= img_len:
@@ -160,8 +158,7 @@ def _order_and_validate_domains(
                 continue
             _kj, _fj, start_j, end_j, excl_j, ww_j = domains[j]
             if any(
-                _field_hits_coverage(fa, fw, start_j, end_j, excl_j, ww_j)
-                for fa, fw in fields_i
+                _field_hits_coverage(fa, fw, start_j, end_j, excl_j, ww_j) for fa, fw in fields_i
             ):
                 deps[j].add(i)
                 rev[i].add(j)
@@ -183,17 +180,13 @@ def _order_and_validate_domains(
         ready.sort(key=_tie_key)
     if len(order) != n:
         stuck = ", ".join(domains[i][0] for i in range(n) if in_deg[i] > 0)
-        raise ChecksumError(
-            f"{layout_label}: cyclic checksum domain dependency involving {stuck}"
-        )
+        raise ChecksumError(f"{layout_label}: cyclic checksum domain dependency involving {stuck}")
     return order
 
 
 def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
     if layout.rom_size <= 0:
-        raise ChecksumError(
-            f"layout {layout.key} has non-positive rom_size {layout.rom_size}"
-        )
+        raise ChecksumError(f"layout {layout.key} has non-positive rom_size {layout.rom_size}")
     if len(data) != layout.rom_size:
         raise ChecksumError(
             f"image size {len(data)} does not match layout {layout.key} ({layout.rom_size})"
@@ -214,9 +207,7 @@ def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
 
     for domain in layout.sum16_domains:
         if domain.key in seen_keys:
-            raise ChecksumError(
-                f"{layout.key}: duplicate checksum domain key {domain.key!r}"
-            )
+            raise ChecksumError(f"{layout.key}: duplicate checksum domain key {domain.key!r}")
         seen_keys.add(domain.key)
         sum16_by_key[domain.key] = domain
         if (
@@ -241,9 +232,7 @@ def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
 
     for domain in layout.runtime32_domains:
         if domain.key in seen_keys:
-            raise ChecksumError(
-                f"{layout.key}: duplicate checksum domain key {domain.key!r}"
-            )
+            raise ChecksumError(f"{layout.key}: duplicate checksum domain key {domain.key!r}")
         seen_keys.add(domain.key)
         if (
             not (0 <= domain.start < domain.end <= layout.rom_size)
@@ -260,9 +249,7 @@ def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
             or not (0 <= domain.xor_field <= layout.rom_size - 4)
             or domain.xor_field % 4 != 0
         ):
-            raise ChecksumError(
-                f"{layout.key}: runtime32 domain {domain.key!r} field invalid"
-            )
+            raise ChecksumError(f"{layout.key}: runtime32 domain {domain.key!r} field invalid")
         for ex in domain.exclusions:
             if not (0 <= ex <= layout.rom_size - 4) or ex % 4 != 0:
                 raise ChecksumError(
@@ -281,9 +268,7 @@ def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
     prefix = layout.build_stock_prefix
     if prefix is not None:
         if not (0 <= prefix.end <= layout.rom_size):
-            raise ChecksumError(
-                f"{layout.key}: stock prefix end {prefix.end:#x} out of bounds"
-            )
+            raise ChecksumError(f"{layout.key}: stock prefix end {prefix.end:#x} out of bounds")
         for fstart, fend, label in field_ranges:
             if fstart < prefix.end < fend:
                 raise ChecksumError(
@@ -303,9 +288,7 @@ def _validate_layout_image(data: bytes | bytearray, layout: Any) -> None:
                 )
         digest = sha256(bytes(data[: prefix.end])).hexdigest()
         if digest != prefix.sha256:
-            raise ChecksumError(
-                f"{layout.key}: stock prefix below {prefix.end:#x} differs"
-            )
+            raise ChecksumError(f"{layout.key}: stock prefix below {prefix.end:#x} differs")
 
 
 class HitachiSh705xChecksumProvider:
@@ -323,14 +306,10 @@ class HitachiSh705xChecksumProvider:
     def can_handle(self, definition: Any) -> bool:
         return getattr(definition, "checksum_layout", None) is not None
 
-    def verify(
-        self, image: bytes | bytearray, definition: Any
-    ) -> ChecksumReport:
+    def verify(self, image: bytes | bytearray, definition: Any) -> ChecksumReport:
         layout = getattr(definition, "checksum_layout", None)
         if layout is None:
-            raise ChecksumError(
-                f"{definition.rom_id.xmlid} has no Hitachi checksum layout"
-            )
+            raise ChecksumError(f"{definition.rom_id.xmlid} has no Hitachi checksum layout")
         _validate_layout_image(image, layout)
         retained_key = (
             layout.build_stock_prefix.retained_sum16
@@ -354,9 +333,7 @@ class HitachiSh705xChecksumProvider:
         for domain in layout.runtime32_domains:
             stored_sum = _read_u(image, domain.sum_field, 4)
             stored_xor = _read_u(image, domain.xor_field, 4)
-            calc_xor, calc_sum = _calc_runtime32(
-                image, domain.start, domain.end, domain.exclusions
-            )
+            calc_xor, calc_sum = _calc_runtime32(image, domain.start, domain.end, domain.exclusions)
             statuses.append(
                 ChecksumDomainStatus(
                     key=f"{domain.key}_sum",
@@ -381,21 +358,13 @@ class HitachiSh705xChecksumProvider:
             provider_id=self.provider_id,
         )
 
-    def recalculate(
-        self, image: bytes | bytearray, definition: Any
-    ) -> bytes:
+    def recalculate(self, image: bytes | bytearray, definition: Any) -> bytes:
         layout = getattr(definition, "checksum_layout", None)
         if layout is None:
-            raise ChecksumError(
-                f"{definition.rom_id.xmlid} has no Hitachi checksum layout"
-            )
+            raise ChecksumError(f"{definition.rom_id.xmlid} has no Hitachi checksum layout")
         data = bytearray(image)
         _validate_layout_image(data, layout)
-        prefix_end = (
-            layout.build_stock_prefix.end
-            if layout.build_stock_prefix is not None
-            else 0
-        )
+        prefix_end = layout.build_stock_prefix.end if layout.build_stock_prefix is not None else 0
         sum16_by_key = {domain.key: domain for domain in layout.sum16_domains}
         runtime32_by_key = {domain.key: domain for domain in layout.runtime32_domains}
 
@@ -421,9 +390,7 @@ class HitachiSh705xChecksumProvider:
         result = bytes(data)
         report = self.verify(result, definition)
         if not report.valid:
-            bad = ", ".join(
-                f"{d.key}={d.stored:#x}/{d.calculated:#x}" for d in report.mismatches
-            )
+            bad = ", ".join(f"{d.key}={d.stored:#x}/{d.calculated:#x}" for d in report.mismatches)
             raise ChecksumError(f"recalculated {layout.key} failed verification: {bad}")
         return result
 
@@ -497,19 +464,14 @@ class NissanXmlChecksumProvider:
             if cs.skip_loc is not None:
                 skip_loc = int(cs.skip_loc)
                 if not (0 <= skip_loc <= img_len - 4) or skip_loc % 4 != 0:
-                    raise ChecksumError(
-                        f"{definition.rom_id.xmlid}: invalid skiploc={skip_loc:#x}"
-                    )
+                    raise ChecksumError(f"{definition.rom_id.xmlid}: invalid skiploc={skip_loc:#x}")
                 excl.add(skip_loc)
             if ctype in ("alt2", "nissan-alt2") and start in (0x8200, 0x8204):
                 if start <= 0x8200 < end_excl:
                     excl.add(0x8200)
                 if start <= sum16_b_addr < end_excl:
                     excl.add(sum16_b_addr)
-                if (
-                    img_len in (0x80000, 0x100000, 0x180000, 0x200000)
-                    and end_excl == img_len
-                ):
+                if img_len in (0x80000, 0x100000, 0x180000, 0x200000) and end_excl == img_len:
                     add_sh_sum16 = True
             key = f"{ctype}_{idx}" if len(entries) > 1 else ctype
             raw_domains.append(
@@ -538,9 +500,7 @@ class NissanXmlChecksumProvider:
         )
         return [raw_domains[i] for i in order]
 
-    def verify(
-        self, image: bytes | bytearray, definition: Any
-    ) -> ChecksumReport:
+    def verify(self, image: bytes | bytearray, definition: Any) -> ChecksumReport:
         domains = self._ordered_domains(image, definition)
         statuses: list[ChecksumDomainStatus] = []
         for key, kind, start, end_excl, loc1, loc2, excl in domains:
@@ -585,9 +545,7 @@ class NissanXmlChecksumProvider:
             provider_id=self.provider_id,
         )
 
-    def recalculate(
-        self, image: bytes | bytearray, definition: Any
-    ) -> bytes:
+    def recalculate(self, image: bytes | bytearray, definition: Any) -> bytes:
         data = bytearray(image)
         domains = self._ordered_domains(data, definition)
         for _key, kind, start, end_excl, loc1, loc2, excl in domains:
@@ -602,12 +560,8 @@ class NissanXmlChecksumProvider:
         result = bytes(data)
         report = self.verify(result, definition)
         if not report.valid:
-            bad = ", ".join(
-                f"{d.key}={d.stored:#x}/{d.calculated:#x}" for d in report.mismatches
-            )
-            raise ChecksumError(
-                f"recalculated {report.layout_key} failed verification: {bad}"
-            )
+            bad = ", ".join(f"{d.key}={d.stored:#x}/{d.calculated:#x}" for d in report.mismatches)
+            raise ChecksumError(f"recalculated {report.layout_key} failed verification: {bad}")
         return result
 
 

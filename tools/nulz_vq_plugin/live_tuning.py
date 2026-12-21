@@ -114,21 +114,15 @@ class VqLiveTuningManager(
         self._expected_fingerprint = expected_fingerprint
         self._owns_transport = bool(owns_transport)
 
-        rom_meta: LiveTuningRomMeta | None = getattr(
-            session.definition, "live_tuning", None
-        )
+        rom_meta: LiveTuningRomMeta | None = getattr(session.definition, "live_tuning", None)
         self._rom_meta: LiveTuningRomMeta | None = rom_meta
         pm: Mapping[str, Any] = (
-            getattr(rom_meta, "protocol_meta", None) or {}
-            if rom_meta is not None
-            else {}
+            getattr(rom_meta, "protocol_meta", None) or {} if rom_meta is not None else {}
         )
         self._rom_scalar_specs: dict[int, VqDirectScalarMeta] = {
             spec.scalar_id: spec for spec in _parse_vq_direct_scalars(rom_meta)
         }
-        default_pool_base = _POOL_BASE_BY_ROM.get(
-            self._rom_xmlid(), DEFAULT_POOL_BASE
-        )
+        default_pool_base = _POOL_BASE_BY_ROM.get(self._rom_xmlid(), DEFAULT_POOL_BASE)
         pm_pool_base = int(pm.get("pool_base") or 0)
         self._pool_base: int = (
             pool_base
@@ -137,9 +131,7 @@ class VqLiveTuningManager(
         )
         self._pool_size: int = int(pm.get("pool_size") or 0)
         self._max_slots: int = int(pm.get("max_slots") or ltp.MAX_SLOTS)
-        self._max_slot_length: int = int(
-            pm.get("max_slot_length") or ltp.MAX_SLOT_LENGTH
-        )
+        self._max_slot_length: int = int(pm.get("max_slot_length") or ltp.MAX_SLOT_LENGTH)
         self._staging_size: int = int(pm.get("staging_size") or ltp.STAGING_SIZE)
         self._scalar_count: int = 0
         self._cap_flags: int = 0
@@ -279,13 +271,9 @@ class VqLiveTuningManager(
     def table_state(self, table_or_id: str | TableDef) -> LiveSyncState:
         """Aggregate sync state across every byte of a table (by ``TableDef`` or ID) and its ROM axes."""
         tbl: TableDef = (
-            self._session.table(table_or_id)
-            if isinstance(table_or_id, str)
-            else table_or_id
+            self._session.table(table_or_id) if isinstance(table_or_id, str) else table_or_id
         )
-        spans: list[tuple[int, int]] = [
-            (base, tbl.byte_length) for base in tbl.all_addresses
-        ]
+        spans: list[tuple[int, int]] = [(base, tbl.byte_length) for base in tbl.all_addresses]
         for ax in (tbl.x_axis, tbl.y_axis):
             if ax is not None and ax.kind == "rom" and ax.byte_length > 0:
                 for ax_base in ax.all_addresses:
@@ -310,9 +298,7 @@ class VqLiveTuningManager(
     def is_table_mapped(self, table_or_id: str | TableDef) -> bool:
         """Return True only when every address of ``table_or_id`` has an active redirect slot."""
         tbl: TableDef = (
-            self._session.table(table_or_id)
-            if isinstance(table_or_id, str)
-            else table_or_id
+            self._session.table(table_or_id) if isinstance(table_or_id, str) else table_or_id
         )
         return all(addr in self._slot_by_rom_addr for addr in tbl.all_addresses)
 
@@ -350,9 +336,7 @@ class VqLiveTuningManager(
                 by_addr[reg.rom_addr] = reg
 
         for tbl in self._session.definition.tables:
-            meta: LiveTuningTableMeta = (
-                getattr(tbl, "live_tuning", None) or LiveTuningTableMeta()
-            )
+            meta: LiveTuningTableMeta = getattr(tbl, "live_tuning", None) or LiveTuningTableMeta()
             (
                 cap,
                 scalar_id,
@@ -406,18 +390,11 @@ class VqLiveTuningManager(
                     and self._is_mscf_scalar_id(scalar_id)
                 ):
                     ms_offsets.update(range(base_addr, base_addr + tbl.byte_length))
-                    if map_slot is not None and (
-                        (scalar_id, map_slot) not in ms_by_key or prefer
-                    ):
+                    if map_slot is not None and ((scalar_id, map_slot) not in ms_by_key or prefer):
                         ms_by_key[(scalar_id, map_slot)] = reg
 
             for ax in (tbl.x_axis, tbl.y_axis):
-                if (
-                    ax is None
-                    or ax.kind != "rom"
-                    or ax.address is None
-                    or ax.byte_length <= 0
-                ):
+                if ax is None or ax.kind != "rom" or ax.address is None or ax.byte_length <= 0:
                     continue
                 ax_meta: LiveTuningTableMeta = (
                     getattr(ax, "live_tuning", None) or LiveTuningTableMeta()
@@ -471,9 +448,7 @@ class VqLiveTuningManager(
         return str(getattr(rom_id, "xmlid", "") or "").upper()
 
     def _fallback_scalar_specs(self) -> dict[int, VqDirectScalarMeta]:
-        return _FALLBACK_SCALAR_SPECS_BY_ROM.get(
-            self._rom_xmlid(), _FALLBACK_SCALAR_SPECS
-        )
+        return _FALLBACK_SCALAR_SPECS_BY_ROM.get(self._rom_xmlid(), _FALLBACK_SCALAR_SPECS)
 
     def _scalar_spec(self, scalar_id: int) -> VqDirectScalarMeta | None:
         found = self._rom_scalar_specs.get(scalar_id)

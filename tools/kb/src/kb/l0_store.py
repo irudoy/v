@@ -161,9 +161,7 @@ def instructions_at_from_dir(
                 if pc == address:
                     word = (data[pc] << 8) | data[pc + 1]
                     next_word = (
-                        (data[pc + 2] << 8) | data[pc + 3]
-                        if pc + 4 <= start + length
-                        else None
+                        (data[pc + 2] << 8) | data[pc + 3] if pc + 4 <= start + length else None
                     )
                     if sh2.insn_length(word, next_word) != 4:
                         next_word = None

@@ -81,9 +81,7 @@ RELATION_TEXT = {
     "axis": "via map axis",
     "axis_evidence": "via axis evidence",
 }
-RELATION_RANK = {
-    relation: rank for rank, relation in enumerate(RELATION_TEXT)
-}
+RELATION_RANK = {relation: rank for rank, relation in enumerate(RELATION_TEXT)}
 
 
 def map_bindings(session: Any, rom: str) -> dict[str, list[dict[str, Any]]]:
@@ -123,18 +121,10 @@ def summarize(
         applicability = str(binding.get("applicability") or "")
         relation = str(binding.get("relation") or "direct")
         relation_text = RELATION_TEXT.get(relation, relation)
-        relation_roles = sorted({
-            str(role)
-            for role in binding.get("relation_roles", [])
-            if role
-        })
+        relation_roles = sorted({str(role) for role in binding.get("relation_roles", []) if role})
         if relation_text and relation_roles:
             relation_text += ": " + "/".join(relation_roles)
-        suffix = ", ".join(
-            value
-            for value in (confidence, applicability, relation_text)
-            if value
-        )
+        suffix = ", ".join(value for value in (confidence, applicability, relation_text) if value)
         text = f"{label} [{suffix}]" if suffix else label
         identity = (
             str(binding.get("diagnostic_label") or ""),
@@ -142,13 +132,15 @@ def summarize(
             confidence,
             applicability,
         )
-        normalized.append((
-            priority,
-            RELATION_RANK.get(relation, len(RELATION_RANK)),
-            label.lower(),
-            text,
-            identity,
-        ))
+        normalized.append(
+            (
+                priority,
+                RELATION_RANK.get(relation, len(RELATION_RANK)),
+                label.lower(),
+                text,
+                identity,
+            )
+        )
 
     unique = {}
     for item in normalized:

@@ -31,7 +31,7 @@ def produced(slot, data):
         return slot.value[1]
     if slot.value and slot.value[0] == "pool":
         _, pool, size = slot.value
-        value = int.from_bytes(data[pool:pool + size], "big")
+        value = int.from_bytes(data[pool : pool + size], "big")
         return sh2.sext(value, 16) & sh2.MASK if size == 2 else value
     return None
 
@@ -44,7 +44,8 @@ def evaluated(slot):
         return False
     kind = slot.value[0]
     return kind in ("const", "pool", "copy", "extu", "exts") or (
-        kind == "addi" and slot.word >> 12 == 0x7)
+        kind == "addi" and slot.word >> 12 == 0x7
+    )
 
 
 def bounded(slot, value):
@@ -69,13 +70,18 @@ def test_slot_written_arguments_hold_the_value_after_the_slot(layout):
             cells = []
             if register < 7 and row[f"bt_r{register}"]:
                 cells.append(("bt", int(row[f"bt_r{register}"], 16)))
-            if row[f"k{register}"] in ("sp", "copy", "shared_sp", "shared_copy") \
-                    and row[f"df_r{register}"]:
+            if (
+                row[f"k{register}"] in ("sp", "copy", "shared_sp", "shared_copy")
+                and row[f"df_r{register}"]
+            ):
                 cells.append((row[f"k{register}"], int(row[f"df_r{register}"], 16)))
             for kind, cell in cells:
-                if (value is not None and cell != value) or not bounded(slot, cell) or (
-                        kind == "bt" and value is None) or (
-                        kind != "bt" and not evaluated(slot)):
+                if (
+                    (value is not None and cell != value)
+                    or not bounded(slot, cell)
+                    or (kind == "bt" and value is None)
+                    or (kind != "bt" and not evaluated(slot))
+                ):
                     stale.append((row["callsite"], register, kind, f"{cell:08x}"))
     assert stale == []
 
@@ -98,38 +104,36 @@ def test_a_constant_in_the_slot_is_also_the_backtrack_baseline():
     assert (row["df_r6"], row["k6"], row["bt_r6"]) == ("00000000", "const", "00000000")
 
 
-@pytest.mark.parametrize('callsite', ('000aba7a', '000aba98'))
+@pytest.mark.parametrize("callsite", ("000aba7a", "000aba98"))
 def test_arithmetic_over_a_merge_does_not_use_one_paths_value(callsite):
     # The branch through 000aba56 sets r2 to 15 at 000aba58; 000aba5a sets 0.
     # Both calls pass axis 0000fa7c + 32*r2; the slot at 000aba9a copies it.
     # Neither path fixes one axis for the merged call.
-    rows = [row for row in census_rows('1me3b') if row['callsite'] == callsite]
+    rows = [row for row in census_rows("1me3b") if row["callsite"] == callsite]
     assert rows
-    assert all((row['df_r5'], row['k5'], row['bt_r5']) == ('', 'dyn', '') for row in rows)
+    assert all((row["df_r5"], row["k5"], row["bt_r5"]) == ("", "dyn", "") for row in rows)
 
 
 def test_a_slot_register_copy_keeps_the_axis_beside_a_clamped_coordinate():
     # The slot at 0005ff60 passes the unchanged axis in r13. The merged clamp
     # followed by +0x8000 belongs to r6 and does not make r5 path-dependent.
-    rows = [row for row in census_rows('7mfk') if row['callsite'] == '0005ff5e']
+    rows = [row for row in census_rows("7mfk") if row["callsite"] == "0005ff5e"]
     assert rows
-    assert all(row['df_r5'] == '00015d60' for row in rows)
-    assert all(row['k5'] in ('pool', 'const', 'slice', 'phi', 'sp', 'shared_sp')
-               for row in rows)
-    assert all(row['bt_r5'] == '' for row in rows)
+    assert all(row["df_r5"] == "00015d60" for row in rows)
+    assert all(row["k5"] in ("pool", "const", "slice", "phi", "sp", "shared_sp") for row in rows)
+    assert all(row["bt_r5"] == "" for row in rows)
 
 
 def test_an_extension_in_the_slot_does_not_fix_a_merged_coordinate():
     # 0005f5ac selects the b400 load at 0005f5c4. The other paths pass zero
     # from 0005f5b4 or a runtime conversion from 0005f5c0. The call's slot
     # at 0005f5ce bounds each value to a word; it does not select one path.
-    rows = [row for row in census_rows('1me3b') if row['callsite'] == '0005f5cc']
+    rows = [row for row in census_rows("1me3b") if row["callsite"] == "0005f5cc"]
     assert rows
-    assert any(not row['df_r6'] for row in rows)
-    assert all(row['df_r6'] in ('', '00000000', '0000b400') for row in rows)
-    assert all(not row['df_r6'] or row['verdict'] == 'selector' and row['branch']
-               for row in rows)
-    assert all(row['bt_r6'] == '' for row in rows)
+    assert any(not row["df_r6"] for row in rows)
+    assert all(row["df_r6"] in ("", "00000000", "0000b400") for row in rows)
+    assert all(not row["df_r6"] or row["verdict"] == "selector" and row["branch"] for row in rows)
+    assert all(row["bt_r6"] == "" for row in rows)
 
 
 def test_an_extension_of_a_memory_word_in_the_slot_leaves_no_value():
@@ -142,8 +146,7 @@ def test_an_extension_of_a_memory_word_in_the_slot_leaves_no_value():
 def test_a_2d_implicit_entry_passes_its_base_through_the_kernel_slot():
     # 00026040 loads the shift kernel 00026ae0 from its pool and calls it once
     # for each input; its readers pass the base of the map in r4.
-    rows = {row["callsite"]: row for row in census_rows("7mfk")
-            if row["kernel"] == "00026ae0"}
+    rows = {row["callsite"]: row for row in census_rows("7mfk") if row["kernel"] == "00026ae0"}
     assert {site: (row["wrapper"], row["df_r4"]) for site, row in rows.items()} == {
         "0005258c": ("00026040", "0000a8ea"),
         "000526c2": ("00026040", "00009eda"),
@@ -155,70 +158,77 @@ def test_a_fused_2d_implicit_entry_is_its_own_kernel():
     # passes the 1ME3B copy of the 00009eda surface of 7mfk.
     rows = [row for row in census_rows("1me3b") if row["callsite"] == "0007ee7e"]
     assert [(row["kernel"], row["wrapper"], row["df_r4"]) for row in rows] == [
-        ("000288b4", "000288b4", "00009ef4")]
+        ("000288b4", "000288b4", "00009ef4")
+    ]
 
 
 def test_a_ram_word_before_the_slot_does_not_become_a_constant():
     # The slot copies r11 into r6. r11 comes from the runtime word ffff31b6;
     # the program's memory-image value 0xffff is not a constant argument.
-    rows = [row for row in census_rows('7mfk') if row['callsite'] == '0006d392']
+    rows = [row for row in census_rows("7mfk") if row["callsite"] == "0006d392"]
     assert rows
-    assert [(row['kernel'], row['df_r6']) for row in rows] == [
-        (row['kernel'], '') for row in rows]
+    assert [(row["kernel"], row["df_r6"]) for row in rows] == [(row["kernel"], "") for row in rows]
 
 
-@pytest.mark.parametrize('layout', LAYOUTS)
+@pytest.mark.parametrize("layout", LAYOUTS)
 def test_selector_edges_do_not_borrow_path_global_fallback_values(layout):
     stale = []
     for row in census_rows(layout):
-        if row.get('verdict') != 'selector' and not row.get('branch'):
+        if row.get("verdict") != "selector" and not row.get("branch"):
             continue
         for register in range(4, 8):
-            if row[f'k{register}'] in ('sp', 'copy') and row[f'df_r{register}']:
-                stale.append((row['kernel'], row['callsite'], row.get('branch'), register))
-    assert stale == [], 'Regenerate the layout census with path-local selector values: ' + repr(stale)
+            if row[f"k{register}"] in ("sp", "copy") and row[f"df_r{register}"]:
+                stale.append((row["kernel"], row["callsite"], row.get("branch"), register))
+    assert stale == [], "Regenerate the layout census with path-local selector values: " + repr(
+        stale
+    )
 
 
 def test_the_low_range_selector_input_is_not_the_other_paths_constant():
     # 0008166c shifts a runtime word and 00081672 passes it for table 00015042.
     # The 0xc3ff from the other propagated path does not fix this argument.
-    rows = [row for row in census_rows('7mfk')
-            if row['callsite'] == '0008167e' and row['df_r4'] == '00015042']
+    rows = [
+        row
+        for row in census_rows("7mfk")
+        if row["callsite"] == "0008167e" and row["df_r4"] == "00015042"
+    ]
     assert rows
-    assert all(not row['df_r5'] for row in rows)
+    assert all(not row["df_r5"] for row in rows)
 
 
 def test_the_high_range_selector_coordinate_is_not_one_clamp_value():
     # 00081662 extracts a runtime word. On the high branch, 0008167a subtracts
     # 0x3c00; c3ff applies only when the earlier clamp supplies ffff.
-    rows = [row for row in census_rows('7mfk')
-            if row['callsite'] == '0008167e' and row['df_r4'] == '00015022']
+    rows = [
+        row
+        for row in census_rows("7mfk")
+        if row["callsite"] == "0008167e" and row["df_r4"] == "00015022"
+    ]
     assert rows
-    assert any(not row['df_r5'] for row in rows)
-    assert all(row['df_r5'] in ('', '0000c3ff') for row in rows)
-    assert all(not row['df_r5'] or row['verdict'] == 'selector' and row['branch']
-               for row in rows)
+    assert any(not row["df_r5"] for row in rows)
+    assert all(row["df_r5"] in ("", "0000c3ff") for row in rows)
+    assert all(not row["df_r5"] or row["verdict"] == "selector" and row["branch"] for row in rows)
 
 
 def test_a_missing_caller_axis_input_keeps_its_own_selector_path():
     # 000ac420 loads 16e26 only on the path selecting 16fe6. The 16fa6 path
     # follows an indirect call and has no corresponding constant r5 assignment.
-    rows = [row for row in census_rows('1me3b') if row['callsite'] == '000ac426']
-    high = [row for row in rows if row['df_r4'] == '00016fe6']
-    low = [row for row in rows if row['df_r4'] == '00016fa6']
+    rows = [row for row in census_rows("1me3b") if row["callsite"] == "000ac426"]
+    high = [row for row in rows if row["df_r4"] == "00016fe6"]
+    low = [row for row in rows if row["df_r4"] == "00016fa6"]
     assert high and low
-    assert all((row['df_r5'], row['k5']) == ('00016e26', 'phi') for row in high)
-    assert all(not row['df_r5'] for row in low)
+    assert all((row["df_r5"], row["k5"]) == ("00016e26", "phi") for row in high)
+    assert all(not row["df_r5"] for row in low)
 
 
 def test_equal_incoming_base_and_axes_survive_a_runtime_coordinate():
     # 0006a036 and 0006a03c load a10a into r4 before branching to 0006a08c and
     # 0006a09a; 0006a08a and 0006a098 load a20a. All paths load the shared axes
     # 135c8 and 135b8 before the call at 0006a0b0.
-    rows = [row for row in census_rows('jk78c') if row['callsite'] == '0006a0b0']
-    assert {(row['df_r4'], row['df_r5'], row['df_r6']) for row in rows} == {
-        ('0000a10a', '000135c8', '000135b8'),
-        ('0000a20a', '000135c8', '000135b8'),
+    rows = [row for row in census_rows("jk78c") if row["callsite"] == "0006a0b0"]
+    assert {(row["df_r4"], row["df_r5"], row["df_r6"]) for row in rows} == {
+        ("0000a10a", "000135c8", "000135b8"),
+        ("0000a20a", "000135c8", "000135b8"),
     }
 
 

@@ -24,8 +24,10 @@ def test_a_stale_read_announces_sync_before_the_loader_starts(monkeypatch, tmp_p
     monkeypatch.setattr(graph, "sync_held", lambda root, log: events.append("sync held"))
 
     assert graph.fresh(tmp_path, held=held, log=events.append) is fresh
-    assert events == ["graph: stale index; starting synchronization under .kb/lock",
-                      "sync held" if held else "sync"]
+    assert events == [
+        "graph: stale index; starting synchronization under .kb/lock",
+        "sync held" if held else "sync",
+    ]
     old.close.assert_called_once()
 
 
@@ -47,8 +49,9 @@ def test_no_sync_refuses_without_starting_or_announcing_a_reload(monkeypatch, tm
 
 
 @pytest.mark.parametrize("failure", [False, True])
-def test_sync_held_publishes_loader_progress_and_restores_the_holder(monkeypatch, tmp_path,
-                                                                   failure):
+def test_sync_held_publishes_loader_progress_and_restores_the_holder(
+    monkeypatch, tmp_path, failure
+):
     model = SimpleNamespace(names=[])
     fingerprint = SimpleNamespace(value="current")
     seen = []

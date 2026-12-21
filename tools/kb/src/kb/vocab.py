@@ -64,17 +64,47 @@ EVIDENCE_KINDS = {
     "vendor": (("key",), "candidate"),
     "hardware": (("key",), "silicon"),
 }
-EVIDENCE_KEYS = ("kind", "supports", "at", "to", "relies", "count", "value", "sha256",
-                 "mode", "path", "key", "note")
+EVIDENCE_KEYS = (
+    "kind",
+    "supports",
+    "at",
+    "to",
+    "relies",
+    "count",
+    "value",
+    "sha256",
+    "mode",
+    "path",
+    "key",
+    "note",
+)
 # Modes describe retained evidence data, including optional archived producers.
 # A mode name does not register executable code or establish grounding.
 INDIRECT_MODE = re.compile(r"[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*")
 
-FN_ROLES = ("accessor", "service", "driver", "monitor", "wrapper", "dispatch", "init",
-            "handler", "selector", "consumer", "kernel", "finisher")
+FN_ROLES = (
+    "accessor",
+    "service",
+    "driver",
+    "monitor",
+    "wrapper",
+    "dispatch",
+    "init",
+    "handler",
+    "selector",
+    "consumer",
+    "kernel",
+    "finisher",
+)
 TBL_ROLES = ("table", "threshold", "dead")
-TBL_ACCESS = ("explicit", "implicit-2d", "direct-scalar", "direct-row-major",
-              "direct-indexed", "compare")
+TBL_ACCESS = (
+    "explicit",
+    "implicit-2d",
+    "direct-scalar",
+    "direct-row-major",
+    "direct-indexed",
+    "compare",
+)
 STORAGE = ("uint8", "int8", "uint16", "int16", "uint32", "int32", "float32")
 STATUS_STATES = ("absent", "unresolved")
 TARGET_STATUSES = ("supported", "planned", "unsupported")
@@ -84,8 +114,13 @@ ENTITY_VOCABULARY = {
     "signal": {
         "priority": ("core", "high", "medium", "research"),
         "coverage": ("fixed", "rotating", "latched", "stock-can", "watch", "external", "absent"),
-        "basis": ("exact-code", "exact-code+homologous-diagnostic", "measurement-requirement",
-                  "passive-can", "patch-design"),
+        "basis": (
+            "exact-code",
+            "exact-code+homologous-diagnostic",
+            "measurement-requirement",
+            "passive-can",
+            "patch-design",
+        ),
     },
     "field": {
         "origin": ("ecu_ram", "rom_configuration", "runtime_state", "telemetry_state"),
@@ -93,16 +128,53 @@ ENTITY_VOCABULARY = {
     "stage": {"lane": ("flow", "support")},
     "endpoint": {"direction": ("input", "output", "bidirectional")},
 }
-STEP_EFFECTS = ("scales", "looks-up", "indexes", "converts", "adds", "multiplies", "selects",
-                "compares", "subtracts", "copies", "gates", "limits", "stores", "filters",
-                "feeds", "integrates", "schedules", "receives", "overrides", "masks", "drives",
-                "detects", "transmits", "learns")
+STEP_EFFECTS = (
+    "scales",
+    "looks-up",
+    "indexes",
+    "converts",
+    "adds",
+    "multiplies",
+    "selects",
+    "compares",
+    "subtracts",
+    "copies",
+    "gates",
+    "limits",
+    "stores",
+    "filters",
+    "feeds",
+    "integrates",
+    "schedules",
+    "receives",
+    "overrides",
+    "masks",
+    "drives",
+    "detects",
+    "transmits",
+    "learns",
+)
 STEP_SIGNS = ("positive", "negative", "none")
 
 # Keys of the feature tables of meanings (section 7.8).
-EDITOR_KEYS = ("name", "category", "order", "emit", "format", "fine", "coarse", "mask",
-               "constant_content", "static_axis", "static_axis_name", "static_axis_operand",
-               "static_axis_x", "static_axis_x_name", "static_axis_y", "static_axis_y_name")
+EDITOR_KEYS = (
+    "name",
+    "category",
+    "order",
+    "emit",
+    "format",
+    "fine",
+    "coarse",
+    "mask",
+    "constant_content",
+    "static_axis",
+    "static_axis_name",
+    "static_axis_operand",
+    "static_axis_x",
+    "static_axis_x_name",
+    "static_axis_y",
+    "static_axis_y_name",
+)
 VIEW_KEYS = ("name", "category", "mask", "unit", "scale", "to_raw", "format", "fine", "coarse")
 CHANNEL_KEYS = ("key", "unit", "scale", "static_axis_name")
 

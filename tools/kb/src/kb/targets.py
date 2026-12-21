@@ -19,23 +19,27 @@ CANONICAL = "7mfk"
 # The keys of a target that hold numbers, not symbols.
 NUMBERS = ("mailbox_index", "mailbox_mask")
 # The record words of `can_telemetry`: the image bytes at the symbol of a key.
-RECORD_WORDS = {"feedback_config_record_value": "feedback_config_record_address",
-                "mailbox_record_stock": "mailbox_record_address",
-                "occupied_mailbox_record_stock": "occupied_mailbox_record_address"}
+RECORD_WORDS = {
+    "feedback_config_record_value": "feedback_config_record_address",
+    "mailbox_record_stock": "mailbox_record_address",
+    "occupied_mailbox_record_stock": "occupied_mailbox_record_address",
+}
 
 
 def _document(kind, name, root, overlay):
     path = store.path_of(kind, name)
-    if (overlay[path] is None if overlay and path in overlay
-            else not (root / path).is_file()):
+    if overlay[path] is None if overlay and path in overlay else not (root / path).is_file():
         raise KbError(f"{path.as_posix()}: no entity file", code=3)
     return store.load(root, path, overlay)
 
 
 def _symbols(ref, layout, root, overlay):
     name, _, kind = ref.rpartition("/")
-    return [entry for entry in _document(kind, name, root, overlay).get("symbol", ())
-            if entry.get("layout") == layout]
+    return [
+        entry
+        for entry in _document(kind, name, root, overlay).get("symbol", ())
+        if entry.get("layout") == layout
+    ]
 
 
 def layout_of(image, root=repo.ROOT):
@@ -48,8 +52,11 @@ def layout_of(image, root=repo.ROOT):
 
 def target(feature, layout, root=repo.ROOT, overlay=None):
     """The `[[target]]` table of a feature on a layout."""
-    found = [entry for entry in _document("feature", feature, root, overlay).get("target", ())
-             if entry.get("layout") == layout]
+    found = [
+        entry
+        for entry in _document("feature", feature, root, overlay).get("target", ())
+        if entry.get("layout") == layout
+    ]
     if len(found) != 1:
         raise KbError(f"{feature}: {len(found)} targets on {layout}", code=3)
     return found[0]
@@ -102,8 +109,11 @@ def bit(ref, layout, name, root=repo.ROOT, overlay=None):
     entries = [entry for entry in document.get("symbol", ()) if entry.get("layout") == layout]
     if len(entries) != 1:
         raise KbError(f"{ref}: {len(entries)} symbols on {layout}", code=3)
-    found = [item.get("bit") for item in entries[0].get("bit", document.get("bit", ()))
-             if item.get("name") == name]
+    found = [
+        item.get("bit")
+        for item in entries[0].get("bit", document.get("bit", ()))
+        if item.get("name") == name
+    ]
     if len(found) != 1:
         raise KbError(f"{ref}: {len(found)} bits {name} on {layout}", code=3)
     return found[0]
@@ -114,9 +124,13 @@ def record_word(ref, layout, root=repo.ROOT, overlay=None):
     address."""
     entry = symbol(ref, layout, root, overlay)
     at = f"{layout}:{entry['address']}"
-    values = {item.get("value") for item in entry.get("evidence", ())
-              if item.get("kind") == "rom-bytes"
-              and item.get("supports", "identity") == "identity" and item.get("at") == at}
+    values = {
+        item.get("value")
+        for item in entry.get("evidence", ())
+        if item.get("kind") == "rom-bytes"
+        and item.get("supports", "identity") == "identity"
+        and item.get("at") == at
+    }
     if len(values) != 1:
         raise KbError(f"{ref}: {len(values)} image-byte words at {at}", code=3)
     return int(values.pop(), 16)
@@ -129,8 +143,11 @@ def canonical_symbols(feature, root=repo.ROOT, overlay=None):
     symbols = held.get("symbols", {})
     found = {key: address(ref, CANONICAL, root, overlay) for key, ref in symbols.items()}
     found.update((key, held[key]) for key in NUMBERS if key in held)
-    found.update((key, record_word(symbols[record], CANONICAL, root, overlay))
-                 for key, record in RECORD_WORDS.items() if record in symbols)
+    found.update(
+        (key, record_word(symbols[record], CANONICAL, root, overlay))
+        for key, record in RECORD_WORDS.items()
+        if record in symbols
+    )
     return found
 
 

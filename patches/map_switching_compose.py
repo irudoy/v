@@ -85,9 +85,7 @@ def composition_write_ranges(layout):
     ranges.sort(key=lambda item: (item.start, item.end, item.key))
     for left, right in zip(ranges, ranges[1:]):
         if left.overlaps(right):
-            raise ValueError(
-                f"composition writes overlap: {left.key} and {right.key}"
-            )
+            raise ValueError(f"composition writes overlap: {left.key} and {right.key}")
     return tuple(ranges)
 
 
@@ -98,14 +96,10 @@ def _validated_blobs(layout, blobs):
     extra = actual - expected
     if missing or extra:
         raise ValueError(
-            "assembly blob set differs"
-            f"; missing={sorted(missing)}"
-            f"; extra={sorted(extra)}"
+            f"assembly blob set differs; missing={sorted(missing)}; extra={sorted(extra)}"
         )
     return {
-        unit.key: layout_model.validate_assembled_blob(
-            unit, blobs[unit.key]
-        )
+        unit.key: layout_model.validate_assembled_blob(unit, blobs[unit.key])
         for unit in layout.assembly_units
     }
 
@@ -114,21 +108,16 @@ def _validate_source(layout, image, source_policy, stock_image=None):
     if source_policy == "exact":
         return layout_model.validate_image(layout, image)
     if source_policy == "compatible":
-        return layout_model.validate_compatible_image(
-            layout, image, stock_image
-        )
+        return layout_model.validate_compatible_image(layout, image, stock_image)
     raise ValueError(
-        f"unsupported source policy {source_policy!r}; "
-        "expected 'exact' or 'compatible'"
+        f"unsupported source policy {source_policy!r}; expected 'exact' or 'compatible'"
     )
 
 
 def _resolve_cruise_free_config(layout, cruise_free_config):
     if layout.cruise_free is None:
         if cruise_free_config is not None:
-            raise ValueError(
-                f"{layout.rom}: layout does not support cruise-free config"
-            )
+            raise ValueError(f"{layout.rom}: layout does not support cruise-free config")
         return None
     raw = (
         layout.cruise_free.default_configuration
@@ -144,9 +133,7 @@ def _resolve_cruise_free_config(layout, cruise_free_config):
 def _resolve_eeprom_config(layout, eeprom_config):
     if layout.eeprom_persistence is None:
         if eeprom_config is not None:
-            raise ValueError(
-                f"{layout.rom}: layout does not support EEPROM persistence config"
-            )
+            raise ValueError(f"{layout.rom}: layout does not support EEPROM persistence config")
         return None
     raw = (
         layout.eeprom_persistence.default_configuration
@@ -177,8 +164,8 @@ def _build_expected(
         )
     )
     for hook in layout.hooks:
-        data[hook.address : hook.address + hook.width] = (
-            hook.replacement.to_bytes(hook.width, layout.byte_order)
+        data[hook.address : hook.address + hook.width] = hook.replacement.to_bytes(
+            hook.width, layout.byte_order
         )
     for unit in layout.assembly_units:
         data[unit.span.start : unit.span.end] = blobs[unit.key]
@@ -205,53 +192,39 @@ def endpoint_unit_bytes(layout, blobs, unit):
 
 
 def _validate_write_set(stock, composed, ranges):
-    permitted = set(
-        chain.from_iterable(range(region.start, region.end) for region in ranges)
-    )
+    permitted = set(chain.from_iterable(range(region.start, region.end) for region in ranges))
     changed = byte_diff.diff_offsets(stock, composed)
     outside = changed - permitted
     if outside:
         first = min(outside)
-        raise ValueError(
-            f"composed image changes undeclared byte at {first:#x}"
-        )
+        raise ValueError(f"composed image changes undeclared byte at {first:#x}")
     return len(changed), len(permitted)
 
 
 def _validate_instruction_placement(layout, composed, blobs):
     parsed_by_unit = assembly_model.validate_assembly_sources(layout)
-    assembly_model.validate_instruction_semantics(
-        layout, parsed_by_unit, blobs
-    )
+    assembly_model.validate_instruction_semantics(layout, parsed_by_unit, blobs)
     instruction_count = 0
     code_entries = set()
     for unit in layout.assembly_units:
         parsed = parsed_by_unit[unit.key]
         instruction_addresses = {
-            statement.address
-            for statement in parsed.statements
-            if statement.kind == "instruction"
+            statement.address for statement in parsed.statements if statement.kind == "instruction"
         }
         for statement in parsed.statements:
             if statement.kind != "instruction":
                 continue
             offset = statement.address - unit.span.start
             expected = blobs[unit.key][offset : offset + statement.size]
-            actual = composed[
-                statement.address : statement.address + statement.size
-            ]
+            actual = composed[statement.address : statement.address + statement.size]
             if actual != expected:
-                raise ValueError(
-                    f"{unit.key}: instruction bytes differ at "
-                    f"{statement.address:#x}"
-                )
+                raise ValueError(f"{unit.key}: instruction bytes differ at {statement.address:#x}")
             instruction_count += 1
         for key in unit.code_regions:
             entry = layout.code_region_by_key[key].entry
             if entry not in instruction_addresses:
                 raise ValueError(
-                    f"{unit.key}: code entry {key} at {entry:#x} "
-                    "is not an instruction"
+                    f"{unit.key}: code entry {key} at {entry:#x} is not an instruction"
                 )
             code_entries.add(entry)
     if instruction_count != layout.assembled_instruction_count:
@@ -273,10 +246,7 @@ def _validate_composed_contract(
     eeprom_config=None,
 ):
     if len(composed) != len(image.data):
-        raise ValueError(
-            f"composed image has {len(composed)} bytes, "
-            f"expected {len(image.data)}"
-        )
+        raise ValueError(f"composed image has {len(composed)} bytes, expected {len(image.data)}")
     expected = _build_expected(
         layout,
         image,
@@ -289,9 +259,7 @@ def _validate_composed_contract(
     if composed != expected:
         first = next(
             offset
-            for offset, (actual, wanted) in enumerate(
-                zip(composed, expected)
-            )
+            for offset, (actual, wanted) in enumerate(zip(composed, expected))
             if actual != wanted
         )
         raise ValueError(
@@ -304,13 +272,9 @@ def _validate_composed_contract(
     if composed[start : start + 2] != counts:
         raise ValueError("composed feedback frame counts differ from layout")
 
-    instruction_count, code_entry_count = _validate_instruction_placement(
-        layout, composed, blobs
-    )
+    instruction_count, code_entry_count = _validate_instruction_placement(layout, composed, blobs)
     ranges = composition_write_ranges(layout)
-    changed_bytes, permitted_write_bytes = _validate_write_set(
-        image.data, composed, ranges
-    )
+    changed_bytes, permitted_write_bytes = _validate_write_set(image.data, composed, ranges)
     return (
         changed_bytes,
         permitted_write_bytes,
@@ -330,9 +294,7 @@ def compose(
 ):
     """Return a strictly validated in-memory composition."""
     layout = layout or layout_model.load_layout()
-    image = _validate_source(
-        layout, image, source_policy, stock_image=stock_image
-    )
+    image = _validate_source(layout, image, source_policy, stock_image=stock_image)
     blobs = _validated_blobs(layout, blobs or {})
     data = _build_expected(
         layout,
@@ -380,9 +342,7 @@ def validate_composed(
 ):
     """Validate caller-supplied bytes against the deterministic composition."""
     layout = layout or layout_model.load_layout()
-    image = _validate_source(
-        layout, image, source_policy, stock_image=stock_image
-    )
+    image = _validate_source(layout, image, source_policy, stock_image=stock_image)
     blobs = _validated_blobs(layout, blobs or {})
     if composed is None:
         raise ValueError("composed image bytes are required")
@@ -451,8 +411,7 @@ def main(argv=None):
         f" permitted_write_bytes={result.permitted_write_bytes}"
     )
     print(
-        f"instruction_placements={result.instruction_count}"
-        f" code_entries={result.code_entry_count}"
+        f"instruction_placements={result.instruction_count} code_entries={result.code_entry_count}"
     )
     print(
         "feedback_frame_counts="

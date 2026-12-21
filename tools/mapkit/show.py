@@ -18,8 +18,7 @@ import sys
 from kb import reader
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from mapkit import rom as romkit          # noqa: E402 - adjacent, uninstalled package
-
+from mapkit import rom as romkit  # noqa: E402 - adjacent, uninstalled package
 
 
 def hexa(a):
@@ -58,9 +57,11 @@ def scale_note(units, expr, conf):
 
 def show_axis(x, img, head="axis"):
     vals = img.values(x["addr"], x["len"], x["storagetype"])
-    print(f"  {head} {hexa(x['addr'])}: {x['len']} points {x['storagetype']}"
-          f", {x['kind'] or 'semantics unresolved'} [{x['confidence']}]"
-          f", {scale_note(x['units'], x['scale_expr'], x['scale_conf'])}")
+    print(
+        f"  {head} {hexa(x['addr'])}: {x['len']} points {x['storagetype']}"
+        f", {x['kind'] or 'semantics unresolved'} [{x['confidence']}]"
+        f", {scale_note(x['units'], x['scale_expr'], x['scale_conf'])}"
+    )
     print("    raw:", " ".join(num(v) for v in vals))
     if phys(vals[0], x["scale_expr"]) is not None:
         print(f"    {x['units']}:", " ".join(num(phys(v, x["scale_expr"])) for v in vals))
@@ -77,8 +78,7 @@ def grid(cells, expr, head, lbl):
     print("  " + " " * pad + " | " + " ".join(s.rjust(w) for s in head))
     print("  " + "-" * (pad + 1) + "+" + "-" * (len(head) * (w + 1) + 1))
     for i, r in enumerate(body):
-        print(f"  {(lbl[i] if lbl else '').rjust(pad)} | "
-              + " ".join(c.rjust(w) for c in r))
+        print(f"  {(lbl[i] if lbl else '').rjust(pad)} | " + " ".join(c.rjust(w) for c in r))
 
 
 def show_map(m, axes, img):
@@ -86,26 +86,36 @@ def show_map(m, axes, img):
     # A one-dimensional map has no height property; Memgraph omits nulls.
     cells = img.table(m["addr"], m["width"], m.get("height"), m["storagetype"])
     flat = [v for row in cells for v in row]
-    print(f"{hexa(m['addr'])}  {m['semantics'] or '(semantics unresolved)'}  "
-          f"[{m['confidence']}]")
-    print(f"  {shape} {m['storagetype']}, {m['family']}, values {min(flat)}..{max(flat)}"
-          f"; {scale_note(m['units'], m['scale_expr'], m['scale_conf'])}")
+    print(f"{hexa(m['addr'])}  {m['semantics'] or '(semantics unresolved)'}  [{m['confidence']}]")
+    print(
+        f"  {shape} {m['storagetype']}, {m['family']}, values {min(flat)}..{max(flat)}"
+        f"; {scale_note(m['units'], m['scale_expr'], m['scale_conf'])}"
+    )
     if m["note"]:
         print(f"  {m['note']}")
     rows_ax = cols_ax = None
     for edge, key in (("AXIS_X", "axis_x"), ("AXIS_Y", "axis_y")):
         for a in m[key]:
             x = axes[a]
-            head = ("r5 axis (rows, definition Y Axis)" if edge == "AXIS_X"
-                    else "r6 axis (columns, definition X Axis)") if m["dims"] == 2 else "axis"
+            head = (
+                (
+                    "r5 axis (rows, definition Y Axis)"
+                    if edge == "AXIS_X"
+                    else "r6 axis (columns, definition X Axis)"
+                )
+                if m["dims"] == 2
+                else "axis"
+            )
             vals = show_axis(x, img, head)
             if edge == "AXIS_X" and rows_ax is None:
                 rows_ax = (vals, x["scale_expr"])
             elif edge == "AXIS_Y" and cols_ax is None:
                 cols_ax = (vals, x["scale_expr"])
     if len(m["axis_x"]) > 1 or len(m["axis_y"]) > 1:
-        print("  WARNING: an edge has multiple axes selected by branching (Stage 6);"
-              " the grid uses the first")
+        print(
+            "  WARNING: an edge has multiple axes selected by branching (Stage 6);"
+            " the grid uses the first"
+        )
     if m["dims"] == 1 and not m["axis_x"] and m["steps"]:
         print(f"  implicit axis: points 0..{m['width'] - 1} with step {m['steps'][0]}")
         cols_ax = ([i * m["steps"][0] for i in range(m["width"])], "x")
@@ -114,19 +124,22 @@ def show_map(m, axes, img):
     if m["dims"] == 1:
         grid(cells, m["scale_expr"], labels(cols_ax or rows_ax, m["width"]), [])
     else:
-        grid(cells, m["scale_expr"], labels(cols_ax, m["height"]),
-             labels(rows_ax, m["width"]))
+        grid(cells, m["scale_expr"], labels(cols_ax, m["height"]), labels(rows_ax, m["width"]))
 
 
 def _query_map(s, rom, addr):
-    return s.run("""
+    return s.run(
+        """
         MATCH (m:Map {rom:$rom, addr:$a})
         OPTIONAL MATCH (m)-[:AXIS_X]->(x:Axis) OPTIONAL MATCH (m)-[:AXIS_Y]->(y:Axis)
         OPTIONAL MATCH (m)-[:VIA]->(w:Interp)
         RETURN m AS m, collect(DISTINCT x.addr) AS axis_x,
                collect(DISTINCT y.addr) AS axis_y,
                [s IN collect(DISTINCT w.step) WHERE s IS NOT NULL] AS steps
-        """, rom=rom, a=addr).single()
+        """,
+        rom=rom,
+        a=addr,
+    ).single()
 
 
 def _query_axis(s, rom, addr):
@@ -162,8 +175,9 @@ def main():
     # 0xB33A and JK08A both look hexadecimal, so shape-based parsing is ambiguous.
     rom = args.pop(0) if args and args[0] in known else "JK08A"
     if not args:
-        sys.exit(f"address required: show.py [<rom>] <addr>...; ROM labels: "
-                 f"{', '.join(sorted(known))}")
+        sys.exit(
+            f"address required: show.py [<rom>] <addr>...; ROM labels: {', '.join(sorted(known))}"
+        )
     try:
         img = romkit.load(rom)
     except ValueError as e:
@@ -177,8 +191,9 @@ def main():
                 continue
             if m:
                 d = dict(m["m"], axis_x=m["axis_x"], axis_y=m["axis_y"], steps=m["steps"])
-                axes = {a2: dict(_query_axis(s, map_rom, a2)["x"])
-                        for a2 in d["axis_x"] + d["axis_y"]}
+                axes = {
+                    a2: dict(_query_axis(s, map_rom, a2)["x"]) for a2 in d["axis_x"] + d["axis_y"]
+                }
                 show_map(d, axes, img)
             if x:
                 # The same address can be another map's axis; use sites define roles.

@@ -26,8 +26,26 @@ import tempfile
 from kb import cli
 
 # The read commands of section 12.2 that the current stage implements.
-READ_COMMANDS = ("brief", "coverage", "show", "at", "where", "impact", "path", "cluster", "find",
-                 "gaps", "code", "suggest", "log", "raw", "cypher", "audit", "bench", "check")
+READ_COMMANDS = (
+    "brief",
+    "coverage",
+    "show",
+    "at",
+    "where",
+    "impact",
+    "path",
+    "cluster",
+    "find",
+    "gaps",
+    "code",
+    "suggest",
+    "log",
+    "raw",
+    "cypher",
+    "audit",
+    "bench",
+    "check",
+)
 # Writes reach MCP as batches (section 12.3).
 WRITE_COMMANDS = ("apply",)
 COMMANDS = READ_COMMANDS + WRITE_COMMANDS
@@ -38,12 +56,14 @@ INSTRUCTIONS = (
     "arguments and budgets. Answers state full references, one fact per line; a first "
     "line that reads TRUNCATED names the option that shows the rest. kb_apply applies a "
     "supported batch of write operations as one change, or checks it and returns its "
-    "diff with dry_run.")
+    "diff with dry_run."
+)
 
 
 def _subparsers(parser):
-    return next(action for action in parser._actions
-                if isinstance(action, argparse._SubParsersAction))
+    return next(
+        action for action in parser._actions if isinstance(action, argparse._SubParsersAction)
+    )
 
 
 def _property(action):
@@ -51,14 +71,26 @@ def _property(action):
     if isinstance(action, argparse._StoreTrueAction):
         schema = {"type": "boolean"}
     elif isinstance(action, argparse._AppendAction) or action.nargs == "+":
-        item = {"type": "integer" if action.type is int else "number" if action.type is float else "string"}
+        item = {
+            "type": "integer"
+            if action.type is int
+            else "number"
+            if action.type is float
+            else "string"
+        }
         if action.choices:
             item["enum"] = list(action.choices)
         schema = {"type": "array", "items": item}
         if action.nargs == "+":
             schema = {"oneOf": [{"type": "string"}, {**schema, "minItems": 1}]}
     else:
-        schema = {"type": "integer" if action.type is int else "number" if action.type is float else "string"}
+        schema = {
+            "type": "integer"
+            if action.type is int
+            else "number"
+            if action.type is float
+            else "string"
+        }
         if action.choices:
             schema["enum"] = list(action.choices)
     if action.help:
@@ -68,8 +100,11 @@ def _property(action):
 
 def _arguments(command):
     """The arguments of a subparser without help: (dest, action) in order."""
-    return [(action.dest, action) for action in command._actions
-            if not isinstance(action, argparse._HelpAction)]
+    return [
+        (action.dest, action)
+        for action in command._actions
+        if not isinstance(action, argparse._HelpAction)
+    ]
 
 
 def tools(parser=None):
@@ -82,13 +117,18 @@ def tools(parser=None):
         properties, required = {}, []
         for dest, action in _arguments(commands.choices[name]):
             properties[dest] = _property(action)
-            if action.required or (not action.option_strings and action.nargs != '?'):
+            if action.required or (not action.option_strings and action.nargs != "?"):
                 required.append(dest)
         schema = {"type": "object", "properties": properties, "additionalProperties": False}
         if required:
             schema["required"] = required
-        found.append({"name": f"kb_{name}", "description": f"kb {name}: {helps[name]}",
-                      "inputSchema": schema})
+        found.append(
+            {
+                "name": f"kb_{name}",
+                "description": f"kb {name}: {helps[name]}",
+                "inputSchema": schema,
+            }
+        )
     return found
 
 
@@ -105,14 +145,18 @@ def argv(name, arguments, parser=None):
     line, options = [name], []
     for dest, action in known.items():
         if dest not in arguments:
-            if action.required or (not action.option_strings and action.nargs != '?'):
+            if action.required or (not action.option_strings and action.nargs != "?"):
                 raise ValueError(f"kb {name} requires {dest}")
             continue
         value = arguments[dest]
         if action.nargs == "+":
             if isinstance(value, str):
                 value = value.split()
-            if not isinstance(value, list) or not value or any(type(item) is not str for item in value):
+            if (
+                not isinstance(value, list)
+                or not value
+                or any(type(item) is not str for item in value)
+            ):
                 raise ValueError(f"{dest} is a nonempty string or an array of strings")
         elif isinstance(action, argparse._AppendAction):
             kind = int if action.type is int else str
@@ -154,7 +198,9 @@ def run(name, arguments):
         except SystemExit as stop:
             code = stop.code if isinstance(stop.code, int) else 2
         except (KeyError, ValueError) as error:
-            print(f"error: {error.args[0] if error.args else type(error).__name__}", file=sys.stderr)
+            print(
+                f"error: {error.args[0] if error.args else type(error).__name__}", file=sys.stderr
+            )
             code = 2
         except Exception as error:
             print(f"error: kb {name} failed ({type(error).__name__}): {error}", file=sys.stderr)
@@ -171,8 +217,12 @@ def call(name, arguments):
     # A timestamp-based .pyc can survive a same-size edit within one second.
     with tempfile.TemporaryDirectory(prefix="kb-mcp-pycache-") as pycache:
         env = {**os.environ, "PYTHONPYCACHEPREFIX": pycache, "PYTHONDONTWRITEBYTECODE": "1"}
-        result = subprocess.run([sys.executable, "-P", "-m", "kb.mcp", name, json.dumps(arguments)],
-                                stdin=subprocess.DEVNULL, capture_output=True, env=env)
+        result = subprocess.run(
+            [sys.executable, "-P", "-m", "kb.mcp", name, json.dumps(arguments)],
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            env=env,
+        )
     code, text = result.returncode, result.stdout.decode("utf-8", "replace")
     if code != 0 and not text.startswith(f"exit {code}\n"):
         text = f"exit {code}\n{result.stderr.decode('utf-8', 'replace')}{text}"
@@ -185,10 +235,14 @@ def _error(ident, code, message):
 
 def handle(message, state):
     """The response to one JSON-RPC message, or None for a notification."""
-    if not isinstance(message, dict) or message.get("jsonrpc") != "2.0" \
-            or not isinstance(message.get("method"), str):
-        return _error(message.get("id") if isinstance(message, dict) else None, -32600,
-                      "Invalid Request")
+    if (
+        not isinstance(message, dict)
+        or message.get("jsonrpc") != "2.0"
+        or not isinstance(message.get("method"), str)
+    ):
+        return _error(
+            message.get("id") if isinstance(message, dict) else None, -32600, "Invalid Request"
+        )
     ident, method = message.get("id"), message["method"]
     if "id" not in message:
         return None
@@ -197,10 +251,12 @@ def handle(message, state):
         return _error(ident, -32602, "params is not an object")
     if method == "initialize":
         requested = params.get("protocolVersion")
-        result = {"protocolVersion": requested if requested in VERSIONS else VERSIONS[0],
-                  "capabilities": {"tools": {"listChanged": False}},
-                  "serverInfo": {"name": "kb", "version": _version()},
-                  "instructions": INSTRUCTIONS}
+        result = {
+            "protocolVersion": requested if requested in VERSIONS else VERSIONS[0],
+            "capabilities": {"tools": {"listChanged": False}},
+            "serverInfo": {"name": "kb", "version": _version()},
+            "instructions": INSTRUCTIONS,
+        }
     elif method == "ping":
         result = {}
     elif method == "tools/list":
@@ -233,9 +289,9 @@ def _response(message, state):
     try:
         return handle(message, state)
     except Exception as error:
-        if isinstance(message, dict) and 'id' not in message:
+        if isinstance(message, dict) and "id" not in message:
             return None
-        ident = message.get('id') if isinstance(message, dict) else None
+        ident = message.get("id") if isinstance(message, dict) else None
         return _error(ident, -32603, f"Internal error ({type(error).__name__}): {error}")
 
 
@@ -253,8 +309,11 @@ def serve(source, sink):
             batch = message if isinstance(message, list) else [message]
             if not batch:
                 batch = [None]
-            responses = [response for response in (_response(item, state) for item in batch)
-                         if response is not None]
+            responses = [
+                response
+                for response in (_response(item, state) for item in batch)
+                if response is not None
+            ]
             if isinstance(message, list) and message and responses:
                 responses = [responses]
         for response in responses:

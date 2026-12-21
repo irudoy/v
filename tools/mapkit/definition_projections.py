@@ -72,10 +72,13 @@ def _apply_target_calibration(model, overrides, binding, calibrations):
             vq37_native_tables.STORED_COUNT_PRESENTATION
         )
     elif level in {"code", "silicon"}:
-        model.update({key: calibration[key]
-                      for key in ("units", "scale_expr", "to_byte", "scale_conf")})
+        model.update(
+            {key: calibration[key] for key in ("units", "scale_expr", "to_byte", "scale_conf")}
+        )
     if calibration.get("static_axis_x") is not None:
-        overrides.setdefault(binding.target, {})["static_axis_x"] = list(calibration["static_axis_x"])
+        overrides.setdefault(binding.target, {})["static_axis_x"] = list(
+            calibration["static_axis_x"]
+        )
     note = calibration.get("note")
     if note:
         if isinstance(note, list):
@@ -158,11 +161,7 @@ def apply_projection(
     required = set(required_maps)
     selected_sources = set(required)
     switching = overrides.get("map_switching", {})
-    if (
-        projection.map_switching
-        and isinstance(switching, dict)
-        and switching.get("enabled", False)
-    ):
+    if projection.map_switching and isinstance(switching, dict) and switching.get("enabled", False):
         selected_sources.update(
             f"{family.canonical_address:08x}"
             for family in map_switching_layout.load_layout().families
@@ -174,9 +173,7 @@ def apply_projection(
     map_rows = [
         binding
         for binding in mapped_rows
-        if binding.entity == "Map"
-        and binding.source in maps
-        and binding.source in selected_sources
+        if binding.entity == "Map" and binding.source in maps and binding.source in selected_sources
     ]
     needed_axes = {
         address
@@ -198,17 +195,14 @@ def apply_projection(
     axis_rows = [
         binding
         for binding in mapped_rows
-        if binding.entity == "Axis"
-        and binding.source in axes
-        and binding.source in needed_axes
+        if binding.entity == "Axis" and binding.source in axes and binding.source in needed_axes
     ]
     unsupported = projection.unsupported_maps
     covered = {binding.source for binding in map_rows} | set(unsupported)
     missing = sorted(required - covered)
     if missing:
         raise DefinitionProjectionError(
-            f"{projection.target}: visible source maps lack correspondence: "
-            + ", ".join(missing)
+            f"{projection.target}: visible source maps lack correspondence: " + ", ".join(missing)
         )
 
     axis_by_source = {}
@@ -225,9 +219,7 @@ def apply_projection(
         axis["addr"] = binding.target
         axis["confidence"] = _downgrade(axis.get("confidence"), binding)
         axis["scale_conf"] = _downgrade(axis.get("scale_conf"), binding)
-        axis["note"] = _append_projection_note(
-            axis.get("note", ""), projection, binding
-        )
+        axis["note"] = _append_projection_note(axis.get("note", ""), projection, binding)
         projected_axes[binding.target] = axis
         if binding.source in source_axis_overrides:
             projected_axis_overrides[binding.target] = copy.deepcopy(
@@ -249,12 +241,8 @@ def apply_projection(
             )
         calibration = copy.deepcopy(source_map)
         calibration["addr"] = binding.target
-        calibration["confidence"] = _downgrade(
-            calibration.get("confidence"), binding
-        )
-        calibration["scale_conf"] = _downgrade(
-            calibration.get("scale_conf"), binding
-        )
+        calibration["confidence"] = _downgrade(calibration.get("confidence"), binding)
+        calibration["scale_conf"] = _downgrade(calibration.get("scale_conf"), binding)
         for key in ("axis_x", "axis_y"):
             remapped = []
             for source_axis in calibration.get(key, []):
@@ -264,11 +252,7 @@ def apply_projection(
                         f"{projection.target}: Map {binding.source} uses "
                         f"unmapped Axis {source_axis}"
                     )
-                remapped.append(
-                    _select_axis_binding(
-                        rows, binding.variant, binding.source
-                    ).target
-                )
+                remapped.append(_select_axis_binding(rows, binding.variant, binding.source).target)
             calibration[key] = remapped
         calibration["wrappers"] = []
         calibration["kernels"] = []
@@ -280,9 +264,7 @@ def apply_projection(
         )
         if binding.variant:
             label = _variant_label(binding.variant)
-            calibration["semantics"] = (
-                f"{calibration['semantics']} Target variant: {label}."
-            )
+            calibration["semantics"] = f"{calibration['semantics']} Target variant: {label}."
         projected_maps[binding.target] = calibration
         map_targets.setdefault(binding.source, []).append(binding)
 
@@ -291,8 +273,7 @@ def apply_projection(
             target_override = copy.deepcopy(source_override)
             if binding.variant and target_override.get("name"):
                 target_override["name"] = (
-                    f"{target_override['name']} - "
-                    f"{_variant_label(binding.variant)}"
+                    f"{target_override['name']} - {_variant_label(binding.variant)}"
                 )
             projected_tables[binding.target] = target_override
         _apply_target_calibration(calibration, projected_tables, binding, target_calibrations)
@@ -303,8 +284,7 @@ def apply_projection(
         end = start + length * element_size
         if end > len(image):
             raise DefinitionProjectionError(
-                f"{projection.target}: mapped Map {binding.target} is "
-                "outside the stock image"
+                f"{projection.target}: mapped Map {binding.target} is outside the stock image"
             )
         values = image.values(binding.target, length, calibration["storagetype"])
         if romkit.erased(values, calibration["storagetype"]):
@@ -318,8 +298,7 @@ def apply_projection(
         end = start + axis["len"] * romkit.ELEM[axis["storagetype"]]
         if end > len(image):
             raise DefinitionProjectionError(
-                f"{projection.target}: mapped Axis {binding.target} is "
-                "outside the stock image"
+                f"{projection.target}: mapped Axis {binding.target} is outside the stock image"
             )
         values = image.values(binding.target, axis["len"], axis["storagetype"])
         if romkit.erased(values, axis["storagetype"]):
@@ -362,24 +341,16 @@ def apply_projection(
             target_view = copy.deepcopy(view)
             target_view["source"] = binding.target
             if binding.variant:
-                target_view["name"] = (
-                    f"{target_view['name']} - {_variant_label(binding.variant)}"
-                )
+                target_view["name"] = f"{target_view['name']} - {_variant_label(binding.variant)}"
             target_views.append(target_view)
     if target_views:
         projected_overrides["masked_view"] = target_views
     else:
         projected_overrides.pop("masked_view", None)
 
-    projected_overrides["switch"] = _target_switches(
-        projection, overrides.get("switch", []), image
-    )
-    projected_overrides["map_switching"] = {
-        "enabled": projection.map_switching
-    }
-    projected_overrides["rolling_launch"] = {
-        "enabled": projection.rolling_launch
-    }
+    projected_overrides["switch"] = _target_switches(projection, overrides.get("switch", []), image)
+    projected_overrides["map_switching"] = {"enabled": projection.map_switching}
+    projected_overrides["rolling_launch"] = {"enabled": projection.rolling_launch}
     projected_overrides["rom"]["comment"] = {"text": projection.comment}
     unpublished = unpublished_operands(projection.target, overrides)
     if unpublished:
@@ -393,26 +364,22 @@ def apply_projection(
                 del table["static_axis_operand"]
 
     try:
-        projected_maps, projected_overrides = (
-            vq37_native_fuel_cut.apply_target(
-                projection.target,
-                projected_maps,
-                projected_overrides,
-                image,
-            )
+        projected_maps, projected_overrides = vq37_native_fuel_cut.apply_target(
+            projection.target,
+            projected_maps,
+            projected_overrides,
+            image,
         )
     except vq37_native_fuel_cut.NativeFuelCutError as error:
         raise DefinitionProjectionError(str(error)) from error
 
     try:
-        projected_maps, projected_axes, projected_overrides = (
-            vq37_native_tables.apply_target(
-                projection.target,
-                projected_maps,
-                projected_axes,
-                projected_overrides,
-                image,
-            )
+        projected_maps, projected_axes, projected_overrides = vq37_native_tables.apply_target(
+            projection.target,
+            projected_maps,
+            projected_axes,
+            projected_overrides,
+            image,
         )
     except vq37_native_tables.NativeTableError as error:
         raise DefinitionProjectionError(str(error)) from error
@@ -509,34 +476,26 @@ def validate_registry(path=DEFAULT_REGISTRY):
         for binding in projection.bindings:
             if int(binding.source, 16) >= len(source_image):
                 raise DefinitionProjectionError(
-                    f"{target}: source {binding.entity} {binding.source} "
-                    "is outside the stock image"
+                    f"{target}: source {binding.entity} {binding.source} is outside the stock image"
                 )
             if binding.mapped and int(binding.target, 16) >= len(target_image):
                 raise DefinitionProjectionError(
-                    f"{target}: target {binding.entity} {binding.target} "
-                    "is outside the stock image"
+                    f"{target}: target {binding.entity} {binding.target} is outside the stock image"
                 )
         map_layout = (
-            map_switching_definition_layout(projection)
-            if projection.map_switching
-            else None
+            map_switching_definition_layout(projection) if projection.map_switching else None
         )
         launch_layout = (
-            rolling_launch_definition_layout(projection)
-            if projection.rolling_launch
-            else None
+            rolling_launch_definition_layout(projection) if projection.rolling_launch else None
         )
         if projection.checksum:
             rom_checksums.layout_for_rom(target)
         try:
-            native_maps, _native_overrides = (
-                vq37_native_fuel_cut.apply_target(
-                    target,
-                    {},
-                    {"table": {}},
-                    target_image,
-                )
+            native_maps, _native_overrides = vq37_native_fuel_cut.apply_target(
+                target,
+                {},
+                {"table": {}},
+                target_image,
             )
         except vq37_native_fuel_cut.NativeFuelCutError as error:
             raise DefinitionProjectionError(str(error)) from error
@@ -564,9 +523,7 @@ def validate_registry(path=DEFAULT_REGISTRY):
             "checksum": projection.checksum,
             "map_families": len(map_layout.families) if map_layout else 0,
             "native_maps": len(native_maps) + len(registered_maps),
-            "rolling_configuration": (
-                launch_layout.configuration.start if launch_layout else None
-            ),
+            "rolling_configuration": (launch_layout.configuration.start if launch_layout else None),
         }
     return stats
 
@@ -583,9 +540,7 @@ def main(argv=None):
     for target, values in validate_registry(args.registry).items():
         rolling_configuration = values["rolling_configuration"]
         rolling_text = (
-            f"{rolling_configuration:#x}"
-            if rolling_configuration is not None
-            else "disabled"
+            f"{rolling_configuration:#x}" if rolling_configuration is not None else "disabled"
         )
         print(
             f"{target}: bindings={values['bindings']}, "

@@ -211,8 +211,7 @@ class _ArchitectureQueryMixin:
                 key=lambda item: (item[0] in generic, -item[1], item[0]),
             )
             result[node_id] = [
-                (block, score, sorted(set(reasons[block]))[:6])
-                for block, score in ranked[:3]
+                (block, score, sorted(set(reasons[block]))[:6]) for block, score in ranked[:3]
             ]
         return result
 
@@ -220,9 +219,7 @@ class _ArchitectureQueryMixin:
 
     def export(self):
         """Return the JSON model that the atlas and agents consume."""
-        ordered = sorted(
-            self.nodes.values(), key=lambda node: (KIND_ORDER[node.kind], node.addr)
-        )
+        ordered = sorted(self.nodes.values(), key=lambda node: (KIND_ORDER[node.kind], node.addr))
         index = {node.id: position for position, node in enumerate(ordered)}
         edge_rows = sorted(
             (
@@ -275,7 +272,8 @@ class _ArchitectureQueryMixin:
             }
             if not any(node.kind == "function" for node in members):
                 row["inventory"] = [
-                    index[node.id] for node in members
+                    index[node.id]
+                    for node in members
                     if node.kind in {"map", "axis", "signal", "register"}
                 ]
             return row
@@ -292,14 +290,12 @@ class _ArchitectureQueryMixin:
                 for stage in self.stages
             ],
             "blocks": [
-                block_row(block) for block in sorted(
-                    self.blocks, key=lambda block: stage_order.get(block.stage, 0)
-                )
+                block_row(block)
+                for block in sorted(self.blocks, key=lambda block: stage_order.get(block.stage, 0))
             ],
             "nodes": [node_row(node) for node in ordered],
             "edges": [
-                [source, target, kind, role_index[role]]
-                for source, target, kind, role in edge_rows
+                [source, target, kind, role_index[role]] for source, target, kind, role in edge_rows
             ],
             "flows": [
                 {

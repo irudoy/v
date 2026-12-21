@@ -22,7 +22,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from tools.logs.can_telemetry import (
-    PRODUCER_RUN_TICK_MAX, TickStep, receive_gap, tick_step,
+    PRODUCER_RUN_TICK_MAX,
+    TickStep,
+    receive_gap,
+    tick_step,
 )
 
 
@@ -104,9 +107,9 @@ class MapTracker:
     def _report(self, status, time):
         if self.on_selection is not None and self._commit is not None:
             count, released = self._commit
-            self.on_selection(SelectionObservation(
-                count, released, time, status, self._pulses, self._first_pulse
-            ))
+            self.on_selection(
+                SelectionObservation(count, released, time, status, self._pulses, self._first_pulse)
+            )
 
     def _select(self, number, reason, time):
         self.number = number
@@ -133,8 +136,10 @@ class MapTracker:
         previous, previous_time = self._tick, self._tick_time
         opening = self._awaiting_tick and tick16 <= PRODUCER_RUN_TICK_MAX
         self._awaiting_tick = False
-        step = None if previous is None else tick_step(
-            previous, tick16, receive_gap(previous_time, time)
+        step = (
+            None
+            if previous is None
+            else tick_step(previous, tick16, receive_gap(previous_time, time))
         )
         if step is TickStep.STALE and not opening:
             # The decoder rejects a repeated or reordered group and steps the
@@ -217,10 +222,7 @@ class MapTracker:
                 return
             self._phase_on = True
             self._phase_since = time
-        elif (
-            state != DISPLAY_STATE_OFF
-            or time - self._phase_since >= FEEDBACK_END_SECONDS
-        ):
+        elif state != DISPLAY_STATE_OFF or time - self._phase_since >= FEEDBACK_END_SECONDS:
             self._finish(count, time)
 
     def _finish(self, count, time):

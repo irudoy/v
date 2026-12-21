@@ -24,27 +24,29 @@ TARGETS = tuple(
 )
 SH7058_HR_UNSUPPORTED = frozenset({"00012302", "0001230a"})
 SH705828N_HR_UNSUPPORTED = frozenset({"0000b43a", "0000b53a", "00012302", "0001230a"})
-VQ37_UNSUPPORTED = frozenset({
-    "00008e36",
-    "00008e3a",
-    "00008e3b",
-    "00008e3c",
-    "0000934e",
-    "0000ab4a",
-    "0000ab5a",
-    "0000b2fa",
-    "0000b33a",
-    "0000b43a",
-    "0000b53a",
-    "00012302",
-    "0001230a",
-    # The canonical ignition trio reaches only the gated coordinator half of
-    # JK78C and 1ND, which the stock configuration byte leaves unexecuted, and
-    # has no counterpart in 1ME3B. The executed surfaces are target-native.
-    "0000991a",
-    "00009a1a",
-    "00009b1a",
-})
+VQ37_UNSUPPORTED = frozenset(
+    {
+        "00008e36",
+        "00008e3a",
+        "00008e3b",
+        "00008e3c",
+        "0000934e",
+        "0000ab4a",
+        "0000ab5a",
+        "0000b2fa",
+        "0000b33a",
+        "0000b43a",
+        "0000b53a",
+        "00012302",
+        "0001230a",
+        # The canonical ignition trio reaches only the gated coordinator half of
+        # JK78C and 1ND, which the stock configuration byte leaves unexecuted, and
+        # has no counterpart in 1ME3B. The executed surfaces are target-native.
+        "0000991a",
+        "00009a1a",
+        "00009b1a",
+    }
+)
 JK78C_UNSUPPORTED = VQ37_UNSUPPORTED
 
 
@@ -121,12 +123,17 @@ def test_projection_never_carries_a_hardware_result_to_another_rom():
 
 @pytest.mark.parametrize("evidence", ["reviewed operands", "reviewed operands. "])
 def test_projection_note_ends_its_evidence_with_one_period(evidence):
-    projection = type("Projection", (), {"source": "JK08A",
-                                         "address_path": Path("defs/registries/JK08A-JK00C.csv")})()
+    projection = type(
+        "Projection",
+        (),
+        {"source": "JK08A", "address_path": Path("defs/registries/JK08A-JK00C.csv")},
+    )()
     binding = type("Binding", (), {"source": "0000e98e", "evidence": evidence})()
     note = definition_projections._append_projection_note("Source axis.", projection, binding)
-    assert note == ("Source axis. Definition address projected from JK08A 0000e98e "
-                    "through JK08A-JK00C.csv: reviewed operands.")
+    assert note == (
+        "Source axis. Definition address projected from JK08A 0000e98e "
+        "through JK08A-JK00C.csv: reviewed operands."
+    )
 
 
 def test_limiter_and_pedal_thresholds_bind_target_literals():
@@ -201,9 +208,7 @@ def test_runtime_definition_layouts_use_target_allocation():
 def _minimal_overrides():
     with (DEFS / "JK08A.overrides.toml").open("rb") as source:
         overrides = copy.deepcopy(tomllib.load(source))
-    overrides["table"] = {
-        "00008a27": overrides["table"]["00008a27"]
-    }
+    overrides["table"] = {"00008a27": overrides["table"]["00008a27"]}
     overrides["map_switching"] = {"enabled": False}
     overrides["rolling_launch"] = {"enabled": False}
     return overrides
@@ -293,9 +298,7 @@ def _compensation_axis_models():
         ("JK00D", "00008a4d", 2),
     ),
 )
-def test_projection_applies_target_maps_and_switches(
-    rom, target_address, switch_count
-):
+def test_projection_applies_target_maps_and_switches(rom, target_address, switch_count):
     projection = definition_projections.projection_for_rom(rom)
     result = definition_projections.apply_projection(
         projection,
@@ -348,7 +351,10 @@ def test_projection_uses_the_target_map_scale(target_scale, expected_scale, expe
     )
 
     table = result.maps[target_address]
-    assert tuple(table[key] for key in ("scale_conf", "units", "scale_expr", "to_byte")) == expected_scale
+    assert (
+        tuple(table[key] for key in ("scale_conf", "units", "scale_expr", "to_byte"))
+        == expected_scale
+    )
     assert result.overrides["table"][target_address]["format"] == expected_format
     assert source == held
 
@@ -397,24 +403,24 @@ def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(
     caps_address = f"{native.caps_address:08x}"
     curves_address = f"{native.curves_address:08x}"
     registered = vq37_native_tables.load_registry()[rom]
-    registered_addresses = {
-        f"{table.address:08x}" for table in registered.tables
-    }
-    assert set(result.maps) == {
-        target_address,
-        compensation_address,
-        caps_address,
-        curves_address,
-    } | registered_addresses
+    registered_addresses = {f"{table.address:08x}" for table in registered.tables}
+    assert (
+        set(result.maps)
+        == {
+            target_address,
+            compensation_address,
+            caps_address,
+            curves_address,
+        }
+        | registered_addresses
+    )
     for table in registered.tables:
         key = f"{table.address:08x}"
         name = table.name + (" [stored count]" if table.units is None else "")
         assert result.overrides["table"][key]["name"] == name
         for axis in result.maps[key]["axis_x"] + result.maps[key]["axis_y"]:
             assert axis in result.axes
-    assert result.overrides["table"][caps_address]["name"] == (
-        "Engine Speed Limit - Fuel Cut Caps"
-    )
+    assert result.overrides["table"][caps_address]["name"] == ("Engine Speed Limit - Fuel Cut Caps")
     assert result.overrides["table"][curves_address]["name"] == (
         "Engine Speed Limit - Fuel Cut Curves"
     )

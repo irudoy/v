@@ -91,9 +91,7 @@ class PublicCatalogTest(unittest.TestCase):
     def test_known_rpm_formula_conflict_is_preserved(self) -> None:
         logger = [
             row
-            for row in read_csv(
-                PUBLIC / "370z-can-logger" / "diagnostic_parameters.csv"
-            )
+            for row in read_csv(PUBLIC / "370z-can-logger" / "diagnostic_parameters.csv")
             if row["request_hex"].lower() == "221201"
         ]
         obd2tools = [
@@ -103,16 +101,11 @@ class PublicCatalogTest(unittest.TestCase):
             and row["verification_status"] == "community_defined"
         ]
         p32m_requests = {
-            row["id"]: row
-            for row in read_csv(
-                PUBLIC / "ecudocs-p32m" / "diagnostic_requests.csv"
-            )
+            row["id"]: row for row in read_csv(PUBLIC / "ecudocs-p32m" / "diagnostic_requests.csv")
         }
         p32m_parameters = {
             row["id"]: row
-            for row in read_csv(
-                PUBLIC / "ecudocs-p32m" / "diagnostic_parameters.csv"
-            )
+            for row in read_csv(PUBLIC / "ecudocs-p32m" / "diagnostic_parameters.csv")
         }
         p32m_links = read_csv(PUBLIC / "ecudocs-p32m" / "request_parameters.csv")
         linked = [
@@ -132,9 +125,7 @@ class PublicCatalogTest(unittest.TestCase):
             self.assertEqual({"false"}, {row["executable"] for row in rows})
 
     def test_dbc_export_has_no_unverified_source_data(self) -> None:
-        bindings = read_csv(
-            PUBLIC / "370z-can-logger" / "can_bindings.csv"
-        )
+        bindings = read_csv(PUBLIC / "370z-can-logger" / "can_bindings.csv")
         self.assertNotIn(
             "hardware_verified",
             {row["verification_status"] for row in bindings},
@@ -168,9 +159,7 @@ class PublicCatalogTest(unittest.TestCase):
         responses = {
             query.DTC_EXISTS_QUERY: [{"code": "U1000"}],
             query.DTC_DESCRIPTOR_QUERY: [{"rom": "JK08A", "index": 1}],
-            query.DTC_DEFINITION_QUERY: [
-                {"title": "CAN COMM CIRCUIT", "dataset_id": "manual"}
-            ],
+            query.DTC_DEFINITION_QUERY: [{"title": "CAN COMM CIRCUIT", "dataset_id": "manual"}],
             query.DTC_DETAIL_QUERY: [
                 {
                     "heading": "U1000 CAN COMM CIRCUIT",
@@ -202,9 +191,7 @@ class PublicCatalogTest(unittest.TestCase):
         self.assertEqual(1, len(rows[0]["details"]))
         self.assertNotIn("text", rows[0]["details"][0])
         self.assertEqual(4, len(session.calls))
-        self.assertFalse(
-            any("collect(" in statement.lower() for statement, _ in session.calls)
-        )
+        self.assertFalse(any("collect(" in statement.lower() for statement, _ in session.calls))
 
     def test_monitor_query_keeps_requests_with_their_source(self) -> None:
         self.assertIn(
@@ -268,9 +255,7 @@ class PublicCatalogTest(unittest.TestCase):
         self.assertIn("$aliases", query.DTC_SEARCH_QUERY)
         self.assertIn("AS match_scope", query.DTC_SEARCH_QUERY)
         self.assertNotIn("fragment.text", query.DTC_SEARCH_QUERY)
-        args = query.parser().parse_args(
-            ["dtc-search", "intake valve timing", "--limit", "5"]
-        )
+        args = query.parser().parse_args(["dtc-search", "intake valve timing", "--limit", "5"])
         self.assertEqual("dtc-search", args.command)
         self.assertEqual(5, args.limit)
 
@@ -320,9 +305,7 @@ class PublicCatalogTest(unittest.TestCase):
             "0x180",
             query.canonical_can_identifier("0x180"),
         )
-        self.assertIsNone(
-            query.canonical_can_identifier("Engine speed")
-        )
+        self.assertIsNone(query.canonical_can_identifier("Engine speed"))
 
     def test_can_id_search_filters_unrelated_signal_bindings(self) -> None:
         rows = [
@@ -373,10 +356,7 @@ class PublicCatalogTest(unittest.TestCase):
         sorted_rows = query.sort_can_evidence(rows)
         self.assertEqual(
             ["manual", "community"],
-            [
-                row["dataset_id"]
-                for row in sorted_rows[0]["definitions"]
-            ],
+            [row["dataset_id"] for row in sorted_rows[0]["definitions"]],
         )
 
     def test_dtc_query_exposes_detail_fragments_without_text_by_default(self) -> None:
@@ -494,9 +474,7 @@ class PublicCatalogTest(unittest.TestCase):
         long_value = "complete semantic evidence " * 8
         output = io.StringIO()
         with redirect_stdout(output):
-            query.print_table(
-                [{"code": "P0455", "details": [{"text": long_value}]}]
-            )
+            query.print_table([{"code": "P0455", "details": [{"text": long_value}]}])
         self.assertIn(
             " ".join(long_value.split()),
             " ".join(output.getvalue().split()),
@@ -556,18 +534,10 @@ class PublicCatalogTest(unittest.TestCase):
         clean_head = subprocess.CompletedProcess(
             args=[], returncode=0, stdout="abc123\n", stderr=""
         )
-        dirty_diff = subprocess.CompletedProcess(
-            args=[], returncode=1, stdout="", stderr=""
-        )
-        with patch.object(
-            catalog.subprocess, "run", side_effect=[clean_head, dirty_diff]
-        ):
-            with self.assertRaisesRegex(
-                catalog.CatalogError, "pinned source files differ"
-            ):
-                catalog.require_pinned_git_tree(
-                    Path("/source"), "abc123", ("input.csv",)
-                )
+        dirty_diff = subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="")
+        with patch.object(catalog.subprocess, "run", side_effect=[clean_head, dirty_diff]):
+            with self.assertRaisesRegex(catalog.CatalogError, "pinned source files differ"):
+                catalog.require_pinned_git_tree(Path("/source"), "abc123", ("input.csv",))
 
 
 if __name__ == "__main__":

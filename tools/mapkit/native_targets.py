@@ -166,7 +166,9 @@ def expand_layouts(layouts: tuple[str, ...], root: Path = ROOT) -> tuple[str, ..
     result: list[str] = []
     for layout_id in layouts:
         if layout_id not in by_layout:
-            raise KeyError(f"native target layout {layout_id!r} not found in rom-images/homology.toml")
+            raise KeyError(
+                f"native target layout {layout_id!r} not found in rom-images/homology.toml"
+            )
         result.extend(by_layout[layout_id])
     return tuple(result)
 
@@ -183,7 +185,4 @@ def table_targets(root: Path = ROOT) -> tuple[str, ...]:
 
 def table_target_families(root: Path = ROOT) -> tuple[frozenset[str], ...]:
     """Return role-set target families expanded from TABLE_LAYOUT_FAMILIES."""
-    return tuple(
-        frozenset(expand_layouts(group, root))
-        for group in TABLE_LAYOUT_FAMILIES
-    )
+    return tuple(frozenset(expand_layouts(group, root)) for group in TABLE_LAYOUT_FAMILIES)

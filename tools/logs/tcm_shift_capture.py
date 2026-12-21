@@ -263,9 +263,7 @@ def read_trc(
     trace = peak_trc_audit.load_trace(path)
     if watch_session is None:
         watch_session = can_telemetry.load_watch_sidecar(path)
-    model = DashboardModel(
-        can_id=can_id, tick_divisor=tick_divisor, watch_session=watch_session
-    )
+    model = DashboardModel(can_id=can_id, tick_divisor=tick_divisor, watch_session=watch_session)
     snapshots: list[Snapshot] = []
     tcm: list[TcmFrame] = []
     selector_frames: list[tuple[float, int]] = []
@@ -343,7 +341,8 @@ def read_trc(
             raise ValueError(f"{path}: the capture spans more than one producer run")
         transition_source = (
             snapshot.watch_fields
-            if watch_session is not None and any(s.name == TRANSITION_FIELD for s in watch_session.slots)
+            if watch_session is not None
+            and any(s.name == TRANSITION_FIELD for s in watch_session.slots)
             else raw
         )
         snapshots.append(
@@ -366,9 +365,7 @@ def read_trc(
     passes = join_passes(snapshots, ecu)
     if "app1_raw" not in model.raw and "app1_raw" not in model.watch_raw:
         pedal_by_tick = {
-            item.snapshot.tick: item.pedal_word
-            for item in passes
-            if item.pedal_word is not None
+            item.snapshot.tick: item.pedal_word for item in passes if item.pedal_word is not None
         }
         snapshots = [
             replace(snap, app1_raw=pedal_by_tick.get(snap.tick, snap.app1_raw))

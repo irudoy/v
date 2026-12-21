@@ -25,21 +25,21 @@ TAIL_SENTINEL_OFFSET = 46
 CONFIG_SIZE = 48
 
 # Fixed firmware policy constants (10.24 ms scheduler ticks unless noted).
-HOLD_TICKS = 50            # ~0.51 s RESUME/ACCEL hold to toggle ON/OFF
-REARM_TICKS = 100          # ~1.02 s delay before re-entering ACTIVE
-COOLDOWN_TICKS = 150       # ~1.54 s trim-freeze flush after RAMP_OUT
-MIL_FLASH_TICKS = 30       # ~0.31 s MIL confirmation pulse on toggle
-MIN_RPM_NATIVE = 32        # 400 RPM (12.5 RPM/count)
-MAX_RPM_NATIVE = 240       # 3000 RPM (12.5 RPM/count)
-AIR_CAP_NATIVE = 500       # raw 0xFFFF122A ceiling (below stock 567 ETC cap)
-AIR_RAMP_IN_STEP = 4       # raw counts per tick
-AIR_RAMP_OUT_STEP = 6      # raw counts per tick
-Q_RATE_LIMIT = 8           # 1/256 cut-fraction counts per tick
+HOLD_TICKS = 50  # ~0.51 s RESUME/ACCEL hold to toggle ON/OFF
+REARM_TICKS = 100  # ~1.02 s delay before re-entering ACTIVE
+COOLDOWN_TICKS = 150  # ~1.54 s trim-freeze flush after RAMP_OUT
+MIL_FLASH_TICKS = 30  # ~0.31 s MIL confirmation pulse on toggle
+MIN_RPM_NATIVE = 32  # 400 RPM (12.5 RPM/count)
+MAX_RPM_NATIVE = 240  # 3000 RPM (12.5 RPM/count)
+AIR_CAP_NATIVE = 500  # raw 0xFFFF122A ceiling (below stock 567 ETC cap)
+AIR_RAMP_IN_STEP = 4  # raw counts per tick
+AIR_RAMP_OUT_STEP = 6  # raw counts per tick
+Q_RATE_LIMIT = 8  # 1/256 cut-fraction counts per tick
 
-MIN_IGN_CMD = 75           # +35 deg BTDC (110 - raw)
-MAX_IGN_CMD = 120          # -10 deg BTDC (110 - raw)
-MAX_Q_LIMIT = 217          # ~84.8% (at least 1 fired cylinder per 6-event cycle)
-DEFAULT_Q_MAX = 192        # 75.0% global default cut-fraction cap
+MIN_IGN_CMD = 75  # +35 deg BTDC (110 - raw)
+MAX_IGN_CMD = 120  # -10 deg BTDC (110 - raw)
+MAX_Q_LIMIT = 217  # ~84.8% (at least 1 fired cylinder per 6-event cycle)
+DEFAULT_Q_MAX = 192  # 75.0% global default cut-fraction cap
 QUIET_EVENTS_THRESHOLD = 14
 
 STATUS_ACTIVE_ACTUATING = 0x01
@@ -83,9 +83,9 @@ class AbortReason(IntEnum):
 
 @dataclass(frozen=True)
 class SlotConfig:
-    target_rpm_native: int = 56     # 700 RPM (12.5 RPM/count)
-    air_add_native: int = 180       # raw 0xFFFF122A counts
-    fixed_ign_cmd: int = 100        # 110 - 100 = +10 deg BTDC
+    target_rpm_native: int = 56  # 700 RPM (12.5 RPM/count)
+    air_add_native: int = 180  # raw 0xFFFF122A counts
+    fixed_ign_cmd: int = 100  # 110 - 100 = +10 deg BTDC
     reserved: int = 0
 
     def to_bytes(self) -> bytes:
@@ -168,14 +168,10 @@ class Calibration:
     def from_bytes(cls, data: bytes) -> "Calibration":
         if len(data) != CONFIG_SIZE:
             raise ValueError(f"RICF record must be {CONFIG_SIZE} bytes")
-        magic, schema, enabled_maps, q_max, reserved_byte = struct.unpack(
-            ">4sBBBB", data[:8]
-        )
+        magic, schema, enabled_maps, q_max, reserved_byte = struct.unpack(">4sBBBB", data[:8])
         if magic != MAGIC or schema != SCHEMA_VERSION or reserved_byte != 0:
             raise ValueError("invalid RICF magic, schema_version, or reserved byte")
-        kp, ki, head_sentinel, reserved_head = struct.unpack(
-            ">HHHH", data[8:SLOTS_OFFSET]
-        )
+        kp, ki, head_sentinel, reserved_head = struct.unpack(">HHHH", data[8:SLOTS_OFFSET])
         if head_sentinel != SENTINEL or reserved_head != 0:
             raise ValueError("invalid RICF header sentinel or reserved word")
         (tail_sentinel,) = struct.unpack(
@@ -248,16 +244,16 @@ class RotatorState:
 
 @dataclass(frozen=True)
 class TickInputs:
-    current_map_slot: int         # 0..4 (0-based index from 0xFFFF5D00)
+    current_map_slot: int  # 0..4 (0-based index from 0xFFFF5D00)
     ascd_main_on: bool
-    rl_phase: int                 # 0 = IDLE
+    rl_phase: int  # 0 = IDLE
     menu_open: bool
-    resume_accel_held: bool       # u8[0xFFFF2A85] == 0x10
+    resume_accel_held: bool  # u8[0xFFFF2A85] == 0x10
     stationary_ok: bool
     pedal_pressed: bool
     brake_pressed: bool
     pn_ok: bool
-    rpm_native: int               # u16[0xFFFF11F4]
+    rpm_native: int  # u16[0xFFFF11F4]
     p0335_fault: bool
 
 
@@ -358,10 +354,7 @@ def step_tick(
 
     # Button handling: RESUME/ACCEL ignored while menu is open or MAIN is ON.
     btn_eligible = (
-        inp.resume_accel_held
-        and not inp.menu_open
-        and not inp.ascd_main_on
-        and inp.rl_phase == 0
+        inp.resume_accel_held and not inp.menu_open and not inp.ascd_main_on and inp.rl_phase == 0
     )
     if not inp.resume_accel_held:
         state.btn_latched = 0
@@ -417,7 +410,9 @@ def step_tick(
         if not inp.menu_open and slot_from_ms != state.active_slot:
             target_slot = slot_from_ms
 
-        reason = AbortReason.USER_TOGGLE_OFF if toggle_event else _check_gates(cal, target_slot, inp)
+        reason = (
+            AbortReason.USER_TOGGLE_OFF if toggle_event else _check_gates(cal, target_slot, inp)
+        )
         if reason != AbortReason.NONE:
             state.phase = Phase.RAMP_OUT
             state.abort_reason = reason

@@ -110,11 +110,7 @@ def crc16_ccitt_false_update(crc: int, data: bytes) -> int:
     for byte in bytes(data):
         value ^= byte << 8
         for _ in range(8):
-            value = (
-                ((value << 1) ^ 0x1021) & 0xFFFF
-                if value & 0x8000
-                else (value << 1) & 0xFFFF
-            )
+            value = ((value << 1) ^ 0x1021) & 0xFFFF if value & 0x8000 else (value << 1) & 0xFFFF
     return value
 
 
@@ -202,13 +198,15 @@ def build_map_prep(
         raise ValueError(f"24-bit rom_addr out of range: {rom_addr:#x}")
     if not (0 <= flags <= 0xFF):
         raise ValueError(f"flags out of range: {flags:#x}")
-    args = bytes((
-        slot,
-        (rom_addr >> 16) & 0xFF,
-        (rom_addr >> 8) & 0xFF,
-        rom_addr & 0xFF,
-        flags,
-    ))
+    args = bytes(
+        (
+            slot,
+            (rom_addr >> 16) & 0xFF,
+            (rom_addr >> 8) & 0xFF,
+            rom_addr & 0xFF,
+            flags,
+        )
+    )
     return encode_request(Opcode.LT_MAP_PREP, args)
 
 

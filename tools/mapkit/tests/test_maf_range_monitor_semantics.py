@@ -83,8 +83,8 @@ def test_exact_aggregator_dispatches_p0101_and_p010b() -> None:
     rom = ROM_PATH.read_bytes()
 
     assert struct.unpack_from(">I", rom, 0x8100C)[0] == 0x0007D8B8
-    assert rom[0x80FB6 : 0x80FBE] == bytes.fromhex("d215e3ba420b643c")
-    assert rom[0x80FDC : 0x80FE2] == bytes.fromhex("d20b420be407")
+    assert rom[0x80FB6:0x80FBE] == bytes.fromhex("d215e3ba420b643c")
+    assert rom[0x80FDC:0x80FE2] == bytes.fromhex("d20b420be407")
 
     assert struct.unpack_from(">H", rom, 0x19C18 + 6)[0] == 0x0101
     assert struct.unpack_from(">H", rom, 0x193B4 + 6)[0] == 0x010B

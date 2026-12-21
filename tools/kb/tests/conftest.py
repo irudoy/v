@@ -60,7 +60,7 @@ def reuse_kb_source_parses(request, _session_source_parse_cache):
     with pytest.MonkeyPatch.context() as patch:
         cache.install(patch)
         yield cache
-    results = getattr(request.config, '_kb_source_parse_cache_stats', [])
+    results = getattr(request.config, "_kb_source_parse_cache_stats", [])
     results.append(dict(module=request.node.nodeid, cold_start=cold_start, final=cache.stats()))
     request.config._kb_source_parse_cache_stats = results
 
@@ -73,8 +73,8 @@ def _isolated_function_cache(monkeypatch, module, name, public=None):
     with monkeypatch.context() as patch:
         patch.setattr(module, name, local)
         if public is not None:
-            patch.setattr(public, 'cache_clear', local.cache_clear)
-            patch.setattr(public, 'cache_info', local.cache_info)
+            patch.setattr(public, "cache_clear", local.cache_clear)
+            patch.setattr(public, "cache_info", local.cache_info)
         try:
             yield
         finally:
@@ -83,17 +83,17 @@ def _isolated_function_cache(monkeypatch, module, name, public=None):
 
 @pytest.fixture
 def isolated_compiler_cache(monkeypatch):
-    with _isolated_function_cache(monkeypatch, compile, '_cached', compile.cached):
+    with _isolated_function_cache(monkeypatch, compile, "_cached", compile.cached):
         yield
 
 
 @pytest.fixture
 def isolated_literal_pair_cache(monkeypatch):
-    with _isolated_function_cache(monkeypatch, derive, '_literal_pairs', derive.literal_pairs):
+    with _isolated_function_cache(monkeypatch, derive, "_literal_pairs", derive.literal_pairs):
         yield
 
 
 @pytest.fixture
 def isolated_match_cache(monkeypatch):
-    with _isolated_function_cache(monkeypatch, match, '_code'):
+    with _isolated_function_cache(monkeypatch, match, "_code"):
         yield

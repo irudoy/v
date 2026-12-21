@@ -53,7 +53,8 @@ def _consumed_cuts(samples, start, end, failures):
     gap, or when an interval owes too many cuts for the 8-bit counter.
     """
     chain = [
-        index for index, sample in enumerate(samples)
+        index
+        for index, sample in enumerate(samples)
         if sample.consumed_q_sum is not None and sample.cut_requests is not None
     ]
     before = next((index for index in reversed(chain) if index < start), None)
@@ -68,18 +69,19 @@ def _consumed_cuts(samples, start, end, failures):
         if not _contiguous(samples, left, right):
             complete = False
             continue
-        owed = ((samples[right].consumed_q_sum - samples[left].consumed_q_sum)
-                & 0xFFFFFFFF) / rolling_launch.U_ONE
+        owed = (
+            (samples[right].consumed_q_sum - samples[left].consumed_q_sum) & 0xFFFFFFFF
+        ) / rolling_launch.U_ONE
         cuts = (samples[right].cut_requests - samples[left].cut_requests) & 0xFF
         if owed + rolling_launch.SPARK_CYLINDER_COUNT >= 0x100:
             complete = False
             continue
-        if not owed - rolling_launch.SPARK_CYLINDER_COUNT < cuts < (
-            owed + rolling_launch.SPARK_CYLINDER_COUNT
+        if (
+            not owed - rolling_launch.SPARK_CYLINDER_COUNT
+            < cuts
+            < (owed + rolling_launch.SPARK_CYLINDER_COUNT)
         ):
-            failures.append(
-                (samples[right].tick, f"cut requests {cuts}, owed {owed:.3f}")
-            )
+            failures.append((samples[right].tick, f"cut requests {cuts}, owed {owed:.3f}"))
         owed_total += owed
         requested += cuts
     if not complete or len(members) < 2:
@@ -133,7 +135,7 @@ def _release_cuts(samples, end, failures, *, kind=None, abort_reason=None):
         and _contiguous(samples, last, last + 1)
     ):
         last += 1
-    for sample in samples[release:last + 1]:
+    for sample in samples[release : last + 1]:
         if sample.cut_fraction is not None and sample.cut_fraction:
             failures.append(
                 (sample.tick, f"cut fraction {sample.cut_fraction} after the accepted release")
@@ -142,7 +144,7 @@ def _release_cuts(samples, end, failures, *, kind=None, abort_reason=None):
     if previous is None or last == release:
         return None
     cuts = 0
-    for sample in samples[release + 1:last + 1]:
+    for sample in samples[release + 1 : last + 1]:
         if sample.cut_requests is None:
             continue
         step = (sample.cut_requests - previous) & 0xFF
@@ -230,14 +232,14 @@ def _speed_sources(samples, start, end, calibration, timing, failures):
             for _time, data in bus.between(time - window, time)
             if len(data) >= 6
         ]
-        if not any(
-            word != 0xFFFF and word // 10 == sample.speed_sample for word in words
-        ):
-            failures.append((
-                sample.tick,
-                f"speed sample {sample.speed_sample} matches no valid 0x284"
-                f" frame of the {window:.0f} ms before the snapshot",
-            ))
+        if not any(word != 0xFFFF and word // 10 == sample.speed_sample for word in words):
+            failures.append(
+                (
+                    sample.tick,
+                    f"speed sample {sample.speed_sample} matches no valid 0x284"
+                    f" frame of the {window:.0f} ms before the snapshot",
+                )
+            )
     return checked
 
 
@@ -265,26 +267,29 @@ def _current_run(samples, start, end, calibration, timing=None):
     kind = kinds.pop() if len(kinds) == 1 else None
     rpm = kind == rolling_launch.Branch.STATIONARY
     slot = run_slot(samples, start, end, calibration)
-    trims = (slot.stationary_trim,) if rpm else (
-        (slot.rolling_trim,) if kind is not None
-        else (slot.stationary_trim, slot.rolling_trim)
+    trims = (
+        (slot.stationary_trim,)
+        if rpm
+        else (
+            (slot.rolling_trim,) if kind is not None else (slot.stationary_trim, slot.rolling_trim)
+        )
     )
-    efficiencies = {
-        calibration.table.at(trim)
-        for trim in range(max(trims) + 1)
-    }
+    efficiencies = {calibration.table.at(trim) for trim in range(max(trims) + 1)}
     law_ticks = actuation_ticks = input_ticks = floor_ticks = 0
     targets = set()
     if kind == rolling_launch.Branch.ROLLING:
         replayed, law_ticks, _bounds = _replay(
-            samples, start, end, calibration, slot,
-            error="control_error", fraction="law_output",
+            samples,
+            start,
+            end,
+            calibration,
+            slot,
+            error="control_error",
+            fraction="law_output",
         )
         failures.extend(replayed)
     published_rpm_targets = {
-        sample.selected_target
-        for sample in run
-        if sample.selected_target is not None
+        sample.selected_target for sample in run if sample.selected_target is not None
     }
     rpm_target = (
         next(iter(published_rpm_targets))
@@ -296,7 +301,9 @@ def _current_run(samples, start, end, calibration, timing=None):
         if rpm and sample.control_error is not None:
             coordinate = sample.control_error + rpm_target
             if not sample.rpm_low <= coordinate <= sample.rpm_high:
-                failures.append((tick, f"RPM error {sample.control_error} off the stock engine speed"))
+                failures.append(
+                    (tick, f"RPM error {sample.control_error} off the stock engine speed")
+                )
             if sample.law_output is not None:
                 law_ticks += 1
                 model = rolling_launch.rpm_fraction(
@@ -320,7 +327,8 @@ def _current_run(samples, start, end, calibration, timing=None):
                         sample.stock_command
                         if sample.stock_command is not None
                         else stock_apc_command(sample.final_timing_raw)
-                    ) >= slot.floor_command
+                    )
+                    >= slot.floor_command
                 )
             ):
                 floor_ticks += 1
@@ -348,7 +356,9 @@ def _current_run(samples, start, end, calibration, timing=None):
             if sample.status & STATUS_INPUTS_MASK != STATUS_INPUTS_MASK:
                 failures.append((tick, "a speed input check fails in an ACTIVE snapshot"))
             if not ready_status_consistent(sample):
-                failures.append((tick, f"cut fraction {sample.cut_fraction} without an applied command"))
+                failures.append(
+                    (tick, f"cut fraction {sample.cut_fraction} without an applied command")
+                )
             if not rpm and sample.status & STATUS_BUTTON_MASK != 1 << STATUS_CANCEL_BIT:
                 failures.append((tick, "the accepted button is not CANCEL"))
         if sample.speed_sample is not None and sample.speed_sample > SPEED_SAMPLE_MAX:
@@ -367,13 +377,17 @@ def _current_run(samples, start, end, calibration, timing=None):
         if sample.rpm_sample is not None:
             checked = True
             if not sample.rpm_low <= sample.rpm_sample <= sample.rpm_high:
-                failures.append((tick, f"RPM sample {sample.rpm_sample} off the stock engine speed"))
+                failures.append(
+                    (tick, f"RPM sample {sample.rpm_sample} off the stock engine speed")
+                )
         if sample.stock_command is not None and sample.effective_command is not None:
             checked = True
             stock = sample.stock_command
             clipped = max(stock, min(stock + max(trims), slot.floor_command))
             if sample.effective_command not in (stock, clipped):
-                failures.append((tick, f"effective command {sample.effective_command}, stock {stock}"))
+                failures.append(
+                    (tick, f"effective command {sample.effective_command}, stock {stock}")
+                )
         input_ticks += checked
     if len(targets) > 1:
         failures.append((samples[start].tick, "the target changes in the run"))
@@ -381,10 +395,7 @@ def _current_run(samples, start, end, calibration, timing=None):
     if targets:
         # The Stationary target is fixed for the run (either the map slot or live-adjusted).
         target_check = "checked" if rpm else "unchecked"
-        capture = (
-            _cancel_capture(samples, start)
-            if kind == rolling_launch.Branch.ROLLING else None
-        )
+        capture = _cancel_capture(samples, start) if kind == rolling_launch.Branch.ROLLING else None
         if capture is not None and calibration.target_speed_offset is not None:
             low, high, target_check = capture
             offset = calibration.target_speed_offset
@@ -392,11 +403,13 @@ def _current_run(samples, start, end, calibration, timing=None):
             captured = str(low) if low == high else f"{low}..{high}"
             for target in sorted(targets):
                 if not bounds[0] <= target <= bounds[1]:
-                    failures.append((
-                        samples[start].tick,
-                        f"SPEED target {target}, CANCEL capture {captured}"
-                        f" plus offset {offset}",
-                    ))
+                    failures.append(
+                        (
+                            samples[start].tick,
+                            f"SPEED target {target}, CANCEL capture {captured}"
+                            f" plus offset {offset}",
+                        )
+                    )
     speed_source_ticks = _speed_sources(samples, start, end, calibration, timing, failures)
     speeds = [
         sample.speed_kmh * 10 - sample.control_error
@@ -407,18 +420,12 @@ def _current_run(samples, start, end, calibration, timing=None):
     if calibration.hold:
         requested, owed = _consumed_cuts(samples, start, end, failures)
     abort_reason = _abort_reason(samples, end)
-    release_cuts = _release_cuts(
-        samples, end, failures, kind=kind, abort_reason=abort_reason
-    )
+    release_cuts = _release_cuts(samples, end, failures, kind=kind, abort_reason=abort_reason)
     veto = veto_check(samples, start, end, calibration)
     regulation = None
     if veto is not None and kind is not None:
-        target = rpm_target if rpm else (
-            next(iter(targets)) if len(targets) == 1 else None
-        )
-        regulation = run_regulation(
-            samples, start, end, kind, target, veto.classified_ticks
-        )
+        target = rpm_target if rpm else (next(iter(targets)) if len(targets) == 1 else None)
+        regulation = run_regulation(samples, start, end, kind, target, veto.classified_ticks)
     return HoldRun(
         start_tick=samples[start].tick,
         end_tick=samples[end].tick,
@@ -426,8 +433,7 @@ def _current_run(samples, start, end, calibration, timing=None):
         law_ticks=law_ticks,
         failures=tuple(sorted(set(failures))),
         target_speed=(
-            (min(speeds), max(speeds))
-            if speeds and kind == rolling_launch.Branch.ROLLING else None
+            (min(speeds), max(speeds)) if speeds and kind == rolling_launch.Branch.ROLLING else None
         ),
         requested_cuts=requested,
         owed=owed,
@@ -457,20 +463,19 @@ def audit_hold(samples, calibration, timing=None) -> tuple[HoldRun, ...]:
     samples = list(samples)
     if not any(sample.phase is not None for sample in samples):
         raise ValueError("the capture carries no Rolling Launch phase")
-    step = math.gcd(
-        *(after.tick - before.tick for before, after in zip(samples, samples[1:]))
-    )
+    step = math.gcd(*(after.tick - before.tick for before, after in zip(samples, samples[1:])))
     if step > 1:
         raise ValueError(
-            f"the snapshots step by {step} ticks; the hold audit needs one"
-            " snapshot per tick"
+            f"the snapshots step by {step} ticks; the hold audit needs one snapshot per tick"
         )
     if calibration.table is None:
         audit_run = _run
         views = HISTORICAL_VIEWS
     else:
+
         def audit_run(samples, start, end, calibration):
             return _current_run(samples, start, end, calibration, timing)
+
         views = CURRENT_VIEWS
     active = rolling_launch.Phase.ACTIVE
     runs = []
@@ -487,8 +492,7 @@ def audit_hold(samples, calibration, timing=None) -> tuple[HoldRun, ...]:
         ):
             index += 1
         runs.append(
-            _gap_run(samples, start, index, views)
-            or audit_run(samples, start, index, calibration)
+            _gap_run(samples, start, index, views) or audit_run(samples, start, index, calibration)
         )
         index += 1
     return tuple(runs)

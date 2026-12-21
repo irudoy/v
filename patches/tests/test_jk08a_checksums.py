@@ -5,24 +5,9 @@ from patches import jk08a_checksums as checksums
 
 
 ROOT = Path(__file__).resolve().parents[2]
-STOCK = (
-    ROOT
-    / "rom-images"
-    / "23710-JK08A"
-    / "1JK08A-20260726-stock.bin"
-)
-JK00A_STOCK = (
-    ROOT
-    / "rom-images"
-    / "23710-JK00A"
-    / "1JK00A-20260804-stock.bin"
-)
-JK03B_STOCK = (
-    ROOT
-    / "rom-images"
-    / "23710-JK03B"
-    / "1JK03B-20260804-stock.bin"
-)
+STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
+JK00A_STOCK = ROOT / "rom-images" / "23710-JK00A" / "1JK00A-20260804-stock.bin"
+JK03B_STOCK = ROOT / "rom-images" / "23710-JK03B" / "1JK03B-20260804-stock.bin"
 
 
 class Jk08aChecksumsTest(unittest.TestCase):
@@ -91,9 +76,7 @@ class Jk08aChecksumsTest(unittest.TestCase):
         self.assertEqual(checksums.recalculate(self.stock), self.stock)
 
     def test_wrong_image_size_is_rejected(self):
-        with self.assertRaisesRegex(
-            checksums.ChecksumError, "expected 1048576"
-        ):
+        with self.assertRaisesRegex(checksums.ChecksumError, "expected 1048576"):
             checksums.verify(self.stock[:-1])
 
 

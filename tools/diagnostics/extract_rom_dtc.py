@@ -89,9 +89,7 @@ def extract_one(
     image_path = ROM_IMAGES / registry_row["path"]
     actual_sha = sha256_file(image_path)
     if actual_sha != registry_row["sha256"]:
-        raise CatalogError(
-            f"{image_path}: SHA-256 {actual_sha}, expected {registry_row['sha256']}"
-        )
+        raise CatalogError(f"{image_path}: SHA-256 {actual_sha}, expected {registry_row['sha256']}")
     data = image_path.read_bytes()
 
     start = int(layout["descriptor_start"])
@@ -117,13 +115,10 @@ def extract_one(
         raw = int.from_bytes(record[code_offset : code_offset + 2], "big")
         code = decode_dtc(raw)
         pointer_addr = pointer_start + index * pointer_size
-        attribute_addr = int.from_bytes(
-            data[pointer_addr : pointer_addr + pointer_size], "big"
-        )
+        attribute_addr = int.from_bytes(data[pointer_addr : pointer_addr + pointer_size], "big")
         if attribute_addr + attribute_size > len(data):
             raise CatalogError(
-                f"{rom}[{index}]: attribute pointer 0x{attribute_addr:08x} "
-                "is outside the image"
+                f"{rom}[{index}]: attribute pointer 0x{attribute_addr:08x} is outside the image"
             )
         attribute = data[attribute_addr : attribute_addr + attribute_size]
         rows.append(
@@ -147,9 +142,7 @@ def extract_one(
 
     unique = len({row["code"] for row in rows})
     if unique != expected_unique:
-        raise CatalogError(
-            f"{rom}: {unique} unique DTC codes, expected {expected_unique}"
-        )
+        raise CatalogError(f"{rom}: {unique} unique DTC codes, expected {expected_unique}")
     return rows
 
 
@@ -230,7 +223,9 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("--layouts", type=Path, default=DEFAULT_LAYOUTS)
     result.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    result.add_argument("--check", action="store_true", help="validate and byte-compare outputs without writing")
+    result.add_argument(
+        "--check", action="store_true", help="validate and byte-compare outputs without writing"
+    )
     return result
 
 
@@ -239,8 +234,11 @@ def main() -> int:
     try:
         rows = build(args.layouts)
         if args.check:
-            check_projection(args.output.parent, rows,
-                             lambda output, rows: write(output / args.output.name, rows))
+            check_projection(
+                args.output.parent,
+                rows,
+                lambda output, rows: write(output / args.output.name, rows),
+            )
     except (OSError, KeyError, CatalogError, tomllib.TOMLDecodeError) as error:
         print(error, file=sys.stderr)
         return 1
@@ -249,8 +247,7 @@ def main() -> int:
         by_rom.setdefault(str(row["rom"]), []).append(row)
     for rom, items in sorted(by_rom.items()):
         print(
-            f"{rom}: descriptors={len(items)}, "
-            f"unique_codes={len({item['code'] for item in items})}"
+            f"{rom}: descriptors={len(items)}, unique_codes={len({item['code'] for item in items})}"
         )
     if not args.check:
         write(args.output, rows)

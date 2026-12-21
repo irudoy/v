@@ -38,11 +38,17 @@ from tools.romviz.patch_layer_projected import add_projected_address_profile
 
 def _resolve_deferred_bindings(builder):
     """Resolve deferred hook -> payload/stock/site and DID -> RAM edges."""
-    all_ram_ranges = [
-        entry for ranges in builder.ram_ranges_by_patch.values() for entry in ranges
-    ]
+    all_ram_ranges = [entry for ranges in builder.ram_ranges_by_patch.values() for entry in ranges]
 
-    for hook_id, address, stock_val, repl_val, patch_id, status, source_name in builder.deferred_hooks:
+    for (
+        hook_id,
+        address,
+        stock_val,
+        repl_val,
+        patch_id,
+        status,
+        source_name,
+    ) in builder.deferred_hooks:
         if isinstance(repl_val, int):
             target_id = builder.code_by_entry.get(repl_val) or builder.ram_by_start.get(repl_val)
             if target_id is None:
@@ -51,7 +57,15 @@ def _resolve_deferred_bindings(builder):
                         target_id = ram_id
                         break
             if target_id is None:
-                for start, end, container_id, _st, _roms, _pl, _src in builder.flash_containers_by_patch.get(patch_id, ()):
+                for (
+                    start,
+                    end,
+                    container_id,
+                    _st,
+                    _roms,
+                    _pl,
+                    _src,
+                ) in builder.flash_containers_by_patch.get(patch_id, ()):
                     if start <= repl_val < end:
                         target_id = container_id
                         break
@@ -118,7 +132,9 @@ def _resolve_deferred_bindings(builder):
             )
 
     for did_id, target_addr, patch_id, status, source_name in builder.deferred_dids:
-        for ram_start, ram_end, ram_id in builder.ram_ranges_by_patch.get(patch_id, ()) or all_ram_ranges:
+        for ram_start, ram_end, ram_id in (
+            builder.ram_ranges_by_patch.get(patch_id, ()) or all_ram_ranges
+        ):
             if ram_start <= target_addr < ram_end:
                 builder.add_edge(
                     did_id,
@@ -190,7 +206,8 @@ def _enrich_published_definitions(builder, manifest, rom_size, root):
                                 status=st,
                                 roms=rms,
                                 label=axis["name"] or f"Custom axis {_hex(axis_addr)}",
-                                full_label=axis["name"] or f"{p_label}: Custom axis {_hex(axis_addr)}",
+                                full_label=axis["name"]
+                                or f"{p_label}: Custom axis {_hex(axis_addr)}",
                                 start=axis_addr,
                                 end=min(rom_size, axis_addr + axis["size"]),
                                 space="flash",
@@ -225,9 +242,15 @@ def _enrich_published_definitions(builder, manifest, rom_size, root):
                 break
             matching_switches = [item["id"] for item in builder.switches_by_start.get(start, ())]
             # Keep the container's own patchNodeId pointing to the container itself.
-            linked_ids = builder.link_address_objects(param_id, matching_switches) if matching_switches else []
+            linked_ids = (
+                builder.link_address_objects(param_id, matching_switches)
+                if matching_switches
+                else []
+            )
             container_obj = builder.object_by_id.get(c_id)
-            fallback_obj_id = linked_ids[0] if linked_ids else (c_id if container_obj is not None else None)
+            fallback_obj_id = (
+                linked_ids[0] if linked_ids else (c_id if container_obj is not None else None)
+            )
             node = {
                 "id": param_id,
                 "kind": "patch-parameter",
@@ -246,7 +269,9 @@ def _enrich_published_definitions(builder, manifest, rom_size, root):
                 "space": "flash",
                 "exactExtent": True,
                 "source": def_source,
-                "description": f"Editor parameter published under {entry['category']}." if entry["category"] else "Published patch editor parameter.",
+                "description": f"Editor parameter published under {entry['category']}."
+                if entry["category"]
+                else "Published patch editor parameter.",
                 "addressObjectId": fallback_obj_id,
                 "addressObjectIds": linked_ids or ([fallback_obj_id] if fallback_obj_id else []),
                 "meta": {
@@ -314,7 +339,9 @@ def build_patch_layer(
             continue
 
         if spec_kind != "address-profile":
-            builder.register_patch(patch_id, patch_label, spec_kind, status, roms, display_path(path))
+            builder.register_patch(
+                patch_id, patch_label, spec_kind, status, roms, display_path(path)
+            )
 
         if spec_kind == "layout":
             add_layout_patch(
@@ -366,19 +393,27 @@ def build_patch_layer(
     for status in PROFILE_ORDER:
         if status not in present_statuses:
             continue
-        profiles.append({
-            "id": status,
-            "label": PROFILE_LABELS.get(status, _humanize(status)),
-            "hasPatches": True,
-            "patches": [item["id"] for item in builder.patches_meta if item["status"] == status],
-        })
+        profiles.append(
+            {
+                "id": status,
+                "label": PROFILE_LABELS.get(status, _humanize(status)),
+                "hasPatches": True,
+                "patches": [
+                    item["id"] for item in builder.patches_meta if item["status"] == status
+                ],
+            }
+        )
     for status in sorted(present_statuses - set(PROFILE_ORDER)):
-        profiles.append({
-            "id": status,
-            "label": _humanize(status),
-            "hasPatches": True,
-            "patches": [item["id"] for item in builder.patches_meta if item["status"] == status],
-        })
+        profiles.append(
+            {
+                "id": status,
+                "label": _humanize(status),
+                "hasPatches": True,
+                "patches": [
+                    item["id"] for item in builder.patches_meta if item["status"] == status
+                ],
+            }
+        )
 
     default_profile = (
         "composed"

@@ -83,9 +83,7 @@ def pytest_collection_modifyitems(items):
             and issubclass(cls, unittest.TestCase)
             and getattr(cls.setUpClass, "__func__", None) is not base_setup
         ):
-            item.add_marker(
-                pytest.mark.xdist_group(f"class:{cls.__module__}.{cls.__qualname__}")
-            )
+            item.add_marker(pytest.mark.xdist_group(f"class:{cls.__module__}.{cls.__qualname__}"))
 
 
 @pytest.hookimpl(wrapper=True)
@@ -114,9 +112,7 @@ def pytest_runtest_protocol(item):
     timeout = item.config.stash.get(TIMEOUT, 0)
     if not timeout or item.get_closest_marker("slow") is not None:
         return (yield)
-    faulthandler.dump_traceback_later(
-        timeout, file=item.config.stash[STDERR], exit=True
-    )
+    faulthandler.dump_traceback_later(timeout, file=item.config.stash[STDERR], exit=True)
     try:
         return (yield)
     finally:

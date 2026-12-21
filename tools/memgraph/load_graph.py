@@ -18,7 +18,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rom_sources  # noqa: E402
 
 
-
 def read_csv(path):
     with open(path, newline="") as f:
         return list(csv.DictReader(f))
@@ -26,7 +25,7 @@ def read_csv(path):
 
 def _chunks(rows, size=5000):
     for start in range(0, len(rows), size):
-        yield rows[start:start + size]
+        yield rows[start : start + size]
 
 
 def load(driver, rom, outdir, names):
@@ -130,7 +129,6 @@ def load(driver, rom, outdir, names):
         )
         for r in rows:
             print(f"  c={r['c']:>5}  n={r['n']:>4}  {', '.join(r['sample'])}")
-
 
 
 def main():

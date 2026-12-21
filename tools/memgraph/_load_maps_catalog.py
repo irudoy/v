@@ -21,19 +21,38 @@ import rom_sources  # noqa: E402
 ROM_LO = 0x1000
 ROM_HI = 0x180000
 
-FAMILIES = ("explicit", "implicit", "implicit-2d")   # access models understood by the census
-IMPLICIT = ("implicit", "implicit-2d")        # families whose axes are arithmetic
-ROLES = ("table", "threshold", "dead")        # base role in calibration
-LEVELS = ("pattern", "candidate", "code", "silicon")   # section 5 confidence ladder
-AXIS_KINDS = ("rpm", "load", "temp", "raw")   # axis semantics and Stage 5 match key
+FAMILIES = ("explicit", "implicit", "implicit-2d")  # access models understood by the census
+IMPLICIT = ("implicit", "implicit-2d")  # families whose axes are arithmetic
+ROLES = ("table", "threshold", "dead")  # base role in calibration
+LEVELS = ("pattern", "candidate", "code", "silicon")  # section 5 confidence ladder
+AXIS_KINDS = ("rpm", "load", "temp", "raw")  # axis semantics and Stage 5 match key
 FINDING_FIELDS = [
-    "addr", "family", "width", "height", "storagetype", "accessor",
-    "confidence", "evidence", "role", "semantics", "units", "scale_expr",
-    "to_byte", "scale_conf", "scale_evidence", "note",
+    "addr",
+    "family",
+    "width",
+    "height",
+    "storagetype",
+    "accessor",
+    "confidence",
+    "evidence",
+    "role",
+    "semantics",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+    "scale_evidence",
+    "note",
 ]
 AXIS_FIELDS = [
-    "addr", "kind", "units", "scale_expr", "to_byte", "scale_conf",
-    "scale_evidence", "note",
+    "addr",
+    "kind",
+    "units",
+    "scale_expr",
+    "to_byte",
+    "scale_conf",
+    "scale_evidence",
+    "note",
 ]
 
 # Scaling-expression vocabulary: constants, x, and arithmetic. Nothing broader is needed
@@ -119,23 +138,31 @@ def read_registry(path):
             # One shift kernel indexes both inputs, so both axes share its point count
             # and step, and the finisher reads the element.
             if e["height"] != e["width"]:
-                sys.exit(f"{path}: implicit-2d entry {w}: one kernel indexes both inputs, "
-                         f"so its axes have one point count")
+                sys.exit(
+                    f"{path}: implicit-2d entry {w}: one kernel indexes both inputs, "
+                    f"so its axes have one point count"
+                )
             if not e["storagetype"]:
-                sys.exit(f"{path}: implicit-2d entry {w} lacks an element type: its finisher "
-                         f"reads it")
+                sys.exit(
+                    f"{path}: implicit-2d entry {w} lacks an element type: its finisher reads it"
+                )
         else:
             if e["step"]:
                 sys.exit(f"{path}: explicit entry {w}: an array axis has no step")
             if not e["storagetype"]:
-                sys.exit(f"{path}: explicit entry {w} lacks an element type: a 1D entry "
-                         f"reads it directly and a 2D entry uses its finisher")
+                sys.exit(
+                    f"{path}: explicit entry {w} lacks an element type: a 1D entry "
+                    f"reads it directly and a 2D entry uses its finisher"
+                )
             if not e["axistype_x"]:
                 sys.exit(f"{path}: explicit entry {w} lacks an r5 axis element type")
             # Exactly 2D entries have an r6 axis; 1D code has no second search.
             if bool(e["axistype_y"]) != bool(e["height"]):
-                state = ("declared without a second axis" if e["axistype_y"]
-                         else "not declared for the second axis")
+                state = (
+                    "declared without a second axis"
+                    if e["axistype_y"]
+                    else "not declared for the second axis"
+                )
                 sys.exit(f"{path}: explicit entry {w}: r6 axis element is {state}")
     return reg
 
@@ -172,25 +199,39 @@ def read_censuses(outdir, reg, registry):
                     if r["wrapper"] not in known and rom_addr(r["df_r4"]):
                         unknown.setdefault(r["wrapper"], kernel)
                     continue
-                for c in ("family", "width", "height", "step", "storagetype",
-                          "axistype_x", "axistype_y"):
+                for c in (
+                    "family",
+                    "width",
+                    "height",
+                    "step",
+                    "storagetype",
+                    "axistype_x",
+                    "axistype_y",
+                ):
                     r[c] = e[c]
                 rows.append(r)
                 seen.add((kernel, r["wrapper"]))
     if unknown:
-        sys.exit("census found tables through an undeclared entry: "
-                 + ", ".join(f"{w} (core {k})" for w, k in sorted(unknown.items()))
-                 + f" - geometry is unknown; declare it in {os.path.basename(registry)}")
+        sys.exit(
+            "census found tables through an undeclared entry: "
+            + ", ".join(f"{w} (core {k})" for w, k in sorted(unknown.items()))
+            + f" - geometry is unknown; declare it in {os.path.basename(registry)}"
+        )
     idle = sorted(set(declared) - seen)
     if idle:
-        sys.exit("entry is declared but has no sites: "
-                 + ", ".join(f"{w} (core {k})" for k, w in idle))
-    extra = sorted(os.path.basename(p)
-                   for p in glob.glob(os.path.join(outdir, "accessors.*.csv"))
-                   if os.path.realpath(p) not in taken)
+        sys.exit(
+            "entry is declared but has no sites: " + ", ".join(f"{w} (core {k})" for k, w in idle)
+        )
+    extra = sorted(
+        os.path.basename(p)
+        for p in glob.glob(os.path.join(outdir, "accessors.*.csv"))
+        if os.path.realpath(p) not in taken
+    )
     if extra:
-        sys.exit(f"censuses outside the registry: {', '.join(extra)} - axis model is unknown; "
-                 f"declare entries in {os.path.basename(registry)}")
+        sys.exit(
+            f"censuses outside the registry: {', '.join(extra)} - axis model is unknown; "
+            f"declare entries in {os.path.basename(registry)}"
+        )
     return rows, taken
 
 
@@ -220,8 +261,14 @@ def geometry(e):
     """
     w = int(e["width"])
     h = int(e["height"]) if e["height"] else None
-    g = {"dims": 2 if h else 1, "width": w, "height": h, "step": None, "limit": None,
-         "storagetype": e["storagetype"] or None}
+    g = {
+        "dims": 2 if h else 1,
+        "width": w,
+        "height": h,
+        "step": None,
+        "limit": None,
+        "storagetype": e["storagetype"] or None,
+    }
     if e["family"] in IMPLICIT:
         g["step"] = int(e["step"])
         g["limit"] = (w - 1) * g["step"]
@@ -246,10 +293,12 @@ def check_dims(rows, declared):
         total[w] = total.get(w, 0) + 1
         if rom_addr(r["df_r6"]):
             with_y[w] = with_y.get(w, 0) + 1
-    bad = [f"{w}: registry {declared[w]}D, sites {2 if with_y.get(w, 0) * 2 > n else 1}D "
-           f"({with_y.get(w, 0)} of {n} with an axis in r6)"
-           for w, n in sorted(total.items())
-           if (2 if with_y.get(w, 0) * 2 > n else 1) != declared[w]]
+    bad = [
+        f"{w}: registry {declared[w]}D, sites {2 if with_y.get(w, 0) * 2 > n else 1}D "
+        f"({with_y.get(w, 0)} of {n} with an axis in r6)"
+        for w, n in sorted(total.items())
+        if (2 if with_y.get(w, 0) * 2 > n else 1) != declared[w]
+    ]
     if bad:
         sys.exit("entry dimensions differ from its sites: " + "; ".join(bad))
 
@@ -257,8 +306,8 @@ def check_dims(rows, declared):
 def build(rows):
     """Convert resolver censuses into calibration-layer nodes and relationships."""
     maps, axes, interps, accesses = {}, {}, {}, []
-    kernels = {}                                  # entry -> core (:KERNEL relationship)
-    dropped = 0                                   # r6 values at 1D entries are not axes
+    kernels = {}  # entry -> core (:KERNEL relationship)
+    dropped = 0  # r6 values at 1D entries are not axes
 
     for r in rows:
         kern, w, family = r["kernel"], r["wrapper"], r["family"]
@@ -267,12 +316,27 @@ def build(rows):
         # A fused entry is its own core: one node carries the geometry and no :KERNEL
         # relationship exists.
         if kern != w:
-            interps.setdefault(kern, {"addr": kern, "role": "kernel", "family": None,
-                                      "slot": "", "dims": None, "width": None,
-                                      "height": None, "step": None, "limit": None,
-                                      "storagetype": None})
-        interps.setdefault(w, dict(g, addr=w, role="fused" if kern == w else "wrapper",
-                                   family=family, slot=r["slot"]))
+            interps.setdefault(
+                kern,
+                {
+                    "addr": kern,
+                    "role": "kernel",
+                    "family": None,
+                    "slot": "",
+                    "dims": None,
+                    "width": None,
+                    "height": None,
+                    "step": None,
+                    "limit": None,
+                    "storagetype": None,
+                },
+            )
+        interps.setdefault(
+            w,
+            dict(
+                g, addr=w, role="fused" if kern == w else "wrapper", family=family, slot=r["slot"]
+            ),
+        )
         kernels[w] = kern
 
         # An axis is an object only in the explicit-axis model. A bank axis and both axes of
@@ -293,43 +357,93 @@ def build(rows):
         # in Stage 6. Axis length and element are not intrinsic facts: the entry clamp gives
         # point count and core code gives element type. Conflicting readers of one axis stop
         # loading here, like other geometry conflicts.
-        for a, n, k, el in ((ax, g["width"], r["k5"], r["axistype_x"]),
-                            (ay, g["height"], r["k6"], r["axistype_y"])):
+        for a, n, k, el in (
+            (ax, g["width"], r["k5"], r["axistype_x"]),
+            (ay, g["height"], r["k6"], r["axistype_y"]),
+        ):
             if a:
-                x = axes.setdefault(a, {"addr": a, "confidence": "pattern", "kind": "",
-                                        "units": "", "scale_expr": "", "to_byte": "",
-                                        "scale_conf": "", "scale_evidence": "", "note": "",
-                                        "len": n, "storagetype": el})
+                x = axes.setdefault(
+                    a,
+                    {
+                        "addr": a,
+                        "confidence": "pattern",
+                        "kind": "",
+                        "units": "",
+                        "scale_expr": "",
+                        "to_byte": "",
+                        "scale_conf": "",
+                        "scale_evidence": "",
+                        "note": "",
+                        "len": n,
+                        "storagetype": el,
+                    },
+                )
                 if x["storagetype"] != el:
-                    sys.exit(f"axis {a} is read by entries with different elements: "
-                             f"{x['storagetype']} and {el}")
+                    sys.exit(
+                        f"axis {a} is read by entries with different elements: "
+                        f"{x['storagetype']} and {el}"
+                    )
                 if x["len"] != n:
-                    sys.exit(f"axis {a} is read by entries with different lengths: {x['len']} and {n}")
+                    sys.exit(
+                        f"axis {a} is read by entries with different lengths: {x['len']} and {n}"
+                    )
                 if k not in {"sp", "shared_sp"}:
                     x["confidence"] = "candidate"
-        m = maps.setdefault(base, dict(g, addr=base, family=family,
-                                       confidence="candidate", resolver_kinds=[],
-                                       evidence="", scale_evidence="",
-                                       role="table", semantics="", note="",
-                                       units="", scale_expr="", to_byte="",
-                                       scale_conf=""))
+        m = maps.setdefault(
+            base,
+            dict(
+                g,
+                addr=base,
+                family=family,
+                confidence="candidate",
+                resolver_kinds=[],
+                evidence="",
+                scale_evidence="",
+                role="table",
+                semantics="",
+                note="",
+                units="",
+                scale_expr="",
+                to_byte="",
+                scale_conf="",
+            ),
+        )
         # A table read by both axis models or by entries of different shapes is a finding,
         # not normal variation: two incompatible mechanisms define its geometry.
         if m["family"] != family:
             sys.exit(f"table {base} is addressed by families {m['family']} and {family}")
         if (m["width"], m["height"], m["storagetype"], m["step"]) != (
-                g["width"], g["height"], g["storagetype"], g["step"]):
-            sys.exit(f"table {base} is read by entries with different geometry: "
-                     f"{m['width']}x{m['height']}/{m['storagetype']}/step {m['step']} and "
-                     f"{g['width']}x{g['height']}/{g['storagetype']}/step {g['step']}")
+            g["width"],
+            g["height"],
+            g["storagetype"],
+            g["step"],
+        ):
+            sys.exit(
+                f"table {base} is read by entries with different geometry: "
+                f"{m['width']}x{m['height']}/{m['storagetype']}/step {m['step']} and "
+                f"{g['width']}x{g['height']}/{g['storagetype']}/step {g['step']}"
+            )
         if r["k4"] not in m["resolver_kinds"]:
             m["resolver_kinds"].append(r["k4"])
-        accesses.append({"accessor": r["accessor"], "callsite": r["callsite"],
-                         "base": base, "wrapper": w, "kernel": kern, "family": family,
-                         "kind": r["k4"], "kind5": r["k5"], "kind6": r["k6"],
-                         "verdict": r["verdict"], "r4": r["df_r4"],
-                         "r5": r["df_r5"], "r6": r["df_r6"],
-                         "axis_x": ax or "", "axis_y": ay or ""})
+        accesses.append(
+            {
+                "accessor": r["accessor"],
+                "callsite": r["callsite"],
+                "base": base,
+                "wrapper": w,
+                "kernel": kern,
+                "family": family,
+                "kind": r["k4"],
+                "kind5": r["k5"],
+                "kind6": r["k6"],
+                "verdict": r["verdict"],
+                "r4": r["df_r4"],
+                "r5": r["df_r5"],
+                "r6": r["df_r6"],
+                "axis_x": ax or "",
+                "axis_y": ay or "",
+            }
+        )
 
     for m in maps.values():
         m["resolver_kinds"] = sorted(m["resolver_kinds"])
@@ -371,48 +485,87 @@ def apply_findings(path, maps, accesses, source_model=None):
     for r in rows:
         a, fam = r["addr"], r["family"]
         if r["confidence"] not in LEVELS:
-            sys.exit(f"{path}: {a} - confidence {r['confidence']!r} is outside the section 5 ladder")
+            sys.exit(
+                f"{path}: {a} - confidence {r['confidence']!r} is outside the section 5 ladder"
+            )
         if r["role"] not in ROLES:
             sys.exit(f"{path}: {a} - role {r['role']!r} is outside vocabulary {ROLES}")
         check_scale(path, a, r, "scale_conf")
         if fam:
             if fam in FAMILIES:
-                sys.exit(f"{path}: {a} declares family {fam!r}, which is an access model; "
-                         f"its maps come from the census rather than findings")
+                sys.exit(
+                    f"{path}: {a} declares family {fam!r}, which is an access model; "
+                    f"its maps come from the census rather than findings"
+                )
             if a in maps:
-                sys.exit(f"{path}: {a} is declared manually but the resolver found it through "
-                         f"{maps[a]['family']}; remove the stale declaration row")
+                sys.exit(
+                    f"{path}: {a} is declared manually but the resolver found it through "
+                    f"{maps[a]['family']}; remove the stale declaration row"
+                )
             if not (r["width"] and r["storagetype"]):
-                sys.exit(f"{path}: {a} is declared without a point count or element type; "
-                         f"its row cannot read the map from the image")
+                sys.exit(
+                    f"{path}: {a} is declared without a point count or element type; "
+                    f"its row cannot read the map from the image"
+                )
             declared += 1
-            maps[a] = {"addr": a, "family": fam, "resolver_kinds": ["manual"],
-                       "dims": 2 if r["height"] else 1,
-                       "width": int(r["width"]) if r["width"] else None,
-                       "height": int(r["height"]) if r["height"] else None,
-                       "storagetype": r["storagetype"] or None,
-                       "step": None, "limit": None}
-            maps[a].update(units="", scale_expr="", to_byte="", scale_conf="",
-                           evidence="", scale_evidence="")
+            maps[a] = {
+                "addr": a,
+                "family": fam,
+                "resolver_kinds": ["manual"],
+                "dims": 2 if r["height"] else 1,
+                "width": int(r["width"]) if r["width"] else None,
+                "height": int(r["height"]) if r["height"] else None,
+                "storagetype": r["storagetype"] or None,
+                "step": None,
+                "limit": None,
+            }
+            maps[a].update(
+                units="", scale_expr="", to_byte="", scale_conf="", evidence="", scale_evidence=""
+            )
             if r["accessor"]:
-                accesses.append({"accessor": r["accessor"], "callsite": "", "base": a,
-                                 "wrapper": "", "kernel": "", "family": fam,
-                                 "kind": "manual", "kind5": "manual", "kind6": "manual",
-                                 "verdict": "", "r4": "", "r5": "", "r6": "",
-                                 "axis_x": "", "axis_y": ""})
+                accesses.append(
+                    {
+                        "accessor": r["accessor"],
+                        "callsite": "",
+                        "base": a,
+                        "wrapper": "",
+                        "kernel": "",
+                        "family": fam,
+                        "kind": "manual",
+                        "kind5": "manual",
+                        "kind6": "manual",
+                        "verdict": "",
+                        "r4": "",
+                        "r5": "",
+                        "r6": "",
+                        "axis_x": "",
+                        "axis_y": "",
+                    }
+                )
         elif a not in maps:
-            sys.exit(f"{path}: finding refers to map {a}, which is absent from the graph; "
-                     f"either the address is wrong or the row outlived its map")
+            sys.exit(
+                f"{path}: finding refers to map {a}, which is absent from the graph; "
+                f"either the address is wrong or the row outlived its map"
+            )
         else:
             dup = [c for c in ("width", "height", "storagetype", "accessor") if r[c]]
             if dup:
-                sys.exit(f"{path}: {a} - the census supplies {', '.join(dup)}; "
-                         f"a finding must not override this field")
-        maps[a].update(confidence=r["confidence"], evidence=r["evidence"],
-                       role=r["role"], semantics=r["semantics"], note=r["note"],
-                       units=r["units"], scale_expr=r["scale_expr"],
-                       to_byte=r["to_byte"], scale_conf=r["scale_conf"],
-                       scale_evidence=r["scale_evidence"])
+                sys.exit(
+                    f"{path}: {a} - the census supplies {', '.join(dup)}; "
+                    f"a finding must not override this field"
+                )
+        maps[a].update(
+            confidence=r["confidence"],
+            evidence=r["evidence"],
+            role=r["role"],
+            semantics=r["semantics"],
+            note=r["note"],
+            units=r["units"],
+            scale_expr=r["scale_expr"],
+            to_byte=r["to_byte"],
+            scale_conf=r["scale_conf"],
+            scale_evidence=r["scale_evidence"],
+        )
     return len(rows), declared
 
 
@@ -441,14 +594,22 @@ def apply_axis_facts(path, axes, source_model=None):
             sys.exit(f"{path}: axis {a} is declared twice")
         seen.add(a)
         if a not in axes:
-            sys.exit(f"{path}: finding refers to axis {a}, which is absent from the graph; "
-                     f"either the address is wrong or the row outlived its axis")
+            sys.exit(
+                f"{path}: finding refers to axis {a}, which is absent from the graph; "
+                f"either the address is wrong or the row outlived its axis"
+            )
         if r["kind"] not in AXIS_KINDS:
             sys.exit(f"{path}: axis {a} - kind {r['kind']!r} is outside vocabulary {AXIS_KINDS}")
         check_scale(path, f"axis {a}", r, "scale_conf")
-        axes[a].update(kind=r["kind"], units=r["units"], scale_expr=r["scale_expr"],
-                       to_byte=r["to_byte"], scale_conf=r["scale_conf"],
-                       scale_evidence=r["scale_evidence"], note=r["note"])
+        axes[a].update(
+            kind=r["kind"],
+            units=r["units"],
+            scale_expr=r["scale_expr"],
+            to_byte=r["to_byte"],
+            scale_conf=r["scale_conf"],
+            scale_evidence=r["scale_evidence"],
+            note=r["note"],
+        )
     return len(rows)
 
 

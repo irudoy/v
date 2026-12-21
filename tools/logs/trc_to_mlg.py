@@ -60,9 +60,7 @@ def trace_start_epoch(trace, timezone_name: str) -> float:
             f"{trace.path}: invalid $STARTTIME value {trace.start_time!r}"
         ) from error
     if not math.isfinite(ole_days):
-        raise ConversionError(
-            f"{trace.path}: invalid $STARTTIME value {trace.start_time!r}"
-        )
+        raise ConversionError(f"{trace.path}: invalid $STARTTIME value {trace.start_time!r}")
     try:
         zone = ZoneInfo(timezone_name)
     except ZoneInfoNotFoundError as error:
@@ -77,19 +75,14 @@ def trace_start_epoch(trace, timezone_name: str) -> float:
             if round_trip == local_start:
                 candidates.add(candidate)
     except (OverflowError, OSError, ValueError) as error:
-        raise ConversionError(
-            f"{trace.path}: $STARTTIME is outside the supported range"
-        ) from error
+        raise ConversionError(f"{trace.path}: $STARTTIME is outside the supported range") from error
     if len(candidates) != 1:
         raise ConversionError(
-            f"{trace.path}: $STARTTIME is ambiguous or nonexistent in "
-            f"timezone {timezone_name}"
+            f"{trace.path}: $STARTTIME is ambiguous or nonexistent in timezone {timezone_name}"
         )
     timestamp = candidates.pop()
     if not math.isfinite(timestamp) or not 0 <= timestamp <= 0xFFFFFFFF:
-        raise ConversionError(
-            f"{trace.path}: $STARTTIME is outside the MLVLG timestamp range"
-        )
+        raise ConversionError(f"{trace.path}: $STARTTIME is outside the MLVLG timestamp range")
     return timestamp
 
 
@@ -119,9 +112,7 @@ def convert_trace(
     if _same_file(source, output):
         raise ConversionError(f"{output}: output would overwrite the source trace")
     if output.exists() and not force:
-        raise ConversionError(
-            f"{output}: output already exists; use --force to replace it"
-        )
+        raise ConversionError(f"{output}: output already exists; use --force to replace it")
     if watch_session is None:
         if watch_manifest is not None:
             raw_watch = json.loads(Path(watch_manifest).read_text(encoding="utf-8"))
@@ -133,9 +124,7 @@ def convert_trace(
     except peak_trc_audit.TraceError as error:
         raise ConversionError(str(error)) from error
     start_epoch = trace_start_epoch(header, timezone_name)
-    model = DashboardModel(
-        can_id, tick_divisor, schema_path, watch_session=watch_session
-    )
+    model = DashboardModel(can_id, tick_divisor, schema_path, watch_session=watch_session)
     recorder = None
     first_snapshot_seconds = None
     source_frames = 0

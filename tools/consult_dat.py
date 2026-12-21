@@ -140,13 +140,9 @@ def find_candidate_keys_for_erased_word(enc_ffff: int) -> list[int]:
     """
     left0 = (enc_ffff >> 16) & 0xFFFF
     right0 = enc_ffff & 0xFFFF
-    cands_lo = [
-        k_lo for k_lo in range(65536) if (left0 ^ _f2(right0, k_lo)) == 0xFFFF
-    ]
+    cands_lo = [k_lo for k_lo in range(65536) if (left0 ^ _f2(right0, k_lo)) == 0xFFFF]
     target_a7 = right0 ^ 0xFFFF
-    cands_hi = [
-        k_hi for k_hi in range(65536) if _f1(0xFFFF, k_hi) == target_a7
-    ]
+    cands_hi = [k_hi for k_hi in range(65536) if _f1(0xFFFF, k_hi) == target_a7]
     return [(k_hi << 16) | k_lo for k_hi in cands_hi for k_lo in cands_lo]
 
 
@@ -200,7 +196,9 @@ def _recover_m32r_key(container: DatContainer, candidates: list[int]) -> int:
 def recover_key(container: DatContainer) -> int:
     """Automatically recover the 32-bit Feistel key for an encrypted CONSULT .dat file."""
     if not container.encrypted:
-        raise ConsultDatError(f"container format {container.container_format} is plaintext (not encrypted)")
+        raise ConsultDatError(
+            f"container format {container.container_format} is plaintext (not encrypted)"
+        )
     ordered = sorted(container.frames, key=lambda f: f.address)
     tail_frames = ordered[-32:]
     word_counts: Counter[int] = Counter()
@@ -259,12 +257,18 @@ def _extract_cal_identity(
     image: bytes, start_address: int, container_format: str = FORMAT_ECM_CAN
 ) -> tuple[str, str | None]:
     if container_format == FORMAT_TCM_IK2_MPC555:
-        cal = image[0x6FFEC:0x6FFF4].decode("ascii", errors="ignore").strip() if len(image) >= 0x6FFF4 else ""
+        cal = (
+            image[0x6FFEC:0x6FFF4].decode("ascii", errors="ignore").strip()
+            if len(image) >= 0x6FFF4
+            else ""
+        )
         return cal, None
     if container_format in (FORMAT_TCM_IK2_M32R, FORMAT_TCM_RNDS_M32R):
         if b"M32186" in image:
             idx = image.index(b"M32186")
-            cal = image[idx : idx + 20].split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
+            cal = (
+                image[idx : idx + 20].split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
+            )
             return cal, None
         return "M32R", None
     raw = image[start_address + 4 : start_address + 15]
@@ -381,7 +385,11 @@ def decrypt_container(
         buf[: container.start_address] = bootloader[: container.start_address]
 
     for frame in container.frames:
-        dec = decrypt_bytes(frame.payload, resolved_key) if resolved_key is not None else frame.payload
+        dec = (
+            decrypt_bytes(frame.payload, resolved_key)
+            if resolved_key is not None
+            else frame.payload
+        )
         buf[frame.address : frame.address + len(dec)] = dec
 
     image = bytes(buf)
@@ -505,7 +513,9 @@ def _print_summary(summary: dict[str, object]) -> None:
     print(f"Part numbers:   {', '.join(summary['part_numbers'])}")
     print(f"Calibration ID: {summary['calibration_id']} (suffix={summary['part_suffix']})")
     print(f"Feistel key:    {summary['key'] or 'none (plaintext)'}")
-    stub_note = f", stub_frames={summary['stub_frame_count']}" if summary.get("stub_frame_count") else ""
+    stub_note = (
+        f", stub_frames={summary['stub_frame_count']}" if summary.get("stub_frame_count") else ""
+    )
     print(
         f"Flash layout:   start={summary['start_address']}, size={summary['image_size']}, "
         f"frames={summary['frame_count']}{stub_note}, "
@@ -530,14 +540,27 @@ def main(argv: list[str] | None = None) -> int:
     )
     sub = parser.add_subparsers(dest="cmd", required=True)
 
-    p_insp = sub.add_parser("inspect", help="Verify .dat framing, recover key, and audit ROM checksums")
+    p_insp = sub.add_parser(
+        "inspect", help="Verify .dat framing, recover key, and audit ROM checksums"
+    )
     p_insp.add_argument("dat", type=Path, help="Path to input .dat file")
-    p_insp.add_argument("--key", type=_parse_hex_int, default=None, help="Explicit 32-bit Feistel key (0x...)")
-    p_insp.add_argument("--bootloader", type=Path, default=None, help="Optional stock .bin donor for bootloader 0x0..start")
-    p_insp.add_argument("--rom", default=None, help="Optional registered ROM key for patches/checksum-layouts.toml")
+    p_insp.add_argument(
+        "--key", type=_parse_hex_int, default=None, help="Explicit 32-bit Feistel key (0x...)"
+    )
+    p_insp.add_argument(
+        "--bootloader",
+        type=Path,
+        default=None,
+        help="Optional stock .bin donor for bootloader 0x0..start",
+    )
+    p_insp.add_argument(
+        "--rom", default=None, help="Optional registered ROM key for patches/checksum-layouts.toml"
+    )
     p_insp.add_argument("--json", action="store_true", help="Emit JSON summary")
 
-    p_conv = sub.add_parser("convert", help="Decrypt .dat into a raw PCMFlash-compatible .bin image")
+    p_conv = sub.add_parser(
+        "convert", help="Decrypt .dat into a raw PCMFlash-compatible .bin image"
+    )
     p_conv.add_argument("dat", type=Path, help="Path to input .dat file")
     p_conv.add_argument("-o", "--output", type=Path, required=True, help="Output .bin path")
     p_conv.add_argument(
@@ -555,8 +578,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="Fill 0x0000..start_address with 0xFF (analysis-only image; not for flashing)",
     )
-    p_conv.add_argument("--key", type=_parse_hex_int, default=None, help="Explicit 32-bit Feistel key (0x...)")
-    p_conv.add_argument("--rom", default=None, help="Optional registered ROM key for checksum verification")
+    p_conv.add_argument(
+        "--key", type=_parse_hex_int, default=None, help="Explicit 32-bit Feistel key (0x...)"
+    )
+    p_conv.add_argument(
+        "--rom", default=None, help="Optional registered ROM key for checksum verification"
+    )
     p_conv.add_argument(
         "--allow-checksum-mismatch",
         action="store_true",
@@ -586,7 +613,10 @@ def main(argv: list[str] | None = None) -> int:
                 print(json.dumps(summary, indent=2))
             else:
                 _print_summary(summary)
-            print("ERROR: ROM checksum verification failed; refusing to write output.", file=sys.stderr)
+            print(
+                "ERROR: ROM checksum verification failed; refusing to write output.",
+                file=sys.stderr,
+            )
             return 2
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(dec.image)

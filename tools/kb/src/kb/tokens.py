@@ -16,8 +16,18 @@ import re
 
 from kb import evidence_ref
 
-DEPENDENCY = ("consumer", "writes", "indexed_by", "selector", "threshold", "from_map",
-              "homolog", "trace", "base", "match")
+DEPENDENCY = (
+    "consumer",
+    "writes",
+    "indexed_by",
+    "selector",
+    "threshold",
+    "from_map",
+    "homolog",
+    "trace",
+    "base",
+    "match",
+)
 TYPED_TERMINAL = ("indirect_base", "test")
 TERMINAL = ("rom_const", "spec", "registry", "site") + TYPED_TERMINAL
 PROCESS = ("wave", "arg")
@@ -57,9 +67,7 @@ ADDRESS = re.compile(r"[0-9a-f]{8}")
 INDIRECT_BASE = re.compile(r"([0-9a-f]{8})\+(0x[0-9a-f]+|[0-9]+)")
 TEST = re.compile(r"((?:[A-Za-z0-9_.-]+/)*[A-Za-z0-9_.-]+\.py)#([A-Za-z_][A-Za-z0-9_]*)")
 SCALAR = r"(?:-?\d+|0x[0-9a-f]+|[0-9a-f]+)"
-ROM_BINDING = re.compile(
-    rf"([0-9a-f]{{8}})=({SCALAR}|\d+(?:\*\d+)+|\[{SCALAR}(?:,{SCALAR})*\])"
-)
+ROM_BINDING = re.compile(rf"([0-9a-f]{{8}})=({SCALAR}|\d+(?:\*\d+)+|\[{SCALAR}(?:,{SCALAR})*\])")
 EQUATION = re.compile(r"[-+*/^().0-9 ]+=[-+.0-9]+")
 
 
@@ -94,8 +102,11 @@ def _typed_value(role, value, text):
         raise TokenError(error) from cause
     locator = f"{archive.path}#{archive.fragment or ''}" if archive is not None else value
     found = TEST.fullmatch(locator)
-    if (found is None or any(part in (".", "..") for part in found.group(1).split("/"))
-            or keyword.iskeyword(found.group(2))):
+    if (
+        found is None
+        or any(part in (".", "..") for part in found.group(1).split("/"))
+        or keyword.iskeyword(found.group(2))
+    ):
         raise TokenError(error)
     return value.rpartition("#")[0], found.group(2)
 
@@ -118,15 +129,18 @@ def parse(text):
             reference, at, prop = value.rpartition("@")
             match = REFERENCE.fullmatch(reference) if at else None
             if match is None or prop not in RELIES:
-                raise TokenError(
-                    f"token {raw!r}: expected {role}:<address>[+<offset>]@<property>"
-                )
+                raise TokenError(f"token {raw!r}: expected {role}:<address>[+<offset>]@<property>")
             if role == "from_map" and prop != "structural":
                 raise TokenError(f"token {raw!r}: from_map rests on structure")
             offset = match.group(2)
-            token = Token(role, reference, int(match.group(1), 16),
-                          int(offset, 0) if offset else None, RELIES[prop],
-                          f"{role}:{value}")
+            token = Token(
+                role,
+                reference,
+                int(match.group(1), 16),
+                int(offset, 0) if offset else None,
+                RELIES[prop],
+                f"{role}:{value}",
+            )
         else:
             if "@" in value:
                 raise TokenError(f"token {raw!r}: a {role} token has no target property")
@@ -171,8 +185,11 @@ def evidence(token, layout, manual_prefixes):
     if role == "rom_const":
         match = ROM_BINDING.fullmatch(value)
         if match:
-            return {"kind": "rom-bytes", "at": f"{layout}:{match.group(1)}",
-                    "value": match.group(2)}
+            return {
+                "kind": "rom-bytes",
+                "at": f"{layout}:{match.group(1)}",
+                "value": match.group(2),
+            }
         if ADDRESS.fullmatch(value):
             return {"kind": "rom-bytes", "at": f"{layout}:{value}"}
         return {"kind": "rom-bytes", "value": value}

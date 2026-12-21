@@ -23,9 +23,9 @@ def build_image(label, calibration, first="", second=""):
         if not value:
             continue
         data[marker_offset : marker_offset + len(marker)] = marker
-        data[offset : offset + rom_homology.IDENTITY_WIDTH] = value.encode(
-            "ascii"
-        ).ljust(rom_homology.IDENTITY_WIDTH, b"\x00")
+        data[offset : offset + rom_homology.IDENTITY_WIDTH] = value.encode("ascii").ljust(
+            rom_homology.IDENTITY_WIDTH, b"\x00"
+        )
     return rom_homology.Image(
         label=label,
         path=Path(f"{label}.bin"),
@@ -38,9 +38,7 @@ def build_image(label, calibration, first="", second=""):
 ROOT = Path(__file__).resolve().parents[2]
 ROMDIR = ROOT / "rom-images"
 PART_RE = re.compile(r"23710-[A-Z0-9]+")
-BIN_RE = re.compile(
-    r"[A-Z0-9]+-[0-9]{8}-(?:stock|[a-z0-9]+(?:-[a-z0-9]+)*)\.bin"
-)
+BIN_RE = re.compile(r"[A-Z0-9]+-[0-9]{8}-(?:stock|[a-z0-9]+(?:-[a-z0-9]+)*)\.bin")
 
 
 class RomImagesLayoutTest(unittest.TestCase):
@@ -64,9 +62,7 @@ class RomImagesLayoutTest(unittest.TestCase):
 
     def test_every_part_directory_carries_its_evidence_readme(self):
         directories = [
-            path
-            for path in ROMDIR.iterdir()
-            if path.is_dir() and path.name.startswith("23710-")
+            path for path in ROMDIR.iterdir() if path.is_dir() and path.name.startswith("23710-")
         ]
         self.assertTrue(directories)
         for directory in directories:
@@ -103,9 +99,7 @@ class RomImagesLayoutTest(unittest.TestCase):
     def test_registry_covers_and_identifies_stock_sources(self):
         with (ROMDIR / "roms.csv").open(newline="", encoding="utf-8") as fh:
             reader = csv.DictReader(fh)
-            self.assertEqual(
-                reader.fieldnames, ["path", "rom", "stage", "sha256", "note"]
-            )
+            self.assertEqual(reader.fieldnames, ["path", "rom", "stage", "sha256", "note"])
             rows = list(reader)
         self.assertTrue(rows)
         for row in rows:
@@ -136,10 +130,7 @@ class RomImagesLayoutTest(unittest.TestCase):
                     row["sha256"],
                     hashlib.sha256(binary.read_bytes()).hexdigest(),
                 )
-        stock_sources = {
-            str(path.relative_to(ROMDIR))
-            for path in ROMDIR.glob("23710-*/*.bin")
-        }
+        stock_sources = {str(path.relative_to(ROMDIR)) for path in ROMDIR.glob("23710-*/*.bin")}
         self.assertEqual(set(registered_paths), stock_sources)
 
 
@@ -152,12 +143,8 @@ class IdentityStringTest(unittest.TestCase):
         )
 
     def test_space_padded_second_block_keeps_its_identifier(self):
-        image = build_image(
-            "JK00C", "1JK00C00000", first="7MFKAVN86", second="8MFKPCN14  "
-        )
-        self.assertEqual(
-            rom_homology.read_identity(image.data)[1], ("7MFKAVN86", "8MFKPCN14")
-        )
+        image = build_image("JK00C", "1JK00C00000", first="7MFKAVN86", second="8MFKPCN14  ")
+        self.assertEqual(rom_homology.read_identity(image.data)[1], ("7MFKAVN86", "8MFKPCN14"))
 
     def test_part_prefixed_header_carries_the_software_string(self):
         image = build_image("1EK7A", "11EK7A00000", first="2FZ35YN21")
@@ -165,9 +152,7 @@ class IdentityStringTest(unittest.TestCase):
         data[0x006F00:0x006F09] = b"1UX0A\x01A\x06\x04"
         data[0x007000:0x007009] = b"1EK7A\x01A\x06\x04"
         data[0x007009:0x007014] = bytes(11)
-        self.assertEqual(
-            rom_homology.read_identity(data), ("11EK7A00000", ("2FZ35YN21", ""))
-        )
+        self.assertEqual(rom_homology.read_identity(data), ("11EK7A00000", ("2FZ35YN21", "")))
         data[0x006F08] ^= 1
         self.assertEqual(rom_homology.read_identity(data)[1], ("", ""))
 
@@ -210,9 +195,7 @@ class IdentityStringTest(unittest.TestCase):
 
     def test_family_without_inheritance_needs_a_layout_per_member(self):
         rom_homology.validate_layouts(
-            self._layout_family(
-                ["JK00C", "JK00D"], False, {"jk00c": "JK00C", "jk00d": "JK00D"}
-            ),
+            self._layout_family(["JK00C", "JK00D"], False, {"jk00c": "JK00C", "jk00d": "JK00D"}),
             "family",
             set(),
         )
@@ -250,19 +233,13 @@ class IdentityStringTest(unittest.TestCase):
     def test_identifier_absent_from_every_member_is_rejected(self):
         images = {"JK08A": build_image("JK08A", "1JK08A00000", first="7MFKAVN86")}
         with self.assertRaises(rom_homology.HomologyError) as raised:
-            rom_homology.validate_software_ids(
-                images, self._families(["JK08A"], ["8MFK36N15"])
-            )
+            rom_homology.validate_software_ids(images, self._families(["JK08A"], ["8MFK36N15"]))
         self.assertIn("no member image carries", str(raised.exception))
 
     def test_member_without_a_declared_identifier_is_rejected(self):
         images = {
-            "JK00C": build_image(
-                "JK00C", "1JK00C00000", first="7MFKAVN86", second="8MFKPCN14"
-            ),
-            "JK00D": build_image(
-                "JK00D", "1JK00D00000", first="7MFKAVN86", second="8MFK36N15"
-            ),
+            "JK00C": build_image("JK00C", "1JK00C00000", first="7MFKAVN86", second="8MFKPCN14"),
+            "JK00D": build_image("JK00D", "1JK00D00000", first="7MFKAVN86", second="8MFK36N15"),
         }
         with self.assertRaises(rom_homology.HomologyError) as raised:
             rom_homology.validate_software_ids(
@@ -272,12 +249,8 @@ class IdentityStringTest(unittest.TestCase):
 
     def test_declared_identifiers_of_a_split_family_are_accepted(self):
         images = {
-            "JK00C": build_image(
-                "JK00C", "1JK00C00000", first="7MFKAVN86", second="8MFKPCN14"
-            ),
-            "JK00D": build_image(
-                "JK00D", "1JK00D00000", first="7MFKAVN86", second="8MFK36N15"
-            ),
+            "JK00C": build_image("JK00C", "1JK00C00000", first="7MFKAVN86", second="8MFKPCN14"),
+            "JK00D": build_image("JK00D", "1JK00D00000", first="7MFKAVN86", second="8MFK36N15"),
         }
         rom_homology.validate_software_ids(
             images, self._families(["JK00C", "JK00D"], ["8MFKPCN14", "8MFK36N15"])

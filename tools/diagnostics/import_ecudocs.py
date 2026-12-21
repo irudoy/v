@@ -117,9 +117,7 @@ def data_parameter_id(name: str) -> str:
     return f"{DATASET_ID}:data:{keyed_slug(name)}"
 
 
-def json_fragment(
-    pointer: str, kind: str, heading: str, value: Any
-) -> dict[str, object]:
+def json_fragment(pointer: str, kind: str, heading: str, value: Any) -> dict[str, object]:
     text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return {
         "id": f"{document_id()}:{kind}:{keyed_slug(pointer)}",
@@ -195,7 +193,10 @@ def request_kind(service: str) -> tuple[bool, str]:
 def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
     if source_root.resolve() == DEFAULT_SOURCE_ROOT.resolve():
         require_pinned_snapshot(
-            source_root, REVISION, SOURCE_URL, (PROFILE_PATH, "LICENSE"),
+            source_root,
+            REVISION,
+            SOURCE_URL,
+            (PROFILE_PATH, "LICENSE"),
             expected_license=SOURCE_LICENSE,
         )
     else:
@@ -272,14 +273,10 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
         sent = normalize_hex(str(request["sentbytes"]))
         service = sent[:2]
         read_only, operation_kind = request_kind(service)
-        fragment = json_fragment(
-            f"#/requests/{index}", "request", str(request["name"]), request
-        )
+        fragment = json_fragment(f"#/requests/{index}", "request", str(request["name"]), request)
         fragments.append(fragment)
         request_id = f"{DATASET_ID}:request:{index:04d}:{sent}"
-        identifier = (
-            f"0x{sent[2:6].upper()}" if service == "22" and len(sent) >= 6 else ""
-        )
+        identifier = f"0x{sent[2:6].upper()}" if service == "22" and len(sent) >= 6 else ""
         request_rows.append(
             {
                 "id": request_id,
@@ -290,9 +287,7 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
                 "name": request["name"],
                 "request_hex": sent,
                 "response_template_hex": (
-                    normalize_hex(str(request["replybytes"]))
-                    if request.get("replybytes")
-                    else ""
+                    normalize_hex(str(request["replybytes"])) if request.get("replybytes") else ""
                 ),
                 "request_can_id": f"0x{int(send_id, 16):03X}",
                 "response_can_id": f"0x{int(recv_id, 16):03X}",
@@ -324,15 +319,10 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
                         f"{parameter_name!r}"
                     )
                 if not isinstance(placement, dict):
-                    raise CatalogError(
-                        f"{profile_path}: invalid placement for {parameter_name!r}"
-                    )
+                    raise CatalogError(f"{profile_path}: invalid placement for {parameter_name!r}")
                 links.append(
                     {
-                        "id": (
-                            f"{request_id}:{direction}:"
-                            f"{keyed_slug(parameter_name)}"
-                        ),
+                        "id": (f"{request_id}:{direction}:{keyed_slug(parameter_name)}"),
                         "dataset_id": DATASET_ID,
                         "request_id": request_id,
                         "parameter_id": parameter_ids[parameter_name],
@@ -379,7 +369,9 @@ def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
     result.add_argument("source_root", type=Path, nargs="?", default=DEFAULT_SOURCE_ROOT)
     result.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    result.add_argument("--check", action="store_true", help="validate and byte-compare outputs without writing")
+    result.add_argument(
+        "--check", action="store_true", help="validate and byte-compare outputs without writing"
+    )
     return result
 
 
@@ -393,9 +385,7 @@ def main() -> int:
     except (OSError, KeyError, ValueError, json.JSONDecodeError, CatalogError) as error:
         print(error, file=sys.stderr)
         return 1
-    service_22 = sum(
-        row["service_id"] == "0x22" for row in catalog["diagnostic_requests"]
-    )
+    service_22 = sum(row["service_id"] == "0x22" for row in catalog["diagnostic_requests"])
     print(
         "ecudocs P32M: "
         f"documents={len(catalog['documents'])}, "

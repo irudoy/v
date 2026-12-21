@@ -111,18 +111,12 @@ def load_calibration(
         image_source = Path(image.path)
     else:
         image_source = Path(calibration_image).resolve()
-        image = romkit.Image(
-            image_source.name, str(image_source), image_source.read_bytes()
-        )
+        image = romkit.Image(image_source.name, str(image_source), image_source.read_bytes())
     return RelationCalibration(
         image_source=image_source,
         image_sha256=hashlib.sha256(image.data).hexdigest(),
-        maf_curve_b1=tuple(
-            image.values(MAF_CURVE_B1_ADDRESS, MAF_CURVE_POINTS, "uint16")
-        ),
-        maf_curve_b2=tuple(
-            image.values(MAF_CURVE_B2_ADDRESS, MAF_CURVE_POINTS, "uint16")
-        ),
+        maf_curve_b1=tuple(image.values(MAF_CURVE_B1_ADDRESS, MAF_CURVE_POINTS, "uint16")),
+        maf_curve_b2=tuple(image.values(MAF_CURVE_B2_ADDRESS, MAF_CURVE_POINTS, "uint16")),
         maf_sum_offset=image.values(MAF_SUM_OFFSET_ADDRESS, 1, "uint16")[0],
         maf_did_factor=image.values(MAF_DID_FACTOR_ADDRESS, 1, "uint8")[0],
         bfs_f=image.values(BFS_F_ADDRESS, 1, "uint8")[0],
@@ -137,38 +131,24 @@ def load_calibration(
             )
         ),
         pulse_gain_load_curve=tuple(
-            image.values(
-                PULSE_GAIN_LOAD_CURVE_ADDRESS, PULSE_GAIN_CURVE_POINTS, "uint8"
-            )
+            image.values(PULSE_GAIN_LOAD_CURVE_ADDRESS, PULSE_GAIN_CURVE_POINTS, "uint8")
         ),
         pulse_gain_speed_curve=tuple(
-            image.values(
-                PULSE_GAIN_SPEED_CURVE_ADDRESS, PULSE_GAIN_CURVE_POINTS, "uint8"
-            )
+            image.values(PULSE_GAIN_SPEED_CURVE_ADDRESS, PULSE_GAIN_CURVE_POINTS, "uint8")
         ),
-        pulse_gain_pressure=image.values(
-            PULSE_GAIN_PRESSURE_ADDRESS, 1, "uint16"
-        )[0],
-        pulse_gain_pressure_slope=image.values(
-            PULSE_GAIN_PRESSURE_SLOPE_ADDRESS, 1, "uint8"
-        )[0],
-        pulse_gain_ratio_floor=image.values(
-            PULSE_GAIN_RATIO_FLOOR_ADDRESS, 1, "uint8"
-        )[0],
-        pulse_gain_temperature_floor=image.values(
-            PULSE_GAIN_TEMPERATURE_FLOOR_ADDRESS, 1, "uint8"
-        )[0],
+        pulse_gain_pressure=image.values(PULSE_GAIN_PRESSURE_ADDRESS, 1, "uint16")[0],
+        pulse_gain_pressure_slope=image.values(PULSE_GAIN_PRESSURE_SLOPE_ADDRESS, 1, "uint8")[0],
+        pulse_gain_ratio_floor=image.values(PULSE_GAIN_RATIO_FLOOR_ADDRESS, 1, "uint8")[0],
+        pulse_gain_temperature_floor=image.values(PULSE_GAIN_TEMPERATURE_FLOOR_ADDRESS, 1, "uint8")[
+            0
+        ],
         pulse_gain_temperature_ceiling=image.values(
             PULSE_GAIN_TEMPERATURE_CEILING_ADDRESS, 1, "uint8"
         )[0],
         pulse_gain_rail=image.values(PULSE_GAIN_RAIL_ADDRESS, 1, "uint8")[0],
         pulse_gain_scalar=image.values(PULSE_GAIN_SCALAR_ADDRESS, 1, "uint16")[0],
-        pulse_precursor_floor=image.values(
-            PULSE_PRECURSOR_FLOOR_ADDRESS, 1, "uint16"
-        )[0],
-        pulse_opening_slope=image.values(
-            PULSE_OPENING_SLOPE_ADDRESS, 1, "uint8"
-        )[0],
+        pulse_precursor_floor=image.values(PULSE_PRECURSOR_FLOOR_ADDRESS, 1, "uint16")[0],
+        pulse_opening_slope=image.values(PULSE_OPENING_SLOPE_ADDRESS, 1, "uint8")[0],
         pulse_opening_base=image.values(PULSE_OPENING_BASE_ADDRESS, 1, "uint8")[0],
     )
 
@@ -177,20 +157,14 @@ def maf_total_raw(
     calibration: RelationCalibration, maf_b1_raw: int, maf_b2_raw: int
 ) -> tuple[int, int, int]:
     """Return transfer outputs A and B and the published total word."""
-    output_a = interpolate_implicit_u16(
-        calibration.maf_curve_b1, maf_b1_raw, MAF_CURVE_STEP
-    )
-    output_b = interpolate_implicit_u16(
-        calibration.maf_curve_b2, maf_b2_raw, MAF_CURVE_STEP
-    )
+    output_a = interpolate_implicit_u16(calibration.maf_curve_b1, maf_b1_raw, MAF_CURVE_STEP)
+    output_b = interpolate_implicit_u16(calibration.maf_curve_b2, maf_b2_raw, MAF_CURVE_STEP)
     aggregate = max(output_a + output_b - calibration.maf_sum_offset, 0)
     total = min(0xFFFF, calibration.maf_did_factor * aggregate // 256)
     return output_a, output_b, total
 
 
-def bfs_reference_raw(
-    calibration: RelationCalibration, aggregate: int, speed_count: int
-) -> int:
+def bfs_reference_raw(calibration: RelationCalibration, aggregate: int, speed_count: int) -> int:
     """Return the primary-branch producer word for aggregate Q and count N."""
     count = max(speed_count, BFS_SPEED_FLOOR)
     fixed = (calibration.bfs_f * calibration.bfs_k * aggregate // 256) // (
@@ -239,11 +213,7 @@ def common_pulse_gain_raw(
     )
     difference = min(0xFFFF, pressure * (0x100 - fraction) >> 8)
     denominator = (calibration.pulse_gain_rail << 10) + difference
-    quotient = (
-        min(0xFF, (calibration.pulse_gain_rail << 18) // denominator)
-        if denominator
-        else 0
-    )
+    quotient = min(0xFF, (calibration.pulse_gain_rail << 18) // denominator) if denominator else 0
     factor = min(
         0xFF,
         (quotient * PULSE_GAIN_AFFINE_SLOPE + PULSE_GAIN_AFFINE_OFFSET)
@@ -270,9 +240,7 @@ def pulse_reference_raw(
     precursor = max(precursor, calibration.pulse_precursor_floor)
     delta = max(0, stft_raw + ltft_raw + STFT_NEUTRAL - TRIM_NEUTRAL_SUM)
     opening = (
-        (PULSE_OPENING_BATTERY_REFERENCE - battery_raw)
-        * calibration.pulse_opening_slope
-        >> 7
+        (PULSE_OPENING_BATTERY_REFERENCE - battery_raw) * calibration.pulse_opening_slope >> 7
     ) + calibration.pulse_opening_base
     return min(0xFFFF, (precursor * delta >> 16) + max(0, opening))
 
@@ -329,8 +297,7 @@ LEGACY_CHANNEL_SOURCES = {
 def _source_by_channel_name() -> dict[str, str]:
     return {
         **LEGACY_CHANNEL_SOURCES,
-        **{binding.spec.name: binding.source
-           for binding in recording.build_bindings()},
+        **{binding.spec.name: binding.source for binding in recording.build_bindings()},
     }
 
 
@@ -341,10 +308,7 @@ def missing_channels(recording_: Recording, sources) -> list[str]:
     for a source that only earlier recordings carry.
     """
     labels = {source: name for name, source in LEGACY_CHANNEL_SOURCES.items()}
-    labels.update(
-        (binding.source, binding.spec.name)
-        for binding in recording.build_bindings()
-    )
+    labels.update((binding.source, binding.spec.name) for binding in recording.build_bindings())
     return [
         f'{source} (channel "{labels[source]}")' if source in labels else source
         for source in sources
@@ -358,8 +322,8 @@ def read_recording(path: Path, *, extra_sources: dict[str, str] | None = None) -
     mlvlg.validate_mlg(path)
     fields = mlvlg.read_fields(path)
     data = path.read_bytes()
-    _signature, _version, _stamp, _info, data_begin, record_length, _count = (
-        struct.unpack(">6sHIIIHH", data[:mlvlg.MLG_HEADER_SIZE])
+    _signature, _version, _stamp, _info, data_begin, record_length, _count = struct.unpack(
+        ">6sHIIIHH", data[: mlvlg.MLG_HEADER_SIZE]
     )
     record_struct = struct.Struct(
         ">" + "".join(mlvlg.FIELD_STRUCTS[field.field_type][1:] for field in fields)
@@ -402,9 +366,7 @@ def _ints(recording_: Recording, source: str) -> list[int | None] | None:
     column = recording_.columns.get(source)
     if column is None:
         return None
-    values = [
-        int(round(value)) if math.isfinite(value) else None for value in column
-    ]
+    values = [int(round(value)) if math.isfinite(value) else None for value in column]
     if all(value is None for value in values):
         return None
     return values
@@ -439,10 +401,7 @@ def steady_mask(columns: list[list[int | None]], hold: int) -> list[bool]:
     for index in range(hold, length):
         mask[index] = all(
             column[index] is not None
-            and all(
-                column[index - back] == column[index]
-                for back in range(1, hold + 1)
-            )
+            and all(column[index - back] == column[index] for back in range(1, hold + 1))
             for column in columns
         )
     return mask

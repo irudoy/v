@@ -32,9 +32,7 @@ def target(rom):
 
 @lru_cache(maxsize=None)
 def built(rom):
-    return build_rom.build_image(
-        target(rom).stock_image.data, source_name=f"{rom} stock"
-    ).data
+    return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 
 
 def edited(rom, data, edits):
@@ -54,13 +52,16 @@ def test_builder_output_qualifies_with_no_calibration():
     assert report.stock_sha256 == hashlib.sha256(target("JK08A").stock_image.data).hexdigest()
 
 
-@pytest.mark.parametrize(("rom", "base", "runtime"), (
-    ("JK08A", "build", "current"),
-    ("JK00D", "build", "current"),
-    ("JK08A", "stock", "absent"),
-    ("1EK7A", "build", "current"),
-    ("1EK7A", "stock", "absent"),
-))
+@pytest.mark.parametrize(
+    ("rom", "base", "runtime"),
+    (
+        ("JK08A", "build", "current"),
+        ("JK00D", "build", "current"),
+        ("JK08A", "stock", "absent"),
+        ("1EK7A", "build", "current"),
+        ("1EK7A", "stock", "absent"),
+    ),
+)
 def test_calibrated_image_qualifies_when_it_rebuilds(rom, base, runtime):
     data = built(rom) if base == "build" else target(rom).stock_image.data
     report = preflash.check_image(edited(rom, data, map_edits(rom)), rom)
@@ -272,9 +273,7 @@ def test_1me3b_mscf_only_tampered_standalone_can_hooks_are_refused(hook_key):
     bogus = 0x00123456
     assert bogus not in (hook.stock, hook.replacement)
     tampered[hook.address : hook.address + 4] = bogus.to_bytes(4, "big")
-    tampered_bytes = bytes(
-        rom_checksums.recalculate(tampered, me3b.checksum_layout)
-    )
+    tampered_bytes = bytes(rom_checksums.recalculate(tampered, me3b.checksum_layout))
     with pytest.raises(runtime_endpoints.EndpointError, match="Live Tuning state"):
         runtime_endpoints.classify_runtime(tampered_bytes, me3b, hook_key)
     with pytest.raises(extract_calibration.ExtractionError, match="Live Tuning state"):
@@ -291,9 +290,7 @@ def built_with(rom, **changes):
 
 def without_hold_actuator(monkeypatch):
     stock = target("JK08A")
-    patched = replace(
-        stock, rolling_layout=replace(stock.rolling_layout, hold_actuator=False)
-    )
+    patched = replace(stock, rolling_layout=replace(stock.rolling_layout, hold_actuator=False))
     load = runtime_targets.load_runtime_target
     monkeypatch.setattr(
         runtime_targets,
@@ -304,9 +301,7 @@ def without_hold_actuator(monkeypatch):
 
 def test_hold_mode_maps_qualify_with_the_hold_actuator():
     assert target("JK08A").rolling_layout.hold_actuator is True
-    data = built_with(
-        "JK08A", stationary_enable_mask=0x05, rolling_enable_mask=0x05
-    )
+    data = built_with("JK08A", stationary_enable_mask=0x05, rolling_enable_mask=0x05)
     assert preflash.check_image(data, "JK08A").runtime == "current"
 
 
@@ -318,9 +313,7 @@ def test_hold_mode_map_is_refused_without_a_hold_actuator(monkeypatch):
 
 
 def test_disabled_launch_control_qualifies_without_a_hold_actuator(monkeypatch):
-    data = built_with(
-        "JK08A", stationary_enable_mask=0x00, rolling_enable_mask=0x00
-    )
+    data = built_with("JK08A", stationary_enable_mask=0x00, rolling_enable_mask=0x00)
     without_hold_actuator(monkeypatch)
     report = preflash.check_image(data, "JK08A")
     assert (report.rom, report.runtime) == ("JK08A", "current")
@@ -328,9 +321,7 @@ def test_disabled_launch_control_qualifies_without_a_hold_actuator(monkeypatch):
 
 def trimmed_map_4():
     slots = (rolling_launch.Slot(rolling_ki=2),) * 3 + (
-        rolling_launch.Slot(
-            rolling_ki=2, stationary_trim=20, rolling_trim=20, floor_command=120
-        ),
+        rolling_launch.Slot(rolling_ki=2, stationary_trim=20, rolling_trim=20, floor_command=120),
         rolling_launch.Slot(),
     )
     return built_with(
@@ -373,9 +364,7 @@ def test_efficiency_check_compares_the_whole_table_with_f():
         ):
             preflash.require_trim_efficiency(bytes(stale), target("JK08A"), extraction)
     # An image without Rolling Launch settings carries no table to compare.
-    preflash.require_trim_efficiency(
-        bytes(stale), target("JK08A"), SimpleNamespace(rolling=None)
-    )
+    preflash.require_trim_efficiency(bytes(stale), target("JK08A"), SimpleNamespace(rolling=None))
 
 
 def test_misfire_calibration_equal_to_the_marker_is_refused():
@@ -543,12 +532,24 @@ def test_green_run_rejects_older_success_predating_firmware_commit():
         preflash.green_run(FW_COMMIT, runner, head=COMMIT)
 
 
-@pytest.mark.parametrize(("runs", "message"), (
-    ([], "has no green Verify run"),
-    ([dict(databaseId=7, status="in_progress", conclusion="", url=RUN_URL)], "has not finished"),
-    ([dict(databaseId=7, status="completed", conclusion="failure", url=RUN_URL)], "concluded failure"),
-    ([dict(databaseId=7, status="completed", conclusion="cancelled", url=RUN_URL)], "concluded cancelled"),
-))
+@pytest.mark.parametrize(
+    ("runs", "message"),
+    (
+        ([], "has no green Verify run"),
+        (
+            [dict(databaseId=7, status="in_progress", conclusion="", url=RUN_URL)],
+            "has not finished",
+        ),
+        (
+            [dict(databaseId=7, status="completed", conclusion="failure", url=RUN_URL)],
+            "concluded failure",
+        ),
+        (
+            [dict(databaseId=7, status="completed", conclusion="cancelled", url=RUN_URL)],
+            "concluded cancelled",
+        ),
+    ),
+)
 def test_commit_without_a_green_run_is_refused(runs, message):
     with pytest.raises(preflash.PreflashError, match=message):
         preflash.green_run(COMMIT, Runner(runs=runs))
@@ -603,10 +604,13 @@ def test_image_only_preflash_runs_no_git_or_ci_command(image, capsys):
 
 def test_local_gates_flag_runs_the_rom_tests_then_the_rom_gate(image, capsys):
     runner = Runner()
-    assert preflash.main(
-        [str(image), "--rom", "JK08A", "--local-gates", "--pytest", "uv run pytest"],
-        runner,
-    ) == 0
+    assert (
+        preflash.main(
+            [str(image), "--rom", "JK08A", "--local-gates", "--pytest", "uv run pytest"],
+            runner,
+        )
+        == 0
+    )
     tests, gate = runner.commands[4:]
     assert tests[:4] == ["uv", "run", "pytest", "-q"]
     assert tests[tests.index("--rom") + 1] == "JK08A" and set(preflash.TESTS) <= set(tests)
@@ -617,11 +621,14 @@ def test_local_gates_flag_runs_the_rom_tests_then_the_rom_gate(image, capsys):
     assert final.endswith(f" commit={COMMIT} ci_run={RUN_URL}")
 
 
-@pytest.mark.parametrize(("argv_extra", "answers", "executed"), (
-    ([], dict(runs=[]), 4),
-    (["--local-gates"], dict(pytest=1), 5),
-    (["--local-gates"], dict(gate=1), 6),
-))
+@pytest.mark.parametrize(
+    ("argv_extra", "answers", "executed"),
+    (
+        ([], dict(runs=[]), 4),
+        (["--local-gates"], dict(pytest=1), 5),
+        (["--local-gates"], dict(gate=1), 6),
+    ),
+)
 def test_refusal_stops_the_qualification(image, capsys, argv_extra, answers, executed):
     runner = Runner(**answers)
     assert preflash.main([str(image), "--rom", "JK08A", *argv_extra], runner) == 1

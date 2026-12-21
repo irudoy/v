@@ -11,12 +11,8 @@ from tools.logs.telemetry_model import RPM_PER_COUNT
 
 ROOT = Path(__file__).resolve().parents[3]
 ROM = (ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin").read_bytes()
-PROFILE = tomllib.loads(
-    (ROOT / "patches/can-telemetry-profile.toml").read_text(encoding="utf-8")
-)
-REGISTRY = tomllib.loads(
-    (ROOT / "patches/hardware-results.toml").read_text(encoding="utf-8")
-)
+PROFILE = tomllib.loads((ROOT / "patches/can-telemetry-profile.toml").read_text(encoding="utf-8"))
+REGISTRY = tomllib.loads((ROOT / "patches/hardware-results.toml").read_text(encoding="utf-8"))
 RESULT = REGISTRY["knock_margin"]["vehicle_2026_09_21"]
 
 
@@ -109,9 +105,7 @@ AXIS = struct.unpack_from(f">{ROW_WORDS}H", ROM, SPEED_AXIS)
 RPM_STEP = Fraction(RPM_PER_COUNT)
 # The 2026-09-21 recording used the historical 5-context telemetry schedule.
 HISTORICAL_CONTEXT_COUNT = 5
-INTERVAL = Fraction(
-    HISTORICAL_CONTEXT_COUNT * PROFILE["base_tick_numerator"], PROFILE["pphi_hz"]
-)
+INTERVAL = Fraction(HISTORICAL_CONTEXT_COUNT * PROFILE["base_tick_numerator"], PROFILE["pphi_hz"])
 FULL_COVERAGE_RPM = SECONDS_PER_CYCLE_AT_ONE_RPM / INTERVAL
 
 
@@ -293,9 +287,7 @@ def test_stock_rows_divide_the_channels():
         else:
             assert channel in RESULT["valued_channels"]
             assert cells[0] == WORD and max(cells[1:]) < IDLE
-    assert sorted(RESULT["all_ffff_rows"] + RESULT["valued_channels"]) == list(
-        range(1, 7)
-    )
+    assert sorted(RESULT["all_ffff_rows"] + RESULT["valued_channels"]) == list(range(1, 7))
 
 
 def test_every_interval_holds_an_evaluation_from_the_profile_speed():
@@ -349,9 +341,7 @@ def test_margins_and_latches_name_only_the_valued_channels():
     ]
     for values in zip(*series, strict=True):
         assert list(values) == sorted(values) and values[-1] < IDLE
-    for low, trace_low in zip(
-        RESULT["margin_min"], RESULT["trc_margin_min"], strict=True
-    ):
+    for low, trace_low in zip(RESULT["margin_min"], RESULT["trc_margin_min"], strict=True):
         assert -0x8000 < low <= trace_low
     assert RESULT["saturated_margin_record_count"] == 0
     valued_bits = sum(1 << (channel - 1) for channel in RESULT["valued_channels"])
@@ -383,5 +373,3 @@ def test_largest_metrics_are_exact_threshold_differences():
         <= RESULT["metric_max_seconds_by_channel"][index]
         <= fuel_cut["last_release_seconds"]
     )
-
-

@@ -291,9 +291,7 @@ def _veto_summary(veto: VetoCheck) -> str:
         f" late={veto.late} missing={veto.missing}"
     )
     if veto.requests is not None:
-        text += " requests=" + ",".join(
-            f"{name}:{count}" for name, count in veto.requests.items()
-        )
+        text += " requests=" + ",".join(f"{name}:{count}" for name, count in veto.requests.items())
     point = veto.minimum
     if point is not None:
         text += (
@@ -307,9 +305,7 @@ def _veto_summary(veto: VetoCheck) -> str:
 def _regulation_summary(run: HoldRun) -> str:
     """One line of the regulation of the classes of a current run."""
     rpm = run.kind == rolling_launch.Branch.STATIONARY
-    name, scale, unit = (
-        ("rpm_error", RPM_PER_COUNT, "rpm") if rpm else ("speed_error", 0.1, "km/h")
-    )
+    name, scale, unit = ("rpm_error", RPM_PER_COUNT, "rpm") if rpm else ("speed_error", 0.1, "km/h")
     parts = []
     for key, regulation in run.regulation.items():
         part = f"{key} ticks={regulation.ticks}"
@@ -329,9 +325,7 @@ def _regulation_summary(run: HoldRun) -> str:
 
 def _gap_summary(gap: CoverageGap) -> str:
     """One line of the coverage gap of a run."""
-    configurations = ",".join(
-        "none" if item is None else str(item) for item in gap.configurations
-    )
+    configurations = ",".join("none" if item is None else str(item) for item in gap.configurations)
     return (
         f"coverage gap: {gap.ticks} of {gap.snapshots} ACTIVE snapshots carry"
         f" no hold field, configuration {configurations}; the run is unchecked"
@@ -341,16 +335,22 @@ def _gap_summary(gap: CoverageGap) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--image", type=Path, required=True,
+        "--image",
+        type=Path,
+        required=True,
         help="flashed image whose Rolling Launch configuration ran",
     )
     parser.add_argument("captures", type=Path, nargs="+")
     parser.add_argument("--bus-json", type=Path, help="write the raw CAN join of one TRC")
-    parser.add_argument("--reference-mlg", type=Path,
-                        help="join the TRC by tick to all holds of this MLG")
-    parser.add_argument("--thresholds", type=Path,
-                        help="TOML acceptance window and thresholds; adds the"
-                             " acceptance report of every run and series")
+    parser.add_argument(
+        "--reference-mlg", type=Path, help="join the TRC by tick to all holds of this MLG"
+    )
+    parser.add_argument(
+        "--thresholds",
+        type=Path,
+        help="TOML acceptance window and thresholds; adds the"
+        " acceptance report of every run and series",
+    )
     args = parser.parse_args(argv)
     if (args.bus_json or args.reference_mlg) and len(args.captures) != 1:
         parser.error("the bus join requires exactly one TRC")
@@ -374,7 +374,8 @@ def main(argv: list[str] | None = None) -> int:
         acceptances = []
         for run in runs:
             target = (
-                "none" if run.target_speed is None
+                "none"
+                if run.target_speed is None
                 else f"{run.target_speed[0]:.0f}..{run.target_speed[1]:.0f}"
             )
             requested = "n/a"
@@ -410,17 +411,19 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"    {_regulation_summary(run)}")
             if thresholds is not None:
                 item = run_acceptance(
-                    capture.samples, positions[run.start_tick],
-                    positions[run.end_tick], calibration, run.kind, thresholds,
+                    capture.samples,
+                    positions[run.start_tick],
+                    positions[run.end_tick],
+                    calibration,
+                    run.kind,
+                    thresholds,
                 )
                 acceptances.append(item)
                 print(f"    {_acceptance_summary(item)}")
                 for reason in item.reasons:
                     print(f"      acceptance: {reason}")
             failed |= (
-                bool(run.failures)
-                or run.requested_cuts_inside is False
-                or not run.checked_ticks
+                bool(run.failures) or run.requested_cuts_inside is False or not run.checked_ticks
             )
         # The classification of the current runtime is a report: a capture
         # without configuration 5 is a coverage gap. The check of a
@@ -435,16 +438,13 @@ def main(argv: list[str] | None = None) -> int:
                 f" (repeats {thresholds.repeats})"
             )
         checks = [run.veto for run in runs if run.veto is not None]
-        if checks and checks[0].shared_command and not any(
-            check.covered_ticks for check in checks
-        ):
+        if checks and checks[0].shared_command and not any(check.covered_ticks for check in checks):
             print("  id5 coverage gap: no ACTIVE snapshot of configuration 5")
         if args.bus_json:
             reference = read_mlg(args.reference_mlg) if args.reference_mlg else capture
             reference_runs = audit_hold(reference.samples, calibration, timing=reference.timing)
             failed |= not reference_runs or any(
-                run.failures or run.requested_cuts_inside is False
-                or not run.checked_ticks
+                run.failures or run.requested_cuts_inside is False or not run.checked_ticks
                 for run in reference_runs
             )
             result = audit_bus(capture, reference_runs, reference=reference)

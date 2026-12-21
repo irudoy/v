@@ -103,7 +103,7 @@ def _architecture_binding(manifest, cache):
     layout = manifest["architecture"]["layout"]
     actual = knowledge.images.get(manifest["rom"])
     if layout not in knowledge.layouts or actual != layout:
-        raise ModelError(f'{context}: {manifest["rom"]} belongs to {actual}, not to {layout}')
+        raise ModelError(f"{context}: {manifest['rom']} belongs to {actual}, not to {layout}")
     view = knowledge.model(layout, manifest["rom"])
     return {
         "source": view.view_key,
@@ -137,7 +137,7 @@ def _bind_objects(objects, architecture, knowledge):
     layout = architecture["layout"]
     for item in objects:
         kind = kinds.get(item["kind"])
-        key = f'{layout}-{item["start"]:08x}/{kind}'
+        key = f"{layout}-{item['start']:08x}/{kind}"
         found = knowledge.symbol_keys.get(key)
         if found:
             binding = knowledge.binding(found[0], layout, architecture["image"])
@@ -174,8 +174,8 @@ def build_rom_model(manifest_path, architecture_cache=None):
         objects.extend(map_objects)
         objects.extend(_axis_objects(manifest, axis_uses, rom_size))
     elif "definition_pack" in manifest:
-        definition_maps, definition_axes, definition_switches = (
-            _definition_pack_objects(manifest, rom_size)
+        definition_maps, definition_axes, definition_switches = _definition_pack_objects(
+            manifest, rom_size
         )
         objects.extend(definition_maps)
         objects.extend(definition_axes)
@@ -204,9 +204,7 @@ def build_rom_model(manifest_path, architecture_cache=None):
     if overrides_path:
         objects.extend(_switch_objects(overrides_path, overrides, rom_size))
     if "checksum_registry" in manifest:
-        objects.extend(_checksum_objects(
-            manifest["rom"], manifest["checksum_registry"], rom_size
-        ))
+        objects.extend(_checksum_objects(manifest["rom"], manifest["checksum_registry"], rom_size))
     else:
         warnings.append("A checksum layout is not registered for this ROM.")
     family = _family(manifest["rom"])
@@ -253,9 +251,7 @@ def build_rom_model(manifest_path, architecture_cache=None):
             "Annotation source": manifest.get("annotation_source", manifest["rom"]),
         },
         "identity": dict(rom_info),
-        "registry": {
-            name: value for name, value in registry_row.items() if name != "_line"
-        },
+        "registry": {name: value for name, value in registry_row.items() if name != "_line"},
         "layout": layout,
         "family": family,
         "published": _published_tables(manifest),

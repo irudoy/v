@@ -10,6 +10,7 @@ The code structure is the tracked L0 of the ROM's layout in l0/<layout>/.
 Invocation:
   uv run python tools/memgraph/ingest.py JK08A
 """
+
 import argparse
 import csv
 import os
@@ -49,9 +50,7 @@ def read_export(path, expected):
     with path.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
         if reader.fieldnames != expected:
-            raise IngestError(
-                f"{path}: header {reader.fieldnames}; expected {expected}"
-            )
+            raise IngestError(f"{path}: header {reader.fieldnames}; expected {expected}")
         return list(reader)
 
 
@@ -62,7 +61,8 @@ def export_error(path, row_number, message):
 def check_export_addr(path, row_number, column, value):
     if not isinstance(value, str) or not load_code.ADDR_RE.match(value):
         export_error(
-            path, row_number,
+            path,
+            row_number,
             f"{column} is not eight lowercase hexadecimal digits: {value!r}",
         )
 
@@ -80,13 +80,15 @@ def validate_exports(exported, l0_dir):
         func_addrs.add(row["addr"])
         if not row["size"].isdecimal() or int(row["size"]) <= 0:
             export_error(
-                funcs_path, row_number,
+                funcs_path,
+                row_number,
                 f"size is not a positive decimal number: {row['size']!r}",
             )
         for column in ("is_thunk", "is_external"):
             if row[column] not in BOOL_VALUES:
                 export_error(
-                    funcs_path, row_number,
+                    funcs_path,
+                    row_number,
                     f"{column} is outside {sorted(BOOL_VALUES)}: {row[column]!r}",
                 )
 
@@ -98,7 +100,8 @@ def validate_exports(exported, l0_dir):
             check_export_addr(calls_path, row_number, column, row[column])
             if row[column] not in func_addrs:
                 export_error(
-                    calls_path, row_number,
+                    calls_path,
+                    row_number,
                     f"{column}={row[column]} is absent from funcs.csv",
                 )
 
@@ -110,12 +113,14 @@ def validate_exports(exported, l0_dir):
         check_export_addr(xrefs_path, row_number, "periph_addr", row["periph_addr"])
         if row["func_addr"] not in func_addrs:
             export_error(
-                xrefs_path, row_number,
+                xrefs_path,
+                row_number,
                 f"func_addr={row['func_addr']} is absent from funcs.csv",
             )
         if row["kind"] not in XREF_KINDS:
             export_error(
-                xrefs_path, row_number,
+                xrefs_path,
+                row_number,
                 f"kind is outside {sorted(XREF_KINDS)}: {row['kind']!r}",
             )
     return func_addrs
@@ -134,12 +139,15 @@ def read_code_sources(rom):
     maps = rom_sources.materialize_rows(model, "Map", maps)
     axes = rom_sources.materialize_rows(model, "Axis", axes)
     load_code.check_func_contracts(funcs, str(paths["Func"]))
-    claims = load_code.source_claims(rom, [
-        ("Func", funcs, str(paths["Func"])),
-        ("Reg", vars_, str(paths["Reg"])),
-        ("Map", maps, str(paths["Map"])),
-        ("Axis", axes, str(paths["Axis"])),
-    ])
+    claims = load_code.source_claims(
+        rom,
+        [
+            ("Func", funcs, str(paths["Func"])),
+            ("Reg", vars_, str(paths["Reg"])),
+            ("Map", maps, str(paths["Map"])),
+            ("Axis", axes, str(paths["Axis"])),
+        ],
+    )
     return model, paths, funcs, vars_, maps, axes, claims
 
 
@@ -147,9 +155,7 @@ def preflight_maps(l0_dir, rom, model, paths):
     registry = paths["Interp"]
     reg = load_maps.read_registry(str(registry))
     rows, _ = load_maps.read_censuses(str(l0_dir), reg, str(registry))
-    load_maps.check_dims(
-        rows, {entry["wrapper"]: 2 if entry["height"] else 1 for entry in reg}
-    )
+    load_maps.check_dims(rows, {entry["wrapper"]: 2 if entry["height"] else 1 for entry in reg})
     maps, axes, _, _, accesses, _ = load_maps.build(rows)
     load_maps.apply_findings(str(paths["Map"]), maps, accesses, model)
     load_maps.apply_axis_facts(str(paths["Axis"]), axes, model)
@@ -160,13 +166,8 @@ def preflight_maps(l0_dir, rom, model, paths):
 
 def claim_inventory(export_funcs, xrefs, funcs, vars_, maps, axes):
     inventory = {
-        "Func": {
-            row["addr"]: {"confidence": "", "contract_conf": ""}
-            for row in export_funcs
-        },
-        "Reg": {
-            row["periph_addr"]: {"confidence": ""} for row in xrefs
-        },
+        "Func": {row["addr"]: {"confidence": "", "contract_conf": ""} for row in export_funcs},
+        "Reg": {row["periph_addr"]: {"confidence": ""} for row in xrefs},
         "Map": {
             addr: {
                 "confidence": row.get("confidence", ""),
@@ -184,9 +185,7 @@ def claim_inventory(export_funcs, xrefs, funcs, vars_, maps, axes):
     }
     for row in funcs:
         if row["addr"] not in inventory["Func"]:
-            raise IngestError(
-                f"defs function {row['addr']} is absent from exported funcs.csv"
-            )
+            raise IngestError(f"defs function {row['addr']} is absent from exported funcs.csv")
         inventory["Func"][row["addr"]].update(
             confidence=row["confidence"],
             contract_conf=row["contract_conf"],
@@ -198,10 +197,7 @@ def claim_inventory(export_funcs, xrefs, funcs, vars_, maps, axes):
 
 
 def preflight(l0_dir, rom, strict):
-    exported = {
-        name: read_export(l0_dir / name, header)
-        for name, header in EXPORT_HEADERS.items()
-    }
+    exported = {name: read_export(l0_dir / name, header) for name, header in EXPORT_HEADERS.items()}
     exported_func_addrs = validate_exports(exported, l0_dir)
 
     model, paths, funcs, vars_, _, _, claims = read_code_sources(rom)
@@ -209,17 +205,12 @@ def preflight(l0_dir, rom, strict):
         load_diagnostic_bindings.read_rows(paths["DiagnosticBinding"]),
         paths["DiagnosticBinding"],
     )
-    binding_rows = load_diagnostic_bindings.materialize_rows(
-        model, binding_rows
-    )
-    registry, maps, axes, accesses = preflight_maps(
-        l0_dir, rom, model, paths
-    )
+    binding_rows = load_diagnostic_bindings.materialize_rows(model, binding_rows)
+    registry, maps, axes, accesses = preflight_maps(l0_dir, rom, model, paths)
 
-    orphans = sorted({
-        row["accessor"] for row in accesses
-        if row["accessor"] not in exported_func_addrs
-    })
+    orphans = sorted(
+        {row["accessor"] for row in accesses if row["accessor"] not in exported_func_addrs}
+    )
     if orphans:
         raise IngestError(
             f"export predates RecoverFuncs: {len(orphans)} accessors without Func nodes: "
@@ -234,18 +225,12 @@ def preflight(l0_dir, rom, strict):
     )
     load_code.require_no_gaps(gaps)
     analysis = analyze_claims(levels, dependencies, grounded)
-    code = {
-        claim for claim, level in levels.items()
-        if level in ("code", "silicon")
-    }
-    below = [
-        claim for claim in code if analysis.effective[claim] != levels[claim]
-    ]
+    code = {claim for claim, level in levels.items() if level in ("code", "silicon")}
+    below = [claim for claim in code if analysis.effective[claim] != levels[claim]]
     ungrounded = [claim for claim in code if not analysis.grounded[claim]]
     if strict and (below or ungrounded):
         raise IngestError(
-            f"strict provenance: below declared={len(below)}, "
-            f"without grounding={len(ungrounded)}"
+            f"strict provenance: below declared={len(below)}, without grounding={len(ungrounded)}"
         )
     print(
         f"Preflight {rom}: funcs={len(exported['funcs.csv'])}, "
@@ -253,10 +238,7 @@ def preflight(l0_dir, rom, strict):
         f"claims={len(levels)}, RESTS_ON={len(dependencies)}, "
         f"diagnostic_bindings={len(binding_rows)}"
     )
-    print(
-        f"  annotation source={model.source}, mode={model.kind}, "
-        f"value image={rom}"
-    )
+    print(f"  annotation source={model.source}, mode={model.kind}, value image={rom}")
     print(
         f"  code/silicon below declared={len(below)}, "
         f"without grounding={len(ungrounded)}, cyclic_SCC={len(analysis.cyclic_components)}"
@@ -270,8 +252,13 @@ def commands(l0_dir, rom, registry, paths, strict):
         [python, str(MEMGRAPH / "load_graph.py"), str(l0_dir), rom],
         [python, str(MEMGRAPH / "load_xrefs.py"), str(l0_dir), rom],
         [
-            python, str(MEMGRAPH / "load_maps.py"), str(l0_dir), rom,
-            str(registry), str(paths["Map"]), str(paths["Axis"]),
+            python,
+            str(MEMGRAPH / "load_maps.py"),
+            str(l0_dir),
+            rom,
+            str(registry),
+            str(paths["Map"]),
+            str(paths["Axis"]),
         ],
         [python, str(MEMGRAPH / "load_code.py"), rom],
         [python, str(MEMGRAPH / "load_diagnostic_bindings.py"), rom],
@@ -291,16 +278,19 @@ def parser():
     out = argparse.ArgumentParser(description=__doc__)
     out.add_argument("rom", nargs="?", default="JK08A")
     out.add_argument(
-        "--l0-dir", type=Path,
+        "--l0-dir",
+        type=Path,
         help="directory in the L0 format, such as a staged export; "
         "default: the tracked L0 of the ROM's layout, checked against its manifest",
     )
     out.add_argument(
-        "--strict", action="store_true",
+        "--strict",
+        action="store_true",
         help="treat an effective downgrade or missing grounding as an error",
     )
     out.add_argument(
-        "--dry-run", action="store_true",
+        "--dry-run",
+        action="store_true",
         help="run preflight and display commands without changing the graph",
     )
     return out
@@ -309,7 +299,9 @@ def parser():
 def main():
     args = parser().parse_args()
     if not args.dry_run:
-        print("Graph construction belongs to the kb compiler; use `uv run kb sync`.", file=sys.stderr)
+        print(
+            "Graph construction belongs to the kb compiler; use `uv run kb sync`.", file=sys.stderr
+        )
         return 2
     try:
         if args.l0_dir:

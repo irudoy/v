@@ -132,25 +132,26 @@ class Architecture(_ArchitectureLoaderMixin, _ArchitectureQueryMixin):
         missing = sorted({"schema_version", "rom", "sources", "stage", "block"} - set(raw))
         extra = sorted(set(raw) - TOP_KEYS)
         if raw.get("schema_version") != SCHEMA_VERSION or missing or extra:
-            raise ArchitectureError([
-                f"{_display_path(self.source)}: unsupported architecture source; "
-                f"schema_version={raw.get('schema_version')!r}; "
-                f"missing={missing}; extra={extra}"
-            ])
+            raise ArchitectureError(
+                [
+                    f"{_display_path(self.source)}: unsupported architecture source; "
+                    f"schema_version={raw.get('schema_version')!r}; "
+                    f"missing={missing}; extra={extra}"
+                ]
+            )
         sources = raw["sources"]
         if not isinstance(sources, dict) or set(sources) != set(SOURCE_KEYS):
-            raise ArchitectureError([
-                f"{_display_path(self.source)}: sources must name exactly "
-                f"{list(SOURCE_KEYS)}"
-            ])
-        missing_files = [
-            value for value in sources.values() if not _repo_path(value).is_file()
-        ]
+            raise ArchitectureError(
+                [f"{_display_path(self.source)}: sources must name exactly {list(SOURCE_KEYS)}"]
+            )
+        missing_files = [value for value in sources.values() if not _repo_path(value).is_file()]
         if missing_files:
-            raise ArchitectureError([
-                f"{_display_path(self.source)}: missing ledger source {value}"
-                for value in missing_files
-            ])
+            raise ArchitectureError(
+                [
+                    f"{_display_path(self.source)}: missing ledger source {value}"
+                    for value in missing_files
+                ]
+            )
 
     def _table(self, context, value, keys, required):
         if not isinstance(value, dict):
@@ -203,81 +204,90 @@ class Architecture(_ArchitectureLoaderMixin, _ArchitectureQueryMixin):
         ledgers = self.ledgers
         path = _display_path(ledgers.paths["functions"])
         for addr, row in ledgers.functions.items():
-            self._add_node(Node(
-                id=f"function:{addr}",
-                kind="function",
-                addr=addr,
-                label=first_sentence(
-                    row["semantics"] or _contract_statement(row), f"FUN_{addr}"
-                ),
-                text=row["semantics"],
-                note=row.get("note", ""),
-                confidence=row.get("confidence", ""),
-                role=row.get("role", ""),
-                source=f"{path}:{row['_line']}",
-                meta={
-                    "contract": row.get("contract", ""),
-                    "contractConfidence": row.get("contract_conf", ""),
-                },
-            ))
+            self._add_node(
+                Node(
+                    id=f"function:{addr}",
+                    kind="function",
+                    addr=addr,
+                    label=first_sentence(
+                        row["semantics"] or _contract_statement(row), f"FUN_{addr}"
+                    ),
+                    text=row["semantics"],
+                    note=row.get("note", ""),
+                    confidence=row.get("confidence", ""),
+                    role=row.get("role", ""),
+                    source=f"{path}:{row['_line']}",
+                    meta={
+                        "contract": row.get("contract", ""),
+                        "contractConfidence": row.get("contract_conf", ""),
+                    },
+                )
+            )
         path = _display_path(ledgers.paths["findings"])
         for addr, row in ledgers.findings.items():
             presentation = ledgers.presentation.get(addr, {})
             ledger = ledgers.map_rows.get(addr, {})
-            self._add_node(Node(
-                id=f"map:{addr}",
-                kind="map",
-                addr=addr,
-                label=presentation.get("name")
-                or first_sentence(row["semantics"], f"Map 0x{int(addr, 16):X}"),
-                text=row["semantics"],
-                note=row.get("note", ""),
-                confidence=row.get("confidence", ""),
-                role=row.get("role", ""),
-                units=row.get("units", ""),
-                source=f"{path}:{row['_line']}",
-                meta={
-                    "category": presentation.get("category", ""),
-                    "dimension": ledger.get("dim", ""),
-                    "storage": row.get("storagetype", ""),
-                    "scale": row.get("scale_expr", ""),
-                    "scaleConfidence": row.get("scale_conf", ""),
-                    "family": row.get("family", ""),
-                },
-            ))
+            self._add_node(
+                Node(
+                    id=f"map:{addr}",
+                    kind="map",
+                    addr=addr,
+                    label=presentation.get("name")
+                    or first_sentence(row["semantics"], f"Map 0x{int(addr, 16):X}"),
+                    text=row["semantics"],
+                    note=row.get("note", ""),
+                    confidence=row.get("confidence", ""),
+                    role=row.get("role", ""),
+                    units=row.get("units", ""),
+                    source=f"{path}:{row['_line']}",
+                    meta={
+                        "category": presentation.get("category", ""),
+                        "dimension": ledger.get("dim", ""),
+                        "storage": row.get("storagetype", ""),
+                        "scale": row.get("scale_expr", ""),
+                        "scaleConfidence": row.get("scale_conf", ""),
+                        "family": row.get("family", ""),
+                    },
+                )
+            )
         path = _display_path(ledgers.paths["axes"])
         for addr, row in ledgers.axes.items():
             units = row.get("units", "")
             kind_name = row.get("kind", "").replace("_", " ").strip()
-            self._add_node(Node(
-                id=f"axis:{addr}",
-                kind="axis",
-                addr=addr,
-                label=(
-                    units if units and units != "raw"
-                    else f"{kind_name.capitalize() or 'Axis'} axis 0x{int(addr, 16):X}"
-                ),
-                text=row.get("note", ""),
-                confidence=row.get("scale_conf", ""),
-                role=row.get("kind", ""),
-                units=units,
-                source=f"{path}:{row['_line']}",
-                meta={"scale": row.get("scale_expr", "")},
-            ))
+            self._add_node(
+                Node(
+                    id=f"axis:{addr}",
+                    kind="axis",
+                    addr=addr,
+                    label=(
+                        units
+                        if units and units != "raw"
+                        else f"{kind_name.capitalize() or 'Axis'} axis 0x{int(addr, 16):X}"
+                    ),
+                    text=row.get("note", ""),
+                    confidence=row.get("scale_conf", ""),
+                    role=row.get("kind", ""),
+                    units=units,
+                    source=f"{path}:{row['_line']}",
+                    meta={"scale": row.get("scale_expr", "")},
+                )
+            )
         path = _display_path(ledgers.paths["variables"])
         for addr, row in ledgers.variables.items():
             kind = "register" if int(addr, 16) >= IO_BASE else "signal"
-            self._add_node(Node(
-                id=f"{kind}:{addr}",
-                kind=kind,
-                addr=addr,
-                label=first_sentence(row["semantics"], f"0x{int(addr, 16):08X}"),
-                text=row["semantics"],
-                note=row.get("note", ""),
-                confidence=row.get("confidence", ""),
-                units=row.get("units", ""),
-                source=f"{path}:{row['_line']}",
-            ))
+            self._add_node(
+                Node(
+                    id=f"{kind}:{addr}",
+                    kind=kind,
+                    addr=addr,
+                    label=first_sentence(row["semantics"], f"0x{int(addr, 16):08X}"),
+                    text=row["semantics"],
+                    note=row.get("note", ""),
+                    confidence=row.get("confidence", ""),
+                    units=row.get("units", ""),
+                    source=f"{path}:{row['_line']}",
+                )
+            )
 
     def _reviewed_id(self, addr, kinds=REVIEWED_KINDS):
         for kind in kinds:
@@ -294,16 +304,14 @@ class Architecture(_ArchitectureLoaderMixin, _ArchitectureQueryMixin):
         address appearing only in a literal, L0, or another layout.
         """
         knowledge = compile.cached(repo.ROOT)
-        kinds = {"fn": "function", "tbl": "map", "axis": "axis",
-                 "ram": "signal", "reg": "register"}
+        kinds = {"fn": "function", "tbl": "map", "axis": "axis", "ram": "signal", "reg": "register"}
         for meaning in sorted(knowledge.meanings, key=lambda item: item.key):
             if not meaning.props.get("block") or meaning.kind not in kinds:
                 continue
             symbol = meaning.symbols.get("7mfk")
             if symbol is None:
                 continue
-            owners = sorted(source for source in meaning.sources
-                            if source.startswith("kb/"))
+            owners = sorted(source for source in meaning.sources if source.startswith("kb/"))
             if not owners:
                 continue
             kind, addr = kinds[meaning.kind], f"{symbol.address:08x}"
@@ -311,15 +319,21 @@ class Architecture(_ArchitectureLoaderMixin, _ArchitectureQueryMixin):
             if node_id in self.nodes:
                 continue
             summary = symbol.value("summary") or ""
-            self._add_node(Node(
-                id=node_id, kind=kind, addr=addr,
-                label=first_sentence(summary, meaning.name or addr),
-                text=summary, note="\n".join(symbol.value("note") or ()),
-                confidence=symbol.value("level") or "",
-                role=symbol.value("role") or "", units=symbol.value("unit") or "",
-                source=";".join(owners),
-                meta={"meaning": meaning.key, "layout": "7mfk", "origin": "kb"},
-            ))
+            self._add_node(
+                Node(
+                    id=node_id,
+                    kind=kind,
+                    addr=addr,
+                    label=first_sentence(summary, meaning.name or addr),
+                    text=summary,
+                    note="\n".join(symbol.value("note") or ()),
+                    confidence=symbol.value("level") or "",
+                    role=symbol.value("role") or "",
+                    units=symbol.value("unit") or "",
+                    source=";".join(owners),
+                    meta={"meaning": meaning.key, "layout": "7mfk", "origin": "kb"},
+                )
+            )
 
     def _unreviewed(self, addr):
         kind = address_kind(addr)
@@ -331,25 +345,19 @@ class Architecture(_ArchitectureLoaderMixin, _ArchitectureQueryMixin):
                 "rom": "Unreviewed ROM",
                 "other": "Unreviewed address",
             }
-            self._add_node(Node(
-                id=node_id,
-                kind=kind,
-                addr=addr,
-                label=f"{names[kind]} 0x{int(addr, 16):08X}",
-            ))
+            self._add_node(
+                Node(
+                    id=node_id,
+                    kind=kind,
+                    addr=addr,
+                    label=f"{names[kind]} 0x{int(addr, 16):08X}",
+                )
+            )
         return node_id
 
     def _token_target(self, role, addr):
-        kinds = tuple(
-            kind
-            for label in provenance.EDGE_ROLES[role]
-            for kind in LABEL_KINDS[label]
-        )
-        return (
-            self._reviewed_id(addr, kinds)
-            or self._reviewed_id(addr)
-            or self._unreviewed(addr)
-        )
+        kinds = tuple(kind for label in provenance.EDGE_ROLES[role] for kind in LABEL_KINDS[label])
+        return self._reviewed_id(addr, kinds) or self._reviewed_id(addr) or self._unreviewed(addr)
 
     # Derived relations.
 
@@ -369,8 +377,10 @@ class Architecture(_ArchitectureLoaderMixin, _ArchitectureQueryMixin):
         `reverse` is true when data moves from the token target to the row.
         """
         target_class = (
-            "code" if target_kind in {"function", "rom"}
-            else "table" if target_kind in {"map", "axis"}
+            "code"
+            if target_kind in {"function", "rom"}
+            else "table"
+            if target_kind in {"map", "axis"}
             else "data"
         )
         if role in {"homolog", "match"}:

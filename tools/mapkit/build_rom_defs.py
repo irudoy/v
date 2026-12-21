@@ -384,18 +384,14 @@ def build_rom_entry(
 
     image_obj = getattr(getattr(model, "target", None), "image", None)
     image_bytes = getattr(image_obj, "data", None)
-    tables = _fold_mirrored_tables(
-        tables, rom_name=model.rom, image_bytes=image_bytes
-    )
+    tables = _fold_mirrored_tables(tables, rom_name=model.rom, image_bytes=image_bytes)
     if lt_ctx is not None:
         _annotate_live_tuning(tables, lt_ctx)
 
     rom_entry = {
         "rom_id": rom_id,
         "checksum_layout": (
-            _serialize_checksum_layout(checksum_layout)
-            if checksum_layout is not None
-            else None
+            _serialize_checksum_layout(checksum_layout) if checksum_layout is not None else None
         ),
         "tables": tables,
     }
@@ -415,9 +411,7 @@ def build_pack(*, graph=None, supersessions_path: Path | None = None) -> dict:
         else Path(supersessions_path)
     )
     supersessions = rom_supersessions.load_registry(registry_path)
-    rom_supersessions.validate_registry(
-        supersessions, source_name=str(registry_path)
-    )
+    rom_supersessions.validate_registry(supersessions, source_name=str(registry_path))
     facts_cache: dict = {}
 
     roms: list[dict] = []
@@ -489,16 +483,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.check:
             if not args.output.is_file():
                 print(
-                    f"rom defs: missing {shown_output}; "
-                    f"run uv run python {GENERATOR_ID}",
+                    f"rom defs: missing {shown_output}; run uv run python {GENERATOR_ID}",
                     file=sys.stderr,
                 )
                 return 1
             current = args.output.read_text(encoding="utf-8")
             if current != rendered:
                 print(
-                    f"rom defs: {shown_output} is out of date; "
-                    f"run uv run python {GENERATOR_ID}",
+                    f"rom defs: {shown_output} is out of date; run uv run python {GENERATOR_ID}",
                     file=sys.stderr,
                 )
                 return 1
@@ -527,10 +519,7 @@ def main(argv: list[str] | None = None) -> int:
                 file=sys.stderr,
             )
             return 1
-        print(
-            f"status=PASS output={shown_output} "
-            f"shards={shard_count} roms={len(pack['roms'])}"
-        )
+        print(f"status=PASS output={shown_output} shards={shard_count} roms={len(pack['roms'])}")
         return 0
 
     written, total_bytes = write_sharded_pack(args.output, files)

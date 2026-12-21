@@ -267,14 +267,10 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
             self.config = config
         validate_config(self.config)
         if pool_base is None:
-            self.pool_base = (
-                JK08A_POOL_BASE if self.rom == "JK08A" else ME3B_POOL_BASE
-            )
+            self.pool_base = JK08A_POOL_BASE if self.rom == "JK08A" else ME3B_POOL_BASE
         else:
             self.pool_base = pool_base
-        resolved_scalars = (
-            scalars_for_rom(self.rom) if scalars is None else scalars
-        )
+        resolved_scalars = scalars_for_rom(self.rom) if scalars is None else scalars
         self._rom: bytes | None = bytes(rom_bytes) if rom_bytes is not None else None
         self._sparse_rom: dict[int, int] = {}
 
@@ -286,14 +282,10 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
             if sid not in self._direct_scalars:
                 raise ValueError(f"missing DirectScalarSpec for scalar_id {sid}")
 
-        self.ms_slot_count = (
-            JK08A_MS_SLOT_COUNT if self.rom == "JK08A" else ME3B_MS_SLOT_COUNT
-        )
+        self.ms_slot_count = JK08A_MS_SLOT_COUNT if self.rom == "JK08A" else ME3B_MS_SLOT_COUNT
         slot_count = self.ms_slot_count
         if ms_fuel_cut_tables is None:
-            self.ms_fuel_cut_tables = tuple(
-                b"\x00" * 8 for _ in range(slot_count)
-            )
+            self.ms_fuel_cut_tables = tuple(b"\x00" * 8 for _ in range(slot_count))
         else:
             if len(ms_fuel_cut_tables) != slot_count or any(
                 len(tbl) != 8 for tbl in ms_fuel_cut_tables
@@ -302,9 +294,7 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
             self.ms_fuel_cut_tables = tuple(bytes(tbl) for tbl in ms_fuel_cut_tables)
 
         if ms_fuel_cut_caps is None:
-            self.ms_fuel_cut_caps = tuple(
-                b"\x00" * 4 for _ in range(slot_count)
-            )
+            self.ms_fuel_cut_caps = tuple(b"\x00" * 4 for _ in range(slot_count))
         else:
             if len(ms_fuel_cut_caps) != slot_count or any(
                 len(tbl) != 4 for tbl in ms_fuel_cut_caps
@@ -313,9 +303,7 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
             self.ms_fuel_cut_caps = tuple(bytes(tbl) for tbl in ms_fuel_cut_caps)
 
         if ms_fuel_cut_curves is None:
-            self.ms_fuel_cut_curves = tuple(
-                b"\x00" * 32 for _ in range(slot_count)
-            )
+            self.ms_fuel_cut_curves = tuple(b"\x00" * 32 for _ in range(slot_count))
         else:
             if len(ms_fuel_cut_curves) != slot_count or any(
                 len(tbl) != 32 for tbl in ms_fuel_cut_curves
@@ -344,9 +332,7 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
         self.limiter_commit_calls: int = 0
 
         ms_limiter_size = (
-            JK08A_MS_LIMITER_SHADOW_SIZE
-            if self.rom == "JK08A"
-            else ME3B_MS_LIMITER_SHADOW_SIZE
+            JK08A_MS_LIMITER_SHADOW_SIZE if self.rom == "JK08A" else ME3B_MS_LIMITER_SHADOW_SIZE
         )
         self.pool = bytearray(self.config.pool_size)
         self.scalar_shadow = bytearray(SCALAR_SHADOW_SIZE)
@@ -393,9 +379,7 @@ class LiveTuningModel(_LiveTuningCommandHandlersMixin):
     def _read_rom(self, addr: int, length: int) -> bytes:
         if self._rom is not None:
             if addr < 0 or addr + length > len(self._rom):
-                raise IndexError(
-                    f"ROM read [{addr:#x}, {addr + length:#x}) out of image bounds"
-                )
+                raise IndexError(f"ROM read [{addr:#x}, {addr + length:#x}) out of image bounds")
             return self._rom[addr : addr + length]
         return bytes(self._sparse_rom.get(addr + i, 0) for i in range(length))
 

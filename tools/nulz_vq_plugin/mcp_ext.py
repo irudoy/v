@@ -54,9 +54,7 @@ READ_ONLY_CONSULT_COMMANDS: tuple[str, ...] = (
 MAX_PROXY_OUTPUT_CHARS = 64_000
 
 
-def _default_runner(
-    cmd: Sequence[str], cwd: Path, timeout_s: float
-) -> tuple[int, str, str]:
+def _default_runner(cmd: Sequence[str], cwd: Path, timeout_s: float) -> tuple[int, str, str]:
     extra: dict[str, Any] = {}
     if sys.platform == "win32":
         creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
@@ -191,9 +189,7 @@ def build_vq_kb_handler(
 
     def _run_kb(subcmd: str, argv: list[str]) -> dict[str, Any]:
         if subcmd not in READ_ONLY_KB_COMMANDS:
-            raise ValidationError(
-                f"KB command {subcmd!r} is not permitted in read-only proxy."
-            )
+            raise ValidationError(f"KB command {subcmd!r} is not permitted in read-only proxy.")
         cmd = _resolve_repo_kb_cmd(repo_root, subcmd, argv)
         return _run_proxy_command(exec_runner, cmd, repo_root, timeout_s=90.0)
 
@@ -265,17 +261,107 @@ def build_vq_kb_handler(
         return _run_kb("log", [target])
 
     specs = (
-        ("kb_brief", "Show summary of the ECU knowledge base.", {"type": "object", "properties": {}}, _kb_brief),
-        ("kb_show", "Show reviewed facts for a symbol, function, or table.", {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}}}, _kb_show),
-        ("kb_at", "Resolve what lives at a layout:address.", {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}}}, _kb_at),
-        ("kb_where", "Locate a semantic meaning across ROM layouts.", {"type": "object", "required": ["meaning"], "properties": {"meaning": {"type": "string"}}}, _kb_where),
-        ("kb_find", "Search KB entities by keywords.", {"type": "object", "required": ["query"], "properties": {"query": {"type": "string"}}}, _kb_find),
-        ("kb_impact", "Show downstream code/tables depending on a target.", {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}}}, _kb_impact),
-        ("kb_path", "Find call/data path between two symbols.", {"type": "object", "required": ["source", "target"], "properties": {"source": {"type": "string"}, "target": {"type": "string"}}}, _kb_path),
-        ("kb_code", "Read disassembly/code for a function.", {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}}}, _kb_code),
-        ("kb_gaps", "List missing feature/layout coverage.", {"type": "object", "properties": {"feature": {"type": "string"}, "layout": {"type": "string"}}}, _kb_gaps),
-        ("kb_suggest", "Suggest homologous candidates on another layout.", {"type": "object", "required": ["target", "layout"], "properties": {"target": {"type": "string"}, "layout": {"type": "string"}}}, _kb_suggest),
-        ("kb_log", "Show correction history of a KB entity.", {"type": "object", "required": ["target"], "properties": {"target": {"type": "string"}}}, _kb_log),
+        (
+            "kb_brief",
+            "Show summary of the ECU knowledge base.",
+            {"type": "object", "properties": {}},
+            _kb_brief,
+        ),
+        (
+            "kb_show",
+            "Show reviewed facts for a symbol, function, or table.",
+            {
+                "type": "object",
+                "required": ["target"],
+                "properties": {"target": {"type": "string"}},
+            },
+            _kb_show,
+        ),
+        (
+            "kb_at",
+            "Resolve what lives at a layout:address.",
+            {
+                "type": "object",
+                "required": ["target"],
+                "properties": {"target": {"type": "string"}},
+            },
+            _kb_at,
+        ),
+        (
+            "kb_where",
+            "Locate a semantic meaning across ROM layouts.",
+            {
+                "type": "object",
+                "required": ["meaning"],
+                "properties": {"meaning": {"type": "string"}},
+            },
+            _kb_where,
+        ),
+        (
+            "kb_find",
+            "Search KB entities by keywords.",
+            {"type": "object", "required": ["query"], "properties": {"query": {"type": "string"}}},
+            _kb_find,
+        ),
+        (
+            "kb_impact",
+            "Show downstream code/tables depending on a target.",
+            {
+                "type": "object",
+                "required": ["target"],
+                "properties": {"target": {"type": "string"}},
+            },
+            _kb_impact,
+        ),
+        (
+            "kb_path",
+            "Find call/data path between two symbols.",
+            {
+                "type": "object",
+                "required": ["source", "target"],
+                "properties": {"source": {"type": "string"}, "target": {"type": "string"}},
+            },
+            _kb_path,
+        ),
+        (
+            "kb_code",
+            "Read disassembly/code for a function.",
+            {
+                "type": "object",
+                "required": ["target"],
+                "properties": {"target": {"type": "string"}},
+            },
+            _kb_code,
+        ),
+        (
+            "kb_gaps",
+            "List missing feature/layout coverage.",
+            {
+                "type": "object",
+                "properties": {"feature": {"type": "string"}, "layout": {"type": "string"}},
+            },
+            _kb_gaps,
+        ),
+        (
+            "kb_suggest",
+            "Suggest homologous candidates on another layout.",
+            {
+                "type": "object",
+                "required": ["target", "layout"],
+                "properties": {"target": {"type": "string"}, "layout": {"type": "string"}},
+            },
+            _kb_suggest,
+        ),
+        (
+            "kb_log",
+            "Show correction history of a KB entity.",
+            {
+                "type": "object",
+                "required": ["target"],
+                "properties": {"target": {"type": "string"}},
+            },
+            _kb_log,
+        ),
     )
     for name, desc, schema, fn in specs:
         registry.register(
@@ -335,7 +421,10 @@ def build_vq_consult_handler(
         return _handler
 
     consult_specs = (
-        ("consult_did", "Lookup SID 0x22 DID definitions, scalings, and units in CONSULT-III Plus KB."),
+        (
+            "consult_did",
+            "Lookup SID 0x22 DID definitions, scalings, and units in CONSULT-III Plus KB.",
+        ),
         ("consult_monitor", "Search CONSULT-III Plus Data Monitor items."),
         ("consult_dtc", "Lookup DTC codes and descriptions in CONSULT-III Plus KB."),
         ("consult_atws", "Lookup Active Tests and Work Supports in CONSULT-III Plus KB."),

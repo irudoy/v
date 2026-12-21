@@ -153,9 +153,9 @@ class MapSelectionAuditV3Test(unittest.TestCase):
             ("changed", 2, "FEEDBACK_MISSING"),
         ):
             with self.subTest(name=name):
-                section = self.audit(
-                    self.capture(name, pulses=0, actual_map=actual)
-                )["map_selection"]
+                section = self.audit(self.capture(name, pulses=0, actual_map=actual))[
+                    "map_selection"
+                ]
                 self.assertEqual(section["gestures"][0]["outcome"], outcome)
                 self.assertEqual(section["status"], "FAIL")
 
@@ -184,9 +184,7 @@ class MapSelectionAuditV3Test(unittest.TestCase):
         section = self.audit(self.capture(unexpected_change=True))["map_selection"]
         self.assertEqual(section["status"], "INCOMPLETE")
         self.assertEqual(len(section["unmatched_index_changes"]), 1)
-        section = self.audit(
-            self.capture("planned"), expected_maps=[1, 2]
-        )["map_selection"]
+        section = self.audit(self.capture("planned"), expected_maps=[1, 2])["map_selection"]
         self.assertEqual(section["missing_expected_maps"], [1])
         self.assertEqual(section["status"], "INCOMPLETE")
 

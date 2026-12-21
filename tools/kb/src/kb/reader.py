@@ -1,4 +1,5 @@
 """Isolated fingerprint-checked read transactions for project consumers."""
+
 from contextlib import ExitStack, contextmanager
 import sys
 
@@ -20,10 +21,11 @@ class ReadTransaction:
         params = dict(parameters or {})
         params.update(values)
         from neo4j.exceptions import Neo4jError
+
         try:
             return self._transaction.run(query, params)
         except Neo4jError as error:
-            raise repo.KbError(f'cypher: {error.message}', code=2) from None
+            raise repo.KbError(f"cypher: {error.message}", code=2) from None
 
 
 class ReadGraph:
@@ -40,18 +42,25 @@ class ReadGraph:
 @contextmanager
 def _open_read(root, source):
     from neo4j.exceptions import Neo4jError
+
     original = graph.meta(source)
-    writers = {row['name'] for row in source.run(
-        'CALL mg.procedures() YIELD name, is_write WHERE is_write RETURN name')}
-    with source.driver.session(default_access_mode='READ') as connection:
+    writers = {
+        row["name"]
+        for row in source.run(
+            "CALL mg.procedures() YIELD name, is_write WHERE is_write RETURN name"
+        )
+    }
+    with source.driver.session(default_access_mode="READ") as connection:
         transaction = connection.begin_transaction()
         try:
-            yield ReadTransaction(transaction, writers, getattr(source, 'uri', None))
+            yield ReadTransaction(transaction, writers, getattr(source, "uri", None))
             if graph.stale(original, fingerprint.compute(root)):
-                raise repo.KbError('the source fingerprint changes during the isolated read', code=6)
+                raise repo.KbError(
+                    "the source fingerprint changes during the isolated read", code=6
+                )
         except Neo4jError as error:
             # Result consumption can report a server error after run().
-            raise repo.KbError(f'cypher: {error.message}', code=2) from None
+            raise repo.KbError(f"cypher: {error.message}", code=2) from None
         finally:
             transaction.rollback()
 
@@ -73,9 +82,10 @@ def session(root=repo.ROOT, no_sync=False, held=False):
             with ExitStack() as stack:
                 try:
                     source = stack.enter_context(
-                        graph.fresh(root, no_sync=True, held=True, log=log))
+                        graph.fresh(root, no_sync=True, held=True, log=log)
+                    )
                 except repo.KbError as error:
-                    if no_sync or error.code != 6 or 'the graph is stale' not in str(error):
+                    if no_sync or error.code != 6 or "the graph is stale" not in str(error):
                         raise
                     stale_error = error
                 else:
@@ -89,7 +99,7 @@ def session(root=repo.ROOT, no_sync=False, held=False):
         with lock.held(root, shared=False):
             with graph.fresh(root, no_sync=False, held=True, log=log):
                 pass
-    raise stale_error or repo.KbError('the graph remained stale across read retries', code=6)
+    raise stale_error or repo.KbError("the graph remained stale across read retries", code=6)
 
 
 @contextmanager

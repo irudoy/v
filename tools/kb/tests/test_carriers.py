@@ -108,36 +108,41 @@ class CarrierClassificationTest(unittest.TestCase):
 
 class LinkGraphNoiseFilterTest(unittest.TestCase):
     def _flag_store(self):
-        store = LinkStore([
-            sym("src_sig", "ram", 0xFFFF0001),
-            sym("packed_control_flags", "ram", 0xFFFF247C),
-            sym("dst_sig", "ram", 0xFFFF0002),
-            sym("clean_mid", "ram", 0xFFFF0003),
-            sym("clean_mid2", "ram", 0xFFFF0004),
-        ], [
-            ("packed_control_flags", "INPUT", "src_sig", []),
-            ("dst_sig", "INPUT", "packed_control_flags", []),
-            ("clean_mid", "INPUT", "src_sig", []),
-            ("clean_mid2", "INPUT", "clean_mid", []),
-            ("dst_sig", "INPUT", "clean_mid2", []),
-        ])
+        store = LinkStore(
+            [
+                sym("src_sig", "ram", 0xFFFF0001),
+                sym("packed_control_flags", "ram", 0xFFFF247C),
+                sym("dst_sig", "ram", 0xFFFF0002),
+                sym("clean_mid", "ram", 0xFFFF0003),
+                sym("clean_mid2", "ram", 0xFFFF0004),
+            ],
+            [
+                ("packed_control_flags", "INPUT", "src_sig", []),
+                ("dst_sig", "INPUT", "packed_control_flags", []),
+                ("clean_mid", "INPUT", "src_sig", []),
+                ("clean_mid2", "INPUT", "clean_mid", []),
+                ("dst_sig", "INPUT", "clean_mid2", []),
+            ],
+        )
         base_run = store.run
 
         def run(query, **params):
             if "space: 'ram'" in query:
-                return [{
-                    "address": 0xFFFF247C,
-                    "symbol_key": store.symbols["packed_control_flags"]["key"],
-                    "meaning_key": "packed_control_flags/ram",
-                    "name": "packed_control_flags",
-                    "unit": "bitfield",
-                    "summary": "",
-                    "width": 1,
-                    "total_funcs": 12,
-                    "rw_funcs": 12,
-                    "literal_only": 0,
-                    "rw_blocks": 4,
-                }]
+                return [
+                    {
+                        "address": 0xFFFF247C,
+                        "symbol_key": store.symbols["packed_control_flags"]["key"],
+                        "meaning_key": "packed_control_flags/ram",
+                        "name": "packed_control_flags",
+                        "unit": "bitfield",
+                        "summary": "",
+                        "width": 1,
+                        "total_funcs": 12,
+                        "rw_funcs": 12,
+                        "literal_only": 0,
+                        "rw_blocks": 4,
+                    }
+                ]
             return base_run(query, **params)
 
         store.run = run

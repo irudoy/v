@@ -31,9 +31,7 @@ class CvtcDemoGenerator(model.DemoGenerator):
         step = round(elapsed / model.BASE_TICK_SECONDS)
         values["coolant_raw"] = 96 + (step * 7) % 48
         values["knock_surface_state"] = 0x40 if step % 5 < 2 else 0
-        values["intake_cvtc_target_raw"] = (
-            0x80 if step % 9 == 0 else 0x80 + step % 60
-        )
+        values["intake_cvtc_target_raw"] = 0x80 if step % 9 == 0 else 0x80 + step % 60
         values["exhaust_cvtc_target_raw"] = 0x80 + (step * 3) % 41
         return values
 
@@ -280,15 +278,11 @@ class CvtcTargetFormulaTest(unittest.TestCase):
             sample(5, 160),
         ]
         points = [point(value) for value in (150, 150, 150, 160, 160, 160)]
-        summary = cvtc_target_audit._alignment_summary(
-            samples, points, 0, 1, (1,)
-        )
+        summary = cvtc_target_audit._alignment_summary(samples, points, 0, 1, (1,))
 
         self.assertEqual(summary.conditioned_neutralization_count, 1)
         self.assertEqual(summary.conditioned_neutralization_runs, 1)
-        self.assertEqual(
-            summary.without_conditioned_neutralization.comparisons, 5
-        )
+        self.assertEqual(summary.without_conditioned_neutralization.comparisons, 5)
         self.assertEqual(summary.active_to_active.exact, 5)
         self.assertIsNone(summary.cold_dependent_active_to_active)
         self.assertEqual(summary.stable_active[0].errors.exact, 3)
@@ -326,9 +320,7 @@ class CvtcTargetFormulaTest(unittest.TestCase):
             for _ in samples
         ]
 
-        summary = cvtc_target_audit._alignment_summary(
-            samples, points, 0, 1, (1,)
-        )
+        summary = cvtc_target_audit._alignment_summary(samples, points, 0, 1, (1,))
         self.assertIsNone(summary.active_to_active)
         self.assertEqual(summary.stable_active, ())
         self.assertEqual(
@@ -374,9 +366,7 @@ class CvtcTargetFormulaTest(unittest.TestCase):
         self.assertIsNone(summary.alternate_source_to_reference)
         self.assertIsNone(summary.alternate_source_active_to_active)
         with self.assertRaisesRegex(ValueError, "reference A or B"):
-            cvtc_target_audit._alignment_summary(
-                [sample], [point], 0, 1, (), "invalid"
-            )
+            cvtc_target_audit._alignment_summary([sample], [point], 0, 1, (), "invalid")
 
     def test_alignment_filters_bands_and_compares_the_alternate_source(self):
         def sample(tick, reference):
@@ -409,9 +399,9 @@ class CvtcTargetFormulaTest(unittest.TestCase):
                 alternate_source_raw=alternate,
             )
 
-        samples = [sample(tick, reference) for tick, reference in enumerate(
-            (168, 168, 128, 128, 160, 150)
-        )]
+        samples = [
+            sample(tick, reference) for tick, reference in enumerate((168, 168, 128, 128, 160, 150))
+        ]
         points = [
             point("cold", 148, 168),
             point("cold", 148, 168),
@@ -430,19 +420,14 @@ class CvtcTargetFormulaTest(unittest.TestCase):
         self.assertEqual(cold.alternate_source_to_reference.comparisons, 4)
         self.assertEqual(cold.alternate_source_active_to_active.exact, 2)
         self.assertEqual(cold.alternate_source_active_to_active.comparisons, 2)
-        every_band = cvtc_target_audit._alignment_summary(
-            samples, points, 0, 1, ()
-        )
+        every_band = cvtc_target_audit._alignment_summary(samples, points, 0, 1, ())
         self.assertEqual(every_band.selected_to_reference_a.exact, 2)
         self.assertEqual(every_band.alternate_source_to_reference.exact, 3)
-        self.assertEqual(
-            every_band.alternate_source_active_to_active.comparisons, 2
-        )
+        self.assertEqual(every_band.alternate_source_active_to_active.comparisons, 2)
         with self.assertRaisesRegex(ValueError, "coolant bands warm"):
             cvtc_target_audit._alignment_summary(
                 samples[:2], points[:2], 0, 1, (), coolant_bands=("warm",)
             )
-
 
     def test_cold_dependent_comparison_keeps_rows_the_cold_surface_decides(self):
         def sample(tick, reference):
@@ -462,9 +447,7 @@ class CvtcTargetFormulaTest(unittest.TestCase):
             )
 
         def point(cold, main):
-            selected, band = cvtc_target_audit.coolant_selected_target(
-                cold, main, 120, 106, 131
-            )
+            selected, band = cvtc_target_audit.coolant_selected_target(cold, main, 120, 106, 131)
             return cvtc_target_audit.ReplayPoint(
                 load_raw=1,
                 rpm50_raw=1,
@@ -480,13 +463,8 @@ class CvtcTargetFormulaTest(unittest.TestCase):
         # Coolant 120 blends cold 148 with main 168 to 159 and cold 160
         # with main 150 to 155; equal surfaces leave the main byte.
         points = [point(148, 168), point(160, 150), point(170, 170), point(148, 168)]
-        self.assertEqual(
-            [p.coolant_selected_raw for p in points], [159, 155, 170, 159]
-        )
-        samples = [
-            sample(tick, reference)
-            for tick, reference in enumerate((159, 155, 170, 128))
-        ]
+        self.assertEqual([p.coolant_selected_raw for p in points], [159, 155, 170, 159])
+        samples = [sample(tick, reference) for tick, reference in enumerate((159, 155, 170, 128))]
         summary = cvtc_target_audit._alignment_summary(samples, points, 0, 1, ())
         self.assertEqual(summary.active_to_active.exact, 3)
         self.assertEqual(summary.cold_dependent_active_to_active.comparisons, 2)
@@ -506,9 +484,7 @@ class CvtcRecordingInputTest(unittest.TestCase):
             results = {}
             for target in ("intake", "exhaust"):
                 from_trace = cvtc_target_audit.audit_trace(trace, target=target)
-                from_recording = cvtc_target_audit.audit_trace(
-                    recording, target=target
-                )
+                from_recording = cvtc_target_audit.audit_trace(recording, target=target)
                 results[target] = from_recording
                 for field in dataclasses.fields(from_trace):
                     if field.name in SOURCE_ONLY_FIELDS:
@@ -548,8 +524,7 @@ class CvtcRecordingInputTest(unittest.TestCase):
         self.assertIsNone(exhaust_lag_1.alternate_source_to_reference)
         text = report.getvalue()
         self.assertIn(
-            f"records={intake.source_records}, "
-            f"bridge={intake.bridge_records}, ",
+            f"records={intake.source_records}, bridge={intake.bridge_records}, ",
             text,
         )
         self.assertIn("retained_context_max_age=n/a", text)
@@ -566,13 +541,10 @@ class CvtcRecordingInputTest(unittest.TestCase):
             **{
                 name: [value[0]] * 4
                 for name, value in recording_with().columns.items()
-                if name in cvtc_target_audit.CVTC_INPUT_FIELDS
-                or name == "stock_rpm"
+                if name in cvtc_target_audit.CVTC_INPUT_FIELDS or name == "stock_rpm"
             },
         )
-        events, bridges, samples = cvtc_target_audit._recording_samples(
-            recording, "tuning"
-        )
+        events, bridges, samples = cvtc_target_audit._recording_samples(recording, "tuning")
         self.assertEqual((events, bridges), (2, 2))
         self.assertEqual([sample.tick for sample in samples], [10, 11])
         self.assertEqual([sample.timestamp for sample in samples], [0.0, 0.61])
@@ -581,9 +553,7 @@ class CvtcRecordingInputTest(unittest.TestCase):
     def test_recording_reads_engine_speed_from_the_stock_frame(self):
         # 1512.5 RPM is word FFFF11EE = 484, whose coordinate FFFF11F4 is 121.
         recording = recording_with(stock_rpm=[math.nan, 1500.0, 1512.5])
-        _events, _bridges, samples = cvtc_target_audit._recording_samples(
-            recording, "tuning"
-        )
+        _events, _bridges, samples = cvtc_target_audit._recording_samples(recording, "tuning")
         self.assertEqual([sample.tick for sample in samples], [11, 12])
         self.assertEqual([sample.rpm_raw for sample in samples], [120, 121])
 
@@ -599,9 +569,7 @@ class CvtcRecordingInputTest(unittest.TestCase):
             schema_verified=[0.0, 1.0, 1.0],
             coolant_raw=[140.0, math.nan, 141.0],
         )
-        events, bridges, samples = cvtc_target_audit._recording_samples(
-            recording, "tuning"
-        )
+        events, bridges, samples = cvtc_target_audit._recording_samples(recording, "tuning")
         self.assertEqual((events, bridges), (3, 0))
         self.assertEqual([sample.tick for sample in samples], [12])
         self.assertEqual(samples[0].coolant_raw, 141)
@@ -616,17 +584,13 @@ class CvtcRecordingInputTest(unittest.TestCase):
 
     def test_recording_rebuilds_runs_with_the_decoder_tick_rule(self):
         wrap = recording_with(tick16=[65534.0, 65535.0, 0.0])
-        _events, _bridges, samples = cvtc_target_audit._recording_samples(
-            wrap, "tuning"
-        )
+        _events, _bridges, samples = cvtc_target_audit._recording_samples(wrap, "tuning")
         self.assertEqual(
             [(sample.run, sample.tick) for sample in samples],
             [(0, 65534), (0, 65535), (0, 65536)],
         )
         restart = recording_with(tick16=[900.0, 901.0, 3.0])
-        _events, _bridges, samples = cvtc_target_audit._recording_samples(
-            restart, "tuning"
-        )
+        _events, _bridges, samples = cvtc_target_audit._recording_samples(restart, "tuning")
         self.assertEqual(
             [(sample.run, sample.tick) for sample in samples],
             [(0, 900), (0, 901), (1, 3)],
@@ -634,12 +598,8 @@ class CvtcRecordingInputTest(unittest.TestCase):
         rejected = recording_with(tick16=[900.0, 300.0, 301.0])
         with self.assertRaisesRegex(ValueError, "which the decoder rejects"):
             cvtc_target_audit._recording_samples(rejected, "tuning")
-        paused = recording_with(
-            tick16=[900.0, 901.0, 300.0], elapsed=[0.0, 0.01, 1.0]
-        )
-        _events, _bridges, samples = cvtc_target_audit._recording_samples(
-            paused, "tuning"
-        )
+        paused = recording_with(tick16=[900.0, 901.0, 300.0], elapsed=[0.0, 0.01, 1.0])
+        _events, _bridges, samples = cvtc_target_audit._recording_samples(paused, "tuning")
         self.assertEqual(
             [(sample.run, sample.tick) for sample in samples],
             [(0, 900), (0, 901), (1, 300)],

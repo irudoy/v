@@ -40,7 +40,8 @@ class TorqueScaleRecordTest(unittest.TestCase):
         cls.status = cls.result["term_status"]
         cls.session = _lookup(cls.registry, cls.result["session"])
         cls.captures = {
-            row["capture_name"]: row for row in _lookup(cls.registry, cls.result["capture_registry"])
+            row["capture_name"]: row
+            for row in _lookup(cls.registry, cls.result["capture_registry"])
         }
 
     def test_record_belongs_to_the_registered_drive(self):
@@ -84,7 +85,10 @@ class TorqueScaleRecordTest(unittest.TestCase):
         for gear, value in zip(audit.RE5R05A_RATIOS, result["gear_rpm_per_kmh"]):
             self.assertAlmostEqual(value, expected[gear], delta=0.002)
             self.assertAlmostEqual(
-                value, result["locked_rpm_per_kmh"] * audit.RE5R05A_RATIOS[gear] / locked_ratio, delta=0.002)
+                value,
+                result["locked_rpm_per_kmh"] * audit.RE5R05A_RATIOS[gear] / locked_ratio,
+                delta=0.002,
+            )
 
     def test_vehicle_constants_match_the_tool(self):
         result = self.result
@@ -92,7 +96,9 @@ class TorqueScaleRecordTest(unittest.TestCase):
             result["vehicle_nominal"],
             {field.name: getattr(audit.NOMINAL, field.name) for field in fields(audit.Vehicle)},
         )
-        self.assertEqual(result["vehicle_box"], {name: list(ends) for name, ends in audit.VEHICLE_BOX.items()})
+        self.assertEqual(
+            result["vehicle_box"], {name: list(ends) for name, ends in audit.VEHICLE_BOX.items()}
+        )
         for name, (low, high) in result["vehicle_box"].items():
             self.assertLessEqual(low, result["vehicle_nominal"][name])
             self.assertLessEqual(result["vehicle_nominal"][name], high)
@@ -101,13 +107,20 @@ class TorqueScaleRecordTest(unittest.TestCase):
     def test_segments_points_and_ratios_are_consistent(self):
         result = self.result
         count = len(result["segment_capture_name"])
-        for key in ("segment_start_seconds", "segment_end_seconds", "segment_point_count",
-                    "segment_gears", "ratio_by_segment"):
+        for key in (
+            "segment_start_seconds",
+            "segment_end_seconds",
+            "segment_point_count",
+            "segment_gears",
+            "ratio_by_segment",
+        ):
             self.assertEqual(len(result[key]), count, key)
         self.assertEqual(sum(result["segment_point_count"]), result["point_count"])
         for start, end in zip(result["segment_start_seconds"], result["segment_end_seconds"]):
             self.assertGreaterEqual(end - start, audit.MIN_SEGMENT_SECONDS)
-        self.assertAlmostEqual(result["ratio_nominal"], statistics.median(result["ratio_by_segment"]), delta=0.001)
+        self.assertAlmostEqual(
+            result["ratio_nominal"], statistics.median(result["ratio_by_segment"]), delta=0.001
+        )
         low, high = result["ratio_box"]
         self.assertLess(low, result["ratio_nominal"])
         self.assertLess(result["ratio_nominal"], high)
@@ -153,7 +166,9 @@ class TorqueScaleRecordTest(unittest.TestCase):
         self.assertEqual(status["gross_state_as_flywheel_torque"], NOT_SUPPORTED)
         self.assertEqual(status["net_word_replay"], "pass")
         self.assertLess(abs(result["word_gap_median_raw"]), audit.CAN_TORQUE_DIVISOR)
-        for (low, high), nominal in zip(result["gear_pair_scale_box"], result["gear_pair_scale_nominal"]):
+        for (low, high), nominal in zip(
+            result["gear_pair_scale_box"], result["gear_pair_scale_nominal"]
+        ):
             self.assertLessEqual(low, nominal)
             self.assertLessEqual(nominal, high)
 

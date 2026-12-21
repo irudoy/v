@@ -7,19 +7,24 @@ import pytest
 from tools.mapkit.sh2_interpreter import MASK, Sh2
 
 
-@pytest.mark.parametrize("base, displacement, value", (
-    (0x100, 0, 0),
-    (0x100, 10, 1),
-    (0x100, 255, 0x7FFF),
-    (0xFFFF8D58, 0, 0x8000),
-    (0xFFFF8D58, 10, 0xFFFF),
-    (0xFFFF8D58, 255, 0xFFFF0000),
-    (0xFFFFFF00, 0, 0x1234ABCD),
-    (0xFFFFFF00, 10, 0),
-    (0xFFFFFF00, 255, 0xFFFF),
-))
+@pytest.mark.parametrize(
+    "base, displacement, value",
+    (
+        (0x100, 0, 0),
+        (0x100, 10, 1),
+        (0x100, 255, 0x7FFF),
+        (0xFFFF8D58, 0, 0x8000),
+        (0xFFFF8D58, 10, 0xFFFF),
+        (0xFFFF8D58, 255, 0xFFFF0000),
+        (0xFFFFFF00, 0, 0x1234ABCD),
+        (0xFFFFFF00, 10, 0),
+        (0xFFFFFF00, 255, 0xFFFF),
+    ),
+)
 def test_gbr_word_store_uses_scaled_unsigned_displacement_and_low_word(
-    base, displacement, value,
+    base,
+    displacement,
+    value,
 ):
     machine = Sh2((0xC100 | displacement).to_bytes(2, "big"))
     machine.gbr = base
@@ -27,10 +32,18 @@ def test_gbr_word_store_uses_scaled_unsigned_displacement_and_low_word(
     machine.r[0] = value
     machine.t = machine.q = machine.m = 1
     machine.mach, machine.macl = 0x12345678, 0x87654321
-    before = (list(machine.r), machine.gbr, machine.pr, machine.t,
-              machine.q, machine.m, machine.mach, machine.macl)
+    before = (
+        list(machine.r),
+        machine.gbr,
+        machine.pr,
+        machine.t,
+        machine.q,
+        machine.m,
+        machine.mach,
+        machine.macl,
+    )
     address = (base + 2 * displacement) & MASK
-    machine.seed(address - 1, b"\xA5\x55\x55\x5A")
+    machine.seed(address - 1, b"\xa5\x55\x55\x5a")
 
     assert machine.run(0, (2,)) == 2
     assert machine.peek(address, 2) == value & 0xFFFF
@@ -39,8 +52,16 @@ def test_gbr_word_store_uses_scaled_unsigned_displacement_and_low_word(
     assert machine.written() == {address, address + 1}
     assert machine.stores == [(0, address, 2, value & 0xFFFF)]
     assert machine.loads == []
-    assert (machine.r, machine.gbr, machine.pr, machine.t,
-            machine.q, machine.m, machine.mach, machine.macl) == before
+    assert (
+        machine.r,
+        machine.gbr,
+        machine.pr,
+        machine.t,
+        machine.q,
+        machine.m,
+        machine.mach,
+        machine.macl,
+    ) == before
 
 
 def test_gbr_word_store_executes_in_branch_delay_slot():

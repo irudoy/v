@@ -166,9 +166,7 @@ def _seconds(interval: tuple[int, int], snapshots: Snapshots) -> float:
     return snapshots.seconds(*interval)
 
 
-def warm_window(
-    snapshots: Snapshots, phase: dict[int, int], calibration: Calibration
-) -> dict:
+def warm_window(snapshots: Snapshots, phase: dict[int, int], calibration: Calibration) -> dict:
     """Report the capture after coolant first reaches the learning threshold."""
     columns = snapshots.columns
     ticks = snapshots.ticks
@@ -245,11 +243,7 @@ def drive_profile(snapshots: Snapshots, band: tuple[float, float]) -> dict:
     }
     if p_runs and p_runs[-1][1] == len(snapshots) - 1:
         first, last = p_runs[-1]
-        stft = [
-            value
-            for value in columns["stft_b1_raw"][first : last + 1]
-            if value is not None
-        ]
+        stft = [value for value in columns["stft_b1_raw"][first : last + 1] if value is not None]
         result["final_gear_p_seconds"] = _seconds(p_runs[-1], snapshots)
         result["final_gear_p_stft_b1_median_raw"] = statistics.median_low(stft) if stft else None
     full_mask = _intervals(
@@ -273,18 +267,22 @@ def learning_controls(snapshots: Snapshots) -> dict:
     a = columns["fuel_learning_permit_a_raw"]
     b = columns["fuel_learning_permit_b_raw"]
     neutral = columns["ltft_publication_neutral_control_raw"]
-    paired = [(first, second) for first, second in zip(a, b)
-              if first is not None and second is not None]
-    result = {"learning_permits_available": bool(paired),
-              "learning_permit_sample_count": len(paired),
-              "neutral_control_sample_count": _count(neutral, lambda value: True),
-              "neutral_control_bit0_set_count": _count(neutral, lambda value: bool(value & 1))}
+    paired = [
+        (first, second) for first, second in zip(a, b) if first is not None and second is not None
+    ]
+    result = {
+        "learning_permits_available": bool(paired),
+        "learning_permit_sample_count": len(paired),
+        "neutral_control_sample_count": _count(neutral, lambda value: True),
+        "neutral_control_bit0_set_count": _count(neutral, lambda value: bool(value & 1)),
+    }
     for bank in (1, 2):
         mask = 1 << (bank - 1)
         result[f"permit_a_b{bank}_set_count"] = _count(a, lambda value: bool(value & mask))
         result[f"permit_b_b{bank}_set_count"] = _count(b, lambda value: bool(value & mask))
         result[f"both_permits_b{bank}_set_count"] = sum(
-            bool(first & mask and second & mask) for first, second in paired)
+            bool(first & mask and second & mask) for first, second in paired
+        )
     return result
 
 
@@ -316,9 +314,7 @@ def _seen(flags: list[bool | None], indices) -> set:
     return {flags[index] for index in indices}
 
 
-def permit_behavior(
-    snapshots: Snapshots, phase: dict[int, int], calibration: Calibration
-) -> dict:
+def permit_behavior(snapshots: Snapshots, phase: dict[int, int], calibration: Calibration) -> dict:
     """Relate the permit bits of each bank to ticks, gates, and learned updates."""
     columns = snapshots.columns
     stability = columns[STABILITY_PERMIT]
@@ -379,8 +375,10 @@ def permit_behavior(
         result[f"composite_permit_b{bank}_pulse_with_stability_count"] = sum(
             on[index] for index in edges
         )
-        first = None if warm is None else next(
-            (index for index in range(warm, count) if on[index]), None
+        first = (
+            None
+            if warm is None
+            else next((index for index in range(warm, count) if on[index]), None)
         )
         result[prefix + "first_warm_seconds"] = (
             None if first is None else _since(snapshots, warm, first)
@@ -421,8 +419,7 @@ def permit_behavior(
                 if segments[i] == segments[before]
             ]
             seen = _seen(held, window)
-            drops["with_clear" if False in seen else
-                  "unobserved" if None in seen else "held"] += 1
+            drops["with_clear" if False in seen else "unobserved" if None in seen else "held"] += 1
         result[f"af_adjustment_b{bank}_drop_with_stability_count"] = sum(drops.values())
         result[f"af_adjustment_b{bank}_drop_with_clear_count"] = drops["with_clear"]
         result[f"af_adjustment_b{bank}_drop_unobserved_count"] = drops["unobserved"]
@@ -474,9 +471,7 @@ def permit_behavior(
     return result
 
 
-def audit(
-    path: Path, calibration: Calibration, band: tuple[float, float] = (80.0, 100.0)
-) -> dict:
+def audit(path: Path, calibration: Calibration, band: tuple[float, float] = (80.0, 100.0)) -> dict:
     snapshots = read_snapshots(path)
     phase = refresh_phase(snapshots)
     columns = snapshots.columns
@@ -524,12 +519,22 @@ def audit(
         # Retain the bank 1 output keys used by historical capture reports.
         prefix = "" if bank == 1 else "b2_"
         for key in (
-            "bracketed", "exact", "nonneutral_exact", "forced_neutral", "other",
-            "transition", "transition_bracket", "unbracketed",
+            "bracketed",
+            "exact",
+            "nonneutral_exact",
+            "forced_neutral",
+            "other",
+            "transition",
+            "transition_bracket",
+            "unbracketed",
         ):
             result[f"{prefix}relation_{key}_count"] = relation[key]
-        result.update({prefix + key: value for key, value in
-                       learning_changes(snapshots, phase, calibration, bank).items()})
+        result.update(
+            {
+                prefix + key: value
+                for key, value in learning_changes(snapshots, phase, calibration, bank).items()
+            }
+        )
     result.update(learning_controls(snapshots))
     result.update(permit_behavior(snapshots, phase, calibration))
     result.update(warm_window(snapshots, phase, calibration))

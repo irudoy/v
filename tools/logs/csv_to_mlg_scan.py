@@ -134,13 +134,9 @@ def _parse_number(raw: str, label: str, line_number: int) -> float:
     try:
         value = float(raw)
     except (TypeError, ValueError) as exc:
-        raise ConversionError(
-            f"line {line_number}: {label} is not numeric: {raw!r}"
-        ) from exc
+        raise ConversionError(f"line {line_number}: {label} is not numeric: {raw!r}") from exc
     if not math.isfinite(value):
-        raise ConversionError(
-            f"line {line_number}: {label} is not finite: {raw!r}"
-        )
+        raise ConversionError(f"line {line_number}: {label} is not finite: {raw!r}")
     return value
 
 
@@ -160,8 +156,7 @@ def _optional_coordinate(
     value = _optional_number(raw, label, line_number)
     if value is not None and not minimum <= value <= maximum:
         raise ConversionError(
-            f"line {line_number}: {label} is outside "
-            f"[{minimum}, {maximum}]: {value}"
+            f"line {line_number}: {label} is outside [{minimum}, {maximum}]: {value}"
         )
     return value
 
@@ -196,8 +191,7 @@ def scan_csv(path: Path) -> ScanResult:
             seconds = _parse_number(row["SECONDS"], "SECONDS", line_number)
             if last_seconds is not None and seconds < last_seconds:
                 raise ConversionError(
-                    f"line {line_number}: SECONDS decreased from "
-                    f"{last_seconds} to {seconds}"
+                    f"line {line_number}: SECONDS decreased from {last_seconds} to {seconds}"
                 )
             if first_seconds is None:
                 first_seconds = seconds
@@ -228,9 +222,7 @@ def scan_csv(path: Path) -> ScanResult:
             field.observe(_parse_number(row["VALUE"], "VALUE", line_number))
 
             if (
-                _optional_coordinate(
-                    row["LATITUDE"], "LATITUDE", line_number, -90.0, 90.0
-                )
+                _optional_coordinate(row["LATITUDE"], "LATITUDE", line_number, -90.0, 90.0)
                 is not None
             ):
                 has_latitude = True
@@ -300,9 +292,7 @@ def _unique_name(value: str, source_identity: str, used: set[str]) -> str:
     prefix_limit = MLG_FIELD_NAME_SIZE - 1 - len(suffix)
     candidate = f"{_ascii_text(value)[:prefix_limit]}{suffix}"
     if candidate in used:
-        raise ConversionError(
-            f"MLG field-name collision after shortening: {source_identity!r}"
-        )
+        raise ConversionError(f"MLG field-name collision after shortening: {source_identity!r}")
     used.add(candidate)
     return candidate
 
@@ -367,9 +357,7 @@ def build_field_specs(scan: ScanResult) -> tuple[FieldSpec, ...]:
     for source in scan.source_fields:
         base_name, category = _normalise_source_name(source.source_name)
         units = _normalise_units(source.units)
-        display_style = (
-            MLG_ON_OFF if source.all_binary and not units else MLG_FLOAT
-        )
+        display_style = MLG_ON_OFF if source.all_binary and not units else MLG_FLOAT
         if display_style == MLG_ON_OFF:
             digits = 0
         elif units in UNIT_DIGITS:
@@ -382,9 +370,7 @@ def build_field_specs(scan: ScanResult) -> tuple[FieldSpec, ...]:
             FieldSpec(
                 name=_unique_name(base_name, source.source_name, used),
                 units=units,
-                category=_compact_text(
-                    category, MLG_FIELD_CATEGORY_SIZE - 1
-                ),
+                category=_compact_text(category, MLG_FIELD_CATEGORY_SIZE - 1),
                 field_type=MLG_F32,
                 display_style=display_style,
                 digits=digits,

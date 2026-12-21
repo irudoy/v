@@ -9,6 +9,7 @@ unsigned divider 0x00021CE0 and MSCF v2 helpers live), runs
 launch_control_harness.c in GNU sh-elf-run, and verifies PC-trace opcode
 parity and execution of every entry point.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -82,7 +83,9 @@ def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> byte
     prefix = ".section .text\n" + (".word 0x0009\n" if pad == 2 else "")
     src.write_text(prefix + asm_text + "\n", encoding="utf-8")
     base_verifier.run_command([base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)])
-    base_verifier.run_command([base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)])
+    base_verifier.run_command(
+        [base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)]
+    )
     return raw.read_bytes()[pad:]
 
 
@@ -217,7 +220,7 @@ def _test_calibration() -> lc_model.Calibration:
     )
     return lc_model.Calibration(
         stationary_enable_mask=0b00110,  # Maps 2 & 3
-        rolling_enable_mask=0b00110,     # Maps 2 & 3
+        rolling_enable_mask=0b00110,  # Maps 2 & 3
         slots=slots,
     )
 
@@ -241,7 +244,9 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         for unit in layout.assembly_units:
             blob = base_verifier.assemble_unit(unit, parsed[unit.key], build_dir)
             if blob != tracked[unit.key]:
-                raise VerificationError(f"{unit.key}: GNU sh-elf-as output differs from tracked payload")
+                raise VerificationError(
+                    f"{unit.key}: GNU sh-elf-as output differs from tracked payload"
+                )
             assembled[unit.key] = blob
 
         # Compose Launch Control units + test LCCF v1 config + derived E[0..40] on base Map Switching.
@@ -264,30 +269,54 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         fixture_path = build_dir / "launch-control.sim-fixture"
         rom_obj = build_dir / "launch-control-rom.o"
         fixture_path.write_bytes(bytes(fixture))
-        base_verifier.run_command([
-            base_verifier.OBJCOPY,
-            "-I", "binary",
-            "-O", "elf32-sh",
-            "-B", "sh",
-            "--rename-section", ".data=.rom,alloc,load,code,data,contents",
-            str(fixture_path),
-            str(rom_obj),
-        ])
+        base_verifier.run_command(
+            [
+                base_verifier.OBJCOPY,
+                "-I",
+                "binary",
+                "-O",
+                "elf32-sh",
+                "-B",
+                "sh",
+                "--rename-section",
+                ".data=.rom,alloc,load,code,data,contents",
+                str(fixture_path),
+                str(rom_obj),
+            ]
+        )
 
         invoke_obj = build_dir / "invoke.o"
         elf_path = build_dir / "launch_control_harness.elf"
-        base_verifier.run_command([
-            base_verifier.AS, "--big", "--isa=sh2e",
-            "-o", str(invoke_obj), str(TOOL_DIR / "invoke.s"),
-        ])
-        base_verifier.run_command([
-            base_verifier.GCC,
-            "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-            f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
-            "-Wl,--section-start=.rom=0",
-            "-o", str(elf_path),
-            str(HARNESS_SOURCE), str(invoke_obj), str(rom_obj),
-        ], timeout=120)
+        base_verifier.run_command(
+            [
+                base_verifier.AS,
+                "--big",
+                "--isa=sh2e",
+                "-o",
+                str(invoke_obj),
+                str(TOOL_DIR / "invoke.s"),
+            ]
+        )
+        base_verifier.run_command(
+            [
+                base_verifier.GCC,
+                "-m2e",
+                "-mb",
+                "-std=c11",
+                "-O2",
+                "-Wall",
+                "-Wextra",
+                "-Werror",
+                f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
+                "-Wl,--section-start=.rom=0",
+                "-o",
+                str(elf_path),
+                str(HARNESS_SOURCE),
+                str(invoke_obj),
+                str(rom_obj),
+            ],
+            timeout=120,
+        )
         try:
             require_separate_storage(elf_path, ((base_verifier.TEST_RAM_BASE, 65536),))
         except (ELFStorageError, OSError) as error:
@@ -313,8 +342,13 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
             "VQ_SH_PC_TRACE_RANGES": ranges,
         }
         import subprocess
+
         result = subprocess.run(
-            [base_verifier.RUN, f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k", str(elf_path)],
+            [
+                base_verifier.RUN,
+                f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k",
+                str(elf_path),
+            ],
             capture_output=True,
             text=True,
             timeout=120,
@@ -377,7 +411,11 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
                         nxt = trace_records[idx + step][0]
                         if nxt in (target, fall):
                             branch_outcomes.add((pc, nxt))
-                        elif delayed and idx + 1 < len(trace_records) and trace_records[idx + 1][0] == fall:
+                        elif (
+                            delayed
+                            and idx + 1 < len(trace_records)
+                            and trace_records[idx + 1][0] == fall
+                        ):
                             # bf/s / bt/s not-taken executes next instruction sequentially without delay slot
                             branch_outcomes.add((pc, fall))
 
@@ -387,7 +425,9 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
             if region.entry not in executed_pcs
         ]
         if missing_entries:
-            raise VerificationError(f"unexecuted Launch Control entries: {', '.join(missing_entries)}")
+            raise VerificationError(
+                f"unexecuted Launch Control entries: {', '.join(missing_entries)}"
+            )
 
         total_insns = len(insn_by_pc)
         covered_insns = len(executed_pcs)

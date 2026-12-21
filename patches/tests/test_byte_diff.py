@@ -12,11 +12,14 @@ def test_identical_buffers_report_no_differences():
     assert byte_diff.first_diff_offset(data, bytes(data)) is None
 
 
-@pytest.mark.parametrize("positions", (
-    (0,),
-    (4095, 4096),
-    (1, 4097, 8191, 8192, 9000),
-))
+@pytest.mark.parametrize(
+    "positions",
+    (
+        (0,),
+        (4095, 4096),
+        (1, 4097, 8191, 8192, 9000),
+    ),
+)
 def test_differences_across_chunk_boundaries_match_scalar(positions):
     left = bytearray(10000)
     right = bytearray(10000)

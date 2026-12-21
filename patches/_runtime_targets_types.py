@@ -35,9 +35,7 @@ SH7059_1ND_ROMS = ("1ND0A", "1ND3B", "JU66B")
 SH7059_1ME3B_ROMS = ("1ME3B",)
 SH7059_1EK7A_ROMS = ("1EK7A",)
 SH7058_JK78C_ROMS = ("JK78C",)
-VQ37_RUNTIME_ROMS = (
-    SH7059_1ND_ROMS + SH7059_1ME3B_ROMS + SH7059_1EK7A_ROMS + SH7058_JK78C_ROMS
-)
+VQ37_RUNTIME_ROMS = SH7059_1ND_ROMS + SH7059_1ME3B_ROMS + SH7059_1EK7A_ROMS + SH7058_JK78C_ROMS
 VQ37_MAP_VARIANTS = rom_address_profiles.VQ37_MAP_VARIANTS
 RELOCATED_ROMS = RELOCATED_8MFK_ROMS + VQ37_RUNTIME_ROMS
 SUPPORTED_ROMS = EXACT_ROMS + RELOCATED_ROMS
@@ -61,18 +59,10 @@ IGNITION_STATE_ADAPTER_SOURCE = "map-switching-ignition-state-adapter.s"
 IGNITION_STATE_TEMPLATE_LAYOUT = "1nd"
 IGNITION_STATE_TEMPLATE_LOOKUP = 0x000285B4
 IGNITION_STATE_FAMILY_NAMES = {
-    "ignition_surface_state_3": (
-        "Ignition Timing Surface - VVEL State Code 3"
-    ),
-    "ignition_surface_state_4": (
-        "Ignition Timing Surface - VVEL State Code 4"
-    ),
-    "ignition_surface_state_5": (
-        "Ignition Timing Surface - VVEL State Code 5"
-    ),
-    "ignition_surface_state_6_7": (
-        "Ignition Timing Surface - VVEL State Codes 6 and 7"
-    ),
+    "ignition_surface_state_3": ("Ignition Timing Surface - VVEL State Code 3"),
+    "ignition_surface_state_4": ("Ignition Timing Surface - VVEL State Code 4"),
+    "ignition_surface_state_5": ("Ignition Timing Surface - VVEL State Code 5"),
+    "ignition_surface_state_6_7": ("Ignition Timing Surface - VVEL State Codes 6 and 7"),
 }
 
 # The selector host aborts while the MAIN switch bit of the ASCD flag byte is
@@ -91,9 +81,7 @@ BANK_PAGE_BYTES = 8
 # The capture reaches every moved byte from one base register through the
 # 4-bit displacement of mov.b.
 BIT_MOVE_REACH = 15
-FIXED_PAGE_LOOP_END = (
-    "add 0x1,r6\nmov r6,r0\ncmp/eq 0x9,r0\nbf telemetry_build_page_loop\n"
-)
+FIXED_PAGE_LOOP_END = "add 0x1,r6\nmov r6,r0\ncmp/eq 0x9,r0\nbf telemetry_build_page_loop\n"
 
 
 class RuntimeTargetError(ValueError):
@@ -198,9 +186,7 @@ def _decode_payloads(row, context, *, allow_empty=False):
         try:
             result[key] = bytes.fromhex("".join(value.split()))
         except ValueError as error:
-            raise RuntimeTargetError(
-                f"{context}.{key}: invalid payload hex"
-            ) from error
+            raise RuntimeTargetError(f"{context}.{key}: invalid payload hex") from error
     return result
 
 
@@ -215,20 +201,20 @@ def load_payload_locks(path=DEFAULT_PAYLOADS):
             f"target payload registry cannot be loaded: {path}: {error}"
         ) from error
     if set(document) != {"schema_version", "target"}:
-        raise RuntimeTargetError(
-            f"{path}: expected only schema_version and target"
-        )
+        raise RuntimeTargetError(f"{path}: expected only schema_version and target")
     if document["schema_version"] != 1:
         raise RuntimeTargetError(f"{path}: unsupported schema_version")
     rows = document["target"]
     if not isinstance(rows, dict) or set(rows) != set(RELOCATED_ROMS):
-        raise RuntimeTargetError(
-            f"{path}: target set differs from {RELOCATED_ROMS}"
-        )
+        raise RuntimeTargetError(f"{path}: target set differs from {RELOCATED_ROMS}")
     result = {}
     expected = {
-        "stock_sha256", "map_stage_sha256", "rolling_stage_sha256",
-        "telemetry_stage_sha256", "map_units", "rolling_units",
+        "stock_sha256",
+        "map_stage_sha256",
+        "rolling_stage_sha256",
+        "telemetry_stage_sha256",
+        "map_units",
+        "rolling_units",
         "telemetry_units",
     }
     for rom, row in rows.items():
@@ -241,12 +227,8 @@ def load_payload_locks(path=DEFAULT_PAYLOADS):
             )
         result[rom] = PayloadLocks(
             rom=rom,
-            stock_sha256=_require_sha256(
-                row["stock_sha256"], f"{rom}.stock_sha256"
-            ),
-            map_stage_sha256=_require_sha256(
-                row["map_stage_sha256"], f"{rom}.map_stage_sha256"
-            ),
+            stock_sha256=_require_sha256(row["stock_sha256"], f"{rom}.stock_sha256"),
+            map_stage_sha256=_require_sha256(row["map_stage_sha256"], f"{rom}.map_stage_sha256"),
             rolling_stage_sha256=_require_sha256(
                 row["rolling_stage_sha256"],
                 f"{rom}.rolling_stage_sha256",
@@ -255,9 +237,7 @@ def load_payload_locks(path=DEFAULT_PAYLOADS):
                 row["telemetry_stage_sha256"],
                 f"{rom}.telemetry_stage_sha256",
             ),
-            map_payloads=_decode_payloads(
-                row["map_units"], f"{rom}.map_units"
-            ),
+            map_payloads=_decode_payloads(row["map_units"], f"{rom}.map_units"),
             rolling_payloads=_decode_payloads(
                 row["rolling_units"],
                 f"{rom}.rolling_units",
@@ -283,14 +263,10 @@ def field_bits(layout):
     """{field: (source bit, wire bit)} of the one-bit telemetry fields that a
     layout reads: the bit of the layout and the bit of the canonical layout,
     which the wire carries."""
-    wire = _binding(
-        runtime_bindings.layout, runtime_bindings.CANONICAL
-    )["field_bits"]
+    wire = _binding(runtime_bindings.layout, runtime_bindings.CANONICAL)["field_bits"]
     return {
         field: (bit, wire[field])
-        for field, bit in _binding(
-            runtime_bindings.layout, layout
-        )["field_bits"].items()
+        for field, bit in _binding(runtime_bindings.layout, layout)["field_bits"].items()
     }
 
 
@@ -312,25 +288,26 @@ def bit_moves(layout):
             or field_item.width != 1
             or field_item.kind != "ecu_ram"
         ):
-            raise RuntimeTargetError(
-                f"{name}: expected one fixed byte field of ECU RAM"
-            )
+            raise RuntimeTargetError(f"{name}: expected one fixed byte field of ECU RAM")
         pages = {
             profile.dynamic
             for profile in manifest.profiles
-            if profile.name in field_item.profiles and profile.dynamic is not None
+            if profile.name in field_item.profiles
+            and profile.dynamic is not None
             and profile.dynamic.page == field_item.page
         }
         if len(pages) > 1:
             raise RuntimeTargetError(f"{name}: dynamic pages differ")
         dynamic = next(iter(pages), None)
-        moves.append(BitMove(
-            name,
-            field_item.page * BANK_PAGE_BYTES + field_item.offset,
-            bit,
-            wire,
-            None if dynamic is None
-            else dynamic.page * BANK_PAGE_BYTES
-            + dynamic.configuration_offset,
-        ))
+        moves.append(
+            BitMove(
+                name,
+                field_item.page * BANK_PAGE_BYTES + field_item.offset,
+                bit,
+                wire,
+                None
+                if dynamic is None
+                else dynamic.page * BANK_PAGE_BYTES + dynamic.configuration_offset,
+            )
+        )
     return tuple(sorted(moves, key=lambda move: move.byte))

@@ -115,16 +115,12 @@ def _require_fresh_build(source, target, rom, source_name):
             else can_telemetry.Configuration()
         )
         map_switching_cfg = (
-            map_switching_cruise_free.CruiseFreeConfig.from_bytes(
-                records["map_switching"]
-            )
+            map_switching_cruise_free.CruiseFreeConfig.from_bytes(records["map_switching"])
             if "map_switching" in records
             else map_switching_cruise_free.CruiseFreeConfig()
         )
         map_switching_ee_cfg = (
-            map_switching_eeprom.EepromPersistenceConfig.from_bytes(
-                records["map_switching_eeprom"]
-            )
+            map_switching_eeprom.EepromPersistenceConfig.from_bytes(records["map_switching_eeprom"])
             if "map_switching_eeprom" in records
             else map_switching_eeprom.EepromPersistenceConfig()
         )
@@ -143,16 +139,12 @@ def _require_fresh_build(source, target, rom, source_name):
         )
         if (
             "live_tuning" in records
-            and live_tuning.encode_config(live_tuning_cfg)
-            != records["live_tuning"]
+            and live_tuning.encode_config(live_tuning_cfg) != records["live_tuning"]
         ):
-            raise ValueError(
-                "Live Tuning configuration record does not round trip"
-            )
+            raise ValueError("Live Tuning configuration record does not round trip")
     except (TypeError, ValueError) as error:
         raise ApplicationError(
-            f"{source_name}: is not a fresh build of the {rom} stock image: "
-            f"{error}"
+            f"{source_name}: is not a fresh build of the {rom} stock image: {error}"
         ) from error
     if (
         not calibration.is_valid()
@@ -179,13 +171,14 @@ def _require_fresh_build(source, target, rom, source_name):
     )
     try:
         fresh = build_rom.build_image(
-            target.stock_image.data, rom=rom, profile=profile,
+            target.stock_image.data,
+            rom=rom,
+            profile=profile,
             source_name=f"{rom} stock",
         ).data
     except build_rom.BuildError as error:
         raise ApplicationError(
-            f"{source_name}: is not a fresh build of the {rom} stock image: "
-            f"{error}"
+            f"{source_name}: is not a fresh build of the {rom} stock image: {error}"
         ) from error
     if fresh != source:
         differences = byte_diff.diff_offsets_sorted(source, fresh)
@@ -208,8 +201,7 @@ def _require_misfire_calibration(target, data):
     if (
         layout is not None
         and layout.hold_actuator
-        and data[launch_control.MISFIRE_CALIBRATION_ADDRESS]
-        == launch_control.MISFIRE_MARKER
+        and data[launch_control.MISFIRE_CALIBRATION_ADDRESS] == launch_control.MISFIRE_MARKER
     ):
         raise ApplicationError(
             f"calibration byte {launch_control.MISFIRE_CALIBRATION_ADDRESS:#x} "
@@ -228,8 +220,7 @@ def apply(source, calibration, *, replace_settings=False, source_name="<memory>"
         raise ApplicationError(str(error)) from error
     if selected != rom:
         raise ApplicationError(
-            f"{source_name}: is a {selected} image; the calibration file "
-            f"belongs to {rom}"
+            f"{source_name}: is a {selected} image; the calibration file belongs to {rom}"
         )
     target = runtime_targets.load_runtime_target(rom)
     if sha256(target.stock_image.data) != calibration.stock_sha256:
@@ -270,9 +261,7 @@ def apply(source, calibration, *, replace_settings=False, source_name="<memory>"
     if target.rolling_layout is not None:
         # The transferred F table derives the efficiency table.
         try:
-            efficiency_offsets = build_rom.write_efficiency_table(
-                data, target.rolling_layout
-            )
+            efficiency_offsets = build_rom.write_efficiency_table(data, target.rolling_layout)
         except build_rom.BuildError as error:
             raise ApplicationError(str(error)) from error
     data = bytes(rom_checksums.recalculate(data, target.checksum_layout))
@@ -346,13 +335,14 @@ def manifest_data(result, input_path, calibration_path, calibration_sha256, outp
 
 def artifact_contents(result, input_path, calibration_path, calibration_sha256, output_path):
     output_path = Path(output_path)
-    manifest = json.dumps(
-        manifest_data(
-            result, input_path, calibration_path, calibration_sha256, output_path
-        ),
-        indent=2,
-        sort_keys=True,
-    ) + "\n"
+    manifest = (
+        json.dumps(
+            manifest_data(result, input_path, calibration_path, calibration_sha256, output_path),
+            indent=2,
+            sort_keys=True,
+        )
+        + "\n"
+    )
     return {
         output_path: result.data,
         output_path.with_name(f"{output_path.name}.sha256"): (
@@ -361,18 +351,14 @@ def artifact_contents(result, input_path, calibration_path, calibration_sha256, 
         output_path.with_name(f"{output_path.name}.md5"): (
             f"{md5(result.data)} *{output_path.name}\n".encode("ascii")
         ),
-        output_path.with_name(f"{output_path.name}.manifest.json"): (
-            manifest.encode("utf-8")
-        ),
+        output_path.with_name(f"{output_path.name}.manifest.json"): (manifest.encode("utf-8")),
     }
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", type=Path, help="fresh build of a stock image")
-    parser.add_argument(
-        "--calibration", type=Path, required=True, help="local calibration file"
-    )
+    parser.add_argument("--calibration", type=Path, required=True, help="local calibration file")
     parser.add_argument("--output", type=Path, required=True, help="output ROM path")
     parser.add_argument(
         "--replace-settings",
@@ -397,7 +383,10 @@ def main(argv=None):
             source_name=str(args.input),
         )
         artifacts = artifact_contents(
-            result, args.input, args.calibration, sha256(calibration_bytes),
+            result,
+            args.input,
+            args.calibration,
+            sha256(calibration_bytes),
             output_path,
         )
         created = apply_map_switching._publish_artifacts(artifacts, output_path)

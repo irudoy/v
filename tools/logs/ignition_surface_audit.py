@@ -175,12 +175,8 @@ def _signed_u16(value: int) -> int:
 def _load_map(image, address: int) -> ExplicitU8Map:
     return ExplicitU8Map(
         address=address,
-        row_axis=tuple(
-            image.values(IGNITION_RPM_AXIS_ADDRESS, IGNITION_MAP_SIZE, "uint8")
-        ),
-        column_axis=tuple(
-            image.values(IGNITION_LOAD_AXIS_ADDRESS, IGNITION_MAP_SIZE, "uint8")
-        ),
+        row_axis=tuple(image.values(IGNITION_RPM_AXIS_ADDRESS, IGNITION_MAP_SIZE, "uint8")),
+        column_axis=tuple(image.values(IGNITION_LOAD_AXIS_ADDRESS, IGNITION_MAP_SIZE, "uint8")),
         table=tuple(
             tuple(row)
             for row in image.table(
@@ -200,49 +196,28 @@ def load_calibration(
     if calibration_image is None:
         image = romkit.load(rom)
         image_source = Path(image.path)
-        high_octane_addresses = (
-            HIGH_OCTANE_TIMING_STATE_MAP_ADDRESS,
-        ) * SLOT_COUNT
-        high_detonation_addresses = (
-            HIGH_DETONATION_TIMING_STATE_MAP_ADDRESS,
-        ) * SLOT_COUNT
+        high_octane_addresses = (HIGH_OCTANE_TIMING_STATE_MAP_ADDRESS,) * SLOT_COUNT
+        high_detonation_addresses = (HIGH_DETONATION_TIMING_STATE_MAP_ADDRESS,) * SLOT_COUNT
     else:
         image_source = Path(calibration_image).resolve()
         data = image_source.read_bytes()
         image = romkit.Image(image_source.name, str(image_source), data)
         families = load_layout().family_by_key
-        high_octane_addresses = families[
-            "high_octane_timing_state"
-        ].all_slot_addresses
-        high_detonation_addresses = families[
-            "high_detonation_timing_state"
-        ].all_slot_addresses
-    if (
-        len(high_octane_addresses) != SLOT_COUNT
-        or len(high_detonation_addresses) != SLOT_COUNT
-    ):
+        high_octane_addresses = families["high_octane_timing_state"].all_slot_addresses
+        high_detonation_addresses = families["high_detonation_timing_state"].all_slot_addresses
+    if len(high_octane_addresses) != SLOT_COUNT or len(high_detonation_addresses) != SLOT_COUNT:
         raise ValueError("ignition map-switching families must contain five slots")
     return IgnitionCalibration(
         image_source=image_source,
         image_sha256=hashlib.sha256(image.data).hexdigest(),
-        load_scaler=image.values(
-            INTERNAL_LOAD_SCALER_ADDRESS, 1, "uint16"
-        )[0],
-        high_octane_by_slot=tuple(
-            _load_map(image, address) for address in high_octane_addresses
-        ),
+        load_scaler=image.values(INTERNAL_LOAD_SCALER_ADDRESS, 1, "uint16")[0],
+        high_octane_by_slot=tuple(_load_map(image, address) for address in high_octane_addresses),
         high_detonation_by_slot=tuple(
             _load_map(image, address) for address in high_detonation_addresses
         ),
-        recovery_step_q8=image.values(
-            KNOCK_RECOVERY_STEP_ADDRESS, 1, "uint16"
-        )[0],
-        event_step_q8=image.values(
-            KNOCK_EVENT_STEP_ADDRESS, 1, "uint16"
-        )[0],
-        forced_state_raw=_signed_u8(
-            image.values(KNOCK_FORCED_STATE_ADDRESS, 1, "uint8")[0]
-        ),
+        recovery_step_q8=image.values(KNOCK_RECOVERY_STEP_ADDRESS, 1, "uint16")[0],
+        event_step_q8=image.values(KNOCK_EVENT_STEP_ADDRESS, 1, "uint16")[0],
+        forced_state_raw=_signed_u8(image.values(KNOCK_FORCED_STATE_ADDRESS, 1, "uint8")[0]),
     )
 
 
@@ -267,9 +242,7 @@ def interpolate_ignition_u8(
         if rpm_native
         else explicit_axis_position(calibration.row_axis, row_key)
     )
-    column_index, column_fraction = explicit_axis_position(
-        calibration.column_axis, column_key
-    )
+    column_index, column_fraction = explicit_axis_position(calibration.column_axis, column_key)
     base = calibration.table[row_index][column_index]
     first = base & 0x7F
     if column_fraction:
@@ -298,12 +271,7 @@ def detect_map_commits(trace) -> tuple[MapCommit, ...]:
     count = 0
     commits = []
     for frame in trace.frames:
-        if (
-            frame.extended
-            or frame.remote
-            or frame.can_id != ASCD_BUTTON_ID
-            or len(frame.data) < 4
-        ):
+        if frame.extended or frame.remote or frame.can_id != ASCD_BUTTON_ID or len(frame.data) < 4:
             continue
         current = frame.data[3]
         if current == previous:
@@ -389,9 +357,7 @@ def _samples(trace, commits, profile: str, can_id: int, tick_divisor: int):
                 surface_state=model.raw["knock_surface_state"],
                 knock_count=model.raw["knock_count_latched"],
                 knock_channel_mask=model.raw["knock_channel_mask_latched"],
-                map_number=_map_number_at(
-                    timestamp, commit_times, commits
-                ),
+                map_number=_map_number_at(timestamp, commit_times, commits),
                 input_state=model.raw.get("knock_state_snapshot_raw"),
                 branch_state=model.raw.get("knock_branch_state_raw"),
             )
@@ -407,9 +373,13 @@ def branch_input_counts(samples):
     """
     pairs = selected = 0
     for previous, current in zip(samples, samples[1:]):
-        if (previous.run != current.run or current.tick - previous.tick != 1
-                or current.timestamp - previous.timestamp > can_telemetry.STREAM_GAP_SECONDS
-                or current.input_state is None or previous.branch_state is None):
+        if (
+            previous.run != current.run
+            or current.tick - previous.tick != 1
+            or current.timestamp - previous.timestamp > can_telemetry.STREAM_GAP_SECONDS
+            or current.input_state is None
+            or previous.branch_state is None
+        ):
             continue
         pairs += 1
         selected += bool(current.input_state & 0x40 and not previous.branch_state & 0x80)
@@ -485,10 +455,7 @@ def _state_dynamics(
     event_errors = []
     commit_steps = []
     for previous, current in zip(samples, samples[1:]):
-        if (
-            current.run != previous.run
-            or current.tick - previous.tick != tick_divisor
-        ):
+        if current.run != previous.run or current.tick - previous.tick != tick_divisor:
             continue
         delta = current.state_q8 - previous.state_q8
         if current.knock_count == 0:
@@ -521,10 +488,7 @@ def _alignment_summary(
         source_index = target_index - source_lag
         source = samples[source_index]
         target = samples[target_index]
-        if (
-            target.run != source.run
-            or target.tick - source.tick != source_lag * tick_divisor
-        ):
+        if target.run != source.run or target.tick - source.tick != source_lag * tick_divisor:
             continue
         point = replay_point(calibration, source, target.map_number)
         base = _signed_u16(target.state_q8 - point.hot_surface_term_q8)
@@ -535,8 +499,7 @@ def _alignment_summary(
     points = [row[2] for row in rows]
     bases = [row[3] for row in rows]
     stock_points = [
-        replay_point(calibration, samples[index - source_lag], 1)
-        for index, _, _, _ in rows
+        replay_point(calibration, samples[index - source_lag], 1) for index, _, _, _ in rows
     ]
     return AlignmentSummary(
         source_lag=source_lag,
@@ -547,18 +510,14 @@ def _alignment_summary(
         ),
         implied_direct_base_range=(min(bases), max(bases)),
         high_octane_vs_stock_differences=sum(
-            (point.high_octane_raw & 0x7F)
-            != (stock.high_octane_raw & 0x7F)
+            (point.high_octane_raw & 0x7F) != (stock.high_octane_raw & 0x7F)
             for point, stock in zip(points, stock_points)
         ),
         high_detonation_vs_stock_differences=sum(
-            (point.high_detonation_raw & 0x7F)
-            != (stock.high_detonation_raw & 0x7F)
+            (point.high_detonation_raw & 0x7F) != (stock.high_detonation_raw & 0x7F)
             for point, stock in zip(points, stock_points)
         ),
-        high_octane_flagged_results=sum(
-            bool(point.high_octane_raw & 0x80) for point in points
-        ),
+        high_octane_flagged_results=sum(bool(point.high_octane_raw & 0x80) for point in points),
         high_detonation_flagged_results=sum(
             bool(point.high_detonation_raw & 0x80) for point in points
         ),
@@ -603,9 +562,7 @@ def audit_trace(
         complete_snapshots=model.decoder.completed_groups,
         analyzed_snapshots=len(samples),
         commits=commits,
-        samples_by_map=tuple(
-            sorted(Counter(sample.map_number for sample in samples).items())
-        ),
+        samples_by_map=tuple(sorted(Counter(sample.map_number for sample in samples).items())),
         recovery_step_q8=calibration.recovery_step_q8,
         event_step_q8=calibration.event_step_q8,
         forced_state_raw=calibration.forced_state_raw,
@@ -613,9 +570,7 @@ def audit_trace(
             min(sample.state_q8 for sample in samples),
             max(sample.state_q8 for sample in samples),
         ),
-        high_detonation_selected=sum(
-            bool(sample.surface_state & 0x40) for sample in samples
-        ),
+        high_detonation_selected=sum(bool(sample.surface_state & 0x40) for sample in samples),
         knock_event_samples=sum(sample.knock_count != 0 for sample in samples),
         knock_event_total=sum(sample.knock_count for sample in samples),
         quiet_state_steps=dynamics[0],
@@ -624,24 +579,17 @@ def audit_trace(
         event_response=dynamics[3],
         map_commit_state_steps=dynamics[4],
         alignments=tuple(
-            _alignment_summary(
-                samples, calibration, lag, tick_divisor
-            )
-            for lag in source_lags
+            _alignment_summary(samples, calibration, lag, tick_divisor) for lag in source_lags
         ),
         branch_input_pairs=branch_pairs,
         direct_difference_inputs=direct_inputs,
     )
 
 
-def _format_distribution(
-    label: str, summary: DistributionSummary | None
-) -> str:
+def _format_distribution(label: str, summary: DistributionSummary | None) -> str:
     if summary is None:
         return f"    {label}: n=0"
-    common = ",".join(
-        f"{value:+d}:{count}" for value, count in summary.common_values
-    )
+    common = ",".join(f"{value:+d}:{count}" for value, count in summary.common_values)
     return (
         f"    {label}: n={summary.comparisons}, range={summary.minimum}.."
         f"{summary.maximum}, mean={summary.mean:.6f}, "
@@ -649,9 +597,7 @@ def _format_distribution(
     )
 
 
-def _format_expectation(
-    label: str, summary: ExpectationSummary | None
-) -> str:
+def _format_expectation(label: str, summary: ExpectationSummary | None) -> str:
     if summary is None:
         return f"    {label}: n=0"
     exact = 100 * summary.exact / summary.comparisons
@@ -670,9 +616,7 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="exact full ROM image whose active ignition slots should be replayed",
     )
-    parser.add_argument(
-        "--can-id", type=lambda value: int(value, 0), default=0x6F0
-    )
+    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument(
         "--source-lags",
@@ -703,17 +647,16 @@ def main(argv: list[str] | None = None) -> int:
                 f"  frames={result.source_frames}, complete={result.complete_snapshots}, "
                 f"analyzed={result.analyzed_snapshots}"
             )
-            commits = ",".join(
-                f"{commit.timestamp:.4f}s:Map{commit.map_number}"
-                for commit in result.commits
-            ) or "none"
+            commits = (
+                ",".join(
+                    f"{commit.timestamp:.4f}s:Map{commit.map_number}" for commit in result.commits
+                )
+                or "none"
+            )
             print(f"  commits={commits}")
             print(
                 "  samples_by_map="
-                + ",".join(
-                    f"Map{number}:{count}"
-                    for number, count in result.samples_by_map
-                )
+                + ",".join(f"Map{number}:{count}" for number, count in result.samples_by_map)
             )
             print(
                 f"  recovery_step_q8={result.recovery_step_q8}, "
@@ -727,21 +670,15 @@ def main(argv: list[str] | None = None) -> int:
                 f"event_samples={result.knock_event_samples}, "
                 f"event_total={result.knock_event_total}"
             )
-            print(f"  branch_input_pairs={result.branch_input_pairs}, "
-                  f"direct_difference_inputs={result.direct_difference_inputs}")
+            print(
+                f"  branch_input_pairs={result.branch_input_pairs}, "
+                f"direct_difference_inputs={result.direct_difference_inputs}"
+            )
             print(_format_distribution("quiet_state_step", result.quiet_state_steps))
             print(_format_distribution("event_state_step", result.event_state_steps))
-            print(
-                _format_expectation(
-                    "negative_quiet_recovery", result.negative_quiet_recovery
-                )
-            )
+            print(_format_expectation("negative_quiet_recovery", result.negative_quiet_recovery))
             print(_format_expectation("event_response", result.event_response))
-            print(
-                _format_distribution(
-                    "map_commit_state_step", result.map_commit_state_steps
-                )
-            )
+            print(_format_distribution("map_commit_state_step", result.map_commit_state_steps))
             for alignment in result.alignments:
                 print(
                     f"  source_lag={alignment.source_lag}: "

@@ -29,7 +29,14 @@ def add_layout_patch(
 
     if "claimed_rom_start" in raw and "claimed_rom_end" in raw:
         builder.claimed_ranges_by_patch[patch_id].append(
-            (raw["claimed_rom_start"], raw["claimed_rom_end"], status, roms, patch_label, source_name)
+            (
+                raw["claimed_rom_start"],
+                raw["claimed_rom_end"],
+                status,
+                roms,
+                patch_label,
+                source_name,
+            )
         )
     if "owned_rom_start" in raw and "owned_rom_end" in raw:
         builder.claimed_ranges_by_patch[patch_id].append(
@@ -323,11 +330,7 @@ def add_layout_patch(
 
     slot_count = raw.get("slot_count", 5)
     for fam in raw.get("family", ()):
-        width = (
-            fam["width"]
-            * fam["height"]
-            * (STORAGE_BYTES.get(fam["storage_type"]) or 1)
-        )
+        width = fam["width"] * fam["height"] * (STORAGE_BYTES.get(fam["storage_type"]) or 1)
         canonical = fam["canonical_address"]
         base_node = _find_stock_node(
             builder.stock_by_addr, builder.stock_by_kind_addr, canonical, ("map", "axis", "rom")
@@ -371,7 +374,9 @@ def add_layout_patch(
                     binding=f"family.{fam['key']}.canonical_address={_hex(canonical)}",
                 )
             adapter_key = fam.get("adapter")
-            adapter_id = builder.code_by_patch_key.get((patch_id, adapter_key)) if adapter_key else None
+            adapter_id = (
+                builder.code_by_patch_key.get((patch_id, adapter_key)) if adapter_key else None
+            )
             if adapter_id is not None:
                 builder.add_edge(
                     adapter_id,
@@ -400,7 +405,10 @@ def add_layout_patch(
             runtime_addr = fam.get("runtime_shadow_address")
             if shadow_id and isinstance(runtime_addr, int):
                 runtime_node = _find_stock_node(
-                    builder.stock_by_addr, builder.stock_by_kind_addr, runtime_addr, ("signal", "ram")
+                    builder.stock_by_addr,
+                    builder.stock_by_kind_addr,
+                    runtime_addr,
+                    ("signal", "ram"),
                 )
                 if runtime_node is not None:
                     builder.add_edge(

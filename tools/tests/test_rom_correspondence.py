@@ -56,8 +56,7 @@ def test_explain_candidates_keeps_strongest_kind_per_target():
         "00002200": _signature("00002200", "b", "1"),
     }
     assert [
-        (kind, row.addr)
-        for kind, row in rom_correspondence.explain_candidates(source, target)
+        (kind, row.addr) for kind, row in rom_correspondence.explain_candidates(source, target)
     ] == [
         ("exact-bytes", "00001100"),
         ("normalized-shape", "00002200"),
@@ -66,59 +65,95 @@ def test_explain_candidates_keeps_strongest_kind_per_target():
 
 def test_pair_interp_requires_identical_nonaddress_contract():
     source = [
-        dict(zip(rom_correspondence.INTERP_FIELDS, (
-            "explicit", "00001000", "00002000", "16", "16", "",
-            "uint8", "uint8", "uint8",
-        )))
+        dict(
+            zip(
+                rom_correspondence.INTERP_FIELDS,
+                (
+                    "explicit",
+                    "00001000",
+                    "00002000",
+                    "16",
+                    "16",
+                    "",
+                    "uint8",
+                    "uint8",
+                    "uint8",
+                ),
+            )
+        )
     ]
     target = [dict(source[0], kernel="00003000", wrapper="00004000")]
-    assert rom_correspondence.pair_interp(source, target) == (
-        (source[0], target[0]),
-    )
+    assert rom_correspondence.pair_interp(source, target) == ((source[0], target[0]),)
     target[0]["width"] = "8"
-    with pytest.raises(
-        rom_correspondence.CorrespondenceError, match="differs outside addresses"
-    ):
+    with pytest.raises(rom_correspondence.CorrespondenceError, match="differs outside addresses"):
         rom_correspondence.pair_interp(source, target)
 
 
 def test_pair_interp_uses_explicit_correspondence_and_allows_target_only_rows():
     source = [
-        dict(zip(rom_correspondence.INTERP_FIELDS, (
-            "explicit", "00001000", "00002000", "16", "16", "",
-            "uint8", "uint8", "uint8",
-        )))
+        dict(
+            zip(
+                rom_correspondence.INTERP_FIELDS,
+                (
+                    "explicit",
+                    "00001000",
+                    "00002000",
+                    "16",
+                    "16",
+                    "",
+                    "uint8",
+                    "uint8",
+                    "uint8",
+                ),
+            )
+        )
     ]
     target = [
         dict(source[0], kernel="00003000", wrapper="00004000"),
         dict(source[0], kernel="00003000", wrapper="00005000"),
     ]
-    correspondence = [{
-        "source_kernel": "00001000",
-        "source_wrapper": "00002000",
-        "target_kernel": "00003000",
-        "target_wrapper": "00004000",
-        "evidence": "reviewed-test-evidence",
-    }]
-    assert rom_correspondence.pair_interp(
-        source, target, correspondence
-    ) == ((source[0], target[0]),)
+    correspondence = [
+        {
+            "source_kernel": "00001000",
+            "source_wrapper": "00002000",
+            "target_kernel": "00003000",
+            "target_wrapper": "00004000",
+            "evidence": "reviewed-test-evidence",
+        }
+    ]
+    assert rom_correspondence.pair_interp(source, target, correspondence) == (
+        (source[0], target[0]),
+    )
 
 
 def test_pair_interp_requires_full_source_coverage():
-    row = dict(zip(rom_correspondence.INTERP_FIELDS, (
-        "explicit", "00001000", "00002000", "16", "16", "",
-        "uint8", "uint8", "uint8",
-    )))
+    row = dict(
+        zip(
+            rom_correspondence.INTERP_FIELDS,
+            (
+                "explicit",
+                "00001000",
+                "00002000",
+                "16",
+                "16",
+                "",
+                "uint8",
+                "uint8",
+                "uint8",
+            ),
+        )
+    )
     source = [row, dict(row, wrapper="00002010")]
     target = [dict(row, kernel="00003000", wrapper="00004000")]
-    correspondence = [{
-        "source_kernel": "00001000",
-        "source_wrapper": "00002000",
-        "target_kernel": "00003000",
-        "target_wrapper": "00004000",
-        "evidence": "reviewed-test-evidence",
-    }]
+    correspondence = [
+        {
+            "source_kernel": "00001000",
+            "source_wrapper": "00002000",
+            "target_kernel": "00003000",
+            "target_wrapper": "00004000",
+            "evidence": "reviewed-test-evidence",
+        }
+    ]
     with pytest.raises(
         rom_correspondence.CorrespondenceError, match="does not cover source entries"
     ):
@@ -126,10 +161,22 @@ def test_pair_interp_requires_full_source_coverage():
 
 
 def test_pair_interp_accepts_explicit_unsupported_source_entry():
-    row = dict(zip(rom_correspondence.INTERP_FIELDS, (
-        "explicit", "00001000", "00002000", "16", "16", "",
-        "uint8", "uint8", "uint8",
-    )))
+    row = dict(
+        zip(
+            rom_correspondence.INTERP_FIELDS,
+            (
+                "explicit",
+                "00001000",
+                "00002000",
+                "16",
+                "16",
+                "",
+                "uint8",
+                "uint8",
+                "uint8",
+            ),
+        )
+    )
     source = [row, dict(row, wrapper="00002010")]
     target = [dict(row, kernel="00003000", wrapper="00004000")]
     correspondence = [
@@ -151,9 +198,9 @@ def test_pair_interp_accepts_explicit_unsupported_source_entry():
         },
     ]
 
-    assert rom_correspondence.pair_interp(
-        source, target, correspondence
-    ) == ((source[0], target[0]),)
+    assert rom_correspondence.pair_interp(source, target, correspondence) == (
+        (source[0], target[0]),
+    )
 
 
 def test_read_interp_correspondence_rejects_target_on_unsupported_row(tmp_path):
@@ -164,14 +211,16 @@ def test_read_interp_correspondence_rejects_target_on_unsupported_row(tmp_path):
             fieldnames=rom_correspondence.INTERP_CORRESPONDENCE_STATUS_FIELDS,
         )
         writer.writeheader()
-        writer.writerow({
-            "source_kernel": "00001000",
-            "source_wrapper": "00002000",
-            "target_kernel": "00003000",
-            "target_wrapper": "00004000",
-            "status": "unsupported",
-            "evidence": "complete-target-census",
-        })
+        writer.writerow(
+            {
+                "source_kernel": "00001000",
+                "source_wrapper": "00002000",
+                "target_kernel": "00003000",
+                "target_wrapper": "00004000",
+                "status": "unsupported",
+                "evidence": "complete-target-census",
+            }
+        )
 
     with pytest.raises(
         rom_correspondence.CorrespondenceError,
@@ -184,7 +233,9 @@ def test_read_interp_correspondence_rejects_target_on_unsupported_row(tmp_path):
 def test_tracked_interp_correspondence_is_complete(target_rom):
     root = Path(__file__).parents[2]
     source = rom_correspondence.read_interp(root / "defs" / "registries" / "JK08A.interp.csv")
-    target = rom_correspondence.read_interp(root / "defs" / "registries" / f"{target_rom}.interp.csv")
+    target = rom_correspondence.read_interp(
+        root / "defs" / "registries" / f"{target_rom}.interp.csv"
+    )
     correspondence = rom_correspondence.read_interp_correspondence(
         root / "defs" / "registries" / f"JK08A-{target_rom}.interp-correspondence.csv"
     )
@@ -227,11 +278,14 @@ def test_exact_storage_matches_only_unique_contract_operands(tmp_path):
     }
     for path, row in (
         (source_interp, interp_row),
-        (target_interp, dict(
-            interp_row,
-            kernel="00003000",
-            wrapper="00004000",
-        )),
+        (
+            target_interp,
+            dict(
+                interp_row,
+                kernel="00003000",
+                wrapper="00004000",
+            ),
+        ),
     ):
         with path.open("w", newline="", encoding="utf-8") as output:
             writer = csv.DictWriter(
@@ -242,8 +296,14 @@ def test_exact_storage_matches_only_unique_contract_operands(tmp_path):
             writer.writerow(row)
 
     census_fields = (
-        "kernel", "wrapper", "accessor", "callsite",
-        "df_r4", "df_r5", "df_r6", "branch",
+        "kernel",
+        "wrapper",
+        "accessor",
+        "callsite",
+        "df_r4",
+        "df_r5",
+        "df_r6",
+        "branch",
     )
     census_rows = (
         (
@@ -300,10 +360,7 @@ def test_exact_storage_matches_only_unique_contract_operands(tmp_path):
         source_image,
         target_image,
     )
-    assert [
-        (row.entity, row.source, row.target, row.status, row.bytes)
-        for row in matches
-    ] == [
+    assert [(row.entity, row.source, row.target, row.status, row.bytes) for row in matches] == [
         ("Axis", "00001200", "00002200", "unique", 2),
         ("Axis", "00001210", "00002210", "unique", 2),
         ("Map", "00001100", "00002100", "unique", 4),
@@ -317,8 +374,7 @@ def test_exact_storage_matches_only_unique_contract_operands(tmp_path):
         matches,
     )
     assert [
-        (row.source, row.target, row.status, row.anchors, row.contracts)
-        for row in accessors
+        (row.source, row.target, row.status, row.anchors, row.contracts) for row in accessors
     ] == [("00005000", "00006000", "unique", 1, 1)]
 
     ordered = rom_correspondence.match_entities_by_call_order(
@@ -328,10 +384,7 @@ def test_exact_storage_matches_only_unique_contract_operands(tmp_path):
         target_interp,
         accessors,
     )
-    assert [
-        (row.entity, row.source, row.target, row.status, row.sites)
-        for row in ordered
-    ] == [
+    assert [(row.entity, row.source, row.target, row.status, row.sites) for row in ordered] == [
         ("Axis", "00001200", "00002200", "unique", 1),
         ("Axis", "00001210", "00002210", "unique", 1),
         ("Map", "00001100", "00002100", "unique", 1),
@@ -362,15 +415,12 @@ def test_structural_matching_adds_contract_and_neighbor_candidates(tmp_path):
         with (directory / "function_signatures.csv").open(
             "w", newline="", encoding="utf-8"
         ) as output:
-            writer = csv.DictWriter(
-                output, fieldnames=rom_correspondence.SIGNATURE_FIELDS
-            )
+            writer = csv.DictWriter(output, fieldnames=rom_correspondence.SIGNATURE_FIELDS)
             writer.writeheader()
             for row in signatures.values():
-                writer.writerow({
-                    field: getattr(row, field)
-                    for field in rom_correspondence.SIGNATURE_FIELDS
-                })
+                writer.writerow(
+                    {field: getattr(row, field) for field in rom_correspondence.SIGNATURE_FIELDS}
+                )
 
     for directory, rows in (
         (
@@ -382,9 +432,7 @@ def test_structural_matching_adds_contract_and_neighbor_candidates(tmp_path):
             (("00004000", "00003000"), ("00004000", "00003100")),
         ),
     ):
-        with (directory / "calls.csv").open(
-            "w", newline="", encoding="utf-8"
-        ) as output:
+        with (directory / "calls.csv").open("w", newline="", encoding="utf-8") as output:
             writer = csv.writer(output)
             writer.writerow(rom_correspondence.CALL_FIELDS)
             writer.writerows(rows)
@@ -404,33 +452,56 @@ def test_structural_matching_adds_contract_and_neighbor_candidates(tmp_path):
     }
     for path, row in (
         (source_interp, interp_row),
-        (target_interp, dict(
-            interp_row,
-            kernel="00007000",
-            wrapper="00008000",
-        )),
+        (
+            target_interp,
+            dict(
+                interp_row,
+                kernel="00007000",
+                wrapper="00008000",
+            ),
+        ),
     ):
         with path.open("w", newline="", encoding="utf-8") as output:
-            writer = csv.DictWriter(
-                output, fieldnames=rom_correspondence.INTERP_FIELDS
-            )
+            writer = csv.DictWriter(output, fieldnames=rom_correspondence.INTERP_FIELDS)
             writer.writeheader()
             writer.writerow(row)
 
     census_fields = (
-        "kernel", "wrapper", "accessor", "callsite",
-        "df_r4", "df_r5", "df_r6", "branch",
+        "kernel",
+        "wrapper",
+        "accessor",
+        "callsite",
+        "df_r4",
+        "df_r5",
+        "df_r6",
+        "branch",
     )
     for path, row in (
         (
             source_export / "accessors.5000.csv",
-            ("00005000", "00006000", "00002100", "00002110",
-             "00009000", "00009100", "00009200", ""),
+            (
+                "00005000",
+                "00006000",
+                "00002100",
+                "00002110",
+                "00009000",
+                "00009100",
+                "00009200",
+                "",
+            ),
         ),
         (
             target_export / "accessors.7000.csv",
-            ("00007000", "00008000", "00004100", "00004110",
-             "0000a000", "0000a100", "0000a200", ""),
+            (
+                "00007000",
+                "00008000",
+                "00004100",
+                "00004110",
+                "0000a000",
+                "0000a100",
+                "0000a200",
+                "",
+            ),
         ),
     ):
         with path.open("w", newline="", encoding="utf-8") as output:
@@ -438,9 +509,7 @@ def test_structural_matching_adds_contract_and_neighbor_candidates(tmp_path):
             writer.writerow(census_fields)
             writer.writerow(row)
 
-    base = rom_correspondence.match_functions(
-        source_signatures, target_signatures
-    )
+    base = rom_correspondence.match_functions(source_signatures, target_signatures)
     matches = rom_correspondence.match_structural_functions(
         source_export,
         target_export,
@@ -493,9 +562,7 @@ def test_signature_reader_rejects_duplicate_addresses():
             }
             writer.writerow(row)
             writer.writerow(row)
-        with pytest.raises(
-            rom_correspondence.CorrespondenceError, match="duplicate addr"
-        ):
+        with pytest.raises(rom_correspondence.CorrespondenceError, match="duplicate addr"):
             rom_correspondence.read_signatures(path)
 
 

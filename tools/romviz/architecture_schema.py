@@ -14,9 +14,7 @@ DEFAULT_SOURCE = ROOT / "defs" / "registries" / "JK08A.architecture.toml"
 SCHEMA_VERSION = 1
 ID_RE = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
 ADDRESS_RE = re.compile(r"^[0-9a-f]{8}$")
-REFERENCE_RE = re.compile(
-    r"^(?:(function|map|axis|signal|register):)?([0-9a-f]{8})$"
-)
+REFERENCE_RE = re.compile(r"^(?:(function|map|axis|signal|register):)?([0-9a-f]{8})$")
 SPEC_ADDRESS_RE = re.compile(
     r"(?<![0-9A-Za-z_])(?:0x([0-9A-Fa-f]{1,8})"
     r"|(?:thunk_FUN|FUN|DAT|LAB)_([0-9A-Fa-f]{4,8})"
@@ -137,7 +135,7 @@ def _contract_statement(row):
     """Return a function contract without its classification prefix."""
     text = row.get("contract", "").strip()
     if text.startswith(CONTRACT_PREFIX):
-        text = text[len(CONTRACT_PREFIX):]
+        text = text[len(CONTRACT_PREFIX) :]
         text = text[:1].upper() + text[1:]
     return text
 
@@ -298,16 +296,10 @@ class Ledgers:
     def __init__(self, sources, rom):
         self.paths = {key: _repo_path(sources[key]) for key in SOURCE_KEYS}
         self.rows = {
-            key: {
-                row["addr"].strip().lower(): row
-                for row in _read_csv(self.paths[key])
-            }
+            key: {row["addr"].strip().lower(): row for row in _read_csv(self.paths[key])}
             for key in ("functions", "variables", "findings", "axes")
         }
-        self.map_rows = {
-            row["table"].strip().lower(): row
-            for row in _read_csv(self.paths["maps"])
-        }
+        self.map_rows = {row["table"].strip().lower(): row for row in _read_csv(self.paths["maps"])}
         with self.paths["presentation"].open("rb") as source:
             document = tomllib.load(source)
         self.presentation = {

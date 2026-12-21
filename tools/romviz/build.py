@@ -291,9 +291,7 @@ def write_atlas(manifests, output=DEFAULT_OUTPUT):
 
 def summary(atlas):
     """Return the one-line inventory printed after a build or check."""
-    roms = ", ".join(
-        f"{rom['id']}={len(rom['objects'])} objects" for rom in atlas["roms"]
-    )
+    roms = ", ".join(f"{rom['id']}={len(rom['objects'])} objects" for rom in atlas["roms"])
     architectures = ", ".join(
         f"{key}={len(value['blocks'])} blocks, {len(value['chains'])} chains"
         for key, value in atlas["architectures"].items()

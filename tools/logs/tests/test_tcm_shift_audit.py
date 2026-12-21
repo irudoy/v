@@ -137,10 +137,12 @@ def drive_row(tick):
         "throttle_target_shared_raw": 600,
         "final_timing_raw": 25,
         "fuel_inhibit_mask": 0,
-        "transmission_reduction_state_raw":
-            0x0500 if any(tick in run for run in DRIVE_REDUCTIONS) else 0,
-        "torque_transition_state_raw":
-            0x0200 if any(tick in run for run in DRIVE_TRANSITIONS) else 0,
+        "transmission_reduction_state_raw": 0x0500
+        if any(tick in run for run in DRIVE_REDUCTIONS)
+        else 0,
+        "torque_transition_state_raw": 0x0200
+        if any(tick in run for run in DRIVE_TRANSITIONS)
+        else 0,
         "telemetry_page_configuration": 0,
         "target": target,
         "current": current,
@@ -157,8 +159,12 @@ TCM_WATCH_SESSION = can_telemetry.WatchSession(
     divider=1,
     groups=(
         (
-            can_telemetry_schema.WatchSlotSpec("throttle_request_bounded_raw", 0xFFFF2434, 2, False),
-            can_telemetry_schema.WatchSlotSpec("transmission_reduction_state_raw", 0xFFFF1866, 2, False),
+            can_telemetry_schema.WatchSlotSpec(
+                "throttle_request_bounded_raw", 0xFFFF2434, 2, False
+            ),
+            can_telemetry_schema.WatchSlotSpec(
+                "transmission_reduction_state_raw", 0xFFFF1866, 2, False
+            ),
             can_telemetry_schema.WatchSlotSpec("torque_transition_state_raw", 0xFFFF23C2, 2, False),
         ),
     ),
@@ -196,14 +202,18 @@ def watch_frame(values):
 
 def tcm_frames(tick, values):
     b = values["word_b"]
-    gear = bytes([
-        WORD_A >> 4,
-        (WORD_A & 0x0F) << 4 | b >> 8,
-        b & 0xFF,
-        values["target"] << 4 | values["current"],
-        values["status"] << 5 | tick & 0x0F,
-        0, 0, 0,
-    ])
+    gear = bytes(
+        [
+            WORD_A >> 4,
+            (WORD_A & 0x0F) << 4 | b >> 8,
+            b & 0xFF,
+            values["target"] << 4 | values["current"],
+            values["status"] << 5 | tick & 0x0F,
+            0,
+            0,
+            0,
+        ]
+    )
     output = round(2000 / RE5R05A_RATIOS[values["current"]])
     speed = output.to_bytes(2, "big") + (2000).to_bytes(2, "big") + bytes(4)
     phase = bytes([0, 0, values["current"] - 1, 0, values["reduction"], values["code"], 0, 0])
@@ -218,10 +228,36 @@ def ecu_frames(tick, values):
     # The pedal word that the TCM receives follows APP1 in the scenarios.
     pedal = values["app1_raw"]
     return (
-        (audit.ACTUAL_ID, bytes([0, 0, actual >> 4, (actual & 0x0F) << 4 | request >> 8,
-                                 request & 0xFF, pedal >> 2, (pedal & 0x03) << 6, 0])),
-        (audit.LIMITED_ID, bytes([request >> 4, (request & 0x0F) << 4 | parallel >> 8,
-                                  parallel & 0xFF, 0, 0, 0, 0, 0])),
+        (
+            audit.ACTUAL_ID,
+            bytes(
+                [
+                    0,
+                    0,
+                    actual >> 4,
+                    (actual & 0x0F) << 4 | request >> 8,
+                    request & 0xFF,
+                    pedal >> 2,
+                    (pedal & 0x03) << 6,
+                    0,
+                ]
+            ),
+        ),
+        (
+            audit.LIMITED_ID,
+            bytes(
+                [
+                    request >> 4,
+                    (request & 0x0F) << 4 | parallel >> 8,
+                    parallel & 0xFF,
+                    0,
+                    0,
+                    0,
+                    0,
+                    0,
+                ]
+            ),
+        ),
     )
 
 
@@ -441,7 +477,9 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(result["request_mismatch_outside_episodes"], 0)
         self.assertEqual(result["request_mismatch_without_status"], 0)
         # Pass 72 follows the last status frame, sent 1.4 ms into pass 66.
-        self.assertEqual(result["request_mismatch_status_lag_max_s"], round((6 * TICK_MS - 1.4) / 1000, 3))
+        self.assertEqual(
+            result["request_mismatch_status_lag_max_s"], round((6 * TICK_MS - 1.4) / 1000, 3)
+        )
         self.assertEqual(result["binding_passes"], 5)
         self.assertEqual(result["binding_equal_passes"], 5)
         self.assertEqual(result["limited_equals_request_passes"], result["pass_count"])
@@ -513,22 +551,29 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(result["transition_observed_snapshots"], result["snapshot_count"] - hidden)
         self.assertEqual(result["transition_run_count"], 3)
         self.assertEqual(
-            (result["transition_after_burst_runs"], result["transition_after_reduction_runs"],
-             result["transition_unpreceded_runs"]),
+            (
+                result["transition_after_burst_runs"],
+                result["transition_after_reduction_runs"],
+                result["transition_unpreceded_runs"],
+            ),
             (1, 0, 2),
         )
         self.assertEqual(result["transition_peak_high_max"], len(TRANSITION_BURST))
         burst, cut, other = result["transition_runs"]
-        self.assertEqual((burst["passes"], burst["end"], burst["preceding"]),
-                         (len(TRANSITION_BURST), "zero", "burst"))
+        self.assertEqual(
+            (burst["passes"], burst["end"], burst["preceding"]),
+            (len(TRANSITION_BURST), "zero", "burst"),
+        )
         self.assertEqual(burst["preceding_gap_s"], 0.0)
         self.assertAlmostEqual(
             burst["onset_lag_s"],
             ((TRANSITION_BURST[0] - BURST_TICKS[0]) * TICK_MS - GROUP_OFFSET_MS) / 1000,
         )
         self.assertEqual((burst["timing_base"], burst["timing_min"]), (25, 20))
-        self.assertEqual((cut["passes"], cut["end"], cut["preceding"]),
-                         (len(TRANSITION_CUT), "unobserved", "none"))
+        self.assertEqual(
+            (cut["passes"], cut["end"], cut["preceding"]),
+            (len(TRANSITION_CUT), "unobserved", "none"),
+        )
         self.assertEqual((cut["onset_lag_s"], cut["preceding_gap_s"]), (-1.0, -1.0))
         self.assertEqual((other["passes"], other["end"]), (len(TRANSITION_OTHER), "zero"))
         self.assertEqual(result["burst_transition_full_count"], 1)
@@ -584,34 +629,43 @@ class DriveCaptureTest(unittest.TestCase):
         self.assertEqual([row["pedal_word_max"] for row in events], [500, 950, 100])
         result = audit.combine([self.result])
         self.assertEqual(
-            (result["drive_downshift_pressed_count"], result["drive_downshift_full_count"],
-             result["drive_downshift_closed_count"], result["manual_downshift_count"]),
+            (
+                result["drive_downshift_pressed_count"],
+                result["drive_downshift_full_count"],
+                result["drive_downshift_closed_count"],
+                result["manual_downshift_count"],
+            ),
             (1, 1, 1, 0),
         )
 
     def test_transitions_follow_reduction_runs_within_the_binding_window(self):
         result = self.result
-        self.assertEqual(result["reduction_other_snapshots"],
-                         sum(len(run) for run in DRIVE_REDUCTIONS))
+        self.assertEqual(
+            result["reduction_other_snapshots"], sum(len(run) for run in DRIVE_REDUCTIONS)
+        )
         runs = result["reduction_runs"]
         self.assertEqual(len(runs), len(DRIVE_REDUCTIONS))
         self.assertFalse(any(run["burst"] for run in runs))
         self.assertEqual({(run["selector"], run["peak"]) for run in runs}, {("D", 0x0500)})
         transitions = result["transition_runs"]
-        self.assertEqual([row["preceding"] for row in transitions],
-                         ["reduction", "reduction", "none"])
-        for row, reduction, transition in zip(transitions[:2], DRIVE_REDUCTIONS,
-                                               DRIVE_TRANSITIONS):
-            self.assertAlmostEqual(row["onset_lag_s"],
-                                   (transition[0] - reduction[0]) * TICK_MS / 1000)
+        self.assertEqual(
+            [row["preceding"] for row in transitions], ["reduction", "reduction", "none"]
+        )
+        for row, reduction, transition in zip(transitions[:2], DRIVE_REDUCTIONS, DRIVE_TRANSITIONS):
+            self.assertAlmostEqual(
+                row["onset_lag_s"], (transition[0] - reduction[0]) * TICK_MS / 1000
+            )
             self.assertAlmostEqual(
                 row["preceding_gap_s"],
                 max(0, transition[0] - reduction[-1]) * TICK_MS / 1000,
             )
-        self.assertGreater((DRIVE_TRANSITIONS[2][0] - DRIVE_REDUCTIONS[2][-1]) * TICK_MS / 1000,
-                           audit.TRANSITION_GAP_S)
-        self.assertEqual((transitions[2]["onset_lag_s"], transitions[2]["preceding_gap_s"]),
-                         (-1.0, -1.0))
+        self.assertGreater(
+            (DRIVE_TRANSITIONS[2][0] - DRIVE_REDUCTIONS[2][-1]) * TICK_MS / 1000,
+            audit.TRANSITION_GAP_S,
+        )
+        self.assertEqual(
+            (transitions[2]["onset_lag_s"], transitions[2]["preceding_gap_s"]), (-1.0, -1.0)
+        )
         result = audit.combine([self.result])
         self.assertEqual(
             (result["transition_after_reduction_runs"], result["transition_unpreceded_runs"]),

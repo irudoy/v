@@ -32,17 +32,31 @@ def pending(root=repo.ROOT):
 
 def require_clean(root=repo.ROOT):
     if root.resolve() not in _active.get() and pending(root):
-        raise repo.KbError(f"an incomplete KB publication is recorded in {PATH}; "
-                           "run `uv run kb recover --status`, then `uv run kb recover`", code=6)
+        raise repo.KbError(
+            f"an incomplete KB publication is recorded in {PATH}; "
+            "run `uv run kb recover --status`, then `uv run kb recover`",
+            code=6,
+        )
 
 
 def _target(root, path):
     path = Path(path)
-    owned = (len(path.parts) == 3 and path.parts[0] == "kb"
-             and path.parts[1] in vocab.KINDS and path.suffix == ".toml")
-    allowed = {Path("kb/names.csv"), repo.OWNER_CONFIG, repo.CONFIG, repo.HOMOLOGY,
-               Path("rom-images/homology.csv")}
-    interpolation = re.fullmatch(r"defs/registries/[A-Z0-9]+\.interp\.csv", path.as_posix()) is not None
+    owned = (
+        len(path.parts) == 3
+        and path.parts[0] == "kb"
+        and path.parts[1] in vocab.KINDS
+        and path.suffix == ".toml"
+    )
+    allowed = {
+        Path("kb/names.csv"),
+        repo.OWNER_CONFIG,
+        repo.CONFIG,
+        repo.HOMOLOGY,
+        Path("rom-images/homology.csv"),
+    }
+    interpolation = (
+        re.fullmatch(r"defs/registries/[A-Z0-9]+\.interp\.csv", path.as_posix()) is not None
+    )
     if path.is_absolute() or ".." in path.parts or not (owned or interpolation or path in allowed):
         raise repo.KbError(f"{path}: not a supported KB publication source", code=3)
     target = root / path
@@ -55,7 +69,9 @@ def _no_links(root, target):
     for part in target.relative_to(root).parts:
         current /= part
         if current.is_symlink():
-            raise repo.KbError(f"{current.relative_to(root)}: a publication path is a symlink", code=3)
+            raise repo.KbError(
+                f"{current.relative_to(root)}: a publication path is a symlink", code=3
+            )
 
 
 def _snapshot(target):
@@ -65,15 +81,21 @@ def _snapshot(target):
         return None
     if not stat.S_ISREG(metadata.st_mode):
         raise repo.KbError(f"{target}: a publication source is not a regular file", code=3)
-    return {"data": base64.b64encode(target.read_bytes()).decode("ascii"),
-            "mode": stat.S_IMODE(metadata.st_mode)}
+    return {
+        "data": base64.b64encode(target.read_bytes()).decode("ascii"),
+        "mode": stat.S_IMODE(metadata.st_mode),
+    }
 
 
 def _state(snapshot):
     if snapshot is None:
         return None
     data = base64.b64decode(snapshot["data"], validate=True)
-    return {"sha256": hashlib.sha256(data).hexdigest(), "bytes": len(data), "mode": snapshot["mode"]}
+    return {
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data),
+        "mode": snapshot["mode"],
+    }
 
 
 def _sync_directory(directory):
@@ -119,10 +141,15 @@ def _unique(pairs):
 class Publication:
     def __init__(self, root, document=None):
         from kb import lock
+
         self.root = root.resolve()
-        self.document = document or {"version": 2, "root": str(self.root),
-                                     "id": uuid.uuid4().hex, "entries": {},
-                                     "lock_timeout": lock.publication_timeout(self.root)}
+        self.document = document or {
+            "version": 2,
+            "root": str(self.root),
+            "id": uuid.uuid4().hex,
+            "entries": {},
+            "lock_timeout": lock.publication_timeout(self.root),
+        }
 
     def save(self):
         target = self.root / PATH
@@ -138,11 +165,17 @@ class Publication:
             if key not in entries:
                 entries[key] = {"before": current, "states": [_state(current)]}
             elif _state(current) not in entries[key]["states"]:
-                raise repo.KbError(f"{key}: changes outside the active publication; "
-                                   "the recovery journal is retained", code=3)
+                raise repo.KbError(
+                    f"{key}: changes outside the active publication; "
+                    "the recovery journal is retained",
+                    code=3,
+                )
             mode = current["mode"] if current is not None else 0o644
-            after = None if text is None else {"data": base64.b64encode(text.encode("utf-8")).decode(),
-                                                "mode": mode}
+            after = (
+                None
+                if text is None
+                else {"data": base64.b64encode(text.encode("utf-8")).decode(), "mode": mode}
+            )
             state = _state(after)
             if state not in entries[key]["states"]:
                 entries[key]["states"].append(state)
@@ -154,8 +187,11 @@ class Publication:
             entry = self.document["entries"][target.relative_to(self.root).as_posix()]
             current = _snapshot(target)
             if _state(current) not in entry["states"]:
-                raise repo.KbError(f"{path}: changes outside the active publication; "
-                                   "the recovery journal is retained", code=3)
+                raise repo.KbError(
+                    f"{path}: changes outside the active publication; "
+                    "the recovery journal is retained",
+                    code=3,
+                )
             if text is None:
                 _remove(target)
             else:
@@ -167,10 +203,12 @@ class Publication:
             try:
                 current = _state(_snapshot(_target(self.root, path)))
                 if current not in entry["states"]:
-                    conflicts.append(f"{path}: current content or mode is outside the publication; "
-                                     "preserve the edit separately, return this path to a recorded "
-                                     "state and retry `uv run kb recover`; reapply the edit through "
-                                     "a KB batch after recovery; do not delete the journal")
+                    conflicts.append(
+                        f"{path}: current content or mode is outside the publication; "
+                        "preserve the edit separately, return this path to a recorded "
+                        "state and retry `uv run kb recover`; reapply the edit through "
+                        "a KB batch after recovery; do not delete the journal"
+                    )
             except (OSError, repo.KbError) as error:
                 conflicts.append(f"{path}: {error}")
         return conflicts
@@ -178,8 +216,10 @@ class Publication:
     def restore(self):
         conflicts = self.conflicts()
         if conflicts:
-            raise repo.KbError("recovery refuses external changes; nothing is restored:\n"
-                               + "\n".join(conflicts), code=3)
+            raise repo.KbError(
+                "recovery refuses external changes; nothing is restored:\n" + "\n".join(conflicts),
+                code=3,
+            )
         for path, entry in sorted(self.document["entries"].items()):
             target = _target(self.root, path)
             current = _snapshot(target)
@@ -204,18 +244,26 @@ def _load(root):
     _no_links(root, target)
     try:
         document = json.loads(target.read_text(encoding="utf-8"), object_pairs_hook=_unique)
-        if (isinstance(document, dict) and type(document.get("version")) is int
-                and document["version"] == 1
-                and set(document) == {"version", "root", "id", "entries"}):
+        if (
+            isinstance(document, dict)
+            and type(document.get("version")) is int
+            and document["version"] == 1
+            and set(document) == {"version", "root", "id", "entries"}
+        ):
             document = {**document, "lock_timeout": 300}
-        if (set(document) != {"version", "root", "id", "entries", "lock_timeout"}
-                or type(document["version"]) is not int or document["version"] not in (1, 2)
-                or document["root"] != str(root)
-                or not isinstance(document["id"], str)
-                or re.fullmatch(r"[0-9a-f]{32}", document["id"]) is None
-                or type(document["lock_timeout"]) not in (int, float)
-                or not math.isfinite(document["lock_timeout"]) or document["lock_timeout"] < 0
-                or not isinstance(document["entries"], dict) or not document["entries"]):
+        if (
+            set(document) != {"version", "root", "id", "entries", "lock_timeout"}
+            or type(document["version"]) is not int
+            or document["version"] not in (1, 2)
+            or document["root"] != str(root)
+            or not isinstance(document["id"], str)
+            or re.fullmatch(r"[0-9a-f]{32}", document["id"]) is None
+            or type(document["lock_timeout"]) not in (int, float)
+            or not math.isfinite(document["lock_timeout"])
+            or document["lock_timeout"] < 0
+            or not isinstance(document["entries"], dict)
+            or not document["entries"]
+        ):
             raise ValueError("invalid header")
         for path, entry in document["entries"].items():
             if str(Path(path)) != path:
@@ -224,21 +272,30 @@ def _load(root):
             if set(entry) != {"before", "states"} or not isinstance(entry["states"], list):
                 raise ValueError("invalid entry")
             before = entry["before"]
-            if before is not None and (set(before) != {"data", "mode"}
-                    or not isinstance(before["data"], str)
-                    or type(before["mode"]) is not int or not 0 <= before["mode"] <= 0o7777):
+            if before is not None and (
+                set(before) != {"data", "mode"}
+                or not isinstance(before["data"], str)
+                or type(before["mode"]) is not int
+                or not 0 <= before["mode"] <= 0o7777
+            ):
                 raise ValueError("invalid previous state")
             for state in entry["states"]:
-                if state is not None and (set(state) != {"sha256", "bytes", "mode"}
-                        or not isinstance(state["sha256"], str)
-                        or re.fullmatch(r"[0-9a-f]{64}", state["sha256"]) is None
-                        or type(state["bytes"]) is not int or state["bytes"] < 0
-                        or type(state["mode"]) is not int or not 0 <= state["mode"] <= 0o7777):
+                if state is not None and (
+                    set(state) != {"sha256", "bytes", "mode"}
+                    or not isinstance(state["sha256"], str)
+                    or re.fullmatch(r"[0-9a-f]{64}", state["sha256"]) is None
+                    or type(state["bytes"]) is not int
+                    or state["bytes"] < 0
+                    or type(state["mode"]) is not int
+                    or not 0 <= state["mode"] <= 0o7777
+                ):
                     raise ValueError("invalid produced state")
             if _state(before) not in entry["states"]:
                 raise ValueError("previous state is not admitted")
     except (ValueError, TypeError, KeyError, OSError, OverflowError) as error:
-        raise repo.KbError(f"{PATH}: invalid recovery journal ({error}); retained", code=6) from None
+        raise repo.KbError(
+            f"{PATH}: invalid recovery journal ({error}); retained", code=6
+        ) from None
     return Publication(root, document)
 
 
@@ -266,6 +323,7 @@ def transaction(root, changes):
         yield None
         return
     from kb import lock
+
     lock.require_exclusive(root, "publication")
     root = root.resolve()
     held = _active.get().get(root)
@@ -282,8 +340,10 @@ def transaction(root, changes):
         yield publication
         publication.finish()
     except OSError as error:
-        raise repo.KbError(f"KB publication failed ({error}); inspect {PATH} with "
-                           "`uv run kb recover --status`", code=6) from error
+        raise repo.KbError(
+            f"KB publication failed ({error}); inspect {PATH} with `uv run kb recover --status`",
+            code=6,
+        ) from error
     finally:
         if token is not None:
             _active.reset(token)
@@ -292,23 +352,32 @@ def transaction(root, changes):
 def recover(root=repo.ROOT, *, dry_run=False, status=False):
     """Inspect or restore the recorded previous files under the ordinary lock."""
     from kb import compile, lock
+
     with lock.held(root, recovery=True):
         if not pending(root):
             return {"id": None, "paths": [], "conflicts": []}
         publication = _load(root)
-        result = {"id": publication.document["id"],
-                  "paths": sorted(publication.document["entries"]),
-                  "conflicts": publication.conflicts()}
+        result = {
+            "id": publication.document["id"],
+            "paths": sorted(publication.document["entries"]),
+            "conflicts": publication.conflicts(),
+        }
         if not status:
             if result["conflicts"]:
-                raise repo.KbError("recovery refuses external changes; nothing is restored:\n"
-                                   + "\n".join(result["conflicts"]), code=3)
+                raise repo.KbError(
+                    "recovery refuses external changes; nothing is restored:\n"
+                    + "\n".join(result["conflicts"]),
+                    code=3,
+                )
             if not dry_run:
                 try:
                     publication.restore()
                 except OSError as error:
-                    state = ('journal retained' if pending(root) else
-                             'previous files restored; inspect journal status')
+                    state = (
+                        "journal retained"
+                        if pending(root)
+                        else "previous files restored; inspect journal status"
+                    )
                     raise repo.KbError(f"recovery failed ({error}); {state}", code=6) from error
                 compile.cached.cache_clear()
         return result

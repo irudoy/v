@@ -9,14 +9,38 @@ from _hook_shell import ShellWord, _assignment, candidates, shell_value
 
 # Search programs whose default input directory also needs a check.
 SEARCHERS = {"ack", "ag", "egrep", "fgrep", "grep", "rg"}
-PAGER_ENV = ("LESS", "MORE", "LESSOPEN", "LESSCLOSE", "LESSKEY", "LESSKEY_SYSTEM",
-             "LESSKEYIN", "LESSKEYIN_SYSTEM", "LESSKEY_CONTENT", "LESSHISTFILE", "LESS_IS_MORE")
+PAGER_ENV = (
+    "LESS",
+    "MORE",
+    "LESSOPEN",
+    "LESSCLOSE",
+    "LESSKEY",
+    "LESSKEY_SYSTEM",
+    "LESSKEYIN",
+    "LESSKEYIN_SYSTEM",
+    "LESSKEY_CONTENT",
+    "LESSHISTFILE",
+    "LESS_IS_MORE",
+)
 
 
-def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
-                       positional="files", plus=False, file_prefixes=None, terminals=(),
-                       recorded=None, literal_data=False, options_first=False, positionals=None,
-                       attached_only=()):
+def diagnostic_options(
+    args,
+    *,
+    flags=(),
+    data=(),
+    files=(),
+    optional=None,
+    positional="files",
+    plus=False,
+    file_prefixes=None,
+    terminals=(),
+    recorded=None,
+    literal_data=False,
+    options_first=False,
+    positionals=None,
+    attached_only=(),
+):
     """File operands of a closed option grammar, including short clusters.
 
     Optional values are consumed only when their finite lexical form matches.
@@ -45,15 +69,25 @@ def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
                     option = word[0] + word[offset]
                     offset += 1
                     value = None
-                    if option in data or option in files or option in optional or option in terminals:
+                    if (
+                        option in data
+                        or option in files
+                        or option in optional
+                        or option in terminals
+                    ):
                         value = word[offset:] or None
                     parts.append((option, value))
                     if value is not None:
                         break
             for option, value in parts:
                 if value is not None:
-                    value = ShellWord(value, **{key: getattr(word, key, False)
-                        for key in ("parameter", "expansion", "brace", "wildcard")})
+                    value = ShellWord(
+                        value,
+                        **{
+                            key: getattr(word, key, False)
+                            for key in ("parameter", "expansion", "brace", "wildcard")
+                        },
+                    )
                 if option in flags:
                     if value is not None:
                         raise ValueError(f"{option} takes no value")
@@ -63,17 +97,28 @@ def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
                             raise ValueError(f"{option} requires a value")
                         value = args[index]
                         index += 1
-                    if option in data and literal_data and any(getattr(value, key, False)
-                            for key in ("parameter", "expansion", "brace", "wildcard")):
+                    if (
+                        option in data
+                        and literal_data
+                        and any(
+                            getattr(value, key, False)
+                            for key in ("parameter", "expansion", "brace", "wildcard")
+                        )
+                    ):
                         raise ValueError(f"{option} requires literal data")
                     if option in terminals:
                         # BSD pgrep and ps probe device names; procps ps
                         # also stats absolute paths. Lists and /dev-relative
                         # traversal must not hide a protected device path.
                         for name in value.split(","):
-                            paths.extend([name] if os.path.isabs(name) else
-                                         [prefix + name for prefix in
-                                          ("/dev/", "/dev/pts/", "/dev/tty", "/dev/pty")])
+                            paths.extend(
+                                [name]
+                                if os.path.isabs(name)
+                                else [
+                                    prefix + name
+                                    for prefix in ("/dev/", "/dev/pts/", "/dev/tty", "/dev/pty")
+                                ]
+                            )
                     if option in files:
                         prefixes = (file_prefixes or {}).get(option, "")
                         if value[:1] in prefixes and value[1:]:
@@ -81,8 +126,12 @@ def diagnostic_options(args, *, flags=(), data=(), files=(), optional=None,
                         paths.append(value)
                 elif option in optional:
                     pattern = optional[option]
-                    if (value is None and option not in attached_only and index < len(args)
-                            and re.fullmatch(pattern, args[index])):
+                    if (
+                        value is None
+                        and option not in attached_only
+                        and index < len(args)
+                        and re.fullmatch(pattern, args[index])
+                    ):
                         value = args[index]
                         index += 1
                     if value is not None and not re.fullmatch(pattern, value):
@@ -110,39 +159,85 @@ def filesystem_profiles():
     Unlisted options, abbreviations and indirect modes receive no exemption.
     Mutating commands conservatively check their source operands as edits too.
     """
+
     def contract(mode, flags="", data="", files=(), long_flags=(), long_data=()):
-        return dict(mode=mode, flags={*("-" + char for char in flags), *long_flags},
-                    data={*("-" + char for char in data), *long_data}, files=set(files))
+        return dict(
+            mode=mode,
+            flags={*("-" + char for char in flags), *long_flags},
+            data={*("-" + char for char in data), *long_data},
+            files=set(files),
+        )
 
     return {
         "cat": contract("read", "belnstuv"),
         "head": contract("read", data="nc", long_data={"--lines", "--bytes"}),
         "tail": contract("read", "Ffrqv", "bcn"),
         "cut": contract("read", "nsw", "bcdf"),
-        "sort": contract("read", "bcCdfghiRMmnrsuVz", "kSt",
-                         {"-o", "--output", "-T", "--temporary-directory"},
-                         {"--help", "--version"}),
+        "sort": contract(
+            "read",
+            "bcCdfghiRMmnrsuVz",
+            "kSt",
+            {"-o", "--output", "-T", "--temporary-directory"},
+            {"--help", "--version"},
+        ),
         "wc": contract("read", "Lclmw"),
         # Recursive/dereferencing and cross-dialect valued flags stay absent.
         "ls": contract("read", "@ABCFGHOPSUWabcdefghiklmnopqrstuvxy1%,"),
-        "find": dict(mode="read", flags={"-print"}, files=set(),
-                     data={"-name", "-iname", "-path", "-type", "-maxdepth", "-mindepth"}),
+        "find": dict(
+            mode="read",
+            flags={"-print"},
+            files=set(),
+            data={"-name", "-iname", "-path", "-type", "-maxdepth", "-mindepth"},
+        ),
         # Logging, key files, tags and startup commands are not in the subset.
-        "less": contract("read", "cCeEfFgGiIJmMnNqQrRsSuUVwWX~",
-                         long_flags={"--help", "--version"}),
+        "less": contract(
+            "read", "cCeEfFgGiIJmMnNqQrRsSuUVwWX~", long_flags={"--help", "--version"}
+        ),
         "more": contract("read"),
         "od": contract("read", "aBbcDdeFfHhIiLlOosvXx", "AjNt"),
         "xxd": contract("read", "abCdeEhipruv", "cglnosR"),
         "strings": contract("read", "ao", "nt"),
-        "cmp": contract("read", "bhlsxz", "in", long_flags={"--print-bytes", "--verbose",
-                         "--silent", "--quiet"}, long_data={"--ignore-initial", "--bytes"}),
-        "diff": contract("read", "aBbcdefinpqTtuwy", "ACDFILUWx", {"-X", "--exclude-from"},
-                         {"--brief", "--ed", "--forward-ed", "--expand-tabs", "--ignore-all-space",
-                          "--ignore-case", "--ignore-space-change", "--ignore-blank-lines",
-                          "--initial-tab", "--minimal", "--no-dereference", "--normal", "--rcs",
-                          "--show-c-function", "--strip-trailing-cr", "--text", "--side-by-side"},
-                         {"--algorithm", "--ifdef", "--ignore-matching-lines", "--show-function-line",
-                          "--label", "--tabsize", "--width"}),
+        "cmp": contract(
+            "read",
+            "bhlsxz",
+            "in",
+            long_flags={"--print-bytes", "--verbose", "--silent", "--quiet"},
+            long_data={"--ignore-initial", "--bytes"},
+        ),
+        "diff": contract(
+            "read",
+            "aBbcdefinpqTtuwy",
+            "ACDFILUWx",
+            {"-X", "--exclude-from"},
+            {
+                "--brief",
+                "--ed",
+                "--forward-ed",
+                "--expand-tabs",
+                "--ignore-all-space",
+                "--ignore-case",
+                "--ignore-space-change",
+                "--ignore-blank-lines",
+                "--initial-tab",
+                "--minimal",
+                "--no-dereference",
+                "--normal",
+                "--rcs",
+                "--show-c-function",
+                "--strip-trailing-cr",
+                "--text",
+                "--side-by-side",
+            },
+            {
+                "--algorithm",
+                "--ifdef",
+                "--ignore-matching-lines",
+                "--show-function-line",
+                "--label",
+                "--tabsize",
+                "--width",
+            },
+        ),
         "cp": contract("edit", "acfinpPHLNRsvXxl"),
         "mv": contract("edit", "finhv"),
         "rm": contract("edit", "dfiIRrvWx"),
@@ -157,7 +252,9 @@ def find_paths(args, profile):
     """Starting paths and metadata-only predicates from the installed find(1)."""
     args = list(args[1:] if args[:1] == ["--"] else args)
     paths, index = [], 0
-    while index < len(args) and not args[index].startswith("-") and args[index] not in {"!", "(", ")"}:
+    while (
+        index < len(args) and not args[index].startswith("-") and args[index] not in {"!", "(", ")"}
+    ):
         paths.append(args[index])
         index += 1
     if not paths:
@@ -169,7 +266,9 @@ def find_paths(args, profile):
         if option not in profile["data"] or index == len(args):
             raise ValueError(f"unsupported or incomplete find predicate {option}")
         value, index = args[index], index + 1
-        if any(getattr(value, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+        if any(
+            getattr(value, key, False) for key in ("parameter", "expansion", "brace", "wildcard")
+        ):
             raise ValueError("find predicates require literal data; quote patterns")
         if option in {"-maxdepth", "-mindepth"} and not re.fullmatch(r"[0-9]+", value):
             raise ValueError("find depth requires a nonnegative integer")
@@ -206,7 +305,8 @@ def filesystem_operations(words, variables, cwd, environment=None):
         if getattr(word, "expansion", False):
             raise ValueError("command substitution in a filesystem argument")
         if getattr(word, "parameter", False) and (
-                re.search(r"[$`\s*?\[{}]", value) or value == word):
+            re.search(r"[$`\s*?\[{}]", value) or value == word
+        ):
             raise ValueError("unresolved or splitting variable expansion")
         if value.startswith("@"):
             raise ValueError("response-file syntax")
@@ -232,7 +332,9 @@ def filesystem_operations(words, variables, cwd, environment=None):
                 if len(value) != 2:
                     raise ValueError("xxd requires separate canonical short options")
                 value_next = value in profile["data"]
-    paths = diagnostic_options(args, recorded=seen, literal_data=True, options_first=True, **profile)
+    paths = diagnostic_options(
+        args, recorded=seen, literal_data=True, options_first=True, **profile
+    )
     if program not in {"cat", "xxd"} and "-" in paths:
         raise ValueError("ambiguous '-' file operand; use an explicit filename")
     operations = [(mode, paths)]
@@ -254,7 +356,8 @@ def filesystem_operations(words, variables, cwd, environment=None):
         raise ValueError("diff requires individual files; directory comparisons are unsupported")
     if program == "rm":
         if any(option in {"-d", "-R", "-r"} for option, _ in seen) or any(
-                (cwd / os.path.expanduser(path)).is_dir() for path in paths):
+            (cwd / os.path.expanduser(path)).is_dir() for path in paths
+        ):
             operations.append(("edit_scope", paths))
     if program in {"cp", "mv", "install"}:
         mkdir = program == "install" and any(option == "-d" for option, _ in seen)
@@ -270,8 +373,11 @@ def filesystem_operations(words, variables, cwd, environment=None):
             dir_sources = [path for path in sources if (cwd / os.path.expanduser(path)).is_dir()]
             if dir_sources and (program == "install" or (program == "cp" and not recursive)):
                 raise ValueError(f"{program} requires literal non-directory sources")
-            target_is_dir = ((cwd / os.path.expanduser(target)).is_dir()
-                             or target.endswith("/") or len(sources) > 1)
+            target_is_dir = (
+                (cwd / os.path.expanduser(target)).is_dir()
+                or target.endswith("/")
+                or len(sources) > 1
+            )
             no_follow_target = program == "mv" and any(option == "-h" for option, _ in seen)
             if target_is_dir:
                 constructed = [
@@ -285,7 +391,9 @@ def filesystem_operations(words, variables, cwd, environment=None):
                 scope_paths = list(sources)
                 copy_pairs = []
                 for source in sources:
-                    contents_only = program == "cp" and (source.endswith("/") or _is_dot_dir(source))
+                    contents_only = program == "cp" and (
+                        source.endswith("/") or _is_dot_dir(source)
+                    )
                     if contents_only or _is_dot_dir(source) or not target_is_dir:
                         dest = target
                     elif no_follow_target:
@@ -310,31 +418,89 @@ def process_diagnostic_options(program):
     --pidfile; its value therefore keeps file checks on every version.
     """
     if program in {"pgrep", "pkill"}:
-        flags = {*("-" + char for char in "aAcfhHiIlLmnoqvVwx"),
-                 "--list-full", "--ignore-ancestors", "--count", "--full", "--ignore-case",
-                 "--list-name", "--logpidfile", "--newest", "--oldest", "--inverse",
-                 "--lightweight", "--exact", "--require-handler", "--mrelease",
-                 "--help", "--version"}
-        data = {*("-" + char for char in "dGgOPpsuU"), "--delimiter", "--group",
-                "--pgroup", "--older", "--parent", "--session",
-                "--euid", "--uid", "--signal", "--queue", "--ns", "--nslist",
-                "--cgroup", "--env"}
+        flags = {
+            *("-" + char for char in "aAcfhHiIlLmnoqvVwx"),
+            "--list-full",
+            "--ignore-ancestors",
+            "--count",
+            "--full",
+            "--ignore-case",
+            "--list-name",
+            "--logpidfile",
+            "--newest",
+            "--oldest",
+            "--inverse",
+            "--lightweight",
+            "--exact",
+            "--require-handler",
+            "--mrelease",
+            "--help",
+            "--version",
+        }
+        data = {
+            *("-" + char for char in "dGgOPpsuU"),
+            "--delimiter",
+            "--group",
+            "--pgroup",
+            "--older",
+            "--parent",
+            "--session",
+            "--euid",
+            "--uid",
+            "--signal",
+            "--queue",
+            "--ns",
+            "--nslist",
+            "--cgroup",
+            "--env",
+        }
         if program == "pkill":
             flags |= {"-e", "--echo"}
         else:
             data |= {"-r", "--runstates"}
-        return dict(flags=flags, data=data, files={"-F", "--pidfile", "--pid"},
-                    terminals={"-t", "--terminal"}, positional="data")
+        return dict(
+            flags=flags,
+            data=data,
+            files={"-F", "--pidfile", "--pid"},
+            terminals={"-t", "--terminal"},
+            positional="data",
+        )
     if program == "ps":
         return dict(
             # -C and -M have different value contracts across ps dialects.
-            flags={*("-" + char for char in "AacdeEfhHjlLmrSTvwxXyZ"),
-                   "--deselect", "--forest", "--headers", "--no-headers", "--no-heading",
-                   "--context", "--threads", "--help", "--version"},
-            data={*("-" + char for char in "GgOopUu"), "--pid", "--ppid", "--sid",
-                  "--group", "--Group", "--user", "--User", "--format", "--sort",
-                  "--cols", "--columns", "--rows", "--lines", "--quick-pid"},
-            files={"-n", "-N", "--namelist"}, terminals={"-t", "--tty"}, positional="ps")
+            flags={
+                *("-" + char for char in "AacdeEfhHjlLmrSTvwxXyZ"),
+                "--deselect",
+                "--forest",
+                "--headers",
+                "--no-headers",
+                "--no-heading",
+                "--context",
+                "--threads",
+                "--help",
+                "--version",
+            },
+            data={
+                *("-" + char for char in "GgOopUu"),
+                "--pid",
+                "--ppid",
+                "--sid",
+                "--group",
+                "--Group",
+                "--user",
+                "--User",
+                "--format",
+                "--sort",
+                "--cols",
+                "--columns",
+                "--rows",
+                "--lines",
+                "--quick-pid",
+            },
+            files={"-n", "-N", "--namelist"},
+            terminals={"-t", "--tty"},
+            positional="ps",
+        )
     return None
 
 
@@ -362,39 +528,60 @@ def diagnostic_files(words):
             else:
                 # Other Docker commands retain the general file checks.
                 return None
-        command = args[index:index + 1]
+        command = args[index : index + 1]
         length = 1
         if command == ["container"]:
-            command, length = args[index + 1:index + 2], 2
+            command, length = args[index + 1 : index + 2], 2
         if command not in (["ps"], ["ls"], ["stats"]):
             return None
         if command == ["ls"] and length != 2:
             return None
     # A data exemption must not hide shell pathname expansion or an unknown
     # parameter that could introduce an option with a file value.
-    if any(getattr(word, "parameter", False) or getattr(word, "expansion", False)
-           or getattr(word, "brace", False) or getattr(word, "wildcard", False)
-           for word in words):
+    if any(
+        getattr(word, "parameter", False)
+        or getattr(word, "expansion", False)
+        or getattr(word, "brace", False)
+        or getattr(word, "wildcard", False)
+        for word in words
+    ):
         raise ValueError("dynamic arguments or pathname expansion")
     if program in {"pgrep", "pkill"}:
-        if program == "pkill" and args and re.fullmatch(
-                r"-(?:[0-9]+|(?:SIG)?(?:HUP|INT|QUIT|KILL|TERM|STOP|CONT|USR1|USR2))", args[0]):
+        if (
+            program == "pkill"
+            and args
+            and re.fullmatch(
+                r"-(?:[0-9]+|(?:SIG)?(?:HUP|INT|QUIT|KILL|TERM|STOP|CONT|USR1|USR2))", args[0]
+            )
+        ):
             args = args[1:]
     profile = process_diagnostic_options(program)
     if profile is not None:
         return diagnostic_options(args, **profile)
     if program == "lsof":
-        return diagnostic_options(args,
+        return diagnostic_options(
+            args,
             flags={*(prefix + char for prefix in "-+" for char in "?abCEhHlnNOPQRtUvVwX")},
             data={*(prefix + char for prefix in "-+" for char in "cdpu")},
             files={"+d", "+D", "-D", "-A", "-k", "-m", "+m", "-e", "+e"},
-            optional={"-F": r"[a-zA-Z0-9]+", "-i": r"[46]?(?:TCP|UDP)?(?:[@:][^/\s]+)?",
-                      "-g": r"\^?[0-9,]+", "-L": r"[0-9]+", "+L": r"[0-9]+",
-                      "-o": r"[0-9]+", "-r": r"[0-9]+", "+r": r"[0-9]+",
-                      "-s": r"(?:TCP|UDP):[A-Z,^]+", "-S": r"[0-9]+", "-T": r"[qsfw]+"},
+            optional={
+                "-F": r"[a-zA-Z0-9]+",
+                "-i": r"[46]?(?:TCP|UDP)?(?:[@:][^/\s]+)?",
+                "-g": r"\^?[0-9,]+",
+                "-L": r"[0-9]+",
+                "+L": r"[0-9]+",
+                "-o": r"[0-9]+",
+                "-r": r"[0-9]+",
+                "+r": r"[0-9]+",
+                "-s": r"(?:TCP|UDP):[A-Z,^]+",
+                "-S": r"[0-9]+",
+                "-T": r"[qsfw]+",
+            },
             # -D selects a cache function followed by an optional filename.
             # Its read and update forms remain protected, also in clusters.
-            plus=True, file_prefixes={"-D": "bru"})
+            plus=True,
+            file_prefixes={"-D": "bru"},
+        )
     flags = root_flags | {"-a", "--all", "--no-trunc"}
     data = root_data | {"--format"}
     if command == ["stats"]:
@@ -407,10 +594,11 @@ def diagnostic_files(words):
         data.discard("-l")
         positional = "none"
     # Parse the root prefix separately so its -l log level keeps its meaning.
-    return (diagnostic_options(args[:index], flags=root_flags, data=root_data,
-                               files=root_files, positional="none")
-            + diagnostic_options(args[index + length:], flags=flags, data=data,
-                                 files=root_files, positional=positional))
+    return diagnostic_options(
+        args[:index], flags=root_flags, data=root_data, files=root_files, positional="none"
+    ) + diagnostic_options(
+        args[index + length :], flags=flags, data=data, files=root_files, positional=positional
+    )
 
 
 def file_operands(words, environment=None):
@@ -420,8 +608,11 @@ def file_operands(words, environment=None):
         return "read", files, scopes
     # Unknown utilities have no data or option exemptions: BSD utilities may
     # treat any dash-prefixed word as a file after their option boundary.
-    return "unknown", [part for word in words
-                       for part in candidates(shell_value(word, environment or {}))], []
+    return (
+        "unknown",
+        [part for word in words for part in candidates(shell_value(word, environment or {}))],
+        [],
+    )
 
 
 def link_targets(args, cwd):
@@ -472,14 +663,19 @@ def editor_inputs(words):
             if script:
                 files.append(word)
             else:
-                if any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+                if any(
+                    getattr(word, key, False)
+                    for key in ("parameter", "expansion", "brace", "wildcard")
+                ):
                     raise ValueError("the editor program must be literal")
                 sources.append(word)
                 script = True
             continue
         if word.startswith("-") and word != "-":
             if positional_script or inputs:
-                raise ValueError("editor options must precede the positional program and input files")
+                raise ValueError(
+                    "editor options must precede the positional program and input files"
+                )
             rest = word[1:]
             while rest:
                 option, rest = rest[0], rest[1:]
@@ -488,8 +684,13 @@ def editor_inputs(words):
                 if option not in values:
                     raise ValueError(f"unsupported editor option -{option}")
                 if rest:
-                    value = ShellWord(rest, **{key: getattr(word, key, False)
-                        for key in ("parameter", "expansion", "brace", "wildcard")})
+                    value = ShellWord(
+                        rest,
+                        **{
+                            key: getattr(word, key, False)
+                            for key in ("parameter", "expansion", "brace", "wildcard")
+                        },
+                    )
                 elif index < len(words):
                     value, index = words[index], index + 1
                 else:
@@ -499,7 +700,10 @@ def editor_inputs(words):
                     files.append(value)
                     script = True
                 else:
-                    if any(getattr(value, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+                    if any(
+                        getattr(value, key, False)
+                        for key in ("parameter", "expansion", "brace", "wildcard")
+                    ):
                         raise ValueError("editor options require literal data")
                     if option == "e":
                         sources.append(value)
@@ -509,7 +713,9 @@ def editor_inputs(words):
                             raise ValueError("editor backup suffixes are unsupported")
                         mode = "edit"
         elif not script:
-            if any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+            if any(
+                getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")
+            ):
                 raise ValueError("the editor program must be literal")
             sources.append(word)
             script, positional_script = True, True
@@ -529,7 +735,7 @@ def editor_file_actions(source, program):
         match = re.match(r"\s*(?:[\d$,!]+|/[^/]*/)?\s*s([^\w\s])", command)
         if match:
             # Skip the two delimited data fields; only flags can add I/O.
-            fields = re.split(r"(?<!\\)" + re.escape(match[1]), command[match.end():], maxsplit=2)
+            fields = re.split(r"(?<!\\)" + re.escape(match[1]), command[match.end() :], maxsplit=2)
             if len(fields) == 3 and re.fullmatch(r"[gpiImM\d\s]*", fields[2]):
                 continue
         # Unrecognized programs keep the conservative check of explicit paths.
@@ -544,38 +750,132 @@ def search_profile(program):
     are data. External preprocessors and link-following modes stay absent.
     """
     files = {"-f", "--file"}
-    data = {"-e", "--regexp", "-A", "-B", "-C", "-m", "--after-context",
-            "--before-context", "--context", "--max-count"}
+    data = {
+        "-e",
+        "--regexp",
+        "-A",
+        "-B",
+        "-C",
+        "-m",
+        "--after-context",
+        "--before-context",
+        "--context",
+        "--max-count",
+    }
     if program in {"grep", "egrep", "fgrep"}:
         flags = set("abcEFGHhIiLlnoOpqRrsvwxyUuVz")
-        long_flags = {"--text", "--byte-offset", "--count", "--extended-regexp",
-                      "--fixed-strings", "--basic-regexp", "--no-filename", "--ignore-case",
-                      "--files-without-match", "--files-with-matches", "--line-buffered",
-                      "--line-number", "--only-matching", "--quiet", "--silent", "--recursive",
-                      "--no-messages", "--binary", "--version", "--invert-match",
-                      "--word-regexp", "--line-regexp", "--null-data"}
-        data |= {"-D", "-d", "--binary-files", "--devices", "--directories", "--exclude",
-                 "--exclude-dir", "--include", "--include-dir", "--label"}
+        long_flags = {
+            "--text",
+            "--byte-offset",
+            "--count",
+            "--extended-regexp",
+            "--fixed-strings",
+            "--basic-regexp",
+            "--no-filename",
+            "--ignore-case",
+            "--files-without-match",
+            "--files-with-matches",
+            "--line-buffered",
+            "--line-number",
+            "--only-matching",
+            "--quiet",
+            "--silent",
+            "--recursive",
+            "--no-messages",
+            "--binary",
+            "--version",
+            "--invert-match",
+            "--word-regexp",
+            "--line-regexp",
+            "--null-data",
+        }
+        data |= {
+            "-D",
+            "-d",
+            "--binary-files",
+            "--devices",
+            "--directories",
+            "--exclude",
+            "--exclude-dir",
+            "--include",
+            "--include-dir",
+            "--label",
+        }
     elif program == "rg":
         flags = set("sFivxUPSawbnNI0opqHclhV.")
-        long_flags = {"--case-sensitive", "--fixed-strings", "--ignore-case", "--invert-match",
-                      "--line-regexp", "--multiline", "--pcre2", "--smart-case", "--text",
-                      "--word-regexp", "--byte-offset", "--line-number", "--no-line-number",
-                      "--no-filename", "--null", "--only-matching", "--pretty", "--quiet",
-                      "--with-filename", "--count", "--count-matches", "--files-with-matches",
-                      "--files-without-match", "--json", "--stats", "--files", "--hidden",
-                      "--no-config", "--help", "--version"}
-        data |= {"-E", "-j", "-g", "-d", "-t", "-T", "-M", "-r", "--encoding", "--threads",
-                 "--glob", "--iglob", "--max-depth", "--type", "--type-not", "--max-columns",
-                 "--replace", "--engine", "--colors", "--color", "--sort", "--sortr",
-                 "--path-separator", "--type-add", "--type-clear"}
+        long_flags = {
+            "--case-sensitive",
+            "--fixed-strings",
+            "--ignore-case",
+            "--invert-match",
+            "--line-regexp",
+            "--multiline",
+            "--pcre2",
+            "--smart-case",
+            "--text",
+            "--word-regexp",
+            "--byte-offset",
+            "--line-number",
+            "--no-line-number",
+            "--no-filename",
+            "--null",
+            "--only-matching",
+            "--pretty",
+            "--quiet",
+            "--with-filename",
+            "--count",
+            "--count-matches",
+            "--files-with-matches",
+            "--files-without-match",
+            "--json",
+            "--stats",
+            "--files",
+            "--hidden",
+            "--no-config",
+            "--help",
+            "--version",
+        }
+        data |= {
+            "-E",
+            "-j",
+            "-g",
+            "-d",
+            "-t",
+            "-T",
+            "-M",
+            "-r",
+            "--encoding",
+            "--threads",
+            "--glob",
+            "--iglob",
+            "--max-depth",
+            "--type",
+            "--type-not",
+            "--max-columns",
+            "--replace",
+            "--engine",
+            "--colors",
+            "--color",
+            "--sort",
+            "--sortr",
+            "--path-separator",
+            "--type-add",
+            "--type-clear",
+        }
         files.add("--ignore-file")
     else:
         return None
-    optional = {} if program == "rg" else {"--color": "auto|always|never",
-                                           "--colour": "auto|always|never"}
-    return dict(flags={*("-" + char for char in flags), *long_flags}, data=data, files=files,
-                optional=optional, attached_only=set(optional), options_first=program != "rg")
+    optional = (
+        {} if program == "rg" else {"--color": "auto|always|never", "--colour": "auto|always|never"}
+    )
+    return dict(
+        flags={*("-" + char for char in flags), *long_flags},
+        data=data,
+        files=files,
+        optional=optional,
+        attached_only=set(optional),
+        options_first=program != "rg",
+    )
 
 
 def search_operands(words, environment=None):
@@ -591,15 +891,26 @@ def search_operands(words, environment=None):
         raise ValueError(f"search configuration via {control}")
     args = []
     for word in words[1:]:
-        if any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")):
+        if any(
+            getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard")
+        ):
             raise ValueError("search arguments require literal words; quote patterns")
         args.append(word)
     seen, positionals = [], []
-    paths = diagnostic_options(args, positional="data", positionals=positionals,
-                               recorded=seen, literal_data=True, **profile)
+    paths = diagnostic_options(
+        args,
+        positional="data",
+        positionals=positionals,
+        recorded=seen,
+        literal_data=True,
+        **profile,
+    )
     recursive = program != "rg" and any(
-        option in {"-r", "-R", "--recursive"} or
-        option in {"-d", "--directories"} and value == "recurse" for option, value in seen)
+        option in {"-r", "-R", "--recursive"}
+        or option in {"-d", "--directories"}
+        and value == "recurse"
+        for option, value in seen
+    )
     pattern = any(option in {"-e", "--regexp", "-f", "--file", "--files"} for option, _ in seen)
     # An empty search scope defaults to cwd even with pattern files.
     inputs = (positionals if pattern else positionals[1:]) or ["."]
@@ -612,20 +923,62 @@ def git_grep_operands(args):
     Options and explicit expressions precede revisions. Only -- introduces
     pathspecs; earlier operands may be revisions and cannot narrow the scope.
     """
-    flags = {*("-" + char for char in "aIiwvhHEGPFnLlzocqprW"),
-             "--text", "--ignore-case", "--word-regexp", "--invert-match", "--full-name",
-             "--extended-regexp", "--basic-regexp", "--perl-regexp", "--fixed-strings",
-             "--line-number", "--column", "--files-with-matches", "--files-without-match",
-             "--null", "--only-matching", "--count", "--all-match", "--quiet", "--break",
-             "--heading", "--show-function", "--function-context", "--cached", "--untracked",
-             "--no-index", "--exclude-standard", "--no-exclude-standard", "--recursive",
-             "--no-recursive", "--no-textconv", "--no-color", "--and", "--or", "--not"}
-    data = {"-e", "-A", "-B", "-C", "-m", "--after-context", "--before-context", "--context",
-            "--max-count", "--max-depth", "--threads"}
+    flags = {
+        *("-" + char for char in "aIiwvhHEGPFnLlzocqprW"),
+        "--text",
+        "--ignore-case",
+        "--word-regexp",
+        "--invert-match",
+        "--full-name",
+        "--extended-regexp",
+        "--basic-regexp",
+        "--perl-regexp",
+        "--fixed-strings",
+        "--line-number",
+        "--column",
+        "--files-with-matches",
+        "--files-without-match",
+        "--null",
+        "--only-matching",
+        "--count",
+        "--all-match",
+        "--quiet",
+        "--break",
+        "--heading",
+        "--show-function",
+        "--function-context",
+        "--cached",
+        "--untracked",
+        "--no-index",
+        "--exclude-standard",
+        "--no-exclude-standard",
+        "--recursive",
+        "--no-recursive",
+        "--no-textconv",
+        "--no-color",
+        "--and",
+        "--or",
+        "--not",
+    }
+    data = {
+        "-e",
+        "-A",
+        "-B",
+        "-C",
+        "-m",
+        "--after-context",
+        "--before-context",
+        "--context",
+        "--max-count",
+        "--max-depth",
+        "--threads",
+    }
     files = {"-f"}
     optional = {"--color": "auto|always|never"}
-    if any(any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard"))
-           for word in args):
+    if any(
+        any(getattr(word, key, False) for key in ("parameter", "expansion", "brace", "wildcard"))
+        for word in args
+    ):
         raise ValueError("git grep requires literal arguments; quote patterns and pathspecs")
     prefix, index = [], 0
     while index < len(args):
@@ -652,8 +1005,16 @@ def git_grep_operands(args):
             prefix.append(args[index])
             index += 1
     seen = []
-    paths = diagnostic_options(prefix, flags=flags, data=data, files=files, optional=optional,
-                               attached_only=set(optional), recorded=seen, literal_data=True)
+    paths = diagnostic_options(
+        prefix,
+        flags=flags,
+        data=data,
+        files=files,
+        optional=optional,
+        attached_only=set(optional),
+        recorded=seen,
+        literal_data=True,
+    )
     explicit = any(option in {"-e", "-f"} for option, _ in seen)
     rest = args[index:]
     if not explicit:
@@ -662,10 +1023,14 @@ def git_grep_operands(args):
         rest = rest[1:]
     marker = rest.index("--") if "--" in rest else len(rest)
     revisions = rest[:marker]
-    if any(not re.fullmatch(r"[A-Za-z0-9_./@~^{}+-]+", value) or value.startswith("-")
-           for value in revisions):
-        raise ValueError("unsupported revision/expression; use explicit -e patterns and -- pathspecs")
-    scopes = rest[marker + 1:] if marker < len(rest) else []
+    if any(
+        not re.fullmatch(r"[A-Za-z0-9_./@~^{}+-]+", value) or value.startswith("-")
+        for value in revisions
+    ):
+        raise ValueError(
+            "unsupported revision/expression; use explicit -e patterns and -- pathspecs"
+        )
+    scopes = rest[marker + 1 :] if marker < len(rest) else []
     return paths, scopes or ["."]
 
 
@@ -679,16 +1044,25 @@ def make_operands(words, cwd, root):
     if any(word.startswith("-") for word in args):
         raise ValueError("Make options and alternate makefiles are unsupported")
     targets = [word for word in args if not _assignment(word)]
-    native = (cwd.resolve() == root and targets and
-              all(word in {"rom-correspondence", "census-homology"} for word in targets))
+    native = (
+        cwd.resolve() == root
+        and targets
+        and all(word in {"rom-correspondence", "census-homology"} for word in targets)
+    )
     kept = [words[0]]
     for word in args:
         key, separator, value = word.partition("=")
-        if native and separator and key in {"CORRESPONDENCE_SOURCE_EXPORT", "CORRESPONDENCE_TARGET_EXPORT"}:
+        if (
+            native
+            and separator
+            and key in {"CORRESPONDENCE_SOURCE_EXPORT", "CORRESPONDENCE_TARGET_EXPORT"}
+        ):
             if value.startswith("-"):
                 raise ValueError(f"{key} must not start with '-' (prefix the directory with './')")
-            if (any(getattr(word, name, False) for name in ("parameter", "expansion", "brace", "wildcard"))
-                    or not re.fullmatch(r"[A-Za-z0-9_./-]+", value)):
+            if any(
+                getattr(word, name, False)
+                for name in ("parameter", "expansion", "brace", "wildcard")
+            ) or not re.fullmatch(r"[A-Za-z0-9_./-]+", value):
                 raise ValueError("correspondence exports require literal directory paths")
             # The trusted recipe consumes these directories as input. No
             # option, output variable or recipe override receives this role.

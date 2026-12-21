@@ -13,13 +13,49 @@ their conversion; `kb.convert` runs `ORDER` to compile the model before a
 conversion.
 """
 
-from kb.adapters import (architecture, curated, definitions, dids, files, interp, layouts,
-                         ledgers, native, overrides, profiles, signals, telemetry)
+from kb.adapters import (
+    architecture,
+    curated,
+    definitions,
+    dids,
+    files,
+    interp,
+    layouts,
+    ledgers,
+    native,
+    overrides,
+    profiles,
+    signals,
+    telemetry,
+)
 
-ORDER = (files, curated, ledgers, layouts, profiles, definitions, interp, native, dids,
-         signals, telemetry, overrides, architecture)
-CONVERTED = (curated, interp, native, definitions, profiles, telemetry, signals, overrides, ledgers,
-             architecture)
+ORDER = (
+    files,
+    curated,
+    ledgers,
+    layouts,
+    profiles,
+    definitions,
+    interp,
+    native,
+    dids,
+    signals,
+    telemetry,
+    overrides,
+    architecture,
+)
+CONVERTED = (
+    curated,
+    interp,
+    native,
+    definitions,
+    profiles,
+    telemetry,
+    signals,
+    overrides,
+    ledgers,
+    architecture,
+)
 ADAPTERS = tuple(adapter for adapter in ORDER if adapter not in CONVERTED)
 
 

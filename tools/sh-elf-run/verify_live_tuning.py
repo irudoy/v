@@ -99,19 +99,13 @@ def assemble_all_units(
         blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
         digest = hashlib.sha256(blob).hexdigest()
         if blob != tracked[unit.key]:
-            first = next(
-                idx
-                for idx, (a, b) in enumerate(zip(blob, tracked[unit.key]))
-                if a != b
-            )
+            first = next(idx for idx, (a, b) in enumerate(zip(blob, tracked[unit.key])) if a != b)
             raise VerificationError(
                 f"{unit.key}: GNU sh-elf-as output differs from tracked payload at "
                 f"{unit.span.start + first:#010x}"
             )
         if digest != unit.expected_sha256:
-            raise VerificationError(
-                f"{unit.key}: GNU SHA-256 {digest} != {unit.expected_sha256}"
-            )
+            raise VerificationError(f"{unit.key}: GNU SHA-256 {digest} != {unit.expected_sha256}")
         assembled[unit.key] = blob
         if verbose:
             print(f"assembled {unit.key}: {len(blob)} bytes sha256={digest}")
@@ -134,14 +128,11 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         composition = live_tuning_compose.compose(layout=layout, blobs=assembled)
         if composition.sha256 != layout.expected_composition_sha256:
             raise VerificationError(
-                f"composition SHA-256 {composition.sha256} != "
-                f"{layout.expected_composition_sha256}"
+                f"composition SHA-256 {composition.sha256} != {layout.expected_composition_sha256}"
             )
         for unit in layout.assembly_units:
             if composition.data[unit.span.start : unit.span.end] != assembled[unit.key]:
-                raise VerificationError(
-                    f"composition differs from GNU-assembled unit {unit.key}"
-                )
+                raise VerificationError(f"composition differs from GNU-assembled unit {unit.key}")
 
         # Build simulator fixture with ZERO RAM-literal relocation.
         fixture = bytearray(composition.data)
@@ -152,29 +143,47 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         fixture_path = build_dir / "live-tuning.sim-fixture"
         rom_obj = build_dir / "live-tuning-rom.o"
         fixture_path.write_bytes(fixture_bytes)
-        base_verifier.run_command([
-            base_verifier.OBJCOPY,
-            "-I", "binary",
-            "-O", "elf32-sh",
-            "-B", "sh",
-            "--rename-section", ".data=.rom,alloc,load,code,data,contents",
-            str(fixture_path),
-            str(rom_obj),
-        ])
+        base_verifier.run_command(
+            [
+                base_verifier.OBJCOPY,
+                "-I",
+                "binary",
+                "-O",
+                "elf32-sh",
+                "-B",
+                "sh",
+                "--rename-section",
+                ".data=.rom,alloc,load,code,data,contents",
+                str(fixture_path),
+                str(rom_obj),
+            ]
+        )
 
         helpers_src = build_dir / "lt_helpers.s"
         helpers_obj = build_dir / "lt_helpers.o"
         helpers_src.write_text(LT_HELPERS_ASM, encoding="utf-8")
-        base_verifier.run_command([
-            base_verifier.AS, "--big", "--isa=sh2e",
-            "-o", str(helpers_obj), str(helpers_src),
-        ])
+        base_verifier.run_command(
+            [
+                base_verifier.AS,
+                "--big",
+                "--isa=sh2e",
+                "-o",
+                str(helpers_obj),
+                str(helpers_src),
+            ]
+        )
 
         elf_path = build_dir / "live_tuning_harness.elf"
         irq_elf_path = build_dir / "live_tuning_irq_atom.elf"
         common_gcc = [
             base_verifier.GCC,
-            "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
+            "-m2e",
+            "-mb",
+            "-std=c11",
+            "-O2",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
             f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
             "-Wl,--section-start=.rom=0",
         ]
@@ -184,8 +193,13 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         )
         base_verifier.run_command(
             [
-                *common_gcc, "-DLT_IRQ_ATOM_TEST",
-                "-o", str(irq_elf_path), str(HARNESS_SOURCE), str(helpers_obj), str(rom_obj),
+                *common_gcc,
+                "-DLT_IRQ_ATOM_TEST",
+                "-o",
+                str(irq_elf_path),
+                str(HARNESS_SOURCE),
+                str(helpers_obj),
+                str(rom_obj),
             ],
             timeout=120,
         )
@@ -199,14 +213,16 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
         # (0x000DBF00..0x000DC400), and all 5 startup chain wrappers
         # (including 0x000D22A0..0x000D2300 for warm-reinit @r15 verification).
         trace_path = build_dir / "live_tuning.pc-trace"
-        trace_ranges = ",".join((
-            f"{layout.owned_rom.start:x}:{layout.configuration.start:x}",
-            f"{layout.configuration.start:x}:{layout.owned_rom.end:x}",
-            "d22a0:d2300",
-            "d38a0:d38fc",
-            "d42f0:d4340",
-            "d8100:d8130",
-        ))
+        trace_ranges = ",".join(
+            (
+                f"{layout.owned_rom.start:x}:{layout.configuration.start:x}",
+                f"{layout.configuration.start:x}:{layout.owned_rom.end:x}",
+                "d22a0:d2300",
+                "d38a0:d38fc",
+                "d42f0:d4340",
+                "d8100:d8130",
+            )
+        )
         env = _clean_simulator_env(
             VQ_SH_HIGH_RAM_BASE=f"{base_verifier.TEST_RAM_BASE:#x}",
             VQ_SH_PC_TRACE_FILE=str(trace_path),
@@ -270,13 +286,11 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
                 expected_op = int.from_bytes(composition.data[pc : pc + 2], "big")
                 if opcode != expected_op:
                     raise VerificationError(
-                        f"opcode mismatch at {pc:#010x}: "
-                        f"sim={opcode:#06x} rom={expected_op:#06x}"
+                        f"opcode mismatch at {pc:#010x}: sim={opcode:#06x} rom={expected_op:#06x}"
                     )
             if layout.configuration.start <= pc < layout.owned_rom.end:
                 raise VerificationError(
-                    f"executed non-executable Live Tuning ROM data/reserved "
-                    f"address: {pc:#010x}"
+                    f"executed non-executable Live Tuning ROM data/reserved address: {pc:#010x}"
                 )
             if layout.owned_rom.start <= pc < layout.configuration.start:
                 if pc not in insn_by_pc:
@@ -326,9 +340,7 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
             if region.entry not in executed_pcs
         ]
         if missing_entries:
-            raise VerificationError(
-                f"unexecuted Live Tuning entries: {', '.join(missing_entries)}"
-            )
+            raise VerificationError(f"unexecuted Live Tuning entries: {', '.join(missing_entries)}")
         missing_startup = [
             f"{name}@{addr:#010x}"
             for name, addr in STARTUP_CHAIN_ENTRIES.items()
@@ -373,8 +385,7 @@ def verify(verbose: bool = False, check_toolchain: bool = True) -> dict:
 
         if unit_failures:
             raise VerificationError(
-                "Live Tuning per-unit instruction coverage below floor: "
-                + "; ".join(unit_failures)
+                "Live Tuning per-unit instruction coverage below floor: " + "; ".join(unit_failures)
             )
         if coverage_ratio < MIN_INSTRUCTION_COVERAGE:
             raise VerificationError(

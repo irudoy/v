@@ -314,11 +314,7 @@ class _DashboardRecordsMixin:
                     setattr(self, label_attr, "?")
         if "tcm_gear" in values:
             gear = values["tcm_gear"]
-            self.tcm_gear = (
-                int(gear) if _finite(gear) and int(gear) in TCM_GEARS else None
-            )
+            self.tcm_gear = int(gear) if _finite(gear) and int(gear) in TCM_GEARS else None
         if "selected_map" in values:
             raw_map = values["selected_map"]
-            self._recorded_selected_map = (
-                int(round(raw_map)) if _finite(raw_map) else None
-            )
+            self._recorded_selected_map = int(round(raw_map)) if _finite(raw_map) else None

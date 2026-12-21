@@ -25,10 +25,7 @@ from tools.romviz.model_manifests import (
 
 
 def _reviewed_functions(path):
-    return {
-        _parse_address(row["addr"], f"{path}:{row['_line']}"): row
-        for row in _read_csv(path)
-    }
+    return {_parse_address(row["addr"], f"{path}:{row['_line']}"): row for row in _read_csv(path)}
 
 
 def _kb_text(annotation, field, layout):
@@ -64,9 +61,7 @@ def _function_objects(manifest, rom_size, warnings, annotations=None, layout="",
     elif annotations is not None:
         reviewed = {item["address"]: item for item in annotations if item["kind"] == "fn"}
     else:
-        warnings.append(
-            "Reviewed function annotations are not declared for this ROM."
-        )
+        warnings.append("Reviewed function annotations are not declared for this ROM.")
 
     structural = {}
     names = {}
@@ -109,9 +104,7 @@ def _function_objects(manifest, rom_size, warnings, annotations=None, layout="",
                     continue
                 structural[start] = row
     else:
-        warnings.append(
-            "Lightweight non-L0 layout: disassembled function structure is omitted."
-        )
+        warnings.append("Lightweight non-L0 layout: disassembled function structure is omitted.")
 
     objects = []
     for start in sorted(set(structural) | set(reviewed)):
@@ -148,8 +141,7 @@ def _function_objects(manifest, rom_size, warnings, annotations=None, layout="",
             confidence = review["confidence"]
             role = review["role"]
             sources = (
-                f"{_display_path(review_path)}:{review['_line']}"
-                if review_path else "",
+                f"{_display_path(review_path)}:{review['_line']}" if review_path else "",
                 f"{_display_path(graph_path)}:{graph['_line']}" if graph else "",
             )
         else:
@@ -159,33 +151,36 @@ def _function_objects(manifest, rom_size, warnings, annotations=None, layout="",
             confidence = "structural"
             role = ""
             sources = (f"{_display_path(graph_path)}:{graph['_line']}",)
-        objects.append(_object(
-            object_id=f"function:{start:08x}",
-            layer="structure",
-            kind="reviewed-function" if has_review else "function-structure",
-            start=start,
-            end=end,
-            label=label,
-            source="; ".join(item for item in sources if item),
-            description=description,
-            note=note,
-            confidence=confidence,
-            role=role,
-            reviewed=has_review,
-            exact_extent=bool(graph),
-            tags=(
-                "function",
-                role,
-                confidence,
-                "reviewed" if has_review else "structure-only",
-                "kb" if extra_meta else "",
-            ),
-            meta=_meta(
-                function_name=function_name,
-                body_bytes=body_size if graph else "unknown",
-                thunk=graph.get("is_thunk") if graph else "",
-            ) + extra_meta,
-        ))
+        objects.append(
+            _object(
+                object_id=f"function:{start:08x}",
+                layer="structure",
+                kind="reviewed-function" if has_review else "function-structure",
+                start=start,
+                end=end,
+                label=label,
+                source="; ".join(item for item in sources if item),
+                description=description,
+                note=note,
+                confidence=confidence,
+                role=role,
+                reviewed=has_review,
+                exact_extent=bool(graph),
+                tags=(
+                    "function",
+                    role,
+                    confidence,
+                    "reviewed" if has_review else "structure-only",
+                    "kb" if extra_meta else "",
+                ),
+                meta=_meta(
+                    function_name=function_name,
+                    body_bytes=body_size if graph else "unknown",
+                    thunk=graph.get("is_thunk") if graph else "",
+                )
+                + extra_meta,
+            )
+        )
     return objects
 
 
@@ -207,65 +202,63 @@ def _map_objects(manifest, presentation, rom_size):
         width, height = _dimension(row["dim"])
         element_bytes = _storage_width(row["storagetype"])
         if element_bytes is None:
-            raise ModelError(
-                f"{path}:{row['_line']}: unsupported storage {row['storagetype']!r}"
-            )
+            raise ModelError(f"{path}:{row['_line']}: unsupported storage {row['storagetype']!r}")
         size = width * height * element_bytes
         if start + size > rom_size:
             raise ModelError(f"{path}:{row['_line']}: map exceeds ROM")
         override = presentation.get(start, {})
-        label = override.get("name") or _first_sentence(
-            row["semantics"], f"Map {_hex(start)}"
-        )
+        label = override.get("name") or _first_sentence(row["semantics"], f"Map {_hex(start)}")
         category = override.get("category", "")
-        objects.append(_object(
-            object_id=f"map:{start:08x}",
-            layer="maps",
-            kind="map",
-            start=start,
-            end=start + size,
-            label=label,
-            source=f"{_display_path(path)}:{row['_line']}",
-            description=row["semantics"],
-            note=row["note"],
-            confidence=row["confidence"],
-            role=row["role"],
-            tags=("map", row["family"], row["role"], row["confidence"], category),
-            meta=_meta(
-                dimension=row["dim"],
-                storage=row["storagetype"],
-                scaling=row["scaling"],
-                family=row["family"],
-                kernel=_hex(_parse_address(row["kernel"])) if row["kernel"] else "",
-                wrapper=_hex(_parse_address(row["via"])) if row["via"] else "",
-                category=category,
-                emitted=override.get("emit", "default"),
-            ),
-            related=[
-                {
-                    "label": f"{axis_name.upper()} axis"
-                    + (f" {index + 1}" if len(_address_list(row[axis_name])) > 1 else ""),
-                    "address": address,
-                }
-                for axis_name in ("axis_x", "axis_y")
-                for index, address in enumerate(_address_list(row[axis_name]))
-            ],
-        ))
-        interp_row = interp.get((
-            row["family"], row["kernel"].lower(), row["via"].lower()
-        ))
+        objects.append(
+            _object(
+                object_id=f"map:{start:08x}",
+                layer="maps",
+                kind="map",
+                start=start,
+                end=start + size,
+                label=label,
+                source=f"{_display_path(path)}:{row['_line']}",
+                description=row["semantics"],
+                note=row["note"],
+                confidence=row["confidence"],
+                role=row["role"],
+                tags=("map", row["family"], row["role"], row["confidence"], category),
+                meta=_meta(
+                    dimension=row["dim"],
+                    storage=row["storagetype"],
+                    scaling=row["scaling"],
+                    family=row["family"],
+                    kernel=_hex(_parse_address(row["kernel"])) if row["kernel"] else "",
+                    wrapper=_hex(_parse_address(row["via"])) if row["via"] else "",
+                    category=category,
+                    emitted=override.get("emit", "default"),
+                ),
+                related=[
+                    {
+                        "label": f"{axis_name.upper()} axis"
+                        + (f" {index + 1}" if len(_address_list(row[axis_name])) > 1 else ""),
+                        "address": address,
+                    }
+                    for axis_name in ("axis_x", "axis_y")
+                    for index, address in enumerate(_address_list(row[axis_name]))
+                ],
+            )
+        )
+        interp_row = interp.get((row["family"], row["kernel"].lower(), row["via"].lower()))
         for axis_name, count in (("axis_x", width), ("axis_y", height)):
             type_key = "axistype_x" if axis_name == "axis_x" else "axistype_y"
             storage = interp_row.get(type_key, "") if interp_row else ""
             byte_width = _storage_width(storage)
             for address in _address_list(row[axis_name]):
-                axis_uses[address].append({
-                    "map": start,
-                    "count": count,
-                    "storage": storage,
-                    "bytes": count * byte_width if byte_width else None,
-                    "axis": axis_name[-1],
-                })
+                axis_uses[address].append(
+                    {
+                        "map": start,
+                        "count": count,
+                        "storage": storage,
+                        "bytes": count * byte_width if byte_width else None,
+                        "axis": axis_name[-1],
+                    }
+                )
     return objects, axis_uses
 
 
@@ -286,30 +279,31 @@ def _axis_objects(manifest, axis_uses, rom_size):
             else f"{_humanize(row['kind'])} axis {_hex(start)}"
         )
         related = [
-            {"label": f"Map {_hex(item['map'])}", "address": item["map"]}
-            for item in uses[:16]
+            {"label": f"Map {_hex(item['map'])}", "address": item["map"]} for item in uses[:16]
         ]
-        objects.append(_object(
-            object_id=f"axis:{start:08x}",
-            layer="axes",
-            kind="axis",
-            start=start,
-            end=start + size,
-            label=label,
-            source=f"{_display_path(path)}:{row['_line']}",
-            description=row["note"],
-            confidence=row["scale_conf"],
-            role=row["kind"],
-            exact_extent=exact,
-            tags=("axis", row["kind"], row["scale_conf"]),
-            meta=_meta(
-                scale=row["scale_expr"],
-                inverse=row["to_byte"],
-                inferred_bytes=size if exact else "unknown",
-                map_uses=len(uses),
-            ),
-            related=related,
-        ))
+        objects.append(
+            _object(
+                object_id=f"axis:{start:08x}",
+                layer="axes",
+                kind="axis",
+                start=start,
+                end=start + size,
+                label=label,
+                source=f"{_display_path(path)}:{row['_line']}",
+                description=row["note"],
+                confidence=row["scale_conf"],
+                role=row["kind"],
+                exact_extent=exact,
+                tags=("axis", row["kind"], row["scale_conf"]),
+                meta=_meta(
+                    scale=row["scale_expr"],
+                    inverse=row["to_byte"],
+                    inferred_bytes=size if exact else "unknown",
+                    map_uses=len(uses),
+                ),
+                related=related,
+            )
+        )
     return objects
 
 
@@ -354,6 +348,7 @@ def _census_confirms(knowledge, image, kind, start, geometry):
     share one census axis set, because the census records each lookup of the
     grouped table separately.
     """
+
     def entry(address):
         values = knowledge.census_entry(image, kind, address)
         return _geometry(values, kind, "census") if values else None
@@ -371,7 +366,8 @@ def _census_confirms(knowledge, image, kind, start, geometry):
         axes = knowledge.census_related(image, kind, address)
         if (
             part is None
-            or (part["cols"], part["rows"], part["bytes"]) != (geometry["cols"], 1, geometry["bytes"])
+            or (part["cols"], part["rows"], part["bytes"])
+            != (geometry["cols"], 1, geometry["bytes"])
             or not axes
             or (shared is not None and axes != shared)
         ):
@@ -447,35 +443,38 @@ def _kb_calibration_objects(annotations, objects, knowledge, image, layout, rom_
             )
         else:
             editor = _editor_status(props, image)
-        found.append(_object(
-            object_id=f"kb-{'map' if kind == 'tbl' else 'axis'}:{start:08x}",
-            layer="maps" if kind == "tbl" else "axes",
-            kind="kb-map" if kind == "tbl" else "kb-axis",
-            start=start,
-            end=start + size,
-            label=annotation["name"],
-            source="; ".join(props.get("src", [])),
-            description=_kb_text(annotation, "summary", layout)[0],
-            note=_kb_text(annotation, "note", layout)[0],
-            confidence=props.get("level", ""),
-            role=props.get("role", ""),
-            exact_extent=geometry is not None,
-            tags=(
-                "map" if kind == "tbl" else "axis",
-                "kb",
-                "" if dual else "hidden",
-                props.get("role", ""),
-                props.get("level", ""),
-            ),
-            meta=_meta(
-                editor=editor,
-                dimension=geometry["dimension"] if geometry else "",
-                storage=geometry["storage"] if geometry else "",
-                geometry=geometry["origin"] if geometry else "unknown",
-            ) + _kb_meta(annotation, layout),
-            related=[
-                {"label": f"{related_label} {_hex(address)}", "address": address}
-                for address in related_addresses[:16]
-            ],
-        ))
+        found.append(
+            _object(
+                object_id=f"kb-{'map' if kind == 'tbl' else 'axis'}:{start:08x}",
+                layer="maps" if kind == "tbl" else "axes",
+                kind="kb-map" if kind == "tbl" else "kb-axis",
+                start=start,
+                end=start + size,
+                label=annotation["name"],
+                source="; ".join(props.get("src", [])),
+                description=_kb_text(annotation, "summary", layout)[0],
+                note=_kb_text(annotation, "note", layout)[0],
+                confidence=props.get("level", ""),
+                role=props.get("role", ""),
+                exact_extent=geometry is not None,
+                tags=(
+                    "map" if kind == "tbl" else "axis",
+                    "kb",
+                    "" if dual else "hidden",
+                    props.get("role", ""),
+                    props.get("level", ""),
+                ),
+                meta=_meta(
+                    editor=editor,
+                    dimension=geometry["dimension"] if geometry else "",
+                    storage=geometry["storage"] if geometry else "",
+                    geometry=geometry["origin"] if geometry else "unknown",
+                )
+                + _kb_meta(annotation, layout),
+                related=[
+                    {"label": f"{related_label} {_hex(address)}", "address": address}
+                    for address in related_addresses[:16]
+                ],
+            )
+        )
     return found, conflicts

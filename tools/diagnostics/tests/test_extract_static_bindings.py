@@ -14,28 +14,32 @@ class StaticBindingCandidateTest(unittest.TestCase):
 
     def test_exact_did_join_does_not_auto_bind_name_matches(self):
         definitions = {
-            "1201": [{
-                "request_hex": "221201",
-                "did": "1201",
-                "diagnostic_key": "diagnostic-parameter:request:221201",
-                "name": "ENG SPEED",
-                "source_applicability": "homologous_community",
-                "source_verification": "community_measured",
-                "source_dataset_id": "fixture",
-                "source_claim_id": "fixture:eng-speed",
-                "source_formula": "raw * 10",
-                "source_factor": "",
-                "source_addend": "",
-                "source_unit": "rpm",
-            }]
+            "1201": [
+                {
+                    "request_hex": "221201",
+                    "did": "1201",
+                    "diagnostic_key": "diagnostic-parameter:request:221201",
+                    "name": "ENG SPEED",
+                    "source_applicability": "homologous_community",
+                    "source_verification": "community_measured",
+                    "source_dataset_id": "fixture",
+                    "source_claim_id": "fixture:eng-speed",
+                    "source_formula": "raw * 10",
+                    "source_factor": "",
+                    "source_addend": "",
+                    "source_unit": "rpm",
+                }
+            ]
         }
-        refs = [{
-            "func_addr": "00001000",
-            "site": "00001010",
-            "source_kind": "rom_ref",
-            "literal_addr": "00008000",
-            "value_hex": "1201",
-        }]
+        refs = [
+            {
+                "func_addr": "00001000",
+                "site": "00001010",
+                "source_kind": "rom_ref",
+                "literal_addr": "00008000",
+                "value_hex": "1201",
+            }
+        ]
         rows = extract.build_candidates(
             definitions,
             refs,

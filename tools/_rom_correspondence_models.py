@@ -241,11 +241,7 @@ def _unique_index(rows, key):
     index = defaultdict(list)
     for row in rows.values():
         index[key(row)].append(row)
-    return {
-        signature: values[0]
-        for signature, values in index.items()
-        if len(values) == 1
-    }
+    return {signature: values[0] for signature, values in index.items() if len(values) == 1}
 
 
 def match_functions(source, target):
@@ -269,12 +265,8 @@ def match_functions(source, target):
         )
         used_targets.add(right.addr)
 
-    unmatched_source = {
-        addr: row for addr, row in source.items() if addr not in matches
-    }
-    unmatched_target = {
-        addr: row for addr, row in target.items() if addr not in used_targets
-    }
+    unmatched_source = {addr: row for addr, row in source.items() if addr not in matches}
+    unmatched_target = {addr: row for addr, row in target.items() if addr not in used_targets}
     source_shape = _unique_index(
         unmatched_source,
         lambda row: (row.instructions, row.shape_sha256),
@@ -380,9 +372,7 @@ def read_interp_correspondence(path):
                 )
             rows = list(reader)
     except OSError as error:
-        raise CorrespondenceError(
-            f"interpolation correspondence cannot be read: {path}"
-        ) from error
+        raise CorrespondenceError(f"interpolation correspondence cannot be read: {path}") from error
 
     source_keys = set()
     target_keys = set()
@@ -394,17 +384,13 @@ def read_interp_correspondence(path):
         status = row.get("status") or "mapped"
         row["status"] = status
         if status not in INTERP_CORRESPONDENCE_STATUSES:
-            raise CorrespondenceError(
-                f"{context}: unsupported correspondence status {status!r}"
-            )
+            raise CorrespondenceError(f"{context}: unsupported correspondence status {status!r}")
         if status == "mapped":
             for field in ("target_kernel", "target_wrapper"):
                 if not ADDRESS_RE.fullmatch(row[field]):
                     raise CorrespondenceError(f"{context}: invalid {field}")
         elif row["target_kernel"] or row["target_wrapper"]:
-            raise CorrespondenceError(
-                f"{context}: unsupported source entry must not name a target"
-            )
+            raise CorrespondenceError(f"{context}: unsupported source entry must not name a target")
         source_key = (row["source_kernel"], row["source_wrapper"])
         target_key = (row["target_kernel"], row["target_wrapper"])
         if source_key in source_keys:
@@ -422,16 +408,12 @@ def read_interp_correspondence(path):
 
 
 def _validate_interp_pair(source, target, context, kernel_pairs):
-    compared = tuple(
-        field for field in INTERP_FIELDS if field not in {"kernel", "wrapper"}
-    )
+    compared = tuple(field for field in INTERP_FIELDS if field not in {"kernel", "wrapper"})
     if any(source[field] != target[field] for field in compared):
         raise CorrespondenceError(f"interpolation entry {context} differs outside addresses")
     prior = kernel_pairs.setdefault(source["kernel"], target["kernel"])
     if prior != target["kernel"]:
-        raise CorrespondenceError(
-            f"source kernel {source['kernel']} maps to multiple targets"
-        )
+        raise CorrespondenceError(f"source kernel {source['kernel']} maps to multiple targets")
 
 
 def pair_interp(source_rows, target_rows, correspondence_rows=None):
@@ -440,20 +422,14 @@ def pair_interp(source_rows, target_rows, correspondence_rows=None):
     kernel_pairs = {}
     if correspondence_rows is None:
         if len(source_rows) != len(target_rows):
-            raise CorrespondenceError(
-                "interpolation registries have different entry counts"
-            )
+            raise CorrespondenceError("interpolation registries have different entry counts")
         for index, (source, target) in enumerate(zip(source_rows, target_rows), 1):
             _validate_interp_pair(source, target, index, kernel_pairs)
             pairs.append((source, target))
         return tuple(pairs)
 
-    source_index = {
-        (row["kernel"], row["wrapper"]): row for row in source_rows
-    }
-    target_index = {
-        (row["kernel"], row["wrapper"]): row for row in target_rows
-    }
+    source_index = {(row["kernel"], row["wrapper"]): row for row in source_rows}
+    target_index = {(row["kernel"], row["wrapper"]): row for row in target_rows}
     mapped_sources = set()
     mapped_targets = set()
     for index, correspondence in enumerate(correspondence_rows, 1):
@@ -511,9 +487,7 @@ def _read_census(export_dir, kernel, cache):
     required = {"kernel", "wrapper", "accessor", "callsite", "df_r4", "df_r5", "df_r6", "branch"}
     header = set(rows[0]) if rows else set()
     if not required <= header:
-        raise CorrespondenceError(
-            f"{path}: census header lacks {sorted(required - header)}"
-        )
+        raise CorrespondenceError(f"{path}: census header lacks {sorted(required - header)}")
     cache[path] = rows
     return rows
 
@@ -535,9 +509,7 @@ def _read_calls(export_dir):
     incoming = defaultdict(Counter)
     for row_number, row in enumerate(rows, 2):
         context = f"{path}:{row_number}"
-        if not ADDRESS_RE.fullmatch(row["src"]) or not ADDRESS_RE.fullmatch(
-            row["dst"]
-        ):
+        if not ADDRESS_RE.fullmatch(row["src"]) or not ADDRESS_RE.fullmatch(row["dst"]):
             raise CorrespondenceError(f"{context}: invalid call address")
         outgoing[row["src"]][row["dst"]] += 1
         incoming[row["dst"]][row["src"]] += 1

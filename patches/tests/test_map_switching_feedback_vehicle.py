@@ -72,7 +72,10 @@ def _trace_feedback(path):
         # A CANCEL run between two SET runs is one tap of the gesture.
         while (
             index + 1 < len(set_runs)
-            and all(code == rolling_launch.BUTTON_CANCEL for code in codes[stop : set_runs[index + 1][0]])
+            and all(
+                code == rolling_launch.BUTTON_CANCEL
+                for code in codes[stop : set_runs[index + 1][0]]
+            )
             and stop < set_runs[index + 1][0]
         ):
             taps += 1
@@ -85,7 +88,11 @@ def _trace_feedback(path):
     measured = []
     for begin, commit, taps in selections:
         pressed = next(
-            (time for time, code in buttons if time > commit and code != rolling_launch.BUTTON_RELEASED),
+            (
+                time
+                for time, code in buttons
+                if time > commit and code != rolling_launch.BUTTON_RELEASED
+            ),
             float("inf"),
         )
         pulses = [(first, stop) for first, stop in active if commit < dashboard[first][0] < pressed]
@@ -167,9 +174,7 @@ class MapFeedbackVehicleSessionTest(unittest.TestCase):
         result = self.result
         section, name = result["capture_registry"].split(".")
         captures = {row["capture_name"] for row in self.registry[section][name]}
-        session = self.registry["can_telemetry"][
-            "schema2_profile5_drive_2026_09_21"
-        ]
+        session = self.registry["can_telemetry"]["schema2_profile5_drive_2026_09_21"]
         self.assertEqual(result["image_sha256"], session["image_sha256"])
         self.assertEqual(result["recorded_on"], session["recorded_on"])
         named = {
@@ -220,19 +225,13 @@ class MapFeedbackVehicleSessionTest(unittest.TestCase):
                 self.assertTrue(all(1 <= index <= 5 for index in maps))
         holds = result["moving_cancel_hold_count"]
         self.assertEqual(result["moving_cancel_state_4_interval_count"], holds)
-        self.assertLessEqual(
-            result["moving_cancel_full_inhibit_interval_count"], holds
-        )
+        self.assertLessEqual(result["moving_cancel_full_inhibit_interval_count"], holds)
         self.assertEqual(
             result["moving_cancel_full_inhibit_mask"],
-            self.registry["main_fuel_cut"]["vehicle_2026_09_21"][
-                "fuel_cut_mask"
-            ],
+            self.registry["main_fuel_cut"]["vehicle_2026_09_21"]["fuel_cut_mask"],
         )
         self.assertEqual(result["moving_cancel_failed_attempt_record_count"], 0)
-        self.assertEqual(
-            result["moving_cancel_full_inhibit_outside_record_count"], 0
-        )
+        self.assertEqual(result["moving_cancel_full_inhibit_outside_record_count"], 0)
 
 
 class MapFeedbackVehicle20260922Test(unittest.TestCase):
@@ -293,10 +292,18 @@ class MapFeedbackVehicle20260922Test(unittest.TestCase):
         )
         self.assertEqual(result["gesture_tap_count"], sum(selections))
         low, high = result["failed_held_attempt_frames"]
-        self.assertLessEqual(low * result["gesture_tap_count"], result["gesture_tap_failed_frame_count"])
-        self.assertLessEqual(result["gesture_tap_failed_frame_count"], high * result["gesture_tap_count"])
-        self.assertEqual(result["held_attempt_failed_frames"], launch["trace_hold_failed_frames"][0])
-        self.assertEqual(result["held_attempt_active_frames"], launch["trace_hold_active_frames"][0])
+        self.assertLessEqual(
+            low * result["gesture_tap_count"], result["gesture_tap_failed_frame_count"]
+        )
+        self.assertLessEqual(
+            result["gesture_tap_failed_frame_count"], high * result["gesture_tap_count"]
+        )
+        self.assertEqual(
+            result["held_attempt_failed_frames"], launch["trace_hold_failed_frames"][0]
+        )
+        self.assertEqual(
+            result["held_attempt_active_frames"], launch["trace_hold_active_frames"][0]
+        )
         self.assertEqual(result["held_attempt_seconds"], launch["trace_hold_seconds"][0])
         rearm_ms = launch["rearm_seconds"] * 1000
         self.assertEqual(
@@ -304,10 +311,9 @@ class MapFeedbackVehicle20260922Test(unittest.TestCase):
             sum(1 for value in launch["trace_hold_since_previous_release_ms"] if value < rearm_ms),
         )
         # A pulse repeats every ON plus OFF frames of the 102.4 ms frame 0x551.
-        period = (
-            (result["map_feedback_on_frames"] + result["map_feedback_off_frames"])
-            * launch["dashboard_frame_period_ms"]
-        )
+        period = (result["map_feedback_on_frames"] + result["map_feedback_off_frames"]) * launch[
+            "dashboard_frame_period_ms"
+        ]
         for value in result["map_feedback_mean_period_ms"]:
             with self.subTest(period=value):
                 self.assertLess(abs(value - period), 2)
@@ -528,9 +534,7 @@ class AscdMainVehicleTest(unittest.TestCase):
         for branch in (0x000CF17A, 0x000CF18C, 0x000CF19E, 0x000CF1AC):
             with self.subTest(branch=f"{branch:08X}"):
                 self.assertEqual(_branch_target(rom, branch), 0x000CF1B4)
-        self.assertEqual(
-            _mov_l_literal(rom, 0x000CF1AE) + _mov_w_literal(rom, 0x000CF1B0), stable
-        )
+        self.assertEqual(_mov_l_literal(rom, 0x000CF1AE) + _mov_w_literal(rom, 0x000CF1B0), stable)
         self._assert_named_in_basis(
             SWITCH_INPUT,
             SWITCH_DECODE,
@@ -616,8 +620,10 @@ class AscdMainVehicleTest(unittest.TestCase):
         with VARS.open(encoding="utf-8", newline="") as source:
             variables = {row["addr"]: row for row in csv.DictReader(source)}
         stable = variables[f"{self.symbols['button_state']:08x}"]
-        self.assertNotIn(f"spec:hardware-results:{KEY_MAIN}",
-                         [token.strip() for token in stable["evidence"].split(";")])
+        self.assertNotIn(
+            f"spec:hardware-results:{KEY_MAIN}",
+            [token.strip() for token in stable["evidence"].split(";")],
+        )
         self.assertEqual(stable["confidence"], "code")
 
     @pytest.mark.hardware_record

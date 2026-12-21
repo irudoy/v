@@ -21,8 +21,9 @@ def executable(path, source):
 
 
 def java_installation(path, version):
-    return executable(path / "bin/java",
-                      f'printf "%s\\n" "    java.specification.version = {version}" >&2\n')
+    return executable(
+        path / "bin/java", f'printf "%s\\n" "    java.specification.version = {version}" >&2\n'
+    )
 
 
 @pytest.fixture
@@ -32,42 +33,53 @@ def installation(tmp_path):
     properties = ghidra / "Ghidra/application.properties"
     properties.parent.mkdir(parents=True)
     properties.write_text(f"application.version={repo.ghidra_version()}\n")
-    executable(ghidra / "support/analyzeHeadless",
-               'printf "%s\\n" "$JAVA_HOME" "$@"\n'
-               'exit "${GHIDRA_TEST_EXIT:-0}"\n')
+    executable(
+        ghidra / "support/analyzeHeadless",
+        'printf "%s\\n" "$JAVA_HOME" "$@"\nexit "${GHIDRA_TEST_EXIT:-0}"\n',
+    )
     java_installation(java, "21")
     binaries = tmp_path / "bin"
     binaries.mkdir()
     (binaries / "sed").symlink_to(shutil.which("sed"))
-    env = {k: v for k, v in os.environ.items()
-           if k not in {"GHIDRA_HOME", "GHIDRA_JAVA_HOME", "JAVA_HOME"}}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in {"GHIDRA_HOME", "GHIDRA_JAVA_HOME", "JAVA_HOME"}
+    }
     env["PATH"] = str(binaries)
     return ghidra, java, env
 
 
 def run(env, *arguments):
-    return subprocess.run([BASH, str(WRAPPER), *arguments], env=env,
-                          capture_output=True, text=True, timeout=10)
+    return subprocess.run(
+        [BASH, str(WRAPPER), *arguments], env=env, capture_output=True, text=True, timeout=10
+    )
 
 
 def brew(installation):
     ghidra, java, env = installation
     log = Path(env["PATH"]) / "brew-calls"
-    env.update(GHIDRA_TEST_BREW_LOG=str(log),
-               GHIDRA_TEST_GHIDRA_PREFIX=str(ghidra.parent),
-               GHIDRA_TEST_JAVA_PREFIX=str(java.parents[3]))
-    executable(Path(env["PATH"]) / "brew",
-               'printf "%s\\n" "$*" >> "$GHIDRA_TEST_BREW_LOG"\n'
-               'case "$*" in\n'
-               '  "--prefix ghidra") printf "%s\\n" "$GHIDRA_TEST_GHIDRA_PREFIX" ;;\n'
-               '  "--prefix openjdk@21") printf "%s\\n" "$GHIDRA_TEST_JAVA_PREFIX" ;;\n'
-               '  *) exit 99 ;;\n'
-               'esac\n')
+    env.update(
+        GHIDRA_TEST_BREW_LOG=str(log),
+        GHIDRA_TEST_GHIDRA_PREFIX=str(ghidra.parent),
+        GHIDRA_TEST_JAVA_PREFIX=str(java.parents[3]),
+    )
+    executable(
+        Path(env["PATH"]) / "brew",
+        'printf "%s\\n" "$*" >> "$GHIDRA_TEST_BREW_LOG"\n'
+        'case "$*" in\n'
+        '  "--prefix ghidra") printf "%s\\n" "$GHIDRA_TEST_GHIDRA_PREFIX" ;;\n'
+        '  "--prefix openjdk@21") printf "%s\\n" "$GHIDRA_TEST_JAVA_PREFIX" ;;\n'
+        "  *) exit 99 ;;\n"
+        "esac\n",
+    )
     return log
 
 
 @pytest.mark.parametrize("version", ["21", "25"])
-def test_explicit_installations_preserve_paths_and_arguments_without_homebrew(installation, version):
+def test_explicit_installations_preserve_paths_and_arguments_without_homebrew(
+    installation, version
+):
     ghidra, java, env = installation
     java_installation(java, version)
     env.update(GHIDRA_HOME=str(ghidra), GHIDRA_JAVA_HOME=str(java))
@@ -104,10 +116,13 @@ def test_inherited_java_home_does_not_override_the_ghidra_jdk(installation):
     assert log.read_text().splitlines() == ["--prefix openjdk@21"]
 
 
-@pytest.mark.parametrize("provided, expected_call", [
-    ("GHIDRA_HOME", "--prefix openjdk@21"),
-    ("GHIDRA_JAVA_HOME", "--prefix ghidra"),
-])
+@pytest.mark.parametrize(
+    "provided, expected_call",
+    [
+        ("GHIDRA_HOME", "--prefix openjdk@21"),
+        ("GHIDRA_JAVA_HOME", "--prefix ghidra"),
+    ],
+)
 def test_only_the_unset_path_uses_homebrew(installation, provided, expected_call):
     ghidra, java, env = installation
     log = brew(installation)

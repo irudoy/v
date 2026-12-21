@@ -18,9 +18,20 @@ ROOT = Path(__file__).resolve().parents[2]
 def repository(tmp_path):
     def git(*args):
         return subprocess.check_output(
-            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
-             "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", *args],
-            cwd=tmp_path, text=True,
+            [
+                "git",
+                "-c",
+                "user.name=Test",
+                "-c",
+                "user.email=test@example.invalid",
+                "-c",
+                "commit.gpgsign=false",
+                "-c",
+                "tag.gpgsign=false",
+                *args,
+            ],
+            cwd=tmp_path,
+            text=True,
         ).strip()
 
     git("init", "-q")
@@ -153,7 +164,9 @@ def workflow():
 
 def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
     assert workflow["on"]["workflow_run"] == {
-        "workflows": ["Verify"], "types": ["completed"], "branches": ["master"],
+        "workflows": ["Verify"],
+        "types": ["completed"],
+        "branches": ["master"],
     }
     assert "workflow_dispatch" in workflow["on"]
     assert workflow["permissions"] == {}
@@ -170,13 +183,18 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
         if step.get("uses", "").startswith("actions/upload-artifact@")
     }
     downloads = {
-        step["with"]["name"] for step in publish["steps"]
+        step["with"]["name"]
+        for step in publish["steps"]
         if step.get("uses", "").startswith("actions/download-artifact@")
     }
-    assert archives == downloads == {
-        "defs-package",
-        "nulz-vq-plugin",
-    }
+    assert (
+        archives
+        == downloads
+        == {
+            "defs-package",
+            "nulz-vq-plugin",
+        }
+    )
     for job in jobs.values():
         for step in job["steps"]:
             if "run" in step:
@@ -193,7 +211,11 @@ def test_release_workflow_has_valid_yaml_and_wires_the_packages(workflow):
     ],
 )
 def test_publish_step_recovers_drafts_and_skips_published_releases(
-    repository, workflow, monkeypatch, release_state, expected_commands,
+    repository,
+    workflow,
+    monkeypatch,
+    release_state,
+    expected_commands,
 ):
     root, git = repository
     monkeypatch.setenv("GIT_COMMITTER_DATE", "2026-11-04T01:00:00+10:00")
@@ -214,19 +236,26 @@ def test_publish_step_recovers_drafts_and_skips_published_releases(
         '#!/bin/sh\nprintf "%s\\n" "$*" >> gh.log\n'
         'if [ "$2" = view ]; then\n'
         '  case "$RELEASE_STATE" in\n'
-        '    draft) echo true ;;\n'
-        '    published) echo false ;;\n'
-        '    *) exit 1 ;;\n'
-        '  esac\n'
-        'fi\n',
+        "    draft) echo true ;;\n"
+        "    published) echo false ;;\n"
+        "    *) exit 1 ;;\n"
+        "  esac\n"
+        "fi\n",
         encoding="utf-8",
     )
     gh.chmod(0o755)
     step = workflow["jobs"]["publish-release"]["steps"][-1]
     result = subprocess.run(
-        ["bash", "-e", "-o", "pipefail", "-c", step["run"]], cwd=root, capture_output=True,
-        env={**os.environ, "SOURCE_SHA": sha, "RELEASE_STATE": release_state,
-             "TZ": "UTC", "PATH": f"{root}{os.pathsep}{os.environ['PATH']}"},
+        ["bash", "-e", "-o", "pipefail", "-c", step["run"]],
+        cwd=root,
+        capture_output=True,
+        env={
+            **os.environ,
+            "SOURCE_SHA": sha,
+            "RELEASE_STATE": release_state,
+            "TZ": "UTC",
+            "PATH": f"{root}{os.pathsep}{os.environ['PATH']}",
+        },
     )
     if release_state == "wrong-tag":
         assert result.returncode == 1 and b"instead of" in result.stdout

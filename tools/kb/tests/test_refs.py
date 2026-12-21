@@ -5,8 +5,15 @@ from kb.repo import KbError
 
 
 def sym(name, kind, address, layout="7mfk", former=()):
-    return {"key": f"{layout}-{address:08x}/{kind}", "name": name, "kind": kind,
-            "layout": layout, "address": address, "former": list(former), "generated": name}
+    return {
+        "key": f"{layout}-{address:08x}/{kind}",
+        "name": name,
+        "kind": kind,
+        "layout": layout,
+        "address": address,
+        "former": list(former),
+        "generated": name,
+    }
 
 
 class Store:
@@ -25,21 +32,36 @@ class Store:
         if "WHERE s.key = $key" in query:
             return [self.row(node) for node in self.symbols if node["key"] == params["key"]]
         if "WHERE s.layout = $layout AND s.kind = $kind AND" in query:
-            return [self.row(node) for node in self.symbols
-                    if (node["layout"], node["kind"]) == (params["layout"], params["kind"])
-                    and (node["name"] == params["name"] or params["name"] in node["former"])]
+            return [
+                self.row(node)
+                for node in self.symbols
+                if (node["layout"], node["kind"]) == (params["layout"], params["kind"])
+                and (node["name"] == params["name"] or params["name"] in node["former"])
+            ]
         if "WHERE s.layout = $layout AND s.address = $address" in query:
-            return [self.row(node) for node in self.symbols
-                    if (node["layout"], node["address"]) == (params["layout"], params["address"])]
+            return [
+                self.row(node)
+                for node in self.symbols
+                if (node["layout"], node["address"]) == (params["layout"], params["address"])
+            ]
         if "WHERE m.name = $name" in query:
-            return [{"m": node} for node in self.meanings if node["name"] == params["name"]
-                    and (kind or node["kind"] == params["kind"])]
+            return [
+                {"m": node}
+                for node in self.meanings
+                if node["name"] == params["name"] and (kind or node["kind"] == params["kind"])
+            ]
         if "WHERE $name IN m.former" in query:
-            return [{"m": node} for node in self.meanings if params["name"] in node["former"]
-                    and (kind or node["kind"] == params["kind"])]
+            return [
+                {"m": node}
+                for node in self.meanings
+                if params["name"] in node["former"] and (kind or node["kind"] == params["kind"])
+            ]
         if "WHERE $name IN s.former" in query:
-            return [self.row(node) for node in self.symbols if params["name"] in node["former"]
-                    and (kind or node["kind"] == params["kind"])]
+            return [
+                self.row(node)
+                for node in self.symbols
+                if params["name"] in node["former"] and (kind or node["kind"] == params["kind"])
+            ]
         return []
 
 
@@ -73,12 +95,18 @@ class ResolveTest(unittest.TestCase):
         store = Store([sym("coolant", "ram", 0xFFFF1079, former=["old_coolant"])])
         found = refs.resolve(store, "old_coolant/ram/7mfk-ffff1079")
         self.assertEqual(found.text, "coolant/ram/7mfk-ffff1079")
-        self.assertEqual(found.note, "stale reference old_coolant/ram/7mfk-ffff1079; "
-                                     "current coolant/ram/7mfk-ffff1079")
+        self.assertEqual(
+            found.note,
+            "stale reference old_coolant/ram/7mfk-ffff1079; current coolant/ram/7mfk-ffff1079",
+        )
 
     def test_a_name_of_several_meanings_is_ambiguous(self):
-        store = Store(meanings=[{"key": "idle/ram", "name": "idle", "kind": "ram"},
-                                {"key": "idle/fn", "name": "idle", "kind": "fn"}])
+        store = Store(
+            meanings=[
+                {"key": "idle/ram", "name": "idle", "kind": "ram"},
+                {"key": "idle/fn", "name": "idle", "kind": "fn"},
+            ]
+        )
         with self.assertRaises(KbError) as raised:
             refs.resolve(store, "idle")
         self.assertEqual(raised.exception.code, 4)
@@ -88,8 +116,12 @@ class ResolveTest(unittest.TestCase):
     def test_a_former_name_after_a_semantic_rename_names_the_meaning(self):
         # The rename keeps the former meaning name and the former full
         # reference of the one symbol, whose name is the same.
-        meaning = {"key": "trim_updater/fn", "name": "trim_updater", "kind": "fn",
-                   "former": ["status_reporter"]}
+        meaning = {
+            "key": "trim_updater/fn",
+            "name": "trim_updater",
+            "kind": "fn",
+            "former": ["status_reporter"],
+        }
         symbol = sym("trim_updater", "fn", 0x812FA, layout="1nd", former=["status_reporter"])
         store = Store([symbol], [meaning], owners={symbol["key"]: meaning})
         for text in ("status_reporter/fn", "status_reporter"):
@@ -100,8 +132,12 @@ class ResolveTest(unittest.TestCase):
         self.assertEqual((found.kind, found.text), ("symbol", "trim_updater/fn/1nd-000812fa"))
 
     def test_a_former_name_of_unrelated_entities_stays_ambiguous(self):
-        meaning = {"key": "trim_updater/fn", "name": "trim_updater", "kind": "fn",
-                   "former": ["status_reporter"]}
+        meaning = {
+            "key": "trim_updater/fn",
+            "name": "trim_updater",
+            "kind": "fn",
+            "former": ["status_reporter"],
+        }
         other = {"key": "immo_gate/fn", "name": "immo_gate", "kind": "fn", "former": []}
         symbol = sym("immo_gate", "fn", 0x90000, layout="1nd", former=["status_reporter"])
         store = Store([symbol], [meaning, other], owners={symbol["key"]: other})

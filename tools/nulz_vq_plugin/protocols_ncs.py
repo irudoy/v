@@ -71,22 +71,186 @@ def _decode_kwp_dtc_status_label(status_byte: int) -> str:
 
 
 NISSAN_NCS_STANDARD_DIDS: tuple[UdsDidSpec, ...] = (
-    UdsDidSpec("rpm", "Engine Speed", "Nissan NCS / Engine", "RPM", 0, did=0x1201, length=2, scale=12.5, logparam="P8"),
-    UdsDidSpec("coolant", "Coolant Temperature", "Nissan NCS / Temperatures", "degC", 1, did=0x1101, length=1, scale=1.0, offset=-50.0, logparam="P2"),
-    UdsDidSpec("vss", "Vehicle Speed", "Nissan NCS / Vehicle", "km/h", 1, did=0x1102, length=1, scale=2.0, logparam="P9"),
-    UdsDidSpec("battery_voltage", "Battery Voltage", "Nissan NCS / Electrical", "V", 2, did=0x1103, length=1, scale=0.08, logparam="P17"),
-    UdsDidSpec("iat", "Intake Air Temperature", "Nissan NCS / Temperatures", "degC", 1, did=0x1106, length=1, scale=1.0, offset=-50.0, logparam="P11"),
-    UdsDidSpec("ignition_timing", "Ignition Timing", "Nissan NCS / Ignition", "degBTDC", 1, did=0x110A, length=1, decoder=lambda b: 110.0 - float(b[0]), logparam="P10"),
-    UdsDidSpec("stft_b1", "STFT Bank 1", "Nissan NCS / Fuel", "%", 1, did=0x1123, length=1, scale=1.0, offset=-100.0, logparam="P3"),
-    UdsDidSpec("stft_b2", "STFT Bank 2", "Nissan NCS / Fuel", "%", 1, did=0x1124, length=1, scale=1.0, offset=-100.0, logparam="P5"),
-    UdsDidSpec("ltft_b1", "LTFT Bank 1", "Nissan NCS / Fuel", "%", 1, did=0x1125, length=1, scale=1.0, offset=-100.0, logparam="P4"),
-    UdsDidSpec("ltft_b2", "LTFT Bank 2", "Nissan NCS / Fuel", "%", 1, did=0x1126, length=1, scale=1.0, offset=-100.0, logparam="P6"),
-    UdsDidSpec("exhaust_cvtc_b1", "Exhaust CVTC B1", "Nissan NCS / Valve Timing", "degCA", 1, did=0x1164, length=1, scale=0.5, offset=-64.0),
-    UdsDidSpec("exhaust_cvtc_b2", "Exhaust CVTC B2", "Nissan NCS / Valve Timing", "degCA", 1, did=0x1165, length=1, scale=0.5, offset=-64.0),
-    UdsDidSpec("exhaust_cvtc_target", "Exhaust CVTC Target", "Nissan NCS / Valve Timing", "degCA", 1, did=0x1166, length=1, scale=0.5, offset=-64.0),
-    UdsDidSpec("maf_total", "Mass Air Flow", "Nissan NCS / Airflow", "g/s", 2, did=0x1209, length=2, scale=0.01, logparam="P12"),
-    UdsDidSpec("exhaust_vtc_duty_b1", "Exhaust VTC Duty B1", "Nissan NCS / Valve Timing", "%", 1, did=0x122F, length=2, scale=100.0 / 1024.0),
-    UdsDidSpec("exhaust_vtc_duty_b2", "Exhaust VTC Duty B2", "Nissan NCS / Valve Timing", "%", 1, did=0x1230, length=2, scale=100.0 / 1024.0),
+    UdsDidSpec(
+        "rpm",
+        "Engine Speed",
+        "Nissan NCS / Engine",
+        "RPM",
+        0,
+        did=0x1201,
+        length=2,
+        scale=12.5,
+        logparam="P8",
+    ),
+    UdsDidSpec(
+        "coolant",
+        "Coolant Temperature",
+        "Nissan NCS / Temperatures",
+        "degC",
+        1,
+        did=0x1101,
+        length=1,
+        scale=1.0,
+        offset=-50.0,
+        logparam="P2",
+    ),
+    UdsDidSpec(
+        "vss",
+        "Vehicle Speed",
+        "Nissan NCS / Vehicle",
+        "km/h",
+        1,
+        did=0x1102,
+        length=1,
+        scale=2.0,
+        logparam="P9",
+    ),
+    UdsDidSpec(
+        "battery_voltage",
+        "Battery Voltage",
+        "Nissan NCS / Electrical",
+        "V",
+        2,
+        did=0x1103,
+        length=1,
+        scale=0.08,
+        logparam="P17",
+    ),
+    UdsDidSpec(
+        "iat",
+        "Intake Air Temperature",
+        "Nissan NCS / Temperatures",
+        "degC",
+        1,
+        did=0x1106,
+        length=1,
+        scale=1.0,
+        offset=-50.0,
+        logparam="P11",
+    ),
+    UdsDidSpec(
+        "ignition_timing",
+        "Ignition Timing",
+        "Nissan NCS / Ignition",
+        "degBTDC",
+        1,
+        did=0x110A,
+        length=1,
+        decoder=lambda b: 110.0 - float(b[0]),
+        logparam="P10",
+    ),
+    UdsDidSpec(
+        "stft_b1",
+        "STFT Bank 1",
+        "Nissan NCS / Fuel",
+        "%",
+        1,
+        did=0x1123,
+        length=1,
+        scale=1.0,
+        offset=-100.0,
+        logparam="P3",
+    ),
+    UdsDidSpec(
+        "stft_b2",
+        "STFT Bank 2",
+        "Nissan NCS / Fuel",
+        "%",
+        1,
+        did=0x1124,
+        length=1,
+        scale=1.0,
+        offset=-100.0,
+        logparam="P5",
+    ),
+    UdsDidSpec(
+        "ltft_b1",
+        "LTFT Bank 1",
+        "Nissan NCS / Fuel",
+        "%",
+        1,
+        did=0x1125,
+        length=1,
+        scale=1.0,
+        offset=-100.0,
+        logparam="P4",
+    ),
+    UdsDidSpec(
+        "ltft_b2",
+        "LTFT Bank 2",
+        "Nissan NCS / Fuel",
+        "%",
+        1,
+        did=0x1126,
+        length=1,
+        scale=1.0,
+        offset=-100.0,
+        logparam="P6",
+    ),
+    UdsDidSpec(
+        "exhaust_cvtc_b1",
+        "Exhaust CVTC B1",
+        "Nissan NCS / Valve Timing",
+        "degCA",
+        1,
+        did=0x1164,
+        length=1,
+        scale=0.5,
+        offset=-64.0,
+    ),
+    UdsDidSpec(
+        "exhaust_cvtc_b2",
+        "Exhaust CVTC B2",
+        "Nissan NCS / Valve Timing",
+        "degCA",
+        1,
+        did=0x1165,
+        length=1,
+        scale=0.5,
+        offset=-64.0,
+    ),
+    UdsDidSpec(
+        "exhaust_cvtc_target",
+        "Exhaust CVTC Target",
+        "Nissan NCS / Valve Timing",
+        "degCA",
+        1,
+        did=0x1166,
+        length=1,
+        scale=0.5,
+        offset=-64.0,
+    ),
+    UdsDidSpec(
+        "maf_total",
+        "Mass Air Flow",
+        "Nissan NCS / Airflow",
+        "g/s",
+        2,
+        did=0x1209,
+        length=2,
+        scale=0.01,
+        logparam="P12",
+    ),
+    UdsDidSpec(
+        "exhaust_vtc_duty_b1",
+        "Exhaust VTC Duty B1",
+        "Nissan NCS / Valve Timing",
+        "%",
+        1,
+        did=0x122F,
+        length=2,
+        scale=100.0 / 1024.0,
+    ),
+    UdsDidSpec(
+        "exhaust_vtc_duty_b2",
+        "Exhaust VTC Duty B2",
+        "Nissan NCS / Valve Timing",
+        "%",
+        1,
+        did=0x1230,
+        length=2,
+        scale=100.0 / 1024.0,
+    ),
 )
 
 
@@ -202,9 +366,7 @@ class NissanNcsSession(UdsSession):
             lid_byte = int(lid)
             if not (0 <= lid_byte <= 0xFF):
                 raise ProtocolError(f"LID out of range (0..0xFF): {lid}")
-            body = self.uds_request(
-                0x21, bytes([lid_byte]) + bytes(params), timeout_s=timeout_s
-            )
+            body = self.uds_request(0x21, bytes([lid_byte]) + bytes(params), timeout_s=timeout_s)
             if not body or body[0] != lid_byte:
                 raise ProtocolError(
                     f"unexpected 0x21 response for LID 0x{lid_byte:02X}: {body.hex(' ')}"
@@ -405,17 +567,14 @@ class NissanNcsSession(UdsSession):
                 return True
             except NegativeResponseError as exc:
                 if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
-                    self.uds_request(0x14, b"\xFF\xFF\xFF", timeout_s=timeout_s)
+                    self.uds_request(0x14, b"\xff\xff\xff", timeout_s=timeout_s)
                     return True
                 # Hitachi SH7058/SH7059 ECM gates SID 0x14 in session 0xC0 behind NATS
                 # authorization (returning NRC 0x22 on a bench without BCM/key), while
                 # allowing the exact same 0x14 FF 00 clear in engineering session 0x10 0xFB.
                 # Restore the previous session afterward because SID 0x17/0x22/0x30/0x3B
                 # are only permitted in 0xC0 (flags 0x0100 in CAN App service table).
-                if (
-                    exc.nrc == 0x22
-                    and self._active_session != NISSAN_NCS_SESSION_ENGINEERING
-                ):
+                if exc.nrc == 0x22 and self._active_session != NISSAN_NCS_SESSION_ENGINEERING:
                     prev_session = self._active_session
                     try:
                         self.start_diagnostic_session(

@@ -113,10 +113,10 @@ def _is_test_file(path):
 
 def python_files(root=ROOT):
     """Tracked and untracked non-ignored Python files under patches/ and tools/."""
-    listed = _git(root, "ls-files", "--cached", "--others", "--exclude-standard", "patches", "tools")
-    return frozenset(
-        path for path in listed if path.endswith(".py") and (root / path).is_file()
+    listed = _git(
+        root, "ls-files", "--cached", "--others", "--exclude-standard", "patches", "tools"
     )
+    return frozenset(path for path in listed if path.endswith(".py") and (root / path).is_file())
 
 
 def _module_file(dotted, known_python):
@@ -142,7 +142,11 @@ def _file_imports(path, known_python, by_stem, root=ROOT):
                 package = Path(path).parents[node.level - 1]
                 module = ".".join([*package.parts, *([module] if module else [])])
             names = [module, *(f"{module}.{alias.name}" for alias in node.names)]
-        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and node.value in known_python:
+        elif (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and node.value in known_python
+        ):
             found.add(node.value)
         for name in names:
             target = _module_file(name, known_python)
@@ -217,7 +221,12 @@ def narrow_pytest_targets(paths, selection, subsystems, root=ROOT):
         if not dirs:
             continue
         is_runtime_data = any(subsystem.name == RUNTIME_DATA_SUBSYSTEM for subsystem in matched)
-        if is_runtime_data or not path.endswith(".py") or path not in py_files or path in parse_errors:
+        if (
+            is_runtime_data
+            or not path.endswith(".py")
+            or path not in py_files
+            or path in parse_errors
+        ):
             selected_dirs.update(dirs)
             continue
         reached = closure({path}, reverse)
@@ -233,9 +242,7 @@ def narrow_pytest_targets(paths, selection, subsystems, root=ROOT):
         else:
             selected_dirs.update(dirs)
 
-    narrowed_files = {
-        path for path in selected_files if _test_directory(path) not in selected_dirs
-    }
+    narrowed_files = {path for path in selected_files if _test_directory(path) not in selected_dirs}
     return tuple(sorted(selected_dirs | narrowed_files))
 
 
@@ -319,9 +326,12 @@ def main(argv=None):
     if targets:
         status = subprocess.call(_pytest_command(args.pytest, targets), cwd=ROOT)
     if selection.js:
-        status = subprocess.call(
-            [*shlex.split(args.npm), "--prefix", "tools/pin-tracer", "test"], cwd=ROOT
-        ) or status
+        status = (
+            subprocess.call(
+                [*shlex.split(args.npm), "--prefix", "tools/pin-tracer", "test"], cwd=ROOT
+            )
+            or status
+        )
     return status
 
 

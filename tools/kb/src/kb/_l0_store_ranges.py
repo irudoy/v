@@ -185,11 +185,7 @@ def _synthesized_ref(word: int, pc: int, data_len: int) -> tuple[int, str] | Non
 def _step_at(image_data: bytes, pc: int, end: int) -> int:
     """Byte length of the SuperH instruction at `pc` inside `[start, end)`."""
     word = (image_data[pc] << 8) | image_data[pc + 1]
-    next_word = (
-        (image_data[pc + 2] << 8) | image_data[pc + 3]
-        if pc + 4 <= end
-        else None
-    )
+    next_word = (image_data[pc + 2] << 8) | image_data[pc + 3] if pc + 4 <= end else None
     step = sh2.insn_length(word, next_word)
     return end - pc if pc + step > end else step
 
@@ -324,9 +320,7 @@ def _load_verified_image_cached(
         raise L0StoreError(f"{path}: cannot read ROM image") from error
     digest = hashlib.sha256(data).hexdigest()
     if digest != expected_sha256:
-        raise L0StoreError(
-            f"{path}: image digest {digest} differs from expected {expected_sha256}"
-        )
+        raise L0StoreError(f"{path}: image digest {digest} differs from expected {expected_sha256}")
     return data
 
 
@@ -435,9 +429,7 @@ def read_ranges(export_dir: str | Path) -> dict[int, tuple[tuple[int, int], ...]
                     )
                 length = int(raw[2])
                 if (length & 1) != 0:
-                    raise L0StoreError(
-                        f"{context}: invalid range length {length} (must be even)"
-                    )
+                    raise L0StoreError(f"{context}: invalid range length {length} (must be even)")
                 if start + length > _ADDR_LIMIT:
                     raise L0StoreError(
                         f"{context}: range [{start:08x}, {start + length:x}) overflows 32-bit space"

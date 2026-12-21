@@ -154,13 +154,9 @@ def _exact_symbols(rom: str) -> dict[str, int]:
         ].pointer_table,
         "MS_IGNITION_STOCK_WRAPPER": 0x00026230,
         "MS_IGNITION_PRIMARY_BASE": fam["high_octane_timing_state"].canonical_address,
-        "MS_IGNITION_SECONDARY_BASE": fam[
-            "high_detonation_timing_state"
-        ].canonical_address,
+        "MS_IGNITION_SECONDARY_BASE": fam["high_detonation_timing_state"].canonical_address,
         "MS_IGNITION_PRIMARY_PTRS": fam["high_octane_timing_state"].pointer_table,
-        "MS_IGNITION_SECONDARY_PTRS": fam[
-            "high_detonation_timing_state"
-        ].pointer_table,
+        "MS_IGNITION_SECONDARY_PTRS": fam["high_detonation_timing_state"].pointer_table,
         "MS_FUEL_COMP_STOCK_WRAPPER": 0x000261F0,
         "MS_FUEL_COMP_BASE": fam["fuel_compensation_main"].canonical_address,
         "MS_FUEL_COMP_PTRS": fam["fuel_compensation_main"].pointer_table,
@@ -170,9 +166,7 @@ def _exact_symbols(rom: str) -> dict[str, int]:
         "MS_CVTC_BASE": fam["exhaust_cvtc_target"].canonical_address,
         "MS_CVTC_PTRS": fam["exhaust_cvtc_target"].pointer_table,
         "MS_IDLE_IGNITION_STOCK_WRAPPER": 0x00026370,
-        "MS_COLD_IDLE_IGNITION_BASE": fam[
-            "cold_idle_ignition_timing"
-        ].canonical_address,
+        "MS_COLD_IDLE_IGNITION_BASE": fam["cold_idle_ignition_timing"].canonical_address,
         "MS_IDLE_IGNITION_BASE": fam["idle_ignition_timing"].canonical_address,
         "MS_COLD_IDLE_IGNITION_PTRS": fam["cold_idle_ignition_timing"].pointer_table,
         "MS_IDLE_IGNITION_PTRS": fam["idle_ignition_timing"].pointer_table,
@@ -321,9 +315,7 @@ def symbols_for_profile(profile: rom_address_profiles.AddressProfile) -> dict[st
         "MS_OVERRUN_HOLD_BASE": fam["over_run_fuel_hold"],
         "MS_OVERRUN_CUT_BASE": fam["over_run_fuel_cut"],
         "MS_OVERRUN_RESTORE_BASE": fam["over_run_fuel_restore"],
-        "MS_OVERRUN_INTERMEDIATE_RESTORE_BASE": fam[
-            "over_run_fuel_intermediate_restore"
-        ],
+        "MS_OVERRUN_INTERMEDIATE_RESTORE_BASE": fam["over_run_fuel_intermediate_restore"],
         "MS_OVERRUN_HOLD_PTRS": 0x000D24E0 + delta,
         "MS_OVERRUN_CUT_PTRS": 0x000D3540 + delta,
         "MS_OVERRUN_RESTORE_PTRS": 0x000D3554 + delta,
@@ -412,60 +404,68 @@ def symbols_for_profile(profile: rom_address_profiles.AddressProfile) -> dict[st
 
     if profile.map_variant == "dual-cvtc":
         extra = profile.extra_cvtc_storage
-        symbols.update({
-            "MS_CVTC_ADAPTER_ORG": 0x000D23C0 + delta,
-            "MS_CVTC_ADAPTER_POOL_ORG": 0x000D23E0 + delta,
-            "MS_CVTC_STOCK_WRAPPER": hooks["intake_cvtc_target_lookup"].stock,
-            "MS_CVTC_BASE": fam["intake_cvtc_target"],
-            "MS_CVTC_PTRS": 0x000D3590 + delta,
-            "MS_SECONDARY_CVTC_ADAPTER_ORG": extra.adapter.start,
-            "MS_SECONDARY_CVTC_BASE": fam["exhaust_cvtc_target"],
-            "MS_SECONDARY_CVTC_STOCK_WRAPPER": sym["exhaust_lookup"],
-            "MS_SECONDARY_CVTC_PTRS": extra.pointer_table,
-            "MS_FUEL_CUT_PTRS": 0x000D35B8 + delta,
-            "MS_FUEL_CUT_SHADOW": base_map.ram.fuel_cut_shadow.start + ram_delta,
-            "MS_FUEL_CUT_STOCK_TAIL": fam["rev_limit_fuel_cut"] + 8,
-            "MS_THROTTLE_STOCK_CLUSTER": hooks["rev_throttle_cluster_base"].stock,
-            "MS_THROTTLE_SHADOW": base_map.ram.throttle_shadow.start + ram_delta,
-            "MS_THROTTLE_SELECTED_SHADOW": (
-                base_map.ram.throttle_shadow.start
-                + ram_delta
-                + base_map.ram.throttle_selected_offset
-            ),
-            "MS_THROTTLE_RUNTIME_SCALAR": sym["throttle_runtime"],
-        })
+        symbols.update(
+            {
+                "MS_CVTC_ADAPTER_ORG": 0x000D23C0 + delta,
+                "MS_CVTC_ADAPTER_POOL_ORG": 0x000D23E0 + delta,
+                "MS_CVTC_STOCK_WRAPPER": hooks["intake_cvtc_target_lookup"].stock,
+                "MS_CVTC_BASE": fam["intake_cvtc_target"],
+                "MS_CVTC_PTRS": 0x000D3590 + delta,
+                "MS_SECONDARY_CVTC_ADAPTER_ORG": extra.adapter.start,
+                "MS_SECONDARY_CVTC_BASE": fam["exhaust_cvtc_target"],
+                "MS_SECONDARY_CVTC_STOCK_WRAPPER": sym["exhaust_lookup"],
+                "MS_SECONDARY_CVTC_PTRS": extra.pointer_table,
+                "MS_FUEL_CUT_PTRS": 0x000D35B8 + delta,
+                "MS_FUEL_CUT_SHADOW": base_map.ram.fuel_cut_shadow.start + ram_delta,
+                "MS_FUEL_CUT_STOCK_TAIL": fam["rev_limit_fuel_cut"] + 8,
+                "MS_THROTTLE_STOCK_CLUSTER": hooks["rev_throttle_cluster_base"].stock,
+                "MS_THROTTLE_SHADOW": base_map.ram.throttle_shadow.start + ram_delta,
+                "MS_THROTTLE_SELECTED_SHADOW": (
+                    base_map.ram.throttle_shadow.start
+                    + ram_delta
+                    + base_map.ram.throttle_selected_offset
+                ),
+                "MS_THROTTLE_RUNTIME_SCALAR": sym["throttle_runtime"],
+            }
+        )
     elif vq37:
-        symbols.update({
-            "MS_FUEL_COMP_ALT_BASE": fam["fuel_compensation_main_alternate"],
-            "MS_FUEL_COMP_ALT_PTRS": 0x000D3590 + delta,
-            "MS_IDLE_POOL_2_ADAPTER_ORG": 0x000D23C0 + delta,
-            "MS_IDLE_POOL_2_ADAPTER_POOL_ORG": 0x000D23E0 + delta,
-            "MS_IDLE_POOL_2_STOCK_WRAPPER": hooks["idle_ignition_lookup_pool_2"].stock,
-            "MS_COLD_IDLE_POOL_2_BASE": fam["cold_idle_ignition_timing"],
-            "MS_WARM_IDLE_POOL_2_BASE": fam["idle_ignition_timing_alternate"],
-            "MS_COLD_IDLE_POOL_2_PTRS": 0x000D4040 + delta,
-            "MS_WARM_IDLE_POOL_2_PTRS": 0x000D35B8 + delta,
-            "MS_VQ37_FUEL_CAP_PTRS": 0x000D22EC + delta,
-            "MS_VQ37_FUEL_CURVE_PTRS": 0x000D4068 + delta,
-            "MS_VQ37_FUEL_CAP_SHADOW": 0xFFFF5D10 + ram_delta,
-            "MS_VQ37_FUEL_CURVE_SHADOW": 0xFFFF5D14 + ram_delta,
-            "MS_VQ37_THROTTLE_SELECTED_SHADOW": 0xFFFF5D38 + ram_delta,
-        })
+        symbols.update(
+            {
+                "MS_FUEL_COMP_ALT_BASE": fam["fuel_compensation_main_alternate"],
+                "MS_FUEL_COMP_ALT_PTRS": 0x000D3590 + delta,
+                "MS_IDLE_POOL_2_ADAPTER_ORG": 0x000D23C0 + delta,
+                "MS_IDLE_POOL_2_ADAPTER_POOL_ORG": 0x000D23E0 + delta,
+                "MS_IDLE_POOL_2_STOCK_WRAPPER": hooks["idle_ignition_lookup_pool_2"].stock,
+                "MS_COLD_IDLE_POOL_2_BASE": fam["cold_idle_ignition_timing"],
+                "MS_WARM_IDLE_POOL_2_BASE": fam["idle_ignition_timing_alternate"],
+                "MS_COLD_IDLE_POOL_2_PTRS": 0x000D4040 + delta,
+                "MS_WARM_IDLE_POOL_2_PTRS": 0x000D35B8 + delta,
+                "MS_VQ37_FUEL_CAP_PTRS": 0x000D22EC + delta,
+                "MS_VQ37_FUEL_CURVE_PTRS": 0x000D4068 + delta,
+                "MS_VQ37_FUEL_CAP_SHADOW": 0xFFFF5D10 + ram_delta,
+                "MS_VQ37_FUEL_CURVE_SHADOW": 0xFFFF5D14 + ram_delta,
+                "MS_VQ37_THROTTLE_SELECTED_SHADOW": 0xFFFF5D38 + ram_delta,
+            }
+        )
         state_storage = profile.ignition_state_storage
         if state_storage is not None:
             st_fam = state_storage.family_by_key
-            symbols.update({
-                "MS_IGNITION_STATE_ADAPTER_ORG": state_storage.adapter.start,
-                "MS_IGNITION_STATE_STOCK_LOOKUP": hooks["ignition_state_lookup"].stock,
-                "MS_IGNITION_STATE_3_BASE": fam["ignition_surface_state_3"],
-                "MS_IGNITION_STATE_3_PTRS": st_fam["ignition_surface_state_3"].pointer_table,
-                "MS_IGNITION_STATE_4_BASE": fam["ignition_surface_state_4"],
-                "MS_IGNITION_STATE_4_PTRS": st_fam["ignition_surface_state_4"].pointer_table,
-                "MS_IGNITION_STATE_5_BASE": fam["ignition_surface_state_5"],
-                "MS_IGNITION_STATE_5_PTRS": st_fam["ignition_surface_state_5"].pointer_table,
-                "MS_IGNITION_STATE_6_7_BASE": fam["ignition_surface_state_6_7"],
-                "MS_IGNITION_STATE_6_7_PTRS": st_fam["ignition_surface_state_6_7"].pointer_table,
-            })
+            symbols.update(
+                {
+                    "MS_IGNITION_STATE_ADAPTER_ORG": state_storage.adapter.start,
+                    "MS_IGNITION_STATE_STOCK_LOOKUP": hooks["ignition_state_lookup"].stock,
+                    "MS_IGNITION_STATE_3_BASE": fam["ignition_surface_state_3"],
+                    "MS_IGNITION_STATE_3_PTRS": st_fam["ignition_surface_state_3"].pointer_table,
+                    "MS_IGNITION_STATE_4_BASE": fam["ignition_surface_state_4"],
+                    "MS_IGNITION_STATE_4_PTRS": st_fam["ignition_surface_state_4"].pointer_table,
+                    "MS_IGNITION_STATE_5_BASE": fam["ignition_surface_state_5"],
+                    "MS_IGNITION_STATE_5_PTRS": st_fam["ignition_surface_state_5"].pointer_table,
+                    "MS_IGNITION_STATE_6_7_BASE": fam["ignition_surface_state_6_7"],
+                    "MS_IGNITION_STATE_6_7_PTRS": st_fam[
+                        "ignition_surface_state_6_7"
+                    ].pointer_table,
+                }
+            )
 
     if profile.capabilities.can_telemetry:
         can_sym = profile.can_symbol_by_key
@@ -485,42 +485,44 @@ def symbols_for_profile(profile: rom_address_profiles.AddressProfile) -> dict[st
             else CAN_DYNAMIC_WINDOW_START
         )
         tail_chain = profile.telemetry_completion_variant.endswith("-tail-chain")
-        symbols.update({
-            **_shifted(_CAN_COMMON_ORIGINS, delta),
-            "CAN_COMPLETION_TAIL_CHAIN": 1 if tail_chain else 0,
-            "CAN_CONFIG_ADDR": base_can.configuration.start + delta,
-            "CAN_STATE_RAM": base_can.ram.state.start + ram_delta,
-            "CAN_MARGIN_LATCH_RAM": base_can.ram.state.start + ram_delta + 0x10,
-            "CAN_BANK_A_RAM": base_can.ram.bank_a.start + ram_delta,
-            "CAN_BANK_B_RAM": base_can.ram.bank_b.start + ram_delta,
-            "CAN_WATCH_RAM": base_can.ram.watch.start + ram_delta,
-            "CAN_MAIN_STOCK": can_hooks["coherent_snapshot_call"].base,
-            "CAN_KNOCK_STOCK": can_hooks["knock_interval_latch"].base,
-            "CAN_STARTUP_STOCK": can_hooks["startup_state_clear"].base,
-            "CAN_KNOCK_MARGIN_STOCK": can_hooks["knock_margin_latch"].base,
-            "CAN_HCAN1_INIT_STOCK": can_hooks["hcan1_primary_init"].base,
-            "CAN_STOCK_SLE1_ISR": can_hooks["hcan1_sle1_vector"].base,
-            "CAN_KNOCK_COUNT": can_sym["knock_count"],
-            "CAN_KNOCK_MASK": can_sym["knock_mask"],
-            "CAN_MARGIN_SELECTOR": can_sym["knock_selector_config"],
-            "CAN_MARGIN_CH_ALT": can_sym["knock_channel_alternate"],
-            "CAN_MARGIN_CH_PRI": can_sym["knock_channel_primary"],
-            "CAN_MARGIN_METRIC": can_sym["knock_metric_base"],
-            "CAN_MARGIN_THRESHOLD": can_sym["knock_threshold_base"],
-            "CAN_DYN_WINDOW_START": dyn_start,
-            "CAN_MAILBOX_CTRL": mb_addr,
-            "CAN_TXPR": 0xFFFFD820 + mb_off,
-            "CAN_TXACK": 0xFFFFD830 + mb_off,
-            "CAN_ABACK": 0xFFFFD838 + mb_off,
-            "CAN_IRR1": 0xFFFFD808,
-            "CAN_MAILBOX_MASK": can_sym["mailbox_mask"],
-            "CAN_CTRL_MAILBOX": ctrl_addr,
-            "CAN_CTRL_RXPR": 0xFFFFD840 + ctrl_off,
-            "CAN_CTRL_RFPR": 0xFFFFD848 + ctrl_off,
-            "CAN_CTRL_MBIMR": 0xFFFFD850 + ctrl_off,
-            "CAN_CTRL_UMSR": 0xFFFFD858 + ctrl_off,
-            "CAN_CTRL_MAILBOX_MASK": ctrl_mask,
-        })
+        symbols.update(
+            {
+                **_shifted(_CAN_COMMON_ORIGINS, delta),
+                "CAN_COMPLETION_TAIL_CHAIN": 1 if tail_chain else 0,
+                "CAN_CONFIG_ADDR": base_can.configuration.start + delta,
+                "CAN_STATE_RAM": base_can.ram.state.start + ram_delta,
+                "CAN_MARGIN_LATCH_RAM": base_can.ram.state.start + ram_delta + 0x10,
+                "CAN_BANK_A_RAM": base_can.ram.bank_a.start + ram_delta,
+                "CAN_BANK_B_RAM": base_can.ram.bank_b.start + ram_delta,
+                "CAN_WATCH_RAM": base_can.ram.watch.start + ram_delta,
+                "CAN_MAIN_STOCK": can_hooks["coherent_snapshot_call"].base,
+                "CAN_KNOCK_STOCK": can_hooks["knock_interval_latch"].base,
+                "CAN_STARTUP_STOCK": can_hooks["startup_state_clear"].base,
+                "CAN_KNOCK_MARGIN_STOCK": can_hooks["knock_margin_latch"].base,
+                "CAN_HCAN1_INIT_STOCK": can_hooks["hcan1_primary_init"].base,
+                "CAN_STOCK_SLE1_ISR": can_hooks["hcan1_sle1_vector"].base,
+                "CAN_KNOCK_COUNT": can_sym["knock_count"],
+                "CAN_KNOCK_MASK": can_sym["knock_mask"],
+                "CAN_MARGIN_SELECTOR": can_sym["knock_selector_config"],
+                "CAN_MARGIN_CH_ALT": can_sym["knock_channel_alternate"],
+                "CAN_MARGIN_CH_PRI": can_sym["knock_channel_primary"],
+                "CAN_MARGIN_METRIC": can_sym["knock_metric_base"],
+                "CAN_MARGIN_THRESHOLD": can_sym["knock_threshold_base"],
+                "CAN_DYN_WINDOW_START": dyn_start,
+                "CAN_MAILBOX_CTRL": mb_addr,
+                "CAN_TXPR": 0xFFFFD820 + mb_off,
+                "CAN_TXACK": 0xFFFFD830 + mb_off,
+                "CAN_ABACK": 0xFFFFD838 + mb_off,
+                "CAN_IRR1": 0xFFFFD808,
+                "CAN_MAILBOX_MASK": can_sym["mailbox_mask"],
+                "CAN_CTRL_MAILBOX": ctrl_addr,
+                "CAN_CTRL_RXPR": 0xFFFFD840 + ctrl_off,
+                "CAN_CTRL_RFPR": 0xFFFFD848 + ctrl_off,
+                "CAN_CTRL_MBIMR": 0xFFFFD850 + ctrl_off,
+                "CAN_CTRL_UMSR": 0xFFFFD858 + ctrl_off,
+                "CAN_CTRL_MAILBOX_MASK": ctrl_mask,
+            }
+        )
         if not tail_chain:
             symbols["CAN_STOCK_ACTIVITY_STATE"] = can_sym["stock_activity_state"]
             symbols["CAN_STOCK_MB28_COMPLETE"] = can_sym["stock_isr_helper"]
@@ -535,9 +537,7 @@ def symbols_for_rom(rom: str) -> dict[str, int]:
         return _exact_symbols(target)
     if target in RELOCATED_ROMS:
         return symbols_for_profile(rom_address_profiles.profile_for_rom(target))
-    raise ValueError(
-        f"unsupported target ROM {rom!r}; supported: {', '.join(SUPPORTED_ROMS)}"
-    )
+    raise ValueError(f"unsupported target ROM {rom!r}; supported: {', '.join(SUPPORTED_ROMS)}")
 
 
 def _format_equ_value(value: int) -> str:

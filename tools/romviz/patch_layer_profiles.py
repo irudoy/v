@@ -26,7 +26,14 @@ def add_static_address_profile(
     """Emit patch nodes and edges directly from a static address-profile entry."""
     builder.register_patch(patch_id, patch_label, spec_kind, status, roms, display_path(path))
     builder.claimed_ranges_by_patch[patch_id].append(
-        (profile.injected_rom.start, profile.injected_rom.end, status, roms, patch_label, source_name)
+        (
+            profile.injected_rom.start,
+            profile.injected_rom.end,
+            status,
+            roms,
+            patch_label,
+            source_name,
+        )
     )
     injected_rom_id = f"patch:{patch_id}:patch-claim:injected-rom"
     builder.add_node(
@@ -52,7 +59,15 @@ def add_static_address_profile(
         },
     )
     builder.flash_containers_by_patch[patch_id].append(
-        (profile.injected_rom.start, profile.injected_rom.end, injected_rom_id, status, roms, patch_label, source_name)
+        (
+            profile.injected_rom.start,
+            profile.injected_rom.end,
+            injected_rom_id,
+            status,
+            roms,
+            patch_label,
+            source_name,
+        )
     )
 
     injected_ram_id = f"patch:{patch_id}:patch-ram-data:injected_ram"

@@ -19,12 +19,8 @@ from patches._map_switching_assembly_parse import (
 from patches.map_switching_layout import VQ37_VARIANTS
 
 
-def _validate_registers_and_control_flow(
-    parsed, helper_entry, *, allowed_jump_registers=("r3",)
-):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+def _validate_registers_and_control_flow(parsed, helper_entry, *, allowed_jump_registers=("r3",)):
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     for index, statement in enumerate(instructions):
         text = statement.text.lower()
         registers = set(REGISTER_RE.findall(text))
@@ -50,34 +46,23 @@ def _validate_registers_and_control_flow(
                     f"{parsed.path}:{statement.line_number}: "
                     "external branch does not target the shared helper"
                 )
-            if index + 1 >= len(instructions) or (
-                instructions[index + 1].text.lower() != "nop"
-            ):
+            if index + 1 >= len(instructions) or (instructions[index + 1].text.lower() != "nop"):
                 raise ValueError(
-                    f"{parsed.path}:{statement.line_number}: "
-                    "BRA delay slot is not NOP"
+                    f"{parsed.path}:{statement.line_number}: BRA delay slot is not NOP"
                 )
         elif mnemonic == "jmp":
-            if text not in {
-                f"jmp @{register}" for register in allowed_jump_registers
-            }:
+            if text not in {f"jmp @{register}" for register in allowed_jump_registers}:
                 raise ValueError(
-                    f"{parsed.path}:{statement.line_number}: "
-                    "tail jump uses an unapproved register"
+                    f"{parsed.path}:{statement.line_number}: tail jump uses an unapproved register"
                 )
-            if index + 1 >= len(instructions) or (
-                instructions[index + 1].text.lower() != "nop"
-            ):
+            if index + 1 >= len(instructions) or (instructions[index + 1].text.lower() != "nop"):
                 raise ValueError(
-                    f"{parsed.path}:{statement.line_number}: "
-                    "JMP delay slot is not NOP"
+                    f"{parsed.path}:{statement.line_number}: JMP delay slot is not NOP"
                 )
 
 
 def _validate_limiter_commit(parsed, variant="single-cvtc"):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"sr"}
     for statement in instructions:
@@ -89,8 +74,7 @@ def _validate_limiter_commit(parsed, variant="single-cvtc"):
             )
     if texts[0] != "stc sr,r7" or texts[-2:] != ["rts", "nop"]:
         raise ValueError(
-            f"{parsed.path}: limiter commit does not save SR first and "
-            "return through RTS/NOP"
+            f"{parsed.path}: limiter commit does not save SR first and return through RTS/NOP"
         )
     if any(text.startswith(("jsr ", "bsr ")) for text in texts):
         raise ValueError(f"{parsed.path}: limiter commit must be a leaf")
@@ -99,23 +83,16 @@ def _validate_limiter_commit(parsed, variant="single-cvtc"):
         publish = texts.index("mov.b r4,@r5")
         restore = texts.index("ldc r7,sr")
     except ValueError as error:
-        raise ValueError(
-            f"{parsed.path}: limiter commit lacks mask/publish/restore"
-        ) from error
+        raise ValueError(f"{parsed.path}: limiter commit lacks mask/publish/restore") from error
     stores = [
-        index
-        for index, text in enumerate(texts)
-        if re.match(r"^mov\.[bwl]\s+r[0-7],@", text)
+        index for index, text in enumerate(texts) if re.match(r"^mov\.[bwl]\s+r[0-7],@", text)
     ]
     if not stores or not mask < stores[0] <= stores[-1] == publish < restore:
         raise ValueError(
-            f"{parsed.path}: runtime writes are outside the SR-protected "
-            "publication interval"
+            f"{parsed.path}: runtime writes are outside the SR-protected publication interval"
         )
     if texts.count("mov.b r4,@r5") != 1:
-        raise ValueError(
-            f"{parsed.path}: active index must be published exactly once"
-        )
+        raise ValueError(f"{parsed.path}: active index must be published exactly once")
     if variant in VQ37_VARIANTS:
         if (
             texts.count("mov.w @r2,r0") != 1
@@ -142,16 +119,11 @@ def _validate_limiter_commit(parsed, variant="single-cvtc"):
         or "mov.w @r5+,r0" not in texts
         or any(text.startswith("mov.l @r2") for text in texts)
     ):
-        raise ValueError(
-            f"{parsed.path}: the 2-byte-aligned fuel cluster must use "
-            "word copies"
-        )
+        raise ValueError(f"{parsed.path}: the 2-byte-aligned fuel cluster must use word copies")
 
 
 def _validate_startup_wrapper(parsed, layout):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {"r0", "r1", "r4", "r15", "pr"}
     for statement in instructions:
@@ -164,12 +136,8 @@ def _validate_startup_wrapper(parsed, layout):
     if texts[0] != "sts.l pr,@-r15":
         raise ValueError(f"{parsed.path}: startup wrapper does not save PR")
     if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
-        raise ValueError(
-            f"{parsed.path}: startup wrapper does not restore PR"
-        )
-    jsr_indexes = [
-        index for index, text in enumerate(texts) if text == "jsr @r0"
-    ]
+        raise ValueError(f"{parsed.path}: startup wrapper does not restore PR")
+    jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
     if layout.eeprom_persistence is not None:
         expected_calls = 5
     elif layout.cruise_free is not None:
@@ -177,12 +145,9 @@ def _validate_startup_wrapper(parsed, layout):
     else:
         expected_calls = 2
     if len(jsr_indexes) != expected_calls or any(
-        index + 1 >= len(texts) or texts[index + 1] != "nop"
-        for index in jsr_indexes
+        index + 1 >= len(texts) or texts[index + 1] != "nop" for index in jsr_indexes
     ):
-        raise ValueError(
-            f"{parsed.path}: startup calls need {expected_calls} JSR/NOP pairs"
-        )
+        raise ValueError(f"{parsed.path}: startup calls need {expected_calls} JSR/NOP pairs")
     if layout.eeprom_persistence is not None:
         if texts.count("mov #0x0,r0") != 1:
             raise ValueError(
@@ -198,34 +163,34 @@ def _validate_startup_wrapper(parsed, layout):
         preinitializer_store = texts.index("mov.b r0,@r1")
     except ValueError as error:
         raise ValueError(
-            f"{parsed.path}: startup wrapper does not publish map 1 "
-            "before the stock initializer"
+            f"{parsed.path}: startup wrapper does not publish map 1 before the stock initializer"
         ) from error
     preinitializer_zero = texts.index("mov #0x0,r0")
     if layout.eeprom_persistence is not None:
         if not (
-            preinitializer_zero < preinitializer_store < jsr_indexes[0]
-            < jsr_indexes[1] < jsr_indexes[2]
-            < jsr_indexes[3] < jsr_indexes[4]
+            preinitializer_zero
+            < preinitializer_store
+            < jsr_indexes[0]
+            < jsr_indexes[1]
+            < jsr_indexes[2]
+            < jsr_indexes[3]
+            < jsr_indexes[4]
         ):
-            raise ValueError(
-                f"{parsed.path}: cold/warm startup publication/commit order differs"
-            )
+            raise ValueError(f"{parsed.path}: cold/warm startup publication/commit order differs")
     else:
         commit_zero = texts.index("mov #0x0,r4")
         if not (
-            preinitializer_zero < preinitializer_store < jsr_indexes[0]
-            < commit_zero < jsr_indexes[1]
+            preinitializer_zero
+            < preinitializer_store
+            < jsr_indexes[0]
+            < commit_zero
+            < jsr_indexes[1]
         ):
-            raise ValueError(
-                f"{parsed.path}: map-1 startup publication/commit order differs"
-            )
+            raise ValueError(f"{parsed.path}: map-1 startup publication/commit order differs")
 
 
 def _validate_selector_host(parsed, layout):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr"}
     for statement in instructions:
@@ -239,27 +204,18 @@ def _validate_selector_host(parsed, layout):
         raise ValueError(f"{parsed.path}: selector host does not save PR")
     if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
         raise ValueError(f"{parsed.path}: selector host does not restore PR")
-    jsr_indexes = [
-        index for index, text in enumerate(texts) if text == "jsr @r0"
-    ]
+    jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
     expected_calls = 5 if layout.cruise_free is not None else 3
     if len(jsr_indexes) != expected_calls or any(
-        index + 1 >= len(texts) or texts[index + 1] != "nop"
-        for index in jsr_indexes
+        index + 1 >= len(texts) or texts[index + 1] != "nop" for index in jsr_indexes
     ):
-        raise ValueError(
-            f"{parsed.path}: selector host calls need {expected_calls} JSR/NOP pairs"
-        )
+        raise ValueError(f"{parsed.path}: selector host calls need {expected_calls} JSR/NOP pairs")
     if layout.cruise_free is None and texts.count("mov.b r0,@r1") != 1:
-        raise ValueError(
-            f"{parsed.path}: diagnostic mirror must have one byte store"
-        )
+        raise ValueError(f"{parsed.path}: diagnostic mirror must have one byte store")
 
 
 def _validate_feedback_wrapper(parsed):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {"r0", "r15", "pr"}
     for statement in instructions:
@@ -272,30 +228,19 @@ def _validate_feedback_wrapper(parsed):
     if texts[0] != "sts.l pr,@-r15":
         raise ValueError(f"{parsed.path}: feedback wrapper does not save PR")
     if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
-        raise ValueError(
-            f"{parsed.path}: feedback wrapper does not restore PR"
-        )
-    jsr_indexes = [
-        index for index, text in enumerate(texts) if text == "jsr @r0"
-    ]
+        raise ValueError(f"{parsed.path}: feedback wrapper does not restore PR")
+    jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
     if len(jsr_indexes) != 2 or any(
-        index + 1 >= len(texts) or texts[index + 1] != "nop"
-        for index in jsr_indexes
+        index + 1 >= len(texts) or texts[index + 1] != "nop" for index in jsr_indexes
     ):
-        raise ValueError(
-            f"{parsed.path}: feedback calls need two JSR/NOP pairs"
-        )
+        raise ValueError(f"{parsed.path}: feedback calls need two JSR/NOP pairs")
 
 
 def _validate_feedback_engine(parsed, layout):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     has_cf = layout.cruise_free is not None
-    allowed = {f"r{number}" for number in range(8)} | (
-        {"r15", "pr"} if has_cf else set()
-    )
+    allowed = {f"r{number}" for number in range(8)} | ({"r15", "pr"} if has_cf else set())
     for statement in instructions:
         forbidden = set(REGISTER_RE.findall(statement.text.lower())) - allowed
         if forbidden:
@@ -305,24 +250,16 @@ def _validate_feedback_engine(parsed, layout):
             )
     if has_cf:
         if texts[0] != "sts.l pr,@-r15":
-            raise ValueError(
-                f"{parsed.path}: feedback engine does not save PR"
-            )
+            raise ValueError(f"{parsed.path}: feedback engine does not save PR")
         if texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]:
-            raise ValueError(
-                f"{parsed.path}: feedback engine does not restore PR"
-            )
-        jsr_indexes = [
-            index for index, text in enumerate(texts) if text == "jsr @r0"
-        ]
+            raise ValueError(f"{parsed.path}: feedback engine does not restore PR")
+        jsr_indexes = [index for index, text in enumerate(texts) if text == "jsr @r0"]
         if len(jsr_indexes) != 1:
             raise ValueError(
                 f"{parsed.path}: feedback engine needs one JSR to cruise_free_feedback_ext"
             )
         if texts.count("mov.b r0,@r4") != 1:
-            raise ValueError(
-                f"{parsed.path}: MIL-only feedback engine must have one byte store"
-            )
+            raise ValueError(f"{parsed.path}: MIL-only feedback engine must have one byte store")
         mil_clear = (~layout.cruise_free.mil_mask) & 0xFF
         canonical_mil = (
             texts.count(f"and {mil_clear:#x},r0") == 1
@@ -334,54 +271,35 @@ def _validate_feedback_engine(parsed, layout):
         )
         valid_mil = canonical_mil if layout.rom == "JK08A" else preserving_mil
         if not valid_mil:
-            raise ValueError(
-                f"{parsed.path}: MIL mask handling differs"
-            )
+            raise ValueError(f"{parsed.path}: MIL mask handling differs")
     else:
         if any(text.startswith(("jsr ", "bsr ")) for text in texts):
             raise ValueError(f"{parsed.path}: feedback engine must be a leaf")
         if texts[-2:] != ["rts", "nop"]:
             raise ValueError(f"{parsed.path}: feedback engine lacks RTS/NOP")
         if texts.count("mov.b r0,@r4") != 1:
-            raise ValueError(
-                f"{parsed.path}: feedback status must have one byte store"
-            )
+            raise ValueError(f"{parsed.path}: feedback status must have one byte store")
         clear_mask = (~layout.feedback.status_mask) & 0xFF
         if texts.count(f"and {clear_mask:#x},r0") != 1:
-            raise ValueError(
-                f"{parsed.path}: feedback status clear mask differs"
-            )
-        if texts.count(
-            f"mov #{layout.feedback.lamp_on_value:#x},r0"
-        ) != 1:
-            raise ValueError(
-                f"{parsed.path}: feedback lamp-on value differs"
-            )
+            raise ValueError(f"{parsed.path}: feedback status clear mask differs")
+        if texts.count(f"mov #{layout.feedback.lamp_on_value:#x},r0") != 1:
+            raise ValueError(f"{parsed.path}: feedback lamp-on value differs")
         if layout.feedback.lamp_off_value != 0:
-            raise ValueError(
-                f"{parsed.path}: feedback lamp-off value must be zero"
-            )
+            raise ValueError(f"{parsed.path}: feedback lamp-off value must be zero")
     config_address = parsed.labels.get("feedback_phase_counts")
     statement = parsed.statement_by_address.get(config_address)
-    expected = (
-        layout.feedback.payload_on_frames << 8
-        | layout.feedback.payload_off_frames
-    )
+    expected = layout.feedback.payload_on_frames << 8 | layout.feedback.payload_off_frames
     if (
         config_address != layout.feedback.phase_counts_address
         or statement is None
         or statement.kind != "word"
         or _number(statement.text) != expected
     ):
-        raise ValueError(
-            f"{parsed.path}: feedback frame-count configuration differs"
-        )
+        raise ValueError(f"{parsed.path}: feedback frame-count configuration differs")
 
 
 def _validate_cruise_free_selector(parsed, layout):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr"}
     for statement in instructions:
@@ -392,31 +310,23 @@ def _validate_cruise_free_selector(parsed, layout):
                 f"uses protected registers: {', '.join(sorted(forbidden))}"
             )
     if texts.count("mov.b r0,@r1") != 1:
-        raise ValueError(
-            f"{parsed.path}: diagnostic mirror must have one byte store"
-        )
+        raise ValueError(f"{parsed.path}: diagnostic mirror must have one byte store")
     cf = layout.cruise_free
     if parsed.labels.get("cf_validate_cfg_local") != cf.config.start + 0x2E8:
-        raise ValueError(
-            f"{parsed.path}: cf_validate_cfg_local anchor differs"
-        )
-    live_call = f"bsr 0x{cf.config.start + 0x51c:08x}"
-    commit_call = f"bsr 0x{cf.config.start + 0x7c8:08x}"
+        raise ValueError(f"{parsed.path}: cf_validate_cfg_local anchor differs")
+    live_call = f"bsr 0x{cf.config.start + 0x51C:08x}"
+    commit_call = f"bsr 0x{cf.config.start + 0x7C8:08x}"
     if (
         texts.count("jsr @r0") != 1
         or texts.count("bsr cf_validate_cfg_local") != 3
         or texts.count(live_call) != 1
         or texts.count(commit_call) != 1
     ):
-        raise ValueError(
-            f"{parsed.path}: cruise_free_selector call structure differs"
-        )
+        raise ValueError(f"{parsed.path}: cruise_free_selector call structure differs")
 
 
 def _validate_cruise_free_feedback(parsed, layout):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr", "macl"}
     for statement in instructions:
@@ -428,13 +338,9 @@ def _validate_cruise_free_feedback(parsed, layout):
             )
     cf = layout.cruise_free
     if parsed.labels.get("cf_stationary_live") != cf.config.start + 0x51C:
-        raise ValueError(
-            f"{parsed.path}: cf_stationary_live anchor differs"
-        )
+        raise ValueError(f"{parsed.path}: cf_stationary_live anchor differs")
     if parsed.labels.get("cf_accel_pressed") != cf.config.start + 0x55C:
-        raise ValueError(
-            f"{parsed.path}: cf_accel_pressed anchor differs"
-        )
+        raise ValueError(f"{parsed.path}: cf_accel_pressed anchor differs")
     val_call = f"bsr 0x{cf.config.start + 0x2E8:08x}"
     if (
         texts.count("jsr @r0") != 2
@@ -444,24 +350,16 @@ def _validate_cruise_free_feedback(parsed, layout):
         or texts.count("bsr cf_stationary_live") != 2
         or texts.count("bsr cf_accel_pressed") != 1
     ):
-        raise ValueError(
-            f"{parsed.path}: cruise_free_feedback wrapper call structure differs"
-        )
+        raise ValueError(f"{parsed.path}: cruise_free_feedback wrapper call structure differs")
     if texts.count("mulu.w r0,r3") != 1 or texts.count("sts macl,r1") != 1:
-        raise ValueError(
-            f"{parsed.path}: tachometer wire multiplication differs"
-        )
+        raise ValueError(f"{parsed.path}: tachometer wire multiplication differs")
     words = _word_literals(parsed)
     if words.get("tach_wire_step") != 0x1F40:
-        raise ValueError(
-            f"{parsed.path}: tach_wire_step literal must be 0x1F40"
-        )
+        raise ValueError(f"{parsed.path}: tach_wire_step literal must be 0x1F40")
 
 
 def _validate_cruise_free_menu(parsed, layout):
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(8)} | {"r15", "pr"}
     for statement in instructions:
@@ -473,12 +371,10 @@ def _validate_cruise_free_menu(parsed, layout):
             )
     cf = layout.cruise_free
     if parsed.labels.get("cf_commit_with_mil") != cf.config.start + 0x7C8:
-        raise ValueError(
-            f"{parsed.path}: cf_commit_with_mil anchor differs"
-        )
+        raise ValueError(f"{parsed.path}: cf_commit_with_mil anchor differs")
     ascd_call = f"bsr 0x{cf.config.start + 0x3A0:08x}"
-    live_call = f"bsr 0x{cf.config.start + 0x51c:08x}"
-    accel_call = f"bsr 0x{cf.config.start + 0x55c:08x}"
+    live_call = f"bsr 0x{cf.config.start + 0x51C:08x}"
+    accel_call = f"bsr 0x{cf.config.start + 0x55C:08x}"
     if (
         texts[0] != "sts.l pr,@-r15"
         or texts[-3:] != ["lds.l @r15+,pr", "rts", "nop"]
@@ -488,20 +384,14 @@ def _validate_cruise_free_menu(parsed, layout):
         or texts.count("bsr cf_commit_with_mil") != 1
         or texts.count("jsr @r0") != 1
     ):
-        raise ValueError(
-            f"{parsed.path}: cruise_free_menu call structure differs"
-        )
+        raise ValueError(f"{parsed.path}: cruise_free_menu call structure differs")
 
 
 def _validate_eeprom_persistence(parsed, layout):
     ee = layout.eeprom_persistence
     if ee is None:
-        raise ValueError(
-            f"{parsed.path}: eeprom_persistence unit requires [eeprom_persistence]"
-        )
-    instructions = [
-        item for item in parsed.statements if item.kind == "instruction"
-    ]
+        raise ValueError(f"{parsed.path}: eeprom_persistence unit requires [eeprom_persistence]")
+    instructions = [item for item in parsed.statements if item.kind == "instruction"]
     texts = [item.text.lower() for item in instructions]
     allowed = {f"r{number}" for number in range(13)} | {"r15", "pr"}
     for statement in instructions:
@@ -530,9 +420,7 @@ def _validate_eeprom_persistence(parsed, layout):
         or "eeprom_task_wrapper" not in parsed.labels
         or texts.count("jsr @r0") != 17
     ):
-        raise ValueError(
-            f"{parsed.path}: eeprom_persistence entry or JSR contract differs"
-        )
+        raise ValueError(f"{parsed.path}: eeprom_persistence entry or JSR contract differs")
     expected_immediates = {
         f"tst 0x{ee.pldr_ig_mask:x},r0",
         f"tst 0x{ee.ig_on_mask:x},r0",
@@ -566,13 +454,9 @@ def _validate_secondary_cvtc_adapter(parsed):
         "nop",
     }
     if not required <= set(texts):
-        raise ValueError(
-            f"{parsed.path}: second CVTC adapter contract differs"
-        )
+        raise ValueError(f"{parsed.path}: second CVTC adapter contract differs")
     if texts.count("jmp @r3") != 2:
-        raise ValueError(
-            f"{parsed.path}: second CVTC adapter tail count differs"
-        )
+        raise ValueError(f"{parsed.path}: second CVTC adapter tail count differs")
 
 
 def _validate_ignition_state_adapter(parsed):
@@ -588,10 +472,6 @@ def _validate_ignition_state_adapter(parsed):
         "nop",
     }
     if not required <= set(texts):
-        raise ValueError(
-            f"{parsed.path}: ignition state adapter contract differs"
-        )
+        raise ValueError(f"{parsed.path}: ignition state adapter contract differs")
     if texts.count("cmp/eq r0,r4") != 4 or texts.count("jmp @r3") != 2:
-        raise ValueError(
-            f"{parsed.path}: ignition state adapter branch count differs"
-        )
+        raise ValueError(f"{parsed.path}: ignition state adapter branch count differs")

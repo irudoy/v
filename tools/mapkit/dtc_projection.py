@@ -59,8 +59,17 @@ def projected_roms(registry_path=None, *, excluded=None):
 
 
 PROJECTED_ROMS = projected_roms()
-FIELDS = ("index", "dtc", "record_addr", "attribute_addr", "stock_attribute",
-          "disabled_attribute", "group", "confidence", "note")
+FIELDS = (
+    "index",
+    "dtc",
+    "record_addr",
+    "attribute_addr",
+    "stock_attribute",
+    "disabled_attribute",
+    "group",
+    "confidence",
+    "note",
+)
 SOURCE_FIELDS = FIELDS + ("evidence",)
 LAYOUTS = Path("refs/diagnostics/rom-dtc/layouts.toml")
 ROM_BYTES = re.compile(r"rom_const:([0-9a-f]{8})=((?:0x)?[0-9a-f]+)")
@@ -101,7 +110,7 @@ class DescriptorTables:
 
     def record(self, data, index):
         offset = self.start + RECORD_SIZE * index
-        return data[offset:offset + RECORD_SIZE]
+        return data[offset : offset + RECORD_SIZE]
 
     def record_address(self, index):
         return self.start + RECORD_SIZE * index
@@ -111,7 +120,7 @@ class DescriptorTables:
 
     def attribute_address(self, data, index):
         offset = self.attribute_pointer_address(index)
-        return struct.unpack(">I", data[offset:offset + POINTER_SIZE])[0]
+        return struct.unpack(">I", data[offset : offset + POINTER_SIZE])[0]
 
 
 def canonical_tables(root=ROOT):
@@ -119,12 +128,19 @@ def canonical_tables(root=ROOT):
     with (root / LAYOUTS).open("rb") as source:
         layouts = tomllib.load(source)["layout"]
     [layout] = [item for item in layouts if item["rom"] == SOURCE_ROM]
-    if (layout["record_size"], layout["code_offset"],
-            layout["pointer_size"], layout["attribute_size"]) != (RECORD_SIZE, 6, POINTER_SIZE, 2):
+    if (
+        layout["record_size"],
+        layout["code_offset"],
+        layout["pointer_size"],
+        layout["attribute_size"],
+    ) != (RECORD_SIZE, 6, POINTER_SIZE, 2):
         raise DtcProjectionError(f"{SOURCE_ROM}: unsupported descriptor geometry")
     tables = DescriptorTables(layout["descriptor_start"], layout["count"], layout["pointer_start"])
-    if (tables.start < 0 or tables.count <= 0
-            or tables.pointer_base != tables.record_address(tables.count)):
+    if (
+        tables.start < 0
+        or tables.count <= 0
+        or tables.pointer_base != tables.record_address(tables.count)
+    ):
         raise DtcProjectionError(f"{SOURCE_ROM}: invalid descriptor table bounds")
     return tables
 
@@ -142,23 +158,30 @@ def canonical_evidence(row, tables, image_size):
         raise DtcProjectionError(f"index {index} outside 0 to {tables.count - 1}")
     if record != tables.record_address(index):
         raise DtcProjectionError(f"record_addr {record:08x} does not name index {index}")
-    if (tables.attribute_pointer_address(tables.count) > image_size
-            or attribute % 2 or not 0 < attribute < image_size - 1):
+    if (
+        tables.attribute_pointer_address(tables.count) > image_size
+        or attribute % 2
+        or not 0 < attribute < image_size - 1
+    ):
         raise DtcProjectionError("descriptor tables or attribute address outside image bounds")
     if len(stock) != 2:
         raise DtcProjectionError("stock_attribute is not two bytes")
-    parts = [ROM_BYTES.fullmatch(token.strip())
-             for token in (row.get("evidence") or "").split(";")]
+    parts = [ROM_BYTES.fullmatch(token.strip()) for token in (row.get("evidence") or "").split(";")]
     if len(parts) != 3 or not all(parts):
         raise DtcProjectionError("evidence requires three rom_const:<address>=<hex-bytes> items")
     try:
         spans = [(int(part[1], 16), bytes.fromhex(part[2].removeprefix("0x"))) for part in parts]
     except ValueError as error:
         raise DtcProjectionError("evidence values are not whole hexadecimal bytes") from error
-    expected = ((record, RECORD_SIZE), (tables.attribute_pointer_address(index), POINTER_SIZE),
-                (attribute, 2))
+    expected = (
+        (record, RECORD_SIZE),
+        (tables.attribute_pointer_address(index), POINTER_SIZE),
+        (attribute, 2),
+    )
     if sorted((address, len(data)) for address, data in spans) != sorted(expected):
-        raise DtcProjectionError("evidence must cover the complete descriptor, pointer slot, and attribute")
+        raise DtcProjectionError(
+            "evidence must cover the complete descriptor, pointer slot, and attribute"
+        )
     by_address = dict(spans)
     spans = [(address, by_address[address]) for address, _ in expected]
     if dtc_code(spans[0][1]) != row["dtc"]:
@@ -181,7 +204,7 @@ def validate_canonical(rows, data, root=ROOT):
             raise DtcProjectionError(f"{SOURCE_ROM}: duplicate index {index}")
         seen.add(index)
         for address, expected in spans:
-            if data[address:address + len(expected)] != expected:
+            if data[address : address + len(expected)] != expected:
                 raise DtcProjectionError(
                     f"{SOURCE_ROM} index {index}: bytes at {address:08x} differ from evidence"
                 )
@@ -200,9 +223,7 @@ def _is_record(chunk):
 def _match_key(record):
     """Return a 12-byte match key with byte-8 calibration policy bits masked."""
     if len(record) != RECORD_SIZE:
-        raise ValueError(
-            f"expected {RECORD_SIZE}-byte descriptor record, got {len(record)}"
-        )
+        raise ValueError(f"expected {RECORD_SIZE}-byte descriptor record, got {len(record)}")
     key = bytearray(record)
     key[8] &= ~BYTE8_POLICY_MASK
     return bytes(key)
@@ -213,12 +234,12 @@ def locate_tables(data):
     best = None
     cursor = SEARCH_START
     while cursor < min(len(data), SEARCH_END):
-        if not _is_record(data[cursor:cursor + RECORD_SIZE]):
+        if not _is_record(data[cursor : cursor + RECORD_SIZE]):
             cursor += 4
             continue
         group = -1
         end = cursor
-        while _is_record(data[end:end + RECORD_SIZE]) and data[end] >= group:
+        while _is_record(data[end : end + RECORD_SIZE]) and data[end] >= group:
             group = data[end]
             end += RECORD_SIZE
         if (end - cursor) // RECORD_SIZE > MIN_RECORDS and (
@@ -229,7 +250,7 @@ def locate_tables(data):
     if best is None:
         raise DtcProjectionError("no descriptor table found")
     start, end = best
-    while data[start:start + RECORD_SIZE] == b"\x00" * RECORD_SIZE:
+    while data[start : start + RECORD_SIZE] == b"\x00" * RECORD_SIZE:
         start += RECORD_SIZE
     count = (end - start) // RECORD_SIZE
     tables = DescriptorTables(start=start, count=count, pointer_base=end)
@@ -246,10 +267,7 @@ def locate_tables(data):
 def dtc_code(record):
     """Decode the ISO 15031-6 packed code stored in bytes 6 and 7."""
     high, low = record[6], record[7]
-    return (
-        "PCBU"[high >> 6]
-        + f"{(high >> 4) & 3}{high & 0xF:X}{low >> 4:X}{low & 0xF:X}"
-    )
+    return "PCBU"[high >> 6] + f"{(high >> 4) & 3}{high & 0xF:X}{low >> 4:X}{low & 0xF:X}"
 
 
 def read_registry(rom):
@@ -291,28 +309,30 @@ def project(target_rom, source_rows=None, source=None, target=None):
         seen_source_keys[key] = source_index
         matches = target_records.get(key, [])
         if len(matches) != 1:
-            dropped.append(OmittedRecord(
-                code, source_index, tuple(target_codes.get(code, ())), len(matches)
-            ))
+            dropped.append(
+                OmittedRecord(code, source_index, tuple(target_codes.get(code, ())), len(matches))
+            )
             continue
         index = matches[0]
         attribute = target_tables.attribute_address(target, index)
-        stock = target[attribute:attribute + 2]
+        stock = target[attribute : attribute + 2]
         if len(stock) != 2:
             raise DtcProjectionError(
                 f"{target_rom}: attribute {attribute:#x} extends beyond the image"
             )
-        rows.append({
-            "index": str(index),
-            "dtc": code,
-            "record_addr": f"{target_tables.record_address(index):08x}",
-            "attribute_addr": f"{attribute:08x}",
-            "stock_attribute": stock.hex(),
-            "disabled_attribute": DISABLED_ATTRIBUTE,
-            "group": source_row["group"],
-            "confidence": source_row["confidence"],
-            "note": source_row["note"],
-        })
+        rows.append(
+            {
+                "index": str(index),
+                "dtc": code,
+                "record_addr": f"{target_tables.record_address(index):08x}",
+                "attribute_addr": f"{attribute:08x}",
+                "stock_attribute": stock.hex(),
+                "disabled_attribute": DISABLED_ATTRIBUTE,
+                "group": source_row["group"],
+                "confidence": source_row["confidence"],
+                "note": source_row["note"],
+            }
+        )
     return rows, dropped
 
 
@@ -350,13 +370,14 @@ def describe_omissions(dropped):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("roms", nargs="*", default=None,
-                        help="relocated ROMs to project (default: every one)")
+    parser.add_argument(
+        "roms", nargs="*", default=None, help="relocated ROMs to project (default: every one)"
+    )
     mode = parser.add_mutually_exclusive_group()
-    mode.add_argument("--check", action="store_true",
-                      help="compare the complete generated bytes without writing")
-    mode.add_argument("--write", action="store_true",
-                        help="rewrite the tracked target registries")
+    mode.add_argument(
+        "--check", action="store_true", help="compare the complete generated bytes without writing"
+    )
+    mode.add_argument("--write", action="store_true", help="rewrite the tracked target registries")
     args = parser.parse_args(argv)
     target_roms = args.roms if args.roms else list(projected_roms())
 
@@ -365,16 +386,12 @@ def main(argv=None):
     failures = []
     for rom in INHERITED_ROMS:
         rows, dropped = project(rom, source_rows=source_rows, source=source)
-        inherited = [
-            {field: row[field] for field in FIELDS} for row in source_rows
-        ]
+        inherited = [{field: row[field] for field in FIELDS} for row in source_rows]
         if dropped or rows != inherited:
             failures.append(rom)
-            print(f"{rom}: exact-code member does not reproduce the "
-                  f"{SOURCE_ROM} registry")
+            print(f"{rom}: exact-code member does not reproduce the {SOURCE_ROM} registry")
         else:
-            print(f"{rom}: reproduces the {SOURCE_ROM} registry; "
-                  "no separate manifest is tracked")
+            print(f"{rom}: reproduces the {SOURCE_ROM} registry; no separate manifest is tracked")
     for rom in target_roms:
         rows, dropped = project(rom, source_rows=source_rows, source=source)
         if args.write:
@@ -382,8 +399,11 @@ def main(argv=None):
             state = "written"
         else:
             path = DEFS / f"{rom}.dtc.csv"
-            state = "matches" if path.is_file() and path.read_bytes() == render_registry(rows).encode("utf-8") \
+            state = (
+                "matches"
+                if path.is_file() and path.read_bytes() == render_registry(rows).encode("utf-8")
                 else "STALE"
+            )
             if state == "STALE":
                 failures.append(rom)
         print(f"{rom}: {len(rows)} editor records {state}; {describe_omissions(dropped)}")

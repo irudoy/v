@@ -16,13 +16,11 @@ class MainFuelCutVehicleSessionTest(unittest.TestCase):
     def setUpClass(cls):
         rom = ROM.read_bytes()
         cls.stock_words = [
-            int.from_bytes(rom[0x934E + 2 * index:0x934E + 2 * index + 2], "big")
+            int.from_bytes(rom[0x934E + 2 * index : 0x934E + 2 * index + 2], "big")
             for index in range(4)
         ]
         with FINDINGS.open(newline="", encoding="utf-8") as source:
-            cls.row = {
-                row["addr"]: row for row in csv.DictReader(source)
-            }["0000934e"]
+            cls.row = {row["addr"]: row for row in csv.DictReader(source)}["0000934e"]
         with LAYOUT.open("rb") as source:
             cls.family = next(
                 family
@@ -46,9 +44,7 @@ class MainFuelCutVehicleSessionTest(unittest.TestCase):
         result = self.result
         self.assertEqual(result["table_address"], 0x934E)
         self.assertEqual(self.family["canonical_address"], result["table_address"])
-        self.assertEqual(
-            self.family["copies"][result["selected_map"] - 2], result["slot_address"]
-        )
+        self.assertEqual(self.family["copies"][result["selected_map"] - 2], result["slot_address"])
         self.assertEqual(self.stock_words, [612, 596, 596, 368])
         differing = [
             index

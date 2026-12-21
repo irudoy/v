@@ -44,19 +44,13 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             vehicle_ids.add(vehicle)
 
     for row in catalog.all("documents"):
-        projection["SourceDocument"].append(
-            properties(row, graph_scope=GRAPH_SCOPE)
-        )
-        projection["document_pack"].append(
-            {"from": row["id"], "to": row["dataset_id"]}
-        )
+        projection["SourceDocument"].append(properties(row, graph_scope=GRAPH_SCOPE))
+        projection["document_pack"].append({"from": row["id"], "to": row["dataset_id"]})
 
     for row in catalog.all("fragments"):
         fragment = properties(row, graph_scope=GRAPH_SCOPE)
         projection["SourceFragment"].append(fragment)
-        projection["fragment_document"].append(
-            {"from": row["id"], "to": row["document_id"]}
-        )
+        projection["fragment_document"].append({"from": row["id"], "to": row["document_id"]})
         vehicle = str(row.get("vehicle_id", "")).strip()
         ecu = str(row.get("ecu_id", "")).strip()
         if vehicle:
@@ -65,12 +59,8 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             ecu_ids.add(ecu)
         for code in split_list(row.get("dtc_codes", [])):
             code = code.upper()
-            projection["DtcCode"].append(
-                {"code": code, "graph_scope": GRAPH_SCOPE}
-            )
-            projection["fragment_dtc"].append(
-                {"from": row["id"], "to": code}
-            )
+            projection["DtcCode"].append({"code": code, "graph_scope": GRAPH_SCOPE})
+            projection["fragment_dtc"].append({"from": row["id"], "to": code})
         if str(row.get("kind", "")) in SECTION_KINDS:
             section_id = f"{row['id']}:section"
             projection["DiagnosticSection"].append(
@@ -103,18 +93,14 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
                 }
             )
             for code in split_list(row.get("dtc_codes", [])):
-                projection["section_dtc"].append(
-                    {"from": section_id, "to": code.upper()}
-                )
+                projection["section_dtc"].append({"from": section_id, "to": code.upper()})
 
     for row in catalog.all("dtc_definitions"):
         code = str(row["code"]).upper()
         claim = properties(row, code=code, graph_scope=GRAPH_SCOPE)
         projection["DtcDefinition"].append(claim)
         projection["DtcCode"].append({"code": code, "graph_scope": GRAPH_SCOPE})
-        projection["dtc_definition_code"].append(
-            {"from": row["id"], "to": code}
-        )
+        projection["dtc_definition_code"].append({"from": row["id"], "to": code})
         projection["claim_source"].append(
             {
                 "label": "DtcDefinition",
@@ -132,21 +118,15 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             )
         if ecu:
             ecu_ids.add(ecu)
-            projection["claim_ecu"].append(
-                {"label": "DtcDefinition", "from": row["id"], "to": ecu}
-            )
+            projection["claim_ecu"].append({"label": "DtcDefinition", "from": row["id"], "to": ecu})
 
     for row in catalog.all("rom_dtc_descriptors"):
         code = str(row["code"]).upper()
         claim = properties(row, code=code, graph_scope=GRAPH_SCOPE)
         projection["RomDtcDescriptor"].append(claim)
         projection["DtcCode"].append({"code": code, "graph_scope": GRAPH_SCOPE})
-        projection["rom_descriptor_code"].append(
-            {"from": row["id"], "to": code}
-        )
-        projection["rom_descriptor_rom"].append(
-            {"from": row["id"], "to": row["rom"]}
-        )
+        projection["rom_descriptor_code"].append({"from": row["id"], "to": code})
+        projection["rom_descriptor_rom"].append({"from": row["id"], "to": row["rom"]})
         projection["claim_source"].append(
             {
                 "label": "RomDtcDescriptor",
@@ -170,9 +150,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
                 "graph_scope": GRAPH_SCOPE,
             }
         )
-        projection["parameter_definition"].append(
-            {"from": row["id"], "to": canonical_id}
-        )
+        projection["parameter_definition"].append({"from": row["id"], "to": canonical_id})
         projection["claim_source"].append(
             {
                 "label": "ParameterDefinition",
@@ -183,9 +161,9 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         )
         request = str(row.get("request_hex", "")).strip()
         if request:
-            request_parameters_by_dataset[
-                (str(row["dataset_id"]), normalize_hex(request))
-            ].append(canonical_id)
+            request_parameters_by_dataset[(str(row["dataset_id"]), normalize_hex(request))].append(
+                canonical_id
+            )
         ecu = str(row.get("ecu_id", "")).strip()
         if ecu:
             ecu_ids.add(ecu)
@@ -208,9 +186,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
                 "graph_scope": GRAPH_SCOPE,
             }
         )
-        projection["request_service"].append(
-            {"from": row["id"], "to": service_id}
-        )
+        projection["request_service"].append({"from": row["id"], "to": service_id})
         projection["claim_source"].append(
             {
                 "label": "DiagnosticRequest",
@@ -244,9 +220,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         canonical_id = parameter_claim_to_canonical[str(row["parameter_id"])]
         direction = str(row.get("direction", "receive")).strip().lower()
         collection = (
-            "request_input_parameter"
-            if direction == "send"
-            else "request_output_parameter"
+            "request_input_parameter" if direction == "send" else "request_output_parameter"
         )
         projection[collection].append(
             properties(
@@ -259,9 +233,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         )
 
     for row in catalog.all("diagnostic_operations"):
-        projection["DiagnosticOperation"].append(
-            properties(row, graph_scope=GRAPH_SCOPE)
-        )
+        projection["DiagnosticOperation"].append(properties(row, graph_scope=GRAPH_SCOPE))
         projection["claim_source"].append(
             {
                 "label": "DiagnosticOperation",
@@ -293,9 +265,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
                 graph_scope=GRAPH_SCOPE,
             )
         )
-        projection["frame_definition"].append(
-            {"from": row["id"], "to": canonical_id}
-        )
+        projection["frame_definition"].append({"from": row["id"], "to": canonical_id})
         projection["claim_source"].append(
             {
                 "label": "CanFrameDefinition",
@@ -319,9 +289,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         projection["CanSignal"].append(
             {"id": signal_id, "name": row["name"], "graph_scope": GRAPH_SCOPE}
         )
-        projection["signal_definition"].append(
-            {"from": row["id"], "to": signal_id}
-        )
+        projection["signal_definition"].append({"from": row["id"], "to": signal_id})
         projection["claim_source"].append(
             {
                 "label": "CanSignalDefinition",
@@ -336,15 +304,11 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         for transmitter in split_list(row.get("transmitters", [])):
             ecu = f"{vehicle}:{slug(transmitter)}"
             ecu_ids.add(ecu)
-            projection["signal_transmitter"].append(
-                {"from": row["id"], "to": ecu}
-            )
+            projection["signal_transmitter"].append({"from": row["id"], "to": ecu})
         for receiver in split_list(row.get("receivers", [])):
             ecu = f"{vehicle}:{slug(receiver)}"
             ecu_ids.add(ecu)
-            projection["signal_receiver"].append(
-                {"from": row["id"], "to": ecu}
-            )
+            projection["signal_receiver"].append({"from": row["id"], "to": ecu})
 
     for row in catalog.all("can_bindings"):
         signal_id = canonical_signal_id(str(row["signal_name"]))
@@ -375,12 +339,8 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
                 graph_scope=GRAPH_SCOPE,
             )
         )
-        projection["binding_signal"].append(
-            {"from": row["id"], "to": signal_id}
-        )
-        projection["binding_frame"].append(
-            {"from": row["id"], "to": frame_id}
-        )
+        projection["binding_signal"].append({"from": row["id"], "to": signal_id})
+        projection["binding_frame"].append({"from": row["id"], "to": frame_id})
         projection["claim_source"].append(
             {
                 "label": "CanSignalBinding",
@@ -391,9 +351,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         )
 
     for vehicle in sorted(vehicle_ids):
-        projection["VehicleVariant"].append(
-            {"id": vehicle, "graph_scope": GRAPH_SCOPE}
-        )
+        projection["VehicleVariant"].append({"id": vehicle, "graph_scope": GRAPH_SCOPE})
     for ecu in sorted(ecu_ids):
         vehicle = next(
             (
@@ -403,9 +361,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             ),
             "",
         )
-        projection["Ecu"].append(
-            {"id": ecu, "vehicle_id": vehicle, "graph_scope": GRAPH_SCOPE}
-        )
+        projection["Ecu"].append({"id": ecu, "vehicle_id": vehicle, "graph_scope": GRAPH_SCOPE})
         if vehicle:
             projection["ecu_vehicle"].append({"from": ecu, "to": vehicle})
 

@@ -78,8 +78,18 @@ def classify_carrier(
         or rw_funcs <= 2
         or bool(BASE_SUMMARY_RE.search(summary))
         or "_base" in name.lower()
-        and any(tok in name.lower() for tok in ("field_base", "block_base", "workspace_base",
-                                                "buf_base", "group_base", "source_base", "odo_base"))
+        and any(
+            tok in name.lower()
+            for tok in (
+                "field_base",
+                "block_base",
+                "workspace_base",
+                "buf_base",
+                "group_base",
+                "source_base",
+                "odo_base",
+            )
+        )
     )
     if literal_heavy or named_base or bool(BASE_SUMMARY_RE.search(summary)):
         return "struct_base"
@@ -178,11 +188,7 @@ def classify_layout(graph, layout: str) -> dict[int, dict]:
 def symbol_roles(graph, layout: str) -> dict[str, str]:
     """Map `{symbol_key: role}` for RAM symbols on `layout`."""
     by_addr = classify_layout(graph, layout)
-    return {
-        entry["symbol_key"]: entry["role"]
-        for entry in by_addr.values()
-        if entry["symbol_key"]
-    }
+    return {entry["symbol_key"]: entry["role"] for entry in by_addr.values() if entry["symbol_key"]}
 
 
 def meaning_roles(graph) -> dict[str, str]:

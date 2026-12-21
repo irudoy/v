@@ -53,16 +53,16 @@ class Pairing:
 
     def __init__(self, path, start_epoch, schema_path, *, watch_session=None):
         all_bindings = recording.build_bindings(schema_path, watch_session=watch_session)
-        extra = {
-            b.spec.name: b.source
-            for b in all_bindings
-            if b.source_kind == "watch"
-        }
+        extra = {b.spec.name: b.source for b in all_bindings if b.source_kind == "watch"}
         self.log = mlg_relation_audit.read_recording(path, extra_sources=extra)
         self.columns = self.log.columns
         required = {
-            "date", "elapsed", "seq8", "schema_verified",
-            "protocol_version", "schema_crc16",
+            "date",
+            "elapsed",
+            "seq8",
+            "schema_verified",
+            "protocol_version",
+            "schema_crc16",
         }
         missing = required - self.columns.keys()
         if missing:
@@ -95,9 +95,7 @@ class Pairing:
         previous = self.previous
         return (
             previous is not None
-            and _time_matches(
-                self.times[index], self.times[previous] + recording.MAX_GAP_SECONDS
-            )
+            and _time_matches(self.times[index], self.times[previous] + recording.MAX_GAP_SECONDS)
             and all(
                 _same_value(self.columns[name][index], self.columns[name][previous])
                 for name in self.bindings
@@ -118,8 +116,7 @@ class Pairing:
 
     def snapshot(self, model, time, *, synchronization_prefix=False):
         while self.index < self.log.record_count and (
-            self.times[self.index] < time
-            and not _time_matches(self.times[self.index], time)
+            self.times[self.index] < time and not _time_matches(self.times[self.index], time)
         ):
             if synchronization_prefix and self.time_matches == 0 and self.prefix_records == 0:
                 self.prefix_records += 1
@@ -130,9 +127,7 @@ class Pairing:
                 self.missing_trc += 1
                 self._example(kind="mlg_without_snapshot", elapsed=self.times[self.index])
             self.index += 1
-        if self.index == self.log.record_count or not _time_matches(
-            self.times[self.index], time
-        ):
+        if self.index == self.log.record_count or not _time_matches(self.times[self.index], time):
             self.missing_mlg += 1
             self._example(kind="snapshot_without_mlg", elapsed=time)
             return
@@ -149,8 +144,11 @@ class Pairing:
                 expected = model.raw.get(name)
             actual = self.columns[name][index]
             if self.bootstrapping and (
-                expected is None and math.isfinite(actual)
-                or name == "schema_verified" and expected is False and actual == 1
+                expected is None
+                and math.isfinite(actual)
+                or name == "schema_verified"
+                and expected is False
+                and actual == 1
             ):
                 missing.add(name)
                 continue
@@ -178,14 +176,21 @@ class Pairing:
 
     def result(self):
         self.missing_trc += self.log.record_count - self.index
-        failed = any((
-            self.missing_mlg, self.missing_trc,
-            self.value_mismatches, self.date_mismatches,
-        ))
+        failed = any(
+            (
+                self.missing_mlg,
+                self.missing_trc,
+                self.value_mismatches,
+                self.date_mismatches,
+            )
+        )
         return {
-            "status": "FAIL" if failed else (
-                "PASS" if self.matched and self.start_epoch is not None
-                and not self.bootstrap_missing else "INCOMPLETE"
+            "status": "FAIL"
+            if failed
+            else (
+                "PASS"
+                if self.matched and self.start_epoch is not None and not self.bootstrap_missing
+                else "INCOMPLETE"
             ),
             "clock": "TRC offset / 1000 = MLG Elapsed; no fitted offset",
             "absolute_clock_available": self.start_epoch is not None,
@@ -208,15 +213,21 @@ class Pairing:
 def _stock_periods(trace, can_id):
     telemetry_ids = set(range(can_id, can_id + 10)) | {can_id + 0x0F}
     frames = tuple(
-        frame for frame in trace.frames
-        if frame.direction == "Rx" and not frame.extended and not frame.remote
+        frame
+        for frame in trace.frames
+        if frame.direction == "Rx"
+        and not frame.extended
+        and not frame.remote
         and frame.can_id not in telemetry_ids
     )
     if not frames:
         return []
-    return [asdict(item) for item in peak_trc_audit.audit_trace(
-        replace(trace, frames=frames, status_records=()), candidate_id=can_id
-    ).identifiers]
+    return [
+        asdict(item)
+        for item in peak_trc_audit.audit_trace(
+            replace(trace, frames=frames, status_records=()), candidate_id=can_id
+        ).identifiers
+    ]
 
 
 def _is_diagnostic_can_id(can_id):
@@ -250,18 +261,20 @@ def _cadence(periods, baseline, tolerance):
                 for name in ("median_period_ms", "p99_period_ms", "maximum_period_ms")
             }
             row["delta_ms"] = deltas
-            row["status"] = "NOT_ASSESSED" if tolerance is None else (
-                "PASS"
-                if abs(deltas["median_period_ms"]) <= tolerance
-                and deltas["p99_period_ms"] <= tolerance
-                and deltas["maximum_period_ms"] <= tolerance
-                else "FAIL"
+            row["status"] = (
+                "NOT_ASSESSED"
+                if tolerance is None
+                else (
+                    "PASS"
+                    if abs(deltas["median_period_ms"]) <= tolerance
+                    and deltas["p99_period_ms"] <= tolerance
+                    and deltas["maximum_period_ms"] <= tolerance
+                    else "FAIL"
+                )
             )
         rows.append(row)
     statuses = {row["status"] for row in rows}
-    status = "FAIL" if "FAIL" in statuses else (
-        "PASS" if statuses == {"PASS"} else "NOT_ASSESSED"
-    )
+    status = "FAIL" if "FAIL" in statuses else ("PASS" if statuses == {"PASS"} else "NOT_ASSESSED")
     result = {"status": status, "tolerance_ms": tolerance, "identifiers": rows}
     if excluded_diagnostic_ids:
         result["excluded_diagnostic_ids"] = excluded_diagnostic_ids
@@ -297,9 +310,7 @@ def audit_capture(
 ):
     """Audit observed v3 Multi-ID transport, pairing, cadence, and map selection."""
     if cadence_tolerance_ms is not None and (
-        not math.isfinite(cadence_tolerance_ms)
-        or cadence_tolerance_ms < 0
-        or baseline is None
+        not math.isfinite(cadence_tolerance_ms) or cadence_tolerance_ms < 0 or baseline is None
     ):
         raise ValueError("cadence tolerance requires a baseline and must be finite and nonnegative")
     if can_capture_evidence is not None:
@@ -379,22 +390,26 @@ def audit_capture(
         verified += snapshot.schema_verified
         if previous_snapshot is not None and previous_snapshot.run != snapshot.run:
             if len(restarts) < EXAMPLE_LIMIT:
-                restarts.append({
-                    "elapsed": ts,
-                    "last_seq8": previous_snapshot.seq8,
-                    "new_seq8": snapshot.seq8,
-                    "run": snapshot.run,
-                })
+                restarts.append(
+                    {
+                        "elapsed": ts,
+                        "last_seq8": previous_snapshot.seq8,
+                        "new_seq8": snapshot.seq8,
+                        "run": snapshot.run,
+                    }
+                )
         previous_snapshot = snapshot
         ticks, times = runs[snapshot.run]
         if ticks and snapshot.unwrapped_tick - ticks[-1] != tick_divisor:
             if len(tick_steps) < EXAMPLE_LIMIT:
-                tick_steps.append({
-                    "run": snapshot.run,
-                    "from_tick": ticks[-1],
-                    "to_tick": snapshot.unwrapped_tick,
-                    "elapsed": ts,
-                })
+                tick_steps.append(
+                    {
+                        "run": snapshot.run,
+                        "from_tick": ticks[-1],
+                        "to_tick": snapshot.unwrapped_tick,
+                        "elapsed": ts,
+                    }
+                )
         ticks.append(snapshot.unwrapped_tick)
         times.append(ts)
         pair.snapshot(model, ts, synchronization_prefix=prefix > 0)
@@ -455,8 +470,10 @@ def audit_capture(
             cadence["reason"] = "baseline contains CAN notifications or an excluded cut tail"
     pairing = pair.result()
     pairing["absolute_clock_source"] = (
-        "Unix start seconds" if trace.unix_start_seconds is not None
-        else "$STARTTIME and timezone" if trace.start_time
+        "Unix start seconds"
+        if trace.unix_start_seconds is not None
+        else "$STARTTIME and timezone"
+        if trace.start_time
         else "missing"
     )
     pairing["trc_generator"] = trace.generator
@@ -485,7 +502,8 @@ def audit_capture(
         },
         "identity": {
             "status": (
-                "FAIL" if any(i != expected for i in identities)
+                "FAIL"
+                if any(i != expected for i in identities)
                 else ("PASS" if identities else "INCOMPLETE")
             ),
             "observed": [
@@ -495,7 +513,8 @@ def audit_capture(
         },
         "groups": {
             "status": (
-                "FAIL" if any(group_errors.values()) or pauses
+                "FAIL"
+                if any(group_errors.values()) or pauses
                 else (
                     "PASS"
                     if decoder.completed_groups and core_ids_seen == set(range(core_frame_count))
@@ -515,10 +534,12 @@ def audit_capture(
         },
         "health_counters": {
             "status": (
-                "FAIL" if any(row["increments"] for row in counter_rows)
+                "FAIL"
+                if any(row["increments"] for row in counter_rows)
                 else (
                     "PASS"
-                    if counter_rows and all(row["samples"] >= 2 and row["first"] == 0 for row in counter_rows)
+                    if counter_rows
+                    and all(row["samples"] >= 2 and row["first"] == 0 for row in counter_rows)
                     else "INCOMPLETE"
                 )
             ),
@@ -536,7 +557,8 @@ def audit_capture(
         "pairing": pairing,
         "can": {
             "status": (
-                "FAIL" if can_failed
+                "FAIL"
+                if can_failed
                 else ("PASS" if can_capture_evidence is not None else "NOT_ASSESSED")
             ),
             "capture_evidence": can_capture_evidence,
@@ -558,7 +580,9 @@ def audit_capture(
         },
         "recording": {
             "status": "INCOMPLETE" if trace.incomplete_tail else "PASS",
-            "excluded_trc_tail": None if trace.incomplete_tail is None else asdict(trace.incomplete_tail),
+            "excluded_trc_tail": None
+            if trace.incomplete_tail is None
+            else asdict(trace.incomplete_tail),
         },
         "stock_frames": periods,
         "cadence": cadence,
@@ -567,18 +591,24 @@ def audit_capture(
     statuses = {
         report[name]["status"]
         for name in (
-            "identity", "groups", "health_counters", "dynamic_watch",
-            "pairing", "can", "recording", "cadence",
+            "identity",
+            "groups",
+            "health_counters",
+            "dynamic_watch",
+            "pairing",
+            "can",
+            "recording",
+            "cadence",
         )
     }
     report["transport_status"] = (
-        "FAIL" if "FAIL" in statuses
+        "FAIL"
+        if "FAIL" in statuses
         else ("PASS" if statuses == {"PASS"} and bitrate is not None else "INCOMPLETE")
     )
     overall = {report["transport_status"], report["map_selection"]["status"]}
     report["status"] = (
-        "FAIL" if "FAIL" in overall
-        else ("PASS" if overall == {"PASS"} else "INCOMPLETE")
+        "FAIL" if "FAIL" in overall else ("PASS" if overall == {"PASS"} else "INCOMPLETE")
     )
     return report
 
@@ -591,8 +621,14 @@ def format_report(report):
         f"Transport: {report['transport_status']}",
     ]
     for name in (
-        "identity", "groups", "health_counters", "dynamic_watch",
-        "pairing", "can", "recording", "cadence",
+        "identity",
+        "groups",
+        "health_counters",
+        "dynamic_watch",
+        "pairing",
+        "can",
+        "recording",
+        "cadence",
     ):
         lines.append(f"{name}: {json.dumps(report[name], allow_nan=False, sort_keys=True)}")
     selection = report["map_selection"]
@@ -641,9 +677,7 @@ def main(argv=None):
         )
         return 2
     print(
-        json.dumps(report, allow_nan=False, sort_keys=True)
-        if args.json
-        else format_report(report)
+        json.dumps(report, allow_nan=False, sort_keys=True) if args.json else format_report(report)
     )
     return {"PASS": 0, "FAIL": 1, "INCOMPLETE": 2}[report["status"]]
 

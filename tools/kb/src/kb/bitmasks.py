@@ -33,7 +33,7 @@ def _word(data: bytes, address: int) -> int:
 
 
 def _long(data: bytes, address: int) -> int:
-    return int.from_bytes(data[address:address + 4], "big")
+    return int.from_bytes(data[address : address + 4], "big")
 
 
 def _load_dest_reg(word: int) -> int | None:
@@ -350,7 +350,7 @@ def analyze_function_ram_masks(
                     if low == 0x8:  # tst Rm, Rn
                         if m == n and n in tracked:
                             rmw_w, rmw_r, mod, _ = tracked[n]
-                            load_read_mask |= (rmw_r if mod and rmw_r else FULL_BYTE)
+                            load_read_mask |= rmw_r if mod and rmw_r else FULL_BYTE
                             continue
                         if n in tracked and m in c_consts:
                             load_read_mask |= c_consts[m] & FULL_BYTE
@@ -398,10 +398,14 @@ def analyze_function_ram_masks(
                     # `cmp/eq #0, R0` after `and #imm, R0` tests the masked bits!
                     if top == 0x8 and n == 0x8 and 0 in used and tracked[0][2] and tracked[0][1]:
                         load_read_mask |= tracked[0][1]
-                    elif top == 0x4 and low == 0x0 and m == 0x0 and n in used:  # shll Rn -> bit 7 into T
+                    elif (
+                        top == 0x4 and low == 0x0 and m == 0x0 and n in used
+                    ):  # shll Rn -> bit 7 into T
                         load_read_mask |= 0x80
                         tracked.pop(n, None)
-                    elif top == 0x4 and low == 0x1 and m == 0x0 and n in used:  # shlr Rn -> bit 0 into T
+                    elif (
+                        top == 0x4 and low == 0x1 and m == 0x0 and n in used
+                    ):  # shlr Rn -> bit 0 into T
                         load_read_mask |= 0x01
                         tracked.pop(n, None)
                     else:
@@ -430,7 +434,11 @@ def analyze_function_ram_masks(
                         d_addr = addresses[cur + 1]
                         dw = _word(data, d_addr)
                         ds_reg = _store_src_reg(dw)
-                        if ds_reg is not None and ds_reg in tracked and store_target.get(d_addr) == ram_addr:
+                        if (
+                            ds_reg is not None
+                            and ds_reg in tracked
+                            and store_target.get(d_addr) == ram_addr
+                        ):
                             rmw_w, _, mod, _ = tracked[ds_reg]
                             result_write[ram_addr] |= rmw_w if (mod and rmw_w) else FULL_BYTE
                             resolved_stores.add((ram_addr, d_addr))
@@ -445,7 +453,8 @@ def analyze_function_ram_masks(
     # load the same RAM address (handles Hitachi SHC `if (c) f |= M; else f &= ~M;`
     # where the load sits before the branch and the mask+store sits in each arm).
     loaded_rams = {
-        ram_addr for ram_addr, sites in ram_sites.items()
+        ram_addr
+        for ram_addr, sites in ram_sites.items()
         if any(mode in READ_MODES for _, mode in sites)
     }
     for ram_addr, sites in ram_sites.items():
@@ -457,17 +466,16 @@ def analyze_function_ram_masks(
                 sw = _word(data, site_addr)
                 s_reg = _store_src_reg(sw)
                 if s_reg is not None:
-                    rmw_mask = _backward_rmw_mask(addresses, idx, s_reg, data, consts_before, branch_targets)
+                    rmw_mask = _backward_rmw_mask(
+                        addresses, idx, s_reg, data, consts_before, branch_targets
+                    )
                     if rmw_mask is not None:
                         result_write[ram_addr] |= rmw_mask
                         resolved_stores.add((ram_addr, site_addr))
                         continue
             result_write[ram_addr] |= FULL_BYTE
 
-    return {
-        ram_addr: (result_read[ram_addr], result_write[ram_addr])
-        for ram_addr in ram_sites
-    }
+    return {ram_addr: (result_read[ram_addr], result_write[ram_addr]) for ram_addr in ram_sites}
 
 
 def extract_layout_bitmasks(

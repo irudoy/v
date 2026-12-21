@@ -205,9 +205,7 @@ def load_state_calibration(
         return image.values(address, 1, "uint8")[0]
 
     reload_address = (
-        RISE_RELOAD_ADDRESS
-        if u8(RISE_OPTION_ADDRESS) & 1
-        else RISE_RELOAD_ALTERNATE_ADDRESS
+        RISE_RELOAD_ADDRESS if u8(RISE_OPTION_ADDRESS) & 1 else RISE_RELOAD_ALTERNATE_ADDRESS
     )
     reload_cells = set(image.values(reload_address, RISE_RELOAD_POINTS, "uint8"))
     if len(reload_cells) != 1 or 0 in reload_cells:
@@ -232,9 +230,7 @@ def load_state_calibration(
         idle_rearm_reload=u8(IDLE_REARM_RELOAD_ADDRESS),
         battery_min_exclusive=u8(BATTERY_MIN_EXCLUSIVE_ADDRESS),
         battery_max=u8(BATTERY_MAX_ADDRESS),
-        closed_throttle_clears_operating=(
-            u8(CLOSED_THROTTLE_OPTION_ADDRESS) & 2
-        ) == 0,
+        closed_throttle_clears_operating=(u8(CLOSED_THROTTLE_OPTION_ADDRESS) & 2) == 0,
         coolant_ceiling=u8(COOLANT_CEILING_ADDRESS),
         coolant_latched_min=u8(COOLANT_LATCHED_MIN_ADDRESS),
         coolant_unlatched_min=u8(COOLANT_UNLATCHED_MIN_ADDRESS),
@@ -283,20 +279,11 @@ def replay_states(
 
         # Prologue flags: ffff24a9 bits 3, 6, and 0, ffff24a8 bit 4, latch.
         coolant_unlatched = (
-            coolant + (offset if coolant_unlatched else 0)
-            > cal.coolant_unlatched_min
+            coolant + (offset if coolant_unlatched else 0) > cal.coolant_unlatched_min
         )
-        coolant_ceiling = (
-            coolant - (offset if coolant_ceiling else 0) <= cal.coolant_ceiling
-        )
-        engine_speed = (
-            rpm + (ENGINE_SPEED_OFFSET if engine_speed else 0)
-            >= cal.engine_speed_min
-        )
-        coolant_latched = (
-            coolant + (offset if coolant_latched else 0)
-            > cal.coolant_latched_min
-        )
+        coolant_ceiling = coolant - (offset if coolant_ceiling else 0) <= cal.coolant_ceiling
+        engine_speed = rpm + (ENGINE_SPEED_OFFSET if engine_speed else 0) >= cal.engine_speed_min
+        coolant_latched = coolant + (offset if coolant_latched else 0) > cal.coolant_latched_min
         if coolant >= LATCH_SET_COOLANT:
             latch = True
         if coolant < LATCH_CLEAR_COOLANT:
@@ -304,28 +291,14 @@ def replay_states(
 
         # Idle-source terms.
         idle_rpm = rpm >= cal.idle_rpm_hold + (0 if idle_rpm else cal.idle_rpm_set_offset)
-        idle_cool_low = (
-            coolant + (offset if idle_cool_low else 0) > cal.idle_coolant_min
-        )
-        idle_cool_high = (
-            coolant - (offset if idle_cool_high else 0) <= cal.idle_coolant_max
-        )
-        idle_oil_low = (
-            sample.oil_raw + (offset if idle_oil_low else 0) > cal.idle_oil_min
-        )
-        idle_oil_high = (
-            sample.oil_raw - (offset if idle_oil_high else 0) <= cal.idle_oil_max
-        )
-        idle_iat_low = (
-            sample.iat_raw + (offset if idle_iat_low else 0) >= cal.idle_iat_min
-        )
-        idle_iat_high = (
-            sample.iat_raw - (offset if idle_iat_high else 0) < cal.idle_iat_max
-        )
+        idle_cool_low = coolant + (offset if idle_cool_low else 0) > cal.idle_coolant_min
+        idle_cool_high = coolant - (offset if idle_cool_high else 0) <= cal.idle_coolant_max
+        idle_oil_low = sample.oil_raw + (offset if idle_oil_low else 0) > cal.idle_oil_min
+        idle_oil_high = sample.oil_raw - (offset if idle_oil_high else 0) <= cal.idle_oil_max
+        idle_iat_low = sample.iat_raw + (offset if idle_iat_low else 0) >= cal.idle_iat_min
+        idle_iat_high = sample.iat_raw - (offset if idle_iat_high else 0) < cal.idle_iat_max
         closed_throttle = sample.app1_raw <= app1_released_max
-        battery = (
-            cal.battery_min_exclusive < sample.battery_raw <= cal.battery_max
-        )
+        battery = cal.battery_min_exclusive < sample.battery_raw <= cal.battery_max
         idle_terms = {
             "battery": battery,
             "rpm": idle_rpm,
@@ -334,17 +307,14 @@ def replay_states(
             "oil": not cal.idle_oil_enabled or (idle_oil_low and idle_oil_high),
             "iat": not cal.idle_iat_enabled or (idle_iat_low and idle_iat_high),
             "closed_throttle": closed_throttle,
-            "speed": speed_byte(sample.vehicle_speed_kmh)
-            <= cal.idle_speed_byte_max,
+            "speed": speed_byte(sample.vehicle_speed_kmh) <= cal.idle_speed_byte_max,
         }
         failing_idle = tuple(name for name, value in idle_terms.items() if not value)
         if failing_idle:
             idle_bit = False
             last_failure = sample.tick
         elif (
-            activated
-            and last_failure is not None
-            and sample.tick - last_failure <= rearm_snapshots
+            activated and last_failure is not None and sample.tick - last_failure <= rearm_snapshots
         ):
             idle_bit = False
             failing_idle = ("rearm_wait",)
@@ -356,18 +326,14 @@ def replay_states(
 
         operating_terms = {
             "battery": battery,
-            "pedal_applied": not (
-                closed_throttle and cal.closed_throttle_clears_operating
-            ),
+            "pedal_applied": not (closed_throttle and cal.closed_throttle_clears_operating),
             "coolant_ceiling": coolant_ceiling,
             "coolant_latched" if latch else "coolant_unlatched": (
                 coolant_latched if latch else coolant_unlatched
             ),
             "engine_speed": engine_speed,
         }
-        failing_operating = tuple(
-            name for name, value in operating_terms.items() if not value
-        )
+        failing_operating = tuple(name for name, value in operating_terms.items() if not value)
         states.append(
             IntakeState(
                 idle_bit=idle_bit,
@@ -410,10 +376,7 @@ def rise_indices(samples, rise_period: int) -> set[int]:
             continue
         first_tick = samples[rise[0]].tick - rise_period
         for index in range(rise[0], -1, -1):
-            if (
-                samples[index].run != samples[rise[0]].run
-                or samples[index].tick < first_tick
-            ):
+            if samples[index].run != samples[rise[0]].run or samples[index].tick < first_tick:
                 break
             covered.add(index)
         covered.update(range(rise[0], rise[-1] + 1))

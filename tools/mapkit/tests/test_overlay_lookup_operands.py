@@ -126,9 +126,7 @@ def conditional_target(data, address):
 def names_register(data, start, stop, register):
     """Return the instructions in start..stop whose Rn field is register."""
     return [
-        address
-        for address in range(start, stop, 2)
-        if (u16(data, address) >> 8) & 0xF == register
+        address for address in range(start, stop, 2) if (u16(data, address) >> 8) & 0xF == register
     ]
 
 
@@ -157,10 +155,7 @@ def pc_literal_loads(data, value):
             # A MOV.L reaches literals up to 255 longwords past (PC + 4) & ~3.
             for address in range(max(0, literal - 1024), literal, 2):
                 opcode = u16(data, address)
-                if (
-                    opcode >> 12 == 0xD
-                    and ((address + 4) & ~3) + (opcode & 0xFF) * 4 == literal
-                ):
+                if opcode >> 12 == 0xD and ((address + 4) & ~3) + (opcode & 0xFF) * 4 == literal:
                     loads.append(address)
         literal = data.find(pattern, literal + 1)
     return sorted(loads)
@@ -223,9 +218,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
         self.assertEqual(u16(rom, 0x3856C), 0xC110)  # mov.w r0,@(0x20,gbr)
         # r13 keeps ffff1196 >> 3 between its load and the final shifts:
         # the two instructions that name it as Rn only read it.
-        self.assertEqual(
-            names_register(rom, 0x38518, 0x38562, 0xD), [0x3852E, 0x3853C]
-        )
+        self.assertEqual(names_register(rom, 0x38518, 0x38562, 0xD), [0x3852E, 0x3853C])
         self.assertEqual(u16(rom, 0x3852E), 0x0D47)  # mul.l r4,r13
         self.assertEqual(u16(rom, 0x3853C), 0x3D47)  # cmp/gt r4,r13
         # FUN_000384CC: ffff11eb = min(255, ffff11e8 >> 4).
@@ -663,12 +656,24 @@ class OverlayLookupOperandTest(unittest.TestCase):
         # capture as their own previous value in r1.
         for entry, previous, gate, lock, capture, borrow, shifts, keep in (
             (
-                0x28AF8, 0xFFFF84CC, 0x28AFA, 0x28B02, 0x28B12, 0x28B18,
-                (0x28B24, 0x28B26, 0x28B2C), 0x28B34,
+                0x28AF8,
+                0xFFFF84CC,
+                0x28AFA,
+                0x28B02,
+                0x28B12,
+                0x28B18,
+                (0x28B24, 0x28B26, 0x28B2C),
+                0x28B34,
             ),
             (
-                0x28B5C, 0xFFFF84D0, 0x28B5E, 0x28B66, 0x28B78, 0x28B7E,
-                (0x28B88, 0x28B8C, 0x28B90), 0x28B94,
+                0x28B5C,
+                0xFFFF84D0,
+                0x28B5E,
+                0x28B66,
+                0x28B78,
+                0x28B7E,
+                (0x28B88, 0x28B8C, 0x28B90),
+                0x28B94,
             ),
         ):
             with self.subTest(sampler=hex(entry)):
@@ -683,9 +688,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
                 self.assertEqual(u16(rom, lock + 4), 0x2008)  # tst r0,r0
                 for load in (capture, keep):
                     self.assertEqual(mov_l_literal(rom, load), TORQUE_BLOCK)
-                    self.assertEqual(
-                        TORQUE_BLOCK + mov_w_literal(rom, load + 2), 0xFFFF185C
-                    )
+                    self.assertEqual(TORQUE_BLOCK + mov_w_literal(rom, load + 2), 0xFFFF185C)
                 self.assertEqual(u16(rom, capture + 4), 0x046E)  # mov.l @(r0,r6),r4
                 self.assertEqual(
                     [u16(rom, borrow + offset) for offset in range(0, 10, 2)],
@@ -735,9 +738,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
         self.assertEqual(SNAPSHOT + 0x60, 0xFFFF11FC)
         # With ffff22d4 = ffff11fc = 6250000/RPM counts, ffff1208 counts
         # 0.32 per RPM, the representation of ffff11ee.
-        self.assertEqual(
-            Fraction(12_000_000, 3 * 6_250_000) / 2, 1 / rpm_per_count(4)
-        )
+        self.assertEqual(Fraction(12_000_000, 3 * 6_250_000) / 2, 1 / rpm_per_count(4))
 
     def test_requested_torque_row_axes_count_sixteen_speed_counts(self):
         rom = self.rom
@@ -814,9 +815,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
             self.assertEqual(
                 pc_literal_loads(rom, surface),
                 sorted(
-                    [lookup[0] for lookup in lookups]
-                    + list(direct)
-                    + list(INVERSE_LOADS[surface])
+                    [lookup[0] for lookup in lookups] + list(direct) + list(INVERSE_LOADS[surface])
                 ),
             )
             for load, base_load, base, row_load, extend, call in lookups:
@@ -826,19 +825,13 @@ class OverlayLookupOperandTest(unittest.TestCase):
                     # Registers r8..r14 survive calls; between the base load
                     # and the row load the base register only addresses
                     # stores.
-                    self.assertTrue(
-                        stores_through(rom, base_load + 2, row_load, base)
-                    )
+                    self.assertTrue(stores_through(rom, base_load + 2, row_load, base))
                     self.assertEqual(u16(rom, row_load - 4) >> 8, 0x90)
-                    self.assertEqual(
-                        TORQUE_BLOCK + mov_w_literal(rom, row_load - 4), row
-                    )
+                    self.assertEqual(TORQUE_BLOCK + mov_w_literal(rom, row_load - 4), row)
                     self.assertIn(u16(rom, row_load - 2) >> 8, (0xD4, 0xD5))
                     # mov.w @(r0,base),r14, then extu.w r14,r7.
                     self.assertEqual(u16(rom, row_load), 0x0E0D | base << 4)
-                    self.assertEqual(
-                        names_register(rom, row_load + 2, extend, 14), []
-                    )
+                    self.assertEqual(names_register(rom, row_load + 2, extend, 14), [])
                     self.assertEqual(u16(rom, extend), 0x67ED)
                     self.assertEqual(names_register(rom, extend + 2, call, 7), [])
                     self.assertEqual(u16(rom, call), 0x420B)  # jsr @r2
@@ -949,9 +942,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
         rom = self.rom
         for primary, trustful, size in CONVERSION_COPIES:
             with self.subTest(primary=hex(primary)):
-                self.assertEqual(
-                    rom[primary : primary + size], rom[trustful : trustful + size]
-                )
+                self.assertEqual(rom[primary : primary + size], rom[trustful : trustful + size])
         self.assertEqual(u16(rom, 0x18EC4), u16(rom, 0x1553E))
         # The 1D wrappers 0x26524 and 0x26714 share their code.
         self.assertEqual(rom[0x26524:0x26548], rom[0x26714:0x26738])
@@ -980,9 +971,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
                     copies[mov_l_literal(rom, primary_site)],
                     mov_l_literal(rom, trustful_site),
                 )
-                self.assertEqual(
-                    u16(rom, primary_site) >> 8, u16(rom, trustful_site) >> 8
-                )
+                self.assertEqual(u16(rom, primary_site) >> 8, u16(rom, trustful_site) >> 8)
         self.assertEqual(mov_l_literal(rom, 0x73A4C), TORQUE_BLOCK)  # gbr
         self.assertEqual(u16(rom, 0x73A52), 0xC553)  # mov.w @(0xa6,gbr),r0
         self.assertEqual(
@@ -1050,9 +1039,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
             (speed["units"], speed["scale_expr"], speed["scale_conf"]),
             ("RPM", "x*50", "code"),
         )
-        self.assertIn(
-            "indexed_by:ffff11f4@confidence", evidence(speed, "scale_evidence")
-        )
+        self.assertIn("indexed_by:ffff11f4@confidence", evidence(speed, "scale_evidence"))
         torque_speed = self.axes["00014b4a"]
         self.assertEqual(
             (
@@ -1068,20 +1055,12 @@ class OverlayLookupOperandTest(unittest.TestCase):
             evidence(torque_speed, "scale_evidence"),
         )
         load = self.axes["0002378c"]
-        self.assertEqual(
-            (load["units"], load["scale_conf"]), ("Normalized BFS [%]", "code")
-        )
-        self.assertEqual(
-            Fraction(load["scale_expr"].removeprefix("x*")), Fraction(100, 40960)
-        )
-        self.assertIn(
-            "indexed_by:ffff15c4@confidence", evidence(load, "scale_evidence")
-        )
+        self.assertEqual((load["units"], load["scale_conf"]), ("Normalized BFS [%]", "code"))
+        self.assertEqual(Fraction(load["scale_expr"].removeprefix("x*")), Fraction(100, 40960))
+        self.assertIn("indexed_by:ffff15c4@confidence", evidence(load, "scale_evidence"))
         qh0 = self.axes["00011d4c"]
         self.assertEqual(qh0["scale_conf"], "candidate")
-        self.assertIn(
-            "indexed_by:ffff1170@structural", evidence(qh0, "scale_evidence")
-        )
+        self.assertIn("indexed_by:ffff1170@structural", evidence(qh0, "scale_evidence"))
         for table in ("00012302", "0001230a"):
             with self.subTest(table=table):
                 tokens = evidence(self.findings[table])
@@ -1097,12 +1076,8 @@ class OverlayLookupOperandTest(unittest.TestCase):
         self.assertEqual(self.vars["ffff11b6"]["units"], "rpm/3.125")
         self.assertEqual(self.vars["ffff11b3"]["units"], "rpm/25")
         channel = self.overrides["channel"]
-        self.assertEqual(
-            channel["ffff11f4"], {"key": "stock_rpm", "units": "RPM"}
-        )
-        self.assertEqual(
-            channel["ffff11b6"], {"key": "stock_rpm", "units": "RPM"}
-        )
+        self.assertEqual(channel["ffff11f4"], {"key": "stock_rpm", "units": "RPM"})
+        self.assertEqual(channel["ffff11b6"], {"key": "stock_rpm", "units": "RPM"})
         self.assertEqual(
             channel["ffff15c4"],
             {"key": "normalized_load", "units": "Normalized BFS [%]"},
@@ -1122,9 +1097,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
                     f"indexed_by:{row}@confidence",
                     evidence(record, "scale_evidence"),
                 )
-                self.assertEqual(
-                    channel[row], {"key": "stock_rpm", "units": "RPM"}
-                )
+                self.assertEqual(channel[row], {"key": "stock_rpm", "units": "RPM"})
         for axis, column in (("00014114", "ffff1980"), ("00018ac6", "ffff1d0e")):
             with self.subTest(axis=axis):
                 record = self.axes[axis]
@@ -1186,8 +1159,20 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
         self.assertEqual(
             [u16(rom, address) for address in range(0x3E5BE, 0x3E5DA, 2)],
             [
-                0xC568, 0xE2FF, 0x622D, 0x660D, 0xC569, 0x4608, 0x650D,
-                0x3626, 0x8F01, 0x4508, 0x6623, 0x3526, 0x8900, 0x6253,
+                0xC568,
+                0xE2FF,
+                0x622D,
+                0x660D,
+                0xC569,
+                0x4608,
+                0x650D,
+                0x3626,
+                0x8F01,
+                0x4508,
+                0x6623,
+                0x3526,
+                0x8900,
+                0x6253,
             ],
         )  # mov.w @(0xd0,gbr),r0 ... cmp/hi r2,r5; bt; mov r5,r2
         self.assertEqual(0xFFFF277E + 0xD0, 0xFFFF284E)
@@ -1200,9 +1185,24 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
         self.assertEqual(
             [u16(rom, address) for address in range(0x3E5E4, 0x3E608, 2)],
             [
-                0x64B3, 0x4C0B, 0x65D3, 0x66ED, 0x81F4, 0x64B3, 0x4C0B,
-                0x65D3, 0x6203, 0x85F4, 0x622D, 0x64D3, 0x670D, 0x65B3,
-                0x372C, 0x4701, 0x4C0B, 0x667D,
+                0x64B3,
+                0x4C0B,
+                0x65D3,
+                0x66ED,
+                0x81F4,
+                0x64B3,
+                0x4C0B,
+                0x65D3,
+                0x6203,
+                0x85F4,
+                0x622D,
+                0x64D3,
+                0x670D,
+                0x65B3,
+                0x372C,
+                0x4701,
+                0x4C0B,
+                0x667D,
             ],
         )  # mov r11,r4; jsr @r12; mov r13,r5 ... add r2,r7; shlr r7; jsr @r12
         # ffff3f7c = the coordinate divided by four.
@@ -1277,8 +1277,17 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
         self.assertEqual(
             [u16(rom, address) for address in range(0x54EC0, 0x54ED6, 2)],
             [
-                0x622D, 0x0627, 0x021A, 0x6629, 0xE2FF, 0x666F, 0x622C,
-                0x3626, 0x8B00, 0x6623, 0x6263,
+                0x622D,
+                0x0627,
+                0x021A,
+                0x6629,
+                0xE2FF,
+                0x666F,
+                0x622C,
+                0x3626,
+                0x8B00,
+                0x6623,
+                0x6263,
             ],
         )  # extu.w r2,r2; mul.l r2,r6 ... cmp/hi r2,r6; bf; mov r2,r6
         self.assertEqual(mov_l_literal(rom, 0x54ED6), 0xFFFF28F8)  # r6
@@ -1294,9 +1303,7 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
         self.assertEqual(round(Fraction(200 * 100, 255), 1), Fraction("78.4"))
         stored = [u16(self.rom, 0x155A0 + 2 * index) for index in range(32)]
         self.assertEqual((stored[0], stored[-1]), (0, 3172))
-        self.assertEqual(
-            self.rom[0x155A0:0x155E0], self.rom[0x190D0:0x19110]
-        )
+        self.assertEqual(self.rom[0x155A0:0x155E0], self.rom[0x190D0:0x19110])
         for table, conf in (("000155a0", "code"), ("000190d0", "candidate")):
             for ledger in (self.axes, self.findings):
                 with self.subTest(table=table, ledger=ledger is self.axes):

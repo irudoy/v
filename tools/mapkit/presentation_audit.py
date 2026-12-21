@@ -95,9 +95,7 @@ def _validate_visible_name(name, context):
         raise ValueError(f"{context}: visible name contains a storage address")
     for fragment in VISIBLE_NAME_FRAGMENTS:
         if fragment in name:
-            raise ValueError(
-                f"{context}: visible name contains presentation detail {fragment!r}"
-            )
+            raise ValueError(f"{context}: visible name contains presentation detail {fragment!r}")
 
 
 def audit(path=DEFAULT_SOURCE):
@@ -155,9 +153,7 @@ def audit(path=DEFAULT_SOURCE):
         if family.name != presentation["name"]:
             raise ValueError(f"{family.key}: manifest and editor names differ")
 
-    categories = Counter(
-        presentation["category"] for presentation in visible.values()
-    )
+    categories = Counter(presentation["category"] for presentation in visible.values())
     return AuditReport(
         canonical_table_count=len(tables),
         visible_table_count=len(visible),
@@ -189,9 +185,7 @@ def render_text(report):
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(
-        description="Audit JK08A editor presentation and visibility"
-    )
+    parser = argparse.ArgumentParser(description="Audit JK08A editor presentation and visibility")
     parser.add_argument("--source", type=Path, default=DEFAULT_SOURCE)
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument(

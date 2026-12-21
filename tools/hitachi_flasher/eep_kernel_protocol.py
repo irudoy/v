@@ -228,20 +228,29 @@ class EepKernelClient:
         if not (1 <= length <= EEP_READ_CHUNK_MAX):
             raise ValueError(f"read chunk length must be 1..{EEP_READ_CHUNK_MAX}, got {length}")
         if addr < 0 or addr + length > EEP_TOTAL_SIZE:
-            raise ValueError(f"read range [0x{addr:04X}, 0x{addr + length:04X}) exceeds {EEP_TOTAL_SIZE}")
+            raise ValueError(
+                f"read range [0x{addr:04X}, 0x{addr + length:04X}) exceeds {EEP_TOTAL_SIZE}"
+            )
         req = struct.pack(">BBH", EEP_CMD_READ_CHUNK, length, addr)
         last_err: Exception | None = None
         for attempt in range(self.max_retries + 1):
             try:
                 resp = self.request(req)
                 if len(resp) < 2 + length or resp[1] != length:
-                    raise EepKernelError(f"malformed READ_CHUNK response at 0x{addr:04X}: {resp.hex()}")
+                    raise EepKernelError(
+                        f"malformed READ_CHUNK response at 0x{addr:04X}: {resp.hex()}"
+                    )
                 return resp[2 : 2 + length]
             except TransportTimeoutError as exc:
                 last_err = exc
                 if attempt >= self.max_retries:
                     break
-                log.warning("EEPROM READ_CHUNK timeout retry %d/%d at 0x%04X", attempt + 1, self.max_retries, addr)
+                log.warning(
+                    "EEPROM READ_CHUNK timeout retry %d/%d at 0x%04X",
+                    attempt + 1,
+                    self.max_retries,
+                    addr,
+                )
                 self.flush()
         raise EepKernelError(f"READ_CHUNK failed at 0x{addr:04X}: {last_err}") from last_err
 
@@ -375,7 +384,9 @@ class EepKernelClient:
         crc_host = crc16_ccitt_reflected(data)
         crc_ecu = self.crc16_mem(start_addr, rom_size)
         if crc_host != crc_ecu:
-            log.error("RAM-kernel ROM read CRC-16 mismatch: host=0x%04X ecu=0x%04X", crc_host, crc_ecu)
+            log.error(
+                "RAM-kernel ROM read CRC-16 mismatch: host=0x%04X ecu=0x%04X", crc_host, crc_ecu
+            )
             raise EepKernelError(
                 f"RAM-kernel ROM read CRC-16 mismatch: host=0x{crc_host:04X} != ecu=0x{crc_ecu:04X}"
             )
@@ -417,7 +428,9 @@ class EepKernelClient:
             addr += step
             log.debug("EEPROM read 0x%04X/%04X", addr, EEP_TOTAL_SIZE)
             if on_progress is not None:
-                on_progress(addr, EEP_TOTAL_SIZE, f"Reading EEPROM 0x{addr:04X}/{EEP_TOTAL_SIZE:04X}")
+                on_progress(
+                    addr, EEP_TOTAL_SIZE, f"Reading EEPROM 0x{addr:04X}/{EEP_TOTAL_SIZE:04X}"
+                )
         data = bytes(out)
         crc_host = crc16_ccitt_reflected(data)
         crc_ecu = self.crc16_range(0, EEP_TOTAL_SIZE)
@@ -467,7 +480,9 @@ class EepKernelClient:
                 try:
                     resp = self.request(req)
                     if len(resp) < 4 or resp[1] != 0 or resp[2] != off or resp[3] != step:
-                        raise EepKernelError(f"malformed STAGE_PAGE response at off={off}: {resp.hex()}")
+                        raise EepKernelError(
+                            f"malformed STAGE_PAGE response at off={off}: {resp.hex()}"
+                        )
                     last_err = None
                     break
                 except TransportTimeoutError as exc:
@@ -484,17 +499,16 @@ class EepKernelClient:
         length = len(raw)
         if not (1 <= length <= EEP_PAGE_SIZE):
             raise ValueError(f"commit length must be 1..{EEP_PAGE_SIZE}, got {length}")
-        if addr < 0 or addr + length > EEP_TOTAL_SIZE or (addr & (EEP_PAGE_SIZE - 1)) + length > EEP_PAGE_SIZE:
+        if (
+            addr < 0
+            or addr + length > EEP_TOTAL_SIZE
+            or (addr & (EEP_PAGE_SIZE - 1)) + length > EEP_PAGE_SIZE
+        ):
             raise ValueError(f"commit [0x{addr:04X}, +0x{length:X}) violates 32-byte page boundary")
         crc = compute_commit_crc16(addr, raw)
         req = struct.pack(">BBHH", EEP_CMD_COMMIT_PAGE, length, addr, crc)
         resp = self.request(req, timeout_s=max(self.timeout_s, 3.0))
-        if (
-            len(resp) < 6
-            or resp[1] != 0
-            or ((resp[2] << 8) | resp[3]) != addr
-            or resp[4] != length
-        ):
+        if len(resp) < 6 or resp[1] != 0 or ((resp[2] << 8) | resp[3]) != addr or resp[4] != length:
             raise EepKernelError(f"malformed COMMIT_PAGE response at 0x{addr:04X}: {resp.hex()}")
         return resp[5]
 
@@ -509,20 +523,26 @@ class EepKernelClient:
         """Write a 4096-byte EEPROM image page-by-page with immediate read-back and full CRC-16 verify."""
         target = bytes(image)
         if len(target) != EEP_TOTAL_SIZE:
-            raise ValueError(f"EEPROM image must be exactly {EEP_TOTAL_SIZE} bytes, got {len(target)}")
+            raise ValueError(
+                f"EEPROM image must be exactly {EEP_TOTAL_SIZE} bytes, got {len(target)}"
+            )
         t0 = self._clock()
         baseline: bytes | None = None
         if current_image is not None:
             baseline = bytes(current_image)
             if len(baseline) != EEP_TOTAL_SIZE:
-                raise ValueError(f"current_image must be {EEP_TOTAL_SIZE} bytes, got {len(baseline)}")
+                raise ValueError(
+                    f"current_image must be {EEP_TOTAL_SIZE} bytes, got {len(baseline)}"
+                )
         elif only_changed_pages:
             baseline = self.read_all().data
 
         pages_written = 0
         pages_skipped = 0
         bytes_written = 0
-        log.info("Starting EEPROM write (%d B, only_changed=%s)", EEP_TOTAL_SIZE, only_changed_pages)
+        log.info(
+            "Starting EEPROM write (%d B, only_changed=%s)", EEP_TOTAL_SIZE, only_changed_pages
+        )
 
         armed = self.arm_write(enable=True)
         if not armed:
@@ -560,7 +580,9 @@ class EepKernelClient:
         want_crc = crc16_ccitt_reflected(target)
         got_crc = self.crc16_range(0, EEP_TOTAL_SIZE)
         if got_crc != want_crc:
-            log.error("Post-write EEPROM CRC-16 mismatch: ecu=0x%04X want=0x%04X", got_crc, want_crc)
+            log.error(
+                "Post-write EEPROM CRC-16 mismatch: ecu=0x%04X want=0x%04X", got_crc, want_crc
+            )
             raise EepKernelError(
                 f"post-write full EEPROM CRC-16 mismatch: ecu=0x{got_crc:04X} != expected=0x{want_crc:04X}"
             )

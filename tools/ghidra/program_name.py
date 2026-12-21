@@ -12,6 +12,7 @@ Usage:
 Prints "<program>\t<sha256 of the registered image>", and with --cache-key a
 third field: the key of the outputs that decompile.sh keeps for the program.
 """
+
 import argparse
 import hashlib
 import os
@@ -74,8 +75,11 @@ def cache_key(rom_key, program, image_sha256, root=ROOT):
     invalidate cached outputs when their acceptance contract changes."""
     from kb import repo
 
-    parts = [f"ghidra={repo.ghidra_version(root)}", f"program={program}",
-             f"image={image_sha256[:16]}"]
+    parts = [
+        f"ghidra={repo.ghidra_version(root)}",
+        f"program={program}",
+        f"image={image_sha256[:16]}",
+    ]
     for layout in repo.layouts(root).values():
         if layout.image != rom_key:
             continue
@@ -86,11 +90,18 @@ def cache_key(rom_key, program, image_sha256, root=ROOT):
         if names.is_file():
             parts.append(f"names={repo.sha256_file(names)[:16]}")
         from kb import ghidra_preparation as preparation
+
         prepared = preparation.plan(layout.id, root)
         if prepared is not None:
             parts.append(f"preparation={prepared.digest}")
-    for name in ("decompile.py", "decompile.sh", "program_name.py",
-                 "ProgramSha256.java", "DecompileFuncs.java", "DumpFuncListing.java"):
+    for name in (
+        "decompile.py",
+        "decompile.sh",
+        "program_name.py",
+        "ProgramSha256.java",
+        "DecompileFuncs.java",
+        "DumpFuncListing.java",
+    ):
         path = root / "tools/ghidra" / name
         if path.is_file():
             parts.append(f"code.{name}={repo.sha256_file(path)[:16]}")
@@ -102,20 +113,20 @@ def main(argv=None):
 
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("rom")
-    parser.add_argument("--project-dir",
-                        default=os.path.expanduser("~/tools/ghidra-projects"))
+    parser.add_argument("--project-dir", default=os.path.expanduser("~/tools/ghidra-projects"))
     parser.add_argument("--project-name", default="vq-hr")
     parser.add_argument("--program", default="")
-    parser.add_argument("--cache-key", action="store_true",
-                        help="also print the key of the decompile.sh outputs")
+    parser.add_argument(
+        "--cache-key", action="store_true", help="also print the key of the decompile.sh outputs"
+    )
     args = parser.parse_args(argv)
 
     image = rom.load(args.rom)
     sha256 = hashlib.sha256(bytes(image.data)).hexdigest()
     try:
         program = args.program or resolve(
-            args.rom, os.path.basename(image.path),
-            read_index(args.project_dir, args.project_name))
+            args.rom, os.path.basename(image.path), read_index(args.project_dir, args.project_name)
+        )
     except LookupError as error:
         print(error, file=sys.stderr)
         return 1

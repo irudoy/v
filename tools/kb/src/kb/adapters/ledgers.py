@@ -51,9 +51,15 @@ def _dtc_decoder(root):
 
 
 def inputs(root):
-    return [path.as_posix()
-            for path in (*PATHS.values(), curated.DIRECTORY / "7mfk.csv",
-                         DTC_DECODER, _dtc_decoder(root).LAYOUTS)]
+    return [
+        path.as_posix()
+        for path in (
+            *PATHS.values(),
+            curated.DIRECTORY / "7mfk.csv",
+            DTC_DECODER,
+            _dtc_decoder(root).LAYOUTS,
+        )
+    ]
 
 
 def rows(root, name, overlay=None):
@@ -104,14 +110,18 @@ def declare(b, root):
     src = PATHS["funcs"].as_posix()
     for row in rows(root, "funcs", b.overlay):
         key = b.symbol(LAYOUT, "fn", _address(row["addr"]), src)
-        b.props(key, {
-            "role": row["role"],
-            "summary": row["semantics"],
-            "contract": row["contract"],
-            "contract_level": _level(row["contract_conf"]),
-            "level": _level(row["confidence"]),
-            "note": row["note"],
-        }, src)
+        b.props(
+            key,
+            {
+                "role": row["role"],
+                "summary": row["semantics"],
+                "contract": row["contract"],
+                "contract_level": _level(row["contract_conf"]),
+                "level": _level(row["confidence"]),
+                "note": row["note"],
+            },
+            src,
+        )
         record(key, row, ("evidence", "contract_evidence"), src)
 
     src = PATHS["vars"].as_posix()
@@ -123,31 +133,39 @@ def declare(b, root):
             b.issue("symbols", src, row["addr"], "a variable outside RAM and the peripherals")
             continue
         key = b.symbol(LAYOUT, kind, address, src)
-        b.props(key, {
-            "summary": row["semantics"],
-            "level": _level(row["confidence"]),
-            "note": row["note"],
-        }, src)
+        b.props(
+            key,
+            {
+                "summary": row["semantics"],
+                "level": _level(row["confidence"]),
+                "note": row["note"],
+            },
+            src,
+        )
         units.append((key, row["units"], src))
         record(key, row, ("evidence",), src)
 
     src = PATHS["findings"].as_posix()
     for row in rows(root, "findings", b.overlay):
         key = b.symbol(LAYOUT, "tbl", _address(row["addr"]), src)
-        b.props(key, {
-            "access": row["family"] or "explicit",
-            "cols": _integer(row["width"]),
-            "rows": _integer(row["height"]),
-            "storage": vocab.storage(row["storagetype"]),
-            "role": row["role"],
-            "level": _level(row["confidence"]),
-            "summary": row["semantics"],
-            "unit": row["units"],
-            "scale": row["scale_expr"],
-            "to_raw": row["to_byte"],
-            "scale_level": _level(row["scale_conf"]),
-            "note": row["note"],
-        }, src)
+        b.props(
+            key,
+            {
+                "access": row["family"] or "explicit",
+                "cols": _integer(row["width"]),
+                "rows": _integer(row["height"]),
+                "storage": vocab.storage(row["storagetype"]),
+                "role": row["role"],
+                "level": _level(row["confidence"]),
+                "summary": row["semantics"],
+                "unit": row["units"],
+                "scale": row["scale_expr"],
+                "to_raw": row["to_byte"],
+                "scale_level": _level(row["scale_conf"]),
+                "note": row["note"],
+            },
+            src,
+        )
         record(key, row, ("evidence", "scale_evidence"), src)
         if row["accessor"]:
             pending.append((key, "accessor", _address(row["accessor"]), src))
@@ -157,15 +175,19 @@ def declare(b, root):
         address = _address(row["addr"])
         call = native.census_call(LAYOUT, root, {address})
         key = b.symbol(LAYOUT, "axis", address, src, evidence=[call] if call else [])
-        b.props(key, {
-            "quantity": row["kind"],
-            "unit": row["units"],
-            "scale": row["scale_expr"],
-            "to_raw": row["to_byte"],
-            "scale_level": _level(row["scale_conf"]),
-            "level": "code" if call else "candidate",
-            "note": row["note"],
-        }, src)
+        b.props(
+            key,
+            {
+                "quantity": row["kind"],
+                "unit": row["units"],
+                "scale": row["scale_expr"],
+                "to_raw": row["to_byte"],
+                "scale_level": _level(row["scale_conf"]),
+                "level": "code" if call else "candidate",
+                "note": row["note"],
+            },
+            src,
+        )
         record(key, row, ("scale_evidence",), src)
 
     src = PATHS["dtc"].as_posix()
@@ -183,17 +205,27 @@ def declare(b, root):
         except dtc_projection.DtcProjectionError as error:
             b.issue("schema", src, f"index {row.get('index', '')}", str(error))
             continue
-        key = b.symbol(LAYOUT, "dtc", _address(row["record_addr"]), src, props={
-            "index": index,
-            "attribute": row["attribute_addr"],
-        })
-        b.props(key, {
-            "code": row["dtc"],
-            "group": row["group"],
-            "disabled": row["disabled_attribute"],
-            "level": _level(row["confidence"]),
-            "title": row["note"],
-        }, src)
+        key = b.symbol(
+            LAYOUT,
+            "dtc",
+            _address(row["record_addr"]),
+            src,
+            props={
+                "index": index,
+                "attribute": row["attribute_addr"],
+            },
+        )
+        b.props(
+            key,
+            {
+                "code": row["dtc"],
+                "group": row["group"],
+                "disabled": row["disabled_attribute"],
+                "level": _level(row["confidence"]),
+                "title": row["note"],
+            },
+            src,
+        )
         record(key, row, ("evidence",), src, typed=True)
 
     src = PATHS["diagnostic-bindings"].as_posix()
@@ -258,8 +290,15 @@ def relate(b, root):
             if to is None:
                 b.issue("references", src, binding["id"], f"{token.text}: no symbol")
                 continue
-            binding["evidence"].append({"kind": "trace", "to": to, "relies": token.relies,
-                                        "note": token.role, "legacy": token.text})
+            binding["evidence"].append(
+                {
+                    "kind": "trace",
+                    "to": to,
+                    "relies": token.relies,
+                    "note": token.role,
+                    "legacy": token.text,
+                }
+            )
             continue
         key, token, supports, src = entry
         relate_token(b, key, token, supports, src)
@@ -270,14 +309,30 @@ def relate_token(b, row, token, supports, src):
     role = token.role
     to = b.resolve(row.layout, token.address, tokens.TARGET_KINDS[role], src)
     if to is None:
-        b.issue("references", src, row.key,
-                f"{token.text}: no symbol of kind {'/'.join(tokens.TARGET_KINDS[role])} "
-                f"at {row.layout}:{token.address:08x}")
+        b.issue(
+            "references",
+            src,
+            row.key,
+            f"{token.text}: no symbol of kind {'/'.join(tokens.TARGET_KINDS[role])} "
+            f"at {row.layout}:{token.address:08x}",
+        )
         return
     if role == "trace":
-        b.symbol(row.layout, row.kind, row.address, src, evidence=[
-            {"kind": "trace", "supports": supports, "to": to, "relies": token.relies,
-             "legacy": token.text}])
+        b.symbol(
+            row.layout,
+            row.kind,
+            row.address,
+            src,
+            evidence=[
+                {
+                    "kind": "trace",
+                    "supports": supports,
+                    "to": to,
+                    "relies": token.relies,
+                    "legacy": token.text,
+                }
+            ],
+        )
         return
     owner, type_, target, stated, props = dependency(row, to, token, supports, b.row_tokens)
     b.link(owner, type_, target, src, props=props, stated=stated)

@@ -14,8 +14,9 @@ from kb import match
 def evidence(tmp_path):
     path = tmp_path / "evidence.py"
     path.write_text("def test_first():\n    return True\n", encoding="utf-8")
-    context = SimpleNamespace(model=SimpleNamespace(root=tmp_path),
-                              item={"path": path.name, "key": "test_first"})
+    context = SimpleNamespace(
+        model=SimpleNamespace(root=tmp_path), item={"path": path.name, "key": "test_first"}
+    )
     return path, context
 
 
@@ -82,8 +83,10 @@ def test_unchanged_bytes_reuse_one_parse_and_keep_read_dependencies(evidence, mo
     finally:
         sys.setprofile(held)
     assert isinstance(first, frozenset)
-    assert parsed == [("def test_first():\n    return True\n", str(path)),
-                      (path.read_text(encoding="utf-8"), str(path))]
+    assert parsed == [
+        ("def test_first():\n    return True\n", str(path)),
+        (path.read_text(encoding="utf-8"), str(path)),
+    ]
     assert path.name in match.READ
 
 
@@ -119,8 +122,9 @@ def test_changed_ast_reader_owns_its_preparation(evidence, monkeypatch, reader):
 
 @pytest.mark.parametrize("reader", ["parse", "walk"])
 @pytest.mark.parametrize("hashable", [True, False])
-def test_stateful_custom_reader_executes_directly_without_hashing(evidence, monkeypatch,
-                                                                reader, hashable):
+def test_stateful_custom_reader_executes_directly_without_hashing(
+    evidence, monkeypatch, reader, hashable
+):
     _, context = evidence
     assert match._verify_test(context) is None
     info = match._functions_from_source.cache_info()
@@ -157,8 +161,7 @@ def test_cache_retention_is_bounded_and_large_sources_execute_directly(evidence,
     info = match._functions_from_source.cache_info()
     assert info.maxsize == match._TEST_FUNCTION_CACHE_ENTRIES
     assert info.currsize <= info.maxsize
-    source = ("#" * match._TEST_FUNCTION_SOURCE_BYTES + "\n"
-              "def test_large():\n    pass\n")
+    source = "#" * match._TEST_FUNCTION_SOURCE_BYTES + "\ndef test_large():\n    pass\n"
     path.write_text(source, encoding="utf-8")
     context.item["key"] = "test_large"
     original = ast.parse
@@ -188,6 +191,9 @@ def test_identical_source_at_other_paths_keeps_diagnostic_filename(evidence):
 
 def test_async_nested_and_method_definitions_keep_ast_walk_scope(evidence):
     path, _ = evidence
-    path.write_text("def outer():\n    async def inner():\n        pass\n"
-                    "class Example:\n    def method(self):\n        pass\n", encoding="utf-8")
+    path.write_text(
+        "def outer():\n    async def inner():\n        pass\n"
+        "class Example:\n    def method(self):\n        pass\n",
+        encoding="utf-8",
+    )
     assert match._functions_of(path) == frozenset({"outer", "inner", "method"})

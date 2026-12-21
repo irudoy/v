@@ -60,8 +60,7 @@ def current_bindings(
     schema_path: Path = recording.DEFAULT_SCHEMA,
 ) -> dict[str, recording.FieldBinding]:
     return {
-        match_key(binding.spec.name): binding
-        for binding in recording.build_bindings(schema_path)
+        match_key(binding.spec.name): binding for binding in recording.build_bindings(schema_path)
     }
 
 
@@ -75,13 +74,9 @@ def restamp(
     mlvlg.validate_mlg(path)
     bindings = current_bindings(schema_path)
     data = bytearray(path.read_bytes())
-    field_count = struct.unpack(
-        ">H", data[22 : mlvlg.MLG_HEADER_SIZE]
-    )[0]
+    field_count = struct.unpack(">H", data[22 : mlvlg.MLG_HEADER_SIZE])[0]
     fields = [
-        mlvlg.decode_field(
-            bytes(data[start : start + mlvlg.MLG_FIELD_SIZE])
-        )
+        mlvlg.decode_field(bytes(data[start : start + mlvlg.MLG_FIELD_SIZE]))
         for start in range(
             mlvlg.MLG_HEADER_SIZE,
             mlvlg.MLG_HEADER_SIZE + field_count * mlvlg.MLG_FIELD_SIZE,
@@ -152,9 +147,7 @@ def _format_change(change: FieldChange) -> str:
     if before.category != after.category:
         parts.append(f"category {before.category!r} -> {after.category!r}")
     if before.display_style != after.display_style:
-        parts.append(
-            f"style {before.display_style} -> {after.display_style}"
-        )
+        parts.append(f"style {before.display_style} -> {after.display_style}")
     return f"  [{change.index:2d}] {after.name}: " + ", ".join(parts)
 
 
@@ -185,16 +178,12 @@ def main(argv=None) -> int:
             if not summary.changed:
                 state = "unchanged"
             print(
-                f"{summary.path}: {state}, {len(summary.changed)} of "
-                f"{summary.fields} descriptors"
+                f"{summary.path}: {state}, {len(summary.changed)} of {summary.fields} descriptors"
             )
             for change in summary.changed:
                 print(_format_change(change))
             if summary.unmatched:
-                print(
-                    "  undeclared channels kept as recorded: "
-                    + ", ".join(summary.unmatched)
-                )
+                print("  undeclared channels kept as recorded: " + ", ".join(summary.unmatched))
     except (mlvlg.MlvlgError, OSError, ValueError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1

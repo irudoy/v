@@ -30,13 +30,13 @@ def inputs(root=repo.ROOT):
     layout, and the images of the catalog."""
     found = set(compile.inputs(root))
     from kb import compatibility
+
     found.update(compatibility.FRAMEWORK)
     for layout_id, layout in repo.layouts(root).items():
         if not repo.has_l0(layout):
             continue
         base = root / repo.L0 / layout_id
-        found.update(path.relative_to(root).as_posix()
-                     for path in base.iterdir() if path.is_file())
+        found.update(path.relative_to(root).as_posix() for path in base.iterdir() if path.is_file())
     for image in repo.images(root).values():
         found.add(image.path.relative_to(root).as_posix())
     return sorted(found)
@@ -61,8 +61,13 @@ class Hashes:
         except FileNotFoundError:
             return ABSENT
         entry = self.entries.get(path)
-        if (entry and len(entry) == 4 and entry[0] == stat.st_size
-                and entry[1] == stat.st_mtime_ns and entry[3] == stat.st_ctime_ns):
+        if (
+            entry
+            and len(entry) == 4
+            and entry[0] == stat.st_size
+            and entry[1] == stat.st_mtime_ns
+            and entry[3] == stat.st_ctime_ns
+        ):
             return entry[2]
         digest = blob(full.read_bytes())
         self.entries[path] = [stat.st_size, stat.st_mtime_ns, digest, stat.st_ctime_ns]
@@ -106,6 +111,7 @@ def catalog_blob(root=repo.ROOT):
 
 def compute(root=repo.ROOT):
     from kb import publication
+
     publication.require_clean(root)
     hashes = Hashes(root)
     catalog_path = repo.CATALOG.as_posix()
@@ -144,4 +150,6 @@ def head(root=repo.ROOT):
 
 def dirty(fingerprint, blobs):
     """Input paths whose working-tree content differs from HEAD."""
-    return sorted(path for path, value in fingerprint.blobs.items() if blobs.get(path, ABSENT) != value)
+    return sorted(
+        path for path, value in fingerprint.blobs.items() if blobs.get(path, ABSENT) != value
+    )

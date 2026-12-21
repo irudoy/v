@@ -45,9 +45,7 @@ RUNTIME_MAGIC_HEADERS = (
     b"TEL3",
 )
 
-PROFILE_REQUIRED_ROOT_KEYS = frozenset(
-    ("schema_version", "rom", "name", "launch_control")
-)
+PROFILE_REQUIRED_ROOT_KEYS = frozenset(("schema_version", "rom", "name", "launch_control"))
 PROFILE_OPTIONAL_ROOT_KEYS = frozenset(
     ("can_telemetry", "map_switching", "rotational_idle", "live_tuning")
 )
@@ -69,14 +67,16 @@ MAP_SWITCHING_EEPROM_KEYS = (
     "eeprom_wip_timeout_ticks",
     "eeprom_max_retries",
 )
-MAP_SWITCHING_PROFILE_KEYS = frozenset((
-    "ascd_enabled",
-    "cruise_free_enabled",
-    "tach_allowed",
-    "mil_enabled",
-    *MAP_SWITCHING_INTEGER_KEYS,
-    *MAP_SWITCHING_EEPROM_KEYS,
-))
+MAP_SWITCHING_PROFILE_KEYS = frozenset(
+    (
+        "ascd_enabled",
+        "cruise_free_enabled",
+        "tach_allowed",
+        "mil_enabled",
+        *MAP_SWITCHING_INTEGER_KEYS,
+        *MAP_SWITCHING_EEPROM_KEYS,
+    )
+)
 LAUNCH_CONTROL_INTEGER_KEYS = (
     "coolant_min",
     "coolant_max",
@@ -110,18 +110,18 @@ LAUNCH_CONTROL_SLOT_KEYS = (
     "rolling_trim",
     "floor_command",
 )
-LAUNCH_CONTROL_PROFILE_KEYS = frozenset((
-    "stationary_enabled_maps",
-    "rolling_enabled_maps",
-    *LAUNCH_CONTROL_INTEGER_KEYS,
-    *LAUNCH_CONTROL_SLOT_KEYS,
-))
+LAUNCH_CONTROL_PROFILE_KEYS = frozenset(
+    (
+        "stationary_enabled_maps",
+        "rolling_enabled_maps",
+        *LAUNCH_CONTROL_INTEGER_KEYS,
+        *LAUNCH_CONTROL_SLOT_KEYS,
+    )
+)
 TRIM_TABLE_ADDRESS = launch_control_compose.TRIM_TABLE_ADDRESS
 TRIM_AXIS_ADDRESS = launch_control_compose.TRIM_AXIS_ADDRESS
 TRIM_POINTS = launch_control_compose.TRIM_POINTS
-TELEMETRY_PROFILE_KEYS = frozenset(
-    ("enabled", "can_id", "tick_divisor")
-)
+TELEMETRY_PROFILE_KEYS = frozenset(("enabled", "can_id", "tick_divisor"))
 ROTATIONAL_IDLE_INTEGER_KEYS = (
     "q_max",
     "kp_q8",
@@ -132,15 +132,19 @@ ROTATIONAL_IDLE_SLOT_KEYS = (
     "air_add_native",
     "fixed_ign_cmd",
 )
-ROTATIONAL_IDLE_PROFILE_KEYS = frozenset((
-    "enabled_maps",
-    *ROTATIONAL_IDLE_INTEGER_KEYS,
-    *ROTATIONAL_IDLE_SLOT_KEYS,
-))
-LIVE_TUNING_PROFILE_KEYS = frozenset((
-    "build_fingerprint",
-    "session_key",
-))
+ROTATIONAL_IDLE_PROFILE_KEYS = frozenset(
+    (
+        "enabled_maps",
+        *ROTATIONAL_IDLE_INTEGER_KEYS,
+        *ROTATIONAL_IDLE_SLOT_KEYS,
+    )
+)
+LIVE_TUNING_PROFILE_KEYS = frozenset(
+    (
+        "build_fingerprint",
+        "session_key",
+    )
+)
 
 
 class BuildError(ValueError):
@@ -206,9 +210,7 @@ class Profile:
 
     def __post_init__(self):
         if self.live_tuning is None:
-            object.__setattr__(
-                self, "live_tuning", _default_live_tuning_for_scope(self.rom)
-            )
+            object.__setattr__(self, "live_tuning", _default_live_tuning_for_scope(self.rom))
 
 
 @dataclass(frozen=True)
@@ -275,10 +277,7 @@ def _series_context(rom=CANONICAL_ROM):
 
     rom = str(rom).upper()
     family_key = next(
-        (
-            key for key, row in families.items()
-            if rom in row.get("members", ())
-        ),
+        (key for key, row in families.items() if rom in row.get("members", ())),
         None,
     )
     family = families.get(family_key)
@@ -335,18 +334,17 @@ def _series_context(rom=CANONICAL_ROM):
             "members": runtime_targets.SH7058_JK78C_ROMS,
         },
     }.get(family_key)
-    if expected is None or any((
-        family.get("kind") != expected["kind"],
-        family.get("canonical") != expected["canonical"],
-        family.get("mcu") != expected["mcu"],
-        family.get("flash_size") != expected["flash_size"],
-        family.get("same_address_inheritance")
-        is not expected["same_address_inheritance"],
-        members != expected["members"],
-    )):
-        raise BuildError(
-            "ROM family registry differs from the locked builder contract"
+    if expected is None or any(
+        (
+            family.get("kind") != expected["kind"],
+            family.get("canonical") != expected["canonical"],
+            family.get("mcu") != expected["mcu"],
+            family.get("flash_size") != expected["flash_size"],
+            family.get("same_address_inheritance") is not expected["same_address_inheritance"],
+            members != expected["members"],
         )
+    ):
+        raise BuildError("ROM family registry differs from the locked builder contract")
     return SeriesContext(
         key=family_key,
         canonical_rom=expected["canonical"],
@@ -362,9 +360,7 @@ def _require_exact_keys(table, expected, context):
     if actual != set(expected):
         missing = sorted(set(expected) - actual)
         extra = sorted(actual - set(expected))
-        raise BuildError(
-            f"{context}: fields differ; missing={missing}; extra={extra}"
-        )
+        raise BuildError(f"{context}: fields differ; missing={missing}; extra={extra}")
 
 
 def efficiency_table(image):
@@ -380,9 +376,7 @@ def write_efficiency_table(data, layout, image=None):
     """Write E derived from F of ``image`` (default ``data``) into the
     efficiency span of ``layout`` and return the written offsets."""
     span = layout.efficiency
-    data[span.start : span.end] = efficiency_table(
-        data if image is None else image
-    ).to_bytes()
+    data[span.start : span.end] = efficiency_table(data if image is None else image).to_bytes()
     return frozenset(range(span.start, span.end))
 
 
@@ -390,9 +384,7 @@ def _slot_values(values, key, path, default=0):
     value = values.get(key, default)
     if isinstance(value, list):
         if len(value) != launch_control.SLOT_COUNT:
-            raise BuildError(
-                f"{path}: {key} must hold {launch_control.SLOT_COUNT} values"
-            )
+            raise BuildError(f"{path}: {key} must hold {launch_control.SLOT_COUNT} values")
         return tuple(_require_integer(item, key) for item in value)
     return (_require_integer(value, key),) * launch_control.SLOT_COUNT
 
@@ -426,13 +418,14 @@ def builtin_profile(rom=ROM_SERIES):
 
 
 def _range_offsets(ranges):
-    return set(chain.from_iterable(
-        range(item.start, item.end) for item in ranges
-    ))
+    return set(chain.from_iterable(range(item.start, item.end) for item in ranges))
 
 
 def _component_ranges(
-    map_layout, launch_layout, telemetry_layout=None, ri_layout=None,
+    map_layout,
+    launch_layout,
+    telemetry_layout=None,
+    ri_layout=None,
     lt_layout=None,
 ):
     return (
@@ -447,36 +440,26 @@ def _component_ranges(
             if telemetry_layout is None
             else can_telemetry_compose.composition_write_ranges(telemetry_layout)
         )
-        + (
-            ()
-            if ri_layout is None
-            else rotational_idle_compose.composition_write_ranges(ri_layout)
-        )
-        + (
-            ()
-            if lt_layout is None
-            else live_tuning_compose.composition_write_ranges(lt_layout)
-        )
+        + (() if ri_layout is None else rotational_idle_compose.composition_write_ranges(ri_layout))
+        + (() if lt_layout is None else live_tuning_compose.composition_write_ranges(lt_layout))
     )
 
 
 def _component_offsets(
-    map_layout, launch_layout, telemetry_layout=None,
-    checksum_layout=None, ri_layout=None, lt_layout=None,
+    map_layout,
+    launch_layout,
+    telemetry_layout=None,
+    checksum_layout=None,
+    ri_layout=None,
+    lt_layout=None,
 ):
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     result = _range_offsets(
-        _component_ranges(
-            map_layout, launch_layout, telemetry_layout, ri_layout, lt_layout
-        )
+        _component_ranges(map_layout, launch_layout, telemetry_layout, ri_layout, lt_layout)
     )
-    overlap = result & set(
-        rom_checksums.checksum_byte_offsets(checksum_layout)
-    )
+    overlap = result & set(rom_checksums.checksum_byte_offsets(checksum_layout))
     if overlap:
-        raise BuildError(
-            f"component write set overlaps checksum field at {min(overlap):#x}"
-        )
+        raise BuildError(f"component write set overlaps checksum field at {min(overlap):#x}")
     return result
 
 
@@ -492,9 +475,7 @@ def _require_stock(source, source_name, target):
             "and move calibration with make rom-extract and make rom-calibrate"
         )
     try:
-        return rom_checksums.require_valid(
-            source, target.checksum_layout, source_name
-        )
+        return rom_checksums.require_valid(source, target.checksum_layout, source_name)
     except rom_checksums.ChecksumError as error:
         raise BuildError(str(error)) from error
 
@@ -515,10 +496,7 @@ def _rom_probes():
     _series_context("1ND0A")
     images = rom_homology.load_images()
     return {
-        rom: (
-            lambda source, rom=rom: _probe_rom(source, rom, images)
-        )
-        for rom in SUPPORTED_ROMS
+        rom: (lambda source, rom=rom: _probe_rom(source, rom, images)) for rom in SUPPORTED_ROMS
     }
 
 
@@ -531,9 +509,7 @@ def select_rom(source, selector=AUTO_ROM):
         raise BuildError("internal ROM probe registry differs from support list")
     if requested.lower() == AUTO_ROM:
         try:
-            matches = [
-                rom for rom, probe in probes.items() if probe(source)
-            ]
+            matches = [rom for rom, probe in probes.items() if probe(source)]
         except (OSError, ValueError) as error:
             raise BuildError(f"ROM series detection failed: {error}") from error
         if not matches:
@@ -542,32 +518,23 @@ def select_rom(source, selector=AUTO_ROM):
                 f"supported ROMs: {', '.join(SUPPORTED_ROMS)}"
             )
         if len(matches) != 1:
-            raise BuildError(
-                f"ROM series detection is ambiguous: {', '.join(matches)}"
-            )
+            raise BuildError(f"ROM series detection is ambiguous: {', '.join(matches)}")
         return matches[0], AUTO_ROM
 
     selected = requested.upper()
     if selected not in SUPPORTED_ROMS:
         raise BuildError(
-            f"unsupported ROM selector {selector!r}; supported ROMs: "
-            f"{', '.join(SUPPORTED_ROMS)}"
+            f"unsupported ROM selector {selector!r}; supported ROMs: {', '.join(SUPPORTED_ROMS)}"
         )
     return selected, "explicit"
 
 
-def _validate_preservation(
-    source, output, component_offsets, checksum_layout=None
-):
+def _validate_preservation(source, output, component_offsets, checksum_layout=None):
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
-    checksum_offsets = set(
-        rom_checksums.checksum_byte_offsets(checksum_layout)
-    )
+    checksum_offsets = set(rom_checksums.checksum_byte_offsets(checksum_layout))
     permitted = component_offsets | checksum_offsets
     changed = byte_diff.diff_offsets(source, output)
     outside = changed - permitted
     if outside:
-        raise BuildError(
-            f"final image changes undeclared input byte at {min(outside):#x}"
-        )
+        raise BuildError(f"final image changes undeclared input byte at {min(outside):#x}")
     return len(changed), len(permitted), len(changed & checksum_offsets)

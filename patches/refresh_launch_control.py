@@ -84,7 +84,9 @@ def main(argv=None):
         artifacts = {
             output: data,
             Path(str(output) + ".sha256"): f"{digest} *{output.name}\n".encode(),
-            Path(str(output) + ".md5"): f"{hashlib.md5(data).hexdigest()} *{output.name}\n".encode(),
+            Path(
+                str(output) + ".md5"
+            ): f"{hashlib.md5(data).hexdigest()} *{output.name}\n".encode(),
             Path(str(output) + ".manifest.json"): (json.dumps(manifest, indent=2) + "\n").encode(),
         }
         apply_map_switching._publish_artifacts(artifacts, output)

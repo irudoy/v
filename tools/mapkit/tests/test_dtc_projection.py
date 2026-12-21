@@ -60,8 +60,9 @@ ATTRIBUTE_ALPHABET = {"00a0", "0030", "00b0", "0020", "02a0", "0000"}
 
 @pytest.fixture(scope="module")
 def source():
-    return dtc_projection.read_registry(dtc_projection.SOURCE_ROM), \
-        romkit.load(dtc_projection.SOURCE_ROM).data
+    return dtc_projection.read_registry(dtc_projection.SOURCE_ROM), romkit.load(
+        dtc_projection.SOURCE_ROM
+    ).data
 
 
 def test_projected_roms_derives_active_non_inherited_targets_deterministically(tmp_path):
@@ -123,7 +124,9 @@ def test_canonical_evidence_accepts_0x_without_losing_leading_zeroes(source):
     prefixed = ";".join(token.replace("=", "=0x", 1) for token in row["evidence"].split(";"))
     tables = dtc_projection.canonical_tables()
     spans = dtc_projection.canonical_evidence(row, tables, len(data))
-    assert dtc_projection.canonical_evidence({**row, "evidence": prefixed}, tables, len(data)) == spans
+    assert (
+        dtc_projection.canonical_evidence({**row, "evidence": prefixed}, tables, len(data)) == spans
+    )
     assert [len(raw) for _, raw in spans] == [12, 4, 2]
 
 
@@ -133,13 +136,17 @@ def test_canonical_evidence_binds_spans_by_address_in_every_token_order(source):
     tables = dtc_projection.canonical_tables()
     expected = dtc_projection.canonical_evidence(row, tables, len(data))
     for parts in permutations(row["evidence"].split(";")):
-        assert dtc_projection.canonical_evidence(
-            {**row, "evidence": ";".join(parts)}, tables, len(data)) == expected
+        assert (
+            dtc_projection.canonical_evidence(
+                {**row, "evidence": ";".join(parts)}, tables, len(data)
+            )
+            == expected
+        )
     parts = row["evidence"].split(";")
     with pytest.raises(dtc_projection.DtcProjectionError, match="complete"):
         dtc_projection.canonical_evidence(
-            {**row, "evidence": ";".join([parts[0], parts[0], parts[2]])},
-            tables, len(data))
+            {**row, "evidence": ";".join([parts[0], parts[0], parts[2]])}, tables, len(data)
+        )
 
 
 @pytest.mark.parametrize("part", range(3))
@@ -160,12 +167,21 @@ def test_canonical_evidence_requires_every_complete_expected_span(part, mutation
         dtc_projection.canonical_evidence(row, dtc_projection.canonical_tables(), len(data))
 
 
-@pytest.mark.parametrize("changes", [
-    {"index": "-1"}, {"index": "297"}, {"index": "18"},
-    {"dtc": "P0430"}, {"dtc": "C0420"}, {"record_addr": "00019438"},
-    {"attribute_addr": "0001603c"}, {"stock_attribute": "00b0"},
-    {"stock_attribute": "a0"}, {"evidence": ""},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"index": "-1"},
+        {"index": "297"},
+        {"index": "18"},
+        {"dtc": "P0430"},
+        {"dtc": "C0420"},
+        {"record_addr": "00019438"},
+        {"attribute_addr": "0001603c"},
+        {"stock_attribute": "00b0"},
+        {"stock_attribute": "a0"},
+        {"evidence": ""},
+    ],
+)
 def test_inconsistent_canonical_rows_are_rejected(changes, source):
     rows, data = source
     row = next(row for row in rows if row["index"] == "17")
@@ -184,8 +200,11 @@ def test_canonical_evidence_decodes_the_full_packed_code(prefix, source):
     rows, data = source
     row = dict(next(row for row in rows if row["index"] == "17"))
     parts = row["evidence"].split(";")
-    record_part = next(index for index, part in enumerate(parts)
-                       if part.strip().startswith(f"rom_const:{row['record_addr']}="))
+    record_part = next(
+        index
+        for index, part in enumerate(parts)
+        if part.strip().startswith(f"rom_const:{row['record_addr']}=")
+    )
     record = bytearray.fromhex(parts[record_part].split("=")[1])
     record[6] = ("PCBU".index(prefix) << 6) | 0x04
     parts[record_part] = f"rom_const:{row['record_addr']}={record.hex()}"
@@ -203,9 +222,7 @@ def test_canonical_attributes_come_from_the_pointer_table(source):
     for row in rows:
         index = int(row["index"], 10)
         assert tables.record_address(index) == int(row["record_addr"], 16)
-        assert tables.attribute_address(data, index) == int(
-            row["attribute_addr"], 16
-        )
+        assert tables.attribute_address(data, index) == int(row["attribute_addr"], 16)
 
 
 @pytest.mark.parametrize("rom", sorted(EXPECTED_CODE_COUNT))
@@ -226,10 +243,10 @@ def test_projected_records_hold_their_code_and_attribute(rom):
     )
     for row in dtc_projection.read_registry(rom):
         record_addr = int(row["record_addr"], 16)
-        record = data[record_addr:record_addr + dtc_projection.RECORD_SIZE]
+        record = data[record_addr : record_addr + dtc_projection.RECORD_SIZE]
         assert dtc_projection.dtc_code(record) == row["dtc"]
         attribute = int(row["attribute_addr"], 16)
-        assert data[attribute:attribute + 2].hex() == row["stock_attribute"]
+        assert data[attribute : attribute + 2].hex() == row["stock_attribute"]
         assert row["stock_attribute"] in attributes
 
 
@@ -239,9 +256,7 @@ def test_exact_code_members_reproduce_the_canonical_registry(rom, source):
     rows, data = source
     projected, dropped = dtc_projection.project(rom, source_rows=rows, source=data)
     assert dropped == []
-    assert projected == [
-        {field: row[field] for field in dtc_projection.FIELDS} for row in rows
-    ]
+    assert projected == [{field: row[field] for field in dtc_projection.FIELDS} for row in rows]
     assert not (DEFS / f"{rom}.dtc.csv").exists()
 
 
@@ -315,7 +330,7 @@ def test_ambiguous_masked_collision_omits_record(source):
     source_record = bytearray(tables.record(data, 17))
     source_record[8] ^= 0x04
     collision_addr = tables.record_address(18)
-    target[collision_addr:collision_addr + dtc_projection.RECORD_SIZE] = source_record
+    target[collision_addr : collision_addr + dtc_projection.RECORD_SIZE] = source_record
     projected, dropped = dtc_projection.project(
         "JK00D", source_rows=[row], source=data, target=target
     )
@@ -341,18 +356,17 @@ def test_duplicate_source_match_keys_raise_value_error(source):
     colliding[8] ^= 0x04
     mutated = bytearray(data)
     addr_b = tables.record_address(18)
-    mutated[addr_b:addr_b + dtc_projection.RECORD_SIZE] = colliding
+    mutated[addr_b : addr_b + dtc_projection.RECORD_SIZE] = colliding
     parts = row_b["evidence"].split(";")
     record_part = next(
-        idx for idx, part in enumerate(parts)
+        idx
+        for idx, part in enumerate(parts)
         if part.strip().startswith(f"rom_const:{row_b['record_addr']}=")
     )
     parts[record_part] = f"rom_const:{row_b['record_addr']}={colliding.hex()}"
     row_b.update(dtc=row_a["dtc"], evidence=";".join(parts))
     with pytest.raises(ValueError, match="collapse to the same match key"):
-        dtc_projection.project(
-            "JK00D", source_rows=[row_a, row_b], source=mutated, target=data
-        )
+        dtc_projection.project("JK00D", source_rows=[row_a, row_b], source=mutated, target=data)
 
 
 def test_definition_model_preserves_target_byte8_stock_bytes_on_1ek7a():
@@ -369,7 +383,7 @@ def test_definition_model_preserves_target_byte8_stock_bytes_on_1ek7a():
     for key, byte8 in expected_byte8.items():
         rec = records[key]
         addr = rec["record_addr"]
-        assert rec["record"] == image.data[addr:addr + dtc_projection.RECORD_SIZE]
+        assert rec["record"] == image.data[addr : addr + dtc_projection.RECORD_SIZE]
         assert rec["record"][8] == byte8
 
 

@@ -27,8 +27,11 @@ from kb.repo import KbError
 # second, then from the second to the first, then links in any direction.
 # Every search follows value links and the links of the functions that read,
 # write, and call; among paths of one length it prefers value links.
-SEARCHES = (("dataflow", False, False), ("reverse dataflow", True, False),
-            ("undirected", False, True))
+SEARCHES = (
+    ("dataflow", False, False),
+    ("reverse dataflow", True, False),
+    ("undirected", False, True),
+)
 PATH_CATEGORIES = ("value", "read", "write", "call")
 
 
@@ -45,20 +48,29 @@ class LinkGraph:
 
     def __init__(self, graph, layout=None, *, include_flags=False):
         if layout is None:
-            nodes = graph.run("MATCH (m:Kb:Meaning) RETURN m.key AS key, m.kind AS kind, "
-                              "m.name AS name")
-            rows = graph.run("MATCH (a:Kb:Meaning)-[r]->(b:Kb:Meaning) "
-                             "RETURN a.key AS a, type(r) AS type, b.key AS b, r.role AS role, "
-                             "null AS verified")
+            nodes = graph.run(
+                "MATCH (m:Kb:Meaning) RETURN m.key AS key, m.kind AS kind, m.name AS name"
+            )
+            rows = graph.run(
+                "MATCH (a:Kb:Meaning)-[r]->(b:Kb:Meaning) "
+                "RETURN a.key AS a, type(r) AS type, b.key AS b, r.role AS role, "
+                "null AS verified"
+            )
             self.refs = {row["key"]: row["key"] for row in nodes}
             self.carrier_roles = carriers.meaning_roles(graph)
         else:
-            nodes = graph.run("MATCH (s:Kb:Symbol {layout: $layout}) RETURN s.key AS key, "
-                              "s.kind AS kind, s.name AS name, s.layout AS layout, "
-                              "s.address AS address", layout=layout)
-            rows = graph.run("MATCH (a:Kb:Symbol {layout: $layout})-[r]->(b:Kb:Symbol) "
-                             "RETURN a.key AS a, type(r) AS type, b.key AS b, r.role AS role, "
-                             "r.verified AS verified", layout=layout)
+            nodes = graph.run(
+                "MATCH (s:Kb:Symbol {layout: $layout}) RETURN s.key AS key, "
+                "s.kind AS kind, s.name AS name, s.layout AS layout, "
+                "s.address AS address",
+                layout=layout,
+            )
+            rows = graph.run(
+                "MATCH (a:Kb:Symbol {layout: $layout})-[r]->(b:Kb:Symbol) "
+                "RETURN a.key AS a, type(r) AS type, b.key AS b, r.role AS role, "
+                "r.verified AS verified",
+                layout=layout,
+            )
             self.refs = {row["key"]: symbol_ref(row) for row in nodes}
             self.carrier_roles = carriers.symbol_roles(graph, layout)
         self.include_flags = include_flags
@@ -79,8 +91,9 @@ class LinkGraph:
         by_kind = defaultdict(list)
         for key, kind in self.kinds.items():
             by_kind[kind].append(self.degree.get(key, 0))
-        self.threshold = {kind: _percentile(values, HUB_PERCENTILE)
-                          for kind, values in by_kind.items()}
+        self.threshold = {
+            kind: _percentile(values, HUB_PERCENTILE) for kind, values in by_kind.items()
+        }
 
     def _edge(self, row):
         """(parent, child, category, fact) of a link, or None."""
@@ -103,8 +116,12 @@ class LinkGraph:
         if kind == "CITES":
             return parent, child, "cite", fact
         functions = (self.kinds.get(parent) == "fn", self.kinds.get(child) == "fn")
-        category = {(False, False): "value", (False, True): "read", (True, False): "write",
-                    (True, True): "call"}[functions]
+        category = {
+            (False, False): "value",
+            (False, True): "read",
+            (True, False): "write",
+            (True, True): "call",
+        }[functions]
         return parent, child, category, fact
 
     def hub(self, key):
@@ -157,6 +174,7 @@ def _expanded(graph, texts, layout, root):
 
 # kb impact -------------------------------------------------------------------------------------
 
+
 def impact(graph, text, layout=None, expand=(), root=repo.ROOT, *, include_flags=False):
     """What a change to a reference reaches: the data computed from it through
     value links, transitively; the functions that read the reference or any of
@@ -192,16 +210,17 @@ def impact(graph, text, layout=None, expand=(), root=repo.ROOT, *, include_flags
     consumers = list(links.step(start, ("call",)))
     cites = list(links.step(start, ("cite",)))
     carried, required = dependents(
-        graph, _meaning_keys(graph, scope, [start, *(child for _, child, _, _ in values)]),
-        scope)
+        graph, _meaning_keys(graph, scope, [start, *(child for _, child, _, _ in values)]), scope
+    )
     answer = Answer(f"kb impact {ref.text} --budget <tokens>")
-    head = [f"impact of {ref.text}: {len(values)} data, {len(readers)} reading functions"
-            + (f", {len(consumers)} consuming functions" if consumers else "")
-            + (f", {len(cites)} citing claims" if cites else "")
-            + (f", {_counted(len(carried), 'field')}" if carried else "")
-            + (f", {_counted(len({row[0] for row in required}), 'feature')}"
-               if required else "")
-            + (f"; {len(hubs)} hubs not expanded" if hubs else "")]
+    head = [
+        f"impact of {ref.text}: {len(values)} data, {len(readers)} reading functions"
+        + (f", {len(consumers)} consuming functions" if consumers else "")
+        + (f", {len(cites)} citing claims" if cites else "")
+        + (f", {_counted(len(carried), 'field')}" if carried else "")
+        + (f", {_counted(len({row[0] for row in required}), 'feature')}" if required else "")
+        + (f"; {len(hubs)} hubs not expanded" if hubs else "")
+    ]
     if ref.note:
         head.insert(0, f"note: {ref.note}")
     answer.section(None, IDENTITY, head)
@@ -215,24 +234,32 @@ def impact(graph, text, layout=None, expand=(), root=repo.ROOT, *, include_flags
     for level, child, fact, verified in values:
         levels[level].append(f"  {fact}" + (" (unverified)" if verified is False else ""))
     for level in sorted(levels):
-        answer.section(f"data at depth {level}", max(DETAIL + 1, LINKS + 5 - level),
-                       levels[level])
-    answer.section("reading functions", DETAIL + 2, [
-        f"  {fact}" + (" (unverified)" if verified is False else "")
-        for _, (_, fact, verified) in sorted(readers.items(), key=lambda item: item[1][1])])
+        answer.section(f"data at depth {level}", max(DETAIL + 1, LINKS + 5 - level), levels[level])
+    answer.section(
+        "reading functions",
+        DETAIL + 2,
+        [
+            f"  {fact}" + (" (unverified)" if verified is False else "")
+            for _, (_, fact, verified) in sorted(readers.items(), key=lambda item: item[1][1])
+        ],
+    )
     answer.section("consuming functions", DETAIL + 1, [f"  {fact}" for _, _, fact, _ in consumers])
     answer.section("hubs not expanded", DETAIL, _hub_lines(links, hubs))
     answer.section("citing claims", EVIDENCE, [f"  {fact}" for _, _, fact, _ in cites])
     answer.data = {
-        "ref": ref.text, "insertion_points": points,
+        "ref": ref.text,
+        "insertion_points": points,
         "fields": [{"field": field, "meaning": meaning} for field, meaning in carried],
         "features": _requirement_data(required),
-        "data": [{"depth": level, "ref": links.ref(child), "fact": fact}
-                 for level, child, fact, _ in values],
+        "data": [
+            {"depth": level, "ref": links.ref(child), "fact": fact}
+            for level, child, fact, _ in values
+        ],
         "readers": {links.ref(child): fact for child, (_, fact, _) in readers.items()},
         "consumers": [fact for _, _, fact, _ in consumers],
         "cites": [fact for _, _, fact, _ in cites],
-        "hubs": {links.ref(key): degree for key, degree in hubs.items()}}
+        "hubs": {links.ref(key): degree for key, degree in hubs.items()},
+    }
     return answer
 
 
@@ -245,9 +272,14 @@ def _meaning_keys(graph, scope, keys):
     meanings, the meanings of the symbols over one layout."""
     if scope is None:
         return set(keys)
-    return {row["key"] for row in graph.run(
-        "MATCH (m:Kb:Meaning)-[:HAS]->(s:Kb:Symbol) WHERE s.key IN $keys "
-        "RETURN DISTINCT m.key AS key", keys=sorted(keys))}
+    return {
+        row["key"]
+        for row in graph.run(
+            "MATCH (m:Kb:Meaning)-[:HAS]->(s:Kb:Symbol) WHERE s.key IN $keys "
+            "RETURN DISTINCT m.key AS key",
+            keys=sorted(keys),
+        )
+    }
 
 
 def dependents(graph, keys, layout=None):
@@ -258,16 +290,22 @@ def dependents(graph, keys, layout=None):
     transitively. `layouts` is None where the feature requires it on every
     target, and otherwise lists the targets that require it; over one layout
     the requirements of the other targets drop."""
-    carried = [(row["field"], row["meaning"]) for row in graph.run(
-        "MATCH (f:Kb:Entity {kind: 'field'})-[:CARRIES]->(m:Kb:Meaning) WHERE m.key IN $keys "
-        "RETURN f.key AS field, m.key AS meaning ORDER BY field, meaning", keys=sorted(keys))]
+    carried = [
+        (row["field"], row["meaning"])
+        for row in graph.run(
+            "MATCH (f:Kb:Entity {kind: 'field'})-[:CARRIES]->(m:Kb:Meaning) WHERE m.key IN $keys "
+            "RETURN f.key AS field, m.key AS meaning ORDER BY field, meaning",
+            keys=sorted(keys),
+        )
+    ]
     reached = set(keys) | {field for field, _ in carried}
     frontier, required = set(reached), {}
     while frontier:
         rows = graph.run(
             "MATCH (e:Kb:Entity {kind: 'feature'})-[r:REQUIRES]->(x) WHERE x.key IN $keys "
             "RETURN e.key AS feature, x.key AS required, r.layouts AS layouts",
-            keys=sorted(frontier))
+            keys=sorted(frontier),
+        )
         frontier = set()
         for row in rows:
             if layout is not None and row["layouts"] and layout not in row["layouts"]:
@@ -281,19 +319,24 @@ def dependents(graph, keys, layout=None):
             if row["feature"] not in reached:
                 reached.add(row["feature"])
                 frontier.add(row["feature"])
-    return carried, [(feature, key, layouts)
-                     for (feature, key), layouts in sorted(required.items())]
+    return carried, [
+        (feature, key, layouts) for (feature, key), layouts in sorted(required.items())
+    ]
 
 
 def _requirement_lines(required, scope=None):
-    return [f"  {feature} requires {key}"
-            + (f" on {', '.join(layouts)}" if layouts and scope is None else "")
-            for feature, key, layouts in required]
+    return [
+        f"  {feature} requires {key}"
+        + (f" on {', '.join(layouts)}" if layouts and scope is None else "")
+        for feature, key, layouts in required
+    ]
 
 
 def _requirement_data(required):
-    return [{"feature": feature, "requires": key, "layouts": layouts}
-            for feature, key, layouts in required]
+    return [
+        {"feature": feature, "requires": key, "layouts": layouts}
+        for feature, key, layouts in required
+    ]
 
 
 def _insertion_points(graph, ref, root=repo.ROOT):
@@ -317,8 +360,10 @@ def _insertion_points(graph, ref, root=repo.ROOT):
         address = symbol["address"]
         if symbol["kind"] == "fn":
             rows = callers(graph, layout, address)
-            lines.extend(f"  {layout:<6} [l0] call {hexes(row['sites'] or [])} in "
-                         f"{function_ref(row)}" for row in rows)
+            lines.extend(
+                f"  {layout:<6} [l0] call {hexes(row['sites'] or [])} in {function_ref(row)}"
+                for row in rows
+            )
             if not rows:
                 lines.append(f"  {layout:<6} entry {address:08x}, no L0 caller")
             continue
@@ -331,16 +376,24 @@ def _insertion_points(graph, ref, root=repo.ROOT):
 
 def _members(graph, key):
     """{layout: symbol} of a meaning."""
-    return {row["s"]["layout"]: row["s"] for row in graph.run(
-        "MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol) RETURN s", key=key)}
+    return {
+        row["s"]["layout"]: row["s"]
+        for row in graph.run(
+            "MATCH (:Kb:Meaning {key: $key})-[:HAS]->(s:Kb:Symbol) RETURN s", key=key
+        )
+    }
 
 
 def _statuses(graph, key):
     """{layout: {status, current}} of a meaning, as `gap_detail` reads them."""
-    return {row["layout"]: row for row in graph.run(
-        "MATCH (:Kb:Meaning {key: $key})-[r:STATUS]->(l:Kb:Layout) "
-        "RETURN l.key AS layout, properties(r) AS status, substring(l.l0, 0, 16) AS current",
-        key=key)}
+    return {
+        row["layout"]: row
+        for row in graph.run(
+            "MATCH (:Kb:Meaning {key: $key})-[r:STATUS]->(l:Kb:Layout) "
+            "RETURN l.key AS layout, properties(r) AS status, substring(l.l0, 0, 16) AS current",
+            key=key,
+        )
+    }
 
 
 def _absence(row):
@@ -350,9 +403,16 @@ def _absence(row):
     if row is None:
         return "no symbol and no status"
     status = row["status"]
-    return "  ".join(filter(None, (
-        status.get("state", "unknown"), read.gap_detail(row),
-        "[derived]" if status.get("producer") == "derived" else None)))
+    return "  ".join(
+        filter(
+            None,
+            (
+                status.get("state", "unknown"),
+                read.gap_detail(row),
+                "[derived]" if status.get("producer") == "derived" else None,
+            ),
+        )
+    )
 
 
 def _entity_impact(graph, ref, layout, root):
@@ -367,22 +427,41 @@ def _entity_impact(graph, ref, layout, root):
     layouts = [item for item in repo.layouts(root) if layout in (None, item)]
     signals = []
     if kind == "field":
-        signals = [row["signal"] for row in graph.run(
-            "MATCH (:Kb:Entity {key: $key})-[:SERVES]->(s:Kb:Entity) RETURN s.key AS signal "
-            "ORDER BY signal", key=node["key"])]
+        signals = [
+            row["signal"]
+            for row in graph.run(
+                "MATCH (:Kb:Entity {key: $key})-[:SERVES]->(s:Kb:Entity) RETURN s.key AS signal "
+                "ORDER BY signal",
+                key=node["key"],
+            )
+        ]
         points = _field_points(graph, node, features, layouts)
     else:
         points = _feature_points(graph, node, layouts)
     answer = Answer(f"kb impact {ref.text} --budget <tokens>")
-    answer.section(None, IDENTITY, [
-        f"impact of {ref.text}: {_counted(len(features), 'feature')}"
-        + (f", {_counted(len(signals), 'signal')}" if signals else "")])
+    answer.section(
+        None,
+        IDENTITY,
+        [
+            f"impact of {ref.text}: {_counted(len(features), 'feature')}"
+            + (f", {_counted(len(signals), 'signal')}" if signals else "")
+        ],
+    )
     answer.section("features", FACTS, _requirement_lines(required, layout))
     answer.section("signals", FACTS, [f"  {ref.text} serves {signal}" for signal in signals])
     answer.section("insertion points", FACTS, points)
-    answer.data = {"ref": ref.text, "insertion_points": points, "fields": [],
-                   "features": _requirement_data(required), "signals": signals, "data": [],
-                   "readers": {}, "consumers": [], "cites": [], "hubs": {}}
+    answer.data = {
+        "ref": ref.text,
+        "insertion_points": points,
+        "fields": [],
+        "features": _requirement_data(required),
+        "signals": signals,
+        "data": [],
+        "readers": {},
+        "consumers": [],
+        "cites": [],
+        "hubs": {},
+    }
     return answer
 
 
@@ -394,35 +473,45 @@ def _field_points(graph, node, features, layouts):
     reads its allocation (`_allocation_points`)."""
     targeted = defaultdict(list)
     for row in graph.run(
-            "MATCH (f:Kb:Entity {kind: 'feature'})-[t:TARGETS]->(l:Kb:Layout) "
-            "WHERE f.key IN $features RETURN f.slug AS feature, l.key AS layout, "
-            "t.roles AS roles ORDER BY feature", features=features):
+        "MATCH (f:Kb:Entity {kind: 'feature'})-[t:TARGETS]->(l:Kb:Layout) "
+        "WHERE f.key IN $features RETURN f.slug AS feature, l.key AS layout, "
+        "t.roles AS roles ORDER BY feature",
+        features=features,
+    ):
         targeted[row["layout"]].append(row)
     layouts = [layout for layout in layouts if layout in targeted]
     if node.get("origin") != "ecu_ram":
         return _allocation_points(graph, node, layouts)
-    sources = [row["key"] for row in graph.run(
-        "MATCH (:Kb:Entity {key: $key})-[:CARRIES]->(m:Kb:Meaning) RETURN m.key AS key "
-        "ORDER BY key", key=node["key"])]
+    sources = [
+        row["key"]
+        for row in graph.run(
+            "MATCH (:Kb:Entity {key: $key})-[:CARRIES]->(m:Kb:Meaning) RETURN m.key AS key "
+            "ORDER BY key",
+            key=node["key"],
+        )
+    ]
     if not sources:
         return [f"  {layout:<6} the field carries no meaning" for layout in layouts]
     source = sources[0]
-    roles = {(layout, row["feature"]): row["roles"][node["slug"]]
-             for layout, rows in targeted.items() for row in rows
-             if (row["roles"] or {}).get(node["slug"])}
+    roles = {
+        (layout, row["feature"]): row["roles"][node["slug"]]
+        for layout, rows in targeted.items()
+        for row in rows
+        if (row["roles"] or {}).get(node["slug"])
+    }
     filled = {role["symbol"] for role in roles.values()}
     members = {key: _members(graph, key) for key in {source, *filled}}
     statuses = _statuses(graph, source)
     lines = []
     for layout in layouts:
-        found = [(feature, role) for (at, feature), role in sorted(roles.items())
-                 if at == layout]
+        found = [(feature, role) for (at, feature), role in sorted(roles.items()) if at == layout]
         for feature, role in found:
             symbol = members[role["symbol"]].get(layout)
-            lines.append(f"  {layout:<6} "
-                         + (symbol_ref(symbol) if symbol else
-                            f"{role['symbol']}, which has no symbol,")
-                         + f" fills {feature}.{node['slug']}")
+            lines.append(
+                f"  {layout:<6} "
+                + (symbol_ref(symbol) if symbol else f"{role['symbol']}, which has no symbol,")
+                + f" fills {feature}.{node['slug']}"
+            )
         if found:
             continue
         symbol = members[source].get(layout)
@@ -442,16 +531,27 @@ def _allocation_points(graph, node, layouts):
     `rom_delta` of the `runtime` target of the layout, whichever span of the
     `7mfk` runtime holds it."""
     owner, _, name = str(node.get("source") or "").partition(".")
-    stated = {row["layout"]: (row["allocations"] or {}).get(name) for row in graph.run(
-        "MATCH (:Kb:Entity {key: $key})-[t:TARGETS]->(l:Kb:Layout) "
-        "RETURN l.key AS layout, t.allocations AS allocations", key=f"{owner}/feature")}
-    runtime = {row["layout"]: row["target"] for row in graph.run(
-        "MATCH (:Kb:Entity {key: 'runtime/feature'})-[t:TARGETS]->(l:Kb:Layout) "
-        "RETURN l.key AS layout, properties(t) AS target")}
+    stated = {
+        row["layout"]: (row["allocations"] or {}).get(name)
+        for row in graph.run(
+            "MATCH (:Kb:Entity {key: $key})-[t:TARGETS]->(l:Kb:Layout) "
+            "RETURN l.key AS layout, t.allocations AS allocations",
+            key=f"{owner}/feature",
+        )
+    }
+    runtime = {
+        row["layout"]: row["target"]
+        for row in graph.run(
+            "MATCH (:Kb:Entity {key: 'runtime/feature'})-[t:TARGETS]->(l:Kb:Layout) "
+            "RETURN l.key AS layout, properties(t) AS target"
+        )
+    }
     base = stated.get(targets.CANONICAL)
     if base is None:
-        return [f"  {layout:<6} {node.get('source')} is no allocation of a "
-                f"{targets.CANONICAL} target" for layout in layouts]
+        return [
+            f"  {layout:<6} {node.get('source')} is no allocation of a {targets.CANONICAL} target"
+            for layout in layouts
+        ]
     address, width = int(base["address"], 16), base["width"]
     canonical = runtime.get(targets.CANONICAL) or {}
     delta = None
@@ -464,12 +564,16 @@ def _allocation_points(graph, node, layouts):
     for layout in layouts:
         entry = stated.get(layout)
         if entry is not None:
-            lines.append(f"  {layout:<6} {node['source']} at {entry['address']}, "
-                         f"{_counted(entry['width'], 'byte')}")
+            lines.append(
+                f"  {layout:<6} {node['source']} at {entry['address']}, "
+                f"{_counted(entry['width'], 'byte')}"
+            )
         elif delta and isinstance((runtime.get(layout) or {}).get(delta), int):
             moved = runtime[layout][delta]
-            lines.append(f"  {layout:<6} {node['source']} at {address + moved:08x}, "
-                         f"{_counted(width, 'byte')}  [derived] {delta} {moved:+#x}")
+            lines.append(
+                f"  {layout:<6} {node['source']} at {address + moved:08x}, "
+                f"{_counted(width, 'byte')}  [derived] {delta} {moved:+#x}"
+            )
         else:
             lines.append(f"  {layout:<6} {node['source']} has no address on the layout")
     return lines
@@ -478,17 +582,37 @@ def _allocation_points(graph, node, layouts):
 def _feature_points(graph, node, layouts):
     """Per layout, the target of a feature: its status, the spans of an
     injected runtime, and the hook sites with their replacements."""
-    found = {row["layout"]: row["target"] for row in graph.run(
-        "MATCH (:Kb:Entity {key: $key})-[t:TARGETS]->(l:Kb:Layout) "
-        "RETURN l.key AS layout, properties(t) AS target", key=node["key"])}
-    l0_layouts = ({row["layout"] for row in graph.run(
-        "MATCH (l:Kb:Layout) WHERE l.has_l0 = true RETURN l.key AS layout")}
-        if node.get("catalog") else set())
-    hooks = sorted({entry["hook"] for target in found.values()
-                    for entry in (target.get("hooks") or {}).values()})
-    sites = {(row["meaning"], row["s"]["layout"]): row["s"] for row in graph.run(
-        "MATCH (m:Kb:Meaning)-[:HAS]->(s:Kb:Symbol) WHERE m.key IN $keys "
-        "RETURN m.key AS meaning, s", keys=hooks)}
+    found = {
+        row["layout"]: row["target"]
+        for row in graph.run(
+            "MATCH (:Kb:Entity {key: $key})-[t:TARGETS]->(l:Kb:Layout) "
+            "RETURN l.key AS layout, properties(t) AS target",
+            key=node["key"],
+        )
+    }
+    l0_layouts = (
+        {
+            row["layout"]
+            for row in graph.run("MATCH (l:Kb:Layout) WHERE l.has_l0 = true RETURN l.key AS layout")
+        }
+        if node.get("catalog")
+        else set()
+    )
+    hooks = sorted(
+        {
+            entry["hook"]
+            for target in found.values()
+            for entry in (target.get("hooks") or {}).values()
+        }
+    )
+    sites = {
+        (row["meaning"], row["s"]["layout"]): row["s"]
+        for row in graph.run(
+            "MATCH (m:Kb:Meaning)-[:HAS]->(s:Kb:Symbol) WHERE m.key IN $keys "
+            "RETURN m.key AS meaning, s",
+            keys=hooks,
+        )
+    }
     lines = []
     for layout in layouts:
         target = found.get(layout)
@@ -496,33 +620,41 @@ def _feature_points(graph, node, layouts):
             status = "planned (default)" if layout in l0_layouts else "no target"
             lines.append(f"  {layout:<6} {status}")
             continue
-        spans = [f"{label} {target[f'injected_{space}_start']}..{target[f'injected_{space}_end']}"
-                 for space, label in (("rom", "ROM"), ("ram", "RAM"))
-                 if target.get(f"injected_{space}_start") and target.get(f"injected_{space}_end")]
+        spans = [
+            f"{label} {target[f'injected_{space}_start']}..{target[f'injected_{space}_end']}"
+            for space, label in (("rom", "ROM"), ("ram", "RAM"))
+            if target.get(f"injected_{space}_start") and target.get(f"injected_{space}_end")
+        ]
         entries = sorted((target.get("hooks") or {}).items())
-        lines.append(f"  {layout:<6} " + "; ".join([str(target.get("status")), *spans]
-                                                   + ([] if entries else ["no hook"])))
+        lines.append(
+            f"  {layout:<6} "
+            + "; ".join([str(target.get("status")), *spans] + ([] if entries else ["no hook"]))
+        )
         for key, entry in entries:
             symbol = sites.get((entry["hook"], layout))
-            lines.append(f"  {layout:<6} {key} at "
-                         + (symbol_ref(symbol) if symbol else
-                            f"{entry['hook']}, which has no symbol")
-                         + (f"  replacement {entry['replacement']}"
-                            if entry.get("replacement") else ""))
+            lines.append(
+                f"  {layout:<6} {key} at "
+                + (symbol_ref(symbol) if symbol else f"{entry['hook']}, which has no symbol")
+                + (f"  replacement {entry['replacement']}" if entry.get("replacement") else "")
+            )
     return lines
 
 
 # kb path ------------------------------------------------------------------------------------------
 
-def path(graph, first, second, layout=None, expand=(), limit=3, root=repo.ROOT, *,
-         include_flags=False):
+
+def path(
+    graph, first, second, layout=None, expand=(), limit=3, root=repo.ROOT, *, include_flags=False
+):
     a = refs.resolve(graph, first, layout, root)
     b = refs.resolve(graph, second, layout, root)
     scope_a, start = _start(graph, a, root)
     scope_b, goal = _start(graph, b, root)
     if scope_a != scope_b:
-        raise KbError(f"{a.text} and {b.text} lie on different layouts; "
-                      "name meanings or pass --layout", code=2)
+        raise KbError(
+            f"{a.text} and {b.text} lie on different layouts; name meanings or pass --layout",
+            code=2,
+        )
     links = LinkGraph(graph, scope_a, include_flags=include_flags)
     opened = _expanded(graph, expand, scope_a, root)
     answer = Answer(f"kb path {first} {second} --budget <tokens>")
@@ -547,25 +679,40 @@ def path(graph, first, second, layout=None, expand=(), limit=3, root=repo.ROOT, 
         answer.section(None, IDENTITY, head)
         answer.section("through hubs", FACTS, hint)
         answer.section("hubs not expanded", DETAIL, _hub_lines(links, dict.fromkeys(hubs)))
-        answer.data = {"from": a.text, "to": b.text, "paths": [],
-                       "through_hubs": _through_data(links, through, opened)}
+        answer.data = {
+            "from": a.text,
+            "to": b.text,
+            "paths": [],
+            "through_hubs": _through_data(links, through, opened),
+        }
         return answer
     label, (source, target), paths = found
     source_ref, target_ref = links.ref(source), links.ref(target)
     count = f"{len(paths)} shortest path" + ("s" if len(paths) > 1 else "")
-    head.append(f"path {source_ref} -> {target_ref}: {count} of {len(paths[0])} links, {label}"
-                + (f" (the first {limit})" if len(paths) == limit else ""))
+    head.append(
+        f"path {source_ref} -> {target_ref}: {count} of {len(paths[0])} links, {label}"
+        + (f" (the first {limit})" if len(paths) == limit else "")
+    )
     answer.section(None, IDENTITY, head)
     answer.section("shorter through hubs", LINKS, hint)
     for number, steps in enumerate(paths, 1):
-        answer.section(f"path {number}", LINKS - number,
-                       [f"  {fact}" + (" (unverified)" if verified is False else "")
-                        for _, _, fact, verified in steps])
+        answer.section(
+            f"path {number}",
+            LINKS - number,
+            [
+                f"  {fact}" + (" (unverified)" if verified is False else "")
+                for _, _, fact, verified in steps
+            ],
+        )
     answer.section("hubs not expanded", DETAIL, _hub_lines(links, dict.fromkeys(hubs)))
-    answer.data = {"from": source_ref, "to": target_ref, "search": label,
-                   "paths": [[fact for _, _, fact, _ in steps] for steps in paths],
-                   "through_hubs": _through_data(links, through, opened),
-                   "hubs": {links.ref(key): links.degree[key] for key in hubs}}
+    answer.data = {
+        "from": source_ref,
+        "to": target_ref,
+        "search": label,
+        "paths": [[fact for _, _, fact, _ in steps] for steps in paths],
+        "through_hubs": _through_data(links, through, opened),
+        "hubs": {links.ref(key): links.degree[key] for key in hubs},
+    }
     return answer
 
 
@@ -587,9 +734,11 @@ def _through_hubs(links, through, opened):
     label, steps = through
     hubs = _hubs_on(links, steps, opened)
     options = " ".join(f"--expand {links.ref(key)}" for key in hubs)
-    lines = [f"  {len(steps)} links, {label}, through "
-             + ", ".join(f"{links.ref(key)} (degree {links.degree[key]})" for key in hubs),
-             f"  {options} shows it"]
+    lines = [
+        f"  {len(steps)} links, {label}, through "
+        + ", ".join(f"{links.ref(key)} (degree {links.degree[key]})" for key in hubs),
+        f"  {options} shows it",
+    ]
     return lines
 
 
@@ -597,8 +746,11 @@ def _through_data(links, through, opened):
     if through is None:
         return None
     label, steps = through
-    return {"search": label, "links": len(steps),
-            "hubs": [links.ref(key) for key in _hubs_on(links, steps, opened)]}
+    return {
+        "search": label,
+        "links": len(steps),
+        "hubs": [links.ref(key) for key in _hubs_on(links, steps, opened)],
+    }
 
 
 def _hub_lines(links, hubs, limit=5):
@@ -607,7 +759,9 @@ def _hub_lines(links, hubs, limit=5):
     for key in ordered[:limit]:
         reason = links.hub_reason(key)
         tag = f"  [{reason}]" if reason else ""
-        lines.append(f"  {links.ref(key)}  degree {links.degree[key]}{tag}  (--expand {links.ref(key)})")
+        lines.append(
+            f"  {links.ref(key)}  degree {links.degree[key]}{tag}  (--expand {links.ref(key)})"
+        )
     if len(ordered) > limit:
         lines.append(f"  +{len(ordered) - limit} more hubs")
     return lines
@@ -644,8 +798,9 @@ def _shortest(links, edges, source, target, opened, limit):
         if opened is not None and key != source and links.hub(key) and key not in opened:
             hubs.add(key)
             continue
-        for child, category, fact, verified in sorted(edges.get(key, ()),
-                                                      key=lambda item: (item[0], item[2])):
+        for child, category, fact, verified in sorted(
+            edges.get(key, ()), key=lambda item: (item[0], item[2])
+        ):
             if child not in distance:
                 distance[child] = distance[key] + 1
                 queue.append(child)
@@ -665,6 +820,10 @@ def _shortest(links, edges, source, target, opened, limit):
             walk(parent, tail + [(parent, category, fact, verified)])
 
     walk(target, [])
-    found.sort(key=lambda steps: (sum(category != "value" for _, category, _, _ in steps),
-                                  [fact for _, _, fact, _ in steps]))
+    found.sort(
+        key=lambda steps: (
+            sum(category != "value" for _, category, _, _ in steps),
+            [fact for _, _, fact, _ in steps],
+        )
+    )
     return found[:limit], {hub for hub in hubs if distance.get(hub, math.inf) < distance[target]}

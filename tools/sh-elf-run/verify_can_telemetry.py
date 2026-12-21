@@ -72,9 +72,7 @@ def assemble_all_units(layout, parsed_by_unit, build_dir, verbose=False):
     tracked = can_telemetry_assembly.load_payloads(layout)
     assembled = {}
     for unit in layout.assembly_units:
-        blob = base_verifier.assemble_unit(
-            unit, parsed_by_unit[unit.key], build_dir
-        )
+        blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
         digest = hashlib.sha256(blob).hexdigest()
         if blob != tracked[unit.key]:
             first = next(
@@ -88,14 +86,10 @@ def assemble_all_units(layout, parsed_by_unit, build_dir, verbose=False):
             )
         if digest != unit.expected_sha256:
             raise VerificationError(
-                f"{unit.key}: GNU SHA-256 is {digest}, expected "
-                f"{unit.expected_sha256}"
+                f"{unit.key}: GNU SHA-256 is {digest}, expected {unit.expected_sha256}"
             )
         if verbose:
-            print(
-                f"GNU_ASSEMBLY can_telemetry_unit={unit.key} "
-                f"bytes={len(blob)} sha256={digest}"
-            )
+            print(f"GNU_ASSEMBLY can_telemetry_unit={unit.key} bytes={len(blob)} sha256={digest}")
         assembled[unit.key] = blob
     return assembled
 
@@ -132,8 +126,7 @@ def require_composition(layout, blobs):
     )
     if actual != expected:
         raise VerificationError(
-            f"CAN telemetry composition differs: actual={actual} "
-            f"expected={expected}"
+            f"CAN telemetry composition differs: actual={actual} expected={expected}"
         )
     return result
 
@@ -149,17 +142,13 @@ def install_stock_return_stubs(fixture, layout):
     }
     expected = {0x00020DFE, 0x000493E8, 0x000C338A, 0x000C6B68}
     if targets != expected:
-        raise VerificationError(
-            f"CAN telemetry stock stub targets differ: {sorted(targets)}"
-        )
+        raise VerificationError(f"CAN telemetry stock stub targets differ: {sorted(targets)}")
     for address in targets:
         stub = RETURN_ONE_STUB if address == 0x000C338A else RETURN_STUB
         fixture[address : address + len(stub)] = stub
     evaluator = hooks["knock_margin_latch"].stock
     if evaluator != 0x0004A238 or evaluator in targets:
-        raise VerificationError(
-            f"knock evaluator stub target differs: {evaluator:#x}"
-        )
+        raise VerificationError(f"knock evaluator stub target differs: {evaluator:#x}")
     stub = knock_evaluator_stub(evaluator)
     fixture[evaluator : evaluator + len(stub)] = stub
     return len(targets) + 1
@@ -172,25 +161,18 @@ def relocate_telemetry_ram_literals(fixture, parsed_by_unit):
         for statement in parsed.statements:
             if statement.kind != "long":
                 continue
-            values = [
-                int(item.strip().replace("_", ""), 0)
-                for item in statement.text.split(",")
-            ]
+            values = [int(item.strip().replace("_", ""), 0) for item in statement.text.split(",")]
             if statement.size != len(values) * 4:
-                raise VerificationError(
-                    f"literal width differs at {statement.address:#x}"
-                )
+                raise VerificationError(f"literal width differs at {statement.address:#x}")
             for index, value in enumerate(values):
                 if value < base_verifier.HIGH_RAM_BASE:
                     continue
                 address = statement.address + index * 4
                 encoded = value.to_bytes(4, "big")
                 if fixture[address : address + 4] != encoded:
-                    raise VerificationError(
-                        f"RAM literal differs at {address:#x}"
-                    )
-                fixture[address : address + 4] = (
-                    base_verifier.alias_high_ram(value).to_bytes(4, "big")
+                    raise VerificationError(f"RAM literal differs at {address:#x}")
+                fixture[address : address + 4] = base_verifier.alias_high_ram(value).to_bytes(
+                    4, "big"
                 )
                 relocated += 1
     return relocated
@@ -205,35 +187,17 @@ def build_dynamic_fixture(
 ):
     """Apply documented simulator-only relocations and stock stubs."""
     fixture = bytearray(composition.data)
-    base_parsed = map_switching_assembly.validate_assembly_sources(
-        base_layout
-    )
-    launch_parsed = launch_control_assembly.validate_assembly_sources(
-        launch_layout
-    )
-    base_relocated = base_verifier.relocate_assembly_ram_literals(
-        fixture, base_parsed
-    )
-    launch_relocated = base_verifier.relocate_assembly_ram_literals(
-        fixture, launch_parsed
-    )
-    telemetry_relocated = relocate_telemetry_ram_literals(
-        fixture, telemetry_parsed
-    )
-    differentiated = base_verifier.differentiate_map_copies(
-        fixture, base_layout
-    )
-    lower_stubs = launch_verifier.install_stock_return_stubs(
-        fixture, base_layout, launch_layout
-    )
-    telemetry_stubs = install_stock_return_stubs(
-        fixture, telemetry_layout
-    )
-    fixture[TRAPA_VECTOR_ADDRESS : TRAPA_VECTOR_ADDRESS + 4] = (
-        telemetry_layout.code_region_by_key["sle1_isr"].entry.to_bytes(
-            4, "big"
-        )
-    )
+    base_parsed = map_switching_assembly.validate_assembly_sources(base_layout)
+    launch_parsed = launch_control_assembly.validate_assembly_sources(launch_layout)
+    base_relocated = base_verifier.relocate_assembly_ram_literals(fixture, base_parsed)
+    launch_relocated = base_verifier.relocate_assembly_ram_literals(fixture, launch_parsed)
+    telemetry_relocated = relocate_telemetry_ram_literals(fixture, telemetry_parsed)
+    differentiated = base_verifier.differentiate_map_copies(fixture, base_layout)
+    lower_stubs = launch_verifier.install_stock_return_stubs(fixture, base_layout, launch_layout)
+    telemetry_stubs = install_stock_return_stubs(fixture, telemetry_layout)
+    fixture[TRAPA_VECTOR_ADDRESS : TRAPA_VECTOR_ADDRESS + 4] = telemetry_layout.code_region_by_key[
+        "sle1_isr"
+    ].entry.to_bytes(4, "big")
     return (
         bytes(fixture),
         base_relocated,
@@ -248,16 +212,21 @@ def build_rom_object(fixture, build_dir):
     fixture_path = build_dir / "can-telemetry.sim-fixture"
     object_path = build_dir / "can-telemetry-rom.o"
     fixture_path.write_bytes(fixture)
-    base_verifier.run_command([
-        base_verifier.OBJCOPY,
-        "-I", "binary",
-        "-O", "elf32-sh",
-        "-B", "sh",
-        "--rename-section",
-        ".data=.rom,alloc,load,code,data,contents",
-        fixture_path,
-        object_path,
-    ])
+    base_verifier.run_command(
+        [
+            base_verifier.OBJCOPY,
+            "-I",
+            "binary",
+            "-O",
+            "elf32-sh",
+            "-B",
+            "sh",
+            "--rename-section",
+            ".data=.rom,alloc,load,code,data,contents",
+            fixture_path,
+            object_path,
+        ]
+    )
     return object_path
 
 
@@ -271,18 +240,47 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, layout, parsed_by_unit,
     source = HARNESS_SOURCE.read_text(encoding="utf-8")
     positive_source = build_dir / "can-telemetry-positive.c"
     positive_source.write_text(source, encoding="utf-8")
-    base_verifier.run_command([
-        base_verifier.AS, "--big", "--isa=sh2e", "-o", invoke_object, TOOL_DIR / "invoke.s",
-    ])
-    base_verifier.run_command([
-        base_verifier.AS, "--big", "--isa=sh2e", "-o", exception_object, TOOL_DIR / "invoke_exception.s",
-    ])
+    base_verifier.run_command(
+        [
+            base_verifier.AS,
+            "--big",
+            "--isa=sh2e",
+            "-o",
+            invoke_object,
+            TOOL_DIR / "invoke.s",
+        ]
+    )
+    base_verifier.run_command(
+        [
+            base_verifier.AS,
+            "--big",
+            "--isa=sh2e",
+            "-o",
+            exception_object,
+            TOOL_DIR / "invoke_exception.s",
+        ]
+    )
     command = [
-        base_verifier.GCC, "-m2e", "-mb", "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror",
-        "-DVERIFY_7MFK_CAN_CONTROL", "-DVERIFY_7MFK_CAN_MARGIN",
-        "-I", HARNESS_INCLUDE_DIR,
-        f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}", "-Wl,--section-start=.rom=0",
-        "-o", harness_elf, positive_source, invoke_object, exception_object, rom_object,
+        base_verifier.GCC,
+        "-m2e",
+        "-mb",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+        "-DVERIFY_7MFK_CAN_CONTROL",
+        "-DVERIFY_7MFK_CAN_MARGIN",
+        "-I",
+        HARNESS_INCLUDE_DIR,
+        f"-Wl,-Ttext-segment={base_verifier.DRIVER_TEXT_BASE:#x}",
+        "-Wl,--section-start=.rom=0",
+        "-o",
+        harness_elf,
+        positive_source,
+        invoke_object,
+        exception_object,
+        rom_object,
     ]
     base_verifier.run_command(command, timeout=120)
     try:
@@ -291,18 +289,28 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, layout, parsed_by_unit,
         raise VerificationError(f"can-telemetry: ELF storage separation: {error}") from error
 
     def execute(elf):
-        ranges, invoke_words = base_verifier._invoke_trace_bindings(elf, invoke_object, fixture, build_dir)
+        ranges, invoke_words = base_verifier._invoke_trace_bindings(
+            elf, invoke_object, fixture, build_dir
+        )
         trace = build_dir / f"{elf.stem}.pc-trace"
         environment = {
             **os.environ,
-            "VQ_SH_PC_TRACE_FILE": str(trace), "VQ_SH_PC_TRACE_FORMAT": "v1",
+            "VQ_SH_PC_TRACE_FILE": str(trace),
+            "VQ_SH_PC_TRACE_FORMAT": "v1",
             "VQ_SH_PC_TRACE_RANGES": ",".join(
-                f"{start:x}:{end:x}" for start, end in ((0, len(fixture)), *ranges)),
+                f"{start:x}:{end:x}" for start, end in ((0, len(fixture)), *ranges)
+            ),
         }
         before = elf.read_bytes()
-        result = base_verifier.run_command([
-            base_verifier.RUN, f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k", elf,
-        ], timeout=180, env=environment)
+        result = base_verifier.run_command(
+            [
+                base_verifier.RUN,
+                f"--memory-region={base_verifier.TEST_RAM_BASE:#x},64k",
+                elf,
+            ],
+            timeout=180,
+            env=environment,
+        )
         if elf.read_bytes() != before:
             raise VerificationError("CAN harness ELF changes during execution")
         return result, base_verifier.read_pc_trace(trace), invoke_words
@@ -316,52 +324,95 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, layout, parsed_by_unit,
     main_call = "(void)invoke_r4(MAIN_WRAPPER, 0U);"
     capture = parsed_by_unit["capture"]
     config_entry = capture.labels["telemetry_config_valid"]
-    magic = next(row for row in capture.statements if row.kind == "instruction"
-                 and row.address >= config_entry and map_switching_assembly._mnemonic(row) == "bf")
+    magic = next(
+        row
+        for row in capture.statements
+        if row.kind == "instruction"
+        and row.address >= config_entry
+        and map_switching_assembly._mnemonic(row) == "bf"
+    )
     target = map_switching_assembly._validate_direct_branch_encoding(
-        capture, magic, int.from_bytes(fixture[magic.address:magic.address + 2], "big"))
-    zero = next(row for row in _measured_statements("capture", capture, layout)
-                if row.kind == "instruction" and row.text == "bt telemetry_margin_return"
-                and capture.statement_by_address[row.address - 2].text == "tst r4,r4")
+        capture, magic, int.from_bytes(fixture[magic.address : magic.address + 2], "big")
+    )
+    zero = next(
+        row
+        for row in _measured_statements("capture", capture, layout)
+        if row.kind == "instruction"
+        and row.text == "bt telemetry_margin_return"
+        and capture.statement_by_address[row.address - 2].text == "tst r4,r4"
+    )
     zero_target = map_switching_assembly._validate_direct_branch_encoding(
-        capture, zero, int.from_bytes(fixture[zero.address:zero.address + 2], "big"))
+        capture, zero, int.from_bytes(fixture[zero.address : zero.address + 2], "big")
+    )
     evaluator = layout.hook_by_key["knock_margin_latch"].stock
     request_entry = layout.code_region_by_key["request_frame"].entry
     measured_completion = _measured_statements("completion", parsed_by_unit["completion"], layout)
-    abort_edge = next(row for row in measured_completion
-                      if row.kind == "instruction" and row.text == "bt telemetry_isr_restore")
+    abort_edge = next(
+        row
+        for row in measured_completion
+        if row.kind == "instruction" and row.text == "bt telemetry_isr_restore"
+    )
     request_copy = (
         "{{\n        size_t index;\n        for (index = 0; index < 8; ++index)\n"
         "            ram_pointer(MAILBOX_DATA)[index] = ram_pointer({bank})[{offset} + index];\n    }}"
     )
     omissions = (
-        ("main", ((main_call, "(void)invoke_r4(CONTROL_POLL, 0U);\n    (void)invoke_r4(CAPTURE, 0U);"),),
-         f"uncovered CAN wrapper entry {layout.code_region_by_key['main_wrapper'].entry:#010x}",
-         "VQ_SH_ELF_CAN_WRAPPER_COVERAGE_NEGATIVE"),
-        ("config-magic", ((
-            "    switch (mutation) {\n    case CONFIG_MAGIC:\n        config[0] ^= 0x01U;",
-            "    switch (mutation) {\n    case CONFIG_MAGIC:\n        config[2] = (uint8_t)(TELEMETRY_PROTOCOL_VERSION + 1U);",
-        ),),
-         f"uncovered CAN wrapper outcome {magic.address:#010x}->{target:#010x}",
-         "VQ_SH_ELF_CAN_CONTROL_COVERAGE_NEGATIVE"),
-        ("margin-zero", (("(void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0U);",
-         f"(void)invoke_r4((selector == 0 && primary == 0 && channel == 0) ? {evaluator:#010x}U : KNOCK_MARGIN_WRAPPER, 0U);"),),
-         f"uncovered CAN wrapper outcome {zero.address:#010x}->{zero_target:#010x}",
-         "VQ_SH_ELF_CAN_MARGIN_COVERAGE_NEGATIVE"),
-        ("request-frame", (
-            ("(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n        static const uint8_t expected_a",
-             request_copy.format(bank="BANK_A", offset=2) + "\n    {\n        static const uint8_t expected_a"),
-            ("(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n        static const uint8_t expected_b",
-             request_copy.format(bank="BANK_B", offset=12) + "\n    {\n        static const uint8_t expected_b"),
+        (
+            "main",
+            ((main_call, "(void)invoke_r4(CONTROL_POLL, 0U);\n    (void)invoke_r4(CAPTURE, 0U);"),),
+            f"uncovered CAN wrapper entry {layout.code_region_by_key['main_wrapper'].entry:#010x}",
+            "VQ_SH_ELF_CAN_WRAPPER_COVERAGE_NEGATIVE",
         ),
-         f"uncovered CAN request invoke return {request_entry:#010x}",
-         "VQ_SH_ELF_CAN_REQUEST_COVERAGE_NEGATIVE"),
-        ("isr-abort", (
-            ('if (!run_isr_case("isr-stock-abort", 0U, MAILBOX28_MASK, 0xffU))',
-             'if (!run_isr_case("isr-stock-abort", 0U, 0U, 0x01U))'),
+        (
+            "config-magic",
+            (
+                (
+                    "    switch (mutation) {\n    case CONFIG_MAGIC:\n        config[0] ^= 0x01U;",
+                    "    switch (mutation) {\n    case CONFIG_MAGIC:\n        config[2] = (uint8_t)(TELEMETRY_PROTOCOL_VERSION + 1U);",
+                ),
+            ),
+            f"uncovered CAN wrapper outcome {magic.address:#010x}->{target:#010x}",
+            "VQ_SH_ELF_CAN_CONTROL_COVERAGE_NEGATIVE",
         ),
-         f"uncovered CAN wrapper outcome {abort_edge.address:#010x}->{abort_edge.address + 2:#010x}",
-         "VQ_SH_ELF_CAN_ISR_COVERAGE_NEGATIVE"),
+        (
+            "margin-zero",
+            (
+                (
+                    "(void)invoke_r4(KNOCK_MARGIN_WRAPPER, 0U);",
+                    f"(void)invoke_r4((selector == 0 && primary == 0 && channel == 0) ? {evaluator:#010x}U : KNOCK_MARGIN_WRAPPER, 0U);",
+                ),
+            ),
+            f"uncovered CAN wrapper outcome {zero.address:#010x}->{zero_target:#010x}",
+            "VQ_SH_ELF_CAN_MARGIN_COVERAGE_NEGATIVE",
+        ),
+        (
+            "request-frame",
+            (
+                (
+                    "(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n        static const uint8_t expected_a",
+                    request_copy.format(bank="BANK_A", offset=2)
+                    + "\n    {\n        static const uint8_t expected_a",
+                ),
+                (
+                    "(void)invoke_r4(REQUEST_FRAME, 0U);\n    {\n        static const uint8_t expected_b",
+                    request_copy.format(bank="BANK_B", offset=12)
+                    + "\n    {\n        static const uint8_t expected_b",
+                ),
+            ),
+            f"uncovered CAN request invoke return {request_entry:#010x}",
+            "VQ_SH_ELF_CAN_REQUEST_COVERAGE_NEGATIVE",
+        ),
+        (
+            "isr-abort",
+            (
+                (
+                    'if (!run_isr_case("isr-stock-abort", 0U, MAILBOX28_MASK, 0xffU))',
+                    'if (!run_isr_case("isr-stock-abort", 0U, 0U, 0x01U))',
+                ),
+            ),
+            f"uncovered CAN wrapper outcome {abort_edge.address:#010x}->{abort_edge.address + 2:#010x}",
+            "VQ_SH_ELF_CAN_ISR_COVERAGE_NEGATIVE",
+        ),
     )
     negative_sources, negative_markers = [], []
     for name, edits, reason, prefix in omissions:
@@ -386,17 +437,22 @@ def build_and_run_dynamic_harness(fixture, build_dir, *, layout, parsed_by_unit,
             require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_words)
         except VerificationError as error:
             if str(error) != reason:
-                raise VerificationError(f"CAN bypass fails outside its obligation: {error}") from error
+                raise VerificationError(
+                    f"CAN bypass fails outside its obligation: {error}"
+                ) from error
         else:
             raise VerificationError(f"CAN coverage accepts the {name} bypass")
         negative_markers.append(f"{prefix} status=PASS {reason}")
-    if (HARNESS_SOURCE.read_text(encoding="utf-8") != source
-            or positive_source.read_text(encoding="utf-8") != source
-            or any(path.read_text(encoding="utf-8") != text for path, text in negative_sources)):
+    if (
+        HARNESS_SOURCE.read_text(encoding="utf-8") != source
+        or positive_source.read_text(encoding="utf-8") != source
+        or any(path.read_text(encoding="utf-8") != text for path, text in negative_sources)
+    ):
         raise VerificationError("CAN harness source changes during verification")
     marker = (
         "VQ_SH_ELF_CAN_WRAPPER_COVERAGE status=PASS scope=JK08A:wrappers,control,"
-        + ",".join((*CAPTURE_MEASURED_REGIONS, *COMPLETION_MEASURED_REGIONS)) + " "
+        + ",".join((*CAPTURE_MEASURED_REGIONS, *COMPLETION_MEASURED_REGIONS))
+        + " "
     )
     marker += " ".join(f"{key}={value}" for key, value in covered.items())
     return "\n".join((result.stdout.strip(), marker, *negative_markers))
@@ -415,10 +471,7 @@ def marker_cases(output):
 
 def require_harness_configuration():
     """Require the harness fixture to be the generated configuration record."""
-    lines = {
-        line.strip()
-        for line in HARNESS_SOURCE.read_text(encoding="utf-8").splitlines()
-    }
+    lines = {line.strip() for line in HARNESS_SOURCE.read_text(encoding="utf-8").splitlines()}
     for statement in HARNESS_CONFIGURATION:
         if statement not in lines:
             raise VerificationError(
@@ -435,17 +488,11 @@ def verify(verbose=False, check_toolchain=True):
     base_layout = map_switching_layout.load_layout()
     launch_layout = launch_control_layout.load_layout()
     telemetry_layout = can_telemetry_layout.load_layout()
-    parsed = can_telemetry_assembly.validate_assembly_sources(
-        telemetry_layout
-    )
+    parsed = can_telemetry_assembly.validate_assembly_sources(telemetry_layout)
     require_harness_configuration()
-    with tempfile.TemporaryDirectory(
-        prefix="vq-sh-elf-can-telemetry-"
-    ) as directory:
+    with tempfile.TemporaryDirectory(prefix="vq-sh-elf-can-telemetry-") as directory:
         build_dir = Path(directory)
-        blobs = assemble_all_units(
-            telemetry_layout, parsed, build_dir, verbose=verbose
-        )
+        blobs = assemble_all_units(telemetry_layout, parsed, build_dir, verbose=verbose)
         audit = can_telemetry_assembly.validate_instruction_semantics(
             telemetry_layout, parsed, blobs
         )
@@ -465,7 +512,10 @@ def verify(verbose=False, check_toolchain=True):
             parsed,
         )
         dynamic_marker = build_and_run_dynamic_harness(
-            fixture, build_dir, layout=telemetry_layout, parsed_by_unit=parsed,
+            fixture,
+            build_dir,
+            layout=telemetry_layout,
+            parsed_by_unit=parsed,
             composed_image=composition.data,
         )
     dynamic_cases = marker_cases(dynamic_marker)

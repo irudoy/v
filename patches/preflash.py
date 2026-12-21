@@ -106,8 +106,7 @@ def _rebuild(stock, target, extraction):
         )
     if target.live_tuning_layout is not None and extraction.live_tuning is None:
         raise PreflashError(
-            "image carries a historical runtime endpoint "
-            "(Live Tuning absent); rebuild it at HEAD"
+            "image carries a historical runtime endpoint (Live Tuning absent); rebuild it at HEAD"
         )
     profile = build_rom.Profile(
         name="image settings",
@@ -116,30 +115,20 @@ def _rebuild(stock, target, extraction):
         telemetry=extraction.telemetry or can_telemetry.Configuration(),
         source="image",
         sha256=None,
-        map_switching=(
-            extraction.map_switching
-            or map_switching_cruise_free.CruiseFreeConfig()
-        ),
+        map_switching=(extraction.map_switching or map_switching_cruise_free.CruiseFreeConfig()),
         map_switching_eeprom=(
-            extraction.map_switching_eeprom
-            or map_switching_eeprom.EepromPersistenceConfig()
+            extraction.map_switching_eeprom or map_switching_eeprom.EepromPersistenceConfig()
         ),
-        rotational_idle=(
-            extraction.rotational_idle
-            or rotational_idle.Calibration()
-        ),
+        rotational_idle=(extraction.rotational_idle or rotational_idle.Calibration()),
         live_tuning=(
-            extraction.live_tuning
-            or build_rom._default_live_tuning_for_scope(target.rom)
+            extraction.live_tuning or build_rom._default_live_tuning_for_scope(target.rom)
         ),
     )
     try:
         fresh = build_rom.build_image(
             stock, rom=target.rom, profile=profile, source_name=f"{target.rom} stock"
         )
-        data = apply_calibration.apply(
-            fresh.data, calibration, source_name="rebuilt image"
-        ).data
+        data = apply_calibration.apply(fresh.data, calibration, source_name="rebuilt image").data
     except (build_rom.BuildError, apply_calibration.ApplicationError) as error:
         raise PreflashError(
             f"image does not rebuild from the {target.rom} stock image: {error}"
@@ -155,9 +144,7 @@ def require_hold_actuator(target, extraction):
         return
     if calibration.stationary_enable_mask == 0 and calibration.rolling_enable_mask == 0:
         return
-    raise PreflashError(
-        "Launch Control enables maps, but the target layout has no hold actuator"
-    )
+    raise PreflashError("Launch Control enables maps, but the target layout has no hold actuator")
 
 
 def require_trim_efficiency(data, target, extraction):
@@ -170,7 +157,7 @@ def require_trim_efficiency(data, target, extraction):
     except build_rom.BuildError as error:
         raise PreflashError(str(error)) from error
     span = layout.efficiency
-    if data[span.start:span.end] != expected:
+    if data[span.start : span.end] != expected:
         raise PreflashError(
             "Launch Control trim efficiency table differs from the F table of "
             "the image; run uv run python patches/refresh_launch_control.py "
@@ -210,9 +197,7 @@ def check_image(data, rom):
         sha256=hashlib.sha256(data).hexdigest(),
         stock_sha256=extraction.calibration.stock_sha256,
         runtime=runtime,
-        calibration_bytes=sum(
-            len(element.data) for element in extraction.calibration.elements
-        ),
+        calibration_bytes=sum(len(element.data) for element in extraction.calibration.elements),
     )
 
 
@@ -264,19 +249,47 @@ def _first_green(runs):
 def green_run(commit, runner=subprocess.run, *, head=None):
     """Return a green ``Verify`` run covering ``commit`` (up to ``head``)."""
     target = head or commit
-    runs = json.loads(_output([
-        "gh", "run", "list", "--workflow", WORKFLOW, "--commit", target,
-        "--json", "databaseId,status,conclusion,url,headSha", "--limit", "20",
-    ], runner))
+    runs = json.loads(
+        _output(
+            [
+                "gh",
+                "run",
+                "list",
+                "--workflow",
+                WORKFLOW,
+                "--commit",
+                target,
+                "--json",
+                "databaseId,status,conclusion,url,headSha",
+                "--limit",
+                "20",
+            ],
+            runner,
+        )
+    )
     matched = _first_green(runs)
     if matched is not None:
         return matched
 
     if head and head != commit:
-        candidates = json.loads(_output([
-            "gh", "run", "list", "--workflow", WORKFLOW, "--status", "success",
-            "--json", "databaseId,status,conclusion,url,headSha", "--limit", "30",
-        ], runner))
+        candidates = json.loads(
+            _output(
+                [
+                    "gh",
+                    "run",
+                    "list",
+                    "--workflow",
+                    WORKFLOW,
+                    "--status",
+                    "success",
+                    "--json",
+                    "databaseId,status,conclusion,url,headSha",
+                    "--limit",
+                    "30",
+                ],
+                runner,
+            )
+        )
         for run in candidates:
             sha = run.get("headSha")
             if (

@@ -35,26 +35,27 @@ EXPECTED_PAGES = 7
 
 def source_pdf(path=None, *, manifest=SOURCE_MANIFEST):
     """Bind this dataset to its declared immutable source PDF."""
-    with manifest.open('rb') as source:
+    with manifest.open("rb") as source:
         pin = tomllib.load(source)
-    if set(pin) != {'filename', 'source_url', 'sha256', 'pages'}:
-        raise CatalogError(f'{manifest}: invalid source pin keys')
-    name = pin['filename']
-    digest = pin['sha256']
-    if not isinstance(name, str) or Path(name).name != name or not name.endswith('.pdf'):
-        raise CatalogError(f'{manifest}: filename must name one PDF')
-    if not isinstance(digest, str) or not re.fullmatch('[0-9a-f]{64}', digest):
-        raise CatalogError(f'{manifest}: invalid sha256')
-    if type(pin['pages']) is not int or pin['pages'] != EXPECTED_PAGES:
-        raise CatalogError(f'{manifest}: pages must match the dataset page contract')
-    if not isinstance(pin['source_url'], str) or not pin['source_url'].startswith('https://'):
-        raise CatalogError(f'{manifest}: source_url must be HTTPS')
+    if set(pin) != {"filename", "source_url", "sha256", "pages"}:
+        raise CatalogError(f"{manifest}: invalid source pin keys")
+    name = pin["filename"]
+    digest = pin["sha256"]
+    if not isinstance(name, str) or Path(name).name != name or not name.endswith(".pdf"):
+        raise CatalogError(f"{manifest}: filename must name one PDF")
+    if not isinstance(digest, str) or not re.fullmatch("[0-9a-f]{64}", digest):
+        raise CatalogError(f"{manifest}: invalid sha256")
+    if type(pin["pages"]) is not int or pin["pages"] != EXPECTED_PAGES:
+        raise CatalogError(f"{manifest}: pages must match the dataset page contract")
+    if not isinstance(pin["source_url"], str) or not pin["source_url"].startswith("https://"):
+        raise CatalogError(f"{manifest}: source_url must be HTTPS")
     path = (manifest.parent / name if path is None else path).expanduser().resolve()
     if path.name != name:
-        raise CatalogError(f'{path}: filename differs from source pin {name}')
+        raise CatalogError(f"{path}: filename differs from source pin {name}")
     if sha256_file(path) != digest:
-        raise CatalogError(f'{path}: sha256 differs from source pin')
+        raise CatalogError(f"{path}: sha256 differs from source pin")
     return path
+
 
 DOCUMENT_FIELDS = (
     "id",
@@ -199,9 +200,7 @@ def ecu_id(page: int) -> str:
     return f"{VEHICLE_ID}:{ECU_BY_PAGE[page]}"
 
 
-def page_fragment(
-    document_id: str, page: int, kind: str, text: str
-) -> dict[str, object]:
+def page_fragment(document_id: str, page: int, kind: str, text: str) -> dict[str, object]:
     return {
         "id": fragment_id(document_id, page, kind),
         "dataset_id": DATASET_ID,
@@ -230,11 +229,7 @@ def parameter_lines(page: int, text: str) -> list[str]:
         )
     elif page == 2:
         end = next(
-            (
-                index
-                for index, line in enumerate(lines)
-                if "Digital (Bit) registers" in line
-            ),
+            (index for index, line in enumerate(lines) if "Digital (Bit) registers" in line),
             len(lines),
         )
     elif page in {4, 5, 6}:
@@ -277,9 +272,7 @@ def unit_from_text(text: str) -> str:
     return ""
 
 
-def build_parameters(
-    fragments_by_page: dict[int, dict[str, object]]
-) -> list[dict[str, object]]:
+def build_parameters(fragments_by_page: dict[int, dict[str, object]]) -> list[dict[str, object]]:
     rows = []
     for page, fragment in sorted(fragments_by_page.items()):
         for line in parameter_lines(page, str(fragment["text"])):
@@ -296,10 +289,7 @@ def build_parameters(
             external_id = ";".join(registers)
             rows.append(
                 {
-                    "id": (
-                        f"{fragment['id']}:parameter:"
-                        f"{keyed_slug(name + '-' + external_id)}"
-                    ),
+                    "id": (f"{fragment['id']}:parameter:{keyed_slug(name + '-' + external_id)}"),
                     "dataset_id": DATASET_ID,
                     "name": name,
                     "ecu_id": fragment["ecu_id"],
@@ -312,8 +302,7 @@ def build_parameters(
                     "response_offset": "",
                     "response_length": (
                         "2"
-                        if width.lower() in {"msb", "lsb", "lsd", "dual"}
-                        or "word" in rest.lower()
+                        if width.lower() in {"msb", "lsb", "lsd", "dual"} or "word" in rest.lower()
                         else "1"
                     ),
                     "byte_order": "big" if width.lower() in {"msb", "lsb", "lsd"} else "",
@@ -330,7 +319,7 @@ def build_parameters(
 
 
 def command_rows(
-    fragments_by_page: dict[int, dict[str, object]]
+    fragments_by_page: dict[int, dict[str, object]],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     operations = []
     requests = []
@@ -386,19 +375,13 @@ def command_rows(
     return operations, requests
 
 
-def active_test_rows(
-    fragments_by_page: dict[int, dict[str, object]]
-) -> list[dict[str, object]]:
+def active_test_rows(fragments_by_page: dict[int, dict[str, object]]) -> list[dict[str, object]]:
     rows = []
     for page in (3, 5, 7):
         fragment = fragments_by_page[page]
         lines = str(fragment["text"]).splitlines()
         active_index = next(
-            (
-                index
-                for index, line in enumerate(lines)
-                if "ACTIVE TESTS" in line.upper()
-            ),
+            (index for index, line in enumerate(lines) if "ACTIVE TESTS" in line.upper()),
             -1,
         )
         if active_index < 0:
@@ -478,9 +461,7 @@ def build(source_path: Path) -> dict[str, list[dict[str, object]]]:
     fragment_ids = {row["id"] for row in fragments}
     for row in parameters + operations + requests:
         if row["source_fragment_id"] not in fragment_ids:
-            raise CatalogError(
-                f"{row['id']}: missing fragment {row['source_fragment_id']}"
-            )
+            raise CatalogError(f"{row['id']}: missing fragment {row['source_fragment_id']}")
     return {
         "documents": documents,
         "fragments": fragments,
@@ -512,9 +493,13 @@ def write(output: Path, catalog: dict[str, list[dict[str, object]]]) -> None:
 
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
-    result.add_argument("source_path", type=Path, nargs='?', help='PDF path; defaults to the tracked source pin')
+    result.add_argument(
+        "source_path", type=Path, nargs="?", help="PDF path; defaults to the tracked source pin"
+    )
     result.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
-    result.add_argument("--check", action="store_true", help="validate and byte-compare outputs without writing")
+    result.add_argument(
+        "--check", action="store_true", help="validate and byte-compare outputs without writing"
+    )
     return result
 
 

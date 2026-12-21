@@ -48,12 +48,18 @@ class AtCommandTest(unittest.TestCase):
                 arguments = ["at", "jk78c:0001e30c", "--json", "--no-sync"]
                 if literal:
                     arguments.append("--literal")
-                with mock.patch.object(cli.reader, "graph_session", return_value=contextlib.nullcontext("graph")) as session, \
-                        mock.patch.object(cli.read, "at", return_value=answer) as at, \
-                        contextlib.redirect_stdout(output):
+                with (
+                    mock.patch.object(
+                        cli.reader, "graph_session", return_value=contextlib.nullcontext("graph")
+                    ) as session,
+                    mock.patch.object(cli.read, "at", return_value=answer) as at,
+                    contextlib.redirect_stdout(output),
+                ):
                     self.assertEqual(cli.main(arguments), 0)
                 session.assert_called_once_with(repo.ROOT, True)
-                at.assert_called_once_with("graph", "jk78c:0001e30c", None, repo.ROOT, literal=literal)
+                at.assert_called_once_with(
+                    "graph", "jk78c:0001e30c", None, repo.ROOT, literal=literal
+                )
                 self.assertEqual(json.loads(output.getvalue()), answer.data)
 
 
@@ -78,30 +84,39 @@ class CodeTargetTest(unittest.TestCase):
             yield None
 
         args = Namespace(ref=text, layout=layout, no_sync=True)
-        with mock.patch.object(cli.reader, "graph_session", fresh), \
-                mock.patch.object(cli.refs, "resolve", resolve):
+        with (
+            mock.patch.object(cli.reader, "graph_session", fresh),
+            mock.patch.object(cli.refs, "resolve", resolve),
+        ):
             layout, address, symbol = cli.code_target(args)
         return layout.id, address, symbol, asked
 
     def test_a_location_names_its_layout_and_address_without_the_graph(self):
-        self.assertEqual(self.target("7mfk:000c3390", found={}),
-                         ("7mfk", 0xC3390, None, []))
+        self.assertEqual(self.target("7mfk:000c3390", found={}), ("7mfk", 0xC3390, None, []))
 
     def test_a_function_symbol_names_its_layout_and_address(self):
         found = {("demo", "1nd"): Ref("symbol", self.SYMBOL, self.MEANING, "1nd", 0x11363C)}
-        self.assertEqual(self.target("demo", "1nd", found),
-                         ("1nd", 0x11363C, "demo/fn/1nd-0011363c", [("demo", "1nd")]))
+        self.assertEqual(
+            self.target("demo", "1nd", found),
+            ("1nd", 0x11363C, "demo/fn/1nd-0011363c", [("demo", "1nd")]),
+        )
 
     def test_a_meaning_without_a_layout_shows_its_home_symbol(self):
-        found = {("demo", None): Ref("meaning", self.MEANING),
-                 ("demo", "7mfk"): Ref("symbol", self.HOME, self.MEANING, "7mfk", 0xC338A)}
-        self.assertEqual(self.target("demo", found=found),
-                         ("7mfk", 0xC338A, "demo/fn/7mfk-000c338a",
-                          [("demo", None), ("demo", "7mfk")]))
+        found = {
+            ("demo", None): Ref("meaning", self.MEANING),
+            ("demo", "7mfk"): Ref("symbol", self.HOME, self.MEANING, "7mfk", 0xC338A),
+        }
+        self.assertEqual(
+            self.target("demo", found=found),
+            ("7mfk", 0xC338A, "demo/fn/7mfk-000c338a", [("demo", None), ("demo", "7mfk")]),
+        )
 
     def test_a_meaning_without_a_symbol_on_the_layout_is_not_found(self):
-        found = {("demo", "jk00c"): Ref("meaning", self.MEANING, layout="jk00c",
-                                        note="no symbol on jk00c")}
+        found = {
+            ("demo", "jk00c"): Ref(
+                "meaning", self.MEANING, layout="jk00c", note="no symbol on jk00c"
+            )
+        }
         with self.assertRaises(KbError) as missing:
             self.target("demo", "jk00c", found)
         self.assertEqual(missing.exception.code, 5)
@@ -125,8 +140,14 @@ class CypherCommandTest(unittest.TestCase):
 
 class CheckCommandTest(unittest.TestCase):
     def test_unknown_checks_are_a_usage_error(self):
-        with mock.patch.object(cli.lock, 'held', side_effect=AssertionError('invalid arguments must refuse before locking')), \
-                contextlib.redirect_stderr(io.StringIO()) as err:
+        with (
+            mock.patch.object(
+                cli.lock,
+                "held",
+                side_effect=AssertionError("invalid arguments must refuse before locking"),
+            ),
+            contextlib.redirect_stderr(io.StringIO()) as err,
+        ):
             self.assertEqual(cli.main(["check", "--only", "missing_check"]), 2)
         self.assertIn("unknown or inactive checks", err.getvalue())
         self.assertIn("blocks", err.getvalue())
@@ -134,8 +155,13 @@ class CheckCommandTest(unittest.TestCase):
 
 
 class BenchCommandTest(unittest.TestCase):
-    QUESTION = {"id": 9, "command": "kb log apc_output", "budget": 100,
-                "baseline": [], "expect": [r"^apc_output/ram$", r"ffff206c -> ffff11f5"]}
+    QUESTION = {
+        "id": 9,
+        "command": "kb log apc_output",
+        "budget": 100,
+        "baseline": [],
+        "expect": [r"^apc_output/ram$", r"ffff206c -> ffff11f5"],
+    }
 
     def bench(self, text, *, questions=None, only=None, code=0, baseline=1000, check=False):
         config = {"question": questions or [dict(self.QUESTION)]}
@@ -146,16 +172,17 @@ class BenchCommandTest(unittest.TestCase):
             return code
 
         out = io.StringIO()
-        with mock.patch.object(cli.read, "bench", return_value=config), \
-                mock.patch.object(cli, "main", side_effect=reply) as command, \
-                mock.patch.object(cli, "baseline_tokens", return_value=baseline) as base, \
-                contextlib.redirect_stdout(out):
+        with (
+            mock.patch.object(cli.read, "bench", return_value=config),
+            mock.patch.object(cli, "main", side_effect=reply) as command,
+            mock.patch.object(cli, "baseline_tokens", return_value=baseline) as base,
+            contextlib.redirect_stdout(out),
+        ):
             result = cli.command_bench(args)
         return result, out.getvalue(), command.call_args_list, base.call_count
 
     def test_an_answer_with_all_required_content_passes_within_budget_and_baseline(self):
-        code, text, calls, baselines = self.bench(
-            "apc_output/ram\n  jk00d ffff206c -> ffff11f5\n")
+        code, text, calls, baselines = self.bench("apc_output/ram\n  jk00d ffff206c -> ffff11f5\n")
         self.assertEqual(code, 0)
         self.assertIn("PASS", text)
         self.assertEqual(calls, [mock.call(["log", "apc_output", "--full"])])
@@ -181,17 +208,25 @@ class BenchCommandTest(unittest.TestCase):
         self.assertEqual((code, baselines), (0, 0))
         self.assertIn("PASS", text)
         self.assertIn("baseline      -", text)
-        for params, reply in (({"code": 5}, answer), ({}, answer + "x" * 400),
-                              ({}, "apc_output/ram\n")):
+        for params, reply in (
+            ({"code": 5}, answer),
+            ({}, answer + "x" * 400),
+            ({}, "apc_output/ram\n"),
+        ):
             with self.subTest(params=params, reply=reply[-20:]):
                 code, _, _, baselines = self.bench(reply, check=True, **params)
                 self.assertEqual((code, baselines), (1, 0))
 
     def test_the_check_lists_a_question_that_needs_more_than_the_graph_as_not_run(self):
         answer = "apc_output/ram\n  jk00d ffff206c -> ffff11f5\n"
-        code_question = {"id": 8, "command": "kb code jk78c:000564a4", "budget": 100,
-                         "baseline": [], "expect": [r"void FUN_000564a4\("],
-                         "needs": ["ghidra"]}
+        code_question = {
+            "id": 8,
+            "command": "kb code jk78c:000564a4",
+            "budget": 100,
+            "baseline": [],
+            "expect": [r"void FUN_000564a4\("],
+            "needs": ["ghidra"],
+        }
         questions = [dict(self.QUESTION), code_question]
         code, text, calls, _ = self.bench(answer, questions=questions, check=True)
         self.assertEqual(code, 0)
@@ -211,9 +246,11 @@ class BenchCommandTest(unittest.TestCase):
         for needs in ("ghidra", ["docker"], ["ghidra", "ghidra"], [None], [["ghidra"]]):
             with self.subTest(needs=needs):
                 config = {"question": [{**self.QUESTION, "needs": needs}]}
-                with mock.patch.object(cli.read, "bench", return_value=config), \
-                        mock.patch.object(cli, "main") as command, \
-                        self.assertRaises(KbError) as error:
+                with (
+                    mock.patch.object(cli.read, "bench", return_value=config),
+                    mock.patch.object(cli, "main") as command,
+                    self.assertRaises(KbError) as error,
+                ):
                     cli.command_bench(Namespace(only=None, check=True))
                 self.assertEqual(error.exception.code, 2)
                 self.assertIn("needs", str(error.exception))
@@ -223,10 +260,12 @@ class BenchCommandTest(unittest.TestCase):
         for expected in (None, [], "literal", [None], [" "], ["["], [".*"], ["(foo)?"]):
             with self.subTest(expected=expected):
                 config = {"question": [{**self.QUESTION, "expect": expected}]}
-                with mock.patch.object(cli.read, "bench", return_value=config), \
-                        mock.patch.object(cli, "main") as command, \
-                        mock.patch.object(cli, "baseline_tokens") as baseline, \
-                        self.assertRaises(KbError) as error:
+                with (
+                    mock.patch.object(cli.read, "bench", return_value=config),
+                    mock.patch.object(cli, "main") as command,
+                    mock.patch.object(cli, "baseline_tokens") as baseline,
+                    self.assertRaises(KbError) as error,
+                ):
                     cli.command_bench(Namespace(only=None, check=False))
                 self.assertEqual(error.exception.code, 2)
                 command.assert_not_called()
@@ -235,8 +274,7 @@ class BenchCommandTest(unittest.TestCase):
     def test_an_invalid_later_contract_is_checked_before_any_question_runs(self):
         invalid = {**self.QUESTION, "id": 6, "expect": []}
         with self.assertRaises(KbError) as error:
-            self.bench("apc_output/ram\nffff206c -> ffff11f5\n",
-                       questions=[self.QUESTION, invalid])
+            self.bench("apc_output/ram\nffff206c -> ffff11f5\n", questions=[self.QUESTION, invalid])
         self.assertEqual(error.exception.code, 2)
         self.assertIn("question 6", str(error.exception))
 

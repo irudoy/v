@@ -78,7 +78,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert json.loads(dir_pack.load_rom_defs_bytes().decode("utf-8")) == merged_from_zip
 
     # 3. Compare resolved ROMs & supersessions against tracked defs/rom-defs.
-    assert build_rom_defs.resolve_pack_roms(merged_from_zip) == build_rom_defs.resolve_pack_roms(tracked_doc)
+    assert build_rom_defs.resolve_pack_roms(merged_from_zip) == build_rom_defs.resolve_pack_roms(
+        tracked_doc
+    )
     assert merged_from_zip["supersessions"] == tracked_doc["supersessions"]
 
     # 4. Non-empty supersessions emit data/rom-defs/supersessions.romdef.json and round-trip.
@@ -88,7 +90,10 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
             {
                 "schema_version": 1,
                 "generated_by": "test",
-                "roms": [_minimal_rom_entry("BASE1", tables=[]), _minimal_rom_entry("SIB1", inherits="BASE1")],
+                "roms": [
+                    _minimal_rom_entry("BASE1", tables=[]),
+                    _minimal_rom_entry("SIB1", inherits="BASE1"),
+                ],
                 "supersessions": {"OLD1": {"source": "OLD1", "target": "BASE1"}},
             }
         ),
@@ -222,7 +227,9 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
     assert [r["rom_id"]["xmlid"] for r in loaded_zu["roms"]] == ["U2"]
 
 
-def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Nominal 0x6400 STFT/LTFT wire words must decode to 0.0% total_fuel_trim."""
     import struct
     import sys

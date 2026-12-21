@@ -139,12 +139,8 @@ def query_dtc(
         return []
     row = {
         "code": matches[0]["code"],
-        "descriptors": record_dicts(
-            session.run(DTC_DESCRIPTOR_QUERY, code=code)
-        ),
-        "definitions": record_dicts(
-            session.run(DTC_DEFINITION_QUERY, code=code)
-        ),
+        "descriptors": record_dicts(session.run(DTC_DESCRIPTOR_QUERY, code=code)),
+        "definitions": record_dicts(session.run(DTC_DEFINITION_QUERY, code=code)),
         "details": record_dicts(
             session.run(
                 DTC_DETAIL_QUERY,
@@ -245,9 +241,7 @@ def print_table(rows: list[dict[str, Any]]) -> None:
     if not rows:
         print("No rows.")
         return
-    sections = list(
-        dict.fromkeys(str(row.get("section")) for row in rows if row.get("section"))
-    )
+    sections = list(dict.fromkeys(str(row.get("section")) for row in rows if row.get("section")))
     if sections:
         for index, section in enumerate(sections):
             if index:
@@ -312,10 +306,7 @@ def render_dbc(rows: list[dict[str, Any]]) -> str:
         dlc = max(int(row.get("dlc") or 0) for row in signals)
         dlc = max(
             dlc,
-            max(
-                int(row["byte_offset"]) + (int(row["bit_length"]) + 7) // 8
-                for row in signals
-            ),
+            max(int(row["byte_offset"]) + (int(row["bit_length"]) + 7) // 8 for row in signals),
         )
         lines.append(f"BO_ {can_id} FRAME_{can_id:03X}: {dlc} ECU")
         for row in signals:
@@ -328,8 +319,8 @@ def render_dbc(rows: list[dict[str, Any]]) -> str:
             addend = float(row.get("addend") if row.get("addend") is not None else 0)
             unit = str(row.get("unit") or "").replace('"', "'")
             lines.append(
-                f' SG_ {name} : {start}|{length}@{endian}{sign} '
-                f"({factor:g},{addend:g}) [0|0] \"{unit}\" ECU"
+                f" SG_ {name} : {start}|{length}@{endian}{sign} "
+                f'({factor:g},{addend:g}) [0|0] "{unit}" ECU'
             )
         lines.append("")
     return "\n".join(lines).rstrip() + "\n"
@@ -337,7 +328,9 @@ def render_dbc(rows: list[dict[str, Any]]) -> str:
 
 def parser() -> argparse.ArgumentParser:
     result = argparse.ArgumentParser(description=__doc__)
-    result.add_argument("--bolt", help="The configured working-tree URI; other endpoints are refused")
+    result.add_argument(
+        "--bolt", help="The configured working-tree URI; other endpoints are refused"
+    )
     result.add_argument("--json", action="store_true")
     subparsers = result.add_subparsers(dest="command", required=True)
 
@@ -361,9 +354,7 @@ def parser() -> argparse.ArgumentParser:
     dtc_search.add_argument("term")
     dtc_search.add_argument("--limit", type=nonnegative_int, default=100)
 
-    monitor = subparsers.add_parser(
-        "monitor", help="find diagnostic parameters and requests"
-    )
+    monitor = subparsers.add_parser("monitor", help="find diagnostic parameters and requests")
     monitor.add_argument("term")
     monitor.add_argument("--limit", type=nonnegative_int, default=100)
 
@@ -392,9 +383,7 @@ def parser() -> argparse.ArgumentParser:
     )
     conflicts.add_argument("--limit", type=nonnegative_int, default=100)
 
-    dbc = subparsers.add_parser(
-        "export-dbc", help="export hardware-verified CAN bindings only"
-    )
+    dbc = subparsers.add_parser("export-dbc", help="export hardware-verified CAN bindings only")
     dbc.add_argument("output", type=Path)
     return result
 
@@ -405,15 +394,14 @@ def main() -> int:
         from neo4j.exceptions import DriverError, Neo4jError
     except ImportError:
         print(
-            "neo4j package is required; run with "
-            "`uv run python tools/diagnostics/query.py`",
+            "neo4j package is required; run with `uv run python tools/diagnostics/query.py`",
             file=sys.stderr,
         )
         return 1
 
     try:
         if args.bolt is not None and args.bolt != instance.uri():
-            raise ValueError('--bolt must match the configured working-tree kb instance')
+            raise ValueError("--bolt must match the configured working-tree kb instance")
         with reader.session() as session:
             if args.command == "dtc":
                 code = canonical_dtc_code(args.code)
@@ -511,9 +499,7 @@ def main() -> int:
                 output = args.output.expanduser().resolve()
                 output.parent.mkdir(parents=True, exist_ok=True)
                 output.write_text(render_dbc(rows), encoding="utf-8")
-                print(
-                    f"Wrote {output} with {len(rows)} hardware-verified signal bindings"
-                )
+                print(f"Wrote {output} with {len(rows)} hardware-verified signal bindings")
                 return 0
             else:
                 raise AssertionError(args.command)

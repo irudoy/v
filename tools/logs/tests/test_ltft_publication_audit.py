@@ -87,8 +87,9 @@ def write_log(path, pause_tick=None, pause_seconds=0.0, stall=None, omit_sources
     A stall (first tick, length) holds that many snapshots in the host queue
     until the next one arrives.
     """
-    bindings = [binding for binding in recording.build_bindings()
-                if binding.source not in omit_sources]
+    bindings = [
+        binding for binding in recording.build_bindings() if binding.source not in omit_sources
+    ]
     present = {binding.source for binding in bindings}
     for source, name in (
         ("tick16", "Telemetry tick"),
@@ -104,9 +105,9 @@ def write_log(path, pause_tick=None, pause_seconds=0.0, stall=None, omit_sources
         ("af_adjustment_b2_raw", "A/F adjustment B2"),
     ):
         if source not in present and source not in omit_sources:
-            bindings.append(recording.FieldBinding(
-                mlvlg.FieldSpec(name, "raw", "Telemetry"), source
-            ))
+            bindings.append(
+                recording.FieldBinding(mlvlg.FieldSpec(name, "raw", "Telemetry"), source)
+            )
     specs = [binding.spec for binding in bindings]
     rows = [dict(synthetic_row(FIRST_TICK - 1), schema_verified=0)]
     for tick in range(FIRST_TICK, LAST_TICK + 1):
@@ -136,9 +137,7 @@ def write_log(path, pause_tick=None, pause_seconds=0.0, stall=None, omit_sources
 def snapshots_from(rows):
     columns = {name: [row.get(name) for row in rows] for name in audit.COLUMNS}
     columns["rpm_raw"] = [row.get("rpm_raw") for row in rows]
-    columns["elapsed"] = [
-        (row["tick16"] - FIRST_TICK) * audit.TICK_SECONDS for row in rows
-    ]
+    columns["elapsed"] = [(row["tick16"] - FIRST_TICK) * audit.TICK_SECONDS for row in rows]
     columns["date"] = [0.0 for _row in rows]
     return audit.Snapshots(
         Path("synthetic.mlg"),
@@ -169,9 +168,7 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(calibration.coolant_threshold_raw, 120)
         self.assertEqual(calibration.gains, (26, 26, 16))
         self.assertEqual(calibration.first_visit_gain, 26)
-        self.assertEqual(
-            calibration.bfs_axis, (0x00, 0x15, 0x1D, 0x28, 0x40, 0x58, 0x70, 0x80)
-        )
+        self.assertEqual(calibration.bfs_axis, (0x00, 0x15, 0x1D, 0x28, 0x40, 0x58, 0x70, 0x80))
         self.assertEqual(calibration.rpm_axis, (0, 20, 30, 44, 68, 88, 108, 128))
         self.assertEqual((calibration.bfs_hysteresis, calibration.rpm_hysteresis), (4, 1))
 
@@ -182,7 +179,9 @@ class LtftPublicationAuditTest(unittest.TestCase):
             return struct.unpack_from(">H", data, address)[0]
 
         def literal(address):
-            return struct.unpack_from(">I", data, (address & ~3) + 4 + 4 * (word(address) & 0xFF))[0]
+            return struct.unpack_from(">I", data, (address & ~3) + 4 + 4 * (word(address) & 0xFF))[
+                0
+            ]
 
         # FUN 0004F736: 0xFFFF2448.bit7 set and uint8[0xFFFF119C + 22] >= 0xC0.
         self.assertEqual(literal(0x4F736), 0xFFFF2448)
@@ -230,9 +229,7 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(relation["transition"], 2)
         self.assertEqual(relation["transition_bracket"], 2)
         self.assertEqual(relation["unbracketed"], 1)
-        self.assertEqual(
-            audit.published_value(self.calibration, 28000, 26000), 110 << 8
-        )
+        self.assertEqual(audit.published_value(self.calibration, 28000, 26000), 110 << 8)
 
     def test_learning_changes_respect_the_update_bound(self):
         snapshots = snapshots_from(self.rows)
@@ -250,10 +247,16 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(changes["update_stft_sign_agreement_count"], 1)
 
     def test_bank_2_uses_its_own_summands_and_stft(self):
-        rows = [dict(row, ltft_learned_b2_raw=row["ltft_learned_b1_raw"],
-                     ltft_adjustment_b2_raw=NEUTRAL + 256,
-                     ltft_b2_raw=row["ltft_b1_raw"] + 256,
-                     stft_b2_raw=NEUTRAL - 256) for row in self.rows]
+        rows = [
+            dict(
+                row,
+                ltft_learned_b2_raw=row["ltft_learned_b1_raw"],
+                ltft_adjustment_b2_raw=NEUTRAL + 256,
+                ltft_b2_raw=row["ltft_b1_raw"] + 256,
+                stft_b2_raw=NEUTRAL - 256,
+            )
+            for row in self.rows
+        ]
         snapshots = snapshots_from(rows)
         phase = audit.refresh_phase(snapshots)
         relation = audit.publication_relation(snapshots, phase, self.calibration, bank=2)
@@ -265,10 +268,15 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(changes["in_visit_over_bound_count"], 2)
 
     def test_controls_count_each_bank_and_keep_unknown_bits_raw(self):
-        rows = [dict(row, fuel_learning_permit_a_raw=0x83,
-                     fuel_learning_permit_b_raw=0x42,
-                     ltft_publication_neutral_control_raw=index & 1)
-                for index, row in enumerate(self.rows)]
+        rows = [
+            dict(
+                row,
+                fuel_learning_permit_a_raw=0x83,
+                fuel_learning_permit_b_raw=0x42,
+                ltft_publication_neutral_control_raw=index & 1,
+            )
+            for index, row in enumerate(self.rows)
+        ]
         result = audit.learning_controls(snapshots_from(rows))
         self.assertTrue(result["learning_permits_available"])
         self.assertEqual(result["both_permits_b1_set_count"], 0)
@@ -312,14 +320,16 @@ class LtftPublicationAuditTest(unittest.TestCase):
             learned = row["ltft_learned_b1_raw"]
             if last_refresh(tick, PUBLISHED_RESIDUE - 2) >= 141:
                 learned = NEUTRAL
-            rows.append(dict(
-                row,
-                fuel_learning_permit_a_raw=0x80 | int(tick in held),
-                fuel_learning_permit_b_raw=0x80 | int(tick in pulses),
-                ltft_publication_neutral_control_raw=int(tick == 137),
-                af_adjustment_b1_raw=af,
-                ltft_learned_b1_raw=learned,
-            ))
+            rows.append(
+                dict(
+                    row,
+                    fuel_learning_permit_a_raw=0x80 | int(tick in held),
+                    fuel_learning_permit_b_raw=0x80 | int(tick in pulses),
+                    ltft_publication_neutral_control_raw=int(tick == 137),
+                    af_adjustment_b1_raw=af,
+                    ltft_learned_b1_raw=learned,
+                )
+            )
             if tick in gaps:
                 for name in audit.OPTIONAL_COLUMNS[2:]:
                     rows[-1][name] = None
@@ -345,7 +355,9 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(result["stability_permit_b1_moving_seconds"], round(12 * tick, 3))
         # 20 held snapshots at 2250 rpm and 6 at 2500 rpm, 16 revolutions per tick.
         revolutions = (20 * 2250 + 6 * 2500) / 60 * tick
-        self.assertEqual(result["stability_permit_b1_expected_tick_count"], round(revolutions / 16, 1))
+        self.assertEqual(
+            result["stability_permit_b1_expected_tick_count"], round(revolutions / 16, 1)
+        )
         self.assertEqual(result["composite_permit_b1_pulse_count"], 5)
         self.assertEqual(result["composite_permit_b1_pulse_with_stability_count"], 4)
         self.assertEqual(result["stability_permit_b1_first_warm_seconds"], round(3 * tick, 3))
@@ -440,9 +452,7 @@ class LtftPublicationAuditTest(unittest.TestCase):
             result["warm_capture_seconds"],
             round((LAST_TICK - WARM_TICK + 1) * audit.TICK_SECONDS, 3),
         )
-        self.assertEqual(
-            result["warm_fueled_above_maf_gate_count"], LAST_TICK - HIGH_RPM_TICK
-        )
+        self.assertEqual(result["warm_fueled_above_maf_gate_count"], LAST_TICK - HIGH_RPM_TICK)
         self.assertEqual(result["longest_gear_d_seconds"], round(40 * audit.TICK_SECONDS, 3))
         self.assertEqual(result["speed_band_seconds"], round(40 * audit.TICK_SECONDS, 3))
         self.assertEqual(result["speed_band_interval_count"], 1)
@@ -476,9 +486,7 @@ class LtftPublicationAuditTest(unittest.TestCase):
         self.assertEqual(paused["speed_band_seconds"], running["speed_band_seconds"])
         # The tag-0 pair across the pause compares values that are not five
         # snapshots apart in time.
-        self.assertEqual(
-            paused["learned_pair_count"], running["learned_pair_count"] - 1
-        )
+        self.assertEqual(paused["learned_pair_count"], running["learned_pair_count"] - 1)
 
     def test_a_drained_host_stall_is_not_a_stream_pause(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -490,9 +498,7 @@ class LtftPublicationAuditTest(unittest.TestCase):
             snapshots = audit.read_snapshots(path)
         index = snapshots.ticks.index(136)
         elapsed = snapshots.columns["elapsed"]
-        self.assertGreater(
-            elapsed[index] - elapsed[index - 1], can_telemetry.STREAM_GAP_SECONDS
-        )
+        self.assertGreater(elapsed[index] - elapsed[index - 1], can_telemetry.STREAM_GAP_SECONDS)
         self.assertTrue(snapshots.contiguous(index))
         self.assertEqual(
             {key: value for key, value in stalled.items() if key != "capture_sha256"},
@@ -514,16 +520,18 @@ class LtftPublicationAuditTest(unittest.TestCase):
             else:
                 learned = NEUTRAL + 200
             bfs = 0x1500 if tick < 130 else CELL_BFS
-            rows.append(dict(
-                row,
-                bfs_raw=bfs,
-                rpm_raw=220,
-                stock_rpm=220 * 12.5,
-                ltft_learned_b1_raw=learned,
-                fuel_learning_permit_a_raw=0,
-                fuel_learning_permit_b_raw=0,
-                ltft_publication_neutral_control_raw=0,
-            ))
+            rows.append(
+                dict(
+                    row,
+                    bfs_raw=bfs,
+                    rpm_raw=220,
+                    stock_rpm=220 * 12.5,
+                    ltft_learned_b1_raw=learned,
+                    fuel_learning_permit_a_raw=0,
+                    fuel_learning_permit_b_raw=0,
+                    ltft_publication_neutral_control_raw=0,
+                )
+            )
         snapshots = snapshots_from(rows)
         phase = audit.refresh_phase(snapshots)
         result = audit.permit_behavior(snapshots, phase, self.calibration)

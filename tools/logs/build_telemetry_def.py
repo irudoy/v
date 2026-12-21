@@ -49,10 +49,7 @@ def _codec_for_wire_field(field: Mapping[str, Any]) -> dict[str, Any]:
         if "values" in packed:
             sub_codec = {
                 "kind": "enum",
-                "values": {
-                    str(int(item["value"])): str(item["name"])
-                    for item in packed["values"]
-                },
+                "values": {str(int(item["value"])): str(item["name"]) for item in packed["values"]},
                 "default": "0x{raw:02X}",
             }
         else:
@@ -69,27 +66,18 @@ def _codec_for_wire_field(field: Mapping[str, Any]) -> dict[str, Any]:
                 "high": int(packed["high"]),
                 "codec": sub_codec,
             },
-            "bits": {
-                str(int(item["bit"])): str(item["name"])
-                for item in field["bits"]
-            },
+            "bits": {str(int(item["bit"])): str(item["name"]) for item in field["bits"]},
         }
     if "values" in field:
         return {
             "kind": "enum",
-            "values": {
-                str(int(item["value"])): str(item["name"])
-                for item in field["values"]
-            },
+            "values": {str(int(item["value"])): str(item["name"]) for item in field["values"]},
             "default": "0x{raw:02X}",
         }
     if "bits" in field:
         return {
             "kind": "bitmask",
-            "bits": {
-                str(int(item["bit"])): str(item["name"])
-                for item in field["bits"]
-            },
+            "bits": {str(int(item["bit"])): str(item["name"]) for item in field["bits"]},
             "zero_label": "NONE",
             "separator": " | ",
         }

@@ -55,7 +55,7 @@ def _assembly_segments(path, rom_size):
         )
         if directive:
             prefix, width = directive
-            values = [item.strip() for item in line[len(prefix):].split(",") if item.strip()]
+            values = [item.strip() for item in line[len(prefix) :].split(",") if item.strip()]
             cursor += width * len(values)
         elif line.startswith("."):
             raise ModelError(f"{path}:{line_number}: unsupported directive")
@@ -75,8 +75,7 @@ def _patch_layout_objects(spec, rom_size):
     expected_rom = spec.get("source_rom", spec["target_rom"])
     if raw.get("rom") != expected_rom:
         raise ModelError(
-            f"{path}: patch source ROM is {raw.get('rom')!r}, "
-            f"expected {expected_rom!r}"
+            f"{path}: patch source ROM is {raw.get('rom')!r}, expected {expected_rom!r}"
         )
     patch_id = spec["id"]
     patch_label = spec["label"]
@@ -87,22 +86,24 @@ def _patch_layout_objects(spec, rom_size):
     def add(kind, key, start, end, label, *, description="", meta=(), related=()):
         if not (0 <= start < end <= rom_size):
             raise ModelError(f"{path}: {kind}.{key} is outside ROM")
-        objects.append(_object(
-            object_id=f"patch:{patch_id}:{kind}:{key}",
-            layer="patches",
-            kind=kind,
-            start=start,
-            end=end,
-            label=label,
-            source=source_name,
-            description=description,
-            role=patch_label,
-            patch=patch_id,
-            patch_status=status,
-            tags=("patch", patch_id, status, kind),
-            meta=meta,
-            related=related,
-        ))
+        objects.append(
+            _object(
+                object_id=f"patch:{patch_id}:{kind}:{key}",
+                layer="patches",
+                kind=kind,
+                start=start,
+                end=end,
+                label=label,
+                source=source_name,
+                description=description,
+                role=patch_label,
+                patch=patch_id,
+                patch_status=status,
+                tags=("patch", patch_id, status, kind),
+                meta=meta,
+                related=related,
+            )
+        )
 
     claimed = []
     if "claimed_rom_start" in raw and "claimed_rom_end" in raw:
@@ -240,29 +241,33 @@ def _patch_layout_objects(spec, rom_size):
                 start,
                 start + width,
                 f"{family['name']} - Map {slot}",
-                meta=_meta(group=family.get("group"), storage=family.get("storage_type"), bytes=width),
-                related=related,
-            )
-            objects.append(_object(
-                object_id=f"custom-map:{patch_id}:{family['key']}:map-{slot}",
-                layer="maps",
-                kind="custom-map",
-                start=start,
-                end=start + width,
-                label=f"{family['name']} - Map {slot}",
-                source=source_name,
-                description=f"Custom map copy owned by the {patch_label} composition.",
-                role=family.get("group", patch_label),
-                patch=patch_id,
-                patch_status=status,
-                tags=("map", "custom", patch_id, status, family.get("group", "")),
                 meta=_meta(
-                    dimensions=f"{family['width']}x{family['height']}",
-                    storage=family.get("storage_type"),
-                    bytes=width,
+                    group=family.get("group"), storage=family.get("storage_type"), bytes=width
                 ),
                 related=related,
-            ))
+            )
+            objects.append(
+                _object(
+                    object_id=f"custom-map:{patch_id}:{family['key']}:map-{slot}",
+                    layer="maps",
+                    kind="custom-map",
+                    start=start,
+                    end=start + width,
+                    label=f"{family['name']} - Map {slot}",
+                    source=source_name,
+                    description=f"Custom map copy owned by the {patch_label} composition.",
+                    role=family.get("group", patch_label),
+                    patch=patch_id,
+                    patch_status=status,
+                    tags=("map", "custom", patch_id, status, family.get("group", "")),
+                    meta=_meta(
+                        dimensions=f"{family['width']}x{family['height']}",
+                        storage=family.get("storage_type"),
+                        bytes=width,
+                    ),
+                    related=related,
+                )
+            )
         if "pointer_table" in family:
             start = family["pointer_table"]
             add(
@@ -338,21 +343,23 @@ def _telemetry_profile_objects(spec, rom_size, warnings):
     def add(kind, key, start, end, label, source=source_name, meta=()):
         if not (0 <= start < end <= rom_size):
             raise ModelError(f"{path}: {kind}.{key} is outside ROM")
-        objects.append(_object(
-            object_id=f"patch:{patch_id}:{kind}:{key}",
-            layer="patches",
-            kind=kind,
-            start=start,
-            end=end,
-            label=label,
-            source=source,
-            description="Candidate allocation; not part of the composed ROM builder layout.",
-            role=patch_label,
-            patch=patch_id,
-            patch_status=status,
-            tags=("patch", patch_id, status, kind),
-            meta=meta,
-        ))
+        objects.append(
+            _object(
+                object_id=f"patch:{patch_id}:{kind}:{key}",
+                layer="patches",
+                kind=kind,
+                start=start,
+                end=end,
+                label=label,
+                source=source,
+                description="Candidate allocation; not part of the composed ROM builder layout.",
+                role=patch_label,
+                patch=patch_id,
+                patch_status=status,
+                tags=("patch", patch_id, status, kind),
+                meta=meta,
+            )
+        )
 
     add(
         "patch-data",
@@ -391,7 +398,9 @@ def _telemetry_profile_objects(spec, rom_size, warnings):
 
 def _patch_objects(manifest, rom_size, warnings, family=None):
     objects = []
-    for source_spec in patch_layer.discover_patch_specs(manifest, family, _current_root(), _display_path):
+    for source_spec in patch_layer.discover_patch_specs(
+        manifest, family, _current_root(), _display_path
+    ):
         spec = dict(source_spec)
         spec["target_rom"] = manifest["rom"]
         if spec["kind"] == "layout":

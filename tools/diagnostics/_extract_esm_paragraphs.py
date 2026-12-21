@@ -50,19 +50,13 @@ def semantic_column_paragraphs(
         line = strip_page_sidebar(lines[index])
         value = semantic_cell_text(line, field, start, end)
         value = clean_semantic_value(value)
-        if (
-            not value
-            or value.upper() in HEADER_NAMES
-            or not re.search(r"[A-Za-z0-9]", value)
-        ):
+        if not value or value.upper() in HEADER_NAMES or not re.search(r"[A-Za-z0-9]", value):
             continue
         line_group = next(
             (
                 group_index
                 for group_index in range(len(groups))
-                if boundaries[group_index]
-                <= index
-                < boundaries[group_index + 1]
+                if boundaries[group_index] <= index < boundaries[group_index + 1]
             ),
             len(groups) - 1,
         )
@@ -84,11 +78,7 @@ def semantic_column_paragraphs(
             )
         )
         continuation = semantic_text_continues(previous_value, value) and (
-            not blank_gap
-            or (
-                previous_index is not None
-                and index - previous_index <= 4
-            )
+            not blank_gap or (previous_index is not None and index - previous_index <= 4)
         )
         starts_paragraph = (
             current_start is None
@@ -100,11 +90,7 @@ def semantic_column_paragraphs(
                 and len(value) <= 24
                 and len(previous_value) <= 24
             )
-            or (
-                field == "conditions"
-                and index in anchor_lines
-                and index != current_start
-            )
+            or (field == "conditions" and index in anchor_lines and index != current_start)
             or (
                 not continuation
                 and (
@@ -140,21 +126,14 @@ def semantic_column_paragraphs(
                 {
                     keyword
                     for row_index in groups[line_group + 1]
-                    for keyword in semantic_keywords(
-                        str(rows[row_index]["name"])
-                    )
+                    for keyword in semantic_keywords(str(rows[row_index]["name"]))
                 }
                 if line_group + 1 < len(groups)
                 else set()
             )
             next_group_semantic_prefix = False
-            if (
-                line_group + 1 < len(groups)
-                and index == boundaries[line_group + 1] - 1
-            ):
-                next_anchor = int(
-                    rows[groups[line_group + 1][0]]["start_line"]
-                )
+            if line_group + 1 < len(groups) and index == boundaries[line_group + 1] - 1:
+                next_anchor = int(rows[groups[line_group + 1][0]]["start_line"])
                 for probe_index in range(
                     index + 1,
                     min(last_line, next_anchor + 3),
@@ -171,8 +150,7 @@ def semantic_column_paragraphs(
                         continue
                     current_prefix = semantic_prefix(value)
                     next_group_semantic_prefix = (
-                        len(current_prefix) == 3
-                        and semantic_prefix(probe_value) == current_prefix
+                        len(current_prefix) == 3 and semantic_prefix(probe_value) == current_prefix
                     )
                     break
             if (
@@ -180,8 +158,7 @@ def semantic_column_paragraphs(
                 and index == boundaries[line_group + 1] - 1
                 and index not in anchor_lines
                 and (
-                    current_keywords.intersection(next_group_keywords)
-                    or next_group_semantic_prefix
+                    current_keywords.intersection(next_group_keywords) or next_group_semantic_prefix
                 )
             ):
                 target_hint = line_group + 1

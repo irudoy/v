@@ -11,6 +11,7 @@ ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
 
 def _rom_defs_pack():
     from tools.mapkit import rom_defs_pack
+
     return {"roms": rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")}
 
 
@@ -29,10 +30,7 @@ def _json_signature(rom_entry):
 
 def test_exact_family_editor_artifacts_share_structure_and_keep_identity():
     pack = _rom_defs_pack()
-    json_sigs = {
-        rom: _json_signature(pack["roms"][rom])
-        for rom in ROMS
-    }
+    json_sigs = {rom: _json_signature(pack["roms"][rom]) for rom in ROMS}
     canonical_json = json_sigs["JK08A"]
 
     for rom in ROMS:
@@ -55,9 +53,11 @@ def test_1ek7a_editors_publish_the_1me3b_stock_calibration_roles():
             for table in pack["roms"][rom]["tables"]
             if table["type"] in {"1D", "2D", "3D"}
         ]
-        stock = [name.removeprefix("Map 1 - ").removesuffix(" [stored count]")
-                 for name in names
-                 if not name.startswith(extra_banks)]
+        stock = [
+            name.removeprefix("Map 1 - ").removesuffix(" [stored count]")
+            for name in names
+            if not name.startswith(extra_banks)
+        ]
         stock_names[rom] = set(stock)
         assert len(stock_names[rom]) == len(stock)
     assert stock_names["1EK7A"] == stock_names["1ME3B"]
@@ -69,7 +69,8 @@ def test_1ek7a_knock_threshold_uses_its_stock_engine_speed_grid():
     rpm = [str(int(raw * 12.5)) for raw in image.values(0x1767E, 16, "uint16")]
 
     json_table = next(
-        t for t in pack["roms"]["1EK7A"]["tables"]
+        t
+        for t in pack["roms"]["1EK7A"]["tables"]
         if t["name"] == "Knock Threshold by Evaluator Channel"
     )
     assert json_table["address"] == 0x12264

@@ -63,12 +63,8 @@ LEGACY_SOURCES = (
     "platf_7055.c",
     "pl_flash_705x_180nm.c",
 )
-LEGACY_PARSER_SHA256 = (
-    "c2378cd60cfd543ad3459b066c278084fb58414aae6055af29608c40fc1a5208"
-)
-LEGACY_SH7058_BINARY_SHA256 = (
-    "6d2c730338675a83c41beb046b2986305117c960978e84a3861fa93e67dea81b"
-)
+LEGACY_PARSER_SHA256 = "c2378cd60cfd543ad3459b066c278084fb58414aae6055af29608c40fc1a5208"
+LEGACY_SH7058_BINARY_SHA256 = "6d2c730338675a83c41beb046b2986305117c960978e84a3861fa93e67dea81b"
 
 
 class VerificationError(RuntimeError):
@@ -138,21 +134,15 @@ def run_command(
             check=False,
         )
     except FileNotFoundError as error:
-        raise VerificationError(f"required tool is missing: {command[0]}") \
-            from error
+        raise VerificationError(f"required tool is missing: {command[0]}") from error
     except subprocess.TimeoutExpired as error:
-        raise VerificationError(
-            f"command timed out after {timeout}s: {display}"
-        ) from error
+        raise VerificationError(f"command timed out after {timeout}s: {display}") from error
     if result.returncode != 0:
         details = "\n".join(
-            part.rstrip()
-            for part in (result.stdout, result.stderr)
-            if part.strip()
+            part.rstrip() for part in (result.stdout, result.stderr) if part.strip()
         )
         raise VerificationError(
-            f"command returned {result.returncode}: {display}"
-            + (f"\n{details}" if details else "")
+            f"command returned {result.returncode}: {display}" + (f"\n{details}" if details else "")
         )
     return result
 
@@ -183,8 +173,7 @@ def common_definitions(target: Target) -> list[str]:
     return definitions
 
 
-def compile_c(source: Path, output: Path, includes: list[Path],
-              definitions: list[str]) -> None:
+def compile_c(source: Path, output: Path, includes: list[Path], definitions: list[str]) -> None:
     command: list[object] = [
         GCC,
         "-mb",
@@ -207,8 +196,9 @@ def compile_c(source: Path, output: Path, includes: list[Path],
     run_command(command)
 
 
-def compile_assembly(source: Path, output: Path, includes: list[Path],
-                     definitions: list[str]) -> None:
+def compile_assembly(
+    source: Path, output: Path, includes: list[Path], definitions: list[str]
+) -> None:
     command: list[object] = [
         GCC,
         "-mb",
@@ -230,22 +220,17 @@ def read_symbols(elf: Path) -> dict[str, tuple[int, int | None, str]]:
         if len(fields) == 4 and re.fullmatch(r"[0-9A-Fa-f]+", fields[0]):
             address, size, kind, name = fields
             symbols[name] = (int(address, 16), int(size, 16), kind)
-        elif (
-            len(fields) == 3
-            and re.fullmatch(r"[0-9A-Fa-f]+", fields[0])
-        ):
+        elif len(fields) == 3 and re.fullmatch(r"[0-9A-Fa-f]+", fields[0]):
             address, kind, name = fields
             symbols[name] = (int(address, 16), None, kind)
     return symbols
 
 
-def require_symbol(symbols: dict[str, tuple[int, int | None, str]],
-                   name: str) -> int:
+def require_symbol(symbols: dict[str, tuple[int, int | None, str]], name: str) -> int:
     try:
         return symbols[name][0]
     except KeyError as error:
-        raise VerificationError(f"required symbol is missing: {name}") \
-            from error
+        raise VerificationError(f"required symbol is missing: {name}") from error
 
 
 def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
@@ -253,9 +238,7 @@ def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
     directory.mkdir()
     include_dir = directory / "include"
     include_dir.mkdir()
-    (include_dir / "version.h").write_text(
-        '#define NPK_COMMIT "sh-elf-run"\n', encoding="ascii"
-    )
+    (include_dir / "version.h").write_text('#define NPK_COMMIT "sh-elf-run"\n', encoding="ascii")
     includes = [include_dir, npkern]
     definitions = common_definitions(target)
     objects: dict[str, Path] = {}
@@ -268,9 +251,7 @@ def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
         link_objects.append(output)
 
     start_object = directory / "start_705x.o"
-    compile_assembly(
-        npkern / "start_705x.s", start_object, includes, definitions
-    )
+    compile_assembly(npkern / "start_705x.s", start_object, includes, definitions)
     objects[start_object.name] = start_object
     link_objects.append(start_object)
 
@@ -305,24 +286,15 @@ def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
     end = require_symbol(symbols, "_endpayload")
     stack = require_symbol(symbols, "_stackinit")
     if entry != target.origin:
-        raise VerificationError(
-            f"{target.name}: entry is {entry:#x}, expected {target.origin:#x}"
-        )
+        raise VerificationError(f"{target.name}: entry is {entry:#x}, expected {target.origin:#x}")
     if end > target.boundary:
-        raise VerificationError(
-            f"{target.name}: payload end {end:#x} exceeds "
-            f"{target.boundary:#x}"
-        )
+        raise VerificationError(f"{target.name}: payload end {end:#x} exceeds {target.boundary:#x}")
     if stack != 0xFFFFBFFC:
-        raise VerificationError(
-            f"{target.name}: stack is {stack:#x}, expected 0xffffbffc"
-        )
+        raise VerificationError(f"{target.name}: stack is {stack:#x}, expected 0xffffbffc")
     binary_data = binary.read_bytes()
     marker = f"{target.name}-".encode("ascii")
     if marker not in binary_data:
-        raise VerificationError(
-            f"{target.name}: binary is missing target marker {marker!r}"
-        )
+        raise VerificationError(f"{target.name}: binary is missing target marker {marker!r}")
     aligned_size = (len(binary_data) + 31) & ~31
     if aligned_size > target.aligned_limit:
         raise VerificationError(
@@ -338,14 +310,10 @@ def build_target(npkern: Path, target: Target, build_root: Path) -> Build:
     }
     present = flash_symbols.intersection(symbols)
     if target.read_only and present:
-        raise VerificationError(
-            f"{target.name}: read-only image retains flash symbols {present}"
-        )
+        raise VerificationError(f"{target.name}: read-only image retains flash symbols {present}")
     if not target.read_only and present != flash_symbols:
         missing = flash_symbols - present
-        raise VerificationError(
-            f"{target.name}: RW image is missing flash symbols {missing}"
-        )
+        raise VerificationError(f"{target.name}: RW image is missing flash symbols {missing}")
 
     digest = hashlib.sha256(binary_data).hexdigest()
     return Build(
@@ -366,9 +334,7 @@ def build_legacy_sh7058(npkern: Path, build_root: Path) -> LegacyBuild:
     directory.mkdir()
     include_dir = directory / "include"
     include_dir.mkdir()
-    (include_dir / "version.h").write_text(
-        '#define NPK_COMMIT "sh-elf-run"\n', encoding="ascii"
-    )
+    (include_dir / "version.h").write_text('#define NPK_COMMIT "sh-elf-run"\n', encoding="ascii")
     includes = [include_dir, npkern]
     definitions = ["-Dnpk", "-DSH7058", '-DPLATF="SH7058"']
     objects: list[Path] = []
@@ -377,9 +343,7 @@ def build_legacy_sh7058(npkern: Path, build_root: Path) -> LegacyBuild:
         compile_c(npkern / name, output, includes, definitions)
         objects.append(output)
     start_object = directory / "start_705x.o"
-    compile_assembly(
-        npkern / "start_705x.s", start_object, includes, definitions
-    )
+    compile_assembly(npkern / "start_705x.s", start_object, includes, definitions)
     objects.append(start_object)
 
     elf = directory / "npk_SH7058.elf"
@@ -404,28 +368,18 @@ def build_legacy_sh7058(npkern: Path, build_root: Path) -> LegacyBuild:
     end = require_symbol(symbols, "_endpayload")
     stack = require_symbol(symbols, "_stackinit")
     if entry != 0xFFFF8040:
-        raise VerificationError(
-            f"legacy SH7058 entry is {entry:#x}, expected 0xffff8040"
-        )
+        raise VerificationError(f"legacy SH7058 entry is {entry:#x}, expected 0xffff8040")
     if end > 0xFFFFA040:
-        raise VerificationError(
-            f"legacy SH7058 payload end {end:#x} exceeds 0xffffa040"
-        )
+        raise VerificationError(f"legacy SH7058 payload end {end:#x} exceeds 0xffffa040")
     if stack != 0xFFFFBFFC:
-        raise VerificationError(
-            f"legacy SH7058 stack is {stack:#x}, expected 0xffffbffc"
-        )
+        raise VerificationError(f"legacy SH7058 stack is {stack:#x}, expected 0xffffbffc")
     binary_data = binary.read_bytes()
     if b"SH7058-sh-elf-run" not in binary_data:
         raise VerificationError("legacy SH7058 binary is missing target marker")
     digest = hashlib.sha256(binary_data).hexdigest()
-    if (
-        LEGACY_SH7058_BINARY_SHA256 is not None
-        and digest != LEGACY_SH7058_BINARY_SHA256
-    ):
+    if LEGACY_SH7058_BINARY_SHA256 is not None and digest != LEGACY_SH7058_BINARY_SHA256:
         raise VerificationError(
-            "legacy SH7058 binary changed without an executable gate update: "
-            f"{digest}"
+            f"legacy SH7058 binary changed without an executable gate update: {digest}"
         )
     return LegacyBuild(
         digest=digest,
@@ -439,11 +393,7 @@ def object_functions(obj: Path) -> dict[str, tuple[str, int]]:
     output = run_command([OBJDUMP, "-t", obj]).stdout
     for line in output.splitlines():
         fields = line.split()
-        if (
-            len(fields) == 6
-            and fields[2] == "F"
-            and fields[3].startswith(".text.")
-        ):
+        if len(fields) == 6 and fields[2] == "F" and fields[3].startswith(".text."):
             functions[fields[5]] = (fields[3], int(fields[4], 16))
     return functions
 
@@ -455,10 +405,7 @@ def section_relocations(obj: Path, section: str) -> set[int]:
         fields = line.split()
         if len(fields) >= 3 and re.fullmatch(r"[0-9A-Fa-f]{8}", fields[0]):
             if fields[1] != "R_SH_DIR32":
-                raise VerificationError(
-                    f"{obj.name}:{section}: unsupported relocation "
-                    f"{fields[1]}"
-                )
+                raise VerificationError(f"{obj.name}:{section}: unsupported relocation {fields[1]}")
             offsets.update(range(int(fields[0], 16), int(fields[0], 16) + 4))
     return offsets
 
@@ -489,9 +436,7 @@ def function_bytes(
         raise VerificationError(f"linked function is missing: {symbol}")
     address, size, _kind = symbols[symbol]
     if size != expected_size:
-        raise VerificationError(
-            f"{symbol}: linked size is {size}, object size is {expected_size}"
-        )
+        raise VerificationError(f"{symbol}: linked size is {size}, object size is {expected_size}")
     offset = address - text_base
     return text[offset : offset + expected_size]
 
@@ -513,14 +458,10 @@ def bind_production_bytes(
         for symbol, (section, size) in object_functions(obj).items():
             if symbol not in build.symbols or symbol not in low_symbols:
                 continue
-            high = function_bytes(
-                build.symbols, high_base, high_text, symbol, size
-            )
+            high = function_bytes(build.symbols, high_base, high_text, symbol, size)
             low = function_bytes(low_symbols, low_base, low_text, symbol, size)
             relocations = section_relocations(obj, section)
-            for offset, (production_byte, fixture_byte) in enumerate(
-                zip(high, low)
-            ):
+            for offset, (production_byte, fixture_byte) in enumerate(zip(high, low)):
                 if offset in relocations:
                     relocated_bytes += 1
                     continue
@@ -532,14 +473,11 @@ def bind_production_bytes(
                 exact_bytes += 1
             functions += 1
     if functions == 0 or exact_bytes == 0:
-        raise VerificationError(
-            f"{build.target.name}: no production functions were bound"
-        )
+        raise VerificationError(f"{build.target.name}: no production functions were bound")
     return functions, exact_bytes, relocated_bytes
 
 
-def build_and_run_harness(npkern: Path, build: Build,
-                          directory: Path) -> tuple[Path, str]:
+def build_and_run_harness(npkern: Path, build: Build, directory: Path) -> tuple[Path, str]:
     variant = "ro" if build.target.read_only else "rw"
     harness = directory / f"npkern-{variant}-harness.elf"
     run_command(
@@ -578,9 +516,7 @@ def build_and_run_harness(npkern: Path, build: Build,
     return harness, output
 
 
-def build_and_run_flash_guard(
-    npkern: Path, build: Build, directory: Path
-) -> tuple[Path, str]:
+def build_and_run_flash_guard(npkern: Path, build: Build, directory: Path) -> tuple[Path, str]:
     flash_max = 0x000FFFFF if build.target.mcu == "7058" else 0x0017FFFF
     harness = directory / f"npkern-{build.target.mcu}-flash-guard.elf"
     run_command(
@@ -618,8 +554,7 @@ def require_source_contract(npkern: Path) -> None:
     legacy_digest = hashlib.sha256(legacy_parser).hexdigest()
     if legacy_digest != LEGACY_PARSER_SHA256:
         raise VerificationError(
-            "legacy K-line parser changed without an executable gate update: "
-            f"{legacy_digest}"
+            f"legacy K-line parser changed without an executable gate update: {legacy_digest}"
         )
     hcan = (npkern / "transport_hcan.c").read_text(encoding="utf-8")
     required_hcan = (
@@ -667,23 +602,15 @@ def verify(npkern: Path, verbose: bool = False) -> None:
         build_root = Path(temp)
         builds = [build_target(npkern, target, build_root) for target in TARGETS]
         legacy = build_legacy_sh7058(npkern, build_root)
-        primary = {
-            build.target.read_only: build
-            for build in builds
-            if build.target.mcu == "7058"
-        }
+        primary = {build.target.read_only: build for build in builds if build.target.mcu == "7058"}
         bound_functions = 0
         bound_bytes = 0
         relocated_bytes = 0
         harness_outputs: list[str] = []
         for read_only in (True, False):
             build = primary[read_only]
-            harness, output = build_and_run_harness(
-                npkern, build, build_root
-            )
-            functions, exact, relocated = bind_production_bytes(
-                build, harness, build_root
-            )
+            harness, output = build_and_run_harness(npkern, build, build_root)
+            functions, exact, relocated = bind_production_bytes(build, harness, build_root)
             bound_functions += functions
             bound_bytes += exact
             relocated_bytes += relocated
@@ -692,9 +619,7 @@ def verify(npkern: Path, verbose: bool = False) -> None:
         for build in builds:
             if build.target.read_only:
                 continue
-            harness, output = build_and_run_flash_guard(
-                npkern, build, build_root
-            )
+            harness, output = build_and_run_flash_guard(npkern, build, build_root)
             functions, exact, relocated = bind_production_bytes(
                 build,
                 harness,

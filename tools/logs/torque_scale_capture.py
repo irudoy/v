@@ -241,12 +241,14 @@ def timed_samples(rows):
         pauses = can_telemetry.stream_pauses(ticks, times, BASE_TICK_SECONDS)
         offsets = itertools.accumulate(pauses)
         for (_run, tick, _time, values), pause, offset in zip(group, pauses, offsets):
-            samples.append(Sample(
-                seconds=tick * BASE_TICK_SECONDS + offset,
-                run=run,
-                paused=pause > 0,
-                **values,
-            ))
+            samples.append(
+                Sample(
+                    seconds=tick * BASE_TICK_SECONDS + offset,
+                    run=run,
+                    paused=pause > 0,
+                    **values,
+                )
+            )
     return tuple(samples)
 
 
@@ -254,9 +256,17 @@ def read_mlg(path: Path) -> Capture:
     recording_ = mlg_relation_audit.read_recording(path)
     columns = recording_.columns
     required = (
-        "tick16", "elapsed", "schema_verified", "app1_raw", "final_timing_raw",
-        "engine_torque_state_raw", "bfs_raw", "vehicle_speed_kmh", "stock_rpm",
-        "gear_raw", "fuel_inhibit_mask",
+        "tick16",
+        "elapsed",
+        "schema_verified",
+        "app1_raw",
+        "final_timing_raw",
+        "engine_torque_state_raw",
+        "bfs_raw",
+        "vehicle_speed_kmh",
+        "stock_rpm",
+        "gear_raw",
+        "fuel_inhibit_mask",
     )
     missing = mlg_relation_audit.missing_channels(recording_, required)
     rpm = mlg_relation_audit.engine_speed_counts(recording_)
@@ -268,18 +278,25 @@ def read_mlg(path: Path) -> Capture:
     for index, run, tick in new_tick_records(columns["tick16"], columns["elapsed"]):
         if columns["schema_verified"][index] != 1 or rpm[index] is None:
             continue
-        rows.append((run, tick, float(columns["elapsed"][index]), dict(
-            speed_kmh=_optional(columns["vehicle_speed_kmh"][index], float),
-            stock_rpm=_optional(columns["stock_rpm"][index], float),
-            rpm_raw=rpm[index],
-            app1_raw=int(columns["app1_raw"][index]),
-            timing_raw=int(columns["final_timing_raw"][index]),
-            torque_raw=int(columns["engine_torque_state_raw"][index]),
-            bfs_raw=int(columns["bfs_raw"][index]),
-            selector=_optional(columns["gear_raw"][index], int),
-            actual_word=None,
-            fuel_inhibit_mask=int(columns["fuel_inhibit_mask"][index]),
-        )))
+        rows.append(
+            (
+                run,
+                tick,
+                float(columns["elapsed"][index]),
+                dict(
+                    speed_kmh=_optional(columns["vehicle_speed_kmh"][index], float),
+                    stock_rpm=_optional(columns["stock_rpm"][index], float),
+                    rpm_raw=rpm[index],
+                    app1_raw=int(columns["app1_raw"][index]),
+                    timing_raw=int(columns["final_timing_raw"][index]),
+                    torque_raw=int(columns["engine_torque_state_raw"][index]),
+                    bfs_raw=int(columns["bfs_raw"][index]),
+                    selector=_optional(columns["gear_raw"][index], int),
+                    actual_word=None,
+                    fuel_inhibit_mask=int(columns["fuel_inhibit_mask"][index]),
+                ),
+            )
+        )
     return Capture(Path(path), recording_.sha256, timed_samples(rows))
 
 
@@ -349,20 +366,27 @@ def read_trc(path: Path, *, profile="tuning", can_id=0x6F0, tick_divisor=1) -> C
         rpm_raw = model.engine_speed_counts
         if rpm_raw is None:
             continue
-        rows.append((snapshot.run, snapshot.unwrapped_tick, timestamp, dict(
-            speed_kmh=model.vehicle_speed_kmh,
-            stock_rpm=model.stock_rpm,
-            rpm_raw=rpm_raw,
-            app1_raw=int(app1_raw),
-            timing_raw=int(model.raw["final_timing_raw"]),
-            torque_raw=int(torque_raw),
-            bfs_raw=int(model.raw["bfs_raw"]),
-            selector=model.gear_raw,
-            actual_word=word,
-            fuel_inhibit_mask=int(model.raw["fuel_inhibit_mask"]),
-            offset_s=timestamp,
-            request_word=request,
-        )))
+        rows.append(
+            (
+                snapshot.run,
+                snapshot.unwrapped_tick,
+                timestamp,
+                dict(
+                    speed_kmh=model.vehicle_speed_kmh,
+                    stock_rpm=model.stock_rpm,
+                    rpm_raw=rpm_raw,
+                    app1_raw=int(app1_raw),
+                    timing_raw=int(model.raw["final_timing_raw"]),
+                    torque_raw=int(torque_raw),
+                    bfs_raw=int(model.raw["bfs_raw"]),
+                    selector=model.gear_raw,
+                    actual_word=word,
+                    fuel_inhibit_mask=int(model.raw["fuel_inhibit_mask"]),
+                    offset_s=timestamp,
+                    request_word=request,
+                ),
+            )
+        )
     if not rows:
         raise ValueError(f"{path}: no verified snapshot of telemetry profile {profile!r}")
     return Capture(path, sha256_file(path), timed_samples(rows))
@@ -391,8 +415,7 @@ def line_fit(ts, xs, center, half, minimum=5):
 def gear_speed_ratios(locked_rpm_per_kmh, ratios=RE5R05A_RATIOS, locked_gear=LOCKED_GEAR):
     """Engine RPM per CAN km/h of a coupled turbine in every gear."""
     return {
-        gear: locked_rpm_per_kmh * ratio / ratios[locked_gear]
-        for gear, ratio in ratios.items()
+        gear: locked_rpm_per_kmh * ratio / ratios[locked_gear] for gear, ratio in ratios.items()
     }
 
 
@@ -455,8 +478,13 @@ def full_pedal_segments(samples, app1_min=FULL_PEDAL_APP1, min_seconds=MIN_SEGME
     return result
 
 
-def locked_ratio(samples, *, min_speed=LOCKED_MIN_SPEED_KMH, window=LOCKED_WINDOW_SECONDS,
-                 tolerance=LOCKED_RATIO_TOLERANCE):
+def locked_ratio(
+    samples,
+    *,
+    min_speed=LOCKED_MIN_SPEED_KMH,
+    window=LOCKED_WINDOW_SECONDS,
+    tolerance=LOCKED_RATIO_TOLERANCE,
+):
     """Median stock RPM per CAN km/h over steady converter-locked windows.
 
     A window qualifies when every sample carries speed and stock RPM, the speed

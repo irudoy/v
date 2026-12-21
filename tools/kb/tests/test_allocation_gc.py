@@ -15,14 +15,15 @@ from kb import checks, compile, convert, write
 from kb.allocation import allocation_phase
 
 
-@pytest.mark.parametrize('phase', ['compile', 'checks'])
-@pytest.mark.parametrize('collecting', [False, True])
-@pytest.mark.parametrize('failure', [False, True])
+@pytest.mark.parametrize("phase", ["compile", "checks"])
+@pytest.mark.parametrize("collecting", [False, True])
+@pytest.mark.parametrize("failure", [False, True])
 def test_original_phase_callbacks_and_exceptions_restore_caller_state(
-        monkeypatch, tmp_path, phase, collecting, failure):
+    monkeypatch, tmp_path, phase, collecting, failure
+):
     original_mode, thresholds = gc.isenabled(), gc.get_threshold()
     calls = []
-    error = ValueError('controlled allocation failure')
+    error = ValueError("controlled allocation failure")
 
     def callback(*args, **kwargs):
         assert gc.isenabled() == bool(calls)
@@ -32,32 +33,39 @@ def test_original_phase_callbacks_and_exceptions_restore_caller_state(
             raise error
 
     def prohibited():
-        pytest.fail('allocation changes the caller frozen generation')
+        pytest.fail("allocation changes the caller frozen generation")
 
-    monkeypatch.setattr(gc, 'freeze', prohibited)
-    monkeypatch.setattr(gc, 'unfreeze', prohibited)
-    if phase == 'compile':
-        callback_target = SimpleNamespace(finish=lambda: SimpleNamespace(), config={},
-            overlay={}, generated={}, functions={}, spaces={})
+    monkeypatch.setattr(gc, "freeze", prohibited)
+    monkeypatch.setattr(gc, "unfreeze", prohibited)
+    if phase == "compile":
+        callback_target = SimpleNamespace(
+            finish=lambda: SimpleNamespace(),
+            config={},
+            overlay={},
+            generated={},
+            functions={},
+            spaces={},
+        )
 
         def builder(root, overlay):
             callback(root, overlay)
             return callback_target
 
-        monkeypatch.setattr(compile, 'builder_of', builder)
-        monkeypatch.setattr(compile.names, 'read', lambda root, overlay: [])
-        monkeypatch.setattr(compile.names, 'assign', lambda model, rows: None)
-        invoke = lambda: compile.build('fixture-root', {'example': 'text'}, ())
-        expected = [(('fixture-root', {'example': 'text'}), {})]
+        monkeypatch.setattr(compile, "builder_of", builder)
+        monkeypatch.setattr(compile.names, "read", lambda root, overlay: [])
+        monkeypatch.setattr(compile.names, "assign", lambda model, rows: None)
+        invoke = lambda: compile.build("fixture-root", {"example": "text"}, ())
+        expected = [(("fixture-root", {"example": "text"}), {})]
     else:
+
         class Model:
             root = tmp_path
             links = ()
             symbols = {}
 
         model = Model()
-        monkeypatch.setattr(checks, 'CHECKS', {'controlled': lambda model: (callback(model) or [])})
-        monkeypatch.setattr(checks, 'audit', lambda model, sections: {})
+        monkeypatch.setattr(checks, "CHECKS", {"controlled": lambda model: callback(model) or []})
+        monkeypatch.setattr(checks, "audit", lambda model, sections: {})
         invoke = lambda: write._issues(model)
         expected = [((model,), {})]
 

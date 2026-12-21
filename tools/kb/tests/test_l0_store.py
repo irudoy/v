@@ -205,7 +205,9 @@ def test_four_byte_movi20_stepping_and_disasm(tmp_path):
     )
     _write_ranges(tmp_path, [("00001000", "00001000", 6)])
     assert l0_store.bodies_from_dir(tmp_path, image_data=rom) == {0x1000: (0x1000, 0x1004)}
-    assert l0_store.owners_of_addresses_from_dir(tmp_path, [0x1000, 0x1002, 0x1004], image_data=rom) == {
+    assert l0_store.owners_of_addresses_from_dir(
+        tmp_path, [0x1000, 0x1002, 0x1004], image_data=rom
+    ) == {
         0x1000: [0x1000],
         0x1004: [0x1000],
     }
@@ -333,9 +335,7 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
 
     # Reject raw input rows whose ref_type starts with "-".
     with pytest.raises(l0_store.L0StoreError):
-        l0_store.compact_references(
-            [("00001000", "00001002", "0000103e", "-read")], ranges, rom
-        )
+        l0_store.compact_references([("00001000", "00001002", "0000103e", "-read")], ranges, rom)
 
     _write_refs_v2(tmp_path, compacted)
     assert l0_store.check_compact_references(tmp_path, ranges, rom) == []
@@ -410,14 +410,42 @@ def test_compact_expand_pool_flow_tombstones_delay_slots_and_queries(tmp_path):
     # references_to: tombstoned pool absent; pool, branch, call, tail-call override, RAM present.
     assert l0_store.references_to_from_dir(tmp_path, 0x103E, image_data=rom) == []
     assert l0_store.references_to_from_dir(tmp_path, 0x1014, image_data=rom) == [
-        {"function": 0x1000, "site": 0x1008, "mnemonic": "bt", "width": "0", "value": "", "type": "conditional_jump"},
+        {
+            "function": 0x1000,
+            "site": 0x1008,
+            "mnemonic": "bt",
+            "width": "0",
+            "value": "",
+            "type": "conditional_jump",
+        },
     ]
     assert l0_store.references_to_from_dir(tmp_path, 0x1018, image_data=rom) == [
-        {"function": 0x1000, "site": 0x1012, "mnemonic": "bra", "width": "0", "value": "", "type": "unconditional_jump"},
+        {
+            "function": 0x1000,
+            "site": 0x1012,
+            "mnemonic": "bra",
+            "width": "0",
+            "value": "",
+            "type": "unconditional_jump",
+        },
     ]
     assert l0_store.references_to_from_dir(tmp_path, 0x1020, image_data=rom) == [
-        {"function": 0x1000, "site": 0x100A, "mnemonic": "bsr", "width": "0", "value": "", "type": "unconditional_call"},
-        {"function": 0x1000, "site": 0x100E, "mnemonic": "bra", "width": "0", "value": "", "type": "unconditional_call"},
+        {
+            "function": 0x1000,
+            "site": 0x100A,
+            "mnemonic": "bsr",
+            "width": "0",
+            "value": "",
+            "type": "unconditional_call",
+        },
+        {
+            "function": 0x1000,
+            "site": 0x100E,
+            "mnemonic": "bra",
+            "width": "0",
+            "value": "",
+            "type": "unconditional_call",
+        },
     ]
     refs_1040 = l0_store.references_to_from_dir(tmp_path, 0x1040, image_data=rom)
     assert [(r["site"], r["mnemonic"], r["value"]) for r in refs_1040] == [
@@ -505,21 +533,18 @@ def test_all_consumers_work_on_v2_l0_exports(tmp_path):
     l0_dir = root / "l0" / "t2"
     l0_dir.mkdir(parents=True)
     (l0_dir / "manifest.toml").write_text(
-        f'layout = "t2"\nimage = "T2"\nimage_sha256 = "{img_sha}"\n'
-        '[census]\nkernels = []\n',
+        f'layout = "t2"\nimage = "T2"\nimage_sha256 = "{img_sha}"\n[census]\nkernels = []\n',
         encoding="utf-8",
     )
     (l0_dir / "funcs.csv").write_text(
-        "addr,size,is_thunk,is_external\n"
-        "00001000,12,false,false\n"
-        "00001010,4,false,false\n",
+        "addr,size,is_thunk,is_external\n00001000,12,false,false\n00001010,4,false,false\n",
         encoding="utf-8",
     )
     (l0_dir / "calls.csv").write_text("src,dst\n00001000,00001010\n", encoding="utf-8")
     (l0_dir / "function_signatures.csv").write_text(
         "addr,size,instructions,exact_sha256,mnemonic_sha256,shape_sha256\n"
-        f"00001000,12,6,{'a'*64},{'b'*64},{'c'*64}\n"
-        f"00001010,4,2,{'d'*64},{'e'*64},{'f'*64}\n",
+        f"00001000,12,6,{'a' * 64},{'b' * 64},{'c' * 64}\n"
+        f"00001010,4,2,{'d' * 64},{'e' * 64},{'f' * 64}\n",
         encoding="utf-8",
     )
     ranges = {0x1000: ((0x1000, 12),), 0x1010: ((0x1010, 4),)}
@@ -556,7 +581,11 @@ def test_all_consumers_work_on_v2_l0_exports(tmp_path):
 
     # 4. l0graph
     layout = repo.layout("t2", root)
-    spaces = {"rom": (0, 0x100000), "ram": (0xFFFF0000, 0xFFFFC000), "io": (0xFFFFC000, 0x100000000)}
+    spaces = {
+        "rom": (0, 0x100000),
+        "ram": (0xFFFF0000, 0xFFFFC000),
+        "io": (0xFFFFC000, 0x100000000),
+    }
     rows = l0graph.l0_rows(layout, spaces, root)
     assert rows["calls"][0]["props"]["sites"] == [0x1004]
     acc_sites = l0graph.access_sites("t2", root)
@@ -613,9 +642,9 @@ def test_sh2a_32bit_disp12_and_bitop_instruction_stepping():
         "30793548"  # +0: 4B bld.b
         "3a819002"  # +4: 4B movu.w (trailing 0x9002 must NOT synthesize a pool read!)
         "3a81a000"  # +8: 2B + +10: 2B bra
-        "0009"      # +12: 2B nop (delay slot)
-        "000b"      # +14: 2B rts
-        "0009"      # +16: 2B nop
+        "0009"  # +12: 2B nop (delay slot)
+        "000b"  # +14: 2B rts
+        "0009"  # +16: 2B nop
     )
     rom = bytearray(0x2000)
     rom[0x1000 : 0x1000 + len(code)] = code
@@ -664,11 +693,7 @@ def test_all_tracked_l0_v2_invariants():
                     end = start + length
                     for pc in l0_store._iter_range_insns(start, length, data):
                         word = (data[pc] << 8) | data[pc + 1]
-                        next_word = (
-                            (data[pc + 2] << 8) | data[pc + 3]
-                            if pc + 4 <= end
-                            else None
-                        )
+                        next_word = (data[pc + 2] << 8) | data[pc + 3] if pc + 4 <= end else None
                         step = min(sh2.insn_length(word, next_word), end - pc)
                         digest.update(data[pc : pc + step])
                         total_size += step
@@ -680,9 +705,10 @@ def test_all_tracked_l0_v2_invariants():
         assert l0_store.check_compact_references(base, ranges, data) == []
         rebuilt = l0_store.read_references(base, image_data=data)
         recompacted = l0_store.compact_references(rebuilt, ranges, data)
-        assert l0_store.render_references_v2_csv(recompacted).encode("utf-8") == (
-            base / "function_references.csv"
-        ).read_bytes()
+        assert (
+            l0_store.render_references_v2_csv(recompacted).encode("utf-8")
+            == (base / "function_references.csv").read_bytes()
+        )
 
         # 3. Fast streaming path matches full reconstructed row count.
         streamed_count = sum(

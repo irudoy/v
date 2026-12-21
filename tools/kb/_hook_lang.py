@@ -26,15 +26,17 @@ class _GuardLangMixin:
             index += 2 if words[index] in {"-C", "-c", "--git-dir", "--work-tree"} else 1
         if index >= len(words):
             return None
-        command, args = words[index], words[index + 1:]
+        command, args = words[index], words[index + 1 :]
         outputs = option_files(args, {"--output"})
         reason = self.shell_paths(outputs, "edit", cwd)
         if reason:
             return reason
         if command == "commit":
-            return self.shell_paths(option_files(args, {"-F", "--file", "-t", "--template"}), "read", cwd)
+            return self.shell_paths(
+                option_files(args, {"-F", "--file", "-t", "--template"}), "read", cwd
+            )
         if command == "show":
-            revisions = args[:args.index("--")] if "--" in args else args
+            revisions = args[: args.index("--")] if "--" in args else args
             for word in revisions:
                 if ":" in word and not word.startswith("-"):
                     reason = self.shell_paths([word.split(":", 1)[1]], "read", cwd)
@@ -43,19 +45,26 @@ class _GuardLangMixin:
         if command in {"restore", "checkout", "rm", "mv"}:
             if "--staged" in args and "--worktree" not in args or "--cached" in args:
                 return None
-            return self.shell_paths([word for word in args if not word.startswith("-")], "edit", cwd)
+            return self.shell_paths(
+                [word for word in args if not word.startswith("-")], "edit", cwd
+            )
         if command == "grep":
             try:
                 files, scopes = git_grep_operands(args)
             except ValueError as error:
-                return f"cannot inspect git grep operands: {error}; use literal supported arguments."
-            return (self.shell_paths(files, "read", cwd)
-                    or self.search_scopes(scopes, cwd))
+                return (
+                    f"cannot inspect git grep operands: {error}; use literal supported arguments."
+                )
+            return self.shell_paths(files, "read", cwd) or self.search_scopes(scopes, cwd)
         if command == "diff" and "--no-index" in args:
-            return self.shell_paths([word for word in args if not word.startswith("-")], "read", cwd)
+            return self.shell_paths(
+                [word for word in args if not word.startswith("-")], "read", cwd
+            )
         if self.git_passes(words):
             return None
-        return self.shell_paths([part for word in args for part in candidates(word)], "unknown", cwd)
+        return self.shell_paths(
+            [part for word in args for part in candidates(word)], "unknown", cwd
+        )
 
     def jq_operation(self, words, variables, cwd):
         """Inspect the files that jq reads; its program text is data.
@@ -79,7 +88,7 @@ class _GuardLangMixin:
             elif word in JQ_DATA:
                 index += JQ_DATA[word]
             elif word in JQ_FILES:
-                files += words[index + 1:index + 2]
+                files += words[index + 1 : index + 2]
                 index += 2
             elif word in {"--args", "--jsonargs"}:
                 strings = True
@@ -116,7 +125,11 @@ class _GuardLangMixin:
             return "cannot inspect the Python program; use complete literal file operations."
         assignments = []
         for item in ast.walk(tree):
-            if isinstance(item, ast.Assign) and len(item.targets) == 1 and isinstance(item.targets[0], ast.Name):
+            if (
+                isinstance(item, ast.Assign)
+                and len(item.targets) == 1
+                and isinstance(item.targets[0], ast.Name)
+            ):
                 assignments.append((item.targets[0].id, item.value))
             if isinstance(item, ast.withitem) and isinstance(item.optional_vars, ast.Name):
                 assignments.append((item.optional_vars.id, item.context_expr))
@@ -145,9 +158,17 @@ class _GuardLangMixin:
                 return node.value
             if isinstance(node, ast.Name) and node.id in bindings and node.id not in visited:
                 return path(bindings[node.id], (*visited, node.id))
-            if isinstance(node, ast.Call) and call_name(node.func).split(".")[-1] == "open" and node.args:
+            if (
+                isinstance(node, ast.Call)
+                and call_name(node.func).split(".")[-1] == "open"
+                and node.args
+            ):
                 return path(node.args[0], visited)
-            if isinstance(node, ast.Call) and call_name(node.func).split(".")[-1] == "Path" and node.args:
+            if (
+                isinstance(node, ast.Call)
+                and call_name(node.func).split(".")[-1] == "Path"
+                and node.args
+            ):
                 # Path joins all of its arguments.
                 parts = [path(arg, visited) for arg in node.args]
                 return None if None in parts else str(Path(*parts))
@@ -157,26 +178,55 @@ class _GuardLangMixin:
                     return str(Path(left) / right) if isinstance(node.op, ast.Div) else left + right
             return None
 
-        protected = (any(self.shell_paths(candidates(value), "unknown", cwd) for value in extra_refs)
-                     or any(self.shell_paths(candidates(node.value), "unknown", cwd)
-                            for node in ast.walk(tree) if isinstance(node, ast.Constant) and isinstance(node.value, str)))
-        imports = {alias.asname or alias.name.split(".")[0] for node in ast.walk(tree)
-                   if isinstance(node, (ast.Import, ast.ImportFrom)) for alias in node.names}
+        protected = any(
+            self.shell_paths(candidates(value), "unknown", cwd) for value in extra_refs
+        ) or any(
+            self.shell_paths(candidates(node.value), "unknown", cwd)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.Constant) and isinstance(node.value, str)
+        )
+        imports = {
+            alias.asname or alias.name.split(".")[0]
+            for node in ast.walk(tree)
+            if isinstance(node, (ast.Import, ast.ImportFrom))
+            for alias in node.names
+        }
         if protected:
-            allowed = {"pathlib", "json", "tomllib", "hashlib", "datetime", "re", "sys", "os", "csv"}
+            allowed = {
+                "pathlib",
+                "json",
+                "tomllib",
+                "hashlib",
+                "datetime",
+                "re",
+                "sys",
+                "os",
+                "csv",
+            }
             for node in ast.walk(tree):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                     return "cannot inspect custom Python operations on protected references; use the KB command."
-                if isinstance(node, ast.Assign) and any(isinstance(target, ast.Attribute) for target in node.targets):
+                if isinstance(node, ast.Assign) and any(
+                    isinstance(target, ast.Attribute) for target in node.targets
+                ):
                     return "cannot inspect rebound Python operations on protected references; use the KB command."
                 # A namespace such as `sys.modules[...].__dict__` rebinds a
                 # name without a binding form.
-                if (isinstance(node, ast.Attribute) and (node.attr.startswith("__") or node.attr == "modules")
-                        or isinstance(node, ast.Name) and node.id.startswith("__")):
+                if (
+                    isinstance(node, ast.Attribute)
+                    and (node.attr.startswith("__") or node.attr == "modules")
+                    or isinstance(node, ast.Name)
+                    and node.id.startswith("__")
+                ):
                     return "cannot inspect Python namespace access on protected references; use the KB command."
-                if isinstance(node, ast.Import) and any(alias.name.split(".")[0] not in allowed for alias in node.names):
+                if isinstance(node, ast.Import) and any(
+                    alias.name.split(".")[0] not in allowed for alias in node.names
+                ):
                     return "cannot inspect external Python operations on protected references; use the KB command."
-                if isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] not in allowed:
+                if (
+                    isinstance(node, ast.ImportFrom)
+                    and (node.module or "").split(".")[0] not in allowed
+                ):
                     return "cannot inspect external Python operations on protected references; use the KB command."
 
         def data(node, visited=()):
@@ -195,10 +245,16 @@ class _GuardLangMixin:
                 # also binds is not data.
                 if sum(name == node.id for name, _ in assignments) != stores[node.id]:
                     return False
-                values = [value for name, value in assignments if name == node.id
-                          and (value.lineno, value.col_offset) < (node.lineno, node.col_offset)]
-                return bool(values) and all(id(value) not in visited and
-                    data(value, (*visited, id(value))) for value in values)
+                values = [
+                    value
+                    for name, value in assignments
+                    if name == node.id
+                    and (value.lineno, value.col_offset) < (node.lineno, node.col_offset)
+                ]
+                return bool(values) and all(
+                    id(value) not in visited and data(value, (*visited, id(value)))
+                    for value in values
+                )
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
                 name = call_name(node.func)
                 if name.split(".")[0] in {"json", "tomllib", "hashlib", "datetime", "re"}:
@@ -206,20 +262,99 @@ class _GuardLangMixin:
                 if node.func.attr == "read_text" and path(node.func.value) is not None:
                     return True
                 return data(node.func.value, visited) and node.func.attr in {
-                    "split", "rsplit", "strip", "partition", "replace", "decode", "encode", "get"}
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {"str", "bytes", "repr"}:
+                    "split",
+                    "rsplit",
+                    "strip",
+                    "partition",
+                    "replace",
+                    "decode",
+                    "encode",
+                    "get",
+                }
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Name)
+                and node.func.id in {"str", "bytes", "repr"}
+            ):
                 return node.func.id not in bindings and node.func.id not in imports
             return False
-        readers = {"read_text", "read_bytes", "read", "readline", "readlines", "glob", "rglob", "iterdir"}
-        writers = {"write_text", "write_bytes", "write", "unlink", "rename", "replace", "touch", "mkdir"}
-        safe = {"print", "str", "bytes", "len", "any", "all", "sorted", "list", "dict", "tuple", "set",
-                "SystemExit", "ValueError", "RuntimeError", "AssertionError",
-                "enumerate", "range", "zip", "int", "bool", "isinstance", "split", "rsplit", "strip",
-                "lstrip", "rstrip", "startswith", "endswith", "partition", "rpartition", "replace",
-                "load", "loads", "dumps", "dump", "sha256", "hexdigest", "encode", "decode", "join",
-                "get", "items", "keys", "values", "append", "now", "isoformat",
-                # csv reads and writes only the file objects that open() checks.
-                "reader", "writer", "DictReader", "DictWriter", "writerow", "writerows"}
+
+        readers = {
+            "read_text",
+            "read_bytes",
+            "read",
+            "readline",
+            "readlines",
+            "glob",
+            "rglob",
+            "iterdir",
+        }
+        writers = {
+            "write_text",
+            "write_bytes",
+            "write",
+            "unlink",
+            "rename",
+            "replace",
+            "touch",
+            "mkdir",
+        }
+        safe = {
+            "print",
+            "str",
+            "bytes",
+            "len",
+            "any",
+            "all",
+            "sorted",
+            "list",
+            "dict",
+            "tuple",
+            "set",
+            "SystemExit",
+            "ValueError",
+            "RuntimeError",
+            "AssertionError",
+            "enumerate",
+            "range",
+            "zip",
+            "int",
+            "bool",
+            "isinstance",
+            "split",
+            "rsplit",
+            "strip",
+            "lstrip",
+            "rstrip",
+            "startswith",
+            "endswith",
+            "partition",
+            "rpartition",
+            "replace",
+            "load",
+            "loads",
+            "dumps",
+            "dump",
+            "sha256",
+            "hexdigest",
+            "encode",
+            "decode",
+            "join",
+            "get",
+            "items",
+            "keys",
+            "values",
+            "append",
+            "now",
+            "isoformat",
+            # csv reads and writes only the file objects that open() checks.
+            "reader",
+            "writer",
+            "DictReader",
+            "DictWriter",
+            "writerow",
+            "writerows",
+        }
         for call in (node for node in ast.walk(tree) if isinstance(node, ast.Call)):
             name = call_name(call.func).split(".")[-1]
             value, mode = None, "read"
@@ -229,10 +364,14 @@ class _GuardLangMixin:
                 value = path(call) if call.args else None
             elif name == "open":
                 method = isinstance(call.func, ast.Attribute)
-                value = path(call.func.value) if method else path(call.args[0]) if call.args else None
+                value = (
+                    path(call.func.value) if method else path(call.args[0]) if call.args else None
+                )
                 position = 0 if method else 1
-                flags = next((path(item.value) for item in call.keywords if item.arg == "mode"),
-                             path(call.args[position]) if len(call.args) > position else "r")
+                flags = next(
+                    (path(item.value) for item in call.keywords if item.arg == "mode"),
+                    path(call.args[position]) if len(call.args) > position else "r",
+                )
                 if flags is None and protected:
                     return "cannot inspect dynamic Python file mode; use an explicit mode."
                 mode = "edit" if any(flag in (flags or "") for flag in "wax+") else "read"

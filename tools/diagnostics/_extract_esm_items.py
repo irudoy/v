@@ -42,7 +42,7 @@ def valid_item_name(name: str) -> bool:
 
 
 def unit_value(candidate: str) -> str:
-    value = candidate.strip("[] \"\u201c\u201d").strip()
+    value = candidate.strip('[] "\u201c\u201d').strip()
     if not value or value in {"-", "\u2013", "\u2014"}:
         return ""
     atoms = [
@@ -56,8 +56,7 @@ def unit_value(candidate: str) -> str:
         "/" in value
         and len(value) <= 40
         and all(
-            0 < len(part.strip()) <= 12
-            and re.fullmatch(r"[A-Za-z0-9 -]+", part.strip())
+            0 < len(part.strip()) <= 12 and re.fullmatch(r"[A-Za-z0-9 -]+", part.strip())
             for part in value.split("/")
         )
     ):
@@ -72,9 +71,7 @@ def unit_value(candidate: str) -> str:
         "," in value
         and len(value) <= 120
         and all(
-            len(atom.strip()) <= 12
-            and
-            re.fullmatch(r"[A-Za-z0-9&/ -]+", atom)
+            len(atom.strip()) <= 12 and re.fullmatch(r"[A-Za-z0-9&/ -]+", atom)
             for atom in re.split(r"\s*,\s*", value)
         )
     ):
@@ -194,9 +191,7 @@ def first_column_rows(text: str, width: int) -> list[dict[str, object]]:
                     following_line,
                     maxsplit=1,
                 )[0]
-                parts.append(
-                    re.sub(r"\s+", " ", following_cell.strip())
-                )
+                parts.append(re.sub(r"\s+", " ", following_cell.strip()))
                 if following_cell.rstrip().endswith("]"):
                     break
             combined = " ".join(parts)
@@ -229,12 +224,13 @@ def first_column_rows(text: str, width: int) -> list[dict[str, object]]:
         if rest:
             candidate = re.split(r"\s{2,}", rest, maxsplit=1)[0].strip()
             unit = unit or unit_value(candidate)
-        if rows and index - last_row_line <= 3 and (
-            str(rows[-1]["name"]).endswith("-")
-            or first in NAME_CONTINUATIONS
-            or (
-                first == "DUTY"
-                and str(rows[-1]["name"]) == "ALTERNATOR"
+        if (
+            rows
+            and index - last_row_line <= 3
+            and (
+                str(rows[-1]["name"]).endswith("-")
+                or first in NAME_CONTINUATIONS
+                or (first == "DUTY" and str(rows[-1]["name"]) == "ALTERNATOR")
             )
         ):
             previous = str(rows[-1]["name"])
@@ -259,10 +255,7 @@ def first_column_rows(text: str, width: int) -> list[dict[str, object]]:
 
 
 def first_column_names(text: str, width: int) -> list[tuple[str, str]]:
-    return [
-        (str(row["name"]), str(row["unit"]))
-        for row in first_column_rows(text, width)
-    ]
+    return [(str(row["name"]), str(row["unit"])) for row in first_column_rows(text, width)]
 
 
 def paired_monitor_item_key(name: str) -> str:
@@ -295,13 +288,8 @@ def data_monitor_row_groups(
         key = paired_monitor_item_key(str(rows[index]["name"]))
         following = index + 1
         while key and following < len(rows):
-            following_key = paired_monitor_item_key(
-                str(rows[following]["name"])
-            )
-            distance = (
-                int(rows[following]["start_line"])
-                - int(rows[members[-1]]["start_line"])
-            )
+            following_key = paired_monitor_item_key(str(rows[following]["name"]))
+            distance = int(rows[following]["start_line"]) - int(rows[members[-1]]["start_line"])
             if following_key != key or distance > 8:
                 break
             members.append(following)
@@ -348,10 +336,7 @@ def standalone_active_test_items(
         next_index = index + 1
         while next_index < len(lines) and not lines[next_index].strip():
             next_index += 1
-        if (
-            next_index >= len(lines)
-            or not lines[next_index].lstrip().startswith("•")
-        ):
+        if next_index >= len(lines) or not lines[next_index].lstrip().startswith("•"):
             continue
         parts = []
         for description_line in lines[next_index:]:
@@ -414,9 +399,8 @@ def standalone_work_support_items(
         if next_index >= len(lines):
             continue
         next_value = re.sub(r"\s+", " ", lines[next_index].strip())
-        if (
-            not any(character.islower() for character in next_value)
-            or not re.search(r"[.!?\"']$", next_value)
+        if not any(character.islower() for character in next_value) or not re.search(
+            r"[.!?\"']$", next_value
         ):
             continue
         candidates.append((index, name))
@@ -424,15 +408,9 @@ def standalone_work_support_items(
     items = {}
     for position, (index, name) in enumerate(candidates):
         next_candidate = (
-            candidates[position + 1][0]
-            if position + 1 < len(candidates)
-            else section_end
+            candidates[position + 1][0] if position + 1 < len(candidates) else section_end
         )
-        parts = [
-            line
-            for line in lines[index + 1 : next_candidate]
-            if line.strip()
-        ]
+        parts = [line for line in lines[index + 1 : next_candidate] if line.strip()]
         description = join_table_text(parts)
         if description:
             items[index] = (name, description)

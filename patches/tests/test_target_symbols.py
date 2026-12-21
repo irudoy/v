@@ -104,9 +104,7 @@ def test_expand_includes_and_preprocess_handle_equ_and_conditionals():
         "mov #NEG_IMM,r3\n"
         ".long BASE + 0x40\n"
     )
-    parsed = map_switching_assembly.parse_source_text(
-        source, "symbolic.s", 0x000D2300, 0x000D2340
-    )
+    parsed = map_switching_assembly.parse_source_text(source, "symbolic.s", 0x000D2300, 0x000D2340)
     assert parsed.labels == {"entry": 0x000D2320}
     assert [(s.kind, s.text) for s in parsed.statements] == [
         ("instruction", "mov.w @r1,r0"),

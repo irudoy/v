@@ -136,9 +136,10 @@ def test_every_signature_of_a_rom_is_placed_in_erased_stock_rom(rom):
     for endpoint in endpoints:
         runtime_endpoints.require_valid_signature(endpoint)
         for item in (*endpoint.units, endpoint.record):
-            assert stock[item.start : item.end] == bytes([0xFF]) * (
-                item.end - item.start
-            ), (endpoint.key, item)
+            assert stock[item.start : item.end] == bytes([0xFF]) * (item.end - item.start), (
+                endpoint.key,
+                item,
+            )
         assert max(endpoint.write_offsets()) < len(stock)
 
 
@@ -178,9 +179,9 @@ def test_invalid_signature_is_internal(monkeypatch, damage):
     elif damage == "overlap":
         key, address, width = addresses.hook_words[0]
         moved = (key, addresses.unit_spans[0][1], width)
-        endpoint = replace(endpoint, addresses=replace(
-            addresses, hook_words=(moved,) + addresses.hook_words[1:]
-        ))
+        endpoint = replace(
+            endpoint, addresses=replace(addresses, hook_words=(moved,) + addresses.hook_words[1:])
+        )
     else:
         endpoint = replace(endpoint, configuration_schema_version=6)
     source = endpoint_image("schema-4-uniform-gain", lower=True)
@@ -204,9 +205,7 @@ def test_flashed_endpoints_are_scoped_to_their_roms():
 
 @lru_cache(maxsize=None)
 def built_image():
-    return build_rom.build_image(
-        target("JK08A").stock_image.data, source_name="JK08A stock"
-    ).data
+    return build_rom.build_image(target("JK08A").stock_image.data, source_name="JK08A stock").data
 
 
 def closed(data):
@@ -218,12 +217,14 @@ def endpoint_image(key, *, record=None, lower=False):
     own addresses in place of the current Rolling Launch layer; ``lower``
     returns the bytes below the CAN telemetry layer."""
     current = target("JK08A")
-    source = closed(endpoint_images.with_endpoint(
-        current,
-        built_image(),
-        key,
-        endpoint_images.record(key) if record is None else record,
-    ))
+    source = closed(
+        endpoint_images.with_endpoint(
+            current,
+            built_image(),
+            key,
+            endpoint_images.record(key) if record is None else record,
+        )
+    )
     if lower:
         source = runtime_endpoints.strip_telemetry_endpoint(
             source, current.telemetry_layout, "current", current.checksum_layout
@@ -259,9 +260,7 @@ def selected_target(monkeypatch):
 
 
 @pytest.mark.parametrize("key", FLASHED_ENDPOINTS)
-def test_flashed_endpoint_survives_a_change_of_the_current_runtime(
-    selected_target, key
-):
+def test_flashed_endpoint_survives_a_change_of_the_current_runtime(selected_target, key):
     changed = changed_target()
     source = bytearray(endpoint_image(key))
     family = changed.map_layout.families[0]
@@ -269,22 +268,20 @@ def test_flashed_endpoint_survives_a_change_of_the_current_runtime(
     source = closed(source)
     selected_target["JK08A"] = changed
     classification = runtime_endpoints.classify_runtime(source, changed, "flashed")
-    assert classification == runtime_endpoints.Classification(
-        telemetry="current", rolling=key
-    )
+    assert classification == runtime_endpoints.Classification(telemetry="current", rolling=key)
     extraction = extract_calibration.extract(source, rom="JK08A")
     states = dict(extraction.calibration.source)
     assert states["rolling_launch"] == key
     assert states["can_telemetry"] == "current"
     assert extraction.telemetry is not None
     assert any(
-        element.address == family.canonical_address
-        for element in extraction.calibration.elements
+        element.address == family.canonical_address for element in extraction.calibration.elements
     )
     record = runtime_endpoints.historical_endpoint(key).record
-    assert runtime_endpoints.configuration_record(
-        source, changed.rolling_layout, key
-    ) == source[record.start : record.end]
+    assert (
+        runtime_endpoints.configuration_record(source, changed.rolling_layout, key)
+        == source[record.start : record.end]
+    )
 
 
 @pytest.mark.parametrize("part", ("schema-4-engine", "fuel-hook", "fuel-did", "record"))
@@ -302,7 +299,8 @@ def test_mixed_flashed_endpoint_is_refused_by_a_changed_runtime(part):
         source[hook.address : hook.address + 4] = stock[hook.address : hook.address + 4]
     elif part == "fuel-did":
         item = next(
-            item for item in runtime_endpoints.historical_endpoint("schema-5-fixed-trim").dids
+            item
+            for item in runtime_endpoints.historical_endpoint("schema-5-fixed-trim").dids
             if item.did == 0x121E
         )
         end = item.pointer_address + 4
@@ -324,15 +322,18 @@ def test_current_runtime_refuses_each_leftover_fuel_path_part():
     endpoint = runtime_endpoints.historical_endpoint(key)
     parts = [
         (unit.start, unit.end, endpoint_images.unit_payload(key, unit.key))
-        for unit in endpoint.units if unit.key in FUEL_PATH_UNITS
+        for unit in endpoint.units
+        if unit.key in FUEL_PATH_UNITS
     ]
     parts += [
         (hook.address, hook.address + hook.width, hook.value.to_bytes(hook.width, "big"))
-        for hook in endpoint.hooks if hook.key in FUEL_PATH_HOOKS
+        for hook in endpoint.hooks
+        if hook.key in FUEL_PATH_HOOKS
     ]
     parts += [
         (item.pointer_address, item.pointer_address + 4, item.target.to_bytes(4, "big"))
-        for item in endpoint.dids if item.did in FUEL_PATH_DIDS
+        for item in endpoint.dids
+        if item.did in FUEL_PATH_DIDS
     ]
     assert len(parts) == len(FUEL_PATH_UNITS | FUEL_PATH_HOOKS | FUEL_PATH_DIDS)
     clean = built_image()
@@ -358,11 +359,11 @@ def test_current_runtime_keeps_retired_and_removed_spans_erased():
 
 
 SCHEMA_5_SLOTS = (
-    "0000" "00" "00" "03e8",
-    "0002" "00" "00" "03e8",
-    "0004" "00" "00" "03e8",
-    "0002" "14" "78" "0338",
-    "0000" "00" "00" "03e8",
+    "0000000003e8",
+    "0002000003e8",
+    "0004000003e8",
+    "000214780338",
+    "0000000003e8",
 )
 
 
@@ -374,13 +375,13 @@ def schema_5_record(*slots):
 @pytest.mark.parametrize(
     ("slot", "valid"),
     (
-        ("0002" "14" "78" "0338", True),
-        ("0002" "28" "78" "0001", True),
-        ("0002" "29" "78" "0338", False),
-        ("0002" "14" "78" "0000", False),
-        ("0002" "14" "78" "03e9", False),
-        ("0002" "00" "00" "0338", False),
-        ("8000" "00" "00" "03e8", False),
+        ("000214780338", True),
+        ("000228780001", True),
+        ("000229780338", False),
+        ("000214780000", False),
+        ("0002147803e9", False),
+        ("000200000338", False),
+        ("8000000003e8", False),
     ),
 )
 def test_schema_5_record_contract_is_frozen(slot, valid):
@@ -397,9 +398,7 @@ def test_schema_5_record_contract_is_frozen(slot, valid):
 def test_schema_4_record_contract_is_frozen():
     record = bytearray(endpoint_images.record("schema-4-uniform-gain"))
     record[0x16:0x18] = (3).to_bytes(2, "big")
-    assert runtime_endpoints.historical_configuration_fields(bytes(record), 4)[
-        "integral_gain"
-    ] == 3
+    assert runtime_endpoints.historical_configuration_fields(bytes(record), 4)["integral_gain"] == 3
     record[0x16:0x18] = (0x8000).to_bytes(2, "big")
     assert not runtime_endpoints.historical_configuration_is_valid(bytes(record), 4)
     assert not runtime_endpoints.historical_configuration_is_valid(
@@ -424,9 +423,11 @@ def test_flashed_endpoint_reports_unexpressed_settings_and_calibration(key):
     assert settings["enable_mask"] == 0x0E
     assert "launch_rpm_native" not in settings
     address = family.copies[1] + 3
-    assert any(element.address <= address < element.end
-               and element.data[address-element.address] == source[address]
-               for element in result.calibration.elements)
+    assert any(
+        element.address <= address < element.end
+        and element.data[address - element.address] == source[address]
+        for element in result.calibration.elements
+    )
 
 
 @pytest.mark.parametrize("key", FLASHED_ENDPOINTS)
@@ -437,7 +438,12 @@ def test_historical_endpoint_accepts_pre_cruise_free_stock_tach_hooks(key):
     source = bytearray(endpoint_image(key))
     # Strip telemetry layer so rolling-layer hook 0x27D28 matches the historical endpoint.
     tel_state = runtime_endpoints.require_coherent_telemetry_endpoint(
-        bytes(source), t.telemetry_layout, t.telemetry_payloads, "test", t.rolling_layout, rom="JK08A"
+        bytes(source),
+        t.telemetry_layout,
+        t.telemetry_payloads,
+        "test",
+        t.rolling_layout,
+        rom="JK08A",
     )
     lower = bytearray(
         runtime_endpoints.strip_telemetry_endpoint(

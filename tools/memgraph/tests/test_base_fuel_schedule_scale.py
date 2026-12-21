@@ -117,8 +117,7 @@ class BaseFuelScheduleScaleTest(unittest.TestCase):
         rom = self.rom
         needle = DEAD_WORD.to_bytes(4, "big")
         hits = tuple(
-            offset for offset in range(0, len(rom) - 3, 2)
-            if rom[offset : offset + 4] == needle
+            offset for offset in range(0, len(rom) - 3, 2) if rom[offset : offset + 4] == needle
         )
         self.assertEqual(hits, DEAD_WORD_POINTER_SITES)
         row = self.vars["ffff162e"]

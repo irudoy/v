@@ -41,17 +41,22 @@ RETURN_STUB = bytes.fromhex("000b0009")
 POP_PR_RETURN_STUB = bytes.fromhex("4f26000b0009")
 RETURN_ONE_STUB = bytes.fromhex("e001000b0009")
 RTE_STUB = bytes.fromhex("002b0009")
-FEEDBACK_SERIALIZER_PREFIX = bytes.fromhex(
-    "d103e0b52100000b000900090009"
-)
+FEEDBACK_SERIALIZER_PREFIX = bytes.fromhex("d103e0b52100000b000900090009")
 
 
 class VerificationError(RuntimeError):
     """Raised when a relocated target violates its executable contract."""
 
 
-def _simulator_env(base_env, *, trace_file=None, trace_ranges=None,
-                   dual_bank_mmio=False, sim_layout=None, eeprom_layout=None):
+def _simulator_env(
+    base_env,
+    *,
+    trace_file=None,
+    trace_ranges=None,
+    dual_bank_mmio=False,
+    sim_layout=None,
+    eeprom_layout=None,
+):
     """Build a clean simulator environment with all host memory/EEPROM vars scrubbed or pinned."""
     env = dict(base_env)
     for key in SIMULATOR_MEMORY_ENV_KEYS:
@@ -82,13 +87,9 @@ def _first_difference(actual, expected):
 def _feedback_serializer_stub(address, status_alias):
     """Build an aligned simulator-only status-byte serializer stub."""
     literal_address = ((address + 4) & ~3) + 12
-    padding_size = literal_address - (
-        address + len(FEEDBACK_SERIALIZER_PREFIX)
-    )
+    padding_size = literal_address - (address + len(FEEDBACK_SERIALIZER_PREFIX))
     if padding_size not in {0, 2}:
-        raise VerificationError(
-            f"serializer stub cannot align its literal at {address:#x}"
-        )
+        raise VerificationError(f"serializer stub cannot align its literal at {address:#x}")
     return (
         FEEDBACK_SERIALIZER_PREFIX
         + bytes.fromhex("0009") * (padding_size // 2)
@@ -131,8 +132,7 @@ def _assemble_stage(
         digest = hashlib.sha256(blob).hexdigest()
         if digest != unit.expected_sha256:
             raise VerificationError(
-                f"{label}.{unit.key}: GNU SHA-256 is {digest}, expected "
-                f"{unit.expected_sha256}"
+                f"{label}.{unit.key}: GNU SHA-256 is {digest}, expected {unit.expected_sha256}"
             )
         if verbose:
             line = (
@@ -186,11 +186,7 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
     """Install only target-specific unchanged stock-call simulator stubs."""
     profiles = runtime_targets.rom_address_profiles
     map_hooks = {hook.key: hook for hook in target.map_layout.hooks}
-    can_hooks = (
-        target.telemetry_layout.hook_by_key
-        if target.telemetry_layout is not None
-        else None
-    )
+    can_hooks = target.telemetry_layout.hook_by_key if target.telemetry_layout is not None else None
     if target.map_layout.variant in runtime_targets.VQ37_MAP_VARIANTS:
         map_keys = {
             "selector_host_call",
@@ -204,9 +200,7 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
         }
         map_keys.update(
             key
-            for key in profiles.MAP_HOOK_KEYS_BY_VARIANT[
-                target.map_layout.variant
-            ]
+            for key in profiles.MAP_HOOK_KEYS_BY_VARIANT[target.map_layout.variant]
             if key.startswith("ignition_lookup_")
         )
         if target.map_layout.variant in profiles.IGNITION_STATE_MAP_VARIANTS:
@@ -227,22 +221,19 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
             "idle_ignition_lookup",
         }
     if target.map_layout.cruise_free is not None:
-        map_keys.update({
-            "stationary_rx_dispatch",
-            "tach_180_serializer",
-            "tach_1f9_serializer",
-        })
+        map_keys.update(
+            {
+                "stationary_rx_dispatch",
+                "tach_180_serializer",
+                "tach_1f9_serializer",
+            }
+        )
     if target.map_layout.eeprom_persistence is not None:
         map_keys.add("eeprom_periodic_task")
     missing = map_keys - map_hooks.keys()
     if missing:
-        raise VerificationError(
-            f"{target.rom}: map layout lacks stock hooks {sorted(missing)}"
-        )
-    stubs = {
-        map_hooks[key].stock: RETURN_STUB
-        for key in map_keys
-    }
+        raise VerificationError(f"{target.rom}: map layout lacks stock hooks {sorted(missing)}")
+    stubs = {map_hooks[key].stock: RETURN_STUB for key in map_keys}
     if target.map_layout.eeprom_persistence is not None:
         ee = target.map_layout.eeprom_persistence
         stubs[ee.stock_sci2_acquire] = RETURN_STUB
@@ -252,10 +243,12 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
         if dual_bank_mmio and ee.startup_warm_return_pc:
             stubs[ee.startup_warm_return_pc] = POP_PR_RETURN_STUB
     if can_hooks is not None:
-        stubs.update({
-            can_hooks["coherent_snapshot_call"].stock: RETURN_STUB,
-            can_hooks["knock_interval_latch"].stock: RETURN_STUB,
-        })
+        stubs.update(
+            {
+                can_hooks["coherent_snapshot_call"].stock: RETURN_STUB,
+                can_hooks["knock_interval_latch"].stock: RETURN_STUB,
+            }
+        )
         for key in ("hcan1_primary_init", "hcan1_recovery_init"):
             stubs[can_hooks[key].stock] = RETURN_ONE_STUB
         evaluator = can_hooks["knock_margin_latch"].stock
@@ -265,9 +258,7 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
     status_target = (
         target.map_layout.feedback.status_byte_address
         if dual_bank_mmio
-        else base_verifier.alias_high_ram(
-            target.map_layout.feedback.status_byte_address
-        )
+        else base_verifier.alias_high_ram(target.map_layout.feedback.status_byte_address)
     )
     stubs[serializer] = _feedback_serializer_stub(serializer, status_target)
     if can_hooks is not None:
@@ -277,9 +268,7 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
     for address, stub in stubs.items():
         end = address + len(stub)
         if address < 0 or end > len(fixture):
-            raise VerificationError(
-                f"{target.rom}: stock stub is outside ROM at {address:#x}"
-            )
+            raise VerificationError(f"{target.rom}: stock stub is outside ROM at {address:#x}")
         fixture[address:end] = stub
     return len(stubs)
 
@@ -287,9 +276,7 @@ def _install_stock_stubs(fixture, target, *, dual_bank_mmio=False):
 def _build_p3_map_fixture(target, composition):
     """Build a dual-bank MMIO map-switching fixture with zero RAM literal rewrites."""
     fixture = bytearray(composition.data)
-    differentiated = base_verifier.differentiate_map_copies(
-        fixture, target.map_layout
-    )
+    differentiated = base_verifier.differentiate_map_copies(fixture, target.map_layout)
     stubs = _install_stock_stubs(fixture, target, dual_bank_mmio=True)
     return bytes(fixture), differentiated, stubs
 
@@ -321,38 +308,29 @@ def _build_dynamic_fixture(
     )
     if target.map_layout.variant in runtime_targets.VQ37_MAP_VARIANTS:
         native = vq37_native_fuel_cut.load_registry()[target.rom]
-        for binding in (
-            native.pointer_bindings + native.ram_pointer_bindings
-        ):
-            actual = int.from_bytes(
-                fixture[binding.site : binding.site + 4], "big"
-            )
+        for binding in native.pointer_bindings + native.ram_pointer_bindings:
+            actual = int.from_bytes(fixture[binding.site : binding.site + 4], "big")
             if actual < base_verifier.HIGH_RAM_BASE:
                 raise VerificationError(
                     f"{target.rom}: native fuel-cut pointer at "
                     f"{binding.site:#x} is not bound to high RAM: "
                     f"{actual:#x}"
                 )
-            fixture[binding.site : binding.site + 4] = (
-                base_verifier.alias_high_ram(actual).to_bytes(4, "big")
-            )
+            fixture[binding.site : binding.site + 4] = base_verifier.alias_high_ram(
+                actual
+            ).to_bytes(4, "big")
             map_relocated += 1
     can_relocated = (
         can_verifier.relocate_telemetry_ram_literals(fixture, can_parsed)
         if can_parsed is not None
         else 0
     )
-    differentiated = base_verifier.differentiate_map_copies(
-        fixture, target.map_layout
-    )
+    differentiated = base_verifier.differentiate_map_copies(fixture, target.map_layout)
     stubs = _install_stock_stubs(fixture, target)
     if target.telemetry_layout is not None:
-        fixture[
-            can_verifier.TRAPA_VECTOR_ADDRESS:
-            can_verifier.TRAPA_VECTOR_ADDRESS + 4
-        ] = target.telemetry_layout.code_region_by_key[
-            "sle1_isr"
-        ].entry.to_bytes(4, "big")
+        fixture[can_verifier.TRAPA_VECTOR_ADDRESS : can_verifier.TRAPA_VECTOR_ADDRESS + 4] = (
+            target.telemetry_layout.code_region_by_key["sle1_isr"].entry.to_bytes(4, "big")
+        )
     return (
         bytes(fixture),
         map_relocated,
@@ -366,29 +344,29 @@ def _build_rom_object(rom, fixture, build_dir):
     fixture_path = build_dir / f"{rom.lower()}.sim-fixture"
     object_path = build_dir / f"{rom.lower()}-rom.o"
     fixture_path.write_bytes(fixture)
-    base_verifier.run_command([
-        base_verifier.OBJCOPY,
-        "-I", "binary",
-        "-O", "elf32-sh",
-        "-B", "sh",
-        "--rename-section",
-        ".data=.rom,alloc,load,code,data,contents",
-        fixture_path,
-        object_path,
-    ])
+    base_verifier.run_command(
+        [
+            base_verifier.OBJCOPY,
+            "-I",
+            "binary",
+            "-O",
+            "elf32-sh",
+            "-B",
+            "sh",
+            "--rename-section",
+            ".data=.rom,alloc,load,code,data,contents",
+            fixture_path,
+            object_path,
+        ]
+    )
     return object_path
 
 
 def _render_harness(target, name, build_dir):
     source = (TOOL_DIR / name).read_text(encoding="utf-8")
     overrides = None
-    if (
-        name == "map_switching_harness.c"
-        and target.map_layout.variant == "dual-cvtc"
-    ):
-        odd = target.map_layout.family_by_key[
-            "exhaust_cvtc_target"
-        ].canonical_address
+    if name == "map_switching_harness.c" and target.map_layout.variant == "dual-cvtc":
+        odd = target.map_layout.family_by_key["exhaust_cvtc_target"].canonical_address
         overrides = {0x0000B43A: odd, 0x0000B43B: odd + 1}
     elif (
         name == "map_switching_harness.c"
@@ -398,19 +376,12 @@ def _render_harness(target, name, build_dir):
         native = vq37_native_fuel_cut.load_registry()[target.rom]
         source = (
             f"#define NATIVE_ACTIVE_MASK {native.state_active_mask:#04x}U\n"
-            f"#define NATIVE_ARMED_MASK {native.state_armed_mask:#04x}U\n"
-            + source
+            f"#define NATIVE_ARMED_MASK {native.state_armed_mask:#04x}U\n" + source
         )
-        symbols = runtime_targets.rom_address_profiles.profile_for_rom(
-            target.rom
-        ).map_symbol_by_key
+        symbols = runtime_targets.rom_address_profiles.profile_for_rom(target.rom).map_symbol_by_key
         overrides = {
-            0x00009040: families[
-                "rev_limit_fuel_cut_caps"
-            ].canonical_address,
-            0x00016BF4: families[
-                "rev_limit_fuel_cut_curves"
-            ].canonical_address,
+            0x00009040: families["rev_limit_fuel_cut_caps"].canonical_address,
+            0x00016BF4: families["rev_limit_fuel_cut_curves"].canonical_address,
             0x0006AEB8: native.function_address,
             0xFFFF10E5: native.selector_address,
             0xFFFF11AC: native.rpm_address,
@@ -419,25 +390,23 @@ def _render_harness(target, name, build_dir):
         }
         profiles = runtime_targets.rom_address_profiles
         if target.map_layout.variant in profiles.GATED_IGNITION_MAP_VARIANTS:
-            overrides.update({
-                0x0000991A: symbols["ignition_gated_surface_1"],
-                0x0000E91A: symbols["ignition_gated_surface_2"],
-                0x0000EA1A: symbols["ignition_gated_surface_3"],
-            })
+            overrides.update(
+                {
+                    0x0000991A: symbols["ignition_gated_surface_1"],
+                    0x0000E91A: symbols["ignition_gated_surface_2"],
+                    0x0000EA1A: symbols["ignition_gated_surface_3"],
+                }
+            )
         if target.map_layout.variant in profiles.IGNITION_STATE_MAP_VARIANTS:
             for key, placeholder in IGNITION_STATE_HARNESS_BASES.items():
                 overrides[placeholder] = families[key].canonical_address
             unknown = IGNITION_STATE_HARNESS_BASES["ignition_surface_state_3"]
-            overrides[unknown + 1] = (
-                families["ignition_surface_state_3"].canonical_address + 1
-            )
+            overrides[unknown + 1] = families["ignition_surface_state_3"].canonical_address + 1
     elif name == "can_telemetry_harness.c":
         overrides = runtime_targets.can_dynamic_window_overrides(
             runtime_targets.rom_address_profiles.profile_for_rom(target.rom)
         )
-    rendered = runtime_targets.render_target_text(
-        target.rom, source, overrides
-    )
+    rendered = runtime_targets.render_target_text(target.rom, source, overrides)
     path = build_dir / f"{target.rom.lower()}-{name}"
     path.write_text(rendered, encoding="utf-8")
     return path
@@ -446,18 +415,26 @@ def _render_harness(target, name, build_dir):
 def _build_invoke_objects(build_dir):
     invoke = build_dir / "invoke.o"
     exception = build_dir / "invoke-exception.o"
-    base_verifier.run_command([
-        base_verifier.AS,
-        "--big", "--isa=sh2e",
-        "-o", invoke,
-        TOOL_DIR / "invoke.s",
-    ])
-    base_verifier.run_command([
-        base_verifier.AS,
-        "--big", "--isa=sh2e",
-        "-o", exception,
-        TOOL_DIR / "invoke_exception.s",
-    ])
+    base_verifier.run_command(
+        [
+            base_verifier.AS,
+            "--big",
+            "--isa=sh2e",
+            "-o",
+            invoke,
+            TOOL_DIR / "invoke.s",
+        ]
+    )
+    base_verifier.run_command(
+        [
+            base_verifier.AS,
+            "--big",
+            "--isa=sh2e",
+            "-o",
+            exception,
+            TOOL_DIR / "invoke_exception.s",
+        ]
+    )
     return invoke, exception
 
 
@@ -476,7 +453,11 @@ def _write_p3_bindings_header(target, build_dir, warm_binding=None):
     warm_entry = (
         warm_binding["entry"]
         if warm_binding is not None
-        else (ee.startup_warm_return_pc - 4 if ee.startup_shared_pointer else ee.startup_warm_return_pc - 6)
+        else (
+            ee.startup_warm_return_pc - 4
+            if ee.startup_shared_pointer
+            else ee.startup_warm_return_pc - 6
+        )
     )
     lines = [
         f"#define STARTUP_WRAPPER 0x{code['startup_wrapper'].entry:08x}U",

@@ -40,24 +40,18 @@ def dep(source, target, role="consumer", target_prop="confidence", ref=None):
 
 class EvidenceTest(unittest.TestCase):
     def test_address_dependency_names_target_property(self):
-        token = parse_evidence(
-            "consumer:00000002@confidence", "confidence", "row"
-        )[0]
+        token = parse_evidence("consumer:00000002@confidence", "confidence", "row")[0]
         self.assertEqual(token.target_addr, "00000002")
         self.assertEqual(token.target_prop, "confidence")
 
     def test_offset_is_preserved_and_target_is_base(self):
-        token = parse_evidence(
-            "base:ffff1000+0x12@structural", "confidence", "row"
-        )[0]
+        token = parse_evidence("base:ffff1000+0x12@structural", "confidence", "row")[0]
         self.assertEqual(token.value, "ffff1000+0x12")
         self.assertEqual(token.target_addr, "ffff1000")
 
     def test_from_map_must_be_structural(self):
         with self.assertRaisesRegex(ProvenanceError, "from_map"):
-            parse_evidence(
-                "from_map:00001000@confidence", "confidence", "row"
-            )
+            parse_evidence("from_map:00001000@confidence", "confidence", "row")
 
     def test_legacy_address_token_is_rejected(self):
         with self.assertRaisesRegex(ProvenanceError, "@target_prop"):
@@ -73,8 +67,7 @@ class EvidenceTest(unittest.TestCase):
 
     def test_canonical_round_trip_and_machine_anchors(self):
         text = (
-            "consumer:00000002@confidence; spec:SH7058-HW; "
-            "rom_const:000090ee=0x020c; site:00001000"
+            "consumer:00000002@confidence; spec:SH7058-HW; rom_const:000090ee=0x020c; site:00001000"
         )
         tokens = parse_evidence(text, "confidence", "row")
         self.assertEqual(
@@ -91,24 +84,34 @@ class EvidenceTest(unittest.TestCase):
         )
 
     def test_explicit_base_and_test_are_terminal_round_trip_tokens(self):
-        text = ("base:ffff1000+0x12@structural; indirect_base:00020000+0x12; "
-                "test:tools/memgraph/tests/test_provenance.py#test_offset_is_preserved_and_target_is_base")
+        text = (
+            "base:ffff1000+0x12@structural; indirect_base:00020000+0x12; "
+            "test:tools/memgraph/tests/test_provenance.py#test_offset_is_preserved_and_target_is_base"
+        )
         tokens = parse_evidence(text, "confidence", "row")
         self.assertEqual([token.is_dependency for token in tokens], [True, False, False])
         self.assertEqual([token.is_terminal for token in tokens], [False, True, True])
         self.assertEqual([token.target_addr for token in tokens], ["ffff1000", None, None])
-        self.assertEqual([evidence_machine_anchor(token) for token in tokens],
-                         ["ffff1000", "00020000", None])
+        self.assertEqual(
+            [evidence_machine_anchor(token) for token in tokens], ["ffff1000", "00020000", None]
+        )
         canonical = "; ".join(format_evidence_token(token) for token in tokens)
         self.assertEqual(canonical, text)
         self.assertEqual(parse_evidence(canonical, "confidence"), tokens)
 
     def test_explicit_terminals_require_nonnegative_offset_and_safe_test_reference(self):
-        for text in ("indirect_base:00020000", "indirect_base:00020000+-1",
-                     "indirect_base:00020000+0x-1", "indirect_base:0002000+2",
-                     "indirect_base:00020000+2@structural", "test:../test.py#test_path",
-                     "test:/test.py#test_path", "test:tools/../test.py#test_path",
-                     "test:tools/test.py#test_path()", "test:tools/test.py#class"):
+        for text in (
+            "indirect_base:00020000",
+            "indirect_base:00020000+-1",
+            "indirect_base:00020000+0x-1",
+            "indirect_base:0002000+2",
+            "indirect_base:00020000+2@structural",
+            "test:../test.py#test_path",
+            "test:/test.py#test_path",
+            "test:tools/../test.py#test_path",
+            "test:tools/test.py#test_path()",
+            "test:tools/test.py#class",
+        ):
             with self.subTest(text=text), self.assertRaises(ProvenanceError):
                 parse_evidence(text, "confidence", "row")
         for text in ("indirect_base:00020000+0", "indirect_base:00020000+0012"):
@@ -130,8 +133,12 @@ class ClaimGraphTest(unittest.TestCase):
         source = claim("00000001")
         with self.assertRaisesRegex(ProvenanceError, "does not address"):
             Dependency(
-                source, "consumer", "Func", "00000002",
-                "confidence", "00000003",
+                source,
+                "consumer",
+                "Func",
+                "00000002",
+                "confidence",
+                "00000003",
             )
 
     def test_weaker_dependency_limits_code(self):
@@ -148,9 +155,7 @@ class ClaimGraphTest(unittest.TestCase):
     def test_structural_dependency_grounds_without_limiting(self):
         a = claim("00000001")
         m = claim("00001000", label="Map")
-        structural = Dependency(
-            a, "from_map", "Map", m.addr, "structural", m.addr
-        )
+        structural = Dependency(a, "from_map", "Map", m.addr, "structural", m.addr)
         analysis = analyze_claims({a: "code", m: "candidate"}, [structural])
         self.assertEqual(analysis.effective[a], "code")
         self.assertTrue(analysis.grounded[a])
@@ -209,9 +214,7 @@ class ClaimGraphTest(unittest.TestCase):
 
     def test_structural_impact_has_own_identity(self):
         source = claim("00000001")
-        dependency = Dependency(
-            source, "from_map", "Map", "00001000", "structural", "00001000"
-        )
+        dependency = Dependency(source, "from_map", "Map", "00001000", "structural", "00001000")
         changed = StructuralKey(ROM, "Map", "00001000")
         self.assertEqual(reverse_impact(changed, [dependency])[source], 1)
 

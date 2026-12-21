@@ -123,9 +123,7 @@ class CruiseFreeRuntime:
     stationary: StationaryState = StationaryState()
     selector: CruiseFreeState = CruiseFreeState()
 
-    def _wipe_invalid_config(
-        self, *, last_reason: BlockReason | None = None
-    ) -> CruiseFreeRuntime:
+    def _wipe_invalid_config(self, *, last_reason: BlockReason | None = None) -> CruiseFreeRuntime:
         return CruiseFreeRuntime(
             stationary=StationaryState(),
             selector=_wipe_invalid_state(self.selector, last_reason=last_reason),
@@ -354,9 +352,7 @@ def advance_stationary_menu(
             _clear_menu_transient(state, clear_tach=True),
             active_source=3,
         )
-        return MenuDecision(
-            state=committed, route=1, commit_index=slot - 1, mil_pulses=1
-        )
+        return MenuDecision(state=committed, route=1, commit_index=slot - 1, mil_pulses=1)
     if current_code == BUTTON_INVALID:
         return MenuDecision(
             state=_clear_menu_transient(state, clear_tach=True),
@@ -368,9 +364,7 @@ def advance_stationary_menu(
                 _clear_menu_transient(state, clear_tach=True),
                 active_source=3,
             )
-            return MenuDecision(
-                state=committed, route=1, commit_index=slot - 1, mil_pulses=1
-            )
+            return MenuDecision(state=committed, route=1, commit_index=slot - 1, mil_pulses=1)
         if current_code == BUTTON_RES:
             next_slot = 1 if slot >= SLOT_COUNT else slot + 1
             tach_on = bool(config.flags & FLAG_TACH_ALLOWED)
@@ -400,9 +394,7 @@ def advance_stationary_menu(
             _clear_menu_transient(state, clear_tach=True),
             active_source=3,
         )
-        return MenuDecision(
-            state=committed, route=1, commit_index=slot - 1, mil_pulses=1
-        )
+        return MenuDecision(state=committed, route=1, commit_index=slot - 1, mil_pulses=1)
     tach_on = bool(config.flags & FLAG_TACH_ALLOWED)
     return MenuDecision(
         state=replace(
@@ -430,9 +422,7 @@ def _reset_cf(
     )
 
 
-def _reset_cf_invalid_cfg(
-    state: CruiseFreeState, reason: BlockReason
-) -> CruiseFreeDecision:
+def _reset_cf_invalid_cfg(state: CruiseFreeState, reason: BlockReason) -> CruiseFreeDecision:
     return CruiseFreeDecision(
         state=_wipe_invalid_state(state, last_reason=reason),
         commit_index=None,
@@ -508,12 +498,8 @@ def advance_cruise_free(
             stationary=stationary,
         )
 
-    is_released = (
-        app1 <= config.app_release_max and app2 <= config.app_release_max
-    )
-    is_pressed = (
-        app1 >= config.app_press_min and app2 >= config.app_press_min
-    )
+    is_released = app1 <= config.app_release_max and app2 <= config.app_release_max
+    is_pressed = app1 >= config.app_press_min and app2 >= config.app_press_min
 
     if phase in (CruiseFreePhase.ACTIVE_PRESSED, CruiseFreePhase.ACTIVE_RELEASED):
         if not 1 <= state.selected_slot <= SLOT_COUNT:

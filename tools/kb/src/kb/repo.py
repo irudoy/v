@@ -56,11 +56,13 @@ class _ConfigurationDocuments:
             return source_documents.thaw(held[0])
         document = self.parser(text)
         try:
-            packed = source_documents.freeze(document, native=self.parser is source_documents.TOML_LOADS)
+            packed = source_documents.freeze(
+                document, native=self.parser is source_documents.TOML_LOADS
+            )
         except (pickle.PicklingError, TypeError, RecursionError):
             return document
         try:
-            size = len(text.encode('utf-8')) + len(packed)
+            size = len(text.encode("utf-8")) + len(packed)
         except UnicodeError:
             return document
         if size <= self.capacity:
@@ -183,16 +185,16 @@ def layouts(root=ROOT, overlay=None):
         has_l0 = bool(row.get("l0", True))
         for layout, image in row["layouts"].items():
             members = tuple(row["members"]) if row["same_address_inheritance"] else (image,)
-            found[layout] = Layout(layout, family, row["kind"], row["mcu"], image, members, has_l0=has_l0)
+            found[layout] = Layout(
+                layout, family, row["kind"], row["mcu"], image, members, has_l0=has_l0
+            )
     return dict(sorted(found.items()))
 
 
 def layout(layout_id, root=ROOT, overlay=None):
     known = layouts(root, overlay)
     if layout_id not in known:
-        raise KbError(
-            f"unknown layout {layout_id!r}; layouts: {', '.join(known)}", code=5
-        )
+        raise KbError(f"unknown layout {layout_id!r}; layouts: {', '.join(known)}", code=5)
     return known[layout_id]
 
 
@@ -211,27 +213,36 @@ def config(root=ROOT, overlay=None):
         owner_text = None
     if owner_text is not None:
         owners = _configuration_document(owner_text)
-        if (set(owners) != {'schema_version', 'names', 'reconciliation'}
-                or type(owners['schema_version']) is not int or owners['schema_version'] != 1
-                or not isinstance(owners['names'], dict)
-                or set(owners['names']) != {'owners_checked', 'reserved'}
-                or owners['names']['owners_checked'] is not True
-                or not isinstance(owners['names']['reserved'], list)
-                or any(not isinstance(owners[key], dict)
-                       or set(owners[key]) != {'enabled', 'review'}
-                       or owners[key]['enabled'] is not True
-                       or not isinstance(owners[key]['review'], list)
-                       for key in ('reconciliation',))):
-            raise KbError(f'{OWNER_CONFIG}: only name ownership and source-bound reviews are allowed')
-        document.setdefault('names', {}).update(owners['names'])
-        document['reconciliation'] = owners['reconciliation']
+        if (
+            set(owners) != {"schema_version", "names", "reconciliation"}
+            or type(owners["schema_version"]) is not int
+            or owners["schema_version"] != 1
+            or not isinstance(owners["names"], dict)
+            or set(owners["names"]) != {"owners_checked", "reserved"}
+            or owners["names"]["owners_checked"] is not True
+            or not isinstance(owners["names"]["reserved"], list)
+            or any(
+                not isinstance(owners[key], dict)
+                or set(owners[key]) != {"enabled", "review"}
+                or owners[key]["enabled"] is not True
+                or not isinstance(owners[key]["review"], list)
+                for key in ("reconciliation",)
+            )
+        ):
+            raise KbError(
+                f"{OWNER_CONFIG}: only name ownership and source-bound reviews are allowed"
+            )
+        document.setdefault("names", {}).update(owners["names"])
+        document["reconciliation"] = owners["reconciliation"]
     return document
 
 
 @lru_cache(maxsize=64)
 def _signatures_from_bytes(data):
-    return {int(row["addr"], 16): (int(row["size"]), row["exact_sha256"])
-            for row in csv.DictReader(io.StringIO(data.decode("utf-8")))}
+    return {
+        int(row["addr"], 16): (int(row["size"]), row["exact_sha256"])
+        for row in csv.DictReader(io.StringIO(data.decode("utf-8")))
+    }
 
 
 def signatures(layout_id, root=ROOT):
@@ -266,8 +277,13 @@ def cache_output(path, mode="w"):
     """Atomically replace a cache file, using a temporary file per writer."""
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = tempfile.NamedTemporaryFile(
-        mode=mode, encoding=None if "b" in mode else "utf-8",
-        dir=path.parent, prefix=f"{path.stem}.", suffix=".tmp", delete=False)
+        mode=mode,
+        encoding=None if "b" in mode else "utf-8",
+        dir=path.parent,
+        prefix=f"{path.stem}.",
+        suffix=".tmp",
+        delete=False,
+    )
     staged = Path(temporary.name)
     try:
         with temporary:
@@ -294,9 +310,19 @@ def load_cache(path, key):
                 if pickle.loads(key_bytes) != key:
                     return None
                 return pickle.loads(zlib.decompress(source.read()))
-        except (OSError, EOFError, zlib.error, pickle.UnpicklingError,
-                ImportError, AttributeError, KeyError, IndexError,
-                ValueError, TypeError, struct.error):
+        except (
+            OSError,
+            EOFError,
+            zlib.error,
+            pickle.UnpicklingError,
+            ImportError,
+            AttributeError,
+            KeyError,
+            IndexError,
+            ValueError,
+            TypeError,
+            struct.error,
+        ):
             pass
     finally:
         if collecting:

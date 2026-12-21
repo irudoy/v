@@ -68,9 +68,7 @@ def _deduplicate_exact_code_siblings(
         if base_id is None:
             deduped.append(entry)
             continue
-        compact = {
-            k: v for k, v in entry.items() if k != "tables"
-        }
+        compact = {k: v for k, v in entry.items() if k != "tables"}
         compact["inherits_tables_from"] = base_id
         deduped.append(compact)
     return deduped
@@ -78,11 +76,7 @@ def _deduplicate_exact_code_siblings(
 
 def _load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
     """Map each ROM xmlid to its layout id from ``rom-images/homology.toml``."""
-    path = (
-        ROOT / "rom-images" / "homology.toml"
-        if homology_path is None
-        else Path(homology_path)
-    )
+    path = ROOT / "rom-images" / "homology.toml" if homology_path is None else Path(homology_path)
     if not path.is_file():
         return {}
     doc = tomllib.loads(path.read_text(encoding="utf-8"))
@@ -98,9 +92,7 @@ def _load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
         else:
             for layout_id, layout_members in layouts.items():
                 members = (
-                    (layout_members,)
-                    if isinstance(layout_members, str)
-                    else tuple(layout_members)
+                    (layout_members,) if isinstance(layout_members, str) else tuple(layout_members)
                 )
                 for member in members:
                     mapping[str(member)] = str(layout_id)
@@ -111,9 +103,7 @@ def _dump_compact_json(payload: Mapping) -> str:
     return json.dumps(payload, separators=(",", ":"), ensure_ascii=True) + "\n"
 
 
-def build_sharded_pack(
-    pack: Mapping, *, homology_path: Path | None = None
-) -> dict[str, str]:
+def build_sharded_pack(pack: Mapping, *, homology_path: Path | None = None) -> dict[str, str]:
     """Split a built ROM definition pack into deterministic ``sharded-v1`` files.
 
     Returns ``{filename: json_text}`` containing ``index.json``, one
@@ -208,9 +198,7 @@ def check_sharded_pack(output_dir: Path, expected_files: Mapping[str, str]) -> l
     return failures
 
 
-def write_sharded_pack(
-    output_dir: Path, expected_files: Mapping[str, str]
-) -> tuple[int, int]:
+def write_sharded_pack(output_dir: Path, expected_files: Mapping[str, str]) -> tuple[int, int]:
     """Write ``expected_files`` into ``output_dir`` atomically and prune stale shards.
 
     Only rewrites files whose bytes changed. Returns ``(written_count, total_bytes)``.

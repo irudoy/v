@@ -82,9 +82,7 @@ def _require_u16(value: int, name: str) -> None:
         raise ValueError(f"{name} must be an unsigned 16-bit integer")
 
 
-def interpolate_implicit_u16(
-    values: tuple[int, ...], coordinate: int, step: int
-) -> int:
+def interpolate_implicit_u16(values: tuple[int, ...], coordinate: int, step: int) -> int:
     """Reproduce the unsigned implicit-axis lookup and Q0.16 finisher."""
     if len(values) < 2:
         raise ValueError("at least two interpolation points are required")
@@ -200,10 +198,7 @@ def audit_trace(
     if len(samples) < 2:
         raise ValueError(f"{source}: fewer than two verified load snapshots")
 
-    internal = [
-        internal_load_raw(sample.bfs_raw, calibration.scaler)
-        for sample in samples
-    ]
+    internal = [internal_load_raw(sample.bfs_raw, calibration.scaler) for sample in samples]
     same_errors = [
         calculated_load_raw(
             sample.bfs_raw,
@@ -215,10 +210,7 @@ def audit_trace(
     ]
     prior_errors = []
     for previous, current in zip(samples, samples[1:]):
-        if (
-            current.run != previous.run
-            or current.tick - previous.tick != tick_divisor
-        ):
+        if current.run != previous.run or current.tick - previous.tick != tick_divisor:
             continue
         prediction = calculated_load_raw(
             previous.bfs_raw,
@@ -262,9 +254,7 @@ def _format_errors(label: str, summary: ErrorSummary) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path)
-    parser.add_argument(
-        "--can-id", type=lambda value: int(value, 0), default=0x6F0
-    )
+    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
     parser.add_argument("--tick-divisor", type=int, default=1)
     args = parser.parse_args(argv)
     if not 1 <= args.can_id <= 0x7FF:

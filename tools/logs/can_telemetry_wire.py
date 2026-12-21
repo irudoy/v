@@ -19,9 +19,16 @@ PRODUCER_RUN_TICK_MAX = 0x10
 QUEUE_TOLERANCE_SECONDS = 1.0
 STREAM_GAP_SECONDS = 0.1
 STREAM_FLOOR_SECONDS = 1.0
-DASHBOARD_KEYS = frozenset({
-    "label", "digits", "unit", "hexadecimal", "group", "description",
-})
+DASHBOARD_KEYS = frozenset(
+    {
+        "label",
+        "digits",
+        "unit",
+        "hexadecimal",
+        "group",
+        "description",
+    }
+)
 DISPLAY_UNITS = {"percent": "%", "ratio": "", "count": "cnt"}
 
 
@@ -43,11 +50,7 @@ def tick_step(previous_seq8, seq8, elapsed=None, *, modulus=256):
     half = modulus >> 1
     restart_window = PRODUCER_RUN_TICK_MAX if modulus <= 256 else 0x100
     delta = (seq8 - previous_seq8) & mask
-    timed = (
-        elapsed is not None
-        and math.isfinite(elapsed)
-        and elapsed >= 0
-    )
+    timed = elapsed is not None and math.isfinite(elapsed) and elapsed >= 0
     if delta == 0:
         if timed and elapsed > RESTART_GAP_SECONDS:
             return TickStep.RESTART
@@ -79,9 +82,7 @@ def stream_pauses(ticks, times, tick_seconds):
     count = len(times)
     lag = [time - tick * tick_seconds for tick, time in zip(ticks, times)]
     candidates = [
-        index
-        for index in range(1, count)
-        if times[index] - times[index - 1] > STREAM_GAP_SECONDS
+        index for index in range(1, count) if times[index] - times[index - 1] > STREAM_GAP_SECONDS
     ]
     pauses = [0.0] * count
     stream_start = 0
@@ -90,8 +91,7 @@ def stream_pauses(ticks, times, tick_seconds):
         first = start - 1
         while (
             first > stream_start
-            and (ticks[start - 1] - ticks[first - 1]) * tick_seconds
-            <= STREAM_FLOOR_SECONDS
+            and (ticks[start - 1] - ticks[first - 1]) * tick_seconds <= STREAM_FLOOR_SECONDS
         ):
             first -= 1
         span = times[start] - times[start - 1] + STREAM_FLOOR_SECONDS
@@ -137,9 +137,7 @@ class WatchSession:
             end = offset + slot.width
             if end > 8:
                 return None
-            values[slot.name] = int.from_bytes(
-                payload[offset:end], "big", signed=slot.signed
-            )
+            values[slot.name] = int.from_bytes(payload[offset:end], "big", signed=slot.signed)
             offset = end
         if any(payload[offset:8]):
             return None
@@ -175,7 +173,9 @@ class WatchSession:
             tuple(
                 can_telemetry_schema.WatchSlotSpec(
                     name=row["name"],
-                    address=int(row["address"], 0) if isinstance(row["address"], str) else int(row["address"]),
+                    address=int(row["address"], 0)
+                    if isinstance(row["address"], str)
+                    else int(row["address"]),
                     width=int(row["width"]),
                     signed=bool(row["signed"]),
                     scale=str(row.get("scale", "raw count")),
@@ -205,9 +205,7 @@ def watch_sidecar_path(path: Path) -> Path:
 def save_watch_sidecar(path: Path, session: WatchSession) -> Path:
     """Persist ``session`` beside ``path`` and return the written sidecar path."""
     sidecar = watch_sidecar_path(path)
-    sidecar.write_text(
-        json.dumps(session.to_dict(), indent=2) + "\n", encoding="utf-8"
-    )
+    sidecar.write_text(json.dumps(session.to_dict(), indent=2) + "\n", encoding="utf-8")
     return sidecar
 
 
@@ -216,9 +214,7 @@ def load_watch_sidecar(path: Path) -> WatchSession | None:
     path = Path(path)
     for candidate in (watch_sidecar_path(path), path.with_suffix(".watch.json")):
         if candidate.is_file():
-            return WatchSession.from_dict(
-                json.loads(candidate.read_text(encoding="utf-8"))
-            )
+            return WatchSession.from_dict(json.loads(candidate.read_text(encoding="utf-8")))
     return None
 
 
@@ -369,17 +365,13 @@ def parse_schema(raw):
         by_frame[frame_idx].append(field)
 
     for frame_idx in frame_by_index:
-        missing = [
-            offset for offset in range(8) if (frame_idx, offset) not in occupied
-        ]
+        missing = [offset for offset in range(8) if (frame_idx, offset) not in occupied]
         if missing:
             raise DecodeError(f"frame {frame_idx} lacks bytes {missing}")
 
     if "seq8" not in field_names or occupied.get((0, 0)) != "seq8":
         raise DecodeError("frame 0 byte 0 must carry seq8")
-    health_frame = next(
-        (row["frame"] for row in frames if row["name"] == "health"), None
-    )
+    health_frame = next((row["frame"] for row in frames if row["name"] == "health"), None)
     if health_frame is None:
         raise DecodeError("schema must define a health frame")
     health_names = {field["name"] for field in by_frame[health_frame]}
@@ -405,11 +397,12 @@ def parse_schema(raw):
     document["_health_frame"] = health_frame
     document["_frame_by_index"] = frame_by_index
     document["_fields_by_frame"] = {
-        idx: tuple(sorted(rows, key=lambda f: f["offset"]))
-        for idx, rows in by_frame.items()
+        idx: tuple(sorted(rows, key=lambda f: f["offset"])) for idx, rows in by_frame.items()
     }
     document["_phase_frames"] = phase_frames
-    document["_watch_offset"] = int(watch.get("frame_offset", can_telemetry_schema.WATCH_FRAME_OFFSET))
+    document["_watch_offset"] = int(
+        watch.get("frame_offset", can_telemetry_schema.WATCH_FRAME_OFFSET)
+    )
     return document
 
 
@@ -465,10 +458,7 @@ def _validate_dashboard(dashboard, terms, context):
         or not _text(dashboard.get("group"))
         or type(dashboard.get("digits")) is not int
         or not 0 <= dashboard["digits"] <= 9
-        or any(
-            key in dashboard and not _text(dashboard[key])
-            for key in optional_text
-        )
+        or any(key in dashboard and not _text(dashboard[key]) for key in optional_text)
         or type(dashboard.get("hexadecimal", False)) is not bool
     ):
         raise DecodeError(f"{context} has an invalid presentation")

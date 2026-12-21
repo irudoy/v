@@ -50,10 +50,28 @@ LEDGERS = {
 }
 SITE_RE = re.compile(r"\bsite:([0-9a-f]{8})\b")
 ADDRESS_RE = re.compile(r"(?<![0-9A-Za-z_])([0-9a-f]{8})(?![0-9A-Za-z_])")
-STORAGE_BYTES = {"uint8": 1, "int8": 1, "uint16": 2, "int16": 2, "uint32": 4, "int32": 4,
-                 "float": 4}
-CENSUS_ADDRESSES = ("kernel", "wrapper", "slot", "accessor", "bt_r4", "bt_r5", "bt_r6",
-                    "df_r4", "df_r5", "df_r6", "df_r7")
+STORAGE_BYTES = {
+    "uint8": 1,
+    "int8": 1,
+    "uint16": 2,
+    "int16": 2,
+    "uint32": 4,
+    "int32": 4,
+    "float": 4,
+}
+CENSUS_ADDRESSES = (
+    "kernel",
+    "wrapper",
+    "slot",
+    "accessor",
+    "bt_r4",
+    "bt_r5",
+    "bt_r6",
+    "df_r4",
+    "df_r5",
+    "df_r6",
+    "df_r7",
+)
 CENSUS_OPERANDS = tuple(f"df_r{register}" for register in range(4, 8))
 CENSUS_KINDS = frozenset({"pool", "const", "slice", "phi"})
 KINDS = ("reference", "body", "pointer", "linked")
@@ -103,9 +121,12 @@ def census_operands(row, data):
         value, kind = row.get(column), row.get(f"k{register}")
         if not value:
             continue
-        fallback = complete and (kind in {"shared_sp", "shared_copy"}
-                    or kind in {"sp", "copy"}
-                    and row.get("verdict") != "selector" and not row.get("branch"))
+        fallback = complete and (
+            kind in {"shared_sp", "shared_copy"}
+            or kind in {"sp", "copy"}
+            and row.get("verdict") != "selector"
+            and not row.get("branch")
+        )
         if kind in CENSUS_KINDS or fallback:
             yield column, int(value, 16)
 
@@ -135,6 +156,7 @@ _DEFAULT_DEPS = (derive.literal_pairs, repo.layout, repo.images, l0.census)
 
 class _IntSetMap(collections.abc.Mapping):
     """Read-only mapping backed by GC-untracked ints/tuples, yielding sets on lookup."""
+
     __slots__ = ("_data",)
 
     def __init__(self, data):
@@ -171,8 +193,9 @@ class _IntSetMap(collections.abc.Mapping):
 
 
 def _compact_sets(mapping):
-    return {k: (next(iter(v)) if len(v) == 1 else tuple(sorted(v)))
-            for k, v in mapping.items() if v}
+    return {
+        k: (next(iter(v)) if len(v) == 1 else tuple(sorted(v))) for k, v in mapping.items() if v
+    }
 
 
 def _bodies_cache_key(layout_id, root):
@@ -188,8 +211,10 @@ def _bodies_cache_key(layout_id, root):
         (image_rel, hashes.of(image_rel)),
         ("image", image.sha256),
     ]
-    pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes()))
-                 for name in ("sites.py", "derive.py", "l0_store.py", "sh2.py", "repo.py"))
+    pairs.extend(
+        (name, fingerprint.blob((PACKAGE / name).read_bytes()))
+        for name in ("sites.py", "derive.py", "l0_store.py", "sh2.py", "repo.py")
+    )
     hashes.save()
     return fingerprint.digest([*pairs, ("sites_bodies", "v2")])
 
@@ -200,9 +225,13 @@ def _sites_cache_key(layout, root):
     plan = l0.census(layout.id, root)
     base = repo.L0 / layout.id
     image = repo.images(root)[layout.image]
-    paths = (image.path.relative_to(root), Path(plan.interp),
-             base / "function_ranges.csv", base / "function_references.csv",
-             *(base / l0.Census.file(kernel) for kernel in plan.kernels))
+    paths = (
+        image.path.relative_to(root),
+        Path(plan.interp),
+        base / "function_ranges.csv",
+        base / "function_references.csv",
+        *(base / l0.Census.file(kernel) for kernel in plan.kernels),
+    )
     hashes = fingerprint.Hashes(root)
     pairs = [(path.as_posix(), hashes.of(path.as_posix())) for path in paths]
     pairs.extend((name, fingerprint.blob((PACKAGE / name).read_bytes())) for name in SOURCES)
@@ -235,8 +264,12 @@ def _build_bundle(layout_id, root):
             pools[ref_addr] = value
 
     for ref in l0_store.iter_references(
-        layout_id, root, data=data, need_ordinal=False,
-        include_pool_reads=True, include_flow_refs=True,
+        layout_id,
+        root,
+        data=data,
+        need_ordinal=False,
+        include_pool_reads=True,
+        include_flow_refs=True,
     ):
         site = int(ref.ins_addr, 16)
         add(refs_all, pools_all, site, ref)
@@ -259,7 +292,7 @@ def _build_bundle(layout_id, root):
             if insn.value and insn.value[0] == "pool":
                 _, pool, size = insn.value
                 if pool + size <= data_len:
-                    value = int.from_bytes(data[pool:pool + size], "big")
+                    value = int.from_bytes(data[pool : pool + size], "big")
                     if size == 2:
                         value = sh2.sext(value, 16) & sh2.MASK
                     refs_all[site].add(value)
@@ -271,8 +304,7 @@ def _build_bundle(layout_id, root):
     for kernel in plan.kernels:
         for row in _rows(base / l0.Census.file(kernel)):
             site = int(row["callsite"], 16)
-            direct_addrs = [int(row[column], 16) for column in CENSUS_ADDRESSES[:4]
-                            if row[column]]
+            direct_addrs = [int(row[column], 16) for column in CENSUS_ADDRESSES[:4] if row[column]]
             operands = list(census_operands(row, data))
             if direct_addrs:
                 refs_all[site].update(direct_addrs)
@@ -285,10 +317,16 @@ def _build_bundle(layout_id, root):
                 path |= owned.get(site, set())
                 for address in op_addrs:
                     link_set.update((address, func) for func in path)
-    produced = [(site, ref) for site, ref in slots
-                if not any(int(ref.ref_addr, 16) in refs_eff.get(other, ())
-                           for func in owned[site - 2]
-                           for other in found_bodies[func] if other < site)]
+    produced = [
+        (site, ref)
+        for site, ref in slots
+        if not any(
+            int(ref.ref_addr, 16) in refs_eff.get(other, ())
+            for func in owned[site - 2]
+            for other in found_bodies[func]
+            if other < site
+        )
+    ]
     for site, ref in produced:
         add(refs_eff, pools_eff, site, ref)
     for pool, value in pools_all.items():
@@ -313,6 +351,7 @@ def _bundle(layout_id, root=repo.ROOT):
     key = _sites_cache_key(layout, root)
     path = root / CACHE / f"{layout_id}.sites.pickle"
     from kb import lock
+
     cached = repo.load_cache(path, key)
     if cached is not None:
         return cached
@@ -356,8 +395,7 @@ references.cache_info = _references.cache_info
 
 @lru_cache(maxsize=16)
 def _referenced(layout_id, root):
-    return frozenset(address for found in references(layout_id, root).values()
-                     for address in found)
+    return frozenset(address for found in references(layout_id, root).values() for address in found)
 
 
 def referenced(layout_id, root=repo.ROOT):
@@ -389,6 +427,7 @@ def _bodies(layout_id, root):
         key = _bodies_cache_key(layout_id, root)
         path = root / CACHE / f"{layout_id}.bodies.pickle"
         from kb import lock
+
         cached = repo.load_cache(path, key)
         if cached is not None:
             return cached
@@ -502,7 +541,7 @@ def classify(site, subject, span, named, found, owned, data, links):
     if functions & (named | {subject}):
         return "body"
     if site + 4 <= len(data):
-        pointer = int.from_bytes(data[site:site + 4], "big")
+        pointer = int.from_bytes(data[site : site + 4], "big")
         if pointer in named or subject <= pointer < subject + span:
             return "pointer"
     if functions & linked(subject, span, links):
@@ -525,19 +564,28 @@ def ledger_sites(layout_id, rom, root=repo.ROOT):
         for row in _rows(path):
             subject = int(row[subject_column], 16)
             named, span = row_footprint(ledger, row)
-            listed = {int(value, 16) for column, text in row.items()
-                      if column not in prose for value in SITE_RE.findall(text or "")}
+            listed = {
+                int(value, 16)
+                for column, text in row.items()
+                if column not in prose
+                for value in SITE_RE.findall(text or "")
+            }
             for site in sorted(listed):
-                sites.append(Site(ledger, subject, site,
-                                  classify(site, subject, span, named, found, owned, data, links)))
+                sites.append(
+                    Site(
+                        ledger,
+                        subject,
+                        site,
+                        classify(site, subject, span, named, found, owned, data, links),
+                    )
+                )
     return sites
 
 
 def row_footprint(ledger, row):
     """The structured addresses and storage span used to reproduce a row."""
     _, prose = LEDGERS[ledger]
-    structured = ";".join(value for column, value in row.items()
-                          if value and column not in prose)
+    structured = ";".join(value for column, value in row.items() if value and column not in prose)
     named = {int(value, 16) for value in ADDRESS_RE.findall(structured)}
     named -= {int(value, 16) for value in SITE_RE.findall(structured)}
     return named, extent(ledger, row)
@@ -549,11 +597,13 @@ def calls(layout_id, root=repo.ROOT):
     the call instructions of the L0 references."""
     found = collections.defaultdict(set)
     for ref in l0_store.iter_references(
-        layout_id, root, need_ordinal=False,
-        include_pool_reads=False, include_flow_refs=True,
+        layout_id,
+        root,
+        need_ordinal=False,
+        include_pool_reads=False,
+        include_flow_refs=True,
     ):
-        if ref.ref_type in ("unconditional_call", "computed_call") \
-                and ref.mnemonic in CALLS:
+        if ref.ref_type in ("unconditional_call", "computed_call") and ref.mnemonic in CALLS:
             caller, callee = int(ref.func_addr, 16), int(ref.ref_addr, 16)
             found[caller].add(callee)
             found[callee].add(caller)
@@ -576,8 +626,11 @@ def runs_into(layout_id, root=repo.ROOT):
     for func, addresses in every.items():
         body = set(addresses)
         found[func] = {
-            address + 2 for address in addresses
-            if address + 2 not in body and address + 2 in every and not stops(address)
+            address + 2
+            for address in addresses
+            if address + 2 not in body
+            and address + 2 in every
+            and not stops(address)
             and not (address - 2 in body and stops(address - 2))
         }
     return found
@@ -607,8 +660,11 @@ def inputs(root=repo.ROOT):
             continue
         found.add(f"defs/registries/{layout.image}.funcs.csv")
         found.add(images[layout.image].path.relative_to(root).as_posix())
-        found.update(path.relative_to(root).as_posix()
-                     for path in (root / repo.L0 / layout.id).glob("*") if path.is_file())
+        found.update(
+            path.relative_to(root).as_posix()
+            for path in (root / repo.L0 / layout.id).glob("*")
+            if path.is_file()
+        )
     return sorted(found)
 
 
@@ -631,8 +687,9 @@ def check(root=repo.ROOT):
         owned = owners(layout.id, root)
         for row in _rows(path):
             subject = int(row[subject_column], 16)
-            structured = ";".join(value for column, value in row.items()
-                                  if value and column not in prose)
+            structured = ";".join(
+                value for column, value in row.items() if value and column not in prose
+            )
             listed = {int(value, 16) for value in SITE_RE.findall(structured)}
             named = {int(value, 16) for value in ADDRESS_RE.findall(structured)} - listed
             allowed = named | related(layout.id, subject, root)
@@ -645,7 +702,8 @@ def check(root=repo.ROOT):
                     f"{shown}: {subject:08x}: site:{site:08x} lies in the body of {holders}, "
                     "which the row neither names nor reaches by a call or in sequence "
                     "(cite the site under its own function, name that function, or repair "
-                    f"the bodies with MergeFuncs.java and tools/ghidra/export-l0.sh {layout.id})")
+                    f"the bodies with MergeFuncs.java and tools/ghidra/export-l0.sh {layout.id})"
+                )
     return failures
 
 

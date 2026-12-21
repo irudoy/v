@@ -51,10 +51,7 @@ class StockSpeedBracketRecordTest(unittest.TestCase):
     @pytest.mark.slow
     @unittest.skipUnless(LOGS.is_dir(), "road captures are local and untracked")
     def test_captures_reproduce_the_snapshot_counts(self):
-        paths = [
-            LOGS / Path(row["capture_name"]).with_suffix(".mlg").name
-            for row in self.captures
-        ]
+        paths = [LOGS / Path(row["capture_name"]).with_suffix(".mlg").name for row in self.captures]
         missing = [path.name for path in paths if not path.is_file()]
         if missing:
             self.skipTest(f"missing captures: {', '.join(missing)}")
@@ -63,9 +60,7 @@ class StockSpeedBracketRecordTest(unittest.TestCase):
             with self.subTest(capture=path.name):
                 capture = audit.read_capture(path)
                 self.assertEqual(capture.sha256, row["converted_mlg_sha256"])
-                self.assertEqual(
-                    len(capture.samples), record["capture_snapshot_count"][index]
-                )
+                self.assertEqual(len(capture.samples), record["capture_snapshot_count"][index])
 
 
 if __name__ == "__main__":

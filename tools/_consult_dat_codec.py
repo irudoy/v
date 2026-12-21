@@ -323,7 +323,9 @@ def _parse_tcm_ik2_dat(data: bytes, *, verify_integrity: bool = True) -> DatCont
         fmt = FORMAT_TCM_IK2_M32R
         encrypted = True
     else:
-        raise ConsultDatError(f"unrecognized AT_IK2 bank set: {[hex(b) for b in sorted(seen_banks)]}")
+        raise ConsultDatError(
+            f"unrecognized AT_IK2 bank set: {[hex(b) for b in sorted(seen_banks)]}"
+        )
 
     return DatContainer(
         software_id=software_id,

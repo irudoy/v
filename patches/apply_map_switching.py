@@ -33,9 +33,7 @@ from patches import map_switching_layout as layout_model
 from tools.mapkit import rom as romkit
 
 
-DEFAULT_PAYLOADS = Path(__file__).with_name(
-    "map-switching-payloads.toml"
-)
+DEFAULT_PAYLOADS = Path(__file__).with_name("map-switching-payloads.toml")
 
 
 class PatchError(ValueError):
@@ -67,8 +65,7 @@ def default_output_path(source, suffix="map-switching"):
     source = Path(source)
     if source.resolve().is_relative_to((ROOT / "rom-images").resolve()):
         raise PatchError(
-            "input is under rom-images; select an explicit --output outside "
-            "the stock collection"
+            "input is under rom-images; select an explicit --output outside the stock collection"
         )
     return source.with_name(f"{source.stem}-{suffix}.bin")
 
@@ -80,10 +77,7 @@ def load_payloads(layout=None, path=DEFAULT_PAYLOADS):
     with path.open("rb") as source:
         raw = tomllib.load(source)
     if raw.get("schema_version") != 1:
-        raise PatchError(
-            f"{path}: unsupported payload schema "
-            f"{raw.get('schema_version')!r}"
-        )
+        raise PatchError(f"{path}: unsupported payload schema {raw.get('schema_version')!r}")
     units = raw.get("units")
     if not isinstance(units, dict):
         raise PatchError(f"{path}: missing [units] table")
@@ -103,13 +97,9 @@ def load_payloads(layout=None, path=DEFAULT_PAYLOADS):
         try:
             blob = bytes.fromhex("".join(text.split()))
         except ValueError as error:
-            raise PatchError(
-                f"{path}: {unit.key} payload is not hexadecimal"
-            ) from error
+            raise PatchError(f"{path}: {unit.key} payload is not hexadecimal") from error
         try:
-            result[unit.key] = layout_model.validate_assembled_blob(
-                unit, blob
-            )
+            result[unit.key] = layout_model.validate_assembled_blob(unit, blob)
         except ValueError as error:
             raise PatchError(f"{path}: {error}") from error
     return result
@@ -134,40 +124,28 @@ def _final_write_offsets(layout, checksum_layout=None):
     checksum_layout = checksum_layout or canonical_checksums.LAYOUT
     composition_offsets = set(
         chain.from_iterable(
-            range(region.start, region.end)
-            for region in composer.composition_write_ranges(layout)
+            range(region.start, region.end) for region in composer.composition_write_ranges(layout)
         )
     )
-    return composition_offsets | set(
-        rom_checksums.checksum_byte_offsets(checksum_layout)
-    )
+    return composition_offsets | set(rom_checksums.checksum_byte_offsets(checksum_layout))
 
 
 def _validate_slot_initialization(layout, source, patched):
     for family in layout.families:
-        canonical = source[
-            family.canonical_address :
-            family.canonical_address + family.byte_length
-        ]
+        canonical = source[family.canonical_address : family.canonical_address + family.byte_length]
         for address in family.copies:
             if patched[address : address + family.byte_length] != canonical:
                 raise PatchError(
-                    f"{family.key}: initialized map copy at "
-                    f"{address:#x} differs from input Map 1"
+                    f"{family.key}: initialized map copy at {address:#x} differs from input Map 1"
                 )
 
 
-def _validate_preservation(
-    layout, source, patched, checksum_layout
-):
+def _validate_preservation(layout, source, patched, checksum_layout):
     permitted = _final_write_offsets(layout, checksum_layout)
     changed = byte_diff.diff_offsets(source, patched)
     outside = changed - permitted
     if outside:
-        raise PatchError(
-            "final image changes undeclared input byte at "
-            f"{min(outside):#x}"
-        )
+        raise PatchError(f"final image changes undeclared input byte at {min(outside):#x}")
     return len(changed), len(permitted)
 
 
@@ -188,12 +166,8 @@ def patch_image(
     image_rom = stock_image.rom if stock_image is not None else layout.rom
     image = romkit.Image(image_rom, source_name, source)
     try:
-        source_verification = rom_checksums.require_valid(
-            source, checksum_layout, source_name
-        )
-        layout_model.validate_compatible_image(
-            layout, image, stock_image
-        )
+        source_verification = rom_checksums.require_valid(source, checksum_layout, source_name)
+        layout_model.validate_compatible_image(layout, image, stock_image)
         composition = composer.compose(
             layout=layout,
             image=image,
@@ -203,9 +177,7 @@ def patch_image(
             cruise_free_config=cruise_free_config,
             eeprom_config=eeprom_config,
         )
-        patched = rom_checksums.recalculate(
-            composition.data, checksum_layout
-        )
+        patched = rom_checksums.recalculate(composition.data, checksum_layout)
         output_verification = rom_checksums.require_valid(
             patched, checksum_layout, "map-switching output"
         )
@@ -217,9 +189,7 @@ def patch_image(
         layout, source, patched, checksum_layout
     )
     checksum_offsets = rom_checksums.checksum_byte_offsets(checksum_layout)
-    checksum_changed_bytes = sum(
-        source[offset] != patched[offset] for offset in checksum_offsets
-    )
+    checksum_changed_bytes = sum(source[offset] != patched[offset] for offset in checksum_offsets)
     return PatchResult(
         data=patched,
         source_sha256=sha256(source),
@@ -235,6 +205,7 @@ def patch_image(
 
 def _publish_artifacts(artifacts, rom_path, *, kind="output artifact"):
     """Stage and read back every missing file, then publish the ROM last."""
+
     def identical(path, content):
         try:
             current = path.read_bytes()
@@ -244,17 +215,16 @@ def _publish_artifacts(artifacts, rom_path, *, kind="output artifact"):
             raise PatchError(f"existing {kind} differs: {path}")
         return True
 
-    missing = {
-        path: content for path, content in artifacts.items()
-        if not identical(path, content)
-    }
+    missing = {path: content for path, content in artifacts.items() if not identical(path, content)}
     staged = {}
     created = []
     try:
         for path, content in missing.items():
             path.parent.mkdir(parents=True, exist_ok=True)
             with tempfile.NamedTemporaryFile(
-                dir=path.parent, prefix=f".{path.name}.", suffix=".tmp",
+                dir=path.parent,
+                prefix=f".{path.name}.",
+                suffix=".tmp",
                 delete=False,
             ) as output:
                 staged[path] = Path(output.name)
@@ -280,9 +250,10 @@ def _publish_artifacts(artifacts, rom_path, *, kind="output artifact"):
             try:
                 current = path.lstat()
                 original = staged[path].stat()
-                if ((current.st_dev, current.st_ino)
-                        == (original.st_dev, original.st_ino)
-                        and path.read_bytes() == artifacts[path]):
+                if (current.st_dev, current.st_ino) == (
+                    original.st_dev,
+                    original.st_ino,
+                ) and path.read_bytes() == artifacts[path]:
                     path.unlink()
             except FileNotFoundError:
                 pass
@@ -303,9 +274,7 @@ def write_md5_sidecar(path, image):
     path = Path(path)
     sidecar = path.with_name(f"{path.name}.md5")
     content = f"{md5(image)} *{path.name}\n".encode("ascii")
-    return bool(_publish_artifacts(
-        {sidecar: content}, sidecar, kind="MD5 sidecar"
-    ))
+    return bool(_publish_artifacts({sidecar: content}, sidecar, kind="MD5 sidecar"))
 
 
 def write_output_with_md5(path, image):
@@ -373,16 +342,9 @@ def main(argv=None):
     except (OSError, PatchError) as error:
         parser.error(str(error))
 
-    print(
-        f"status=PASS rom={layout.rom} slots={layout.slot_count} "
-        f"families={len(layout.families)}"
-    )
-    print(
-        f"source={args.input} source_sha256={result.source_sha256}"
-    )
-    print(
-        f"source_checksums={_format_checksums(result.source_checksums)}"
-    )
+    print(f"status=PASS rom={layout.rom} slots={layout.slot_count} families={len(layout.families)}")
+    print(f"source={args.input} source_sha256={result.source_sha256}")
+    print(f"source_checksums={_format_checksums(result.source_checksums)}")
     print(
         f"output_sha256={result.output_sha256} "
         f"output_checksums={_format_checksums(result.output_checksums)}"

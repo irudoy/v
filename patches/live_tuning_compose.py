@@ -56,9 +56,7 @@ class Composition:
 def build_base_composition(rom: str = "JK08A") -> bytes:
     canonical = live_tuning._normalize_rom(rom)
     if canonical == "JK08A":
-        return rotational_idle_compose.compose(
-            base=can_telemetry_compose.compose().data
-        ).data
+        return rotational_idle_compose.compose(base=can_telemetry_compose.compose().data).data
     from patches import map_switching_compose
     from patches import runtime_targets
 
@@ -97,9 +95,7 @@ def _validate_configuration(
     else:
         raw = bytes(configuration)
     if len(raw) != layout.configuration.size:
-        raise ValueError(
-            f"configuration is {len(raw)} bytes, expected {layout.configuration.size}"
-        )
+        raise ValueError(f"configuration is {len(raw)} bytes, expected {layout.configuration.size}")
     model = live_tuning.decode_config(raw)
     live_tuning.require_structural_config_for_rom(layout.rom, model)
     if live_tuning.encode_config(model) != raw:
@@ -117,9 +113,7 @@ def _validate_scalar_table(
     else:
         raw = live_tuning.encode_scalar_table(tuple(scalar_table))
     if len(raw) != layout.scalar_table.size:
-        raise ValueError(
-            f"scalar_table is {len(raw)} bytes, expected {layout.scalar_table.size}"
-        )
+        raise ValueError(f"scalar_table is {len(raw)} bytes, expected {layout.scalar_table.size}")
     records = live_tuning.decode_scalar_table(raw, scalar_count)
     shadow_size = layout.ram.scalar_shadow.size
     for idx, (rom_addr, shadow_off, total_bytes, elem_width, flags) in enumerate(records):
@@ -142,9 +136,7 @@ def _validate_scalar_table(
             )
         if (flags & ~live_tuning.SCALAR_FLAG_REJECT_ZERO) != 0:
             raise ValueError(f"scalar_table[{idx}]: unknown flags {flags:#04x}")
-    expected = live_tuning.encode_scalar_table(
-        live_tuning.static_scalars_for_rom(layout.rom)
-    )
+    expected = live_tuning.encode_scalar_table(live_tuning.static_scalars_for_rom(layout.rom))
     if raw != expected:
         raise ValueError(
             f"{layout.rom}: scalar_table differs from the pinned ROM direct-scalar contract"
@@ -159,14 +151,9 @@ def _validate_standalone_can_ids(
     can_cfg = layout.can
     if can_cfg is None:
         raise ValueError(f"{layout.rom}: standalone_can layout missing [can] config")
-    table_end = (
-        can_cfg.mailbox_table_start
-        + can_cfg.mailbox_record_count * HCAN1_RECORD_STRIDE
-    )
+    table_end = can_cfg.mailbox_table_start + can_cfg.mailbox_record_count * HCAN1_RECORD_STRIDE
     if len(base_bytes) < table_end:
-        raise ValueError(
-            f"{layout.rom}: base image is too small for HCAN1 mailbox table checks"
-        )
+        raise ValueError(f"{layout.rom}: base image is too small for HCAN1 mailbox table checks")
 
     for role, mb_idx, rec_addr in (
         ("RX", can_cfg.rx_mailbox_index, can_cfg.rx_mailbox_record_address),
@@ -309,15 +296,11 @@ def compose(
 
     cfg_model, cfg_bytes = _validate_configuration(
         layout,
-        live_tuning.default_config_for_rom(layout.rom)
-        if configuration is None
-        else configuration,
+        live_tuning.default_config_for_rom(layout.rom) if configuration is None else configuration,
     )
     tbl_bytes = _validate_scalar_table(
         layout,
-        live_tuning.encode_scalar_table(
-            live_tuning.static_scalars_for_rom(layout.rom)
-        )
+        live_tuning.encode_scalar_table(live_tuning.static_scalars_for_rom(layout.rom))
         if scalar_table is None
         else scalar_table,
         cfg_model.scalar_count,
@@ -364,9 +347,7 @@ def compose(
     changed_offsets = byte_diff.diff_offsets_sorted(base_bytes, out)
     for idx in changed_offsets:
         if not allowed[idx]:
-            raise ValueError(
-                f"unexpected write outside closed write set at {idx:#010x}"
-            )
+            raise ValueError(f"unexpected write outside closed write set at {idx:#010x}")
     changed = len(changed_offsets)
 
     if (

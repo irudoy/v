@@ -88,10 +88,7 @@ def symbol_addresses(kind, name):
     """Return the address of each layout symbol of one knowledge-base meaning."""
 
     document = store.load(ROOT, store.path_of(kind, name))
-    return {
-        symbol["layout"]: int(symbol["address"], 16)
-        for symbol in document["symbol"]
-    }
+    return {symbol["layout"]: int(symbol["address"], 16) for symbol in document["symbol"]}
 
 
 def image(name):
@@ -134,18 +131,10 @@ def decode_table_walk(rom, load_address):
     for offset in range(2, 20, 2):
         instruction = word(rom, load_address - offset)
         register = (instruction >> 8) & 0xF
-        if (
-            base is None
-            and instruction & 0xF000 == 0xD000
-            and register == pointer
-        ):
+        if base is None and instruction & 0xF000 == 0xD000 and register == pointer:
             literal = ((load_address - offset) & ~3) + 4 + (instruction & 0xFF) * 4
             base = longword(rom, literal)
-        if (
-            entries is None
-            and instruction & 0xF000 == 0xE000
-            and register == counter
-        ):
+        if entries is None and instruction & 0xF000 == 0xE000 and register == counter:
             entries = instruction & 0xFF
     if base is None or entries is None:
         raise AssertionError(f"{load_address:#x}: table base or length not found")

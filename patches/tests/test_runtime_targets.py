@@ -14,9 +14,7 @@ from patches import runtime_bindings
 from tools.mapkit import vq37_native_fuel_cut
 
 
-FUSED_IGNITION_ROMS = (
-    runtime_targets.SH7059_1ME3B_ROMS + runtime_targets.SH7059_1EK7A_ROMS
-)
+FUSED_IGNITION_ROMS = runtime_targets.SH7059_1ME3B_ROMS + runtime_targets.SH7059_1EK7A_ROMS
 SH7059_ROMS = runtime_targets.SH7059_1ND_ROMS + FUSED_IGNITION_ROMS
 
 
@@ -52,12 +50,8 @@ def test_the_module_reads_numeric_bindings_without_kb_or_site_packages():
 def test_the_canonical_numbers_are_those_of_the_7mfk_symbols():
     # The canonical sources and the reference contract of the JK08A runtime
     # test the named bits of 7mfk.
-    assert runtime_targets.CANONICAL_ASCD_MAIN_MASK == (
-        runtime_targets.ascd_main_mask("7mfk")
-    )
-    assert launch_control.MAIN_PRESSED_MASK == (
-        runtime_targets.ascd_main_mask("7mfk")
-    )
+    assert runtime_targets.CANONICAL_ASCD_MAIN_MASK == (runtime_targets.ascd_main_mask("7mfk"))
+    assert launch_control.MAIN_PRESSED_MASK == (runtime_targets.ascd_main_mask("7mfk"))
     assert runtime_targets.bit_moves("7mfk") == ()
 
 
@@ -103,9 +97,7 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
     from patches import target_symbols
 
     source = (
-        runtime_targets.ROOT
-        / "patches"
-        / runtime_targets.IGNITION_STATE_ADAPTER_SOURCE
+        runtime_targets.ROOT / "patches" / runtime_targets.IGNITION_STATE_ADAPTER_SOURCE
     ).read_text(encoding="utf-8")
     for token in (
         "MS_IGNITION_STATE_ADAPTER_ORG",
@@ -142,11 +134,28 @@ def test_the_ignition_state_template_uses_symbolic_equ_bindings():
 
 def test_runtime_registry_covers_all_supported_families():
     assert runtime_targets.SUPPORTED_ROMS == (
-        "JK00A", "JK03A", "JK03B", "JK08A", "JK00C", "JK00D",
-        "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "JK78C",
+        "JK00A",
+        "JK03A",
+        "JK03B",
+        "JK08A",
+        "JK00C",
+        "JK00D",
+        "1ND0A",
+        "1ND3B",
+        "JU66B",
+        "1ME3B",
+        "1EK7A",
+        "JK78C",
     )
     assert set(runtime_targets.load_payload_locks()) == {
-        "JK00C", "JK00D", "1ND0A", "1ND3B", "JU66B", "1ME3B", "1EK7A", "JK78C"
+        "JK00C",
+        "JK00D",
+        "1ND0A",
+        "1ND3B",
+        "JU66B",
+        "1ME3B",
+        "1EK7A",
+        "JK78C",
     }
     for rom in runtime_targets.EXACT_ROMS:
         target = runtime_targets.load_runtime_target(rom)
@@ -163,9 +172,7 @@ def test_only_exact_targets_carry_the_schema6_executable_payloads(rom):
         layout = target.rolling_layout
         assert layout is not None
         assert layout.payloads_ready
-        assert set(target.rolling_payloads) == set(
-            layout.assembly_unit_by_key
-        )
+        assert set(target.rolling_payloads) == set(layout.assembly_unit_by_key)
     else:
         assert target.rolling_layout is None
         assert not target.rolling_payloads
@@ -185,14 +192,10 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
     assert target.telemetry_layout is None
     assert not target.telemetry_payloads
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
-    assert set(target.map_payloads) == {
-        unit.key for unit in target.map_layout.assembly_units
-    }
+    assert set(target.map_payloads) == {unit.key for unit in target.map_layout.assembly_units}
 
     exhaust = target.map_layout.family_by_key["exhaust_cvtc_target"]
-    assert exhaust.canonical_address == profile.map_family_by_key[
-        "exhaust_cvtc_target"
-    ]
+    assert exhaust.canonical_address == profile.map_family_by_key["exhaust_cvtc_target"]
     assert exhaust.copies == profile.extra_cvtc_storage.copies
     assert exhaust.pointer_table == profile.extra_cvtc_storage.pointer_table
 
@@ -201,11 +204,7 @@ def test_relocated_8mfk_target_has_complete_projected_runtime(rom):
 def test_relocated_8mfk_sources_cover_alignment_variants(rom):
     target = runtime_targets.load_runtime_target(rom)
     limiter = target.map_layout.source_text_by_unit["limiter_commit"]
-    fuel_tail = (
-        target.map_layout.family_by_key["rev_limit_fuel_cut"]
-        .canonical_address
-        + 8
-    )
+    fuel_tail = target.map_layout.family_by_key["rev_limit_fuel_cut"].canonical_address + 8
 
     assert ".equ MS_LIMITER_THROTTLE_UNALIGNED, 0x1" in limiter
     expanded = map_switching_assembly.expand_includes(limiter)
@@ -213,12 +212,13 @@ def test_relocated_8mfk_sources_cover_alignment_variants(rom):
     assert "throttle_copy_loop:\nmov.l @r5+,r2" not in expanded
     assert f".long 0x{fuel_tail:08X}" in expanded
 
-    map_parsed = map_switching_assembly.validate_assembly_sources(
-        target.map_layout
+    map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
+    assert (
+        map_switching_assembly.validate_instruction_semantics(
+            target.map_layout, map_parsed, target.map_payloads
+        ).instructions
+        == 2216
     )
-    assert map_switching_assembly.validate_instruction_semantics(
-        target.map_layout, map_parsed, target.map_payloads
-    ).instructions == 2216
 
 
 @pytest.mark.parametrize("rom", runtime_targets.VQ37_RUNTIME_ROMS)
@@ -242,34 +242,31 @@ def test_vq37_target_has_complete_target_specific_runtime(rom):
     assert target.telemetry_layout is None
     assert not target.telemetry_payloads
     assert set(profile.map_family_by_key) <= set(target.map_layout.family_by_key)
-    assert set(target.map_payloads) == {
-        unit.key for unit in target.map_layout.assembly_units
-    }
-    assert target.map_layout.family_by_key[
-        "fuel_compensation_main_alternate"
-    ].canonical_address == profile.map_family_by_key[
-        "fuel_compensation_main_alternate"
-    ]
-    assert target.map_layout.family_by_key[
-        "idle_ignition_timing_alternate"
-    ].adapter == "idle_ignition_pool_2_adapter"
-    assert target.map_layout.family_by_key[
-        "rev_limit_throttle_cut"
-    ].runtime_shadow_address is None
-    assert target.map_layout.family_by_key[
-        "rev_limit_fuel_cut_caps"
-    ].shadow_start == target.map_layout.ram.fuel_cut_shadow.start
-    assert target.map_layout.family_by_key[
-        "rev_limit_fuel_cut_caps"
-    ].canonical_address == native.caps_address
-    assert target.map_layout.family_by_key[
-        "rev_limit_fuel_cut_curves"
-    ].shadow_start == (
+    assert set(target.map_payloads) == {unit.key for unit in target.map_layout.assembly_units}
+    assert (
+        target.map_layout.family_by_key["fuel_compensation_main_alternate"].canonical_address
+        == profile.map_family_by_key["fuel_compensation_main_alternate"]
+    )
+    assert (
+        target.map_layout.family_by_key["idle_ignition_timing_alternate"].adapter
+        == "idle_ignition_pool_2_adapter"
+    )
+    assert target.map_layout.family_by_key["rev_limit_throttle_cut"].runtime_shadow_address is None
+    assert (
+        target.map_layout.family_by_key["rev_limit_fuel_cut_caps"].shadow_start
+        == target.map_layout.ram.fuel_cut_shadow.start
+    )
+    assert (
+        target.map_layout.family_by_key["rev_limit_fuel_cut_caps"].canonical_address
+        == native.caps_address
+    )
+    assert target.map_layout.family_by_key["rev_limit_fuel_cut_curves"].shadow_start == (
         target.map_layout.ram.fuel_cut_shadow.start + 4
     )
-    assert target.map_layout.family_by_key[
-        "rev_limit_fuel_cut_curves"
-    ].canonical_address == native.curves_address
+    assert (
+        target.map_layout.family_by_key["rev_limit_fuel_cut_curves"].canonical_address
+        == native.curves_address
+    )
     assert target.map_layout.ram.fuel_cut_shadow.size == 36
     assert target.map_layout.ram.throttle_shadow.start == profile.injected_ram.start + 0x38
 
@@ -291,13 +288,9 @@ def test_vq37_sources_encode_target_variants(rom):
     assert "fuel_compensation_alternate_base" in adapters
     assert "idle_ignition_pool_2_adapter" in adapters
 
-    map_parsed = map_switching_assembly.validate_assembly_sources(
-        target.map_layout
-    )
+    map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
     has_state_adapter = rom in SH7059_ROMS
-    assert (
-        "ignition_state_adapter" in target.map_layout.source_text_by_unit
-    ) == has_state_adapter
+    assert ("ignition_state_adapter" in target.map_layout.source_text_by_unit) == has_state_adapter
     assert map_switching_assembly.validate_instruction_semantics(
         target.map_layout, map_parsed, target.map_payloads
     ).instructions == (2230 if has_state_adapter else 2200)
@@ -332,14 +325,10 @@ def test_target_payload_tamper_is_rejected_by_unit_lock():
     damaged = bytearray(payloads[unit.key])
     damaged[0] ^= 1
     payloads[unit.key] = bytes(damaged)
-    parsed = map_switching_assembly.validate_assembly_sources(
-        target.map_layout
-    )
+    parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
 
     with pytest.raises(ValueError, match="blob SHA-256"):
-        map_switching_assembly.validate_instruction_semantics(
-            target.map_layout, parsed, payloads
-        )
+        map_switching_assembly.validate_instruction_semantics(target.map_layout, parsed, payloads)
 
 
 def test_payload_lock_stock_identity_is_mandatory():
@@ -358,8 +347,7 @@ def test_projected_hook_must_remain_bound_to_profile():
     first = target.map_layout.hooks[0]
     damaged_layout = replace(
         target.map_layout,
-        hooks=(replace(first, address=first.address + 4),)
-        + target.map_layout.hooks[1:],
+        hooks=(replace(first, address=first.address + 4),) + target.map_layout.hooks[1:],
     )
     damaged = replace(target, map_layout=damaged_layout)
     locks = runtime_targets.load_payload_locks()["JK00C"]
@@ -374,9 +362,7 @@ def test_projected_hook_must_remain_bound_to_profile():
 @pytest.mark.parametrize("rom", runtime_targets.VQ37_RUNTIME_ROMS)
 def test_vq37_ignition_families_are_the_executed_coordinator_half(rom):
     target = runtime_targets.load_runtime_target(rom)
-    symbols = runtime_targets.rom_address_profiles.profile_for_rom(
-        rom
-    ).map_symbol_by_key
+    symbols = runtime_targets.rom_address_profiles.profile_for_rom(rom).map_symbol_by_key
     families = target.map_layout.family_by_key
     expected = (
         (0x0000A410, 0x0000A510)
@@ -397,9 +383,7 @@ def test_vq37_ignition_families_are_the_executed_coordinator_half(rom):
         "Ignition Timing Surface - Hot",
         "Ignition Timing Surface - Cold",
     )
-    assert (hot.adapter, cold.adapter) == (
-        "ignition_adapter", "ignition_adapter"
-    )
+    assert (hot.adapter, cold.adapter) == ("ignition_adapter", "ignition_adapter")
     assert hot.byte_length == cold.byte_length == 256
     data = target.stock_image.data
     if rom in FUSED_IGNITION_ROMS:
@@ -408,13 +392,9 @@ def test_vq37_ignition_families_are_the_executed_coordinator_half(rom):
         assert not any(key.startswith("ignition_gated_") for key in symbols)
         return
     assert data[symbols["ignition_coordinator_config_byte"]] & 0x20
-    gated = [
-        symbols[f"ignition_gated_surface_{index}"] for index in (1, 2, 3)
-    ]
-    assert not set(gated) & {
-        family.canonical_address for family in target.map_layout.families
-    }
-    assert len({bytes(data[base:base + 256]) for base in gated}) == 1
+    gated = [symbols[f"ignition_gated_surface_{index}"] for index in (1, 2, 3)]
+    assert not set(gated) & {family.canonical_address for family in target.map_layout.families}
+    assert len({bytes(data[base : base + 256]) for base in gated}) == 1
 
 
 def _with_stock_byte(target, address, value):
@@ -432,9 +412,7 @@ def test_vq37_ignition_binding_requires_the_executed_half(rom):
     target = runtime_targets.load_runtime_target(rom)
     profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
     address = profile.map_symbol_by_key["ignition_coordinator_config_byte"]
-    damaged = _with_stock_byte(
-        target, address, target.stock_image.data[address] & ~0x20
-    )
+    damaged = _with_stock_byte(target, address, target.stock_image.data[address] & ~0x20)
 
     runtime_targets._validate_vq37_ignition_halves(target, profile)
     with pytest.raises(
@@ -449,9 +427,7 @@ def test_vq37_ignition_binding_requires_equal_gated_surfaces(rom):
     target = runtime_targets.load_runtime_target(rom)
     profile = runtime_targets.rom_address_profiles.profile_for_rom(rom)
     address = profile.map_symbol_by_key["ignition_gated_surface_2"] + 17
-    damaged = _with_stock_byte(
-        target, address, target.stock_image.data[address] ^ 0x01
-    )
+    damaged = _with_stock_byte(target, address, target.stock_image.data[address] ^ 0x01)
 
     with pytest.raises(
         runtime_targets.RuntimeTargetError,
@@ -470,9 +446,7 @@ def test_vq37_gated_ignition_surface_must_stay_outside_the_families():
         else family
         for family in target.map_layout.families
     )
-    damaged = replace(
-        target, map_layout=replace(target.map_layout, families=families)
-    )
+    damaged = replace(target, map_layout=replace(target.map_layout, families=families))
 
     with pytest.raises(
         runtime_targets.RuntimeTargetError,
@@ -519,10 +493,7 @@ def test_sh7059_state_code_ignition_families_use_their_own_adapter(rom):
         assert family.adapter == "ignition_state_adapter"
         assert family.copies == item.copies
         assert family.pointer_table == item.pointer_table
-    hook = next(
-        item for item in target.map_layout.hooks
-        if item.key == "ignition_state_lookup"
-    )
+    hook = next(item for item in target.map_layout.hooks if item.key == "ignition_state_lookup")
     assert (hook.address, hook.stock) == (
         (0x00079994, 0x000293D8)
         if rom in runtime_targets.SH7059_1ME3B_ROMS
@@ -532,8 +503,7 @@ def test_sh7059_state_code_ignition_families_use_their_own_adapter(rom):
     )
     assert hook.replacement == code["ignition_state_adapter"].entry
     assert code["ignition_state_adapter"].span.start == (
-        runtime_targets.rom_address_profiles.IGNITION_STATE_ADAPTER_CANONICAL
-        + profile.rom_delta
+        runtime_targets.rom_address_profiles.IGNITION_STATE_ADAPTER_CANONICAL + profile.rom_delta
     )
     runtime_targets._validate_ignition_state_pool(target, profile)
 
@@ -543,13 +513,10 @@ def test_jk78c_has_no_state_code_ignition_families():
     profile = runtime_targets.rom_address_profiles.profile_for_rom("JK78C")
 
     assert profile.ignition_state_storage is None
-    assert "ignition_state_lookup" not in {
-        item.key for item in target.map_layout.hooks
-    }
+    assert "ignition_state_lookup" not in {item.key for item in target.map_layout.hooks}
     assert "ignition_state_adapter" not in target.map_layout.code_region_by_key
     assert not any(
-        family.key.startswith("ignition_surface_state_")
-        for family in target.map_layout.families
+        family.key.startswith("ignition_surface_state_") for family in target.map_layout.families
     )
 
 
@@ -558,9 +525,7 @@ def test_1nd_state_code_ignition_base_must_stay_in_the_hooked_pool():
     profile = runtime_targets.rom_address_profiles.profile_for_rom("1ND0A")
     # The second lookup literal pool names the reference surface 0x0000A650;
     # one byte turns it into a second literal of the state code 3 base.
-    assert target.stock_image.data[0x0007556C:0x00075570] == bytes.fromhex(
-        "0000a650"
-    )
+    assert target.stock_image.data[0x0007556C:0x00075570] == bytes.fromhex("0000a650")
     damaged = _with_stock_byte(target, 0x0007556F, 0x10)
 
     with pytest.raises(
@@ -582,7 +547,6 @@ def test_1nd_state_code_ignition_hook_must_hold_the_stock_lookup():
         runtime_targets._validate_ignition_state_pool(damaged, profile)
 
 
-
 def test_1me3b_binds_only_the_live_coordinator_literals():
     target = runtime_targets.load_runtime_target("1ME3B")
     profile = runtime_targets.rom_address_profiles.profile_for_rom("1ME3B")
@@ -591,22 +555,31 @@ def test_1me3b_binds_only_the_live_coordinator_literals():
 
     assert (routine.start, routine.end) == (0x000791A4, 0x000797CC)
     assert {
-        item.key for item in target.map_layout.hooks
-        if item.key.startswith("ignition_lookup_")
+        item.key for item in target.map_layout.hooks if item.key.startswith("ignition_lookup_")
     } == {f"ignition_lookup_{index}" for index in range(1, 6)}
     lookup = profile.map_symbol_by_key["ignition_lookup"]
     # The original selector remains stable for native TEST attachment identity.
     # Every aligned stock pointer requires a hook, including the earlier pools.
     assert runtime_targets._aligned_literal_sites(data, lookup) == [
-        0x00079420, 0x000796F4, 0x000799A4, 0x00079CAC, 0x00079E24,
+        0x00079420,
+        0x000796F4,
+        0x000799A4,
+        0x00079CAC,
+        0x00079E24,
     ]
-    assert {hook.address for hook in profile.map_hooks
-            if hook.key.startswith("ignition_lookup_")} == {
-        0x00079420, 0x000796F4, 0x000799A4, 0x00079CAC, 0x00079E24,
+    assert {
+        hook.address for hook in profile.map_hooks if hook.key.startswith("ignition_lookup_")
+    } == {
+        0x00079420,
+        0x000796F4,
+        0x000799A4,
+        0x00079CAC,
+        0x00079E24,
     }
-    assert {profile.map_hook_by_key[key].address for key in (
-        "ignition_state_lookup", "ignition_state_lookup_earlier"
-    )} == {0x00079404, 0x00079994}
+    assert {
+        profile.map_hook_by_key[key].address
+        for key in ("ignition_state_lookup", "ignition_state_lookup_earlier")
+    } == {0x00079404, 0x00079994}
     runtime_targets._validate_state_dispatch_coordinator(target, profile)
     runtime_targets._validate_ignition_state_pool(target, profile)
 
@@ -615,9 +588,7 @@ def test_1me3b_ignition_binding_requires_the_state_code_dispatch():
     target = runtime_targets.load_runtime_target("1ME3B")
     profile = runtime_targets.rom_address_profiles.profile_for_rom("1ME3B")
     address = profile.map_symbol_by_key["ignition_coordinator_config_byte"]
-    damaged = _with_stock_byte(
-        target, address, target.stock_image.data[address] & ~0x08
-    )
+    damaged = _with_stock_byte(target, address, target.stock_image.data[address] & ~0x08)
 
     with pytest.raises(
         runtime_targets.RuntimeTargetError,
@@ -631,9 +602,7 @@ def test_1me3b_live_ignition_lookup_literal_must_be_hooked():
     profile = runtime_targets.rom_address_profiles.profile_for_rom("1ME3B")
     # Literal 0x00079E40 names the 8x8 lookup 0x000293D8 of the
     # reference surface; one word turns it into an unhooked 16x16 literal.
-    assert target.stock_image.data[0x00079E40:0x00079E44] == bytes.fromhex(
-        "000293d8"
-    )
+    assert target.stock_image.data[0x00079E40:0x00079E44] == bytes.fromhex("000293d8")
     damaged = _with_stock_byte(target, 0x00079E42, 0x9B)
     damaged = _with_stock_byte(damaged, 0x00079E43, 0xA8)
 
@@ -649,9 +618,7 @@ def test_1me3b_state_code_ignition_base_must_stay_in_the_hooked_pool():
     profile = runtime_targets.rom_address_profiles.profile_for_rom("1ME3B")
     # The reference base precedes an unhooked 8x8 literal. A state-family
     # base at that site requires a positive consumer through a declared hook.
-    assert target.stock_image.data[0x00079E3C:0x00079E40] == bytes.fromhex(
-        "0000a584"
-    )
+    assert target.stock_image.data[0x00079E3C:0x00079E40] == bytes.fromhex("0000a584")
     damaged = _with_stock_byte(target, 0x00079E3F, 0x44)
 
     with pytest.raises(
@@ -677,15 +644,9 @@ def test_the_sources_test_the_ascd_main_bit_of_the_target(rom, mask):
     target = runtime_targets.load_runtime_target(rom)
     host = target.map_layout.source_text_by_unit["selector_host"]
 
-    assert runtime_targets.ascd_main_mask(
-        runtime_targets.runtime_bindings.layout_of(rom)
-    ) == mask
+    assert runtime_targets.ascd_main_mask(runtime_targets.runtime_bindings.layout_of(rom)) == mask
     assert runtime_targets.ascd_main_mask("7mfk") == 0x80
     assert f".equ MS_ASCD_MAIN_MASK, 0x{mask:X}\n" in host
     assert "tst MS_ASCD_MAIN_MASK,r0\n" in host
     expanded = map_switching_assembly.expand_includes(host)
-    assert expanded.count(
-        f"mov.b @r1,r0\ntst 0x{mask:X},r0\nbt host_call_menu\n"
-    ) == 1
-
-
+    assert expanded.count(f"mov.b @r1,r0\ntst 0x{mask:X},r0\nbt host_call_menu\n") == 1

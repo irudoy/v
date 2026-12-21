@@ -25,7 +25,9 @@ def test_runtime_projection_matches_its_owners():
             if meaning is not None:
                 bits[field] = targets.bit(meaning, layout, name)
         assert row["field_bits"] == bits
-        hooks = {int(address, 16): key for address, key in document["map_hook_keys"][layout].items()}
+        hooks = {
+            int(address, 16): key for address, key in document["map_hook_keys"][layout].items()
+        }
         assert hooks == targets.hook_keys("map_switching", layout)
 
 

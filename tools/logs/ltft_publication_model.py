@@ -78,9 +78,13 @@ COLUMNS = (
     PHASE_SOURCE,
 )
 FLOAT_COLUMNS = ("date", "elapsed", "vehicle_speed_kmh")
-OPTIONAL_COLUMNS = ("ltft_learned_b2_raw", "ltft_adjustment_b2_raw",
-                    "fuel_learning_permit_a_raw", "fuel_learning_permit_b_raw",
-                    "ltft_publication_neutral_control_raw")
+OPTIONAL_COLUMNS = (
+    "ltft_learned_b2_raw",
+    "ltft_adjustment_b2_raw",
+    "fuel_learning_permit_a_raw",
+    "fuel_learning_permit_b_raw",
+    "ltft_publication_neutral_control_raw",
+)
 
 
 @dataclass(frozen=True)
@@ -118,11 +122,7 @@ class Snapshots:
     @cached_property
     def pauses(self) -> tuple[float, ...]:
         """Recorded stream pause time that precedes each snapshot."""
-        return tuple(
-            can_telemetry.stream_pauses(
-                self.ticks, self.columns["elapsed"], TICK_SECONDS
-            )
-        )
+        return tuple(can_telemetry.stream_pauses(self.ticks, self.columns["elapsed"], TICK_SECONDS))
 
     @cached_property
     def segments(self) -> tuple[int, ...]:
@@ -269,17 +269,11 @@ def refresh_phase(snapshots: Snapshots) -> dict[int, int]:
             f"tick residues {dict(sorted(residues.items()))}"
         )
     (published,) = residues
-    return {
-        tag: (published + tag - PUBLISHED_TAG) % TAG_COUNT for tag in range(TAG_COUNT)
-    }
+    return {tag: (published + tag - PUBLISHED_TAG) % TAG_COUNT for tag in range(TAG_COUNT)}
 
 
 def refreshes(snapshots: Snapshots, phase: dict[int, int], tag: int) -> list[int]:
-    return [
-        index
-        for index, tick in enumerate(snapshots.ticks)
-        if tick % TAG_COUNT == phase[tag]
-    ]
+    return [index for index, tick in enumerate(snapshots.ticks) if tick % TAG_COUNT == phase[tag]]
 
 
 def published_value(calibration: Calibration, learned: int, adjustment: int) -> int:
@@ -328,9 +322,7 @@ def publication_relation(
     return result
 
 
-def select_cell(
-    calibration: Calibration, bfs: int, rpm_byte: int, prior: int | None
-) -> int:
+def select_cell(calibration: Calibration, bfs: int, rpm_byte: int, prior: int | None) -> int:
     """Return the packed FUN 0005796C index row * 8 + column."""
     bfs_axis = calibration.bfs_axis
     rpm_axis = calibration.rpm_axis
@@ -374,9 +366,7 @@ def replay_cells(snapshots: Snapshots, calibration: Calibration) -> list[int | N
     return cells
 
 
-def in_hysteresis_band(
-    calibration: Calibration, bfs: int | None, rpm: int | None
-) -> bool:
+def in_hysteresis_band(calibration: Calibration, bfs: int | None, rpm: int | None) -> bool:
     """Return whether BFS or RPM lies inside a FUN 0005796C hysteresis band."""
     if bfs is not None:
         h_bfs = calibration.bfs_hysteresis << 8

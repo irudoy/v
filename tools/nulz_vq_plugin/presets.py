@@ -36,6 +36,7 @@ KNOCK_MARGIN_KEYS: tuple[str, ...] = (
     "knock_margin_min_ch6",
 )
 
+
 def _load_telemetry_channel_metadata(
     data_pack: VqDataPack | None = None,
 ) -> tuple[dict[str, str], dict[str, str]]:
@@ -194,11 +195,61 @@ def _starter_hero(prefix: str) -> tuple[WidgetSpec, ...]:
     """Top 7-instrument strip spanning 28 columns x 3 rows."""
     return (
         _w(f"{prefix}-rpm", "scale", "ENGINE SPEED", ("rpm",), 0, 0, 4, 3, {"face": "scale"}),
-        _w(f"{prefix}-vss", "instrument", "VEHICLE SPEED", ("vehicle_speed_kmh",), 4, 0, 4, 3, {"face": "history"}),
-        _w(f"{prefix}-load", "instrument", "NORMALIZED LOAD", ("normalized_load",), 8, 0, 4, 3, {"face": "history"}),
-        _w(f"{prefix}-ign", "instrument", "TIMING COMMAND", ("final_timing",), 12, 0, 4, 3, {"face": "history"}),
-        _w(f"{prefix}-maf", "instrument", "TOTAL AIRFLOW", ("maf_total",), 16, 0, 4, 3, {"face": "history"}),
-        _w(f"{prefix}-inj", "instrument", "INJECTION CALC", ("injection_average_ms",), 20, 0, 4, 3, {"face": "history"}),
+        _w(
+            f"{prefix}-vss",
+            "instrument",
+            "VEHICLE SPEED",
+            ("vehicle_speed_kmh",),
+            4,
+            0,
+            4,
+            3,
+            {"face": "history"},
+        ),
+        _w(
+            f"{prefix}-load",
+            "instrument",
+            "NORMALIZED LOAD",
+            ("normalized_load",),
+            8,
+            0,
+            4,
+            3,
+            {"face": "history"},
+        ),
+        _w(
+            f"{prefix}-ign",
+            "instrument",
+            "TIMING COMMAND",
+            ("final_timing",),
+            12,
+            0,
+            4,
+            3,
+            {"face": "history"},
+        ),
+        _w(
+            f"{prefix}-maf",
+            "instrument",
+            "TOTAL AIRFLOW",
+            ("maf_total",),
+            16,
+            0,
+            4,
+            3,
+            {"face": "history"},
+        ),
+        _w(
+            f"{prefix}-inj",
+            "instrument",
+            "INJECTION CALC",
+            ("injection_average_ms",),
+            20,
+            0,
+            4,
+            3,
+            {"face": "history"},
+        ),
         _w(
             f"{prefix}-ect",
             "instrument",

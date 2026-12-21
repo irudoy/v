@@ -179,14 +179,9 @@ FUEL_SHADOW_ENGINE = bytes.fromhex(
     "ffff5d40ffff5d10ffff2497524cadb3a55a8000ffffffffffffffff"
 )
 # The 32-byte schema-3 record of the RPM-hold Map 1 test profile.
-SCHEMA_3_RECORD = bytes.fromhex(
-    "524c0301010000ff011000a000010010040c012c0064737373737314adb3a55a"
-)
+SCHEMA_3_RECORD = bytes.fromhex("524c0301010000ff011000a000010010040c012c0064737373737314adb3a55a")
 # A schema-1 record that no current runtime reads.
-SCHEMA_1_RECORD = bytes.fromhex(
-    "524c0101050000ff010000a00001001000"
-    "04012c0064737373737300adb3a55a"
-)
+SCHEMA_1_RECORD = bytes.fromhex("524c0101050000ff010000a0000100100004012c0064737373737300adb3a55a")
 # Exact unit bytes of the speed-hold runtime without the RPM ceiling latch,
 # whose wrappers clear a 24-byte state and whose controller cuts inline.
 SPEED_HOLD_WRAPPERS = bytes.fromhex(
@@ -286,9 +281,7 @@ def target(rom):
 
 @lru_cache(maxsize=None)
 def built(rom):
-    return build_rom.build_image(
-        target(rom).stock_image.data, source_name=f"{rom} stock"
-    ).data
+    return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 
 
 def closed(rom, data):
@@ -382,9 +375,9 @@ def without_spark_cut(rom, data):
         unit = endpoint_images.unit(endpoint, key)
         source[unit.start : unit.end] = bytes([0xFF]) * (unit.end - unit.start)
     hook = endpoint_images.hook(endpoint, "spark_handler")
-    source[hook.address : hook.address + hook.width] = (
-        stock[hook.address : hook.address + hook.width]
-    )
+    source[hook.address : hook.address + hook.width] = stock[
+        hook.address : hook.address + hook.width
+    ]
     for item in endpoint.dids:
         if item.did not in runtime_endpoints.HISTORICAL_ROLLING_DIDS:
             end = item.pointer_address + 4
@@ -418,9 +411,7 @@ def speed_hold_unlatched(rom, data, part):
 
 
 def fuel_shadow_hold_image(rom="JK08A", *, telemetry=True, custom=False):
-    source = (
-        edited_runtime(rom, telemetry=True) if custom else built(rom)
-    )
+    source = edited_runtime(rom, telemetry=True) if custom else built(rom)
     if not telemetry:
         source = without_telemetry(rom, source)
     record = edited_record() if custom else SCHEMA_3_RECORD
@@ -428,31 +419,32 @@ def fuel_shadow_hold_image(rom="JK08A", *, telemetry=True, custom=False):
 
 
 def previous_current_image(*, telemetry=True, custom=False):
-    source = (
-        edited_runtime("JK08A", telemetry=True) if custom else built("JK08A")
-    )
+    source = edited_runtime("JK08A", telemetry=True) if custom else built("JK08A")
     if not telemetry:
         source = without_telemetry("JK08A", source)
     record = edited_record() if custom else SCHEMA_3_RECORD
-    return closed(
-        "JK08A", historical("JK08A", source, "schema-3-guarded-controller", record)
-    )
+    return closed("JK08A", historical("JK08A", source, "schema-3-guarded-controller", record))
 
 
 def state_6_7_arbiter_image():
     """Return the endpoint whose arbiter emits ASCD state 7 for ACTIVE and 6
     for a failed held attempt instead of 4 and 5."""
-    arbiter = bytearray(endpoint_images.unit_payload(
-        "schema-3-guarded-controller", "feedback_arbiter"
-    ))
+    arbiter = bytearray(
+        endpoint_images.unit_payload("schema-3-guarded-controller", "feedback_arbiter")
+    )
     assert arbiter[0x2D] == 0x40
     assert arbiter[0x41] == 0x50
     arbiter[0x2D] = 0x70
     arbiter[0x41] = 0x60
-    return closed("JK08A", historical(
-        "JK08A", built("JK08A"), "schema-3-state-6-7-indicators",
-        payloads=(bytes(arbiter),),
-    ))
+    return closed(
+        "JK08A",
+        historical(
+            "JK08A",
+            built("JK08A"),
+            "schema-3-state-6-7-indicators",
+            payloads=(bytes(arbiter),),
+        ),
+    )
 
 
 def unexpressed_fields(extraction, key):
@@ -558,9 +550,7 @@ def legacy_pre_cruise_free_image():
     current = target("JK08A")
     map_layout = current.map_layout
     data = bytearray(
-        endpoint_images.without_rolling_layer(
-            current, without_telemetry("JK08A", built("JK08A"))
-        )
+        endpoint_images.without_rolling_layer(current, without_telemetry("JK08A", built("JK08A")))
     )
     for key, payload in (
         ("selector_host", LEGACY_PRE_CF_SELECTOR_HOST),
@@ -573,11 +563,10 @@ def legacy_pre_cruise_free_image():
         data[ext.start : ext.end] = bytes([0xFF]) * ext.size
     for hook in map_layout.hooks:
         if hook.key in (
-            runtime_endpoints.CRUISE_FREE_HOOK_KEYS
-            | runtime_endpoints.EEPROM_HOOK_KEYS
+            runtime_endpoints.CRUISE_FREE_HOOK_KEYS | runtime_endpoints.EEPROM_HOOK_KEYS
         ):
-            data[hook.address : hook.address + hook.width] = (
-                hook.stock.to_bytes(hook.width, map_layout.byte_order)
+            data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
+                hook.width, map_layout.byte_order
             )
     return closed("JK08A", data)
 
@@ -598,8 +587,8 @@ def legacy_pre_eeprom_image():
     data[ee_ext.start : ee_ext.end] = bytes([0xFF]) * ee_ext.size
     for hook in map_layout.hooks:
         if hook.key in runtime_endpoints.EEPROM_HOOK_KEYS:
-            data[hook.address : hook.address + hook.width] = (
-                hook.stock.to_bytes(hook.width, map_layout.byte_order)
+            data[hook.address : hook.address + hook.width] = hook.stock.to_bytes(
+                hook.width, map_layout.byte_order
             )
     return closed("JK08A", data)
 
@@ -618,9 +607,10 @@ def test_state_6_feedback_engines_are_registered_map_endpoints(status_mask):
     historical[status_mask_immediate] = status_mask
     historical[lamp_on_immediate] = 0x60
     historical[phase_counts : phase_counts + 2] = bytes((30, 30))
-    assert build_rom.sha256(
-        historical[engine.span.start : engine.span.end]
-    ) in runtime_endpoints.HISTORICAL_FEEDBACK_ENGINE_SHA256
+    assert (
+        build_rom.sha256(historical[engine.span.start : engine.span.end])
+        in runtime_endpoints.HISTORICAL_FEEDBACK_ENGINE_SHA256
+    )
     extraction = extract(historical)
     assert state(extraction)["map_switching"] == "current"
     assert extraction.map_switching is None
@@ -639,14 +629,8 @@ def test_legacy_pre_cruise_free_map_endpoint_upgrades_cleanly():
     assert upgraded.data[family.canonical_address] == source[family.canonical_address]
     cf = target("JK08A").map_layout.cruise_free
     ee = target("JK08A").map_layout.eeprom_persistence
-    assert (
-        upgraded.data[cf.config.start : cf.config.end]
-        == cf.default_configuration
-    )
-    assert (
-        upgraded.data[ee.config.start : ee.config.end]
-        == ee.default_configuration
-    )
+    assert upgraded.data[cf.config.start : cf.config.end] == cf.default_configuration
+    assert upgraded.data[ee.config.start : ee.config.end] == ee.default_configuration
 
 
 def test_legacy_pre_eeprom_map_endpoint_upgrades_cleanly():
@@ -660,10 +644,7 @@ def test_legacy_pre_eeprom_map_endpoint_upgrades_cleanly():
     upgraded = build_rom.upgrade_image(closed("JK08A", source), rom="JK08A")
     assert upgraded.data[family.canonical_address] == source[family.canonical_address]
     ee = target("JK08A").map_layout.eeprom_persistence
-    assert (
-        upgraded.data[ee.config.start : ee.config.end]
-        == ee.default_configuration
-    )
+    assert upgraded.data[ee.config.start : ee.config.end] == ee.default_configuration
 
 
 def test_eeprom_profile_settings_round_trip_and_explicit_default_override():
@@ -700,13 +681,14 @@ def test_eeprom_profile_settings_round_trip_and_explicit_default_override():
         default_profile_text.encode("utf-8"), "restore-defaults.toml"
     )
     assert parsed_default.map_switching_eeprom_explicit
-    upgraded = build_rom.upgrade_image(
-        built_custom.data, rom="JK08A", profile=parsed_default
-    )
+    upgraded = build_rom.upgrade_image(built_custom.data, rom="JK08A", profile=parsed_default)
     assert extract(upgraded.data).map_switching_eeprom == default_ee
 
 
-@pytest.mark.parametrize("damage", ("legacy-non-erased-cf", "legacy-cf-hook", "current-corrupt-cfg", "current-stock-hook"))
+@pytest.mark.parametrize(
+    "damage",
+    ("legacy-non-erased-cf", "legacy-cf-hook", "current-corrupt-cfg", "current-stock-hook"),
+)
 def test_mixed_legacy_and_cruise_free_map_state_is_rejected(damage):
     map_layout = target("JK08A").map_layout
     if damage.startswith("legacy-"):
@@ -758,9 +740,7 @@ def test_unregistered_feedback_engine_is_rejected():
     engine = target("JK08A").map_layout.assembly_unit_by_key["cruise_feedback_engine"]
     historical = bytearray(built("JK08A"))
     historical[engine.span.start + 0x4B] ^= 0x10
-    with pytest.raises(
-        extract_calibration.ExtractionError, match="cruise_feedback_engine differs"
-    ):
+    with pytest.raises(extract_calibration.ExtractionError, match="cruise_feedback_engine differs"):
         extract(historical)
 
 
@@ -899,9 +879,7 @@ def test_editor_settings_need_their_profile_or_an_explicit_replacement(rom, comp
         assert extraction.telemetry == profile.telemetry
     else:
         assert extraction.rolling == profile.calibration
-        assert extraction.telemetry == can_telemetry.Configuration(
-            True, 0x6D0, 7
-        )
+        assert extraction.telemetry == can_telemetry.Configuration(True, 0x6D0, 7)
     assert extraction.calibration.elements == ()
     with pytest.raises(
         apply_calibration.ApplicationError,
@@ -972,9 +950,9 @@ def test_schema_4_endpoint_hybrid_is_refused(part):
 
 
 def test_ceiling_latch_runtime_without_the_spark_cut_is_refused():
-    data = without_spark_cut("JK08A", historical(
-        "JK08A", built("JK08A"), SCHEMA_4, endpoint_images.record(SCHEMA_4)
-    ))
+    data = without_spark_cut(
+        "JK08A", historical("JK08A", built("JK08A"), SCHEMA_4, endpoint_images.record(SCHEMA_4))
+    )
     wrappers = endpoint_images.unit(SCHEMA_4, "wrappers")
     data[wrappers.start : wrappers.end] = CEILING_LATCH_WRAPPERS
     # The built-in profile of that runtime observes on Map 1.
@@ -995,9 +973,7 @@ def test_ceiling_latch_runtime_without_the_spark_cut_is_refused():
 
 def _rolling_cases():
     layout = target("JK08A").rolling_layout
-    base = endpoint_images.without_rotational_idle_layer(
-        target("JK08A"), built("JK08A")
-    )
+    base = endpoint_images.without_rotational_idle_layer(target("JK08A"), built("JK08A"))
     unknown_payload = bytearray(base)
     unknown_payload[0xD3900] ^= 0x01
     partial_hook = bytearray(base)
@@ -1050,14 +1026,10 @@ def test_partial_map_pointer_state_is_rejected():
         extract(partial)
 
 
-@pytest.mark.parametrize(
-    "case", ("damaged-unit", "damaged-hook", "damaged-configuration")
-)
+@pytest.mark.parametrize("case", ("damaged-unit", "damaged-hook", "damaged-configuration"))
 def test_partial_can_telemetry_states_are_rejected(case):
     layout = target("JK08A").telemetry_layout
-    source = bytearray(
-        endpoint_images.without_live_tuning_layer(target("JK08A"), built("JK08A"))
-    )
+    source = bytearray(endpoint_images.without_live_tuning_layer(target("JK08A"), built("JK08A")))
     if case == "damaged-unit":
         source[layout.assembly_units[0].span.start] ^= 1
     elif case == "damaged-hook":
@@ -1104,17 +1076,13 @@ def test_historical_endpoint_calibration_transfers_with_replaced_settings(rom):
         build_rom.builtin_profile(target(rom).family),
         telemetry=extraction.telemetry,
     )
-    fresh = build_rom.build_image(
-        target(rom).stock_image.data, rom=rom, profile=profile
-    ).data
+    fresh = build_rom.build_image(target(rom).stock_image.data, rom=rom, profile=profile).data
     with pytest.raises(
         apply_calibration.ApplicationError,
         match="differ from the extracted settings: rolling_launch;",
     ):
         apply_calibration.apply(fresh, extraction.calibration)
-    result = apply_calibration.apply(
-        fresh, extraction.calibration, replace_settings=True
-    )
+    result = apply_calibration.apply(fresh, extraction.calibration, replace_settings=True)
     assert dict(result.settings) == {
         "rolling_launch": "replaced",
         "can_telemetry": "matched",
@@ -1126,9 +1094,7 @@ def test_historical_endpoint_calibration_transfers_with_replaced_settings(rom):
     rolling = target(rom).rolling_layout.configuration
     assert result.data[rolling.start : rolling.end] == fresh[rolling.start : rolling.end]
     telemetry = target(rom).telemetry_layout.configuration
-    assert result.data[telemetry.start : telemetry.end] == (
-        source[telemetry.start : telemetry.end]
-    )
+    assert result.data[telemetry.start : telemetry.end] == (source[telemetry.start : telemetry.end])
 
 
 @pytest.mark.parametrize("rom", ("JK08A", "JK00C", "1ND0A"))
@@ -1165,15 +1131,11 @@ def test_historical_cruise_free_pair_extracts_upgrades_and_rejects_mixed(rom):
         **runtime_endpoints.HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM,
         rom: runtime_endpoints.HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM[rom] | {pair},
     }
-    with mock.patch.object(
-        runtime_endpoints, "HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM", patched_map
-    ):
+    with mock.patch.object(runtime_endpoints, "HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM", patched_map):
         extracted = extract_calibration.extract(predecessor_bytes, rom=rom)
         assert extracted.map_switching == map_switching_cruise_free.CruiseFreeConfig()
         upgraded = build_rom.upgrade_image(predecessor_bytes, rom=rom)
         assert upgraded.data == built(rom)
         for mixed in (mixed_sel_bytes, mixed_fb_bytes):
-            with pytest.raises(
-                extract_calibration.ExtractionError, match="partial or unknown"
-            ):
+            with pytest.raises(extract_calibration.ExtractionError, match="partial or unknown"):
                 extract_calibration.extract(mixed, rom=rom)

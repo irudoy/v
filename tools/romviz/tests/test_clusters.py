@@ -32,27 +32,117 @@ class RomvizClusterExportTest(unittest.TestCase):
             "layouts": [{"key": "7mfk", "l0": "abc"}],
             "images": [{"image": "JK08A", "layout": "7mfk"}],
             "entities": [
-                {"key": "control/stage", "kind": "stage", "title": "Control", "lane": "flow", "order": 1},
-                {"key": "demo_blk/block", "kind": "block", "title": "Demo", "home": "7mfk", "order": 1},
+                {
+                    "key": "control/stage",
+                    "kind": "stage",
+                    "title": "Control",
+                    "lane": "flow",
+                    "order": 1,
+                },
+                {
+                    "key": "demo_blk/block",
+                    "kind": "block",
+                    "title": "Demo",
+                    "home": "7mfk",
+                    "order": 1,
+                },
             ],
             "entity_refs": [
                 {"from": "demo_blk/block", "kind": "STAGE", "to": "control/stage"},
             ],
             "meanings": [
-                {"key": "fn_a/fn", "kind": "fn", "name": "fn_a", "block": "demo_blk/block", "home": "7mfk"},
-                {"key": "fn_b/fn", "kind": "fn", "name": "fn_b", "block": "demo_blk/block", "home": "7mfk"},
-                {"key": "fn_c/fn", "kind": "fn", "name": "fn_c", "block": "demo_blk/block", "home": "7mfk"},
-                {"key": "fn_d/fn", "kind": "fn", "name": "fn_d", "block": "demo_blk/block", "home": "7mfk"},
+                {
+                    "key": "fn_a/fn",
+                    "kind": "fn",
+                    "name": "fn_a",
+                    "block": "demo_blk/block",
+                    "home": "7mfk",
+                },
+                {
+                    "key": "fn_b/fn",
+                    "kind": "fn",
+                    "name": "fn_b",
+                    "block": "demo_blk/block",
+                    "home": "7mfk",
+                },
+                {
+                    "key": "fn_c/fn",
+                    "kind": "fn",
+                    "name": "fn_c",
+                    "block": "demo_blk/block",
+                    "home": "7mfk",
+                },
+                {
+                    "key": "fn_d/fn",
+                    "kind": "fn",
+                    "name": "fn_d",
+                    "block": "demo_blk/block",
+                    "home": "7mfk",
+                },
                 {"key": "bus_rpm/ram", "kind": "ram", "name": "bus_rpm", "home": "7mfk"},
                 {"key": "flag_x/ram", "kind": "ram", "name": "flag_x", "home": "7mfk"},
             ],
             "symbols": [
-                {"meaning": "fn_a/fn", "props": {"key": "7mfk-00010000/fn", "layout": "7mfk", "kind": "fn", "address": 0x10000, "name": "fn_a"}},
-                {"meaning": "fn_b/fn", "props": {"key": "7mfk-00010020/fn", "layout": "7mfk", "kind": "fn", "address": 0x10020, "name": "fn_b"}},
-                {"meaning": "fn_c/fn", "props": {"key": "7mfk-00010040/fn", "layout": "7mfk", "kind": "fn", "address": 0x10040, "name": "fn_c"}},
-                {"meaning": "fn_d/fn", "props": {"key": "7mfk-00010060/fn", "layout": "7mfk", "kind": "fn", "address": 0x10060, "name": "fn_d"}},
-                {"meaning": "bus_rpm/ram", "props": {"key": "7mfk-ffff11bc/ram", "layout": "7mfk", "kind": "ram", "address": 0xFFFF11BC, "name": "bus_rpm"}},
-                {"meaning": "flag_x/ram", "props": {"key": "7mfk-ffff247c/ram", "layout": "7mfk", "kind": "ram", "address": 0xFFFF247C, "name": "flag_x"}},
+                {
+                    "meaning": "fn_a/fn",
+                    "props": {
+                        "key": "7mfk-00010000/fn",
+                        "layout": "7mfk",
+                        "kind": "fn",
+                        "address": 0x10000,
+                        "name": "fn_a",
+                    },
+                },
+                {
+                    "meaning": "fn_b/fn",
+                    "props": {
+                        "key": "7mfk-00010020/fn",
+                        "layout": "7mfk",
+                        "kind": "fn",
+                        "address": 0x10020,
+                        "name": "fn_b",
+                    },
+                },
+                {
+                    "meaning": "fn_c/fn",
+                    "props": {
+                        "key": "7mfk-00010040/fn",
+                        "layout": "7mfk",
+                        "kind": "fn",
+                        "address": 0x10040,
+                        "name": "fn_c",
+                    },
+                },
+                {
+                    "meaning": "fn_d/fn",
+                    "props": {
+                        "key": "7mfk-00010060/fn",
+                        "layout": "7mfk",
+                        "kind": "fn",
+                        "address": 0x10060,
+                        "name": "fn_d",
+                    },
+                },
+                {
+                    "meaning": "bus_rpm/ram",
+                    "props": {
+                        "key": "7mfk-ffff11bc/ram",
+                        "layout": "7mfk",
+                        "kind": "ram",
+                        "address": 0xFFFF11BC,
+                        "name": "bus_rpm",
+                    },
+                },
+                {
+                    "meaning": "flag_x/ram",
+                    "props": {
+                        "key": "7mfk-ffff247c/ram",
+                        "layout": "7mfk",
+                        "kind": "ram",
+                        "address": 0xFFFF247C,
+                        "name": "flag_x",
+                    },
+                },
             ],
             "carriers": {
                 "7mfk": {
@@ -63,10 +153,24 @@ class RomvizClusterExportTest(unittest.TestCase):
             "clusters": {
                 ("7mfk", "demo-blk"): {
                     "clusters": [
-                        {"id": "c1", "slug": "alpha", "label": "Alpha", "curated": False, "isolated": False,
-                         "members": [0x10000, 0x10020], "coordinators": [0x10000]},
-                        {"id": "c2", "slug": "beta", "label": "Beta", "curated": False, "isolated": False,
-                         "members": [0x10040, 0x10060], "coordinators": [0x10040]},
+                        {
+                            "id": "c1",
+                            "slug": "alpha",
+                            "label": "Alpha",
+                            "curated": False,
+                            "isolated": False,
+                            "members": [0x10000, 0x10020],
+                            "coordinators": [0x10000],
+                        },
+                        {
+                            "id": "c2",
+                            "slug": "beta",
+                            "label": "Beta",
+                            "curated": False,
+                            "isolated": False,
+                            "members": [0x10040, 0x10060],
+                            "coordinators": [0x10040],
+                        },
                     ],
                     "isolated": [],
                     "bus_signals": [0xFFFF11BC],
@@ -107,15 +211,21 @@ class LiveRomvizClusterTest(unittest.TestCase):
             if len(blk_fns) < 15:
                 continue
             self.assertTrue(blk.get("clusters"), f"7mfk:{blk['id']} missing curated clusters")
-            self.assertTrue(all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
-                            f"7mfk:{blk['id']} has non-curated or isolated clusters")
+            self.assertTrue(
+                all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
+                f"7mfk:{blk['id']} has non-curated or isolated clusters",
+            )
             blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
             self.assertEqual(len(blk_cl), len(set(blk_cl)))
             self.assertEqual(set(blk_cl), blk_fns)
 
         # Cross-ROM curated blocks (VQ37/8MFK/SH7059) export complete curated partitions with zero standalone.
         for layout, image, block_ids in (
-            ("jk78c", "JK78C", ("ignition-timing", "throttle-target", "airflow-load", "fuel-cut", "knock")),
+            (
+                "jk78c",
+                "JK78C",
+                ("ignition-timing", "throttle-target", "airflow-load", "fuel-cut", "knock"),
+            ),
             ("1nd", "1ND0A", ("ignition-timing", "vvel", "library", "vtc-monitors")),
             ("jk00d", "JK00D", ("fuel-cut", "cvtc-exhaust", "temperatures")),
         ):
@@ -125,8 +235,10 @@ class LiveRomvizClusterTest(unittest.TestCase):
             for bid in block_ids:
                 blk = cross_by_id[bid]
                 self.assertTrue(blk.get("clusters"), f"{layout}:{bid} missing clusters")
-                self.assertTrue(all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
-                                f"{layout}:{bid} has non-curated or isolated clusters")
+                self.assertTrue(
+                    all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
+                    f"{layout}:{bid} has non-curated or isolated clusters",
+                )
                 blk_fns = {idx for idx in blk["members"] if cross_nodes[idx]["kind"] == "function"}
                 blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
                 self.assertEqual(len(blk_cl), len(set(blk_cl)))
