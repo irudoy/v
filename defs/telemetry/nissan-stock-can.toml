@@ -36,6 +36,21 @@ semantics = ["ignition_timing"]
 alias = "knock_ret"
 semantics = ["knock_retard"]
 
+[ecu_signal_overrides.knock_surface_state]
+codec = { kind = "bitmask", bits = { "6" = "HIGH_DETONATION" }, zero_label = "HIGH_OCTANE", separator = " | " }
+
+[ecu_signal_overrides.knock_margin_min_ch1]
+codec = { kind = "linear", factor = 1.0, offset = 0.0, invalid_raw = [32767] }
+
+[ecu_signal_overrides.knock_margin_min_ch2]
+codec = { kind = "linear", factor = 1.0, offset = 0.0, invalid_raw = [32767] }
+
+[ecu_signal_overrides.knock_margin_min_ch4]
+codec = { kind = "linear", factor = 1.0, offset = 0.0, invalid_raw = [32767] }
+
+[ecu_signal_overrides.knock_margin_min_ch6]
+codec = { kind = "linear", factor = 1.0, offset = 0.0, invalid_raw = [32767] }
+
 [ecu_signal_overrides.maf_total]
 alias = "maf_total"
 semantics = ["maf_total"]

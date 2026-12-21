@@ -518,3 +518,136 @@ def test_presets_and_event_rules_match_decoder_catalog_and_trigger(
     k_events = knock_rule.observe(3.5, _ModelView(dec._latest_values))
     assert len(k_events) == 1
     assert k_events[0].label == "Knock retard begins"
+
+
+def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify MB31 spacing, fail-closed clear, preset loading, cal_id match, and MMIO block."""
+    import ast
+    import tomllib
+    from types import SimpleNamespace
+
+    from nulz_telemetry import ChannelDef, DynamicBinding, DynamicSignalDef, LinearCodec
+    from tools.logs.telemetry_def import decode_stock_frame
+
+    _install_nulz_diag_stubs(monkeypatch)
+    watch = importlib.import_module("tools.nulz_vq_plugin.watch")
+    protocols = importlib.import_module("tools.nulz_vq_plugin.protocols")
+
+    # 1. Watch catalog preserves all 9 presets and matches real ECU cal_id formats.
+    sleeps: list[float] = []
+    wp = watch.VqDynamicWatchProvider(inter_frame_delay_s=0.025, sleep=sleeps.append)
+    cat = wp.catalog_for({"cal_id": "23710-JK08A"})
+    assert cat is not None
+    assert len(cat.presets) >= 9
+    assert wp.catalog_for({"cal_id": "1JK08A"}) is not None
+    assert wp.catalog_for({"layout": "1me3b", "cal_id": "23710-JK08A"}) is None
+
+    # 2. apply() spaces frames by inter_frame_delay_s for MB31 polling.
+    sigs = [cat.signals[0], cat.signals[1]]
+    plan = wp.plan(sigs, divider=2)
+
+    class _RecordingConn:
+        def __init__(self, *, fail_at: int | None = None, listen_only: bool = False) -> None:
+            self.config = SimpleNamespace(listen_only=listen_only)
+            self.frames: list[tuple[int, bytes]] = []
+            self.fail_at = fail_at
+            self._calls = 0
+
+        def send_frame(self, arb_id: int, data: bytes) -> bool:
+            call_idx = self._calls
+            self._calls += 1
+            if self.fail_at is not None and call_idx == self.fail_at:
+                return False
+            self.frames.append((arb_id, bytes(data)))
+            return True
+
+    conn = _RecordingConn()
+    wp.apply(conn, plan)
+    assert len(conn.frames) == 3  # 2 WATCH_SLOT + 1 WATCH_COMMIT
+    assert len(sleeps) == 2 and all(s == pytest.approx(0.025) for s in sleeps)
+
+    # 3. Partial apply failure sends best-effort WATCH_CLEAR and keeps previous active plan.
+    sleeps.clear()
+    partial_conn = _RecordingConn(fail_at=1)
+    plan2 = wp.plan(sigs, divider=1)
+    with pytest.raises(RuntimeError, match="rejected"):
+        wp.apply(partial_conn, plan2)
+    assert wp.status().generation == plan.generation
+    assert partial_conn.frames[-1][1][0] == 0x10  # best-effort WATCH_CLEAR
+
+    # 4. clear() fails closed on listen_only and send_frame() == False.
+    with pytest.raises(RuntimeError, match="listen-only"):
+        wp.clear(_RecordingConn(listen_only=True))
+    assert wp.status().active is True
+    with pytest.raises(RuntimeError, match="rejected"):
+        wp.clear(_RecordingConn(fail_at=0))
+    assert wp.status().active is True
+
+    # 5. Non-zero tail padding in 0x6F9 is rejected.
+    one_sig = cat.signals[0]
+    one_plan = wp.plan([one_sig], divider=1)
+    wp.apply(_RecordingConn(), one_plan)
+    bad_tail = bytearray(8)
+    bad_tail[0] = one_plan.generation
+    bad_tail[7] = 0xAA  # non-zero tail byte
+    assert wp.decode_watch_frame(bytes(bad_tail)) == {}
+    assert wp.status().unknown_frames == 1
+
+    # 6. Nissan NCS 0xAC rejects MMIO 0xFFFFC000 and allows SH7059 on-chip RAM 0xFFFE8000.
+    mmio_sig = DynamicSignalDef(
+        channel=ChannelDef(key="mmio_reg", label="MMIO", unit="", group="Test"),
+        codec=LinearCodec(1.0, 0.0),
+        binding=DynamicBinding(kind="ram", address=0xFFFFC000, width=1),
+    )
+    mmio_plan = watch.DynamicWatchPlan(groups=((mmio_sig,),), divider=1, generation=1)
+    with pytest.raises(ValueError, match="RAM window"):
+        watch.NissanNcsDynamicWatchProvider.expand_byte_addresses(mmio_plan)
+
+    sh7059_sig = DynamicSignalDef(
+        channel=ChannelDef(key="sh7059_var", label="SH7059", unit="", group="Test"),
+        codec=LinearCodec(1.0, 0.0),
+        binding=DynamicBinding(kind="ram", address=0xFFFE8000, width=2),
+    )
+    sh7059_plan = watch.DynamicWatchPlan(groups=((sh7059_sig,),), divider=1, generation=1)
+    assert watch.NissanNcsDynamicWatchProvider.expand_byte_addresses(sh7059_plan) == (
+        0xFFFE8000,
+        0xFFFE8001,
+    )
+
+    # 7. Idle knock_margin_min_ch* == 0x7FFF (32767) is ignored; knock_surface_state 0 == HIGH_OCTANE.
+    dec = protocols.VqCanFrameDecoder()
+    assert dec.decode_frame(0x6F4, struct.pack(">hhhh", 0x7FFF, 0x7FFF, 12, 0x7FFF)) == {
+        "knock_margin_min_ch4": 12.0
+    }
+    f2_idle = dec.decode_frame(0x6F2, struct.pack(">HHHBB", 500, 500, 100, 0x00, 0))
+    assert f2_idle is not None and f2_idle["knock_surface_state"] == "HIGH_OCTANE"
+
+    # 8. Stock CAN 0x176 with turbine == 0 explicitly clears tcm_speed_ratio (None).
+    s176 = decode_stock_frame(0x176, struct.pack(">HH", 2000, 0))
+    assert "tcm_speed_ratio" in s176 and s176["tcm_speed_ratio"] is None
+
+    # 9. Schema mismatch on 0x6F8 blocks ecu_stream 0x6F0..0x6F7 while keeping stock CAN.
+    dec2 = protocols.VqCanFrameDecoder()
+    dec2.decode_frame(0x6F8, struct.pack(">BHBBBBB", 3, 0xDEAD, 0, 0, 0, 0, 0))
+    assert dec2.reported_identity == (3, 0xDEAD)
+    assert dec2.schema_verified is False
+    assert dec2.decode_frame(0x6F0, struct.pack(">HHHH", 1000, 1000, 500, 64)) is None
+    assert dec2.decode_frame(0x180, struct.pack(">H", 8000) + bytes(6)) is not None
+
+    # 10. Invalid base_can_id raises without mutating previous base_can_id.
+    with pytest.raises(ValueError, match="0x001..0x6F0"):
+        dec2.base_can_id = 0x7F8
+    assert dec2.base_can_id == 0x6F0
+
+    # 11. plugin.toml capabilities stay in sync with VQ_PLUGIN_CAPABILITIES.
+    toml_doc = tomllib.loads((ROOT / "tools" / "nulz_vq_plugin" / "plugin.toml").read_text())
+    plugin_ast = ast.parse((ROOT / "tools" / "nulz_vq_plugin" / "plugin.py").read_text())
+    py_caps: set[str] | None = None
+    for node in plugin_ast.body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.target.id == "VQ_PLUGIN_CAPABILITIES":
+            py_caps = set(ast.literal_eval(node.value))
+            break
+    assert py_caps is not None
+    assert set(toml_doc["plugin"]["capabilities"]) == py_caps

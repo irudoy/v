@@ -138,7 +138,29 @@ def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
         dec = _default_stock_decoder()
         dec.reset()
         out = dec.decode_frame(can_id, data)
-        return dict(out) if out else {}
+        result = dict(out) if out else {}
+        if can_id == 0x176 and len(data) >= 4:
+            result.setdefault("tcm_speed_ratio", None)
+        elif can_id == 0x174 and len(data) >= 4:
+            result.setdefault("tcm_status", None)
+        return result
+
+
+_HOLD_LAST_ON_NONE_KEYS: frozenset[str] = frozenset({
+    "knock_margin_min_ch1",
+    "knock_margin_min_ch2",
+    "knock_margin_min_ch4",
+    "knock_margin_min_ch6",
+})
+
+
+def _raw_names_by_key(tdef: TelemetryDef) -> dict[str, str]:
+    mapping: dict[str, str] = {}
+    for frame in tdef.frames:
+        for sig in frame.signals:
+            if sig.key not in mapping and getattr(sig, "raw_name", None):
+                mapping[sig.key] = str(sig.raw_name)
+    return mapping
 
 
 class VqCanFrameDecoder:
@@ -165,7 +187,10 @@ class VqCanFrameDecoder:
         self._watch_offset: int = VQ_DYNAMIC_WATCH_OFFSET
         self._watch_generation: int | None = None
         self._watch_groups: tuple[tuple[Mapping[str, Any], ...], ...] = ()
-        self._last_watch_gen: int | None = None
+        self._last_watch_token: Any = None
+        self._supported_ids: frozenset[int] = frozenset()
+        self._ecu_stream_ids: frozenset[int] = frozenset()
+        self._identity_frame_id: int | None = None
         self._latest_values: dict[str, Any] = {}
         self._load_definition()
 
@@ -175,7 +200,9 @@ class VqCanFrameDecoder:
 
     @base_can_id.setter
     def base_can_id(self, value: int) -> None:
-        new_id = int(value) & 0x7FF
+        new_id = int(value)
+        if not (0x001 <= new_id <= 0x6F0):
+            raise ValueError(f"VQ base CAN ID must be within 0x001..0x6F0, got 0x{new_id:X}")
         if new_id != self._base_can_id:
             self._base_can_id = new_id
             self._rebuild_engine()
@@ -191,8 +218,15 @@ class VqCanFrameDecoder:
         self._rebuild_engine()
 
     def _rebuild_engine(self) -> None:
+        self._latest_values.clear()
+        self._last_watch_token = None
         if self._tdef is None:
             self._engine = None
+            ids = set(VQ_STOCK_CAN_IDS)
+            ids.add(self._base_can_id + self._watch_offset)
+            self._supported_ids = frozenset(ids)
+            self._ecu_stream_ids = frozenset()
+            self._identity_frame_id = None
             return
         self._engine = TelemetryFrameDecoder(
             self._tdef,
@@ -200,6 +234,20 @@ class VqCanFrameDecoder:
             variant_context=self._variant_context or None,
             priority=self.priority,
         )
+        ids = set(self._engine.supported_can_ids())
+        ids.add(self._base_can_id + self._watch_offset)
+        self._supported_ids = frozenset(ids)
+        ecu_ids: set[int] = set()
+        id_frame: int | None = None
+        wi = self._tdef.wire_identity
+        for frame in self._tdef.frames:
+            if frame.group == "ecu_stream":
+                cid = frame.resolved_can_id(self._base_can_id)
+                ecu_ids.add(cid)
+                if wi is not None and any(s.key == wi.crc_key for s in frame.signals):
+                    id_frame = cid
+        self._ecu_stream_ids = frozenset(ecu_ids)
+        self._identity_frame_id = id_frame
 
     def set_data_pack(self, data_pack: VqDataPack) -> None:
         self._data_pack = data_pack
@@ -216,11 +264,16 @@ class VqCanFrameDecoder:
     def _sync_watch_provider_state(self) -> None:
         if self._watch_provider is None:
             return
-        st = self._watch_provider.status()
-        cur_gen = st.generation if st.active else None
-        if cur_gen != self._last_watch_gen:
-            self._clear_watch_values()
-            self._last_watch_gen = cur_gen
+        rev = getattr(self._watch_provider, "revision", None)
+        if rev is not None:
+            token: Any = ("rev", rev)
+        else:
+            st = self._watch_provider.status()
+            token = ("gen", st.generation if st.active else None)
+        if token != self._last_watch_token:
+            if self._last_watch_token is not None:
+                self._clear_watch_values()
+            self._last_watch_token = token
 
     def set_watch_session(
         self,
@@ -239,6 +292,7 @@ class VqCanFrameDecoder:
         """Return channel descriptors decoded by this CAN frame decoder."""
         if self._tdef is None:
             return ()
+        raw_names = _raw_names_by_key(self._tdef)
         params: list[ProtocolParameter] = []
         seen: set[str] = set()
         for ch in self._tdef.all_channel_defs():
@@ -248,7 +302,7 @@ class VqCanFrameDecoder:
             params.append(
                 ProtocolParameter(
                     key=ch.key,
-                    param_id=ch.key,
+                    param_id=raw_names.get(ch.key, ch.key),
                     label=ch.label,
                     group=ch.group,
                     unit=ch.unit,
@@ -279,20 +333,18 @@ class VqCanFrameDecoder:
         return False if self._engine is None else self._engine.schema_verified
 
     def supported_can_ids(self) -> frozenset[int]:
-        ids = set(self._engine.supported_can_ids()) if self._engine is not None else set(VQ_STOCK_CAN_IDS)
-        ids.add(self._base_can_id + self._watch_offset)
-        return frozenset(ids)
+        return self._supported_ids
 
     def can_handle_frame(self, can_id: int, *, is_extended_id: bool = False) -> bool:
         if is_extended_id:
             return False
-        return can_id in self.supported_can_ids()
+        return can_id in self._supported_ids
 
     def reset(self) -> None:
         if self._engine is not None:
             self._engine.reset()
         self._latest_values.clear()
-        self._last_watch_gen = None
+        self._last_watch_token = None
 
     def _decode_legacy_watch_frame(self, payload: bytes) -> dict[str, Any]:
         if len(payload) != 8 or self._watch_generation is None:
@@ -340,22 +392,38 @@ class VqCanFrameDecoder:
             if not decoded:
                 return None
             for k, v in decoded.items():
-                if v is not None:
+                if v is None:
+                    self._latest_values.pop(k, None)
+                else:
                     self._latest_values[k] = v
             return decoded
 
         if self._engine is None:
+            return None
+        if (
+            can_id in self._ecu_stream_ids
+            and can_id != self._identity_frame_id
+            and self.reported_identity is not None
+            and not self.schema_verified
+        ):
             return None
         raw_out = self._engine.decode_frame(
             can_id, payload, is_extended_id=is_extended_id, timestamp=timestamp
         )
         if not raw_out:
             return None
-        decoded = dict(raw_out)
+        decoded = {
+            k: v
+            for k, v in raw_out.items()
+            if not (v is None and k in _HOLD_LAST_ON_NONE_KEYS)
+        }
+        if not decoded:
+            return None
         if self._watch_provider is not None and "watch_state" in decoded:
             ws = decoded["watch_state"]
             if isinstance(ws, (int, float)):
                 self._watch_provider.update_watch_state_echo(int(ws))
+                self._sync_watch_provider_state()
         for k, v in decoded.items():
             if v is None:
                 self._latest_values.pop(k, None)
@@ -390,6 +458,7 @@ class VqTelemetryV3Session(ProtocolSession):
         can_id: int = VQ_DEFAULT_CAN_ID,
         data_pack: VqDataPack | None = None,
         parameters: tuple[ProtocolParameter, ...] = (),
+        watch_provider: VqDynamicWatchProvider | None = None,
     ) -> None:
         super().__init__(connection)
         self.can_id = int(can_id) & 0x7FF
@@ -398,6 +467,7 @@ class VqTelemetryV3Session(ProtocolSession):
         self.decoder = VqCanFrameDecoder(
             base_can_id=self.can_id,
             data_pack=self.data_pack,
+            watch_provider=watch_provider,
         )
 
     def available_parameters(self) -> tuple[ProtocolParameter, ...]:
@@ -515,8 +585,14 @@ class VqTelemetryV3Protocol(ProtocolProvider):
         supported_transports=("can",),
     )
 
-    def __init__(self, *, data_pack: VqDataPack | None = None) -> None:
+    def __init__(
+        self,
+        *,
+        data_pack: VqDataPack | None = None,
+        watch_provider: VqDynamicWatchProvider | None = None,
+    ) -> None:
         self._data_pack = data_pack or discover_default_data_pack()
+        self._watch_provider = watch_provider
         self._cached_params: tuple[ProtocolParameter, ...] | None = None
 
     @property
@@ -537,6 +613,7 @@ class VqTelemetryV3Protocol(ProtocolProvider):
             can_id=int(options.get("can_id", VQ_DEFAULT_CAN_ID)),
             data_pack=self._data_pack,
             parameters=self.supported_parameters(),
+            watch_provider=self._watch_provider,
         )
 
     def supported_parameters(self) -> tuple[ProtocolParameter, ...]:
@@ -547,6 +624,7 @@ class VqTelemetryV3Protocol(ProtocolProvider):
             self._cached_params = ()
             return self._cached_params
         tdef = load_telemetry_def(raw_doc)
+        raw_names = _raw_names_by_key(tdef)
         params: list[ProtocolParameter] = []
         seen: set[str] = set()
         for ch in tdef.all_channel_defs():
@@ -556,7 +634,7 @@ class VqTelemetryV3Protocol(ProtocolProvider):
             params.append(
                 ProtocolParameter(
                     key=ch.key,
-                    param_id=ch.key,
+                    param_id=raw_names.get(ch.key, ch.key),
                     label=ch.label,
                     group=ch.group,
                     unit=ch.unit,
