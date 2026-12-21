@@ -3,8 +3,10 @@
 from tools.hitachi_flasher.candlelight_isotp import (
     CandleLightIsoTpInfo,
     CandleLightIsoTpTransport,
+    NativeGsUsbBus,
     extract_gs_usb_device_from_python_can,
     open_candlelight_isotp_transport,
+    open_native_gs_usb_bus,
     probe_candlelight_isotp,
     try_open_candlelight_isotp_transport,
 )
@@ -181,6 +183,7 @@ __all__ = [
     "LOW_ROM_IMMUTABLE_END",
     "MAX_EXTRA_PATCH_PROBES",
     "MAX_READ_CHUNK_SIZE",
+    "NativeGsUsbBus",
     "PATCH_CONFIG_MAGICS",
     "PduTransport",
     "PythonCanBusAdapter",
@@ -222,6 +225,7 @@ __all__ = [
     "has_valid_tail_magic",
     "load_default_eep_kernel_image",
     "open_candlelight_isotp_transport",
+    "open_native_gs_usb_bus",
     "open_python_can_transport",
     "probe_candlelight_isotp",
     "reboot_eeprom_kernel",

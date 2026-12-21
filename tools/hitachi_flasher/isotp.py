@@ -396,7 +396,11 @@ class PythonCanBusAdapter:
 
     @property
     def supports_nonblocking_flush(self) -> bool:
-        return type(self._bus).__name__ != "GsUsbBus" and getattr(self._bus, "gs_usb", None) is None
+        return (
+            type(self._bus).__name__ not in ("GsUsbBus", "NativeGsUsbBus")
+            and getattr(self._bus, "gs_usb", None) is None
+            and getattr(self._bus, "usb_dev", None) is None
+        )
 
     def send(self, frame: CanFrame) -> None:
         import can  # lazy import so tests and dashboard plugin never require python-can
@@ -484,18 +488,25 @@ def open_python_can_transport(
         )
         return hw, hw
 
-    if iface == "gs_usb" and auto_hw_isotp:
-        from tools.hitachi_flasher.candlelight_isotp import try_open_candlelight_isotp_transport
-
-        hw = try_open_candlelight_isotp_transport(
-            channel=channel,
-            bitrate=bitrate,
-            tx_id=tx_id,
-            rx_id=rx_id,
-            is_extended_id=is_extended_id,
+    if iface == "gs_usb":
+        from tools.hitachi_flasher.candlelight_isotp import (
+            open_native_gs_usb_bus,
+            try_open_candlelight_isotp_transport,
         )
-        if hw is not None:
-            return hw, hw
+
+        if auto_hw_isotp:
+            hw = try_open_candlelight_isotp_transport(
+                channel=channel,
+                bitrate=bitrate,
+                tx_id=tx_id,
+                rx_id=rx_id,
+                is_extended_id=is_extended_id,
+            )
+            if hw is not None:
+                return hw, hw
+
+        native_bus = open_native_gs_usb_bus(channel=channel, bitrate=bitrate)
+        return IsoTpTransport(native_bus, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id), native_bus
 
     try:
         import can  # lazy import
@@ -519,33 +530,6 @@ def open_python_can_transport(
         # MacCAN / PCBUSB can reject hardware acceptance filters during Initialize;
         # open unfiltered and apply software/driver filter best-effort afterwards.
         open_kwargs["can_filters"] = None
-    elif iface == "gs_usb":
-        from tools.hitachi_flasher.candlelight_isotp import (
-            ensure_pyusb_libusb_backend,
-            patch_gs_usb_batch_rx,
-            patch_gs_usb_macos_start,
-            patch_gs_usb_recv_timeout,
-        )
-
-        ensure_pyusb_libusb_backend()
-        patch_gs_usb_macos_start()
-        patch_gs_usb_batch_rx()
-        patch_gs_usb_recv_timeout()
-        cleaned_ch = str(channel).strip()
-        if ":" in cleaned_ch:
-            left, right = cleaned_ch.split(":", 1)
-            try:
-                open_kwargs["bus"] = int(left.strip(), 0)
-                open_kwargs["address"] = int(right.strip(), 0)
-                open_kwargs["channel"] = 0
-            except ValueError:
-                pass
-        else:
-            try:
-                open_kwargs["channel"] = int(cleaned_ch, 0)
-            except ValueError:
-                pass
-        open_kwargs["can_filters"] = None
     else:
         open_kwargs["can_filters"] = rx_filters
 
@@ -553,8 +537,6 @@ def open_python_can_transport(
         try:
             bus = can.Bus(**open_kwargs)
         except TypeError:
-            if iface == "gs_usb":
-                raise
             bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
     except Exception as exc:
         raise TransportError(
