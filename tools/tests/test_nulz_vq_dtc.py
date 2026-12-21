@@ -586,10 +586,12 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
 def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    protocols_mod, _, _, NegativeResponseError, _ = _install_nulz_diag_stubs(monkeypatch)
+    protocols_mod, _, _, NegativeResponseError, ProtocolError = _install_nulz_diag_stubs(monkeypatch)
 
-    # Simulate bench ECM with NATS locked: 0x10 0xC0 -> 0x14 FF 00 rejects with NRC 0x22,
-    # whereas 0x10 0xFB -> 0x14 FF 00 succeeds (matching JK08A 0x0C7A78 / 1ME3B 0x127C08).
+    # Simulate bench ECM with NATS locked:
+    # - 0x10 0xC0 -> 0x14 FF 00 rejects with NRC 0x22
+    # - 0x10 0xFB -> 0x14 FF 00 succeeds (matching JK08A 0x0C7A78 / 1ME3B 0x127C08)
+    # - SID 0x17 is only permitted in 0xC0 (flags 0x0100 in CAN App table), NOT in 0xFB
     active_session = [0x81]
 
     def _bench_nats_locked_ecm(sid: int, data: bytes) -> bytes:
@@ -600,6 +602,10 @@ def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22(
             if active_session[0] == 0xFB:
                 return b"\xFF\x00"
             raise NegativeResponseError(0x14, 0x22)
+        if sid == 0x17 and data == b"\xFF\x00":
+            if active_session[0] != 0xC0:
+                raise NegativeResponseError(0x17, 0x7F)
+            return b"\x00"
         raise NegativeResponseError(sid, 0x11)
 
     sess = protocols_mod.NissanNcsProtocol().create_session(
@@ -607,26 +613,54 @@ def test_nissan_ncs_clear_dtcs_falls_back_to_engineering_session_on_nrc22(
     )
     with sess:
         assert sess.clear_dtcs() is True
+        # Session must have been restored to 0xC0 so subsequent SID 0x17 succeeds.
+        assert active_session[0] == 0xC0
+        assert sess.read_dtcs() == []
     assert (0x10, b"\xC0") in sess.uds_calls
     assert (0x10, b"\xFB") in sess.uds_calls
+    assert sess.uds_calls.count((0x10, b"\xC0")) == 2
     assert sess.uds_calls.count((0x14, b"\xFF\x00")) == 2
     assert (0x10, b"\x81") in sess.uds_calls
 
-    # If a non-ECM module rejects 0x10 0xFB, propagate the original NRC 0x22 from SID 0x14.
-    def _non_ecm_rejects_fb(sid: int, data: bytes) -> bytes:
-        if sid == 0x10 and data == b"\xC0":
-            return b"\xC0"
-        if sid == 0x10 and data == b"\xFB":
-            raise NegativeResponseError(0x10, 0x12)
-        if sid == 0x14:
+    # If the 0x14 retry fails inside 0xFB (e.g. NRC 0x21 busy), session must still restore to 0xC0.
+    active_session[0] = 0x81
+
+    def _bench_ecm_busy_in_fb(sid: int, data: bytes) -> bytes:
+        if sid == 0x10 and data in (b"\x81", b"\xC0", b"\xFB"):
+            active_session[0] = data[0]
+            return data
+        if sid == 0x14 and data == b"\xFF\x00":
+            if active_session[0] == 0xFB:
+                raise NegativeResponseError(0x14, 0x21)
             raise NegativeResponseError(0x14, 0x22)
         raise NegativeResponseError(sid, 0x11)
 
-    sess2 = protocols_mod.NissanNcsProtocol().create_session(
-        _FakeUdsConnection(_non_ecm_rejects_fb)
+    sess_busy = protocols_mod.NissanNcsProtocol().create_session(
+        _FakeUdsConnection(_bench_ecm_busy_in_fb)
     )
-    with sess2:
-        with pytest.raises(NegativeResponseError) as exc_info:
-            sess2.clear_dtcs()
-        assert exc_info.value.sid == 0x14
-        assert exc_info.value.nrc == 0x22
+    with sess_busy:
+        with pytest.raises(NegativeResponseError) as exc_busy:
+            sess_busy.clear_dtcs()
+        assert exc_busy.value.sid == 0x14
+        assert exc_busy.value.nrc == 0x21
+        assert active_session[0] == 0xC0
+
+    # If a non-ECM module rejects or silently times out on 0x10 0xFB, propagate original NRC 0x22.
+    for fb_err in (NegativeResponseError(0x10, 0x12), ProtocolError("ISO-TP timeout")):
+        def _non_ecm_rejects_fb(sid: int, data: bytes, err=fb_err) -> bytes:
+            if sid == 0x10 and data == b"\xC0":
+                return b"\xC0"
+            if sid == 0x10 and data == b"\xFB":
+                raise err
+            if sid == 0x14:
+                raise NegativeResponseError(0x14, 0x22)
+            raise NegativeResponseError(sid, 0x11)
+
+        sess2 = protocols_mod.NissanNcsProtocol().create_session(
+            _FakeUdsConnection(_non_ecm_rejects_fb)
+        )
+        with sess2:
+            with pytest.raises(NegativeResponseError) as exc_info:
+                sess2.clear_dtcs()
+            assert exc_info.value.sid == 0x14
+            assert exc_info.value.nrc == 0x22

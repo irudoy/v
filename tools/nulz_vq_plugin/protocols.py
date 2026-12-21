@@ -1134,19 +1134,32 @@ class NissanNcsSession(UdsSession):
                 # Hitachi SH7058/SH7059 ECM gates SID 0x14 in session 0xC0 behind NATS
                 # authorization (returning NRC 0x22 on a bench without BCM/key), while
                 # allowing the exact same 0x14 FF 00 clear in engineering session 0x10 0xFB.
+                # Restore the previous session afterward because SID 0x17/0x22/0x30/0x3B
+                # are only permitted in 0xC0 (flags 0x0100 in CAN App service table).
                 if (
                     exc.nrc == 0x22
                     and self._active_session != NISSAN_NCS_SESSION_ENGINEERING
                 ):
+                    prev_session = self._active_session
                     try:
                         self.start_diagnostic_session(
                             NISSAN_NCS_SESSION_ENGINEERING,
                             timeout_s=min(timeout_s, 1.0),
                         )
-                    except NegativeResponseError:
-                        raise exc
-                    self.uds_request(0x14, req, timeout_s=timeout_s)
-                    return True
+                    except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+                        raise exc from None
+                    try:
+                        self.uds_request(0x14, req, timeout_s=timeout_s)
+                        return True
+                    finally:
+                        if prev_session != NISSAN_NCS_SESSION_ENGINEERING:
+                            try:
+                                self.start_diagnostic_session(
+                                    prev_session,
+                                    timeout_s=min(timeout_s, 0.5),
+                                )
+                            except Exception:
+                                pass
                 raise
 
     def read_ecu_info(self, *, timeout_s: float = 1.0) -> EcuInfo:
