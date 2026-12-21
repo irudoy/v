@@ -56,14 +56,20 @@ OUTPUT_SCRIPTS = (
 )
 BUILDERS = (
     "tools/kb/src/kb/ghidra_preparation.py",
+    "tools/kb/src/kb/_ghidra_preparation_io.py",
     "tools/ghidra/preparation.py",
     "tools/ghidra/decompile.py",
     "tools/ghidra/decompile.sh",
     "tools/ghidra/program_name.py",
     "tools/ghidra/export-l0.sh",
     "tools/kb/src/kb/l0.py",
+    "tools/kb/src/kb/_l0_core.py",
+    "tools/kb/src/kb/_l0_check.py",
     "tools/kb/src/kb/l0_store.py",
+    "tools/kb/src/kb/_l0_store_ranges.py",
+    "tools/kb/src/kb/_l0_store_refs.py",
     "tools/kb/src/kb/sh2.py",
+    "tools/kb/src/kb/_sh2_disasm.py",
 )
 ADDRESS = re.compile(r"[0-9a-f]{8}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
