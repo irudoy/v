@@ -498,6 +498,8 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
         "checksum-field:sum16_b",
         "checksum-field:runtime_a_xor",
         "checksum-field:runtime_a_sum",
+        "checksum-field:runtime_b_xor",
+        "checksum-field:runtime_b_sum",
     }
     maf_factor = next(
         item for item in rom["objects"] if item["label"] == "MAF Factor"
