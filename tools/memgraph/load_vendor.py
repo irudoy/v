@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Load the vendor vocabularies described in tools/map-analysis-pipeline.md into
 # Memgraph. :VendorEntry (name catalog) and :VendorFact (anchor facts) nodes form a
 # ROM-independent HR-family layer.
@@ -35,78 +34,93 @@
 #
 # Invocation: uv run python tools/memgraph/load_vendor.py [family]
 # Default family: HR.
-import csv
-import os
-import sys
+from __future__ import annotations
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-CATALOG = os.path.join(ROOT, "refs", "vendor", "catalog.csv")
-FACTS = os.path.join(ROOT, "refs", "vendor", "facts.csv")
+import contextlib
+import csv
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
+
+from neo4j.exceptions import Neo4jError
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+    from contextlib import AbstractContextManager
+
+ROOT_PATH = Path(__file__).resolve().parents[2]
+ROOT = str(ROOT_PATH)
+CATALOG = str(ROOT_PATH / "refs" / "vendor" / "catalog.csv")
+FACTS = str(ROOT_PATH / "refs" / "vendor" / "facts.csv")
 
 ORIGINS = {"factory", "patch", "unknown"}
 KINDS = {"const", "unit", "axis", "geometry", "mechanics", "hardware", "gap", "hypothesis"}
 
 
-def read(path):
-    with open(path, newline="", encoding="utf-8") as f:
+class _Session(Protocol):
+    def run(self, query: str, /, **params: object) -> Any: ...  # noqa: ANN401
+
+
+class _Driver(Protocol):
+    def session(self) -> AbstractContextManager[_Session]: ...
+
+
+def read(path: Path | str) -> list[dict[str, str]]:
+    with Path(path).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
-def num(s):
+def num(s: str) -> int | None:
     """Parse dims as an axis count, matching :Map; empty means unspecified."""
     return int(s) if s and s.isdigit() else None
 
 
-def build_entries(family, catalog=CATALOG):
-    rows = []
-    for r in read(catalog):
-        rows.append(
-            {
-                "vendor": r["vendor"],
-                "family": family,
-                "name": r["name"],
-                "doc": r["doc"],
-                "section": r["section"],
-                "group": r["group"],
-                "dims": num(r["dims"]),
-                "axis_x": r["axis_x"],
-                "axis_y": r["axis_y"],
-                "output": r["output"],
-                "origin": r["origin"],
-                "level": r["level"],
-                "concept": r["concept"],
-                "source": r["source"],
-                "note": r["note"],
-            }
-        )
-    return rows
+def build_entries(family: str, catalog: Path | str = CATALOG) -> list[dict[str, object]]:
+    return [
+        {
+            "vendor": r["vendor"],
+            "family": family,
+            "name": r["name"],
+            "doc": r["doc"],
+            "section": r["section"],
+            "group": r["group"],
+            "dims": num(r["dims"]),
+            "axis_x": r["axis_x"],
+            "axis_y": r["axis_y"],
+            "output": r["output"],
+            "origin": r["origin"],
+            "level": r["level"],
+            "concept": r["concept"],
+            "source": r["source"],
+            "note": r["note"],
+        }
+        for r in read(catalog)
+    ]
 
 
-def build_facts(family, facts=FACTS):
-    rows = []
-    for r in read(facts):
-        rows.append(
-            {
-                "vendor": r["vendor"],
-                "family": family,
-                "subject": r["subject"],
-                "doc": r["doc"],
-                "kind": r["kind"],
-                "concept": r["concept"],
-                "statement": r["statement"],
-                "value": r["value"],
-                "units": r["units"],
-                "applies_to": r["applies_to"],
-                "anchor": r["anchor"],
-                "note": r["note"],
-            }
-        )
-    return rows
+def build_facts(family: str, facts: Path | str = FACTS) -> list[dict[str, str]]:
+    return [
+        {
+            "vendor": r["vendor"],
+            "family": family,
+            "subject": r["subject"],
+            "doc": r["doc"],
+            "kind": r["kind"],
+            "concept": r["concept"],
+            "statement": r["statement"],
+            "value": r["value"],
+            "units": r["units"],
+            "applies_to": r["applies_to"],
+            "anchor": r["anchor"],
+            "note": r["note"],
+        }
+        for r in read(facts)
+    ]
 
 
-def check(entries, facts):
+def check(entries: Sequence[dict[str, object]], facts: Sequence[dict[str, str]]) -> None:
     """Reject failures before loading when the graph could not distinguish them from facts."""
-    bad = sorted({e["origin"] for e in entries} - ORIGINS)
+    bad = sorted({str(e["origin"]) for e in entries} - ORIGINS)
     if bad:
         sys.exit(f"catalog.csv: unknown origin: {bad}")
     bad = sorted({f["kind"] for f in facts} - KINDS)
@@ -114,30 +128,30 @@ def check(entries, facts):
         sys.exit(f"facts.csv: unknown kind: {bad}")
 
     # Node key is (vendor, name); a collision would silently merge two catalog entries.
-    seen = {}
+    seen: dict[tuple[str, str], int] = {}
     for e in entries:
-        seen.setdefault((e["vendor"], e["name"]), 0)
-        seen[(e["vendor"], e["name"])] += 1
+        key = (str(e["vendor"]), str(e["name"]))
+        seen[key] = seen.get(key, 0) + 1
     dup = sorted(k for k, n in seen.items() if n > 1)
     if dup:
         sys.exit(f"catalog.csv: nonunique (vendor, name), {len(dup)}: {dup[:5]}")
 
     seen = {}
     for f in facts:
-        seen.setdefault((f["vendor"], f["subject"]), 0)
-        seen[(f["vendor"], f["subject"])] += 1
+        key = (f["vendor"], f["subject"])
+        seen[key] = seen.get(key, 0) + 1
     dup = sorted(k for k, n in seen.items() if n > 1)
     if dup:
         sys.exit(f"facts.csv: nonunique (vendor, subject), {len(dup)}: {dup[:5]}")
 
 
-def load(driver, family, catalog, facts_path):
+def load(driver: _Driver, family: str, catalog: Path | str, facts_path: Path | str) -> None:
     """Load the tracked external vocabulary without creating a connection."""
     entries = build_entries(family, catalog)
     facts = build_facts(family, facts_path)
     check(entries, facts)
 
-    vendors = sorted({e["vendor"] for e in entries})
+    vendors = sorted({str(e["vendor"]) for e in entries})
     factory = sum(1 for e in entries if e["origin"] == "factory")
     print(
         f"Vendor vocabularies: {len(entries)} catalog entries, {len(facts)} facts; family={family}"
@@ -153,10 +167,8 @@ def load(driver, family, catalog, facts_path):
             ("VendorFact", ("family", "vendor", "subject", "concept", "kind")),
         ):
             for prop in props:
-                try:
+                with contextlib.suppress(Neo4jError):
                     s.run(f"CREATE INDEX ON :{label}({prop})")
-                except Exception:
-                    pass
 
         s.run(
             """
@@ -232,7 +244,7 @@ def load(driver, family, catalog, facts_path):
             print(f"  {r['kind']:<11} {r['vendor']:<8} {r['subject']}")
 
 
-def main():
+def main() -> None:
     raise SystemExit("This layer belongs to the kb compiler; use `uv run kb sync`.")
 
 

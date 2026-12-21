@@ -2,18 +2,23 @@
 
 from __future__ import annotations
 
+import ast
 import csv
-import glob
-import os
+import operator
 import re
 import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
-_TOOLS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if _TOOLS_DIR not in sys.path:
-    sys.path.insert(0, _TOOLS_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-import rom_sources  # noqa: E402
-from mapkit import rom as romkit  # noqa: E402 - adjacent package is not installed
+from tools import rom_sources  # noqa: E402
+from tools.mapkit import rom as romkit  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
 
 # ROM bounds: interrupt vectors lie below ROM_LO, while small values recovered from r6/r7
 # are runtime scalars (index or mask), not bases. ROM_HI is the image size.
@@ -59,8 +64,43 @@ AXIS_FIELDS = [
 # scaling.
 SCALE_CHARS = re.compile(r"^[0-9x+\-*/(). ]+$")
 
+_UNARY_OPS: dict[type[ast.unaryop], Callable[[float], float]] = {
+    ast.UAdd: operator.pos,
+    ast.USub: operator.neg,
+}
+_BINARY_OPS: dict[type[ast.operator], Callable[[float, float], float]] = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+}
 
-def scale_roundtrip(expr, to_byte):
+
+def _eval_scale_node(node: ast.AST, x_value: float) -> float:
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
+        return float(node.value)
+    if isinstance(node, ast.Name) and node.id == "x":
+        return x_value
+    if isinstance(node, ast.UnaryOp):
+        unary_op = _UNARY_OPS.get(type(node.op))
+        if unary_op is not None:
+            return unary_op(_eval_scale_node(node.operand, x_value))
+    if isinstance(node, ast.BinOp):
+        binary_op = _BINARY_OPS.get(type(node.op))
+        if binary_op is not None:
+            return binary_op(
+                _eval_scale_node(node.left, x_value),
+                _eval_scale_node(node.right, x_value),
+            )
+    raise ValueError(f"unsupported scaling expression node: {type(node).__name__}")
+
+
+def _eval_scale_expr(expr: str, x_value: float) -> float:
+    parsed = ast.parse(expr, mode="eval")
+    return _eval_scale_node(parsed.body, x_value)
+
+
+def scale_roundtrip(expr: str, to_byte: str) -> str | None:
     """Return an expression-pair mismatch, or None when the pair round-trips.
 
     The inverse expression is declared rather than derived: the loader has no symbolic
@@ -70,8 +110,8 @@ def scale_roundtrip(expr, to_byte):
     """
     for v in (1, 7, 64, 100, 255):
         try:
-            y = eval(expr, {"__builtins__": {}}, {"x": v})
-            back = eval(to_byte, {"__builtins__": {}}, {"x": y})
+            y = _eval_scale_expr(expr, float(v))
+            back = _eval_scale_expr(to_byte, y)
         except ZeroDivisionError:
             continue
         if abs(back - v) > 1e-6 * max(1.0, abs(v)):
@@ -79,7 +119,7 @@ def scale_roundtrip(expr, to_byte):
     return None
 
 
-def check_scale(path, who, r, conf_col):
+def check_scale(path: str | Path, who: str, r: Mapping[str, str], conf_col: str) -> None:
     """Validate scaling units, forward and inverse expressions, and claim confidence.
 
     Identity (x) asserts no units. It is an intentional absence of a claim rather than a
@@ -98,7 +138,7 @@ def check_scale(path, who, r, conf_col):
         if not SCALE_CHARS.match(e):
             sys.exit(f"{path}: {who} - expression {e!r} is outside the scaling vocabulary")
     bad = scale_roundtrip(expr, tb)
-    if bad:
+    if bad is not None:
         sys.exit(f"{path}: {who} - to_byte is not the inverse of scale_expr ({bad})")
     if expr.strip() == "x":
         if conf:
@@ -107,13 +147,56 @@ def check_scale(path, who, r, conf_col):
         sys.exit(f"{path}: {who} - scaling confidence {conf!r} is outside the section 5 ladder")
 
 
-def read_registry(path):
+def _validate_implicit_entry(path: str | Path, e: Mapping[str, str], w: str) -> None:
+    if not e["step"]:
+        sys.exit(f"{path}: {e['family']} entry {w} lacks an axis step")
+    if e["axistype_x"] or e["axistype_y"]:
+        sys.exit(f"{path}: {e['family']} entry {w}: no axis array or axis element exists")
+    if e["family"] == "implicit":
+        if e["height"]:
+            sys.exit(f"{path}: implicit entry {w}: a bank primitive has one dimension")
+        if e["storagetype"]:
+            sys.exit(f"{path}: implicit entry {w}: its limit determines element type")
+        return
+    # One shift kernel indexes both inputs, so both axes share its point count
+    # and step, and the finisher reads the element.
+    if e["height"] != e["width"]:
+        sys.exit(
+            f"{path}: implicit-2d entry {w}: one kernel indexes both inputs, "
+            f"so its axes have one point count"
+        )
+    if not e["storagetype"]:
+        sys.exit(f"{path}: implicit-2d entry {w} lacks an element type: its finisher reads it")
+
+
+def _validate_explicit_entry(path: str | Path, e: Mapping[str, str], w: str) -> None:
+    if e["step"]:
+        sys.exit(f"{path}: explicit entry {w}: an array axis has no step")
+    if not e["storagetype"]:
+        sys.exit(
+            f"{path}: explicit entry {w} lacks an element type: a 1D entry "
+            f"reads it directly and a 2D entry uses its finisher"
+        )
+    if not e["axistype_x"]:
+        sys.exit(f"{path}: explicit entry {w} lacks an r5 axis element type")
+    # Exactly 2D entries have an r6 axis; 1D code has no second search.
+    if bool(e["axistype_y"]) != bool(e["height"]):
+        state = (
+            "declared without a second axis"
+            if e["axistype_y"]
+            else "not declared for the second axis"
+        )
+        sys.exit(f"{path}: explicit entry {w}: r6 axis element is {state}")
+
+
+def read_registry(path: str | Path) -> list[dict[str, str]]:
     """Read the interpolation-entry registry, one entry with its geometry per row."""
-    if not os.path.exists(path):
+    registry_path = Path(path)
+    if not registry_path.exists():
         sys.exit(f"interpolation-entry registry not found: {path}")
-    with open(path, newline="") as f:
-        reg = list(csv.DictReader(f))
-    seen = set()
+    with registry_path.open(newline="") as f:
+        reg = [{str(k): str(v) for k, v in row.items()} for row in csv.DictReader(f)]
+    seen: set[str] = set()
     for e in reg:
         w = e["wrapper"] or "?"
         if e["family"] not in FAMILIES:
@@ -124,54 +207,22 @@ def read_registry(path):
             sys.exit(f"{path}: entry {w} is declared twice")
         seen.add(e["wrapper"])
         if e["family"] in IMPLICIT:
-            if not e["step"]:
-                sys.exit(f"{path}: {e['family']} entry {w} lacks an axis step")
-            if e["axistype_x"] or e["axistype_y"]:
-                sys.exit(f"{path}: {e['family']} entry {w}: no axis array or axis element exists")
-        if e["family"] == "implicit":
-            if e["height"]:
-                sys.exit(f"{path}: implicit entry {w}: a bank primitive has one dimension")
-            if e["storagetype"]:
-                sys.exit(f"{path}: implicit entry {w}: its limit determines element type")
-        elif e["family"] == "implicit-2d":
-            # One shift kernel indexes both inputs, so both axes share its point count
-            # and step, and the finisher reads the element.
-            if e["height"] != e["width"]:
-                sys.exit(
-                    f"{path}: implicit-2d entry {w}: one kernel indexes both inputs, "
-                    f"so its axes have one point count"
-                )
-            if not e["storagetype"]:
-                sys.exit(
-                    f"{path}: implicit-2d entry {w} lacks an element type: its finisher reads it"
-                )
+            _validate_implicit_entry(path, e, w)
         else:
-            if e["step"]:
-                sys.exit(f"{path}: explicit entry {w}: an array axis has no step")
-            if not e["storagetype"]:
-                sys.exit(
-                    f"{path}: explicit entry {w} lacks an element type: a 1D entry "
-                    f"reads it directly and a 2D entry uses its finisher"
-                )
-            if not e["axistype_x"]:
-                sys.exit(f"{path}: explicit entry {w} lacks an r5 axis element type")
-            # Exactly 2D entries have an r6 axis; 1D code has no second search.
-            if bool(e["axistype_y"]) != bool(e["height"]):
-                state = (
-                    "declared without a second axis"
-                    if e["axistype_y"]
-                    else "not declared for the second axis"
-                )
-                sys.exit(f"{path}: explicit entry {w}: r6 axis element is {state}")
+            _validate_explicit_entry(path, e, w)
     return reg
 
 
-def census_path(outdir, kernel):
+def census_path(outdir: str | Path, kernel: str) -> str:
     """Return a census filename; the resolver writes the core without leading zeroes."""
-    return os.path.join(outdir, "accessors.%x.csv" % int(kernel, 16))
+    return str(Path(outdir) / f"accessors.{int(kernel, 16):x}.csv")
 
 
-def read_censuses(outdir, reg, registry):
+def read_censuses(
+    outdir: str | Path,
+    reg: Sequence[Mapping[str, str]],
+    registry: str | Path,
+) -> tuple[list[dict[str, str]], set[str]]:
     """Read declared-core censuses; each row carries its entry geometry.
 
     An entry appears in the census of every core whose slot it holds. 0x26474 holds both
@@ -179,15 +230,20 @@ def read_censuses(outdir, reg, registry):
     Look up each row by (core, entry) in the registry; counting only by entry address would
     count them twice.
     """
+    out_path = Path(outdir)
+    registry_name = Path(registry).name
     declared = {(e["kernel"], e["wrapper"]): e for e in reg}
     known = {e["wrapper"] for e in reg}
-    rows, taken, seen, unknown = [], set(), set(), {}
+    rows: list[dict[str, str]] = []
+    taken: set[str] = set()
+    seen: set[tuple[str, str]] = set()
+    unknown: dict[str, str] = {}
     for kernel in dict.fromkeys(e["kernel"] for e in reg):
-        p = census_path(outdir, kernel)
-        if not os.path.exists(p):
-            sys.exit(f"core {kernel} is declared but census {os.path.basename(p)} is absent")
-        taken.add(os.path.realpath(p))
-        with open(p, newline="") as f:
+        p = Path(census_path(out_path, kernel))
+        if not p.exists():
+            sys.exit(f"core {kernel} is declared but census {p.name} is absent")
+        taken.add(str(p.resolve()))
+        with p.open(newline="") as f:
             for r in csv.DictReader(f):
                 e = declared.get((kernel, r["wrapper"]))
                 if e is None:
@@ -195,7 +251,7 @@ def read_censuses(outdir, reg, registry):
                     # than a wrapper. Core 0x26740 has five: 2D finisher 0x26770 and four
                     # internal entries. An entry with a ROM base is a wrapper and its geometry
                     # must be declared.
-                    if r["wrapper"] not in known and rom_addr(r["df_r4"]):
+                    if r["wrapper"] not in known and rom_addr(r["df_r4"]) is not None:
                         unknown.setdefault(r["wrapper"], kernel)
                     continue
                 for c in (
@@ -214,7 +270,7 @@ def read_censuses(outdir, reg, registry):
         sys.exit(
             "census found tables through an undeclared entry: "
             + ", ".join(f"{w} (core {k})" for w, k in sorted(unknown.items()))
-            + f" - geometry is unknown; declare it in {os.path.basename(registry)}"
+            + f" - geometry is unknown; declare it in {registry_name}"
         )
     idle = sorted(set(declared) - seen)
     if idle:
@@ -222,26 +278,24 @@ def read_censuses(outdir, reg, registry):
             "entry is declared but has no sites: " + ", ".join(f"{w} (core {k})" for k, w in idle)
         )
     extra = sorted(
-        os.path.basename(p)
-        for p in glob.glob(os.path.join(outdir, "accessors.*.csv"))
-        if os.path.realpath(p) not in taken
+        p.name for p in out_path.glob("accessors.*.csv") if str(p.resolve()) not in taken
     )
     if extra:
         sys.exit(
             f"censuses outside the registry: {', '.join(extra)} - axis model is unknown; "
-            f"declare entries in {os.path.basename(registry)}"
+            f"declare entries in {registry_name}"
         )
     return rows, taken
 
 
-def rom_addr(v):
+def rom_addr(v: str) -> str | None:
     """Return a ROM address for a map base or axis, or None when the value cannot be a base."""
     if not v:
         return None
     return v if ROM_LO <= int(v, 16) < ROM_HI else None
 
 
-def geometry(e):
+def geometry(e: Mapping[str, str]) -> dict[str, Any]:
     """Return entry geometry from the registry.
 
     Implicit axis: the axis is arithmetic, with points 0..(width-1) at step increments and
@@ -260,23 +314,25 @@ def geometry(e):
     """
     w = int(e["width"])
     h = int(e["height"]) if e["height"] else None
-    g = {
-        "dims": 2 if h else 1,
+    step: int | None = None
+    limit: int | None = None
+    storagetype: str | None = e["storagetype"] or None
+    if e["family"] in IMPLICIT:
+        step = int(e["step"])
+        limit = (w - 1) * step
+    if e["family"] == "implicit" and limit is not None:
+        storagetype = "uint16" if limit >= 256 else "uint8"
+    return {
+        "dims": 2 if h is not None else 1,
         "width": w,
         "height": h,
-        "step": None,
-        "limit": None,
-        "storagetype": e["storagetype"] or None,
+        "step": step,
+        "limit": limit,
+        "storagetype": storagetype,
     }
-    if e["family"] in IMPLICIT:
-        g["step"] = int(e["step"])
-        g["limit"] = (w - 1) * g["step"]
-    if e["family"] == "implicit":
-        g["storagetype"] = "uint16" if g["limit"] >= 256 else "uint8"
-    return g
 
 
-def check_dims(rows, declared):
+def check_dims(rows: Sequence[Mapping[str, str]], declared: Mapping[str, int]) -> None:
     """Cross-check registry dimensions against the independent r6-axis signal.
 
     The signal separates JK08A explicit-axis entries by majority rather than perfectly:
@@ -284,13 +340,14 @@ def check_dims(rows, declared):
     share is one of seven sites at 0x26550. Therefore compare majorities: an isolated ROM
     value in r6 for a 1D entry is not an argument.
     """
-    total, with_y = {}, {}
+    total: dict[str, int] = {}
+    with_y: dict[str, int] = {}
     for r in rows:
         if r["family"] != "explicit":
             continue
         w = r["wrapper"]
         total[w] = total.get(w, 0) + 1
-        if rom_addr(r["df_r6"]):
+        if rom_addr(r["df_r6"]) is not None:
             with_y[w] = with_y.get(w, 0) + 1
     bad = [
         f"{w}: registry {declared[w]}D, sites {2 if with_y.get(w, 0) * 2 > n else 1}D "
@@ -302,10 +359,100 @@ def check_dims(rows, declared):
         sys.exit("entry dimensions differ from its sites: " + "; ".join(bad))
 
 
-def build(rows):
+def _record_axis_candidates(
+    axes: dict[str, dict[str, Any]],
+    candidates: Sequence[tuple[str | None, Any, str, str]],
+) -> None:
+    for a, n, k, el in candidates:
+        if a is None:
+            continue
+        x = axes.setdefault(
+            a,
+            {
+                "addr": a,
+                "confidence": "pattern",
+                "kind": "",
+                "units": "",
+                "scale_expr": "",
+                "to_byte": "",
+                "scale_conf": "",
+                "scale_evidence": "",
+                "note": "",
+                "len": n,
+                "storagetype": el,
+            },
+        )
+        if x["storagetype"] != el:
+            sys.exit(
+                f"axis {a} is read by entries with different elements: {x['storagetype']} and {el}"
+            )
+        if x["len"] != n:
+            sys.exit(f"axis {a} is read by entries with different lengths: {x['len']} and {n}")
+        if k not in {"sp", "shared_sp"}:
+            x["confidence"] = "candidate"
+
+
+def _record_map_node(
+    maps: dict[str, dict[str, Any]],
+    base: str,
+    family: str,
+    g: Mapping[str, Any],
+    resolver_kind: str,
+) -> None:
+    m = maps.setdefault(
+        base,
+        dict(
+            g,
+            addr=base,
+            family=family,
+            confidence="candidate",
+            resolver_kinds=[],
+            evidence="",
+            scale_evidence="",
+            role="table",
+            semantics="",
+            note="",
+            units="",
+            scale_expr="",
+            to_byte="",
+            scale_conf="",
+        ),
+    )
+    # A table read by both axis models or by entries of different shapes is a finding,
+    # not normal variation: two incompatible mechanisms define its geometry.
+    if m["family"] != family:
+        sys.exit(f"table {base} is addressed by families {m['family']} and {family}")
+    if (m["width"], m["height"], m["storagetype"], m["step"]) != (
+        g["width"],
+        g["height"],
+        g["storagetype"],
+        g["step"],
+    ):
+        sys.exit(
+            f"table {base} is read by entries with different geometry: "
+            f"{m['width']}x{m['height']}/{m['storagetype']}/step {m['step']} and "
+            f"{g['width']}x{g['height']}/{g['storagetype']}/step {g['step']}"
+        )
+    if resolver_kind not in m["resolver_kinds"]:
+        m["resolver_kinds"].append(resolver_kind)
+
+
+def build(
+    rows: Sequence[Mapping[str, str]],
+) -> tuple[
+    dict[str, dict[str, Any]],
+    dict[str, dict[str, Any]],
+    dict[str, dict[str, Any]],
+    dict[str, str],
+    list[dict[str, str]],
+    int,
+]:
     """Convert resolver censuses into calibration-layer nodes and relationships."""
-    maps, axes, interps, accesses = {}, {}, {}, []
-    kernels = {}  # entry -> core (:KERNEL relationship)
+    maps: dict[str, dict[str, Any]] = {}
+    axes: dict[str, dict[str, Any]] = {}
+    interps: dict[str, dict[str, Any]] = {}
+    accesses: list[dict[str, str]] = []
+    kernels: dict[str, str] = {}  # entry -> core (:KERNEL relationship)
     dropped = 0  # r6 values at 1D entries are not axes
 
     for r in rows:
@@ -344,11 +491,11 @@ def build(rows):
         explicit = family == "explicit"
         ax = rom_addr(r["df_r5"]) if explicit else None
         ay = rom_addr(r["df_r6"]) if explicit and g["dims"] == 2 else None
-        if explicit and g["dims"] == 1 and rom_addr(r["df_r6"]):
+        if explicit and g["dims"] == 1 and rom_addr(r["df_r6"]) is not None:
             dropped += 1
 
         base = rom_addr(r["df_r4"])
-        if not base:
+        if base is None:
             continue
         # Create an axis only for a map. At a site without a base (kind=dyn), a recovered
         # pointer is an axis of an unknown object; a node without a relationship would be
@@ -356,74 +503,14 @@ def build(rows):
         # in Stage 6. Axis length and element are not intrinsic facts: the entry clamp gives
         # point count and core code gives element type. Conflicting readers of one axis stop
         # loading here, like other geometry conflicts.
-        for a, n, k, el in (
-            (ax, g["width"], r["k5"], r["axistype_x"]),
-            (ay, g["height"], r["k6"], r["axistype_y"]),
-        ):
-            if a:
-                x = axes.setdefault(
-                    a,
-                    {
-                        "addr": a,
-                        "confidence": "pattern",
-                        "kind": "",
-                        "units": "",
-                        "scale_expr": "",
-                        "to_byte": "",
-                        "scale_conf": "",
-                        "scale_evidence": "",
-                        "note": "",
-                        "len": n,
-                        "storagetype": el,
-                    },
-                )
-                if x["storagetype"] != el:
-                    sys.exit(
-                        f"axis {a} is read by entries with different elements: "
-                        f"{x['storagetype']} and {el}"
-                    )
-                if x["len"] != n:
-                    sys.exit(
-                        f"axis {a} is read by entries with different lengths: {x['len']} and {n}"
-                    )
-                if k not in {"sp", "shared_sp"}:
-                    x["confidence"] = "candidate"
-        m = maps.setdefault(
-            base,
-            dict(
-                g,
-                addr=base,
-                family=family,
-                confidence="candidate",
-                resolver_kinds=[],
-                evidence="",
-                scale_evidence="",
-                role="table",
-                semantics="",
-                note="",
-                units="",
-                scale_expr="",
-                to_byte="",
-                scale_conf="",
+        _record_axis_candidates(
+            axes,
+            (
+                (ax, g["width"], r["k5"], r["axistype_x"]),
+                (ay, g["height"], r["k6"], r["axistype_y"]),
             ),
         )
-        # A table read by both axis models or by entries of different shapes is a finding,
-        # not normal variation: two incompatible mechanisms define its geometry.
-        if m["family"] != family:
-            sys.exit(f"table {base} is addressed by families {m['family']} and {family}")
-        if (m["width"], m["height"], m["storagetype"], m["step"]) != (
-            g["width"],
-            g["height"],
-            g["storagetype"],
-            g["step"],
-        ):
-            sys.exit(
-                f"table {base} is read by entries with different geometry: "
-                f"{m['width']}x{m['height']}/{m['storagetype']}/step {m['step']} and "
-                f"{g['width']}x{g['height']}/{g['storagetype']}/step {g['step']}"
-            )
-        if r["k4"] not in m["resolver_kinds"]:
-            m["resolver_kinds"].append(r["k4"])
+        _record_map_node(maps, base, family, g, r["k4"])
         accesses.append(
             {
                 "accessor": r["accessor"],
@@ -449,7 +536,86 @@ def build(rows):
     return maps, axes, interps, kernels, accesses, dropped
 
 
-def apply_findings(path, maps, accesses, source_model=None):
+def _materialize_str_rows(
+    source_model: rom_sources.SourceModel | None,
+    label: str,
+    rows: list[dict[str, str]],
+) -> list[dict[str, str]]:
+    if source_model is None:
+        return rows
+    return [
+        {key: str(value) for key, value in row.items()}
+        for row in rom_sources.materialize_rows(source_model, label, rows)
+    ]
+
+
+def _declare_manual_map(
+    path: str | Path,
+    r: Mapping[str, str],
+    maps: dict[str, dict[str, Any]],
+    accesses: list[dict[str, str]],
+) -> None:
+    a, fam = r["addr"], r["family"]
+    if fam in FAMILIES:
+        sys.exit(
+            f"{path}: {a} declares family {fam!r}, which is an access model; "
+            f"its maps come from the census rather than findings"
+        )
+    if a in maps:
+        sys.exit(
+            f"{path}: {a} is declared manually but the resolver found it through "
+            f"{maps[a]['family']}; remove the stale declaration row"
+        )
+    if not (r["width"] and r["storagetype"]):
+        sys.exit(
+            f"{path}: {a} is declared without a point count or element type; "
+            f"its row cannot read the map from the image"
+        )
+    maps[a] = {
+        "addr": a,
+        "family": fam,
+        "resolver_kinds": ["manual"],
+        "dims": 2 if r["height"] else 1,
+        "width": int(r["width"]) if r["width"] else None,
+        "height": int(r["height"]) if r["height"] else None,
+        "storagetype": r["storagetype"] or None,
+        "step": None,
+        "limit": None,
+        "units": "",
+        "scale_expr": "",
+        "to_byte": "",
+        "scale_conf": "",
+        "evidence": "",
+        "scale_evidence": "",
+    }
+    if r["accessor"]:
+        accesses.append(
+            {
+                "accessor": r["accessor"],
+                "callsite": "",
+                "base": a,
+                "wrapper": "",
+                "kernel": "",
+                "family": fam,
+                "kind": "manual",
+                "kind5": "manual",
+                "kind6": "manual",
+                "verdict": "",
+                "r4": "",
+                "r5": "",
+                "r6": "",
+                "axis_x": "",
+                "axis_y": "",
+            }
+        )
+
+
+def apply_findings(
+    path: str | Path,
+    maps: dict[str, dict[str, Any]],
+    accesses: list[dict[str, str]],
+    source_model: rom_sources.SourceModel | None = None,
+) -> tuple[int, int]:
     """Apply the manual layer: facts established by a person that the census cannot supply.
 
     A row with a nonempty family declares a map outside the access models. No declared
@@ -471,15 +637,15 @@ def apply_findings(path, maps, accesses, source_model=None):
     confidence. Code establishes the address and shape of 0xB61A, while the x-64 multiplier
     comes from the A2L catalog; map confidence does not cover it.
     """
-    if not os.path.exists(path):
+    findings_path = Path(path)
+    if not findings_path.exists():
         sys.exit(f"manual layer not found: {path}")
-    with open(path, newline="") as f:
+    with findings_path.open(newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames != FINDING_FIELDS:
             sys.exit(f"{path}: header {reader.fieldnames}; expected {FINDING_FIELDS}")
         rows = list(reader)
-    if source_model is not None:
-        rows = rom_sources.materialize_rows(source_model, "Map", rows)
+    rows = _materialize_str_rows(source_model, "Map", rows)
     declared = 0
     for r in rows:
         a, fam = r["addr"], r["family"]
@@ -491,56 +657,8 @@ def apply_findings(path, maps, accesses, source_model=None):
             sys.exit(f"{path}: {a} - role {r['role']!r} is outside vocabulary {ROLES}")
         check_scale(path, a, r, "scale_conf")
         if fam:
-            if fam in FAMILIES:
-                sys.exit(
-                    f"{path}: {a} declares family {fam!r}, which is an access model; "
-                    f"its maps come from the census rather than findings"
-                )
-            if a in maps:
-                sys.exit(
-                    f"{path}: {a} is declared manually but the resolver found it through "
-                    f"{maps[a]['family']}; remove the stale declaration row"
-                )
-            if not (r["width"] and r["storagetype"]):
-                sys.exit(
-                    f"{path}: {a} is declared without a point count or element type; "
-                    f"its row cannot read the map from the image"
-                )
+            _declare_manual_map(path, r, maps, accesses)
             declared += 1
-            maps[a] = {
-                "addr": a,
-                "family": fam,
-                "resolver_kinds": ["manual"],
-                "dims": 2 if r["height"] else 1,
-                "width": int(r["width"]) if r["width"] else None,
-                "height": int(r["height"]) if r["height"] else None,
-                "storagetype": r["storagetype"] or None,
-                "step": None,
-                "limit": None,
-            }
-            maps[a].update(
-                units="", scale_expr="", to_byte="", scale_conf="", evidence="", scale_evidence=""
-            )
-            if r["accessor"]:
-                accesses.append(
-                    {
-                        "accessor": r["accessor"],
-                        "callsite": "",
-                        "base": a,
-                        "wrapper": "",
-                        "kernel": "",
-                        "family": fam,
-                        "kind": "manual",
-                        "kind5": "manual",
-                        "kind6": "manual",
-                        "verdict": "",
-                        "r4": "",
-                        "r5": "",
-                        "r6": "",
-                        "axis_x": "",
-                        "axis_y": "",
-                    }
-                )
         elif a not in maps:
             sys.exit(
                 f"{path}: finding refers to map {a}, which is absent from the graph; "
@@ -568,7 +686,11 @@ def apply_findings(path, maps, accesses, source_model=None):
     return len(rows), declared
 
 
-def apply_axis_facts(path, axes, source_model=None):
+def apply_axis_facts(
+    path: str | Path,
+    axes: dict[str, dict[str, Any]],
+    source_model: rom_sources.SourceModel | None = None,
+) -> int:
     """Apply the manual axis layer: axis semantics and units.
 
     The census supplies the axis object through an r5/r6 pointer, and the core supplies its
@@ -577,16 +699,16 @@ def apply_axis_facts(path, axes, source_model=None):
     maps share an axis (all three ignition maps use 0x11B6B). Declaring it per map would
     duplicate one fact across rows.
     """
-    if not os.path.exists(path):
+    axis_path = Path(path)
+    if not axis_path.exists():
         sys.exit(f"axis layer not found: {path}")
-    with open(path, newline="") as f:
+    with axis_path.open(newline="") as f:
         reader = csv.DictReader(f)
         if reader.fieldnames != AXIS_FIELDS:
             sys.exit(f"{path}: header {reader.fieldnames}; expected {AXIS_FIELDS}")
         rows = list(reader)
-    if source_model is not None:
-        rows = rom_sources.materialize_rows(source_model, "Axis", rows)
-    seen = set()
+    rows = _materialize_str_rows(source_model, "Axis", rows)
+    seen: set[str] = set()
     for r in rows:
         a = r["addr"]
         if a in seen:
@@ -612,7 +734,11 @@ def apply_axis_facts(path, axes, source_model=None):
     return len(rows)
 
 
-def characterize(img, maps, axes):
+def characterize(
+    img: romkit.Image,
+    maps: Mapping[str, dict[str, Any]],
+    axes: Mapping[str, dict[str, Any]],
+) -> None:
     """Stage 4: measure what the image itself says about the layer.
 
     Run this in the same pass that creates nodes for the same reason as the manual layer:

@@ -1,6 +1,7 @@
 import csv
 import tomllib
 import unittest
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -21,33 +22,32 @@ def u32be(data, offset):
 
 def normalize(tooth, count, remainder):
     """Reference model of FUN_00028DC8."""
+    result = (count, remainder)
     if tooth == 4:
         if 6 <= count <= 15:
-            return count - 2, remainder
-        if count == 5:
-            return 3, remainder + 20
-        if count == 4:
-            return 3, remainder + 10
-        return count, remainder
-    if tooth == 9:
+            result = (count - 2, remainder)
+        elif count == 5:
+            result = (3, remainder + 20)
+        elif count == 4:
+            result = (3, remainder + 10)
+    elif tooth == 9:
         if count == 9:
-            return 8, remainder + 10
-        if count >= 10:
-            return count - 2, remainder + 20
-        return count, remainder
-    if 15 <= count <= 24:
-        return count - 4, remainder
-    if count == 14:
-        return 10, remainder + 20
-    if count == 13:
-        return 10, remainder + 10
-    if 3 <= count <= 12:
-        return count - 2, remainder
-    if count == 2:
-        return 0, remainder + 20
-    if count == 1:
-        return 0, remainder + 10
-    return count, remainder
+            result = (8, remainder + 10)
+        elif count >= 10:
+            result = (count - 2, remainder + 20)
+    elif 15 <= count <= 24:
+        result = (count - 4, remainder)
+    elif count == 14:
+        result = (10, remainder + 20)
+    elif count == 13:
+        result = (10, remainder + 10)
+    elif 3 <= count <= 12:
+        result = (count - 2, remainder)
+    elif count == 2:
+        result = (0, remainder + 20)
+    elif count == 1:
+        result = (0, remainder + 10)
+    return result
 
 
 # Tooth angles after tooth 7: two missing teeth follow tooth 7.
@@ -242,98 +242,117 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
 
 IMAGES = ROOT / "rom-images"
 
+
 # Homologs of the JK08A end-of-injection reference chain. "block" is the offset
 # of the JK08A sequencing constant block 0x22658..0x226A9 in the target image.
 # 1ME3B holds the block without the ROM misfire attribution map and its pad
 # byte: "block_head" places JK08A 0x22658..0x2265B, "block" places
 # 0x22664..0x226A9, and "ram_map" is the map its tooth handler builds in RAM.
-HOMOLOGS = {
-    "JK08A": {
-        "image": ROM,
-        "block": 0x0,
-        "reference": 0x83D5,
-        "reference_literal": 0x83D5,
-        "table": 0x21B5C,
-        "feeder": 0x208F8,
-        "sequencer": 0x54A44,
-        "ignition_task": 0x4E162,
-        "scheduler": 0x2A892,
-        "reader": 0x521A8,
-        "dispatch": (0x2965A, 0x29662, 0x2966A, 0x29672, 0x2967A),
-    },
-    "JK00C": {
-        "image": IMAGES / "23710-JK00C" / "1JK00C-20260803-stock.bin",
-        "block": 0x8C,
-        "reference": 0x83D8,
-        "reference_literal": 0x83D8,
-        "table": 0x21BE8,
-        "feeder": 0x20926,
-        "sequencer": 0x56978,
-        "ignition_task": 0x4FAB2,
-        "scheduler": 0x2B51A,
-        "reader": 0x53BF8,
-        "dispatch": (0x2A2E2, 0x2A2EA, 0x2A2F2, 0x2A2FA, 0x2A302),
-    },
-    "JK00D": {
-        "image": IMAGES / "23710-JK00D" / "1JK00D-20260726-stock.bin",
-        "block": 0x8C,
-        "reference": 0x83D8,
-        "reference_literal": 0x83D8,
-        "table": 0x21BE8,
-        "feeder": 0x20926,
-        "sequencer": 0x56974,
-        "ignition_task": 0x4FAAE,
-        "scheduler": 0x2B51A,
-        "reader": 0x53BF4,
-        "dispatch": (0x2A2E2, 0x2A2EA, 0x2A2F2, 0x2A2FA, 0x2A302),
-    },
-    "JK78C": {
-        "image": IMAGES / "23710-JK78C" / "1JK78C-20260715-stock.bin",
-        "block": 0x68,
-        "reference": 0x838F,
-        "reference_literal": 0x838F,
-        "table": 0x21C8C,
-        "feeder": 0x2095C,
-        "sequencer": 0x70EDC,
-        "ignition_task": 0x69A80,
-        "scheduler": 0x2D6F6,
-        "reader": 0x6E12C,
-        "dispatch": (0x2C0DE, 0x2C0E6, 0x2C0EE, 0x2C0F6, 0x2C0FE),
-    },
-    "1ND0A": {
-        "image": IMAGES / "23710-1ND0A" / "11ND0A-20260715-stock.bin",
-        "block": 0x3C0,
-        "reference": 0x83AB,
-        "reference_literal": 0x83AA,
-        "table": 0x222A8,
-        "feeder": 0x20CF4,
-        "sequencer": 0x7D3E8,
-        "ignition_task": 0x74AFA,
-        "scheduler": 0x2E464,
-        "reader": 0x79D2E,
-        "dispatch": (0x2D082, 0x2D086, 0x2D08E, 0x2D096, 0x2D09E),
-    },
+@dataclass(frozen=True)
+class HomologSpec:
+    image: Path
+    block: int
+    reference: int
+    reference_literal: int
+    table: int
+    feeder: int
+    sequencer: int
+    ignition_task: int
+    scheduler: int
+    reader: int
+    dispatch: tuple[int, ...]
+    block_head: int | None = None
+    ram_map: int | None = None
+    tooth_handler: int | None = None
+
+
+HOMOLOGS: dict[str, HomologSpec] = {
+    "JK08A": HomologSpec(
+        image=ROM,
+        block=0x0,
+        reference=0x83D5,
+        reference_literal=0x83D5,
+        table=0x21B5C,
+        feeder=0x208F8,
+        sequencer=0x54A44,
+        ignition_task=0x4E162,
+        scheduler=0x2A892,
+        reader=0x521A8,
+        dispatch=(0x2965A, 0x29662, 0x2966A, 0x29672, 0x2967A),
+    ),
+    "JK00C": HomologSpec(
+        image=IMAGES / "23710-JK00C" / "1JK00C-20260803-stock.bin",
+        block=0x8C,
+        reference=0x83D8,
+        reference_literal=0x83D8,
+        table=0x21BE8,
+        feeder=0x20926,
+        sequencer=0x56978,
+        ignition_task=0x4FAB2,
+        scheduler=0x2B51A,
+        reader=0x53BF8,
+        dispatch=(0x2A2E2, 0x2A2EA, 0x2A2F2, 0x2A2FA, 0x2A302),
+    ),
+    "JK00D": HomologSpec(
+        image=IMAGES / "23710-JK00D" / "1JK00D-20260726-stock.bin",
+        block=0x8C,
+        reference=0x83D8,
+        reference_literal=0x83D8,
+        table=0x21BE8,
+        feeder=0x20926,
+        sequencer=0x56974,
+        ignition_task=0x4FAAE,
+        scheduler=0x2B51A,
+        reader=0x53BF4,
+        dispatch=(0x2A2E2, 0x2A2EA, 0x2A2F2, 0x2A2FA, 0x2A302),
+    ),
+    "JK78C": HomologSpec(
+        image=IMAGES / "23710-JK78C" / "1JK78C-20260715-stock.bin",
+        block=0x68,
+        reference=0x838F,
+        reference_literal=0x838F,
+        table=0x21C8C,
+        feeder=0x2095C,
+        sequencer=0x70EDC,
+        ignition_task=0x69A80,
+        scheduler=0x2D6F6,
+        reader=0x6E12C,
+        dispatch=(0x2C0DE, 0x2C0E6, 0x2C0EE, 0x2C0F6, 0x2C0FE),
+    ),
+    "1ND0A": HomologSpec(
+        image=IMAGES / "23710-1ND0A" / "11ND0A-20260715-stock.bin",
+        block=0x3C0,
+        reference=0x83AB,
+        reference_literal=0x83AA,
+        table=0x222A8,
+        feeder=0x20CF4,
+        sequencer=0x7D3E8,
+        ignition_task=0x74AFA,
+        scheduler=0x2E464,
+        reader=0x79D2E,
+        dispatch=(0x2D082, 0x2D086, 0x2D08E, 0x2D096, 0x2D09E),
+    ),
 }
-HOMOLOGS["1ND3B"] = dict(
+HOMOLOGS["1ND3B"] = replace(
     HOMOLOGS["1ND0A"],
     image=IMAGES / "23710-1ND3B" / "11ND3B-20260715-stock.bin",
 )
-HOMOLOGS["1ME3B"] = {
-    "image": IMAGES / "23710-1ME3B" / "11ME3B-20260825-stock.bin",
-    "block": 0x434,
-    "block_head": 0x43C,
-    "ram_map": 0xFFFEEA58,
-    "tooth_handler": 0x2F730,
-    "reference": 0x83B2,
-    "reference_literal": 0x83B0,
-    "table": 0x22324,
-    "feeder": 0x20D04,
-    "sequencer": 0x81EEC,
-    "ignition_task": 0x78F14,
-    "scheduler": 0x311B2,
-    "reader": 0x7E736,
-    "dispatch": (0x2FEC2, 0x2FEC6, 0x2FECE, 0x2FED6, 0x2FEDE),
-}
+HOMOLOGS["1ME3B"] = HomologSpec(
+    image=IMAGES / "23710-1ME3B" / "11ME3B-20260825-stock.bin",
+    block=0x434,
+    block_head=0x43C,
+    ram_map=0xFFFEEA58,
+    tooth_handler=0x2F730,
+    reference=0x83B2,
+    reference_literal=0x83B0,
+    table=0x22324,
+    feeder=0x20D04,
+    sequencer=0x81EEC,
+    ignition_task=0x78F14,
+    scheduler=0x311B2,
+    reader=0x7E736,
+    dispatch=(0x2FEC2, 0x2FEC6, 0x2FECE, 0x2FED6, 0x2FEDE),
+)
 
 
 def literal_sites(data, value):
@@ -344,7 +363,7 @@ def literal_sites(data, value):
 class HomologousInjectionReferenceTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.images = {name: facts["image"].read_bytes() for name, facts in HOMOLOGS.items()}
+        cls.images = {name: facts.image.read_bytes() for name, facts in HOMOLOGS.items()}
 
     def test_sequencing_constant_block_is_byte_identical(self):
         reference = self.images["JK08A"][0x22658:0x226AA]
@@ -353,22 +372,25 @@ class HomologousInjectionReferenceTest(unittest.TestCase):
         for name, facts in HOMOLOGS.items():
             with self.subTest(rom=name):
                 data = self.images[name]
-                if "ram_map" in facts:
-                    head = 0x22658 + facts["block_head"]
-                    tail = 0x22664 + facts["block"]
+                if facts.ram_map is not None:
+                    assert facts.block_head is not None
+                    head = 0x22658 + facts.block_head
+                    tail = 0x22664 + facts.block
                     self.assertEqual(data[head : head + 4], reference[:4])
                     self.assertEqual(head + 4, tail)
                     self.assertEqual(data[tail : tail + len(reference) - 0xC], reference[0xC:])
                     self.assertEqual(data.find(reference[0x4:0xB]), -1)
                     continue
-                start = 0x22658 + facts["block"]
+                start = 0x22658 + facts.block
                 self.assertEqual(data[start : start + len(reference)], reference)
 
     def test_1me3b_builds_the_misfire_attribution_map_in_ram(self):
         data = self.images["1ME3B"]
         facts = HOMOLOGS["1ME3B"]
-        handler = facts["tooth_handler"]
-        sites = literal_sites(data, facts["ram_map"])
+        assert facts.tooth_handler is not None
+        assert facts.ram_map is not None
+        handler = facts.tooth_handler
+        sites = literal_sites(data, facts.ram_map)
         self.assertEqual(len(sites), 2)
         for site in sites:
             self.assertTrue(handler < site < handler + 0x1500)
@@ -400,12 +422,12 @@ class HomologousInjectionReferenceTest(unittest.TestCase):
         for name, facts in HOMOLOGS.items():
             with self.subTest(rom=name):
                 data = self.images[name]
-                self.assertEqual(data[facts["reference"]], 110)
-                words = [int.from_bytes(data[site : site + 2], "big") for site in facts["dispatch"]]
+                self.assertEqual(data[facts.reference], 110)
+                words = [int.from_bytes(data[site : site + 2], "big") for site in facts.dispatch]
                 self.assertEqual(words, [0x8804, 0x8806, 0x8807, 0x8808, 0x8809])
-                task = facts["ignition_task"]
+                task = facts.ignition_task
                 window = range(task - 0x300, task + 0x300)
-                for literal in (facts["reference_literal"], facts["scheduler"]):
+                for literal in (facts.reference_literal, facts.scheduler):
                     self.assertTrue(
                         any(site in window for site in literal_sites(data, literal)),
                         f"{literal:#x}",
@@ -415,20 +437,20 @@ class HomologousInjectionReferenceTest(unittest.TestCase):
         for name, facts in HOMOLOGS.items():
             with self.subTest(rom=name):
                 data = self.images[name]
-                table = facts["table"]
-                self.assertEqual(u32be(data, table + 4), facts["sequencer"])
-                self.assertEqual(u32be(data, table + 16), facts["ignition_task"])
-                feeder = facts["feeder"]
+                table = facts.table
+                self.assertEqual(u32be(data, table + 4), facts.sequencer)
+                self.assertEqual(u32be(data, table + 16), facts.ignition_task)
+                feeder = facts.feeder
                 self.assertTrue(
                     any(feeder < site < feeder + 0x300 for site in literal_sites(data, table))
                 )
-                sequencer = facts["sequencer"]
-                base_sites = literal_sites(data, 0x2268E + facts["block"])
+                sequencer = facts.sequencer
+                base_sites = literal_sites(data, 0x2268E + facts.block)
                 self.assertEqual(len(base_sites), 1)
                 self.assertTrue(sequencer < base_sites[0] < sequencer + 0x400)
-                if "ram_map" not in facts:
-                    self.assertEqual(len(literal_sites(data, 0x2265C + facts["block"])), 1)
-                reader = facts["reader"]
+                if facts.ram_map is None:
+                    self.assertEqual(len(literal_sites(data, 0x2265C + facts.block)), 1)
+                reader = facts.reader
                 self.assertTrue(
                     any(reader < site < reader + 0x300 for site in literal_sites(data, 0xC49B))
                 )

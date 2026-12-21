@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Archive the project JSON ROM definitions at HEAD."""
 
 from __future__ import annotations
@@ -7,30 +6,42 @@ import argparse
 import hashlib
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 import zipfile
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def build_package(output, *, force=False, root=ROOT):
+def _git_bin() -> str:
+    return shutil.which("git") or "git"
+
+
+def build_package(output: Path | str, *, force: bool = False, root: Path = ROOT) -> Path:
     output = Path(output)
     if output.exists() and not force:
         raise FileExistsError(f"output already exists: {output}")
 
-    commit = subprocess.check_output(
-        ["git", "rev-parse", "--verify", "HEAD"], cwd=root, text=True
+    git_bin = _git_bin()
+    commit = subprocess.check_output(  # noqa: S603
+        [git_bin, "rev-parse", "--verify", "HEAD"], cwd=root, text=True
     ).strip()
 
-    def read_blob(path):
-        return subprocess.check_output(["git", "cat-file", "blob", f"{commit}:{path}"], cwd=root)
+    def read_blob(path: str) -> bytes:
+        return subprocess.check_output(  # noqa: S603
+            [git_bin, "cat-file", "blob", f"{commit}:{path}"], cwd=root
+        )
 
     rom_def_paths = [
         line
-        for line in subprocess.check_output(
-            ["git", "ls-tree", "-r", "--name-only", commit, "--", "defs/rom-defs"],
+        for line in subprocess.check_output(  # noqa: S603
+            [git_bin, "ls-tree", "-r", "--name-only", commit, "--", "defs/rom-defs"],
             cwd=root,
             text=True,
         ).splitlines()
@@ -65,13 +76,13 @@ def build_package(output, *, force=False, root=ROOT):
                 member.external_attr = 0o100644 << 16
                 archive.writestr(member, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
         if force:
-            os.replace(temporary, output)
+            temporary.replace(output)
         else:
             os.link(temporary, output)
     return output
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--force", action="store_true")

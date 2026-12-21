@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Normalize the pinned ecudocs P32M diagnostic profile."""
 
 from __future__ import annotations
@@ -6,12 +5,15 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import re
 import sys
 from pathlib import Path
 from typing import Any
 
-from catalog import (
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools.diagnostics.catalog import (  # noqa: E402
     REFS,
     ROOT,
     CatalogError,
@@ -26,7 +28,7 @@ from catalog import (
     write_csv,
     write_jsonl,
 )
-from check_projection import check as check_projection
+from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
 
 DATASET_ID = "ecudocs-p32m-997c5a9"
 REVISION = "997c5a98b4f7fe5a7dfebfeeaefce1710a11f385"
@@ -116,7 +118,7 @@ def data_parameter_id(name: str) -> str:
     return f"{DATASET_ID}:data:{keyed_slug(name)}"
 
 
-def json_fragment(pointer: str, kind: str, heading: str, value: Any) -> dict[str, object]:
+def json_fragment(pointer: str, kind: str, heading: str, value: object) -> dict[str, object]:
     text = json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     return {
         "id": f"{document_id()}:{kind}:{keyed_slug(pointer)}",
@@ -189,47 +191,12 @@ def request_kind(service: str) -> tuple[bool, str]:
     return False, mapping.get(service, "command")
 
 
-def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
-    if source_root.resolve() == DEFAULT_SOURCE_ROOT.resolve():
-        require_pinned_snapshot(
-            source_root,
-            REVISION,
-            SOURCE_URL,
-            (PROFILE_PATH, "LICENSE"),
-            expected_license=SOURCE_LICENSE,
-        )
-    else:
-        require_pinned_git_tree(source_root, REVISION, (PROFILE_PATH,))
-    profile_path = source_root / PROFILE_PATH
-    if not profile_path.is_file():
-        raise CatalogError(f"{profile_path}: required source file is missing")
-    with profile_path.open(encoding="utf-8") as source:
-        profile = json.load(source)
-    data = profile.get("data")
-    requests_source = profile.get("requests")
-    obd = profile.get("obd")
-    if not isinstance(data, dict) or not isinstance(requests_source, list):
-        raise CatalogError(f"{profile_path}: data and requests have invalid types")
-    if not isinstance(obd, dict):
-        raise CatalogError(f"{profile_path}: obd metadata is missing")
-
-    documents = [
-        {
-            "id": document_id(),
-            "dataset_id": DATASET_ID,
-            "filename": PROFILE_PATH,
-            "title": str(profile.get("ecuname", Path(PROFILE_PATH).stem)),
-            "kind": "source_file",
-            "sha256": sha256_file(profile_path),
-            "source_url": f"{SOURCE_URL}/blob/{REVISION}/{PROFILE_PATH}",
-            "revision": REVISION,
-            "license": SOURCE_LICENSE,
-            "applicability_status": "homologous_profile",
-        }
-    ]
-    fragments = []
-    parameters = []
-    parameter_ids = {}
+def _build_data_parameters(
+    profile_path: Path, profile: dict[str, Any], data: dict[str, Any]
+) -> tuple[list[dict[str, object]], list[dict[str, object]], dict[str, str]]:
+    fragments: list[dict[str, object]] = []
+    parameters: list[dict[str, object]] = []
+    parameter_ids: dict[str, str] = {}
     for name, item in data.items():
         if not isinstance(item, dict):
             raise CatalogError(f"{profile_path}: data item {name!r} is not an object")
@@ -261,9 +228,55 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
                 "source_fragment_id": fragment["id"],
             }
         )
+    return fragments, parameters, parameter_ids
 
-    request_rows = []
-    links = []
+
+def _build_request_links(
+    context: str,
+    request: dict[str, Any],
+    request_id: str,
+    parameter_ids: dict[str, str],
+    *,
+    fragment_id: object,
+) -> list[dict[str, object]]:
+    links: list[dict[str, object]] = []
+    for direction, collection_name in (
+        ("send", "sendbyte_dataitems"),
+        ("receive", "receivebyte_dataitems"),
+    ):
+        collection = request.get(collection_name, {})
+        if not isinstance(collection, dict):
+            raise CatalogError(f"{context} {collection_name} is not an object")
+        for parameter_name, placement in collection.items():
+            if parameter_name not in parameter_ids:
+                raise CatalogError(f"{context} references unknown data item {parameter_name!r}")
+            if not isinstance(placement, dict):
+                raise CatalogError(f"{context}: invalid placement for {parameter_name!r}")
+            links.append(
+                {
+                    "id": f"{request_id}:{direction}:{keyed_slug(parameter_name)}",
+                    "dataset_id": DATASET_ID,
+                    "request_id": request_id,
+                    "parameter_id": parameter_ids[parameter_name],
+                    "direction": direction,
+                    "first_byte": placement.get("firstbyte", ""),
+                    "bit_offset": placement.get("bitoffset", ""),
+                    "byte_order": placement.get("endian", ""),
+                    "source_fragment_id": fragment_id,
+                }
+            )
+    return links
+
+
+def _build_requests(
+    profile_path: Path,
+    requests_source: list[Any],
+    obd: dict[str, Any],
+    parameter_ids: dict[str, str],
+) -> tuple[list[dict[str, object]], list[dict[str, object]], list[dict[str, object]]]:
+    fragments: list[dict[str, object]] = []
+    request_rows: list[dict[str, object]] = []
+    links: list[dict[str, object]] = []
     send_id = normalize_hex(str(obd.get("send_id", "")))
     recv_id = normalize_hex(str(obd.get("recv_id", "")))
     for index, request in enumerate(requests_source):
@@ -302,36 +315,61 @@ def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
                 "source_fragment_id": fragment["id"],
             }
         )
-        for direction, collection_name in (
-            ("send", "sendbyte_dataitems"),
-            ("receive", "receivebyte_dataitems"),
-        ):
-            collection = request.get(collection_name, {})
-            if not isinstance(collection, dict):
-                raise CatalogError(
-                    f"{profile_path}: request {index} {collection_name} is not an object"
-                )
-            for parameter_name, placement in collection.items():
-                if parameter_name not in parameter_ids:
-                    raise CatalogError(
-                        f"{profile_path}: request {index} references unknown data item "
-                        f"{parameter_name!r}"
-                    )
-                if not isinstance(placement, dict):
-                    raise CatalogError(f"{profile_path}: invalid placement for {parameter_name!r}")
-                links.append(
-                    {
-                        "id": (f"{request_id}:{direction}:{keyed_slug(parameter_name)}"),
-                        "dataset_id": DATASET_ID,
-                        "request_id": request_id,
-                        "parameter_id": parameter_ids[parameter_name],
-                        "direction": direction,
-                        "first_byte": placement.get("firstbyte", ""),
-                        "bit_offset": placement.get("bitoffset", ""),
-                        "byte_order": placement.get("endian", ""),
-                        "source_fragment_id": fragment["id"],
-                    }
-                )
+        links.extend(
+            _build_request_links(
+                f"{profile_path}: request {index}",
+                request,
+                request_id,
+                parameter_ids,
+                fragment_id=fragment["id"],
+            )
+        )
+    return fragments, request_rows, links
+
+
+def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
+    if source_root.resolve() == DEFAULT_SOURCE_ROOT.resolve():
+        require_pinned_snapshot(
+            source_root,
+            REVISION,
+            SOURCE_URL,
+            (PROFILE_PATH, "LICENSE"),
+            expected_license=SOURCE_LICENSE,
+        )
+    else:
+        require_pinned_git_tree(source_root, REVISION, (PROFILE_PATH,))
+    profile_path = source_root / PROFILE_PATH
+    if not profile_path.is_file():
+        raise CatalogError(f"{profile_path}: required source file is missing")
+    with profile_path.open(encoding="utf-8") as source:
+        profile = json.load(source)
+    data = profile.get("data")
+    requests_source = profile.get("requests")
+    obd = profile.get("obd")
+    if not isinstance(data, dict) or not isinstance(requests_source, list):
+        raise CatalogError(f"{profile_path}: data and requests have invalid types")
+    if not isinstance(obd, dict):
+        raise CatalogError(f"{profile_path}: obd metadata is missing")
+
+    documents: list[dict[str, object]] = [
+        {
+            "id": document_id(),
+            "dataset_id": DATASET_ID,
+            "filename": PROFILE_PATH,
+            "title": str(profile.get("ecuname", Path(PROFILE_PATH).stem)),
+            "kind": "source_file",
+            "sha256": sha256_file(profile_path),
+            "source_url": f"{SOURCE_URL}/blob/{REVISION}/{PROFILE_PATH}",
+            "revision": REVISION,
+            "license": SOURCE_LICENSE,
+            "applicability_status": "homologous_profile",
+        }
+    ]
+    data_fragments, parameters, parameter_ids = _build_data_parameters(profile_path, profile, data)
+    req_fragments, request_rows, links = _build_requests(
+        profile_path, requests_source, obd, parameter_ids
+    )
+    fragments = [*data_fragments, *req_fragments]
 
     for rows in (documents, fragments, parameters, request_rows, links):
         require_unique(rows, ("id",))

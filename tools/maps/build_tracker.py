@@ -1,12 +1,12 @@
-#!/usr/bin/env python3
 """Canonical-ROM map ledger projected from the graph catalog.
 
 The graph is a reproducible projection of tracked sources and exact image
 measurements. load_maps.py stores maps, interpolation wrappers, axes, and
-accessors from resolver censuses and the reviewed source layer. The ledger is a readable projection of this catalog: a reviewable
-reverse-engineering worklist visible in diffs. Do not edit it directly. Geometry
-and findings live in the canonical source resolved by
-rom-images/homology.toml; this script only renders the graph.
+accessors from resolver censuses and the reviewed source layer. The ledger is a
+readable projection of this catalog: a reviewable reverse-engineering worklist
+visible in diffs. Do not edit it directly. Geometry and findings live in the
+canonical source resolved by rom-images/homology.toml; this script only renders
+the graph.
 
 Open work consists of candidate rows with empty semantics. There is no separate
 status column because it would merely render confidence, role, and semantics,
@@ -20,16 +20,28 @@ Usage: uv run python tools/maps/build_tracker.py \
           [<rom>|all|--all] [<output.csv>]
 """
 
+from __future__ import annotations
+
 import csv
 import os
 import sys
 import tempfile
 from contextlib import nullcontext
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
 
 from kb import reader
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
+
+
+class _GraphSession(Protocol):
+    def run(self, query: str, **params: Any) -> Iterable[Any]: ...  # noqa: ANN401
+
+
+ROOT_PATH = Path(__file__).resolve().parents[2]
+ROOT = str(ROOT_PATH)
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from tools import diagnostic_context, projection_check, rom_sources  # noqa: E402
@@ -79,44 +91,52 @@ RETURN m.addr AS table, m.family AS family, m.width AS width, m.height AS height
 """
 
 
-def shape(width, height):
+def shape(width: int | None, height: int | None) -> str:
     """Format a 2D grid or a 1D axis-point count."""
     if width is None:
         return ""
-    return f"{width}x{height}" if height else f"1D-{width}"
+    return f"{width}x{height}" if height is not None and height != 0 else f"1D-{width}"
 
 
-def scaling(r):
+def scaling(r: Mapping[str, object]) -> str:
     """Format scaling on one line using its own confidence, not map confidence."""
-    if not r["scale_expr"] or r["scale_expr"].strip() == "x":
+    scale_expr = str(r["scale_expr"] or "")
+    if not scale_expr or scale_expr.strip() == "x":
         return ""
-    return f"{r['scale_expr']} {r['units']}" + (f" [{r['scale_conf']}]" if r["scale_conf"] else "")
+    scale_conf = r["scale_conf"]
+    return f"{scale_expr} {r['units']}" + (f" [{scale_conf}]" if scale_conf else "")
 
 
-def project(rows):
-    out = []
+def _sorted_strings(value: object) -> str:
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return ";".join(sorted(str(item) for item in value))
+    return ""
+
+
+def project(rows: Iterable[Mapping[str, Any]]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
     for r in rows:
         priority, context = diagnostic_context.summarize(r.get("diagnostic_bindings", []))
         out.append(
             {
-                "table": r["table"],
-                "family": r["family"],
-                "via": ";".join(sorted(r["via"])),
-                "kernel": ";".join(sorted(r["kernel"])),
+                "table": str(r["table"]),
+                "family": str(r["family"]),
+                "via": _sorted_strings(r["via"]),
+                "kernel": _sorted_strings(r["kernel"]),
                 "dim": shape(r["width"], r["height"]),
-                "storagetype": r["storagetype"] or "",
+                "storagetype": str(r["storagetype"] or ""),
                 "vals": f"{r['vmin']}..{r['vmax']}",
                 "scaling": scaling(r),
-                "axis_x": ";".join(sorted(r["axis_x"])),
-                "axis_y": ";".join(sorted(r["axis_y"])),
-                "accessors": ";".join(sorted(r["accessors"])),
+                "axis_x": _sorted_strings(r["axis_x"]),
+                "axis_y": _sorted_strings(r["axis_y"]),
+                "accessors": _sorted_strings(r["accessors"]),
                 "sites": str(r["sites"]),
-                "confidence": r["confidence"],
-                "role": r["role"],
-                "semantics": r["semantics"],
+                "confidence": str(r["confidence"]),
+                "role": str(r["role"]),
+                "semantics": str(r["semantics"]),
                 "diag_priority": str(priority) if priority else "",
                 "diagnostic_context": "; ".join(context),
-                "note": r["note"],
+                "note": str(r["note"]),
             }
         )
     out.sort(
@@ -133,11 +153,12 @@ def project(rows):
     return out
 
 
-def report(out, tracker):
-    tally = {}
+def report(out: Sequence[Mapping[str, str]], tracker: Path | str) -> None:
+    tally: dict[str, int] = {}
     for r in out:
         tally[r["confidence"]] = tally.get(r["confidence"], 0) + 1
-    fam, role = {}, {}
+    fam: dict[str, int] = {}
+    role: dict[str, int] = {}
     for r in out:
         fam[r["family"]] = fam.get(r["family"], 0) + 1
         role[r["role"]] = role.get(r["role"], 0) + 1
@@ -163,7 +184,13 @@ def report(out, tracker):
             print(f"  {row['table']}: role={row['role']}, confidence={row['confidence']}; {reason}")
 
 
-def emit_tracker(rom, tracker=None, display_tracker=None, *, graph=None):
+def emit_tracker(
+    rom: str,
+    tracker: Path | str | None = None,
+    display_tracker: Path | str | None = None,
+    *,
+    graph: _GraphSession | None = None,
+) -> None:
     """Generate one canonical map ledger."""
     try:
         source_model = rom_sources.resolve(rom)
@@ -175,8 +202,9 @@ def emit_tracker(rom, tracker=None, display_tracker=None, *, graph=None):
             f"{rom} inherits annotations from {source_model.source}; "
             "its ledger is not stored in defs, so specify a temporary output.csv"
         )
-    if tracker is None:
-        tracker = os.path.join(ROOT, "defs", "registries", f"{rom}.maps.csv")
+    tracker_path = (
+        ROOT_PATH / "defs" / "registries" / f"{rom}.maps.csv" if tracker is None else Path(tracker)
+    )
 
     with reader.session() if graph is None else nullcontext(graph) as s:
         rows = [r.data() for r in s.run(QUERY, rom=rom)]
@@ -187,27 +215,34 @@ def emit_tracker(rom, tracker=None, display_tracker=None, *, graph=None):
         row["diagnostic_bindings"] = bindings.get(row["table"], [])
 
     out = project(rows)
-    with open(tracker, "w", newline="") as fh:
+    with tracker_path.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS, lineterminator="\n")
         w.writeheader()
         w.writerows(out)
-    report(out, display_tracker or tracker)
+    report(out, display_tracker or tracker_path)
 
 
-def emit_all(output_dir=None, *, check=False, graph=None):
+def emit_all(
+    output_dir: Path | str | None = None,
+    *,
+    check: bool = False,
+    graph: _GraphSession | None = None,
+) -> None:
     """Generate all canonical ledgers without partial output on render failure."""
     if check and graph is None:
         with reader.session() as transaction:
-            return emit_all(output_dir, check=True, graph=transaction)
-    output_dir = os.fspath(output_dir or os.path.join(ROOT, "defs", "registries"))
+            emit_all(output_dir, check=True, graph=transaction)
+        return
+    out_path = Path(output_dir) if output_dir is not None else ROOT_PATH / "defs" / "registries"
     sources = definition_targets.registered_sources()
     with tempfile.TemporaryDirectory(
-        prefix=".build-tracker-", dir=None if check else output_dir
+        prefix=".build-tracker-", dir=None if check else str(out_path)
     ) as stage_dir:
-        staged = []
+        stage_root = Path(stage_dir)
+        staged: list[tuple[Path, Path]] = []
         for rom in sources:
-            final_path = os.path.join(output_dir, f"{rom}.maps.csv")
-            stage_path = os.path.join(stage_dir, f"{rom}.maps.csv")
+            final_path = out_path / f"{rom}.maps.csv"
+            stage_path = stage_root / f"{rom}.maps.csv"
             emit_tracker(
                 rom,
                 tracker=stage_path,
@@ -217,17 +252,17 @@ def emit_all(output_dir=None, *, check=False, graph=None):
             staged.append((stage_path, final_path))
         if check:
             projection_check.compare(
-                {Path(path).name: Path(path).read_bytes() for path, _ in staged},
-                output_dir,
+                {path.name: path.read_bytes() for path, _ in staged},
+                str(out_path),
                 ("*.maps.csv",),
                 regenerate="make defs-generate",
             )
         else:
             for staged_path, final_path in staged:
-                os.replace(staged_path, final_path)
+                staged_path.replace(final_path)
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> None:
     args = list(sys.argv[1:] if argv is None else argv)
     check = "--check" in args
     if check:

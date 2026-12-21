@@ -7,7 +7,10 @@ import ast
 import re
 from decimal import Decimal, InvalidOperation
 from itertools import product
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
 
 SEARCH_STOP_WORDS = {
     "a",
@@ -83,15 +86,15 @@ UNIT_ALIASES = {
     "rpm": "rpm",
     "v": "v",
     "вольт": "v",
-    "об/мин": "rpm",
+    "\u043e\u0431/\u043c\u0438\u043d": "rpm",
     "°": "degc",
     "°c": "degc",
-    "°с": "degc",
+    "°\u0441": "degc",
     "°ca": "degca",
 }
 
 
-def record_dicts(result: Any) -> list[dict[str, Any]]:
+def record_dicts(result: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:
     return [dict(record) for record in result]
 
 
@@ -114,7 +117,9 @@ def clean_optional_evidence(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return rows
 
 
-def prepare_dtc_rows(rows: list[dict[str, Any]], include_detail_text: bool) -> list[dict[str, Any]]:
+def prepare_dtc_rows(
+    rows: list[dict[str, Any]], *, include_detail_text: bool
+) -> list[dict[str, Any]]:
     clean_optional_evidence(rows)
     if include_detail_text:
         return rows
@@ -145,9 +150,9 @@ def canonical_dtc_code(value: str) -> str | None:
 
 def normalized_search_phrase(value: str) -> str:
     return " ".join(
-        token
+        str(token)
         for token in re.findall(r"[a-z0-9]+", value.casefold())
-        if len(token) >= 2 and token not in SEARCH_STOP_WORDS
+        if len(str(token)) >= 2 and str(token) not in SEARCH_STOP_WORDS
     )
 
 
@@ -178,7 +183,7 @@ def dtc_search_aliases(value: str) -> list[str]:
     return list(DTC_SEARCH_ALIASES.get(normalized_search_phrase(value), ()))
 
 
-def evidence_sort_key(value: Any) -> tuple[int, str, str, int]:
+def evidence_sort_key(value: object) -> tuple[int, str, str, int]:
     if not isinstance(value, dict):
         return 99, "", "", 0
     return (
@@ -264,18 +269,40 @@ def nonnegative_int(value: str) -> int:
     return parsed
 
 
-def canonical_unit(value: Any) -> str:
+def canonical_unit(value: object) -> str:
     text = re.sub(r"\s+", "", str(value or "").strip().lower())
     return UNIT_ALIASES.get(text, text)
 
 
-def decimal_value(value: Any) -> Decimal | None:
+def decimal_value(value: object) -> Decimal | None:
     if value is None or value == "":
         return None
     try:
         return Decimal(str(value))
     except InvalidOperation:
         return None
+
+
+def _affine_binop(
+    op: ast.operator,
+    left: tuple[Decimal, Decimal],
+    right: tuple[Decimal, Decimal],
+) -> tuple[Decimal, Decimal]:
+    left_factor, left_addend = left
+    right_factor, right_addend = right
+    if isinstance(op, ast.Add):
+        return left_factor + right_factor, left_addend + right_addend
+    if isinstance(op, ast.Sub):
+        return left_factor - right_factor, left_addend - right_addend
+    if isinstance(op, ast.Mult):
+        if left_factor == 0:
+            return right_factor * left_addend, right_addend * left_addend
+        if right_factor == 0:
+            return left_factor * right_addend, left_addend * right_addend
+        raise ValueError("formula multiplies two variable expressions")
+    if isinstance(op, ast.Div) and right_factor == 0 and right_addend != 0:
+        return left_factor / right_addend, left_addend / right_addend
+    raise ValueError("formula is not affine")
 
 
 def affine_expression(node: ast.AST) -> tuple[Decimal, Decimal]:
@@ -287,32 +314,10 @@ def affine_expression(node: ast.AST) -> tuple[Decimal, Decimal]:
         return Decimal(0), Decimal(str(node.value))
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.UAdd, ast.USub)):
         factor, addend = affine_expression(node.operand)
-        if isinstance(node.op, ast.USub):
-            return -factor, -addend
-        return factor, addend
-    if not isinstance(node, ast.BinOp):
-        raise ValueError("formula is not affine")
-    left_factor, left_addend = affine_expression(node.left)
-    right_factor, right_addend = affine_expression(node.right)
-    if isinstance(node.op, ast.Add):
-        return left_factor + right_factor, left_addend + right_addend
-    if isinstance(node.op, ast.Sub):
-        return left_factor - right_factor, left_addend - right_addend
-    if isinstance(node.op, ast.Mult):
-        if left_factor == 0:
-            return (
-                right_factor * left_addend,
-                right_addend * left_addend,
-            )
-        if right_factor == 0:
-            return (
-                left_factor * right_addend,
-                left_addend * right_addend,
-            )
-        raise ValueError("formula multiplies two variable expressions")
-    if isinstance(node.op, ast.Div) and right_factor == 0 and right_addend != 0:
-        return left_factor / right_addend, left_addend / right_addend
-    raise ValueError("formula is not affine")
+        return (-factor, -addend) if isinstance(node.op, ast.USub) else (factor, addend)
+    if isinstance(node, ast.BinOp):
+        return _affine_binop(node.op, affine_expression(node.left), affine_expression(node.right))
+    raise TypeError("formula is not affine")
 
 
 def formula_interpretation(formula: str) -> tuple[Decimal, Decimal, str] | None:
@@ -334,7 +339,7 @@ def formula_interpretation(formula: str) -> tuple[Decimal, Decimal, str] | None:
     )
     try:
         factor, addend = affine_expression(ast.parse(expression, mode="eval"))
-    except (SyntaxError, ValueError, ZeroDivisionError):
+    except (SyntaxError, TypeError, ValueError, ZeroDivisionError):
         return None
     return factor, addend, unit
 

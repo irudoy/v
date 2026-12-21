@@ -1,24 +1,22 @@
-#!/usr/bin/env python3
 """Read-only queries and verified DBC export for the diagnostic Memgraph layer."""
 
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import textwrap
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
 
 from kb import instance, reader, repo
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _query_cypher import (  # noqa: E402
+from tools.diagnostics._query_cypher import (  # noqa: E402
     CAN_QUERY,
     CONFLICT_QUERY,
     COVERAGE_QUERY,
@@ -33,7 +31,7 @@ from _query_cypher import (  # noqa: E402
     SOURCE_COVERAGE_QUERY,
     STATIC_BINDING_QUERY,
 )
-from _query_semantics import (  # noqa: E402
+from tools.diagnostics._query_semantics import (  # noqa: E402
     APPLICABILITY_ORDER,
     DTC_SEARCH_ALIASES,
     SEARCH_STOP_WORDS,
@@ -65,6 +63,14 @@ from _query_semantics import (  # noqa: E402
     semantic_search_tokens,
     sort_can_evidence,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
+
+class _QuerySession(Protocol):
+    def run(self, query: str, /, **parameters: Any) -> Iterable[Mapping[str, Any]]: ...  # noqa: ANN401
+
 
 __all__ = [
     "APPLICABILITY_ORDER",
@@ -129,8 +135,9 @@ __all__ = [
 
 
 def query_dtc(
-    session: Any,
+    session: _QuerySession,
     code: str,
+    *,
     include_mentions: bool,
     include_detail_text: bool,
 ) -> list[dict[str, Any]]:
@@ -150,10 +157,10 @@ def query_dtc(
             )
         ),
     }
-    return prepare_dtc_rows([row], include_detail_text)
+    return prepare_dtc_rows([row], include_detail_text=include_detail_text)
 
 
-def render_value(value: Any) -> str:
+def render_value(value: object) -> str:
     if value is None:
         return ""
     if isinstance(value, (dict, list)):
@@ -165,7 +172,7 @@ def row_headers(rows: list[dict[str, Any]]) -> list[str]:
     return list(dict.fromkeys(key for row in rows for key in row))
 
 
-def print_scalar(label: str, value: Any, indent: str = "") -> None:
+def print_scalar(label: str, value: object, indent: str = "") -> None:
     rendered = render_value(value)
     if not rendered:
         print(f"{indent}{label}:")
@@ -186,29 +193,33 @@ def print_scalar(label: str, value: Any, indent: str = "") -> None:
             first = False
 
 
+def _print_record_field(field: str, value: object) -> None:
+    if isinstance(value, list):
+        print(f"{field}:")
+        if not value:
+            print("  []")
+            return
+        for item in value:
+            if isinstance(item, dict):
+                print("  -")
+                for nested_field, nested_value in item.items():
+                    print_scalar(str(nested_field), nested_value, "    ")
+            else:
+                print_scalar("-", item, "  ")
+    elif isinstance(value, dict):
+        print(f"{field}:")
+        for nested_field, nested_value in value.items():
+            print_scalar(str(nested_field), nested_value, "  ")
+    else:
+        print_scalar(field, value)
+
+
 def print_records(rows: list[dict[str, Any]]) -> None:
     for index, row in enumerate(rows, 1):
         if len(rows) > 1:
             print(f"[{index}]")
         for field, value in row.items():
-            if isinstance(value, list):
-                print(f"{field}:")
-                if not value:
-                    print("  []")
-                    continue
-                for item in value:
-                    if isinstance(item, dict):
-                        print("  -")
-                        for nested_field, nested_value in item.items():
-                            print_scalar(nested_field, nested_value, "    ")
-                    else:
-                        print_scalar("-", item, "  ")
-            elif isinstance(value, dict):
-                print(f"{field}:")
-                for nested_field, nested_value in value.items():
-                    print_scalar(nested_field, nested_value, "  ")
-            else:
-                print_scalar(field, value)
+            _print_record_field(field, value)
         if index != len(rows):
             print()
 
@@ -303,10 +314,9 @@ def render_dbc(rows: list[dict[str, Any]]) -> str:
         can_id = int(str(row["can_id"]), 16)
         grouped.setdefault(can_id, []).append(row)
     for can_id, signals in sorted(grouped.items()):
-        dlc = max(int(row.get("dlc") or 0) for row in signals)
         dlc = max(
-            dlc,
-            max(int(row["byte_offset"]) + (int(row["bit_length"]) + 7) // 8 for row in signals),
+            *(int(row.get("dlc") or 0) for row in signals),
+            *(int(row["byte_offset"]) + (int(row["bit_length"]) + 7) // 8 for row in signals),
         )
         lines.append(f"BO_ {can_id} FRAME_{can_id:03X}: {dlc} ECU")
         for row in signals:
@@ -315,8 +325,10 @@ def render_dbc(rows: list[dict[str, Any]]) -> str:
             length = int(row["bit_length"])
             endian = "1" if str(row.get("byte_order", "")).lower() == "little" else "0"
             sign = "-" if bool(row.get("signed")) else "+"
-            factor = float(row.get("factor") if row.get("factor") is not None else 1)
-            addend = float(row.get("addend") if row.get("addend") is not None else 0)
+            raw_factor = row.get("factor")
+            raw_addend = row.get("addend")
+            factor = 1.0 if raw_factor is None else float(raw_factor)
+            addend = 0.0 if raw_addend is None else float(raw_addend)
             unit = str(row.get("unit") or "").replace('"', "'")
             lines.append(
                 f" SG_ {name} : {start}|{length}@{endian}{sign} "
@@ -388,10 +400,125 @@ def parser() -> argparse.ArgumentParser:
     return result
 
 
+def _run_query_command(
+    session: _QuerySession, args: argparse.Namespace
+) -> list[dict[str, Any]] | None:
+    if args.command == "dtc":
+        code = canonical_dtc_code(args.code)
+        if code is None:
+            raise ValueError(f"invalid DTC code: {args.code!r}")
+        return query_dtc(
+            session,
+            code,
+            include_mentions=args.all_mentions,
+            include_detail_text=args.details,
+        )
+    if args.command == "dtc-search":
+        term = args.term.strip()
+        return record_dicts(
+            session.run(
+                DTC_SEARCH_QUERY,
+                term=term,
+                phrases=semantic_search_phrases(term),
+                aliases=dtc_search_aliases(term),
+                limit=args.limit,
+            )
+        )
+    if args.command == "monitor":
+        term = args.term.strip()
+        identifier = canonical_monitor_identifier(args.term)
+        return clean_optional_evidence(
+            record_dicts(
+                session.run(
+                    MONITOR_QUERY,
+                    term=term,
+                    identifier=identifier or "",
+                    is_identifier=identifier is not None,
+                    phrases=semantic_search_phrases(term),
+                    aliases=semantic_search_aliases(term),
+                    limit=args.limit,
+                )
+            )
+        )
+    if args.command == "can":
+        term = args.term.strip()
+        can_id = canonical_can_identifier(args.term)
+        return filter_can_evidence(
+            record_dicts(
+                session.run(
+                    CAN_QUERY,
+                    term=term,
+                    can_id=can_id or term,
+                    phrases=semantic_search_phrases(term),
+                    aliases=semantic_search_aliases(term),
+                    limit=args.limit,
+                )
+            ),
+            can_id,
+        )
+    return _run_misc_command(session, args)
+
+
+def _run_misc_command(
+    session: _QuerySession, args: argparse.Namespace
+) -> list[dict[str, Any]] | None:
+    if args.command == "operation":
+        term = args.term.strip()
+        return record_dicts(
+            session.run(
+                OPERATION_QUERY,
+                term=term,
+                kind_term=canonical_operation_kind(term),
+                phrases=semantic_search_phrases(term),
+                aliases=semantic_search_aliases(term),
+                limit=args.limit,
+            )
+        )
+    if args.command == "binding":
+        identifier = canonical_binding_identifier(args.term)
+        return record_dicts(
+            session.run(
+                STATIC_BINDING_QUERY,
+                term=args.term.strip(),
+                identifier=identifier or "",
+                is_identifier=identifier is not None,
+                rom=args.rom.strip(),
+                limit=args.limit,
+            )
+        )
+    if args.command == "coverage":
+        rows = [
+            {"section": "ROM coverage", **row} for row in record_dicts(session.run(COVERAGE_QUERY))
+        ]
+        rows.extend(
+            {"section": "Source coverage", **row}
+            for row in record_dicts(session.run(SOURCE_COVERAGE_QUERY))
+        )
+        return rows
+    if args.command == "conflicts":
+        return conflicting_interpretations(
+            record_dicts(session.run(CONFLICT_QUERY)),
+            args.limit,
+        )
+    if args.command == "export-dbc":
+        rows = record_dicts(session.run(DBC_QUERY))
+        output = args.output.expanduser().resolve()
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(render_dbc(rows), encoding="utf-8")
+        print(f"Wrote {output} with {len(rows)} hardware-verified signal bindings")
+        return None
+    raise ValueError(f"unsupported command: {args.command!r}")
+
+
+def _validate_bolt(bolt: str | None) -> None:
+    if bolt is not None and bolt != instance.uri():
+        raise ValueError("--bolt must match the configured working-tree kb instance")
+
+
 def main() -> int:
     args = parser().parse_args()
     try:
-        from neo4j.exceptions import DriverError, Neo4jError
+        from neo4j.exceptions import DriverError, Neo4jError  # noqa: PLC0415
     except ImportError:
         print(
             "neo4j package is required; run with `uv run python tools/diagnostics/query.py`",
@@ -400,113 +527,15 @@ def main() -> int:
         return 1
 
     try:
-        if args.bolt is not None and args.bolt != instance.uri():
-            raise ValueError("--bolt must match the configured working-tree kb instance")
+        _validate_bolt(args.bolt)
         with reader.session() as session:
-            if args.command == "dtc":
-                code = canonical_dtc_code(args.code)
-                if code is None:
-                    raise ValueError(f"invalid DTC code: {args.code!r}")
-                rows = query_dtc(
-                    session,
-                    code,
-                    include_mentions=args.all_mentions,
-                    include_detail_text=args.details,
-                )
-            elif args.command == "dtc-search":
-                term = args.term.strip()
-                rows = record_dicts(
-                    session.run(
-                        DTC_SEARCH_QUERY,
-                        term=term,
-                        phrases=semantic_search_phrases(term),
-                        aliases=dtc_search_aliases(term),
-                        limit=args.limit,
-                    )
-                )
-            elif args.command == "monitor":
-                term = args.term.strip()
-                identifier = canonical_monitor_identifier(args.term)
-                rows = clean_optional_evidence(
-                    record_dicts(
-                        session.run(
-                            MONITOR_QUERY,
-                            term=term,
-                            identifier=identifier or "",
-                            is_identifier=identifier is not None,
-                            phrases=semantic_search_phrases(term),
-                            aliases=semantic_search_aliases(term),
-                            limit=args.limit,
-                        )
-                    )
-                )
-            elif args.command == "can":
-                term = args.term.strip()
-                can_id = canonical_can_identifier(args.term)
-                rows = filter_can_evidence(
-                    record_dicts(
-                        session.run(
-                            CAN_QUERY,
-                            term=term,
-                            can_id=can_id or term,
-                            phrases=semantic_search_phrases(term),
-                            aliases=semantic_search_aliases(term),
-                            limit=args.limit,
-                        )
-                    ),
-                    can_id,
-                )
-            elif args.command == "operation":
-                term = args.term.strip()
-                rows = record_dicts(
-                    session.run(
-                        OPERATION_QUERY,
-                        term=term,
-                        kind_term=canonical_operation_kind(term),
-                        phrases=semantic_search_phrases(term),
-                        aliases=semantic_search_aliases(term),
-                        limit=args.limit,
-                    )
-                )
-            elif args.command == "binding":
-                identifier = canonical_binding_identifier(args.term)
-                rows = record_dicts(
-                    session.run(
-                        STATIC_BINDING_QUERY,
-                        term=args.term.strip(),
-                        identifier=identifier or "",
-                        is_identifier=identifier is not None,
-                        rom=args.rom.strip(),
-                        limit=args.limit,
-                    )
-                )
-            elif args.command == "coverage":
-                rows = [
-                    {"section": "ROM coverage", **row}
-                    for row in record_dicts(session.run(COVERAGE_QUERY))
-                ]
-                rows.extend(
-                    {"section": "Source coverage", **row}
-                    for row in record_dicts(session.run(SOURCE_COVERAGE_QUERY))
-                )
-            elif args.command == "conflicts":
-                rows = conflicting_interpretations(
-                    record_dicts(session.run(CONFLICT_QUERY)),
-                    args.limit,
-                )
-            elif args.command == "export-dbc":
-                rows = record_dicts(session.run(DBC_QUERY))
-                output = args.output.expanduser().resolve()
-                output.parent.mkdir(parents=True, exist_ok=True)
-                output.write_text(render_dbc(rows), encoding="utf-8")
-                print(f"Wrote {output} with {len(rows)} hardware-verified signal bindings")
-                return 0
-            else:
-                raise AssertionError(args.command)
+            rows = _run_query_command(session, args)
     except (DriverError, Neo4jError, OSError, ValueError, repo.KbError) as error:
         print(error, file=sys.stderr)
         return 1
 
+    if rows is None:
+        return 0
     if args.json:
         print(json.dumps(rows, ensure_ascii=False, indent=2, sort_keys=True))
     else:

@@ -1,10 +1,8 @@
-#!/usr/bin/env python3
 """Extract diagnostic inventories from a Nissan factory ESM source pack."""
 
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import subprocess
 import sys
@@ -12,11 +10,11 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _extract_esm_items import (  # noqa: E402
+from tools.diagnostics._extract_esm_items import (  # noqa: E402
     data_monitor_row_groups,
     first_column_names,
     first_column_rows,
@@ -30,7 +28,7 @@ from _extract_esm_items import (  # noqa: E402
     unit_value,
     valid_item_name,
 )
-from _extract_esm_layout import (  # noqa: E402
+from tools.diagnostics._extract_esm_layout import (  # noqa: E402
     bullet_column_positions,
     clean_semantic_value,
     first_following_cell_positions,
@@ -45,7 +43,7 @@ from _extract_esm_layout import (  # noqa: E402
     semantic_text_is_terminal,
     table_layout,
 )
-from _extract_esm_pages import (  # noqa: E402
+from tools.diagnostics._extract_esm_pages import (  # noqa: E402
     can_signals,
     canonical_ecu_key,
     carry_kind,
@@ -66,12 +64,12 @@ from _extract_esm_pages import (  # noqa: E402
     table_of_contents_page,
     title_score,
 )
-from _extract_esm_paragraphs import (  # noqa: E402
+from tools.diagnostics._extract_esm_paragraphs import (  # noqa: E402
     closest_row_group,
     semantic_column_paragraphs,
     status_reference_paragraphs,
 )
-from _extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     CAN_FIELDS,
     DATASET_ID,
     DEFAULT_PACK,
@@ -108,7 +106,7 @@ from _extract_esm_schema import (  # noqa: E402
     strip_page_sidebar,
     validate_inventory,
 )
-from _extract_esm_sections import (  # noqa: E402
+from tools.diagnostics._extract_esm_sections import (  # noqa: E402
     diagnostic_operations,
     diagnostic_parameters,
     leading_structured_section,
@@ -117,8 +115,8 @@ from _extract_esm_sections import (  # noqa: E402
     structured_section,
     structured_sections,
 )
-from _extract_esm_semantic import semantic_table_rows  # noqa: E402
-from catalog import (  # noqa: E402
+from tools.diagnostics._extract_esm_semantic import semantic_table_rows  # noqa: E402
+from tools.diagnostics.catalog import (  # noqa: E402
     REFS,
     ROOT,
     CatalogError,
@@ -240,11 +238,10 @@ __all__ = [
 
 def run_text(command: list[str]) -> str:
     try:
-        completed = subprocess.run(
+        completed = subprocess.run(  # noqa: S603
             command,
             check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             text=True,
             encoding="utf-8",
             errors="replace",
@@ -259,10 +256,10 @@ def run_text(command: list[str]) -> str:
 
 def poppler_versions() -> dict[str, str]:
     """Identify the installed PDF producers without substituting a runner."""
-    versions = {}
+    versions: dict[str, str] = {}
     for tool in ("pdftotext", "pdfinfo"):
         try:
-            result = subprocess.run(
+            result = subprocess.run(  # noqa: S603
                 [tool, "-v"],
                 check=True,
                 capture_output=True,
@@ -277,7 +274,7 @@ def poppler_versions() -> dict[str, str]:
         match = re.search(rf"(?m)^{tool} version (\S+)", result.stdout + result.stderr)
         if match is None:
             raise CatalogError(f"{tool} -v does not report its version")
-        versions[tool] = match.group(1)
+        versions[tool] = str(match.group(1))
     return versions
 
 
@@ -297,6 +294,121 @@ def pdf_pages(path: Path) -> list[str]:
     return [page.rstrip() + "\n" for page in pages]
 
 
+def _extract_document(
+    path: Path,
+    pack: SourcePack,
+    catalog: dict[str, list[dict[str, object]]],
+) -> None:
+    pages = pdf_pages(path)
+    expected_pages = pdf_page_count(path)
+    if len(pages) != expected_pages:
+        raise CatalogError(
+            f"{path}: pdftotext returned {len(pages)} pages, pdfinfo reports {expected_pages}"
+        )
+    labels = [page_label(page) for page in pages]
+    document_id = f"{pack.dataset_id}:{slug(path.stem)}"
+    catalog["documents"].append(
+        {
+            "id": document_id,
+            "dataset_id": pack.dataset_id,
+            "filename": path.name,
+            "title": path.stem,
+            "section_code": section_code(labels, path.stem),
+            "sha256": sha256_file(path),
+            "page_count": expected_pages,
+            "source_path": path.name,
+        }
+    )
+
+    all_text = "\n".join(pages)
+    fragment_count = 0
+    previous_kind = ""
+    previous_page = 0
+    for pdf_page, text in enumerate(pages, 1):
+        explicit = explicit_kinds(text)
+        page_start_kind = (
+            leading_table_kind(text, previous_kind)
+            if set(explicit) & {"data_monitor", "active_test", "work_support"}
+            else ""
+        )
+        inherited = carry_kind(previous_kind, text, pdf_page - previous_page)
+        kinds = list(explicit)
+        if inherited and inherited not in kinds:
+            kinds.insert(0, inherited)
+        if page_start_kind and page_start_kind not in kinds:
+            kinds.insert(0, page_start_kind)
+        if explicit:
+            previous_kind = kinds[-1]
+            previous_page = pdf_page
+        elif not kinds:
+            previous_kind = ""
+            previous_page = 0
+        vehicle_id = page_vehicle_id(text, pack, f"{path.name} page {pdf_page}")
+        for kind in kinds:
+            fid = fragment_id(document_id, pdf_page, kind)
+            info_match = INFOID_RE.search(text)
+            fragment: dict[str, object] = {
+                "id": fid,
+                "dataset_id": pack.dataset_id,
+                "document_id": document_id,
+                "pdf_page": pdf_page,
+                "page_label": labels[pdf_page - 1],
+                "info_id": info_match.group(1) if info_match else "",
+                "kind": kind,
+                "heading": page_heading(text),
+                "ecu_id": infer_ecu_id(path.stem, text, vehicle_id),
+                "vehicle_id": vehicle_id,
+                **({"page_start_kind": page_start_kind} if page_start_kind else {}),
+                "dtc_codes": extract_dtc_codes(text),
+                "text_sha256": sha256_text(text),
+                "text": text,
+            }
+            catalog["fragments"].append(fragment)
+            fragment_count += 1
+            parsed_dtcs = dtc_definitions(fragment)
+            parsed_parameters = diagnostic_parameters(fragment)
+            parsed_operations = diagnostic_operations(fragment)
+            parsed_signals = can_signals(fragment)
+            catalog["dtc_definitions"].extend(parsed_dtcs)
+            catalog["diagnostic_parameters"].extend(parsed_parameters)
+            catalog["diagnostic_operations"].extend(parsed_operations)
+            catalog["can_signals"].extend(parsed_signals)
+            expected_rows = kind in {
+                "dtc_index",
+                "data_monitor",
+                "active_test",
+                "work_support",
+                "can_signal_matrix",
+            }
+            parsed_count = (
+                len(parsed_dtcs)
+                + len(parsed_parameters)
+                + len(parsed_operations)
+                + len(parsed_signals)
+            )
+            if expected_rows and parsed_count == 0:
+                catalog["unparsed"].append(
+                    {
+                        "id": f"{fid}:unparsed",
+                        "dataset_id": pack.dataset_id,
+                        "document_id": document_id,
+                        "pdf_page": pdf_page,
+                        "page_label": labels[pdf_page - 1],
+                        "kind": kind,
+                        "reason": "recognized section produced no structured rows",
+                        "source_fragment_id": fid,
+                    }
+                )
+    catalog["discovery"].append(
+        {
+            "document_id": document_id,
+            **{kind: bool(pattern.search(all_text)) for kind, pattern in MENTION_PATTERNS.items()},
+            "fragments": fragment_count,
+            "dtc_tokens": len(set(extract_dtc_codes(all_text))),
+        }
+    )
+
+
 def build(
     source_root: Path,
     pack: SourcePack,
@@ -307,149 +419,30 @@ def build(
             f"{source_root}: found {len(pdfs)} PDF files, expected {pack.expected_documents}"
         )
 
-    documents = []
-    fragments = []
-    discoveries = []
-    dtcs = []
-    parameters = []
-    operations = []
-    signals = []
-    unparsed = []
-
+    catalog: dict[str, list[dict[str, object]]] = {
+        "documents": [],
+        "discovery": [],
+        "fragments": [],
+        "dtc_definitions": [],
+        "diagnostic_parameters": [],
+        "diagnostic_operations": [],
+        "can_signals": [],
+        "unparsed": [],
+    }
     for number, path in enumerate(pdfs, 1):
         print(f"[{number:02d}/{len(pdfs)}] {path.name}", flush=True)
-        pages = pdf_pages(path)
-        expected_pages = pdf_page_count(path)
-        if len(pages) != expected_pages:
-            raise CatalogError(
-                f"{path}: pdftotext returned {len(pages)} pages, pdfinfo reports {expected_pages}"
-            )
-        labels = [page_label(page) for page in pages]
-        code = section_code(labels, path.stem)
-        document_id = f"{pack.dataset_id}:{slug(path.stem)}"
-        document = {
-            "id": document_id,
-            "dataset_id": pack.dataset_id,
-            "filename": path.name,
-            "title": path.stem,
-            "section_code": code,
-            "sha256": sha256_file(path),
-            "page_count": expected_pages,
-            "source_path": path.name,
-        }
-        documents.append(document)
+        _extract_document(path, pack, catalog)
 
-        all_text = "\n".join(pages)
-        discovery = {
-            "document_id": document_id,
-            **{kind: bool(pattern.search(all_text)) for kind, pattern in MENTION_PATTERNS.items()},
-            "fragments": 0,
-            "dtc_tokens": len(set(extract_dtc_codes(all_text))),
-        }
-
-        previous_kind = ""
-        previous_page = 0
-        for pdf_page, text in enumerate(pages, 1):
-            explicit = explicit_kinds(text)
-            page_start_kind = (
-                leading_table_kind(text, previous_kind)
-                if set(explicit) & {"data_monitor", "active_test", "work_support"}
-                else ""
-            )
-            inherited = carry_kind(
-                previous_kind,
-                text,
-                pdf_page - previous_page,
-            )
-            kinds = list(explicit)
-            if inherited and inherited not in kinds:
-                kinds.insert(0, inherited)
-            if page_start_kind and page_start_kind not in kinds:
-                kinds.insert(0, page_start_kind)
-            if explicit:
-                previous_kind = kinds[-1]
-                previous_page = pdf_page
-            elif not kinds:
-                previous_kind = ""
-                previous_page = 0
-            vehicle_id = page_vehicle_id(text, pack, f"{path.name} page {pdf_page}")
-            for kind in kinds:
-                fid = fragment_id(document_id, pdf_page, kind)
-                info_match = INFOID_RE.search(text)
-                fragment = {
-                    "id": fid,
-                    "dataset_id": pack.dataset_id,
-                    "document_id": document_id,
-                    "pdf_page": pdf_page,
-                    "page_label": labels[pdf_page - 1],
-                    "info_id": info_match.group(1) if info_match else "",
-                    "kind": kind,
-                    "heading": page_heading(text),
-                    "ecu_id": infer_ecu_id(path.stem, text, vehicle_id),
-                    "vehicle_id": vehicle_id,
-                    **({"page_start_kind": page_start_kind} if page_start_kind else {}),
-                    "dtc_codes": extract_dtc_codes(text),
-                    "text_sha256": sha256_text(text),
-                    "text": text,
-                }
-                fragments.append(fragment)
-                discovery["fragments"] += 1
-                dtcs.extend(dtc_definitions(fragment))
-                parsed_parameters = diagnostic_parameters(fragment)
-                parameters.extend(parsed_parameters)
-                parsed_operations = diagnostic_operations(fragment)
-                operations.extend(parsed_operations)
-                parsed_signals = can_signals(fragment)
-                signals.extend(parsed_signals)
-
-                expected_rows = kind in {
-                    "dtc_index",
-                    "data_monitor",
-                    "active_test",
-                    "work_support",
-                    "can_signal_matrix",
-                }
-                parsed_count = (
-                    len(dtc_definitions(fragment))
-                    + len(parsed_parameters)
-                    + len(parsed_operations)
-                    + len(parsed_signals)
-                )
-                if expected_rows and parsed_count == 0:
-                    unparsed.append(
-                        {
-                            "id": f"{fid}:unparsed",
-                            "dataset_id": pack.dataset_id,
-                            "document_id": document_id,
-                            "pdf_page": pdf_page,
-                            "page_label": labels[pdf_page - 1],
-                            "kind": kind,
-                            "reason": "recognized section produced no structured rows",
-                            "source_fragment_id": fid,
-                        }
-                    )
-        discoveries.append(discovery)
-
-    for rows, fields in (
-        (documents, ("id",)),
-        (fragments, ("id",)),
-        (dtcs, ("id",)),
-        (parameters, ("id",)),
-        (operations, ("id",)),
-        (signals, ("id",)),
-        (unparsed, ("id",)),
+    for key in (
+        "documents",
+        "fragments",
+        "dtc_definitions",
+        "diagnostic_parameters",
+        "diagnostic_operations",
+        "can_signals",
+        "unparsed",
     ):
-        require_unique(rows, fields)
-    catalog = {
-        "documents": documents,
-        "discovery": discoveries,
-        "fragments": fragments,
-        "dtc_definitions": dtcs,
-        "diagnostic_parameters": parameters,
-        "diagnostic_operations": operations,
-        "can_signals": signals,
-        "unparsed": unparsed,
-    }
+        require_unique(catalog[key], ("id",))
     validate_inventory(pack, catalog)
     return catalog
 

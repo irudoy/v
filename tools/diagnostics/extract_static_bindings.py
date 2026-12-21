@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Build a review-only SID 0x22 firmware-binding candidate worklist.
 
 The extractor joins three exact artifacts:
@@ -20,16 +19,18 @@ import csv
 import re
 import sys
 from collections import defaultdict
-from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-sys.path.insert(0, str(ROOT / "tools" / "memgraph"))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
-import rom_sources  # noqa: E402
-from ingest_diagnostics import collect_projection, load_catalog  # noqa: E402
+from tools import rom_sources  # noqa: E402
+from tools.memgraph.ingest_diagnostics import collect_projection, load_catalog  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 REF_FIELDS = ["func_addr", "site", "source_kind", "literal_addr", "value_hex"]
 XREF_FIELDS = ["func_addr", "periph_addr", "kind"]
@@ -71,7 +72,7 @@ def read_csv(path: Path, fields: list[str]) -> list[dict[str, str]]:
         return list(reader)
 
 
-def request_did(value: Any) -> tuple[str, str] | None:
+def request_did(value: object) -> tuple[str, str] | None:
     compact = re.sub(r"(?i)0x", "", str(value or "").strip())
     compact = re.sub(r"[\s,_:-]+", "", compact).lower()
     if len(compact) < 6 or not compact.startswith("22") or not re.fullmatch(r"[0-9a-f]+", compact):
@@ -187,20 +188,20 @@ def build_candidates(
             status = "single-function-ram-hint"
         else:
             status = "unresolved"
-        for definition in definitions[did]:
-            candidates.append(
-                {
-                    **definition,
-                    "func_addr": ref["func_addr"],
-                    "site": ref["site"],
-                    "source_kind": ref["source_kind"],
-                    "literal_addr": ref["literal_addr"],
-                    "function_did_count": function_did_count,
-                    "ram_candidates": ";".join(addresses),
-                    "ram_candidate_count": len(addresses),
-                    "status": status,
-                }
-            )
+        candidates.extend(
+            {
+                **definition,
+                "func_addr": ref["func_addr"],
+                "site": ref["site"],
+                "source_kind": ref["source_kind"],
+                "literal_addr": ref["literal_addr"],
+                "function_did_count": function_did_count,
+                "ram_candidates": ";".join(addresses),
+                "ram_candidate_count": len(addresses),
+                "status": status,
+            }
+            for definition in definitions[did]
+        )
     unique = {
         tuple(str(row.get(field, "")) for field in CANDIDATE_FIELDS): row for row in candidates
     }

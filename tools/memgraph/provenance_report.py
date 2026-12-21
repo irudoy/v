@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only audit of weakest links and reverse impact in Memgraph.
 
 Invocation:
@@ -9,16 +8,21 @@ Invocation:
       impact JK08A Map 0001495a structural
 """
 
+from __future__ import annotations
+
 import argparse
-import os
 import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
 
 from kb import reader
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import rom_sources
-from load_code import (
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools import rom_sources  # noqa: E402
+from tools.memgraph.load_code import (  # noqa: E402
     AXIS_FIELDS,
     FUNC_FIELDS,
     MAP_FIELDS,
@@ -31,9 +35,12 @@ from load_code import (
     resolve_dependencies,
     source_claims,
 )
-from provenance import (
+from tools.memgraph.provenance import (  # noqa: E402
     STRUCTURAL,
     ClaimKey,
+    Dependency,
+    ProjectionDiff,
+    ProjectionKey,
     ProvenanceError,
     StructuralKey,
     analyze_claims,
@@ -42,19 +49,34 @@ from provenance import (
     reverse_impact,
 )
 
+if TYPE_CHECKING:
+    from collections import Counter
+    from collections.abc import Iterable, Mapping, Sequence
 
-def read_source_claims(rom):
+
+class _Runner(Protocol):
+    def run(self, query: str, /, **params: Any) -> Any: ...  # noqa: ANN401
+
+
+def _materialize_str_rows(
+    model: rom_sources.SourceModel, label: str, rows: Sequence[Mapping[str, str]]
+) -> list[dict[str, str]]:
+    return [
+        {key: str(value) for key, value in row.items()}
+        for row in rom_sources.materialize_rows(model, label, rows)
+    ]
+
+
+def read_source_claims(
+    rom: str,
+) -> tuple[rom_sources.SourceModel, list[dict[str, Any]], dict[str, list[dict[str, str]]]]:
     model = rom_sources.resolve(rom)
     rom_sources.verify_image_binding(model)
     paths = rom_sources.definition_paths(model)
-    funcs = read_rows(paths["Func"], FUNC_FIELDS)
-    vars_ = read_rows(paths["Reg"], VAR_FIELDS)
-    maps = read_rows(paths["Map"], MAP_FIELDS)
-    axes = read_rows(paths["Axis"], AXIS_FIELDS)
-    funcs = rom_sources.materialize_rows(model, "Func", funcs)
-    vars_ = rom_sources.materialize_rows(model, "Reg", vars_)
-    maps = rom_sources.materialize_rows(model, "Map", maps)
-    axes = rom_sources.materialize_rows(model, "Axis", axes)
+    funcs = _materialize_str_rows(model, "Func", read_rows(paths["Func"], FUNC_FIELDS))
+    vars_ = _materialize_str_rows(model, "Reg", read_rows(paths["Reg"], VAR_FIELDS))
+    maps = _materialize_str_rows(model, "Map", read_rows(paths["Map"], MAP_FIELDS))
+    axes = _materialize_str_rows(model, "Axis", read_rows(paths["Axis"], AXIS_FIELDS))
     check_func_contracts(funcs, paths["Func"])
     sources = {
         "Func": funcs,
@@ -66,7 +88,7 @@ def read_source_claims(rom):
     return model, claims, sources
 
 
-def check_graph_source_model(session, model):
+def check_graph_source_model(session: _Runner, model: rom_sources.SourceModel) -> None:
     row = session.run(
         """
         MATCH (r:Rom {id:$rom})
@@ -137,14 +159,23 @@ def check_graph_source_model(session, model):
         )
 
 
-def load_claim_graph(session, rom):
+def load_claim_graph(
+    session: _Runner, rom: str
+) -> tuple[
+    rom_sources.SourceModel,
+    dict[ClaimKey, str],
+    list[Dependency],
+    set[ClaimKey],
+    list[str],
+    ProjectionDiff[ProjectionKey],
+]:
     model, claims, sources = read_source_claims(rom)
     check_graph_source_model(session, model)
     row = session.run(
         "MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom) RETURN c.id AS code_rom",
         rom=rom,
     ).single()
-    code_rom = row["code_rom"] if row is not None else rom
+    code_rom = str(row["code_rom"]) if row is not None else rom
     for label, rows in sources.items():
         check_source_claim_properties(session, rom, label, rows, code_rom=code_rom)
     dependencies, gaps, levels, grounded = resolve_dependencies(
@@ -155,11 +186,11 @@ def load_claim_graph(session, rom):
     return model, levels, dependencies, grounded, gaps, projection
 
 
-def projection_count(counter):
+def projection_count(counter: Counter[ProjectionKey]) -> int:
     return sum(counter.values())
 
 
-def print_projection(projection, gaps):
+def print_projection(projection: ProjectionDiff[ProjectionKey], gaps: Sequence[str]) -> None:
     print(
         "RESTS_ON projection: "
         f"missing={projection_count(projection.missing)}, "
@@ -180,7 +211,15 @@ def print_projection(projection, gaps):
         print(f"  unresolved: {gap}")
 
 
-def audit(levels, dependencies, grounded, gaps, projection, strict=False):
+def audit(  # noqa: PLR0913
+    levels: Mapping[ClaimKey, str],
+    dependencies: Sequence[Dependency],
+    grounded: Iterable[ClaimKey],
+    gaps: Sequence[str],
+    projection: ProjectionDiff[ProjectionKey],
+    *,
+    strict: bool = False,
+) -> int:
     analysis = analyze_claims(levels, dependencies, grounded)
     code = {claim for claim, level in levels.items() if level in ("code", "silicon")}
     below = {
@@ -208,14 +247,20 @@ def audit(levels, dependencies, grounded, gaps, projection, strict=False):
     return 1 if projection_bad or (strict and confidence_bad) else 0
 
 
-def require_current_projection(projection, gaps):
+def require_current_projection(
+    projection: ProjectionDiff[ProjectionKey], gaps: Sequence[str]
+) -> None:
     if projection.clean and not gaps:
         return
     raise ProvenanceError("RESTS_ON projection does not match CSV; run a complete ingest first")
 
 
-def weakest(levels, dependencies, grounded, rom, label, addr, prop):
-    claim = ClaimKey(rom, label, addr, prop)
+def weakest(
+    levels: Mapping[ClaimKey, str],
+    dependencies: Sequence[Dependency],
+    grounded: Iterable[ClaimKey],
+    claim: ClaimKey,
+) -> int:
     if claim not in levels:
         raise ProvenanceError(f"claim {claim.short()} not found")
     analysis = analyze_claims(levels, dependencies, grounded)
@@ -230,20 +275,20 @@ def weakest(levels, dependencies, grounded, rom, label, addr, prop):
     return 0
 
 
-def impact(dependencies, rom, label, addr, prop):
-    changed = (
+def impact(dependencies: Sequence[Dependency], rom: str, label: str, addr: str, prop: str) -> int:
+    changed: ClaimKey | StructuralKey = (
         StructuralKey(rom, label, addr) if prop == STRUCTURAL else ClaimKey(rom, label, addr, prop)
     )
     affected = reverse_impact(changed, dependencies)
     print(f"change to {changed.short()}: {len(affected) - 1} dependent claims")
-    for claim, depth in sorted(affected.items(), key=lambda item: (item[1], item[0])):
+    for claim, depth in sorted(affected.items(), key=lambda item: (item[1], item[0].short())):
         if claim == changed:
             continue
         print(f"  depth={depth} {claim.short()}")
     return 0
 
 
-def parser():
+def parser() -> argparse.ArgumentParser:
     out = argparse.ArgumentParser(description=__doc__)
     sub = out.add_subparsers(dest="command", required=True)
     audit_parser = sub.add_parser("audit")
@@ -258,7 +303,7 @@ def parser():
     return out
 
 
-def main():
+def main() -> int:
     args = parser().parse_args()
     try:
         with reader.session() as session:
@@ -266,17 +311,14 @@ def main():
         model, levels, dependencies, grounded, gaps, projection = graph
         print(f"annotation source={model.source}, mode={model.kind}, value image={model.target}")
         if args.command == "audit":
-            return audit(levels, dependencies, grounded, gaps, projection, args.strict)
+            return audit(levels, dependencies, grounded, gaps, projection, strict=args.strict)
         require_current_projection(projection, gaps)
         if args.command == "weakest":
             return weakest(
                 levels,
                 dependencies,
                 grounded,
-                args.rom,
-                args.label,
-                args.addr,
-                args.prop,
+                ClaimKey(args.rom, args.label, args.addr, args.prop),
             )
         return impact(dependencies, args.rom, args.label, args.addr, args.prop)
     except ProvenanceError as error:

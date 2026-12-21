@@ -3,7 +3,7 @@ import json
 import sys
 import tempfile
 import unittest
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest import mock
 
@@ -183,7 +183,9 @@ class RunBackupTest(unittest.TestCase):
             self.assertEqual(result, 0)
             remote.assert_not_called()
             create.assert_called_once_with(config, NOW, forced=True)
-            self.assertEqual(backup.read_state(state_path).bundle, "forced")
+            state = backup.read_state(state_path)
+            assert state is not None
+            self.assertEqual(state.bundle, "forced")
 
     def test_parser_accepts_force_mode(self):
         args = backup.parser().parse_args(["--force"])
@@ -259,6 +261,7 @@ class RemoteStateTest(unittest.TestCase):
                 encoding="utf-8",
             )
             state = backup.latest_remote_state(root)
+        assert state is not None
         self.assertEqual(state.bundle, "newer")
         self.assertEqual(
             state.created_at,

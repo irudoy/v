@@ -93,10 +93,9 @@ def references(data, target):
     """Return the direct BRA/BSR branches and longword pointers to target."""
     found = []
     for address in range(0, len(data) - 1, 2):
-        if u16(data, address) >> 12 in (0xA, 0xB):
-            if branch_target(data, address) == target:
-                kind = "bsr" if u16(data, address) >> 12 == 0xB else "bra"
-                found.append((kind, address))
+        if u16(data, address) >> 12 in (0xA, 0xB) and branch_target(data, address) == target:
+            kind = "bsr" if u16(data, address) >> 12 == 0xB else "bra"
+            found.append((kind, address))
         if address + 4 <= len(data) and u32(data, address) == target:
             found.append(("pointer", address))
     return found

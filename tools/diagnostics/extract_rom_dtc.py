@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Extract complete DTC descriptor catalogs from configured stock ROMs."""
 
 from __future__ import annotations
@@ -9,8 +8,13 @@ import json
 import sys
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from catalog import (
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools.diagnostics.catalog import (  # noqa: E402
     REFS,
     ROM_IMAGES,
     ROOT,
@@ -21,7 +25,10 @@ from catalog import (
     write_csv,
     write_jsonl,
 )
-from check_projection import check as check_projection
+from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 DEFAULT_LAYOUTS = REFS / "rom-dtc" / "layouts.toml"
 DEFAULT_OUTPUT = REFS / "rom-dtc" / "rom_dtc_descriptors.csv"
@@ -66,6 +73,12 @@ def rom_registry() -> dict[str, dict[str, str]]:
     return {row["rom"]: row for row in rows if row["rom"]}
 
 
+def _int_value(value: object, context: str) -> int:
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise CatalogError(f"{context}: expected integer value, got {value!r}")
+    return value
+
+
 def load_layouts(path: Path) -> tuple[str, list[dict[str, object]]]:
     with path.open("rb") as source:
         raw = tomllib.load(source)
@@ -73,11 +86,16 @@ def load_layouts(path: Path) -> tuple[str, list[dict[str, object]]]:
     layouts = raw.get("layout", [])
     if not dataset_id or not isinstance(layouts, list) or not layouts:
         raise CatalogError(f"{path}: dataset_id and at least one [[layout]] are required")
-    return dataset_id, layouts
+    parsed: list[dict[str, object]] = []
+    for item in layouts:
+        if not isinstance(item, dict):
+            raise CatalogError(f"{path}: layout entry must be a TOML table")
+        parsed.append({str(key): value for key, value in item.items()})
+    return dataset_id, parsed
 
 
 def extract_one(
-    layout: dict[str, object],
+    layout: Mapping[str, object],
     dataset_id: str,
     registry: dict[str, dict[str, str]],
 ) -> list[dict[str, object]]:
@@ -91,14 +109,14 @@ def extract_one(
         raise CatalogError(f"{image_path}: SHA-256 {actual_sha}, expected {registry_row['sha256']}")
     data = image_path.read_bytes()
 
-    start = int(layout["descriptor_start"])
-    record_size = int(layout["record_size"])
-    count = int(layout["count"])
-    code_offset = int(layout["code_offset"])
-    pointer_start = int(layout["pointer_start"])
-    pointer_size = int(layout.get("pointer_size", 4))
-    attribute_size = int(layout.get("attribute_size", 2))
-    expected_unique = int(layout["expected_unique"])
+    start = _int_value(layout["descriptor_start"], f"{rom}.descriptor_start")
+    record_size = _int_value(layout["record_size"], f"{rom}.record_size")
+    count = _int_value(layout["count"], f"{rom}.count")
+    code_offset = _int_value(layout["code_offset"], f"{rom}.code_offset")
+    pointer_start = _int_value(layout["pointer_start"], f"{rom}.pointer_start")
+    pointer_size = _int_value(layout.get("pointer_size", 4), f"{rom}.pointer_size")
+    attribute_size = _int_value(layout.get("attribute_size", 2), f"{rom}.attribute_size")
+    expected_unique = _int_value(layout["expected_unique"], f"{rom}.expected_unique")
 
     descriptor_end = start + record_size * count
     pointer_end = pointer_start + pointer_size * count
@@ -107,7 +125,7 @@ def extract_one(
     if not 0 <= code_offset <= record_size - 2:
         raise CatalogError(f"{rom}: code_offset is outside a descriptor")
 
-    rows = []
+    rows: list[dict[str, object]] = []
     for index in range(count):
         record_addr = start + index * record_size
         record = data[record_addr : record_addr + record_size]
@@ -148,11 +166,11 @@ def extract_one(
 def build(layout_path: Path = DEFAULT_LAYOUTS) -> list[dict[str, object]]:
     dataset_id, layouts = load_layouts(layout_path)
     registry = rom_registry()
-    rows = []
+    rows: list[dict[str, object]] = []
     for layout in layouts:
         rows.extend(extract_one(layout, dataset_id, registry))
     require_unique(rows, ("id",))
-    return sorted(rows, key=lambda row: (str(row["rom"]), int(row["index"])))
+    return sorted(rows, key=lambda row: (str(row["rom"]), _int_value(row["index"], "index")))
 
 
 def source_projection(

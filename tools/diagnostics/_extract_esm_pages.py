@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
 from collections import defaultdict
-from collections.abc import Iterable
+from pathlib import Path
+from typing import TYPE_CHECKING
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     ECU_LABEL_ALIASES,
     HEADER_NAMES,
     KIND_PATTERNS,
@@ -20,13 +20,16 @@ from _extract_esm_schema import (  # noqa: E402
     VEHICLE_ID,
     join_table_text,
 )
-from catalog import extract_dtc_codes, keyed_slug, slug  # noqa: E402
+from tools.diagnostics.catalog import extract_dtc_codes, keyed_slug, slug  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
 
 
 def page_label(text: str) -> str:
     tail = "\n".join(text.splitlines()[-30:])
     labels = PAGE_LABEL_RE.findall(tail)
-    return labels[-1] if labels else ""
+    return str(labels[-1]) if labels else ""
 
 
 def section_code(labels: Iterable[str], fallback: str) -> str:
@@ -94,9 +97,12 @@ def carry_kind(previous: str, text: str, distance: int) -> str:
         marker = "TEST ITEM" if previous == "active_test" else "WORK ITEM"
         if marker in text.upper():
             return previous
-    if previous == "can_signal_matrix" and distance <= 3:
-        if "Signal name/Connecting unit" in text or route_character_count(text) >= 8:
-            return previous
+    if (
+        previous == "can_signal_matrix"
+        and distance <= 3
+        and ("Signal name/Connecting unit" in text or route_character_count(text) >= 8)
+    ):
+        return previous
     return ""
 
 
@@ -107,11 +113,7 @@ def fragment_id(document_id: str, pdf_page: int, kind: str) -> str:
 def canonical_ecu_key(name: str) -> str:
     normalized = re.sub(r"\s+", " ", name.strip()).upper()
     for label, key in ECU_LABEL_ALIASES:
-        if (
-            normalized == label
-            or normalized.startswith(f"{label} ")
-            or normalized.startswith(f"{label}-")
-        ):
+        if normalized == label or normalized.startswith((f"{label} ", f"{label}-")):
             return key
     return slug(name)
 
@@ -188,7 +190,7 @@ def parse_dtc_title(line: str, code: str) -> tuple[str, str]:
             re.IGNORECASE,
         )
         if prefixed:
-            candidate = prefixed.group(1).strip()
+            candidate = str(prefixed.group(1)).strip()
         upper = candidate.upper()
         if (
             not candidate
@@ -201,14 +203,14 @@ def parse_dtc_title(line: str, code: str) -> tuple[str, str]:
             or set(candidate) <= {"-", "\u2014", "\u00d7", " ", "/"}
         ):
             continue
-        return native, candidate[:120].rstrip()
+        return native, str(candidate[:120].rstrip())
     return native, ""
 
 
 def dtc_first_column_text(line: str) -> str:
     if len(line) - len(line.lstrip()) >= 40:
         return ""
-    return re.split(r"\s{2,}", line.strip(), maxsplit=1)[0].strip()
+    return str(re.split(r"\s{2,}", line.strip(), maxsplit=1)[0]).strip()
 
 
 def previous_dtc_title(lines: list[str], index: int) -> str:
@@ -301,11 +303,55 @@ def title_score(title: str) -> tuple[int, int]:
     return (letters + words * 2, min(len(title), 120))
 
 
-def dtc_definitions(fragment: dict[str, object]) -> list[dict[str, object]]:
+def _collect_dtc_code_candidates(
+    lines: list[str],
+    line_index: int,
+    code: str,
+    *,
+    flags: tuple[bool, bool, bool],
+) -> list[tuple[str, str]]:
+    starts_with_code, is_suffix, srs_layout = flags
+    line = lines[line_index]
+    native, title = parse_dtc_title(line, code)
+    if is_suffix and not starts_with_code:
+        title = ""
+    code_position = line.upper().find(code)
+    before = line[:code_position].strip() if code_position >= 0 else ""
+    before_chunks = [
+        re.sub(r"\s+", " ", chunk.strip()) for chunk in re.split(r"\s{2,}", before) if chunk.strip()
+    ]
+    found: list[tuple[str, str]] = []
+    if before_chunks:
+        candidate = before_chunks[-1].lstrip("•*- ").rstrip("[ ").strip()
+        if not re.fullmatch(r"\d+(?:-\d+)?", candidate) and not re.fullmatch(
+            r"\[?[PBCU][0-9A-F]{4}\s*(?:-|TO)\s*(?:[PBCU])?[0-9A-F]{4}\]?",
+            candidate,
+            re.IGNORECASE,
+        ):
+            found.append((native, candidate))
+    if is_suffix and before:
+        candidate = re.sub(r"\s+", " ", before).lstrip("•*- ").rstrip("[ ").strip()
+        if candidate:
+            found.append((native, candidate[:120]))
+    found.append((native, title))
+    qualifier = (
+        previous_dtc_qualifier(lines, line_index) or next_dtc_qualifier(lines, line_index)
+        if starts_with_code
+        else ""
+    )
+    if starts_with_code and (title_score(title)[0] < 0 or (srs_layout and qualifier)):
+        previous = previous_dtc_title(lines, line_index)
+        if previous:
+            if qualifier:
+                previous = f"{previous} {qualifier}"
+            found.append((native, previous))
+    return found
+
+
+def dtc_definitions(fragment: Mapping[str, object]) -> list[dict[str, object]]:
     if fragment["kind"] != "dtc_index":
         return []
-    text = str(fragment["text"])
-    lines = text.splitlines()
+    lines = str(fragment["text"]).splitlines()
     headings = [
         index
         for index, line in enumerate(lines)
@@ -316,65 +362,29 @@ def dtc_definitions(fragment: dict[str, object]) -> list[dict[str, object]]:
     srs_layout = "srs-airbag-control-system" in str(fragment["id"])
     candidates: defaultdict[str, list[tuple[str, str]]] = defaultdict(list)
     for line_index, line in enumerate(lines):
-        line_codes = extract_dtc_codes(line)
-        line_codes = [code for code in line_codes if code != "P0000"]
+        line_codes = [code for code in extract_dtc_codes(line) if code != "P0000"]
         if not line_codes:
             continue
-        stripped = line.lstrip()
-        starts_with_code = re.match(
-            r"^(?:\[|[-*\u2014]\s*)?[PBCU][0-9A-F]{4}\b",
-            stripped,
-            re.IGNORECASE,
+        starts_with_code = bool(
+            re.match(r"^(?:\[|[-*\u2014]\s*)?[PBCU][0-9A-F]{4}\b", line.lstrip(), re.IGNORECASE)
         )
         suffix_codes = {
             match.group(1).upper()
-            for match in re.finditer(
-                r"\[([PBCU][0-9A-F]{4})\]",
-                line,
-                re.IGNORECASE,
-            )
+            for match in re.finditer(r"\[([PBCU][0-9A-F]{4})\]", line, re.IGNORECASE)
         }
         if not starts_with_code and not suffix_codes:
             continue
         for code in line_codes:
-            native, title = parse_dtc_title(line, code)
-            if code in suffix_codes and not starts_with_code:
-                title = ""
-            code_position = line.upper().find(code)
-            before = line[:code_position].strip() if code_position >= 0 else ""
-            before_chunks = [
-                re.sub(r"\s+", " ", chunk.strip())
-                for chunk in re.split(r"\s{2,}", before)
-                if chunk.strip()
-            ]
-            if before_chunks:
-                candidate = before_chunks[-1].lstrip("•*- ").rstrip("[ ").strip()
-                if not re.fullmatch(r"\d+(?:-\d+)?", candidate) and not re.fullmatch(
-                    r"\[?[PBCU][0-9A-F]{4}\s*(?:-|TO)\s*"
-                    r"(?:[PBCU])?[0-9A-F]{4}\]?",
-                    candidate,
-                    re.IGNORECASE,
-                ):
-                    candidates[code].append((native, candidate))
-            if code in suffix_codes and before:
-                candidate = re.sub(r"\s+", " ", before).lstrip("•*- ").rstrip("[ ").strip()
-                if candidate:
-                    candidates[code].append((native, candidate[:120]))
-            candidates[code].append((native, title))
-            if starts_with_code:
-                qualifier = previous_dtc_qualifier(lines, line_index) or next_dtc_qualifier(
-                    lines, line_index
+            candidates[code].extend(
+                _collect_dtc_code_candidates(
+                    lines,
+                    line_index,
+                    code,
+                    flags=(starts_with_code, code in suffix_codes, srs_layout),
                 )
-            else:
-                qualifier = ""
-            if starts_with_code and (title_score(title)[0] < 0 or (srs_layout and qualifier)):
-                previous = previous_dtc_title(lines, line_index)
-                if previous:
-                    if qualifier:
-                        previous = f"{previous} {qualifier}"
-                    candidates[code].append((native, previous))
+            )
 
-    rows = []
+    rows: list[dict[str, object]] = []
     for code, choices in sorted(candidates.items()):
         native, title = max(choices, key=lambda item: title_score(item[1]))
         rows.append(
@@ -412,7 +422,7 @@ def header_positions(lines: list[str]) -> list[tuple[str, int]]:
     )
     positions: dict[str, int] = {}
     for line in lines:
-        if "ECM" not in line and not (line.strip() == "AV"):
+        if "ECM" not in line and line.strip() != "AV":
             continue
         for name in order:
             match = re.search(rf"(?<!\S){re.escape(name)}(?!\S)", line)
@@ -421,19 +431,21 @@ def header_positions(lines: list[str]) -> list[tuple[str, int]]:
     return [(name, positions[name]) for name in order if name in positions]
 
 
-def can_signals(fragment: dict[str, object]) -> list[dict[str, object]]:
-    if fragment["kind"] != "can_signal_matrix":
-        return []
-    lines = str(fragment["text"]).splitlines()
-    positions = header_positions(lines[:35])
-    if len(positions) < 6:
-        return []
-    try:
-        matrix_start = next(
-            index for index, line in enumerate(lines) if "Signal name/Connecting unit" in line
-        )
-    except StopIteration:
-        return []
+def _extract_can_routes(line: str, positions: list[tuple[str, int]]) -> dict[str, str]:
+    routes: dict[str, str] = {}
+    for name, position in positions:
+        window = line[max(0, position - 1) : position + max(2, len(name))]
+        match = re.search(r"(?<![A-Z])([TR])(?![A-Z])", window)
+        if match:
+            routes[name] = match.group(1)
+    return routes
+
+
+def _collect_can_matrix_rows(
+    lines: list[str],
+    matrix_start: int,
+    positions: list[tuple[str, int]],
+) -> dict[str, dict[str, set[str]]]:
     boundary = min(position for _name, position in positions)
     current = ""
     rows: dict[str, dict[str, set[str]]] = {}
@@ -442,50 +454,57 @@ def can_signals(fragment: dict[str, object]) -> list[dict[str, object]]:
         if line.lstrip().startswith("Revision:"):
             break
         left = re.sub(r"\s+", " ", line[:boundary].strip())
-        routes = {}
-        for name, position in positions:
-            window = line[max(0, position - 1) : position + max(2, len(name))]
-            match = re.search(r"(?<![A-Z])([TR])(?![A-Z])", window)
-            if match:
-                routes[name] = match.group(1)
+        routes = _extract_can_routes(line, positions)
         if left and "Signal name/Connecting unit" not in left:
             if not routes and not left.lower().endswith(("signal", "signal*")):
                 if len(left) <= 50 and any(character.islower() for character in left):
                     pending = f"{pending} {left}".strip()
                 continue
-            current = f"{pending} {left}".strip()
+            current = f"{pending} {left}".strip().rstrip("*").strip()
             pending = ""
-            current = current.rstrip("*").strip()
         if not current or not routes:
             continue
         entry = rows.setdefault(current, {"transmitters": set(), "receivers": set()})
         for ecu, direction in routes.items():
-            target = "transmitters" if direction == "T" else "receivers"
-            entry[target].add(ecu)
+            entry["transmitters" if direction == "T" else "receivers"].add(ecu)
+    return rows
 
-    result = []
-    for name, routes in sorted(rows.items()):
-        result.append(
-            {
-                "id": f"{fragment['id']}:{keyed_slug(name)}",
-                "dataset_id": fragment["dataset_id"],
-                "name": name,
-                "vehicle_id": fragment["vehicle_id"],
-                "bus": "v36-primary-can",
-                "transmitters": sorted(routes["transmitters"]),
-                "receivers": sorted(routes["receivers"]),
-                "can_id": "",
-                "dlc": "",
-                "period_ms": "",
-                "start_bit": "",
-                "bit_length": "",
-                "byte_order": "",
-                "signed": "",
-                "factor": "",
-                "addend": "",
-                "unit": "",
-                "binding_status": "unknown",
-                "source_fragment_id": fragment["id"],
-            }
-        )
-    return result
+
+def can_signals(fragment: Mapping[str, object]) -> list[dict[str, object]]:
+    if fragment["kind"] != "can_signal_matrix":
+        return []
+    lines = str(fragment["text"]).splitlines()
+    positions = header_positions(lines[:35])
+    if len(positions) < 6:
+        return []
+    matrix_start = next(
+        (index for index, line in enumerate(lines) if "Signal name/Connecting unit" in line),
+        -1,
+    )
+    if matrix_start < 0:
+        return []
+    rows = _collect_can_matrix_rows(lines, matrix_start, positions)
+    return [
+        {
+            "id": f"{fragment['id']}:{keyed_slug(name)}",
+            "dataset_id": fragment["dataset_id"],
+            "name": name,
+            "vehicle_id": fragment["vehicle_id"],
+            "bus": "v36-primary-can",
+            "transmitters": sorted(routes["transmitters"]),
+            "receivers": sorted(routes["receivers"]),
+            "can_id": "",
+            "dlc": "",
+            "period_ms": "",
+            "start_bit": "",
+            "bit_length": "",
+            "byte_order": "",
+            "signed": "",
+            "factor": "",
+            "addend": "",
+            "unit": "",
+            "binding_status": "unknown",
+            "source_fragment_id": fragment["id"],
+        }
+        for name, routes in sorted(rows.items())
+    ]

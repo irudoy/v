@@ -1,15 +1,19 @@
-#!/usr/bin/env python3
 """Normalize pinned obd2tools Nissan SID 0x22 definitions without executing them."""
 
 from __future__ import annotations
 
 import argparse
 import ast
+import operator
 import sys
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from catalog import (
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools.diagnostics.catalog import (  # noqa: E402
     REFS,
     ROOT,
     CatalogError,
@@ -23,7 +27,10 @@ from catalog import (
     write_csv,
     write_jsonl,
 )
-from check_projection import check as check_projection
+from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 DATASET_ID = "obd2tools-d27c9a2"
 REVISION = "d27c9a203a03cf02b953f1bb06c79f7bb5885d53"
@@ -93,7 +100,15 @@ def document_id(relative_path: str) -> str:
     return f"{DATASET_ID}:{slug(relative_path)}"
 
 
-def expression_value(node: ast.AST) -> Any:
+_BIN_OPS: dict[type[ast.operator], Callable[[float, float], float]] = {
+    ast.Div: operator.truediv,
+    ast.Mult: operator.mul,
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+}
+
+
+def expression_value(node: ast.AST) -> object:
     if isinstance(node, ast.Constant):
         return node.value
     if isinstance(node, ast.Name):
@@ -102,18 +117,15 @@ def expression_value(node: ast.AST) -> Any:
         return [expression_value(item) for item in node.elts]
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, (ast.USub, ast.UAdd)):
         value = expression_value(node.operand)
+        if not isinstance(value, (int, float)):
+            raise CatalogError(f"non-numeric unary operand at line {getattr(node, 'lineno', '?')}")
         return -value if isinstance(node.op, ast.USub) else value
-    if isinstance(node, ast.BinOp):
+    if isinstance(node, ast.BinOp) and type(node.op) in _BIN_OPS:
         left = expression_value(node.left)
         right = expression_value(node.right)
-        if isinstance(node.op, ast.Div):
-            return left / right
-        if isinstance(node.op, ast.Mult):
-            return left * right
-        if isinstance(node.op, ast.Add):
-            return left + right
-        if isinstance(node.op, ast.Sub):
-            return left - right
+        if not isinstance(left, (int, float)) or not isinstance(right, (int, float)):
+            raise CatalogError(f"non-numeric binary operand at line {getattr(node, 'lineno', '?')}")
+        return _BIN_OPS[type(node.op)](left, right)
     raise CatalogError(
         f"unsupported expression in PID definition at line {getattr(node, 'lineno', '?')}"
     )
@@ -207,9 +219,9 @@ def formula_fields(function: str, params: list[Any], source_kind: str) -> dict[s
 
 def build(source_root: Path) -> dict[str, list[dict[str, object]]]:
     require_pinned_git_tree(source_root, REVISION, SOURCE_FILES)
-    documents = []
-    fragments = []
-    parameters = []
+    documents: list[dict[str, object]] = []
+    fragments: list[dict[str, object]] = []
+    parameters: list[dict[str, object]] = []
     requests_by_command: dict[str, dict[str, object]] = {}
 
     for relative_path, variable, source_kind in (

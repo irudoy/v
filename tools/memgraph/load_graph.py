@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Load a call graph (funcs.csv + calls.csv of the L0 of the ROM's layout) into Memgraph and
 # cluster subsystems with Louvain on this ROM's call-graph projection. Nodes are
 # :Func {rom,addr,name,size,is_thunk,is_external}; relationships are
@@ -9,37 +8,55 @@
 # Invocation: uv run python tools/memgraph/load_graph.py \
 #           <l0_dir> <rom_label>
 # Defaults: l0_dir = the L0 of the ROM's layout, rom = 1ND0A.
+from __future__ import annotations
+
+import contextlib
 import csv
-import os
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
+
+from neo4j.exceptions import Neo4jError
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import rom_sources
 
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Mapping, Sequence
+    from contextlib import AbstractContextManager
 
-def read_csv(path):
-    with open(path, newline="") as f:
+
+class _Session(Protocol):
+    def run(self, query: str, /, **params: object) -> Any: ...  # noqa: ANN401
+
+
+class _Driver(Protocol):
+    def session(self) -> AbstractContextManager[_Session]: ...
+
+
+def read_csv(path: Path | str) -> list[dict[str, str]]:
+    with Path(path).open(newline="") as f:
         return list(csv.DictReader(f))
 
 
-def _chunks(rows, size=5000):
+def _chunks(rows: Sequence[dict[str, str]], size: int = 5000) -> Iterator[Sequence[dict[str, str]]]:
     for start in range(0, len(rows), size):
         yield rows[start : start + size]
 
 
-def load(driver, rom, outdir, names):
+def load(driver: _Driver, rom: str, outdir: Path | str, names: Mapping[str, str]) -> None:
     """Load one ROM from compiler-selected L0 and curated names."""
-    seen_funcs = set()
-    funcs = []
-    for row in read_csv(os.path.join(outdir, "funcs.csv")):
+    out_path = Path(outdir)
+    seen_funcs: set[str] = set()
+    funcs: list[dict[str, str]] = []
+    for row in read_csv(out_path / "funcs.csv"):
         if row["addr"] in seen_funcs:
             continue
         seen_funcs.add(row["addr"])
         funcs.append({**row, "name": rom_sources.function_name(names, row["addr"])})
-    seen_calls = set()
-    calls = []
-    for row in read_csv(os.path.join(outdir, "calls.csv")):
+    seen_calls: set[tuple[str, str]] = set()
+    calls: list[dict[str, str]] = []
+    for row in read_csv(out_path / "calls.csv"):
         pair = (row["src"], row["dst"])
         if pair in seen_calls:
             continue
@@ -54,10 +71,8 @@ def load(driver, rom, outdir, names):
             "CREATE INDEX ON :Func(addr)",
             "CREATE INDEX ON :Func(rom)",
         ):
-            try:
+            with contextlib.suppress(Neo4jError):
                 s.run(idx)
-            except Exception:
-                pass
 
         for batch in _chunks(funcs):
             s.run(
@@ -131,7 +146,7 @@ def load(driver, rom, outdir, names):
             print(f"  c={r['c']:>5}  n={r['n']:>4}  {', '.join(r['sample'])}")
 
 
-def main():
+def main() -> None:
     raise SystemExit("This layer belongs to the kb compiler; use `uv run kb sync`.")
 
 

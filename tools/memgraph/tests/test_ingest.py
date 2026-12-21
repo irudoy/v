@@ -60,7 +60,7 @@ class ExportValidationTest(unittest.TestCase):
             ingest.validate_exports(exported, Path("/export"))
 
     def test_dry_run_command_uses_stable_uv_prefix(self):
-        shown = ingest.display_command(["/tmp/uv-python", "/repo/load.py", "JK03A"])
+        shown = ingest.display_command(["/opt/uv-python", "/repo/load.py", "JK03A"])
         self.assertEqual(
             shown[: len(ingest.STABLE_PYTHON)],
             ingest.STABLE_PYTHON,
@@ -80,7 +80,7 @@ class ExportValidationTest(unittest.TestCase):
             "TEST",
             Path("/defs/interp.csv"),
             paths,
-            False,
+            strict=False,
         )
         scripts = [Path(command[1]).name for command in steps]
         self.assertEqual(
@@ -95,11 +95,11 @@ class ExportValidationTest(unittest.TestCase):
 
 class SourceCsvValidationTest(unittest.TestCase):
     def source(self, text):
-        temp = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False)
-        self.addCleanup(Path(temp.name).unlink, missing_ok=True)
-        temp.write(text)
-        temp.close()
-        return temp.name
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False) as temp:
+            temp.write(text)
+            name = temp.name
+        self.addCleanup(Path(name).unlink, missing_ok=True)
+        return name
 
     def test_extra_columns_are_rejected_before_projection(self):
         path = self.source("addr,role\n00000010,driver,extra\n")

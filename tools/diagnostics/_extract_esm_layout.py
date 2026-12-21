@@ -2,25 +2,27 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
+from itertools import pairwise
+from pathlib import Path
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _extract_esm_items import repeated_section_heading  # noqa: E402
-from _extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_items import repeated_section_heading  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     HEADER_NAMES,
     MODE_HEADING_RE,
     TABLE_COLUMN_PATTERNS,
+    row_int,
     strip_page_sidebar,
 )
 
 
 def semantic_table_end(lines: list[str], rows: list[dict[str, object]]) -> int:
-    last_anchor = int(rows[-1]["end_line"])
+    last_anchor = row_int(rows[-1], "end_line")
     previous_blank = False
     for index in range(last_anchor + 1, len(lines)):
         clean_line = strip_page_sidebar(lines[index])
@@ -51,7 +53,7 @@ def semantic_table_end(lines: list[str], rows: list[dict[str, object]]) -> int:
 def first_following_cell_positions(lines: list[str], rows: list[dict[str, object]]) -> list[int]:
     positions = []
     for row in rows:
-        line = strip_page_sidebar(lines[int(row["start_line"])])
+        line = strip_page_sidebar(lines[row_int(row, "start_line")])
         indentation = len(line) - len(line.lstrip())
         content = line[indentation:]
         separator = re.search(r"\s{2,}(?=\S)", content)
@@ -74,11 +76,11 @@ def first_following_cell_positions(lines: list[str], rows: list[dict[str, object
 
 def semantic_only_cell_positions(
     lines: list[str],
-    header_index: int,
+    _header_index: int,
     rows: list[dict[str, object]],
     width: int,
 ) -> list[int]:
-    anchors = {int(row["start_line"]) for row in rows}
+    anchors = {row_int(row, "start_line") for row in rows}
     positions = []
     first_anchor = min(anchors)
     for index, line in enumerate(lines[first_anchor:], first_anchor):
@@ -154,7 +156,7 @@ def semantic_content_column_positions(
     width: int,
     first_line: int | None = None,
 ) -> list[int]:
-    first_anchor = int(rows[0]["start_line"])
+    first_anchor = row_int(rows[0], "start_line")
     last_line = semantic_table_end(lines, rows)
     positions = []
     content_start = first_line if first_line is not None else max(0, first_anchor - 8)
@@ -178,78 +180,139 @@ def semantic_content_column_positions(
     return [min(cluster) for cluster in clusters if len(cluster) >= 2]
 
 
-def table_layout(
-    lines: list[str],
-    kind: str,
-    rows: list[dict[str, object]],
-    width: int,
-) -> tuple[int, list[tuple[str, int, int | None]]]:
-    def columns_for_line(line: str) -> list[tuple[str, int, int]]:
-        columns = []
-        for field, pattern in TABLE_COLUMN_PATTERNS[kind]:
-            match = pattern.search(line)
-            if match:
-                columns.append((field, match.start(), match.end()))
-        if kind == "data_monitor" and re.search(
-            r"\b(?:MONITORED ITEM|MONITOR ITEM|DISPLAY ITEM)"
-            r"\s*[\[(]\s*UNIT\s*[\])]",
-            line,
-            re.IGNORECASE,
-        ):
-            columns = [column for column in columns if column[0] != "unit"]
-        return sorted(columns, key=lambda column: column[1])
+_HEADER_LABELS = {
+    "CONDITION",
+    "CONTENTS",
+    "DESCRIPTION",
+    "DISPLAY CONTENT",
+    "MONITOR",
+    "REFERENCE VALUE",
+    "REFERENCE VALUE IN",
+    "REMARKS",
+    "SPECIFICATION",
+    "UNIT",
+    "VEHICLE STATUS",
+}
 
+
+def _columns_for_line(line: str, kind: str) -> list[tuple[str, int, int]]:
+    columns = []
+    for field, pattern in TABLE_COLUMN_PATTERNS[kind]:
+        match = pattern.search(line)
+        if match:
+            columns.append((field, match.start(), match.end()))
+    if kind == "data_monitor" and re.search(
+        r"\b(?:MONITORED ITEM|MONITOR ITEM|DISPLAY ITEM)\s*[\[(]\s*UNIT\s*[\])]",
+        line,
+        re.IGNORECASE,
+    ):
+        columns = [column for column in columns if column[0] != "unit"]
+    return sorted(columns, key=lambda column: column[1])
+
+
+def _detect_header_columns(
+    lines: list[str], kind: str, first_anchor: int
+) -> tuple[int, list[tuple[str, int, int]]]:
     best_index = 0
     best_columns: list[tuple[str, int, int]] = []
-    first_anchor = int(rows[0]["start_line"]) if rows else len(lines)
     for index, line in enumerate(lines[: first_anchor + 1]):
-        columns = columns_for_line(line)
+        columns = _columns_for_line(line, kind)
         if len(columns) > len(best_columns):
             best_index = index
             best_columns = columns
 
     merged_columns = {field: (field, start, end) for field, start, end in best_columns}
     for line in lines[max(0, best_index - 2) : first_anchor]:
-        header_text = re.sub(
-            r"\s+",
-            " ",
-            strip_page_sidebar(line).strip(),
-        ).upper()
-        header_labels = {
-            "CONDITION",
-            "CONTENTS",
-            "DESCRIPTION",
-            "DISPLAY CONTENT",
-            "MONITOR",
-            "REFERENCE VALUE",
-            "REFERENCE VALUE IN",
-            "REMARKS",
-            "SPECIFICATION",
-            "UNIT",
-            "VEHICLE STATUS",
-        }
+        header_text = re.sub(r"\s+", " ", strip_page_sidebar(line).strip()).upper()
         if (
-            header_text.strip("[] ") not in header_labels
-            and not set(header_text.split()) <= header_labels
+            header_text.strip("[] ") not in _HEADER_LABELS
+            and not set(header_text.split()) <= _HEADER_LABELS
             and not re.search(
-                r"\b(?:MONITORED ITEM|MONITOR ITEM|DISPLAY ITEM)"
-                r"(?: LIST)?\b",
+                r"\b(?:MONITORED ITEM|MONITOR ITEM|DISPLAY ITEM)(?: LIST)?\b",
                 header_text,
             )
         ):
             continue
-        for field, start, end in columns_for_line(line):
+        for field, start, end in _columns_for_line(line, kind):
             merged_columns.setdefault(field, (field, start, end))
     if len(merged_columns) > len(best_columns):
-        best_columns = sorted(
-            merged_columns.values(),
-            key=lambda column: column[1],
-        )
+        best_columns = sorted(merged_columns.values(), key=lambda column: column[1])
     if kind == "data_monitor" and any(
         re.fullmatch(r"\s*\[\s*UNIT\s*\]\s*", line, re.IGNORECASE)
         for line in lines[best_index:first_anchor]
     ):
         best_columns = [column for column in best_columns if column[0] != "unit"]
+    return best_index, best_columns
+
+
+def _refine_operation_starts(
+    lines: list[str],
+    rows: list[dict[str, object]],
+    bounds: tuple[int, int],
+    fields: list[str],
+    starts: list[int],
+) -> None:
+    width, best_index = bounds
+    content_positions = semantic_content_column_positions(lines, rows, width, best_index + 1)
+    used_positions: set[int] = set()
+    for field_index, field in enumerate(fields):
+        if field in {"name", "unit"}:
+            continue
+        candidates = [
+            position
+            for position in content_positions
+            if position not in used_positions
+            and (field_index == 0 or position > starts[field_index - 1])
+        ]
+        if not candidates:
+            continue
+        selected = min(candidates, key=lambda position: abs(position - starts[field_index]))
+        starts[field_index] = selected
+        used_positions.add(selected)
+
+
+def _refine_data_monitor_columns(
+    lines: list[str],
+    best_index: int,
+    first_anchor: int,
+    fields: list[str],
+    starts: list[int],
+) -> tuple[list[str], list[int]]:
+    first_boundary = starts[1]
+    semantic_indexes = [
+        index for index, field in enumerate(fields) if field in {"description", "remarks"}
+    ]
+    if semantic_indexes:
+        bullet_positions = bullet_column_positions(lines, best_index + 1, first_boundary + 4)
+        if len(bullet_positions) >= len(semantic_indexes):
+            for field_index, position in zip(semantic_indexes, bullet_positions, strict=False):
+                starts[field_index] = position
+        elif bullet_positions:
+            for field_index, position in zip(semantic_indexes, bullet_positions, strict=False):
+                starts[field_index] = position
+            dropped = set(semantic_indexes[len(bullet_positions) :])
+            fields = [field for index, field in enumerate(fields) if index not in dropped]
+            starts = [start for index, start in enumerate(starts) if index not in dropped]
+    if "remarks" in fields:
+        remarks_index = fields.index("remarks")
+        reference_starts = [
+            match.start()
+            for line in lines[best_index:first_anchor]
+            if (match := re.search(r"\bREFERENCE VALUE(?:\s+IN)?\b", line, re.IGNORECASE))
+        ]
+        if reference_starts:
+            starts[remarks_index] = max(starts[remarks_index], min(reference_starts) - 2)
+    return fields, starts
+
+
+def table_layout(
+    lines: list[str],
+    kind: str,
+    rows: list[dict[str, object]],
+    width: int,
+) -> tuple[int, list[tuple[str, int, int | None]]]:
+    first_anchor = row_int(rows[0], "start_line") if rows else len(lines)
+    best_index, best_columns = _detect_header_columns(lines, kind, first_anchor)
 
     if len(best_columns) < 2:
         positions = first_following_cell_positions(lines, rows)
@@ -263,23 +326,11 @@ def table_layout(
             if positions
             else (min(bullet_starts) if bullet_starts else max(1, width - 2))
         )
-        fallback_field = "description"
-        return best_index, [
-            ("name", 0, boundary),
-            (fallback_field, boundary, None),
-        ]
+        return best_index, [("name", 0, boundary), ("description", boundary, None)]
 
-    starts = [0]
     following_positions = first_following_cell_positions(lines, rows)
     if len(best_columns) == 2:
-        following_positions.extend(
-            semantic_only_cell_positions(
-                lines,
-                best_index,
-                rows,
-                width,
-            )
-        )
+        following_positions.extend(semantic_only_cell_positions(lines, best_index, rows, width))
     boundary_candidates = list(following_positions)
     if len(best_columns) > 2:
         boundary_candidates.append(best_columns[1][1])
@@ -292,85 +343,41 @@ def table_layout(
             else (best_columns[0][1] + best_columns[1][1]) // 2
         )
     )
-    starts.append(first_boundary)
-    for previous, current in zip(best_columns[1:], best_columns[2:]):
+    starts = [0, first_boundary]
+    for previous, current in pairwise(best_columns[1:]):
         previous_center = (previous[1] + previous[2]) // 2
         current_center = (current[1] + current[2]) // 2
         starts.append((previous_center + current_center) // 2)
     fields = [column[0] for column in best_columns]
     if kind in {"active_test", "work_support"}:
-        content_positions = semantic_content_column_positions(
-            lines,
-            rows,
-            width,
-            best_index + 1,
+        _refine_operation_starts(lines, rows, (width, best_index), fields, starts)
+    elif kind == "data_monitor":
+        fields, starts = _refine_data_monitor_columns(
+            lines, best_index, first_anchor, fields, starts
         )
-        used_positions: set[int] = set()
-        for field_index, field in enumerate(fields):
-            if field in {"name", "unit"}:
-                continue
-            candidates = [
-                position
-                for position in content_positions
-                if position not in used_positions
-                and (field_index == 0 or position > starts[field_index - 1])
-            ]
-            if not candidates:
-                continue
-            selected = min(
-                candidates,
-                key=lambda position: abs(position - starts[field_index]),
-            )
-            starts[field_index] = selected
-            used_positions.add(selected)
-    semantic_indexes = [
-        index for index, field in enumerate(fields) if field in {"description", "remarks"}
-    ]
-    if kind == "data_monitor" and semantic_indexes:
-        bullet_positions = bullet_column_positions(
-            lines,
-            best_index + 1,
-            first_boundary + 4,
-        )
-        if len(bullet_positions) >= len(semantic_indexes):
-            for field_index, position in zip(
-                semantic_indexes,
-                bullet_positions,
-            ):
-                starts[field_index] = position
-        elif bullet_positions:
-            for field_index, position in zip(
-                semantic_indexes,
-                bullet_positions,
-            ):
-                starts[field_index] = position
-            dropped = set(semantic_indexes[len(bullet_positions) :])
-            fields = [field for index, field in enumerate(fields) if index not in dropped]
-            starts = [start for index, start in enumerate(starts) if index not in dropped]
-    if kind == "data_monitor" and "remarks" in fields:
-        remarks_index = fields.index("remarks")
-        reference_starts = [
-            match.start()
-            for line in lines[best_index:first_anchor]
-            if (
-                match := re.search(
-                    r"\bREFERENCE VALUE(?:\s+IN)?\b",
-                    line,
-                    re.IGNORECASE,
-                )
-            )
-        ]
-        if reference_starts:
-            starts[remarks_index] = max(
-                starts[remarks_index],
-                min(reference_starts) - 2,
-            )
-    result = []
+    result: list[tuple[str, int, int | None]] = []
     for index, field in enumerate(fields):
         start = starts[index]
         end = starts[index + 1] if index + 1 < len(starts) else None
         result.append((field, start, end))
     return best_index, result
+
+
+def _adjust_remarks_start(line: str, start: int) -> int | None:
+    early_start = max(0, start - 8)
+    prefix = line[early_start:start]
+    bullet = prefix.find("•")
+    if bullet >= 0:
+        return early_start + bullet
+    if 0 < start < len(line) and not line[start].isspace() and not line[start - 1].isspace():
+        token = re.search(r"\S+$", prefix)
+        if not token:
+            return None
+        candidate = early_start + token.start()
+        if candidate < 2 or line[candidate - 2 : candidate].strip():
+            return None
+        return candidate
+    return start
 
 
 def semantic_cell_text(
@@ -398,30 +405,13 @@ def semantic_cell_text(
         right_match = re.search(r"\S", line[end:])
         right_start = end + right_match.start() if right_match else end
         if right_start - left_end < 2:
-            following_separator = re.search(
-                r"\s{2,}(?=\S)",
-                line[right_start:],
-            )
+            following_separator = re.search(r"\s{2,}(?=\S)", line[right_start:])
             end = right_start + following_separator.start() if following_separator else None
     if field == "remarks":
-        early_start = max(0, start - 8)
-        prefix = line[early_start:start]
-        bullet = prefix.find("•")
-        if bullet >= 0:
-            start = early_start + bullet
-        elif (
-            start < len(line)
-            and start > 0
-            and not line[start].isspace()
-            and not line[start - 1].isspace()
-        ):
-            token = re.search(r"\S+$", prefix)
-            if not token:
-                return ""
-            candidate = early_start + token.start()
-            if candidate < 2 or line[candidate - 2 : candidate].strip():
-                return ""
-            start = candidate
+        adjusted = _adjust_remarks_start(line, start)
+        if adjusted is None:
+            return ""
+        start = adjusted
     return line[start:end] if end is not None else line[start:]
 
 
@@ -481,34 +471,19 @@ def semantic_text_is_terminal(value: str) -> bool:
 
 
 def semantic_text_continues(previous: str, current: str) -> bool:
-    if previous.rstrip().endswith("-"):
-        return True
-    if previous.rstrip().upper().endswith("NOTE:"):
-        return True
-    if current.lstrip().startswith("("):
-        return True
-    if re.match(
-        r"^(?:CMPLT|CUT|LEAN|NON|OFF|ON|RICH|YET):\s",
-        current.lstrip(),
-        re.IGNORECASE,
-    ):
-        return True
-    if re.search(
-        r"\b(?:and|from|of|or|the|through|to|using|with)\s*$",
-        previous,
-        re.IGNORECASE,
-    ):
-        return True
-    if re.match(
-        r"^(?:AND|AS|BY|FOR|FROM|IN|OF|OR|THAT|THE|TO|UNDER|VALVE|WITH)\b",
-        current.lstrip(),
-    ):
-        return True
-    if re.match(r"^[a-z]", current.lstrip()):
-        return True
-    if semantic_text_is_terminal(previous):
-        return False
-    return False
+    stripped_prev = previous.rstrip()
+    stripped_curr = current.lstrip()
+    return bool(
+        stripped_prev.endswith("-")
+        or stripped_prev.upper().endswith("NOTE:")
+        or stripped_curr.startswith("(")
+        or re.match(r"^(?:CMPLT|CUT|LEAN|NON|OFF|ON|RICH|YET):\s", stripped_curr, re.IGNORECASE)
+        or re.search(r"\b(?:and|from|of|or|the|through|to|using|with)\s*$", previous, re.IGNORECASE)
+        or re.match(
+            r"^(?:AND|AS|BY|FOR|FROM|IN|OF|OR|THAT|THE|TO|UNDER|VALVE|WITH)\b", stripped_curr
+        )
+        or re.match(r"^[a-z]", stripped_curr)
+    )
 
 
 def semantic_keywords(value: str) -> set[str]:
@@ -533,7 +508,7 @@ def semantic_keywords(value: str) -> set[str]:
 
 
 def semantic_prefix(value: str) -> tuple[str, ...]:
-    return tuple(re.findall(r"[A-Za-z0-9]+", value.lower())[:3])
+    return tuple(str(token) for token in re.findall(r"[A-Za-z0-9]+", value.lower())[:3])
 
 
 def clean_semantic_value(value: str) -> str:

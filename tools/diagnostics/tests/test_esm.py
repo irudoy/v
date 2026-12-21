@@ -3,18 +3,16 @@ from __future__ import annotations
 import csv
 import json
 import re
-import sys
 import unittest
 from pathlib import Path
+
+from tools.diagnostics import extract_esm
 
 ROOT = Path(__file__).resolve().parents[3]
 DIAGNOSTICS = ROOT / "refs" / "diagnostics" / "nissan-esm-2007-g35-sedan"
 VQ37_DIAGNOSTICS = ROOT / "refs" / "diagnostics" / "nissan-esm-2013-g37-sedan"
 VQ37_VEHICLE = "infiniti-g37-sedan-2013-usdm-vq37vhr"
 VQ25_VEHICLE = "infiniti-g-sedan-2013-mexico-vq25hr"
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-
-import extract_esm
 
 
 def read_csv(name: str, root: Path = DIAGNOSTICS) -> list[dict[str, str]]:
@@ -26,8 +24,8 @@ def read_fragment(fragment_id: str) -> dict[str, object]:
     with (DIAGNOSTICS / "fragments.jsonl").open(encoding="utf-8") as source:
         for line in source:
             fragment = json.loads(line)
-            if fragment["id"] == fragment_id:
-                return fragment
+            if isinstance(fragment, dict) and fragment.get("id") == fragment_id:
+                return {str(key): value for key, value in fragment.items()}
     raise AssertionError(f"missing fixture fragment: {fragment_id}")
 
 
@@ -122,14 +120,10 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_fixed_width_tables_preserve_names_and_units(self) -> None:
         rows = extract_esm.first_column_names(
-            "\n".join(
-                (
-                    " VEH SPEED 1                     Value of vehicle speed signal",
-                    " [Km/h]                          received over CAN.",
-                    " POWER BAL-                      Engine at idle",
-                    " ANCE                            Cut each injector signal.",
-                )
-            ),
+            " VEH SPEED 1                     Value of vehicle speed signal\n"
+            " [Km/h]                          received over CAN.\n"
+            " POWER BAL-                      Engine at idle\n"
+            " ANCE                            Cut each injector signal.",
             34,
         )
         self.assertEqual(
@@ -141,42 +135,30 @@ class EsmCatalogTest(unittest.TestCase):
         self.assertEqual(
             "active_test",
             extract_esm.leading_table_kind(
-                "\n".join(
-                    (
-                        "DIAGNOSIS SYSTEM (BCM)",
-                        " Test item                         Description",
-                        " REAR DEFOGGER                    Check operation.",
-                        "DATA MONITOR",
-                    )
-                ),
+                "DIAGNOSIS SYSTEM (BCM)\n"
+                " Test item                         Description\n"
+                " REAR DEFOGGER                    Check operation.\n"
+                "DATA MONITOR",
                 "data_monitor",
             ),
         )
         self.assertEqual(
             "work_support",
             extract_esm.leading_table_kind(
-                "\n".join(
-                    (
-                        "DIAGNOSIS SYSTEM (BCM)",
-                        " Monitor item                     Description",
-                        " TRUNK OPEN DELAY                 Select delay.",
-                        "DATA MONITOR",
-                    )
-                ),
+                "DIAGNOSIS SYSTEM (BCM)\n"
+                " Monitor item                     Description\n"
+                " TRUNK OPEN DELAY                 Select delay.\n"
+                "DATA MONITOR",
                 "work_support",
             ),
         )
         self.assertEqual(
             "",
             extract_esm.leading_table_kind(
-                "\n".join(
-                    (
-                        "DIAGNOSIS SYSTEM (BCM)",
-                        " Test item     Diagnosis mode     Description",
-                        " BUZZER        Active Test        Check loads.",
-                        "DATA MONITOR",
-                    )
-                ),
+                "DIAGNOSIS SYSTEM (BCM)\n"
+                " Test item     Diagnosis mode     Description\n"
+                " BUZZER        Active Test        Check loads.\n"
+                "DATA MONITOR",
                 "active_test",
             ),
         )
@@ -211,17 +193,13 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_service_setting_rows_keep_each_mode_with_its_item(self) -> None:
         rows = extract_esm.service_setting_rows(
-            "\n".join(
-                (
-                    " Service item                 Setting item       Setting",
-                    "                              MODE 1*            45 sec.",
-                    " FIRST ITEM",
-                    "                              MODE 2             30 sec.",
-                    "                              MODE 1*            Normal",
-                    " SECOND ITEM                  MODE 2             Sensitive",
-                    "DATA MONITOR",
-                )
-            )
+            " Service item                 Setting item       Setting\n"
+            "                              MODE 1*            45 sec.\n"
+            " FIRST ITEM\n"
+            "                              MODE 2             30 sec.\n"
+            "                              MODE 1*            Normal\n"
+            " SECOND ITEM                  MODE 2             Sensitive\n"
+            "DATA MONITOR"
         )
         self.assertEqual(["FIRST ITEM", "SECOND ITEM"], [row["name"] for row in rows])
         self.assertIn("MODE 2 30 sec.", rows[0]["description"])
@@ -235,14 +213,15 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
     def test_semantic_table_rows_extracts_active_test_columns(self) -> None:
+        header = (
+            "    TEST ITEM                      CONDITION                           "
+            "JUDGEMENT                       CHECK ITEM (REMEDY)"
+        )
+        row_line = (
+            f" {'POWER BALANCE':<20}{'Engine at idle':<36}{'Engine runs rough.':<40}Fuel injector"
+        )
         rows = extract_esm.semantic_table_rows(
-            "\n".join(
-                (
-                    "    TEST ITEM                      CONDITION                           JUDGEMENT                       CHECK ITEM (REMEDY)",
-                    f" {'POWER BALANCE':<20}{'Engine at idle':<36}"
-                    f"{'Engine runs rough.':<40}Fuel injector",
-                )
-            ),
+            f"{header}\n{row_line}",
             "active_test",
             20,
         )
@@ -254,14 +233,10 @@ class EsmCatalogTest(unittest.TestCase):
 
     def test_combined_monitor_item_unit_header_preserves_remarks(self) -> None:
         rows = extract_esm.semantic_table_rows(
-            "\n".join(
-                (
-                    "           Monitor item (Unit)                         Remarks",
-                    " ENGINE SPEED [rpm]                         "
-                    "The engine speed signal from ECM is indicated with CAN "
-                    "communication line.",
-                )
-            ),
+            "           Monitor item (Unit)                         Remarks\n"
+            " ENGINE SPEED [rpm]                         "
+            "The engine speed signal from ECM is indicated with CAN "
+            "communication line.",
             "data_monitor",
             34,
         )
@@ -274,13 +249,12 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
     def test_paired_monitor_rows_share_complete_semantics_and_unit(self) -> None:
+        row1 = f" {'PAIR SEN-B1':<39}{'• Shared sensor description is dis-':<50}• Shared remark."
         rows = extract_esm.semantic_table_rows(
             "\n".join(
                 (
                     f" {'Monitored item':<25}{'Unit':<14}{'Description':<50}Remarks",
-                    f" {'PAIR SEN-B1':<39}"
-                    f"{'• Shared sensor description is dis-':<50}"
-                    "• Shared remark.",
+                    row1,
                     f" {'':<25}{'V':<14}",
                     f" {'PAIR SEN-B2':<39}played.",
                 )
@@ -300,13 +274,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
     def test_explicit_kinds_follow_page_order_and_carry_monitor_tables(self) -> None:
-        text = "\n".join(
-            (
-                "Freeze Frame Data",
-                "DATA MONITOR MODE",
-                "Monitored item Unit Description",
-            )
-        )
+        text = "Freeze Frame Data\nDATA MONITOR MODE\nMonitored item Unit Description"
         self.assertEqual(
             ["freeze_frame", "data_monitor"],
             extract_esm.explicit_kinds(text),
@@ -321,13 +289,11 @@ class EsmCatalogTest(unittest.TestCase):
         )
 
     def test_table_of_contents_is_not_a_dtc_detail(self) -> None:
-        text = "\n".join(
-            (
-                "CONTENTS",
-                "P0455 Diagnosis Procedure ............ 297",
-                "P0605 Diagnosis Procedure ............ 401",
-                "P1610 Diagnosis Procedure ............ 525",
-            )
+        text = (
+            "CONTENTS\n"
+            "P0455 Diagnosis Procedure ............ 297\n"
+            "P0605 Diagnosis Procedure ............ 401\n"
+            "P1610 Diagnosis Procedure ............ 525"
         )
         self.assertTrue(extract_esm.table_of_contents_page(text))
         self.assertNotIn("dtc_detail", extract_esm.explicit_kinds(text))
@@ -374,8 +340,10 @@ class EsmCatalogTest(unittest.TestCase):
         self.assertEqual({"%"}, {row["unit"] for row in alpha_rows})
         self.assertEqual(
             {
-                "• The mean value of the air-fuel ratio feedback correction "
-                "factor per cycle is indicated."
+                (
+                    "• The mean value of the air-fuel ratio feedback correction "
+                    "factor per cycle is indicated."
+                )
             },
             {row["description"] for row in alpha_rows},
         )
@@ -651,10 +619,7 @@ class EsmCatalogTest(unittest.TestCase):
                     preceding_page[code],
                 )
         self.assertFalse(
-            any(
-                title.startswith(("[", "(")) or title.startswith("ULE ")
-                for title in preceding_page.values()
-            )
+            any(str(title).startswith(("[", "(", "ULE ")) for title in preceding_page.values())
         )
 
     def test_sensor_number_pairs_share_complete_monitor_semantics(self) -> None:
@@ -710,7 +675,7 @@ class EsmCatalogTest(unittest.TestCase):
             "Changes in indication may be delayed. This is normal.",
             av["VHCL SPD SIG"]["remarks"],
         )
-        self.assertNotIn("Selector lever", av["IGN SIG"]["description"])
+        self.assertNotIn("Selector lever", str(av["IGN SIG"]["description"]))
         self.assertEqual(
             "Selector lever in R position Selector lever in any position other than R",
             av["REV SIG"]["description"],
@@ -724,7 +689,7 @@ class EsmCatalogTest(unittest.TestCase):
                 )
             )
         }
-        self.assertFalse(afs["STR ANGLS SIG"]["description"].startswith("[Unit]"))
+        self.assertFalse(str(afs["STR ANGLS SIG"]["description"]).startswith("[Unit]"))
 
         body = {
             row["name"]: row
@@ -757,11 +722,11 @@ class EsmCatalogTest(unittest.TestCase):
         self.assertEqual("ON OFF", abs_rows["OFF SW"]["remarks"])
         self.assertNotIn(
             "VDC OFF",
-            abs_rows["YAW RATE SEN"]["conditions"],
+            str(abs_rows["YAW RATE SEN"]["conditions"]),
         )
         self.assertNotIn(
             "VDC OFF",
-            abs_rows["YAW RATE SEN"]["remarks"],
+            str(abs_rows["YAW RATE SEN"]["remarks"]),
         )
 
         steering = {
@@ -781,7 +746,7 @@ class EsmCatalogTest(unittest.TestCase):
             "HIGH VOLT FLG",
         ):
             with self.subTest(name=name):
-                remarks = steering[name]["remarks"]
+                remarks = str(steering[name]["remarks"])
                 self.assertEqual(
                     1,
                     remarks.count("4WAS system protection function mode"),
@@ -849,7 +814,9 @@ class EsmCatalogTest(unittest.TestCase):
         )
         self.assertEqual("HI SEN UNUSUAL [RR]", rows["B2514"])
         self.assertEqual("SHIFT SIG [P, R]", rows["B2516"])
-        self.assertFalse(any(title.count("[") != title.count("]") for title in rows.values()))
+        self.assertFalse(
+            any(str(title).count("[") != str(title).count("]") for title in rows.values())
+        )
 
     def test_real_monitor_tables_preserve_units_and_columns(self) -> None:
         tcm = extract_esm.diagnostic_parameters(
@@ -861,7 +828,7 @@ class EsmCatalogTest(unittest.TestCase):
         self.assertEqual("0.0/8", tcm_by_name["ACCELE POSI"]["unit"])
         self.assertIn(
             "updated after gear-shifting",
-            tcm_by_name["GEAR"]["remarks"],
+            str(tcm_by_name["GEAR"]["remarks"]),
         )
 
         probes = extract_esm.diagnostic_parameters(
@@ -893,7 +860,7 @@ class EsmCatalogTest(unittest.TestCase):
             self.assertEqual("Wheel speed", abs_by_name[name]["description"])
             self.assertIn(
                 "Nearly matches the speed meter display",
-                abs_by_name[name]["conditions"],
+                str(abs_by_name[name]["conditions"]),
             )
             self.assertEqual(
                 "Vehicle stopped Vehicle running (Note 1)",
@@ -915,10 +882,10 @@ class EsmCatalogTest(unittest.TestCase):
             "Fuel level indicated on combination meter.",
             meter_by_name["FUEL METER"]["description"],
         )
-        self.assertNotIn("X ", meter_by_name["FUEL METER"]["description"])
+        self.assertNotIn("X ", str(meter_by_name["FUEL METER"]["description"]))
         self.assertNotIn(
             "door warning",
-            meter_by_name["BRAKE W/L"]["description"].lower(),
+            str(meter_by_name["BRAKE W/L"]["description"]).lower(),
         )
 
         continued = extract_esm.diagnostic_parameters(
@@ -939,7 +906,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
         repeated_by_name = {row["name"]: row for row in repeated}
         self.assertEqual("ON/OFF", repeated_by_name["PUSH SW"]["unit"])
-        self.assertIn("engine switch", repeated_by_name["PUSH SW"]["description"])
+        self.assertIn("engine switch", str(repeated_by_name["PUSH SW"]["description"]))
 
     def test_real_operation_tables_keep_row_boundaries(self) -> None:
         engine = extract_esm.diagnostic_operations(
@@ -971,19 +938,19 @@ class EsmCatalogTest(unittest.TestCase):
         door_by_name = {row["name"]: row for row in door}
         self.assertIn(
             "Hazard reminder function mode",
-            door_by_name["HAZARD ANSWER BACK"]["description"],
+            str(door_by_name["HAZARD ANSWER BACK"]["description"]),
         )
         self.assertIn(
             "• OFF: Non operation",
-            door_by_name["HAZARD ANSWER BACK"]["description"],
+            str(door_by_name["HAZARD ANSWER BACK"]["description"]),
         )
         self.assertNotIn(
             "Trunk button",
-            door_by_name["HORN WITH KEYLESS LOCK"]["description"],
+            str(door_by_name["HORN WITH KEYLESS LOCK"]["description"]),
         )
         self.assertIn(
             "• 200 msec",
-            door_by_name["SHORT CRANKING OUTPUT"]["description"],
+            str(door_by_name["SHORT CRANKING OUTPUT"]["description"]),
         )
 
         lighting = extract_esm.diagnostic_operations(
@@ -1021,11 +988,11 @@ class EsmCatalogTest(unittest.TestCase):
         continued_work_by_name = {row["name"]: row for row in continued_work}
         self.assertIn(
             "MODE 8 180 sec.",
-            continued_work_by_name["ILL DELAY SET"]["description"],
+            str(continued_work_by_name["ILL DELAY SET"]["description"]),
         )
         self.assertNotIn(
             "MODE 8",
-            continued_work_by_name["CUSTOM A/LIGHT SETTING"]["description"],
+            str(continued_work_by_name["CUSTOM A/LIGHT SETTING"]["description"]),
         )
 
         intelligent_key = extract_esm.diagnostic_operations(
@@ -1082,7 +1049,7 @@ class EsmCatalogTest(unittest.TestCase):
         )
         self.assertIn(
             "4WAS rear actuator assembly activates",
-            steering[0]["description"],
+            str(steering[0]["description"]),
         )
 
         cruise = extract_esm.diagnostic_operations(

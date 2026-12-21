@@ -51,7 +51,7 @@ class BaseFuelScheduleScaleTest(unittest.TestCase):
         # mov r9,r0 ; jsr @r6 with r6 = 00021ce0: division by 0x6400.
         self.assertEqual(rom[0x4EA1E:0x4EA22].hex(), "6093460b")
         self.assertEqual(u32be(rom, 0x4EBFC), 0x00021CE0)
-        # mov #-2,r6 before 0002657c: common gain over 16384.
+        # Load -2 into r6 before 0002657c: common gain over 16384.
         self.assertEqual(rom[0x4EA2E:0x4EA30].hex(), "e6fe")
         self.assertEqual(u32be(rom, 0x4EC10), 0x0002657C)
         self.assertEqual(u16be(rom, 0x94E8), 170)

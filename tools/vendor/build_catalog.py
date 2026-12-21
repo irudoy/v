@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Combines two vendor-dictionary transcriptions, refs/vendor/proecu-maps.csv (ProECU/EcuTek)
 # and refs/vendor/uprev-maps.csv (UpRev), into refs/vendor/catalog.csv, the input to
 # load_vendor.py as described in tools/map-analysis-pipeline.md. See
@@ -15,11 +14,17 @@
 # All analysis goes into separate columns and no entry is discarded.
 #
 # Run: uv run python tools/vendor/build_catalog.py
+from __future__ import annotations
+
 import argparse
 import csv
 import io
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 VENDOR = ROOT / "refs" / "vendor"
@@ -35,7 +40,7 @@ VENDOR = ROOT / "refs" / "vendor"
 # so matching a stock map to it would be wrong rather than merely weak. Group labels are not
 # part of the rule because they are unreliable: `Rev Limit Per Gear Mode1-4` are RaceROM maps
 # placed under `Limiters` beside factory maps. The source document and explicit tree root decide.
-def proecu_origin(r):
+def proecu_origin(r: Mapping[str, str]) -> str:
     if r["doc"] == "racerom-supplement":
         return "patch"
     if r["group"].startswith("EcuTek RaceROM Maps//"):
@@ -158,7 +163,7 @@ UPREV_PREFIX = [
 ]
 
 
-def concept(name, exact, prefixes):
+def concept(name: str, exact: Mapping[str, str], prefixes: Sequence[tuple[str, str]]) -> str:
     if name in exact:
         return exact[name]
     for p, c in prefixes:
@@ -167,51 +172,50 @@ def concept(name, exact, prefixes):
     return ""
 
 
-def read(name, vendor=VENDOR):
+def read(name: str, vendor: Path = VENDOR) -> list[dict[str, str]]:
     with (vendor / name).open(newline="", encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
 
-def build(vendor=VENDOR):
-    out = []
-    for r in read("proecu-maps.csv", vendor):
-        out.append(
-            dict(
-                vendor="ecutek",
-                doc=r["doc"],
-                section=r["section"],
-                group=r["group"],
-                name=r["name"],
-                dims="",
-                axis_x="",
-                axis_y="",
-                output="",
-                origin=proecu_origin(r),
-                level=r["level"],
-                concept=concept(r["name"], PROECU_EXACT, PROECU_PREFIX),
-                source=r["source_image"],
-                note=r["note"],
-            )
-        )
-    for r in read("uprev-maps.csv", vendor):
-        out.append(
-            dict(
-                vendor="uprev",
-                doc=r["doc"],
-                section=r["section"],
-                group="",
-                name=r["name"],
-                dims=r["dims"],
-                axis_x=r["axis_x"],
-                axis_y=r["axis_y"],
-                output=r["output"],
-                origin=r["origin"],
-                level="",
-                concept=concept(r["name"], UPREV_EXACT, UPREV_PREFIX),
-                source=r["anchor"],
-                note=r["note"],
-            )
-        )
+def build(vendor: Path = VENDOR) -> list[dict[str, str]]:
+    out = [
+        {
+            "vendor": "ecutek",
+            "doc": r["doc"],
+            "section": r["section"],
+            "group": r["group"],
+            "name": r["name"],
+            "dims": "",
+            "axis_x": "",
+            "axis_y": "",
+            "output": "",
+            "origin": proecu_origin(r),
+            "level": r["level"],
+            "concept": concept(r["name"], PROECU_EXACT, PROECU_PREFIX),
+            "source": r["source_image"],
+            "note": r["note"],
+        }
+        for r in read("proecu-maps.csv", vendor)
+    ]
+    out.extend(
+        {
+            "vendor": "uprev",
+            "doc": r["doc"],
+            "section": r["section"],
+            "group": "",
+            "name": r["name"],
+            "dims": r["dims"],
+            "axis_x": r["axis_x"],
+            "axis_y": r["axis_y"],
+            "output": r["output"],
+            "origin": r["origin"],
+            "level": "",
+            "concept": concept(r["name"], UPREV_EXACT, UPREV_PREFIX),
+            "source": r["anchor"],
+            "note": r["note"],
+        }
+        for r in read("uprev-maps.csv", vendor)
+    )
 
     # Unmatched annotations would silently omit dictionary links.
     named = {r["name"] for r in out}
@@ -221,7 +225,7 @@ def build(vendor=VENDOR):
     return out
 
 
-def render(rows):
+def render(rows: Sequence[Mapping[str, str]]) -> bytes:
     cols = [
         "vendor",
         "doc",
@@ -245,7 +249,7 @@ def render(rows):
     return output.getvalue().encode("utf-8")
 
 
-def generate(vendor=VENDOR, *, check=False):
+def generate(vendor: Path = VENDOR, *, check: bool = False) -> list[dict[str, str]]:
     rows = build(vendor)
     expected = render(rows)
     path = vendor / "catalog.csv"
@@ -259,7 +263,7 @@ def generate(vendor=VENDOR, *, check=False):
     return rows
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="compare the catalog without writing")
     args = parser.parse_args(argv)

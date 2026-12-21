@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Inventory the exact service-0x22 publication tables.
 
 The output is deliberately semantic-free.  It records only behavior established
@@ -65,8 +64,8 @@ FAMILIES = (
         4,
         1,
         (0x00, 0x20, 0x40, 0x60),
-        False,
-        "62b8faefae6c8fe0215d39182f4dc1b8a3e89ff543c32a827dc2f824997a46ab",
+        bounded_in_publisher=False,
+        table_sha256="62b8faefae6c8fe0215d39182f4dc1b8a3e89ff543c32a827dc2f824997a46ab",
     ),
     Family(
         0x12,
@@ -75,8 +74,8 @@ FAMILIES = (
         4,
         2,
         (0x00, 0x20, 0x40),
-        False,
-        "a34f7cacef6d860458d79e2b37dbe2408420f3278ee94169f50b492f3424e7bc",
+        bounded_in_publisher=False,
+        table_sha256="a34f7cacef6d860458d79e2b37dbe2408420f3278ee94169f50b492f3424e7bc",
     ),
     Family(
         0x13,
@@ -85,8 +84,8 @@ FAMILIES = (
         8,
         2,
         (0x00,),
-        True,
-        "f1cb955cc44ac3df8636351958968cf73d132f6189c73ed0af82e085af44b8de",
+        bounded_in_publisher=True,
+        table_sha256="f1cb955cc44ac3df8636351958968cf73d132f6189c73ed0af82e085af44b8de",
     ),
     Family(
         0x14,
@@ -95,8 +94,8 @@ FAMILIES = (
         4,
         1,
         (0x00, 0x20),
-        False,
-        "828101e79d7a14734a198fa0686383948f3dd088b4ebf5e84a500dee9f9aaf1c",
+        bounded_in_publisher=False,
+        table_sha256="828101e79d7a14734a198fa0686383948f3dd088b4ebf5e84a500dee9f9aaf1c",
     ),
     Family(
         0x15,
@@ -105,8 +104,8 @@ FAMILIES = (
         8,
         2,
         (0x00,),
-        True,
-        "9e3a0279c73e0dc9e22ba65c254abacb75e8de09f473358bf47d8be58be8c393",
+        bounded_in_publisher=True,
+        table_sha256="9e3a0279c73e0dc9e22ba65c254abacb75e8de09f473358bf47d8be58be8c393",
     ),
     Family(
         0x16,
@@ -115,8 +114,8 @@ FAMILIES = (
         4,
         1,
         (0x00, 0x20),
-        True,
-        "4d488d917abab28e4271484b0f0a2ab81462e090e0889268330f380953b3c696",
+        bounded_in_publisher=True,
+        table_sha256="4d488d917abab28e4271484b0f0a2ab81462e090e0889268330f380953b3c696",
     ),
 )
 
@@ -180,8 +179,8 @@ VQ37_1EK7A = InventoryLayout(
             4,
             1,
             (0x00, 0x20, 0x40, 0x60),
-            False,
-            "bcab2f6f3e87dfb691d2e862c0859aff4b4336b0fb9ebbec0914752d765e2d9e",
+            bounded_in_publisher=False,
+            table_sha256="bcab2f6f3e87dfb691d2e862c0859aff4b4336b0fb9ebbec0914752d765e2d9e",
         ),
         Family(
             0x12,
@@ -190,8 +189,8 @@ VQ37_1EK7A = InventoryLayout(
             4,
             2,
             (0x00, 0x20, 0x40),
-            False,
-            "eecf692e5c9f5d5efed3dcfc983d0bc568951746babadc8ff708db803521b049",
+            bounded_in_publisher=False,
+            table_sha256="eecf692e5c9f5d5efed3dcfc983d0bc568951746babadc8ff708db803521b049",
         ),
         # The 0x18 index check extends into the adjacent 0x14 table.
         Family(
@@ -201,8 +200,8 @@ VQ37_1EK7A = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "e0107e3f0142326a5ac1dc2837740bc18539cb92695a396bbf7cdb67b6165b98",
+            bounded_in_publisher=True,
+            table_sha256="e0107e3f0142326a5ac1dc2837740bc18539cb92695a396bbf7cdb67b6165b98",
         ),
         Family(
             0x14,
@@ -211,8 +210,8 @@ VQ37_1EK7A = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            False,
-            "24c50f3b65bc10c062edaa2cd4056a47ace8340892d14a6f0b305a3bd42f6c8c",
+            bounded_in_publisher=False,
+            table_sha256="24c50f3b65bc10c062edaa2cd4056a47ace8340892d14a6f0b305a3bd42f6c8c",
         ),
         Family(
             0x15,
@@ -221,8 +220,8 @@ VQ37_1EK7A = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "03a0adb613e5963b46e572f56bbe96861f4a15d42219e345ed89d07ed41c3391",
+            bounded_in_publisher=True,
+            table_sha256="03a0adb613e5963b46e572f56bbe96861f4a15d42219e345ed89d07ed41c3391",
         ),
         Family(
             0x16,
@@ -231,8 +230,8 @@ VQ37_1EK7A = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            True,
-            "194e29775d7567d7120cbd3c243855debf79f357658c1dd21e2daaa261ac0164",
+            bounded_in_publisher=True,
+            table_sha256="194e29775d7567d7120cbd3c243855debf79f357658c1dd21e2daaa261ac0164",
         ),
     ),
     # The publisher returns zero when all 0x78 bits at 0xFFFEDED5 are clear.
@@ -254,8 +253,8 @@ VQ37_1ME3B = InventoryLayout(
             4,
             1,
             (0x00, 0x20, 0x40, 0x60),
-            False,
-            "807df3b54a2df9183f705bb1e03bd466de41ed05ac57722385663b9c2735f525",
+            bounded_in_publisher=False,
+            table_sha256="807df3b54a2df9183f705bb1e03bd466de41ed05ac57722385663b9c2735f525",
         ),
         Family(
             0x12,
@@ -264,8 +263,8 @@ VQ37_1ME3B = InventoryLayout(
             4,
             2,
             (0x00, 0x20, 0x40),
-            False,
-            "12f147db0c11810d5cf47714180057c88f2ba7f0fef24caeeb57a2423a3ccfd7",
+            bounded_in_publisher=False,
+            table_sha256="12f147db0c11810d5cf47714180057c88f2ba7f0fef24caeeb57a2423a3ccfd7",
         ),
         # The 0x18 index check extends into the adjacent 0x14 table.
         Family(
@@ -275,8 +274,8 @@ VQ37_1ME3B = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "1bc55f12f5832847a1a9be9cd8c622a7d6448ed3826e1ddfc47aa6973c4c1ae8",
+            bounded_in_publisher=True,
+            table_sha256="1bc55f12f5832847a1a9be9cd8c622a7d6448ed3826e1ddfc47aa6973c4c1ae8",
         ),
         Family(
             0x14,
@@ -285,8 +284,8 @@ VQ37_1ME3B = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            False,
-            "d6c89237c0efaaf5d0f50ef14cee73a9f60fc68a56ad6ffb759c9a05359143c4",
+            bounded_in_publisher=False,
+            table_sha256="d6c89237c0efaaf5d0f50ef14cee73a9f60fc68a56ad6ffb759c9a05359143c4",
         ),
         Family(
             0x15,
@@ -295,8 +294,8 @@ VQ37_1ME3B = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "2e10bf3d0fb50ec9080010439459ead24931c54ca8e914e96f079eca1d43900d",
+            bounded_in_publisher=True,
+            table_sha256="2e10bf3d0fb50ec9080010439459ead24931c54ca8e914e96f079eca1d43900d",
         ),
         Family(
             0x16,
@@ -305,8 +304,8 @@ VQ37_1ME3B = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            True,
-            "d3e10c4d230b0bc146c5fdc936b66f21ab7349ae86a130bbc40c248b60f14dd4",
+            bounded_in_publisher=True,
+            table_sha256="d3e10c4d230b0bc146c5fdc936b66f21ab7349ae86a130bbc40c248b60f14dd4",
         ),
     ),
     # The publisher returns zero when all 0xF0 bits at 0xFFFED89C are clear.
@@ -328,8 +327,8 @@ VQ37_1ND0A = InventoryLayout(
             4,
             1,
             (0x00, 0x20, 0x40, 0x60),
-            False,
-            "c8babc7fad1962fdf68844e6973ea1a6837f260ebbffbacab0882711023f253b",
+            bounded_in_publisher=False,
+            table_sha256="c8babc7fad1962fdf68844e6973ea1a6837f260ebbffbacab0882711023f253b",
         ),
         Family(
             0x12,
@@ -338,8 +337,8 @@ VQ37_1ND0A = InventoryLayout(
             4,
             2,
             (0x00, 0x20, 0x40),
-            False,
-            "2b9f8a671c37df345e8b8d536b7386764780a90c7986ea7513bfd978295573b9",
+            bounded_in_publisher=False,
+            table_sha256="2b9f8a671c37df345e8b8d536b7386764780a90c7986ea7513bfd978295573b9",
         ),
         Family(
             0x13,
@@ -348,8 +347,8 @@ VQ37_1ND0A = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "79f168e8d1930cfd3cfc89e789bb045ca88c63ea4692fa4c62e67793d7cc10ab",
+            bounded_in_publisher=True,
+            table_sha256="79f168e8d1930cfd3cfc89e789bb045ca88c63ea4692fa4c62e67793d7cc10ab",
         ),
         Family(
             0x14,
@@ -358,8 +357,8 @@ VQ37_1ND0A = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            False,
-            "fa1adf8352ced1b5500817609e15d42b92f0680898ce593a59689ad7840fcdcb",
+            bounded_in_publisher=False,
+            table_sha256="fa1adf8352ced1b5500817609e15d42b92f0680898ce593a59689ad7840fcdcb",
         ),
         Family(
             0x15,
@@ -368,8 +367,8 @@ VQ37_1ND0A = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "8eef2fd8625f1e5ed6d41cf45963492d44e231869951298e3b7b8665a7e0ca3e",
+            bounded_in_publisher=True,
+            table_sha256="8eef2fd8625f1e5ed6d41cf45963492d44e231869951298e3b7b8665a7e0ca3e",
         ),
         Family(
             0x16,
@@ -378,8 +377,8 @@ VQ37_1ND0A = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            True,
-            "26946ca726f33c0d42ae3f5b6e27e0a12149a1e71c368626619695ddcea94453",
+            bounded_in_publisher=True,
+            table_sha256="26946ca726f33c0d42ae3f5b6e27e0a12149a1e71c368626619695ddcea94453",
         ),
     ),
     conditional_dids=(0x1401, 0x1402),
@@ -406,8 +405,8 @@ SH7058_JK00C = InventoryLayout(
             4,
             1,
             (0x00, 0x20, 0x40, 0x60),
-            False,
-            "dbcf8012d318274eee74a3687facc90b2745041e509b0a1c0e3d67092d6fc6dd",
+            bounded_in_publisher=False,
+            table_sha256="dbcf8012d318274eee74a3687facc90b2745041e509b0a1c0e3d67092d6fc6dd",
         ),
         Family(
             0x12,
@@ -416,8 +415,8 @@ SH7058_JK00C = InventoryLayout(
             4,
             2,
             (0x00, 0x20, 0x40),
-            False,
-            "37d9ee17fa3c79974827908c93b79122104059ee5b75df5438862aaf43ec6617",
+            bounded_in_publisher=False,
+            table_sha256="37d9ee17fa3c79974827908c93b79122104059ee5b75df5438862aaf43ec6617",
         ),
         Family(
             0x13,
@@ -426,8 +425,8 @@ SH7058_JK00C = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "c1cd4988fea1d69859f7d9595e062f00f0416bc082727d5c5c042401b944639c",
+            bounded_in_publisher=True,
+            table_sha256="c1cd4988fea1d69859f7d9595e062f00f0416bc082727d5c5c042401b944639c",
         ),
         Family(
             0x14,
@@ -436,8 +435,8 @@ SH7058_JK00C = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            False,
-            "8e9260b320a21308018dec4ada1a6b2a540fb42a5cf72242b9b853133d849823",
+            bounded_in_publisher=False,
+            table_sha256="8e9260b320a21308018dec4ada1a6b2a540fb42a5cf72242b9b853133d849823",
         ),
         Family(
             0x15,
@@ -446,8 +445,8 @@ SH7058_JK00C = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "82d6e82daba276f29327154721283bcde8967ed43ad26eec112961be04d43685",
+            bounded_in_publisher=True,
+            table_sha256="82d6e82daba276f29327154721283bcde8967ed43ad26eec112961be04d43685",
         ),
         Family(
             0x16,
@@ -456,8 +455,8 @@ SH7058_JK00C = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            True,
-            "36f126b86d0dce4834ae752562f5039d483dd68bf50d8b7fe2515eca66fea1ca",
+            bounded_in_publisher=True,
+            table_sha256="36f126b86d0dce4834ae752562f5039d483dd68bf50d8b7fe2515eca66fea1ca",
         ),
     ),
     conditional_dids=(0x1401, 0x1402),
@@ -500,8 +499,8 @@ SH7058_JK78C = InventoryLayout(
             4,
             1,
             (0x00, 0x20, 0x40, 0x60),
-            False,
-            "cc5304bd0bcd6094585b6336b6f36656215bc18ef7897f03914ed9a827ca3290",
+            bounded_in_publisher=False,
+            table_sha256="cc5304bd0bcd6094585b6336b6f36656215bc18ef7897f03914ed9a827ca3290",
         ),
         Family(
             0x12,
@@ -510,8 +509,8 @@ SH7058_JK78C = InventoryLayout(
             4,
             2,
             (0x00, 0x20, 0x40),
-            False,
-            "6cb36f13e53e2822167a46d81292fd673a91f76c89028c5548f0ef77eb3735dd",
+            bounded_in_publisher=False,
+            table_sha256="6cb36f13e53e2822167a46d81292fd673a91f76c89028c5548f0ef77eb3735dd",
         ),
         Family(
             0x13,
@@ -520,8 +519,8 @@ SH7058_JK78C = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "d0bce5fc392adf2e61f498db00a441003cb94f3b7f80057baa3abf696c01189f",
+            bounded_in_publisher=True,
+            table_sha256="d0bce5fc392adf2e61f498db00a441003cb94f3b7f80057baa3abf696c01189f",
         ),
         Family(
             0x14,
@@ -530,8 +529,8 @@ SH7058_JK78C = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            False,
-            "e95ecc07d3697278a167db3cce5a325faa1e3e89cf56a64c590441c18f097bfd",
+            bounded_in_publisher=False,
+            table_sha256="e95ecc07d3697278a167db3cce5a325faa1e3e89cf56a64c590441c18f097bfd",
         ),
         Family(
             0x15,
@@ -540,8 +539,8 @@ SH7058_JK78C = InventoryLayout(
             8,
             2,
             (0x00,),
-            True,
-            "4a58254d9715e87a54e796002de412ecc9cfcee63b3dc6cb46b9325c191b4c39",
+            bounded_in_publisher=True,
+            table_sha256="4a58254d9715e87a54e796002de412ecc9cfcee63b3dc6cb46b9325c191b4c39",
         ),
         Family(
             0x16,
@@ -550,8 +549,8 @@ SH7058_JK78C = InventoryLayout(
             4,
             1,
             (0x00, 0x20),
-            True,
-            "51a423a289d8e79c05a6990b696cd4af7777965c42e136973f8c39d0b44b3211",
+            bounded_in_publisher=True,
+            table_sha256="51a423a289d8e79c05a6990b696cd4af7777965c42e136973f8c39d0b44b3211",
         ),
     ),
     conditional_dids=(0x1401, 0x1402),
@@ -625,87 +624,52 @@ def load_exact_rom(path: Path | None = None, *, layout: InventoryLayout = JK08A)
 
 
 def _words(data: bytes, address: int, count: int) -> tuple[int, ...]:
-    return struct.unpack_from(">" + "I" * count, data, address)
+    return tuple(int(word) for word in struct.unpack_from(">" + "I" * count, data, address))
+
+
+def _record_entry(
+    family: Family, layout: InventoryLayout, low_byte: int, data: bytes
+) -> Entry | None:
+    record_address = family.table_start + low_byte * family.stride
+    pointers = _words(data, record_address, family.stride // 4)
+    did = family.high_byte << 8 | low_byte
+
+    # DID 0x120B is built by a dedicated two-byte publisher branch.  Its
+    # pointer slot remains 0xFFFFFFFF and must not be treated as absent.
+    if did == 0x120B:
+        if pointers[0] != 0xFFFFFFFF:
+            raise InventoryError("DID 0x120B no longer has its sentinel slot")
+        return Entry(did, 2, record_address, (), "dynamic", family.bounded_in_publisher)
+
+    if pointers[0] == 0xFFFFFFFF:
+        return None
+    if low_byte in family.sequential_width_lows:
+        return Entry(
+            did, 4, record_address, (pointers[0],), "sequential", family.bounded_in_publisher
+        )
+    if family.default_width == 1:
+        source_layout = "conditional" if did in layout.conditional_dids else "single"
+        return Entry(
+            did, 1, record_address, (pointers[0],), source_layout, family.bounded_in_publisher
+        )
+    if len(pointers) == 1:
+        return Entry(
+            did, 2, record_address, (pointers[0],), "sequential", family.bounded_in_publisher
+        )
+    if pointers[1] == 0xFFFFFFFF:
+        raise InventoryError(f"DID 0x{did:04X} has no second byte source")
+    return Entry(did, 2, record_address, pointers[:2], "paired", family.bounded_in_publisher)
 
 
 def build_inventory(data: bytes, *, layout: InventoryLayout = JK08A) -> tuple[Entry, ...]:
     if len(data) != layout.size:
         raise InventoryError(f"expected {layout.size} ROM bytes, found {len(data)}")
-    entries = []
+    entries: list[Entry] = []
     for family in layout.families:
-        words_per_record = family.stride // 4
         for low_byte in range(family.record_count):
-            record_address = family.table_start + low_byte * family.stride
-            pointers = _words(data, record_address, words_per_record)
-            did = family.high_byte << 8 | low_byte
-
-            # DID 0x120B is built by a dedicated two-byte publisher branch.  Its
-            # pointer slot remains 0xFFFFFFFF and must not be treated as absent.
-            if did == 0x120B:
-                if pointers[0] != 0xFFFFFFFF:
-                    raise InventoryError("DID 0x120B no longer has its sentinel slot")
-                entries.append(
-                    Entry(
-                        did,
-                        2,
-                        record_address,
-                        (),
-                        "dynamic",
-                        family.bounded_in_publisher,
-                    )
-                )
-                continue
-
-            if pointers[0] == 0xFFFFFFFF:
-                continue
-            if low_byte in family.sequential_width_lows:
-                entries.append(
-                    Entry(
-                        did,
-                        4,
-                        record_address,
-                        (pointers[0],),
-                        "sequential",
-                        family.bounded_in_publisher,
-                    )
-                )
-                continue
-            if family.default_width == 1:
-                entries.append(
-                    Entry(
-                        did,
-                        1,
-                        record_address,
-                        (pointers[0],),
-                        "conditional" if did in layout.conditional_dids else "single",
-                        family.bounded_in_publisher,
-                    )
-                )
-                continue
-            if len(pointers) == 1:
-                entries.append(
-                    Entry(
-                        did,
-                        2,
-                        record_address,
-                        (pointers[0],),
-                        "sequential",
-                        family.bounded_in_publisher,
-                    )
-                )
-                continue
-            if pointers[1] == 0xFFFFFFFF:
-                raise InventoryError(f"DID 0x{did:04X} has no second byte source")
-            entries.append(
-                Entry(
-                    did,
-                    2,
-                    record_address,
-                    pointers[:2],
-                    "paired",
-                    family.bounded_in_publisher,
-                )
-            )
+            entry = _record_entry(family, layout, low_byte, data)
+            if entry is not None:
+                entries.append(entry)
     return tuple(entries)
 
 
