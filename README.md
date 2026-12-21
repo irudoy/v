@@ -149,10 +149,14 @@ the ROM atlas.
 
 ## Continuous verification
 
-The [Verify workflow](.github/workflows/verify.yml) runs on pushes to
-`master` and on manual dispatch. It runs the GNU SH-2E firmware gate and
-checks sources and tests against an initialized Memgraph index. Select
-`full` on manual dispatch to rebuild the graph from an empty instance.
+The [Verify workflow](.github/workflows/verify.yml) runs on pull requests
+targeting `master`, on pushes to `master`, and on manual dispatch. It runs
+strict static analysis (`make static-check`), offline test shards, and source
+checks plus graph tests against an initialized Memgraph index. The GNU SH-2E
+firmware gate runs unconditionally on `master` pushes and manual dispatch, and
+on pull requests when firmware-affecting paths change. Select `full` on manual
+dispatch to rebuild the graph from an empty instance. Run `make hooks-install`
+to enable the local pre-commit checks.
 
 | Check outside the standard CI run | Where to run it |
 | --- | --- |

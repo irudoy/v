@@ -21,6 +21,15 @@ def test_lanes_partition_graph_docker_and_offline_checks():
     ]
     offline_labels = {label for label, _ in offline}
     assert {
+        "ruff-check",
+        "ruff-format",
+        "ty-check",
+        "deptry-root",
+        "deptry-kb",
+        "vulture",
+        "file-limits",
+        "shellcheck",
+        "actionlint",
         "projection-contract",
         "single-source",
         "rom-supersessions",
