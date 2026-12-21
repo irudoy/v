@@ -19,7 +19,6 @@ from nulz.sdk import (
     PluginContext,
     PluginManifest,
     SettingsSectionSpec,
-    StatusPillSpec,
     UiPluginContext,
 )
 
@@ -167,39 +166,13 @@ class VqPlatformPlugin:
         ctx.register_mcp_extension(self.mcp_extension)
 
     def register_ui(self, ctx: UiPluginContext) -> None:
-        """Register optional Qt settings, status pill, and protocol info hooks via public UI APIs."""
+        """Register optional Qt settings and protocol info hooks via public UI APIs."""
         from PySide6.QtWidgets import (
             QFormLayout,
             QLabel,
             QLineEdit,
             QVBoxLayout,
             QWidget,
-        )
-
-        pill_ref: dict[str, Any] = {"widget": None}
-
-        def _cleanup_ui() -> None:
-            pill_ref["widget"] = None
-
-        ctx.add_cleanup(_cleanup_ui)
-
-        def _make_pill(parent: Any) -> QLabel:
-            lbl = QLabel(f"VQ 0x{self._base_can_id:03X}", parent)
-            lbl.setToolTip(
-                f"{VQ_PLUGIN_NAME} ({VQ_PLUGIN_VERSION}) - "
-                f"data pack: {self.data_pack.pack_id} ({self.data_pack.version})"
-            )
-            pill_ref["widget"] = lbl
-            return lbl
-
-        ctx.register_status_pill(
-            StatusPillSpec(
-                pill_id="nulz.vq.status",
-                label="VQ",
-                tooltip="Nissan VQ HR / Hitachi CAN Telemetry v3 status",
-                order=60,
-                factory=_make_pill,
-            )
         )
 
         def _protocol_info_rows() -> tuple[list[tuple[str, str]], str]:
@@ -285,9 +258,6 @@ class VqPlatformPlugin:
                 updated["vq_repo_root"] = repo_edit.text().strip()
             ctx.set_plugin_settings(updated)
             self._apply_settings(updated)
-            lbl = pill_ref.get("widget")
-            if lbl is not None:
-                lbl.setText(f"VQ 0x{self._base_can_id:03X}")
 
         ctx.register_settings_section(
             SettingsSectionSpec(
