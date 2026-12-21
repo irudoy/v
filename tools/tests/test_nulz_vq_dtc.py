@@ -68,8 +68,10 @@ def _install_nulz_diag_stubs(monkeypatch: pytest.MonkeyPatch):
 
     @dataclass(frozen=True)
     class ProtocolSample:
-        key: str
-        value: float
+        protocol_id: str
+        timestamp: float
+        values: dict[str, float]
+        logparam_values: dict[str, float] = field(default_factory=dict)
 
     @dataclass(frozen=True)
     class DiagnosticTargetSpec:
@@ -335,8 +337,8 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
         if sid == 0x10 and data == b"\xC0":
             return b"\xC0"
         if sid == 0x17 and data == b"\xFF\x00":
-            # count=2, P1089 (0x1089, st=0xE0 confirmed), U1000 (0xD000, st=0x20 pending)
-            return bytes((2, 0x10, 0x89, 0xE0, 0xD0, 0x00, 0x20))
+            # count=3: P1089 (0xE0 active), U1000 (0x40 confirmed), P0300 (0x20 pending)
+            return bytes((3, 0x10, 0x89, 0xE0, 0xD0, 0x00, 0x40, 0x03, 0x00, 0x20))
         if sid == 0x14 and data == b"\xFF\x00":
             return b"\xFF\x00"
         raise NegativeResponseError(sid, 0x11)
@@ -344,11 +346,27 @@ def test_nissan_ncs_read_and_clear_dtcs_with_kwp_and_uds_fallbacks(
     sess = protocols_mod.NissanNcsProtocol().create_session(_FakeUdsConnection(_ncs_kwp17))
     with sess:
         dtcs = sess.read_dtcs()
-        assert [(d.code, d.status) for d in dtcs] == [("P1089", "confirmed"), ("U1000", "pending")]
+        assert [(d.code, d.status) for d in dtcs] == [
+            ("P1089", "active"),
+            ("U1000", "confirmed"),
+            ("P0300", "pending"),
+        ]
         assert (0x10, b"\xC0") in sess.uds_calls
         assert sess.clear_dtcs() is True
     # Closing an extended 0xC0 session restores default session 0x81 best-effort.
     assert (0x10, b"\x81") in sess.uds_calls
+    # Direct unit checks for KWP2000 statusOfDTC decoding (bits 7..5 + UDS low-bit fallback).
+    decode_st = protocols_mod._decode_kwp_dtc_status_label
+    assert decode_st(0xE0) == "active"
+    assert decode_st(0x60) == "active"
+    assert decode_st(0xC0) == "confirmed"
+    assert decode_st(0x40) == "confirmed"
+    assert decode_st(0x80) == "confirmed"
+    assert decode_st(0x20) == "pending"
+    assert decode_st(0x08) == "confirmed"
+    assert decode_st(0x04) == "pending"
+    assert decode_st(0x01) == "active"
+    assert decode_st(0x00) == "stored"
 
     # 2) Fallback 0x17 NRC 0x13 (incorrectMessageLength) -> 0x18 00 FF 00; Clear 14 FF 00 NRC 0x13 -> 14 FF FF FF
     def _ncs_kwp18(sid: int, data: bytes) -> bytes:
@@ -423,7 +441,10 @@ def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
     sess = protocols_mod.NissanTcmKlineProtocol().create_session(conn)
     with sess:
         dtcs = sess.read_dtcs()
-        assert [(d.code, d.status) for d in dtcs] == [("P1757", "confirmed"), ("P1715", "pending")]
+        assert [(d.code, d.status) for d in dtcs] == [("P1757", "active"), ("P1715", "pending")]
+        sample = sess.poll_once()
+        assert sample.protocol_id == protocols_mod.NISSAN_TCM_KLINE_PROTOCOL_ID
+        assert sample.values == {}
         info = sess.read_ecu_info()
         assert info.part_number == "31036-JK00A"
         assert info.extra.get("cal_id") == "CAL-JK00A"
@@ -472,6 +493,8 @@ def test_nissan_tcm_kline_session_read_clear_and_ecu_info(
     with protocols_mod.NissanTcmKlineProtocol().create_session(conn2) as sess2:
         assert [d.code for d in sess2.read_dtcs()] == ["U1000"]
         assert sess2.clear_dtcs() is True
+    # NRC 0x11 on SID 0x18 must fall back straight to 0x17 without retrying 0x18 0x02.
+    assert b"\x18\x02\xFF\x00" not in conn2.sent_payloads
 
     # Listen-only blocks K-Line reads and clears
     lo_conn = _FakeKlineConnection(_tcm_handler, listen_only=True)
@@ -490,7 +513,8 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
 
     targets = tuple(prov.diagnostic_targets())
     by_id = {t.target_id: t for t in targets}
-    assert len(by_id) == len(targets) == 8
+    assert len(by_id) == len(targets) == 7
+    assert "nissan.vq.srs" not in by_id
     assert by_id["nissan.vq.ecm"].protocol_id == protocols_mod.NISSAN_NCS_PROTOCOL_ID
     assert by_id["nissan.vq.ecm"].protocol_options == {"tx_id": 0x7E0, "rx_id": 0x7E8}
     assert by_id["nissan.vq.ecm"].supports_freeze_frame is False
@@ -499,11 +523,19 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions(
     assert by_id["nissan.vq.meter"].protocol_options == {"tx_id": 0x743, "rx_id": 0x763}
     assert by_id["nissan.vq.bcm"].protocol_options == {"tx_id": 0x745, "rx_id": 0x765}
     assert by_id["nissan.vq.ipdm"].protocol_options == {"tx_id": 0x74D, "rx_id": 0x76D}
-    assert by_id["nissan.vq.srs"].protocol_options == {"tx_id": 0x752, "rx_id": 0x772}
     assert by_id["nissan.vq.tcm_kline"].protocol_id == protocols_mod.NISSAN_TCM_KLINE_PROTOCOL_ID
     assert by_id["nissan.vq.tcm_kline"].transport_hint == "kline"
     assert by_id["nissan.vq.tcm_kline"].protocol_options["target_addr"] == 0x18
 
     descs = prov.dtc_descriptions()
-    for code in ("P1089", "P1148", "P1610", "P1757", "C1130", "B1015", "B260F", "U1000"):
+    assert descs["P1089"] == "VVEL Position Sensor Circuit Bank 1"
+    assert descs["P1092"] == "VVEL Position Sensor Circuit Bank 2"
+    assert descs["P1757"] == "Front Brake Solenoid Valve Circuit (RE5R05A)"
+    assert descs["P1759"] == "Front Brake Solenoid Valve Function (RE5R05A)"
+    assert descs["B2013"] == "ID Discord BCM - Steering Lock"
+    for code in ("P1148", "P1610", "C1130", "B260F", "U1000"):
         assert code in descs and descs[code]
+    # Generic SAE codes owned by core should not be duplicated in the VQ plugin catalog.
+    assert "P0300" not in descs
+    assert "P1710" not in descs
+    assert "P2108" not in descs

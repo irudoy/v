@@ -126,10 +126,21 @@ def _clean_ascii(raw: bytes) -> str:
 
 
 def _decode_kwp_dtc_status_label(status_byte: int) -> str:
-    if status_byte & 0x40:
+    """Decode ISO 14230-3 KWP2000 statusOfDTC (with UDS low-bit fallback)."""
+    st = int(status_byte) & 0xFF
+    storage = (st >> 5) & 0x03
+    if storage == 0x03:
+        return "active"
+    if storage == 0x02 or (st & 0x80):
         return "confirmed"
-    if status_byte & 0xA0:
+    if storage == 0x01:
         return "pending"
+    if st & 0x08:
+        return "confirmed"
+    if st & 0x04:
+        return "pending"
+    if st & 0x01:
+        return "active"
     return "stored"
 
 
@@ -1253,9 +1264,14 @@ class NissanTcmKlineSession(ProtocolSession):
             self._comm_started = False
             self._client = None
             self._open = False
-            if client is not None and was_started:
+            if (
+                client is not None
+                and was_started
+                and getattr(self.connection, "is_open", True)
+                and not getattr(self.connection.config, "listen_only", False)
+            ):
                 try:
-                    client.request(b"\x82", timeout_s=0.3)
+                    client.stop_communication()
                 except Exception:
                     pass
 
@@ -1311,7 +1327,11 @@ class NissanTcmKlineSession(ProtocolSession):
         timeout_s: float = 1.0,
     ) -> ProtocolSample:
         del timeout_s
-        return ProtocolSample(timestamp=self._clock(), values={})
+        return ProtocolSample(
+            protocol_id=self.protocol_id,
+            timestamp=self._clock(),
+            values={},
+        )
 
     def read_dtcs(
         self,
@@ -1334,6 +1354,8 @@ class NissanTcmKlineSession(ProtocolSession):
                     )
                     return NissanNcsSession._decode_kwp_dtc_records(body)
                 except NegativeResponseError as exc:
+                    if exc.nrc in (0x11, 0x7F):
+                        break
                     if exc.nrc not in fallback_nrcs:
                         raise
             body = self._kwp_request(0x17, group_bytes, timeout_s=timeout_s)

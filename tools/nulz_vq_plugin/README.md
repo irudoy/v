@@ -55,10 +55,10 @@ TCMs).
   - VQ HR / VHR diagnostic module targets (`diagnostic_targets()`) for the
     generic `nulz` DTC Manager: ECM (`0x7E0/0x7E8`), 7AT/CAN TCM
     (`0x7E1/0x7E9`), ABS/VDC/TCS (`0x740/0x760`), Combination Meter
-    (`0x743/0x763`), BCM (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), SRS/Airbag
-    (`0x752/0x772`), and RE5R05A 5AT TCM K-Line (`0x18`).
+    (`0x743/0x763`), BCM (`0x745/0x765`), IPDM E/R (`0x74D/0x76D`), and
+    RE5R05A 5AT TCM K-Line (`0x18`).
   - Nissan VQ HR / Hitachi / RE5R05A / chassis / body / CAN manufacturer DTC
-    description catalog (`P1xxx`/`P2xxx`, `C11xx`, `B1xxx`/`B2xxx`, `U1000`+).
+    description catalog (`P1xxx`/`P2xxx`, `C11xx`, `B2xxx`, `U1000`+).
 - **MCP Extension (`mcp_extension`)**: VQ HR platform prompt context plus
   optional read-only `vq_kb` and `vq_consult` proxy servers (activated only
   when a local `vq` repository checkout is configured or discovered).
