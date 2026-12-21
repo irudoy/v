@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Code-understanding layer and claim provenance. The contract is in
-# tools/map-analysis-pipeline.md; defs/rom-inheritance.toml resolves canonical sources.
+# tools/map-analysis-pipeline.md; rom-images/homology.toml resolves canonical sources.
 # Canonical JK08A holds the only live funcs/vars/findings/axes set; exact-code ROMs inherit
 # it. Memgraph nodes and :RESTS_ON relationships are projections and are rebuilt completely.
 #
@@ -764,7 +764,7 @@ def report_analysis(claims, dependencies, levels, grounded, gaps):
 def load(driver, rom, paths, root, code_rom=None, l0_dir=None):
     """Load reviewed claims from views of the compiler's current model."""
     code_rom = code_rom or rom
-    model = rom_sources.resolve(rom, root / "defs/rom-inheritance.toml")
+    model = rom_sources.resolve(rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv")
     rom_sources.verify_image_binding(model, root / "rom-images/roms.csv")
     funcs = rom_sources.materialize_rows(model, "Func", read_rows(paths["Func"], FUNC_FIELDS))
     vars_ = rom_sources.materialize_rows(model, "Reg", read_rows(paths["Reg"], VAR_FIELDS))

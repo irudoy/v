@@ -17,7 +17,7 @@ from kb import repo as kb_repo
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_REGISTRY = ROOT / "defs" / "rom-inheritance.toml"
+DEFAULT_REGISTRY = ROOT / "rom-images" / "homology.toml"
 IMAGE_REGISTRY = ROOT / "rom-images" / "roms.csv"
 L0_ROOT = Path("l0")
 SYMBOL_ROOT = Path("tools/ghidra/symbols")
@@ -64,99 +64,108 @@ class SourceModel:
         return self.target != self.source
 
 
-def _read_registry(path):
+def _read_image_digests(path):
+    path = Path(path)
+    if not path.is_file():
+        return {}
+    digests = {}
+    with path.open(newline="", encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            rom = (row.get("rom") or "").strip()
+            sha = (row.get("sha256") or "").strip()
+            if rom and sha:
+                digests[rom] = sha
+    return digests
+
+
+def _read_homology(path):
     path = Path(path)
     try:
         with path.open("rb") as fh:
             document = tomllib.load(fh)
     except OSError as error:
-        raise SourceModelError(f"ROM inheritance registry not found: {path}") from error
-    unknown_top = sorted(set(document) - {"inherit"})
-    if unknown_top:
-        raise SourceModelError(
-            f"{path}: unknown top-level sections {unknown_top}"
-        )
-    entries = document.get("inherit", {})
-    if not isinstance(entries, dict):
-        raise SourceModelError(f"{path}: inherit must be a TOML table")
-    return path, entries
+        raise SourceModelError(f"ROM homology registry not found: {path}") from error
+    families = document.get("family", {})
+    if not isinstance(families, dict):
+        raise SourceModelError(f"{path}: family must be a TOML table")
+    return path, families
 
 
-def read_registry(path=DEFAULT_REGISTRY):
-    path, raw = _read_registry(path)
-    entries = {}
-    for target, row in raw.items():
-        if not ROM_RE.fullmatch(target) or not isinstance(row, dict):
-            raise SourceModelError(f"{path}: invalid inherit.{target} entry")
-        unknown = sorted(set(row) - FIELDS)
-        if unknown:
-            raise SourceModelError(
-                f"{path}: inherit.{target} contains unknown fields {unknown}"
-            )
-        missing = sorted(FIELDS - set(row))
-        if missing:
-            raise SourceModelError(
-                f"{path}: inherit.{target} is missing fields {missing}"
-            )
-        source = row["source"]
-        kind = row["kind"]
-        if not isinstance(source, str) or not ROM_RE.fullmatch(source):
-            raise SourceModelError(
-                f"{path}: inherit.{target}.source is not a ROM label"
-            )
-        if source == target:
-            raise SourceModelError(
-                f"{path}: inherit.{target} references itself"
-            )
-        if kind not in KINDS:
-            raise SourceModelError(
-                f"{path}: inherit.{target}.kind={kind!r} is not in {sorted(KINDS)}"
-            )
-        for field in ("target_sha256", "source_sha256"):
-            if not isinstance(row[field], str) or not SHA256_RE.fullmatch(row[field]):
-                raise SourceModelError(
-                    f"{path}: inherit.{target}.{field} is not a SHA-256"
-                )
-        ranges = row["ranges"]
-        if not isinstance(ranges, list) or not ranges:
-            raise SourceModelError(
-                f"{path}: inherit.{target}.ranges must be a nonempty array"
-            )
-        parsed_ranges = []
-        for value in ranges:
-            if not isinstance(value, str) or not re.fullmatch(
-                r"0x[0-9a-fA-F]+:0x[0-9a-fA-F]+", value
-            ):
-                raise SourceModelError(
-                    f"{path}: inherit.{target}.ranges contains invalid value {value!r}"
-                )
-            start_text, end_text = value.split(":", 1)
-            start, end = int(start_text, 16), int(end_text, 16)
-            if start >= end:
-                raise SourceModelError(
-                    f"{path}: inherit.{target}.ranges contains empty range {value}"
-                )
-            parsed_ranges.append((start, end, value))
-        ordered = sorted(parsed_ranges)
-        if parsed_ranges != ordered or any(
-            left[1] > right[0] for left, right in zip(ordered, ordered[1:])
+def _parse_ranges(path, context, ranges):
+    if not isinstance(ranges, list) or not ranges:
+        raise SourceModelError(f"{path}: {context}.exact_ranges must be a nonempty array")
+    parsed_ranges = []
+    for value in ranges:
+        if not isinstance(value, str) or not re.fullmatch(
+            r"0x[0-9a-fA-F]+:0x[0-9a-fA-F]+", value
         ):
             raise SourceModelError(
-                f"{path}: inherit.{target}.ranges are unordered or overlap"
+                f"{path}: {context}.exact_ranges contains invalid value {value!r}"
             )
-        if not isinstance(row["evidence"], str) or not row["evidence"].strip():
+        start_text, end_text = value.split(":", 1)
+        start, end = int(start_text, 16), int(end_text, 16)
+        if start >= end:
             raise SourceModelError(
-                f"{path}: inherit.{target}.evidence is empty"
+                f"{path}: {context}.exact_ranges contains empty range {value}"
             )
-        entries[target] = SourceModel(
-            target=target,
-            source=source,
-            kind=kind,
-            target_sha256=row["target_sha256"],
-            source_sha256=row["source_sha256"],
-            ranges=tuple(ranges),
-            evidence=row["evidence"],
+        parsed_ranges.append((start, end, value))
+    ordered = sorted(parsed_ranges)
+    if parsed_ranges != ordered or any(
+        left[1] > right[0] for left, right in zip(ordered, ordered[1:])
+    ):
+        raise SourceModelError(
+            f"{path}: {context}.exact_ranges are unordered or overlap"
         )
+    return tuple(ranges)
+
+
+def read_registry(path=DEFAULT_REGISTRY, image_registry=None):
+    """Derive exact-code inheritance entries from ``rom-images/homology.toml``."""
+    path, families = _read_homology(path)
+    if image_registry is None:
+        sibling_catalog = path.with_name("roms.csv")
+        image_registry = sibling_catalog if sibling_catalog.is_file() else IMAGE_REGISTRY
+    digests = _read_image_digests(image_registry)
+    entries = {}
+    for family_name, row in families.items():
+        if not isinstance(row, dict):
+            raise SourceModelError(f"{path}: invalid family.{family_name} entry")
+        if row.get("kind") != "exact-code" or not row.get("same_address_inheritance"):
+            continue
+        context = f"family.{family_name}"
+        canonical = row.get("canonical")
+        if not isinstance(canonical, str) or not ROM_RE.fullmatch(canonical):
+            raise SourceModelError(f"{path}: {context}.canonical is not a ROM label")
+        members = row.get("members")
+        if not isinstance(members, list) or not members or canonical not in members:
+            raise SourceModelError(
+                f"{path}: {context}.members must include canonical {canonical!r}"
+            )
+        ranges = _parse_ranges(path, context, row.get("exact_ranges"))
+        evidence = row.get("evidence", "")
+        if not isinstance(evidence, str) or not evidence.strip():
+            raise SourceModelError(f"{path}: {context}.evidence is empty")
+        source_sha = digests.get(canonical, "")
+        for member in members:
+            if not isinstance(member, str) or not ROM_RE.fullmatch(member):
+                raise SourceModelError(
+                    f"{path}: {context}.members contains invalid ROM label {member!r}"
+                )
+            if member == canonical:
+                continue
+            if member in entries:
+                raise SourceModelError(
+                    f"{path}: ROM {member} inherits from more than one exact-code family"
+                )
+            entries[member] = SourceModel(
+                target=member,
+                source=canonical,
+                kind="exact-code",
+                target_sha256=digests.get(member, ""),
+                source_sha256=source_sha,
+                ranges=ranges,
+                evidence=evidence,
+            )
 
     chained = sorted(
         target for target, model in entries.items() if model.source in entries
@@ -168,10 +177,10 @@ def read_registry(path=DEFAULT_REGISTRY):
     return entries
 
 
-def resolve(rom, path=DEFAULT_REGISTRY):
+def resolve(rom, path=DEFAULT_REGISTRY, image_registry=None):
     if not isinstance(rom, str) or not ROM_RE.fullmatch(rom):
         raise SourceModelError(f"invalid ROM label {rom!r}")
-    return read_registry(path).get(
+    return read_registry(path, image_registry=image_registry).get(
         rom,
         SourceModel(target=rom, source=rom, kind="canonical"),
     )
@@ -318,14 +327,15 @@ def verify_image_binding(model, path=IMAGE_REGISTRY):
             raise SourceModelError(f"{path}: ROM {rom} is declared more than once")
         by_rom[rom] = row
     expected = {
-        model.target: model.target_sha256,
-        model.source: model.source_sha256,
+        model.target: model.target_sha256 or by_rom.get(model.target, {}).get("sha256", ""),
+        model.source: model.source_sha256 or by_rom.get(model.source, {}).get("sha256", ""),
     }
     bad = [
         f"{rom}: registry={by_rom.get(rom, {}).get('sha256')!r}, "
         f"inheritance={digest!r}"
         for rom, digest in expected.items()
-        if by_rom.get(rom, {}).get("sha256") != digest
+        if not SHA256_RE.fullmatch(digest)
+        or by_rom.get(rom, {}).get("sha256") != digest
     ]
     if bad:
         raise SourceModelError(

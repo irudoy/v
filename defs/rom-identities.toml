@@ -1,7 +1,7 @@
 schema_version = 1
 
 # Target-specific editor identity. Structural and semantic definition sources
-# are selected independently through rom-inheritance.toml.
+# are selected independently through rom-images/homology.toml.
 
 [rom.JK00A]
 xmlid = "JK00A"

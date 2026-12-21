@@ -28,7 +28,6 @@ IMAGE_REGISTRY = "rom-images/roms.csv"
 IDENTITY_REGISTRY = "defs/rom-identities.toml"
 HOMOLOGY_REGISTRY = "rom-images/homology.toml"
 CHECKSUM_REGISTRY = "patches/checksum-layouts.toml"
-INHERITANCE_REGISTRY = "defs/rom-inheritance.toml"
 SUPERSESSION_REGISTRY = "defs/rom-supersessions.toml"
 ATLAS_MANIFESTS = "tools/romviz/roms/"
 KB_BENCH = "tools/kb/bench.toml"
@@ -333,18 +332,28 @@ def check_rom_registries():
                 f"patches/runtime_targets.py places {sorted(roms)} in {family}, "
                 f"{HOMOLOGY_REGISTRY} declares {sorted(members.get(family, ()))}"
             )
-    inherit_table = _toml(INHERITANCE_REGISTRY)["inherit"]
-    inheritors = frozenset(inherit_table)
-    inherit_bases = frozenset(
-        row["source"]
-        for row in inherit_table.values()
-        if isinstance(row, dict) and row.get("source")
+    homology_families = _toml(HOMOLOGY_REGISTRY)["family"]
+    canonical_inheritors = frozenset(
+        member
+        for family in homology_families.values()
+        if family.get("kind") == "exact-code"
+        and family.get("same_address_inheritance")
+        and family.get("canonical") == dtc_projection.SOURCE_ROM
+        for member in family.get("members", ())
+        if member != dtc_projection.SOURCE_ROM
     )
-    if inheritors != set(dtc_projection.INHERITED_ROMS):
+    exact_code_roms = frozenset(
+        member
+        for family in homology_families.values()
+        if family.get("kind") == "exact-code"
+        and family.get("same_address_inheritance")
+        for member in family.get("members", ())
+    )
+    if canonical_inheritors != set(dtc_projection.INHERITED_ROMS):
         raise SourceError(
             f"tools/mapkit/dtc_projection.py shares the canonical registry with "
-            f"{sorted(dtc_projection.INHERITED_ROMS)}, {INHERITANCE_REGISTRY} "
-            f"declares {sorted(inheritors)}"
+            f"{sorted(dtc_projection.INHERITED_ROMS)}, {HOMOLOGY_REGISTRY} "
+            f"declares {sorted(canonical_inheritors)}"
         )
     try:
         supersessions = rom_supersessions.parse_registry(
@@ -354,11 +363,11 @@ def check_rom_registries():
     except rom_supersessions.SupersessionError as error:
         raise SourceError(str(error)) from error
     supersede_sources = frozenset(supersessions)
-    overlap = supersede_sources & (inheritors | inherit_bases)
+    overlap = supersede_sources & exact_code_roms
     if overlap:
         raise SourceError(
             f"{SUPERSESSION_REGISTRY} sources {sorted(overlap)} collide with "
-            f"{INHERITANCE_REGISTRY}"
+            f"{HOMOLOGY_REGISTRY}"
         )
     for source, entry in supersessions.items():
         if entry.target not in labels:
@@ -382,11 +391,11 @@ def check_rom_registries():
         if path.startswith("defs/")
     )
     projected = {dtc_projection.SOURCE_ROM, *dtc_projection.projected_roms()}
-    expected_dtc = labels - inheritors
+    expected_dtc = labels - canonical_inheritors
     if projected != expected_dtc:
         raise SourceError(
             f"tools/mapkit/dtc_projection.py projects {sorted(projected)}, "
-            f"{IMAGE_REGISTRY} minus {INHERITANCE_REGISTRY} requires "
+            f"{IMAGE_REGISTRY} minus {HOMOLOGY_REGISTRY} canonical inheritors requires "
             f"{sorted(expected_dtc)}"
         )
     if registries != projected:

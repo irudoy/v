@@ -365,7 +365,6 @@ inputs = [
     "rom-images/",
     "defs/registries/JK08A.{findings,axes,interp,funcs,diagnostic-bindings}.csv",
     "defs/rom-identities.toml",
-    "defs/rom-inheritance.toml",
     "defs/definition-projections.toml",
     "tools/maps/build_tracker.py",
 ]
@@ -389,7 +388,6 @@ inputs = [
     "tools/rom_correspondence.py",
     "tools/rom_sources.py",
     "rom-images/",
-    "defs/rom-inheritance.toml",
     "tools/kb/src/kb/",
 ]
 consumers = ["tools/tests/test_census_homology.py", "defs/README.md"]
@@ -406,7 +404,6 @@ inputs = [
     "defs/registries/vq37-native-tables.toml",
     "defs/registries/JK08A-{1ME3B,1EK7A}.definition-addresses.csv",
     "rom-images/",
-    "defs/rom-inheritance.toml",
     "tools/census_homology.py",
     "tools/rom_homology.py",
     "tools/rom_correspondence.py",
@@ -691,7 +688,6 @@ inputs = [
     "defs/JK08A.overrides.toml",
     "defs/calibrator-descriptions.toml",
     "defs/rom-identities.toml",
-    "defs/rom-inheritance.toml",
     "defs/rom-supersessions.toml",
     "defs/definition-projections.toml",
     "defs/registries/JK08A-*.definition-addresses.csv",

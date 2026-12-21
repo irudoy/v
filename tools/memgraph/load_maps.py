@@ -13,7 +13,7 @@
 #   defs/registries/<source>.findings.csv - manual map layer: facts established by a person that the
 #                                census cannot provide (semantics, units, confidence, role);
 #   defs/registries/<source>.axes.csv   - manual axis layer: axis semantics and units.
-# defs/rom-inheritance.toml resolves canonical <source>. An exact-code inheritor reads the L0
+# rom-images/homology.toml resolves canonical <source>. An exact-code inheritor reads the L0
 # of its family's layout and retains its own image and graph layer without copying these files. Units belong to the manual
 # layer rather than the census because a consumer trace establishes scaling, not a call
 # operand. The resolver sees an array pointer but not how engine arithmetic transforms its
@@ -97,7 +97,7 @@
 # Invocation: uv run python tools/memgraph/load_maps.py \
 #           <l0_dir> <rom_label> [<registry.csv>] [<findings.csv>] [<axes.csv>]
 # Defaults: l0_dir = the L0 of the ROM's layout, rom = JK08A.
-# defs/rom-inheritance.toml resolves structural and manual-layer paths.
+# rom-images/homology.toml resolves structural and manual-layer paths.
 import csv
 import glob
 import os
@@ -668,7 +668,7 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
 def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
     """Load geometry and measurements from the compiler's current views."""
     code_rom = code_rom or rom
-    source_model = rom_sources.resolve(rom, root / "defs/rom-inheritance.toml")
+    source_model = rom_sources.resolve(rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv")
     rom_sources.verify_image_binding(source_model, root / "rom-images/roms.csv")
 
     reg = read_registry(registry)

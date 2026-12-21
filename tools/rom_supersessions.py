@@ -24,7 +24,7 @@ SCHEMA_VERSION = 1
 DEFAULT_REGISTRY = ROOT / "defs/rom-supersessions.toml"
 IMAGE_REGISTRY = "rom-images/roms.csv"
 IDENTITY_REGISTRY = "defs/rom-identities.toml"
-INHERITANCE_REGISTRY = "defs/rom-inheritance.toml"
+HOMOLOGY_REGISTRY = "rom-images/homology.toml"
 CHECKSUM_REGISTRY = "patches/checksum-layouts.toml"
 
 BOOTLOADER_HASH_START = 0x0000
@@ -469,9 +469,24 @@ def validate_registry(
             root / CHECKSUM_REGISTRY
         )
     if inheritance is None:
-        inheritance = tomllib.loads(
-            (root / INHERITANCE_REGISTRY).read_text(encoding="utf-8")
-        )["inherit"]
+        families = tomllib.loads(
+            (root / HOMOLOGY_REGISTRY).read_text(encoding="utf-8")
+        )["family"]
+        inherited_roms = {
+            str(member)
+            for family in families.values()
+            if family.get("kind") == "exact-code"
+            and family.get("same_address_inheritance")
+            for member in family.get("members", ())
+        }
+    else:
+        inherited_children = set(inheritance)
+        inherited_bases = {
+            str(row["source"])
+            for row in inheritance.values()
+            if isinstance(row, dict) and row.get("source")
+        }
+        inherited_roms = inherited_children | inherited_bases
 
     def _read_rom_bytes(rom: str) -> bytes:
         if image_bytes is not None and rom in image_bytes:
@@ -484,18 +499,11 @@ def validate_registry(
                 f"{source_name}: cannot read stock image for {rom} at {path}: {error}"
             ) from error
 
-    inherited_children = set(inheritance)
-    inherited_bases = {
-        str(row["source"])
-        for row in inheritance.values()
-        if isinstance(row, dict) and row.get("source")
-    }
-    inherited_roms = inherited_children | inherited_bases
     for source, entry in sorted(entries.items()):
         context = f"{source_name} [supersede.{source}]"
         if source in inherited_roms:
             raise SupersessionError(
-                f"{context}: source {source} collides with {INHERITANCE_REGISTRY}; "
+                f"{context}: source {source} collides with {HOMOLOGY_REGISTRY}; "
                 "exact-code inheritance and ROM supersession must stay disjoint"
             )
 

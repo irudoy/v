@@ -8,7 +8,7 @@ catalog. The exact stock ROM identity and provenance are owned by
 `rom-images/roms.csv` and `rom-images/README.md`.
 
 JK08A is the sole live annotation source for its verified exact-code family.
-`defs/rom-inheritance.toml` projects those annotations onto JK03A while each ROM
+`rom-images/homology.toml` projects those annotations onto JK03A while each ROM
 retains its own image measurements, Ghidra export, graph nodes, and applicable
 diagnostic bindings.
 
@@ -26,7 +26,7 @@ diagnostic bindings.
 | Definition names, categories, visibility, and presentation | `[editor]` and `[logparam]` of the meanings in `kb/` and `kb/feature/definitions.toml`, projected into `JK08A.overrides.toml` |
 | Internal and diagnostic load-coordinate model | `JK08A.load.md` |
 | Intake/exhaust-CVTC target and reference model | `JK08A.cvtc.md` |
-| Exact target/source relationship | `rom-inheritance.toml` |
+| Exact target/source relationship | `rom-images/homology.toml` |
 | Measured catalog and open semantic work | Generated `JK08A.maps.csv` |
 | Editor definition output | Generated `vq-rom-defs.json` |
 | Hardware-derived image identities and outcomes | `patches/hardware-results.toml` |

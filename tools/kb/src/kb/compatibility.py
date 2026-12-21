@@ -28,7 +28,7 @@ MODULES = (
     'tools/kb/src/kb/ledger_projection.py', 'tools/kb/src/kb/adapters/interp.py',
 )
 EXTERNAL = (
-    'defs/rom-inheritance.toml',
+    repo.HOMOLOGY.as_posix(),
     'tools/memgraph/docker-compose.yml',
     'refs/vendor/catalog.csv', 'refs/vendor/facts.csv',
 )
@@ -172,7 +172,7 @@ def rom_inputs(root, builders, rom, layout, source, declared, paths,
     else:
         load_maps = bool(load_maps)
     files = producer_files(root, ROM_CODE)
-    files.append(('defs/rom-inheritance.toml', root / 'defs/rom-inheritance.toml'))
+    files.append((repo.HOMOLOGY.as_posix(), root / repo.HOMOLOGY))
     files.append((repo.CATALOG.as_posix(), catalog_path or (root / repo.CATALOG)))
     outdir = root / repo.L0 / layout.id
     if rom == code_rom:
@@ -213,7 +213,7 @@ def rom_inputs(root, builders, rom, layout, source, declared, paths,
 
 def rom_destinations(captured):
     values = json.loads(captured.arguments)
-    found = {name: name for name in ('defs/rom-inheritance.toml', repo.CATALOG.as_posix())}
+    found = {name: name for name in (repo.HOMOLOGY.as_posix(), repo.CATALOG.as_posix())}
     for name, data in captured.files:
         if name.startswith('l0:'):
             found[name] = repo.L0 / name.removeprefix('l0:')
@@ -341,8 +341,8 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
             for rom in ordered:
                 advance(f"{rom} inputs")
                 outdir = root / repo.L0 / layout.id
-                source = sources.resolve(rom, root / 'defs/rom-inheritance.toml')
-                sources.verify_image_binding(source, root / 'rom-images/roms.csv')
+                source = sources.resolve(rom, root / repo.HOMOLOGY, root / repo.CATALOG)
+                sources.verify_image_binding(source, root / repo.CATALOG)
                 declared = sources.definition_paths(source, root)
                 paths = {label: selected_path(projected, path, root)
                          for label, path in declared.items()}
@@ -382,7 +382,7 @@ def load(graph, model, root=repo.ROOT, log=print, progress=None):
                 def build_rom(captured, *, _rom=rom, _code_rom=code_rom, _layout_id=layout.id):
                     arguments = json.loads(captured.arguments)
                     with captured.tree(root, rom_destinations(captured)) as frozen:
-                        actual = sources.resolve(_rom, frozen / 'defs/rom-inheritance.toml')
+                        actual = sources.resolve(_rom, frozen / repo.HOMOLOGY, frozen / repo.CATALOG)
                         if json.loads(json.dumps(asdict(actual))) != arguments['source']:
                             raise repo.KbError(f'{_rom}: captured inheritance differs from the plan', code=6)
                         if arguments['image_paths']:

@@ -291,7 +291,7 @@ DTC projections own the reviewed map and descriptor inventories. Generated
 definitions must
 measure the selected ROM values rather than copy JK08A values, especially for
 JK00A, but they can share the recovered accessors, geometry, semantics, and
-presentation source. `defs/rom-inheritance.toml` binds the registered inheritors to
+presentation source. `rom-images/homology.toml` binds the registered inheritors to
 the canonical source, while `defs/rom-identities.toml` supplies distinct editor
 identity blocks. The generated XML/XDF files therefore expose the common
 structure without embedding JK08A calibration values in another target.

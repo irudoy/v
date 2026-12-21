@@ -583,7 +583,7 @@ def report(rom: str, rows: list[dict[str, Any]]) -> None:
 def load_source(rom: str, path=None, root=rom_sources.ROOT) -> tuple[
     rom_sources.SourceModel, Path, list[dict[str, Any]]
 ]:
-    model = rom_sources.resolve(rom, root / "defs/rom-inheritance.toml")
+    model = rom_sources.resolve(rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv")
     rom_sources.verify_image_binding(model, root / "rom-images/roms.csv")
     path = path or rom_sources.definition_paths(model, root)["DiagnosticBinding"]
     rows = validate_rows(read_rows(path), path)

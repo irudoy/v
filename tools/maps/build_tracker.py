@@ -6,7 +6,7 @@ measurements. load_maps.py stores maps, interpolation wrappers, axes, and
 accessors from resolver censuses and the reviewed source layer. The ledger is a readable projection of this catalog: a reviewable
 reverse-engineering worklist visible in diffs. Do not edit it directly. Geometry
 and findings live in the canonical source resolved by
-defs/rom-inheritance.toml; this script only renders the graph.
+rom-images/homology.toml; this script only renders the graph.
 
 Open work consists of candidate rows with empty semantics. There is no separate
 status column because it would merely render confidence, role, and semantics,

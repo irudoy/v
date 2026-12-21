@@ -45,7 +45,7 @@ when all of the following hold:
    `../patches/checksum-layouts.toml`, and is not itself superseded (no
    multi-hop chains or cycles). Exact-code siblings (`0x020000..end`
    byte-identical) that keep their own registered `.bin` belong in
-   `../defs/rom-inheritance.toml`; supersession sources and inheritance targets
+   `homology.toml`; supersession sources and exact-code family members
    must remain disjoint.
 2. **Verified hardware and trim parity:** `trim_scope` matches drivetrain,
    transmission, ASCD/ICC, FPCM, 4WAS, and SyncRev options, with any TCM
@@ -225,7 +225,7 @@ An image where the tool cannot locate a descriptor run is a Branch E case.
 Differences are confined to calibration, identity, diagnostic, and checksum
 storage below `0x020000`. Nothing structural is recovered.
 
-Deliverables: an `../defs/rom-inheritance.toml` entry carrying both hashes, the
+Deliverables: a `homology.toml` exact-code family entry carrying the exact ranges and evidence, paired with the image hashes in `roms.csv`.
 exact ranges, and evidence from a complete function-range comparison against
 the canonical export; an `../defs/rom-identities.toml` identity; the atlas
 manifest. The family checksum layout and address profile already cover the

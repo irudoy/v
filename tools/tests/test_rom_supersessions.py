@@ -185,8 +185,8 @@ def test_disjointness_with_rom_inheritance_and_active_target_enforcement(stock_i
     jk_key = rom_supersessions.key32_5fe0(jk08a)
     jk_bl = rom_supersessions.bootloader_sha256(jk08a)
 
-    # Source colliding with defs/rom-inheritance.toml child (JK00A) or canonical base (JK08A) must fail.
-    for colliding_source, target_rom in (("JK00A", "JK08A"), ("JK08A", "JK00D")):
+    # Source colliding with exact-code family member (JK00A) or canonical base (JK08A) must fail.
+    for colliding_source, target_rom in (("JK00A", "JK08A"), ("JK08A", "JK00D"), ("1PN5A", "1PN5B")):
         collide = rom_supersessions.parse_registry(
             _valid_entry(
                 colliding_source,
@@ -197,7 +197,7 @@ def test_disjointness_with_rom_inheritance_and_active_target_enforcement(stock_i
                 allowed_bootloader_sha256=[jk_bl],
             )
         )
-        with pytest.raises(rom_supersessions.SupersessionError, match="rom-inheritance.toml"):
+        with pytest.raises(rom_supersessions.SupersessionError, match="homology.toml"):
             rom_supersessions.validate_registry(collide)
 
     # Unregistered target must fail.
@@ -277,7 +277,7 @@ def test_tracked_compatible_stock_pairs_pass_bootloader_verification(
             allowed_bootloader_sha256=[tgt_bl],
         )
     )
-    rom_supersessions.validate_registry(entries)
+    rom_supersessions.validate_registry(entries, inheritance={})
     key32, bl_sha = rom_supersessions.verify_source_image(entries[source], src_data)
     assert key32 == tgt_key
     assert bl_sha == tgt_bl
@@ -303,7 +303,7 @@ def test_rejects_different_key_pair_1ww3a_to_1ww3b(stock_images):
         )
     )
     with pytest.raises(rom_supersessions.SupersessionError, match="key32@0x5FE0"):
-        rom_supersessions.validate_registry(entries)
+        rom_supersessions.validate_registry(entries, inheritance={})
     with pytest.raises(rom_supersessions.SupersessionError, match="key32@0x5FE0"):
         rom_supersessions.verify_source_image(entries["1WW3A"], src_data)
 

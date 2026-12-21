@@ -8,8 +8,8 @@
 # Contract:
 # - Superseded source ROMs are NOT onboarded into rom-images/roms.csv or l0/.
 # - Exact-code siblings that retain their own registered stock .bin belong in
-#   defs/rom-inheritance.toml; source keys here must stay disjoint from
-#   defs/rom-inheritance.toml.
+#   rom-images/homology.toml; source keys here must stay disjoint from
+#   exact-code families in rom-images/homology.toml.
 # - Every mapping is strictly single-hop and acyclic: no source may equal its
 #   target and no source may appear as any entry's target.
 # - Every target must be an active ROM in rom-images/roms.csv with entries in

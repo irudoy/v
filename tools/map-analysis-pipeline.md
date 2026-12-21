@@ -29,7 +29,7 @@ stock ROM + tracked source registries
 |---|---|
 | `rom-images/roms.csv` | ROM label, exact file path, and SHA-256 identity |
 | `rom-images/README.md` and per-ROM provenance | Stock source, hardware identity, and applicability boundary |
-| `defs/rom-inheritance.toml` | Canonical annotation source, target ROM, exact hashes, and code-equality ranges |
+| `rom-images/homology.toml` | Families, exact-code inheritance ranges, and canonical annotation sources |
 | `l0/<layout>/` | Normalized Ghidra structure, reference, token, and accessor-census exports of each layout with their manifest |
 | `tools/ghidra/symbols/<layout>.csv` | Curated function names of a layout |
 | `defs/registries/<source>.interp.csv` | Projection of the `[interp]` tables of the `fn` meanings in `kb/fn/`: interpolation entry, family, geometry, element type, and implicit-axis mechanics; a fused entry names itself as its kernel |
@@ -51,7 +51,7 @@ measures values from that image using the recovered address, geometry, and
 storage type.
 
 `<source>` is the canonical annotation layer selected by
-`rom-inheritance.toml`. An exact-code target receives reviewed source claims,
+`rom-images/homology.toml`. An exact-code target receives reviewed source claims,
 reads the L0 of its family's layout, and keeps its own image measurements,
 graph nodes, and diagnostic scope. No copied XML, ledger, or presentation layer is created for an
 inherited target.
@@ -225,7 +225,7 @@ code/silicon claim, self-supporting ungrounded cycle, or effective downgrade.
 ### 1. Bind the exact ROM
 
 Resolve the ROM label through `roms.csv`, verify SHA-256 and size, and select
-the canonical annotation source through `rom-inheritance.toml`. Imported
+the canonical annotation source through `rom-images/homology.toml`. Imported
 program identity, graph label, and measured image must refer to the same target.
 
 ### 2. Export structure

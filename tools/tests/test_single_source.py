@@ -190,7 +190,7 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
                 'trim_scope = "test"\n'
                 'evidence = "test"\n'
             ),
-            "collide with defs/rom-inheritance.toml",
+            "collide with rom-images/homology.toml",
         ),
         (
             (
@@ -204,7 +204,7 @@ def test_dashboard_import_boundary_resolves_package_init_relative_imports():
                 'trim_scope = "test"\n'
                 'evidence = "test"\n'
             ),
-            "collide with defs/rom-inheritance.toml",
+            "collide with rom-images/homology.toml",
         ),
         (
             (

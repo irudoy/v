@@ -198,7 +198,7 @@ def cohorts(tmp_path, monkeypatch):
                     + compatibility.CORPUS_CODE + compatibility.EXTERNAL_CODE):
         write(root / name)
     for name in ('refs/vendor/catalog.csv',
-                 'refs/vendor/facts.csv', 'defs/rom-inheritance.toml', 'rom-images/roms.csv',
+                 'refs/vendor/facts.csv', 'rom-images/homology.toml', 'rom-images/roms.csv',
                  'refs/diagnostics/pack/source_pack.toml', 'refs/diagnostics/pack/documents.csv'):
         write(root / name)
     sources = {rom: Source(rom, 'A') for rom in ('A', 'B')}
@@ -255,7 +255,7 @@ def cohorts(tmp_path, monkeypatch):
     builders = {name: SimpleNamespace(load=loader(label)) for name, label in
                 (('diagnostics', 'corpus'), ('maps', 'maps'), ('code', 'claims'),
                  ('bindings', 'bindings'), ('vendor', 'vendor'))}
-    builders['sources'] = SimpleNamespace(resolve=lambda rom, path: sources[rom],
+    builders['sources'] = SimpleNamespace(resolve=lambda rom, path, *_args: sources[rom],
                                          verify_image_binding=lambda *args: None,
                                          definition_paths=lambda source, root: paths[source.target])
     builders['maps'].read_registry = lambda path: [{'kernel': 1}]

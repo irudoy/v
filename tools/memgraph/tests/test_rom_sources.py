@@ -100,15 +100,13 @@ class RomSourcesTest(unittest.TestCase):
         return root
 
     def test_exact_code_inheritance_is_explicit(self):
-        digest_a = "a" * 64
-        digest_b = "b" * 64
         path = self.registry(
-            "[inherit.JK03A]\n"
-            'source = "JK08A"\n'
+            '[family.test_exact]\n'
             'kind = "exact-code"\n'
-            f'target_sha256 = "{digest_a}"\n'
-            f'source_sha256 = "{digest_b}"\n'
-            'ranges = ["0x0:0x1"]\n'
+            'members = ["JK03A", "JK08A"]\n'
+            'canonical = "JK08A"\n'
+            'same_address_inheritance = true\n'
+            'exact_ranges = ["0x0:0x1"]\n'
             'evidence = "verified"\n'
         )
         model = rom_sources.resolve("JK03A", path)
@@ -116,17 +114,21 @@ class RomSourcesTest(unittest.TestCase):
         self.assertTrue(model.inherited)
 
     def test_chained_inheritance_is_rejected(self):
-        digest = "a" * 64
-        row = (
-            'kind = "exact-code"\n'
-            f'target_sha256 = "{digest}"\n'
-            f'source_sha256 = "{digest}"\n'
-            'ranges = ["0x0:0x1"]\n'
-            'evidence = "verified"\n'
-        )
         path = self.registry(
-            '[inherit.A]\nsource = "B"\n' + row
-            + '[inherit.B]\nsource = "C"\n' + row
+            '[family.f1]\n'
+            'kind = "exact-code"\n'
+            'members = ["A", "B"]\n'
+            'canonical = "B"\n'
+            'same_address_inheritance = true\n'
+            'exact_ranges = ["0x0:0x1"]\n'
+            'evidence = "verified"\n'
+            '[family.f2]\n'
+            'kind = "exact-code"\n'
+            'members = ["B", "C"]\n'
+            'canonical = "C"\n'
+            'same_address_inheritance = true\n'
+            'exact_ranges = ["0x0:0x1"]\n'
+            'evidence = "verified"\n'
         )
         with self.assertRaisesRegex(
             rom_sources.SourceModelError, "inheritance chains"
