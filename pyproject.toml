@@ -5,7 +5,10 @@ name = "vq-hr-ecu-tuning"
 version = "0.1.0"
 description = "Reverse-engineering and firmware verification tools for Nissan and Infiniti HR-series ECUs"
 requires-python = ">=3.11,<3.12"
-dependencies = ["kb"]
+dependencies = [
+    "kb",
+    "nulz-telemetry @ https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl",
+]
 
 [dependency-groups]
 dev = [

@@ -40,6 +40,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "presets.py",
     "events.py",
     "protocols.py",
+    "watch.py",
     "flashers.py",
     "live_tuning.py",
     "mcp_ext.py",
@@ -59,6 +60,7 @@ HITACHI_FLASHER_MODULES: tuple[str, ...] = (
 
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
     ("patches/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
+    ("defs/telemetry/vq-telemetry-def.json", "data/vq-telemetry-def.json"),
     ("patches/can-telemetry-watch-catalog.json", "data/can-telemetry-watch-catalog.json"),
 )
 ROM_DEFS_REPO_REL = "defs/rom-defs"
@@ -130,6 +132,7 @@ def _build_pack_toml(version: str) -> bytes:
         'id = "nulz.vq"\n'
         f'version = "{version}"\n'
         'telemetry_schema = "can-telemetry-schema.json"\n'
+        'telemetry_def = "vq-telemetry-def.json"\n'
         'watch_catalog = "can-telemetry-watch-catalog.json"\n'
         'rom_defs = "rom-defs"\n'
     )

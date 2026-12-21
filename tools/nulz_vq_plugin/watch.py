@@ -1,0 +1,486 @@
+"""Dynamic Watch providers for VQ HR CAN Telemetry v3 (0x6FF/0x6F9) and Nissan NCS 0xAC."""
+
+from __future__ import annotations
+
+from typing import Any, Callable, Mapping, Sequence
+
+from nulz_telemetry import (
+    BitmaskCodec,
+    ChannelDef,
+    DynamicBinding,
+    DynamicSignalCatalog,
+    DynamicSignalDef,
+    DynamicWatchCapabilities,
+    DynamicWatchPlan,
+    DynamicWatchStatus,
+    EnumCodec,
+    LinearCodec,
+    PackedCodec,
+    ValueCodec,
+    decode_watch_group_payload,
+    pack_dynamic_groups,
+)
+
+from .data_pack import VqDataPack, discover_default_data_pack
+
+VQ_WATCH_V3_PROVIDER_ID = "vq.watch_v3"
+NISSAN_NCS_0XAC_PROVIDER_ID = "nissan.ncs_0xac"
+
+_OPCODE_WATCH_CLEAR = 0x10
+_OPCODE_WATCH_SLOT = 0x11
+_OPCODE_WATCH_COMMIT = 0x12
+_WATCH_DIVIDER_TO_POW2: dict[int, int] = {1: 0, 2: 1, 4: 2, 8: 3}
+_BASE_TICK_HZ = 20_000_000.0 / 204800.0
+_CONTROL_OFFSET = 0x0F
+_DISPLAY_UNITS: dict[str, str] = {"percent": "%", "ratio": "", "count": "cnt"}
+
+
+def _crc16_ccitt_false(data: bytes) -> int:
+    value = 0xFFFF
+    for byte in data:
+        value ^= byte << 8
+        for _ in range(8):
+            value = (
+                ((value << 1) ^ 0x1021) & 0xFFFF
+                if value & 0x8000
+                else (value << 1) & 0xFFFF
+            )
+    return value
+
+
+def _build_control_frame(
+    opcode: int,
+    arg0: int = 0,
+    arg1: int = 0,
+    arg2: int = 0,
+    arg3: int = 0,
+    arg4: int = 0,
+) -> bytes:
+    body = bytes((opcode & 0xFF, arg0 & 0xFF, arg1 & 0xFF, arg2 & 0xFF, arg3 & 0xFF, arg4 & 0xFF))
+    return body + _crc16_ccitt_false(body).to_bytes(2, "big")
+
+
+def _codec_from_watch_entry(entry: Mapping[str, Any]) -> ValueCodec:
+    if "field" in entry and "bits" in entry:
+        packed = entry["field"]
+        sub_codec: ValueCodec
+        if "values" in packed:
+            sub_codec = EnumCodec(
+                values=tuple((int(it["value"]), str(it["name"])) for it in packed["values"]),
+                default="0x{raw:02X}",
+            )
+        else:
+            conv = packed.get("conversion") or {}
+            sub_codec = LinearCodec(
+                factor=float(conv.get("factor", 1.0)),
+                offset=float(conv.get("offset", 0.0)),
+            )
+        return PackedCodec(
+            low=int(packed["low"]),
+            high=int(packed["high"]),
+            field_codec=sub_codec,
+            bits=tuple((int(it["bit"]), str(it["name"])) for it in entry["bits"]),
+        )
+    if "values" in entry:
+        return EnumCodec(
+            values=tuple((int(it["value"]), str(it["name"])) for it in entry["values"]),
+            default="0x{raw:02X}",
+        )
+    if "bits" in entry:
+        return BitmaskCodec(
+            bits=tuple((int(it["bit"]), str(it["name"])) for it in entry["bits"]),
+            zero_label="NONE",
+            separator=" | ",
+        )
+    conv = entry.get("conversion")
+    if isinstance(conv, Mapping):
+        return LinearCodec(
+            factor=float(conv.get("factor", 1.0)),
+            offset=float(conv.get("offset", 0.0)),
+        )
+    return LinearCodec(factor=1.0, offset=0.0)
+
+
+_LAYOUT_ROM_IDS: dict[str, tuple[str, ...]] = {
+    "7mfk": ("JK08A", "JK00A", "JK03A", "JK03B"),
+}
+
+
+def _catalog_matches_ecu(
+    catalog: DynamicSignalCatalog,
+    ecu_identity: Mapping[str, Any] | None,
+) -> bool:
+    if not ecu_identity:
+        return True
+    layout_val = str(
+        ecu_identity.get("layout") or ecu_identity.get("ecu_family") or ""
+    ).strip().lower()
+    rom_val = str(
+        ecu_identity.get("rom_id") or ecu_identity.get("cal_id") or ""
+    ).strip().lower()
+    if not layout_val and not rom_val:
+        return True
+    allowed_fams = {f.lower() for f in catalog.ecu_families}
+    allowed_roms = {r.lower() for r in catalog.rom_ids}
+    if rom_val:
+        return rom_val in allowed_roms
+    return layout_val in allowed_fams
+
+
+def load_vq_watch_catalog(raw_catalog: Mapping[str, Any]) -> DynamicSignalCatalog:
+    """Convert ``can-telemetry-watch-catalog.json`` into a ``DynamicSignalCatalog``."""
+    layout = str(raw_catalog.get("layout") or "7mfk").strip()
+    signals: list[DynamicSignalDef] = []
+    for item in raw_catalog.get("parameters", ()):
+        if not isinstance(item, Mapping) or "name" not in item or "address" not in item:
+            continue
+        key = str(item["name"]).strip()
+        raw_addr = item["address"]
+        addr = int(raw_addr, 0) if isinstance(raw_addr, str) else int(raw_addr)
+        width = int(item.get("width", 1))
+        signed = bool(item.get("signed", False))
+        codec = _codec_from_watch_entry(item)
+        raw_unit = str(item.get("unit") or "")
+        unit = _DISPLAY_UNITS.get(raw_unit, raw_unit)
+        kind = codec.kind if codec.kind in ("enum", "bitmask", "packed") else "numeric"
+        ch = ChannelDef(
+            key=key,
+            label=str(item.get("label") or key),
+            unit=unit,
+            group=str(item.get("group") or "Watch"),
+            digits=int(item.get("digits", 0)),
+            kind=kind,  # type: ignore[arg-type]
+            description=str(item.get("description") or ""),
+        )
+        binding = DynamicBinding(
+            kind="ram",
+            address=addr,
+            width=width,
+            signed=signed,
+            byte_order="big",
+        )
+        safety = "candidate" if bool(item.get("candidate", False)) else "safe"
+        signals.append(
+            DynamicSignalDef(
+                channel=ch,
+                codec=codec,
+                binding=binding,
+                read_safety=safety,
+                origin=str(item.get("origin") or "ecu_ram"),
+            )
+        )
+    return DynamicSignalCatalog(
+        catalog_id=f"vq.{layout}",
+        ecu_families=(layout,),
+        rom_ids=_LAYOUT_ROM_IDS.get(layout.lower(), ()),
+        signals=tuple(signals),
+    )
+
+
+class VqDynamicWatchProvider:
+    """``DynamicWatchProvider`` for CAN Telemetry v3 Dynamic Watch (``0x6FF`` / ``0x6F9``)."""
+
+    provider_id: str = VQ_WATCH_V3_PROVIDER_ID
+    display_name: str = "VQ HR CAN Telemetry v3 Dynamic Watch (0x6FF / 0x6F9)"
+
+    def __init__(
+        self,
+        *,
+        data_pack: VqDataPack | None = None,
+        base_can_id_getter: Callable[[], int] | None = None,
+        base_can_id: int = 0x6F0,
+    ) -> None:
+        self._data_pack = data_pack or discover_default_data_pack()
+        self._base_can_id_getter = base_can_id_getter
+        self._base_can_id = int(base_can_id) & 0x7FF
+        self._catalog_cache: DynamicSignalCatalog | None = None
+        self._next_gen: int = 1
+        self._active_plan: DynamicWatchPlan | None = None
+        self._confirmed: bool = False
+        self._unknown_frames: int = 0
+        self._last_error: str = ""
+
+    @property
+    def base_can_id(self) -> int:
+        if self._base_can_id_getter is not None:
+            return int(self._base_can_id_getter()) & 0x7FF
+        return self._base_can_id
+
+    def set_data_pack(self, data_pack: VqDataPack) -> None:
+        self._data_pack = data_pack
+        self._catalog_cache = None
+
+    def capabilities(self) -> DynamicWatchCapabilities:
+        return DynamicWatchCapabilities(
+            supported_binding_kinds=frozenset({"ram"}),
+            max_groups=4,
+            max_bytes_per_group=7,
+            max_slots_per_group=7,
+            allowed_widths=(1, 2, 4),
+            allowed_dividers=(1, 2, 4, 8),
+            base_rate_hz=_BASE_TICK_HZ,
+            supports_live_reconfigure=True,
+            requires_active_tx=True,
+            address_alignment_required=True,
+            address_range=(0xFFFF0000, 0xFFFFBFFF),
+        )
+
+    def catalog_for(
+        self, ecu_identity: Mapping[str, Any] | None = None
+    ) -> DynamicSignalCatalog | None:
+        if self._catalog_cache is None:
+            raw = self._data_pack.load_watch_catalog()
+            if raw is None:
+                return None
+            self._catalog_cache = load_vq_watch_catalog(raw)
+        if not _catalog_matches_ecu(self._catalog_cache, ecu_identity):
+            return None
+        return self._catalog_cache
+
+    def plan(
+        self, signals: Sequence[DynamicSignalDef], *, divider: int = 1
+    ) -> DynamicWatchPlan:
+        gen = self._next_gen
+        self._next_gen = 1 if gen >= 63 else gen + 1
+        return pack_dynamic_groups(
+            signals,
+            self.capabilities(),
+            divider=divider,
+            generation=gen,
+        )
+
+    def encode_apply_frames(self, plan: DynamicWatchPlan) -> tuple[int, tuple[bytes, ...]]:
+        """Encode ``WATCH_SLOT`` + ``WATCH_COMMIT`` CAN payloads for ``plan``."""
+        if plan.divider not in _WATCH_DIVIDER_TO_POW2:
+            raise ValueError(f"unsupported watch divider {plan.divider}")
+        if not (1 <= plan.generation <= 63):
+            raise ValueError(f"watch generation must be in 1..63, got {plan.generation}")
+        if not (1 <= len(plan.groups) <= 4):
+            raise ValueError(f"watch group count must be in 1..4, got {len(plan.groups)}")
+        frames: list[bytes] = []
+        counts = [0, 0, 0, 0]
+        for grp_idx, group in enumerate(plan.groups):
+            for slot_idx, sig in enumerate(group):
+                desc = (grp_idx << 6) | (slot_idx << 3) | sig.binding.width
+                addr24 = sig.binding.address & 0xFFFFFF
+                frames.append(
+                    _build_control_frame(
+                        _OPCODE_WATCH_SLOT,
+                        plan.generation,
+                        desc,
+                        (addr24 >> 16) & 0xFF,
+                        (addr24 >> 8) & 0xFF,
+                        addr24 & 0xFF,
+                    )
+                )
+            counts[grp_idx] = len(group)
+        rate_grp = (_WATCH_DIVIDER_TO_POW2[plan.divider] << 4) | len(plan.groups)
+        n0_n1 = (counts[0] << 4) | counts[1]
+        n2_n3 = (counts[2] << 4) | counts[3]
+        frames.append(
+            _build_control_frame(
+                _OPCODE_WATCH_COMMIT,
+                plan.generation,
+                rate_grp,
+                n0_n1,
+                n2_n3,
+                0,
+            )
+        )
+        return self.base_can_id + _CONTROL_OFFSET, tuple(frames)
+
+    def apply(self, connection: Any, plan: DynamicWatchPlan) -> DynamicWatchStatus:
+        ctrl_id, frames = self.encode_apply_frames(plan)
+        for payload in frames:
+            connection.send_frame(ctrl_id, payload)
+        self._active_plan = plan
+        self._confirmed = False
+        self._unknown_frames = 0
+        self._last_error = ""
+        return self.status()
+
+    def clear(self, connection: Any) -> DynamicWatchStatus:
+        if connection is not None and hasattr(connection, "send_frame"):
+            connection.send_frame(
+                self.base_can_id + _CONTROL_OFFSET,
+                _build_control_frame(_OPCODE_WATCH_CLEAR),
+            )
+        self._active_plan = None
+        self._confirmed = False
+        self._last_error = ""
+        return self.status()
+
+    def update_watch_state_echo(self, watch_state_byte: int) -> None:
+        """Update confirmation state from frame ``0x6F8`` ``watch_state`` echo."""
+        plan = self._active_plan
+        if plan is None:
+            self._confirmed = False
+            return
+        gen = int(watch_state_byte) & 0x3F
+        groups = ((int(watch_state_byte) >> 6) & 0x03) + 1 if gen else 0
+        self._confirmed = gen == plan.generation and groups == len(plan.groups)
+
+    def decode_watch_frame(
+        self, payload: bytes | bytearray | memoryview
+    ) -> dict[str, Any]:
+        """Decode one ``0x6F9`` watch frame using full ``ValueCodec`` conversions."""
+        plan = self._active_plan
+        if plan is None or len(payload) != 8:
+            return {}
+        header = payload[0]
+        gen = header & 0x3F
+        sub_group = (header >> 6) & 0x03
+        if gen != plan.generation or sub_group >= len(plan.groups):
+            self._unknown_frames += 1
+            return {}
+        self._confirmed = True
+        return decode_watch_group_payload(
+            plan.groups[sub_group],
+            payload,
+            start_offset=1,
+            key_prefix="watch:",
+        )
+
+    def status(self) -> DynamicWatchStatus:
+        plan = self._active_plan
+        if plan is None:
+            return DynamicWatchStatus(
+                active=False,
+                confirmed=False,
+                unknown_frames=self._unknown_frames,
+                last_error=self._last_error,
+            )
+        return DynamicWatchStatus(
+            active=True,
+            confirmed=self._confirmed,
+            generation=plan.generation,
+            group_count=len(plan.groups),
+            signal_keys=plan.signal_keys,
+            effective_hz=plan.estimated_rate_hz,
+            unknown_frames=self._unknown_frames,
+            last_error=self._last_error,
+        )
+
+
+class NissanNcsDynamicWatchProvider:
+    """``DynamicWatchProvider`` using Nissan KWP2000 ``0xAC`` Dynamic LID (up to 62 B)."""
+
+    provider_id: str = NISSAN_NCS_0XAC_PROVIDER_ID
+    display_name: str = "Nissan NCS / KWP2000 Dynamic LID (0xAC / 0x21 0x81)"
+
+    def __init__(
+        self,
+        *,
+        data_pack: VqDataPack | None = None,
+        lid: int = 0x81,
+    ) -> None:
+        self._data_pack = data_pack or discover_default_data_pack()
+        self.lid = int(lid) & 0xFF
+        self._catalog_cache: DynamicSignalCatalog | None = None
+        self._active_plan: DynamicWatchPlan | None = None
+        self._confirmed: bool = False
+        self._last_error: str = ""
+
+    def set_data_pack(self, data_pack: VqDataPack) -> None:
+        self._data_pack = data_pack
+        self._catalog_cache = None
+
+    def capabilities(self) -> DynamicWatchCapabilities:
+        return DynamicWatchCapabilities(
+            supported_binding_kinds=frozenset({"ram"}),
+            max_groups=1,
+            max_bytes_per_group=62,
+            allowed_widths=(1, 2, 4),
+            allowed_dividers=(1,),
+            base_rate_hz=None,
+            supports_live_reconfigure=True,
+            requires_active_tx=True,
+            address_alignment_required=False,
+            address_range=(0xFFFF0000, 0xFFFFFFFF),
+        )
+
+    def catalog_for(
+        self, ecu_identity: Mapping[str, Any] | None = None
+    ) -> DynamicSignalCatalog | None:
+        if self._catalog_cache is None:
+            raw = self._data_pack.load_watch_catalog()
+            if raw is None:
+                return None
+            self._catalog_cache = load_vq_watch_catalog(raw)
+        if not _catalog_matches_ecu(self._catalog_cache, ecu_identity):
+            return None
+        return self._catalog_cache
+
+    def plan(
+        self, signals: Sequence[DynamicSignalDef], *, divider: int = 1
+    ) -> DynamicWatchPlan:
+        return pack_dynamic_groups(
+            signals,
+            self.capabilities(),
+            divider=divider,
+            generation=1,
+        )
+
+    @staticmethod
+    def expand_byte_addresses(plan: DynamicWatchPlan) -> tuple[int, ...]:
+        addrs: list[int] = []
+        for grp in plan.groups:
+            for sig in grp:
+                for off in range(sig.binding.width):
+                    addrs.append(sig.binding.address + off)
+        return tuple(addrs)
+
+    def apply(self, connection: Any, plan: DynamicWatchPlan) -> DynamicWatchStatus:
+        if not hasattr(connection, "nissan_define_dynamic_lid"):
+            raise TypeError(
+                "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
+            )
+        byte_addrs = self.expand_byte_addresses(plan)
+        connection.nissan_define_dynamic_lid(byte_addrs, lid=self.lid)
+        self._active_plan = plan
+        self._confirmed = True
+        self._last_error = ""
+        return self.status()
+
+    def decode_lid_response(
+        self, payload: bytes | bytearray | memoryview
+    ) -> dict[str, Any]:
+        plan = self._active_plan
+        if plan is None or not plan.groups:
+            return {}
+        return decode_watch_group_payload(
+            plan.groups[0],
+            payload,
+            start_offset=0,
+            key_prefix="watch:",
+        )
+
+    def clear(self, connection: Any) -> DynamicWatchStatus:
+        del connection
+        self._active_plan = None
+        self._confirmed = False
+        self._last_error = ""
+        return self.status()
+
+    def status(self) -> DynamicWatchStatus:
+        plan = self._active_plan
+        if plan is None:
+            return DynamicWatchStatus(active=False, confirmed=False, last_error=self._last_error)
+        return DynamicWatchStatus(
+            active=True,
+            confirmed=self._confirmed,
+            generation=plan.generation,
+            group_count=len(plan.groups),
+            signal_keys=plan.signal_keys,
+            effective_hz=plan.estimated_rate_hz,
+            last_error=self._last_error,
+        )
+
+
+__all__ = [
+    "NISSAN_NCS_0XAC_PROVIDER_ID",
+    "NissanNcsDynamicWatchProvider",
+    "VQ_WATCH_V3_PROVIDER_ID",
+    "VqDynamicWatchProvider",
+    "load_vq_watch_catalog",
+]

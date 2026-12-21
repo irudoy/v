@@ -18,6 +18,9 @@ from nulz.workspace import (
     WidgetSpec,
     Workspace,
 )
+from nulz_telemetry import load_telemetry_def
+
+from .data_pack import discover_default_data_pack
 
 VQ_PRESET_ID = "vq-hr-standard"
 VQ_PRESET_NAME = "VQ HR Standard"
@@ -33,65 +36,7 @@ KNOCK_MARGIN_KEYS: tuple[str, ...] = (
     "knock_margin_min_ch6",
 )
 
-VQ_CHANNEL_DESCRIPTIONS: Mapping[str, str] = {
-    "rpm": (
-        "Engine speed measured from crank events, carried on stock CAN frame "
-        "0x180 at 0.125 RPM per count (raw / 8)."
-    ),
-    "vehicle_speed_kmh": (
-        "Vehicle speed from ABS frame 0x280 at 0.01 km/h per count. "
-        "Reads 0 below approximately 1.5 km/h."
-    ),
-    "injection_average_ms": (
-        "Mean of calculated injection pulses in ms: compensated software commands, "
-        "not measured injector-open times."
-    ),
-    "gear": (
-        "Selector lever position from frame 0x421: P, R, N, D, DS, or manual "
-        "gears M1..M5."
-    ),
-    "tcm_gear": (
-        "Current gear reported by the TCM in the low nibble of frame 0x174 byte 3 "
-        "(high nibble carries target shift gear)."
-    ),
-    "selected_map": (
-        "Map slot selected through the ASCD switch (Maps 1..5)."
-    ),
-    "stock_rpm": (
-        "Engine speed from stock CAN frame 0x180 at 0.125 RPM per count (raw / 8)."
-    ),
-    "ascd_button": (
-        "Cruise control (ASCD) switch input from frame 0x239 byte 3: "
-        "RELEASE, MAIN, SET, RES, or CANCEL."
-    ),
-    "dashboard_state": (
-        "ASCD lamp state sent by the ECU to the combination meter in frame 0x551 byte 5."
-    ),
-    "coolant": "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC).",
-    "coolant_551_c": "Engine coolant temperature from stock CAN frame 0x551 byte 0 (raw - 40 degC).",
-    "app_180_pct": "Accelerator pedal position from stock CAN frame 0x180 (10-bit / 8 %).",
-    "throttle_monitor_182": "Throttle monitor byte from stock CAN frame 0x182 byte 4.",
-    "mil_on_551": "Malfunction indicator lamp state from stock CAN frame 0x551 byte 3 bit 5.",
-    "target_afr": "Commanded target AFR derived from af_state_factor (14.7 / af_state_factor).",
-    "lambda_error_b1_pct": "Bank 1 closed-loop AFR error relative to target_afr (%).",
-    "lambda_error_b2_pct": "Bank 2 closed-loop AFR error relative to target_afr (%).",
-    "total_fuel_trim_b1_pct": "Bank 1 combined short-term and long-term fuel trim (%).",
-    "total_fuel_trim_b2_pct": "Bank 2 combined short-term and long-term fuel trim (%).",
-    "idc_b1_pct": "Bank 1 estimated injector duty cycle from injection_0 and RPM (%).",
-    "idc_b2_pct": "Bank 2 estimated injector duty cycle from injection_1 and RPM (%).",
-    "wheel_speed_fl_kmh": "Front-left wheel speed from VDC frame 0x284 bytes 0..1 (u16 / 200 km/h).",
-    "wheel_speed_fr_kmh": "Front-right wheel speed from VDC frame 0x284 bytes 2..3 (u16 / 200 km/h).",
-    "wheel_speed_rl_kmh": "Rear-left wheel speed from VDC frame 0x285 bytes 0..1 (u16 / 200 km/h).",
-    "wheel_speed_rr_kmh": "Rear-right wheel speed from VDC frame 0x285 bytes 2..3 (u16 / 200 km/h).",
-    "rear_wheel_slip_pct": "Rear-to-front average wheel speed slip ratio (%).",
-    "steering_angle_deg": "Steering wheel angle from frame 0x002 bytes 0..1 (s16le * 0.1 deg).",
-    "steering_rate_raw": "Steering angular rate byte from frame 0x002 byte 2.",
-    "lateral_g": "Lateral acceleration from VDC G-sensor frame 0x2A0 bytes 1..2 (g).",
-    "longitudinal_g": "Smoothed longitudinal acceleration derived from vehicle speed rate of change (g).",
-    "yaw_rate_deg_s": "Yaw rate from VDC gyro frame 0x2A0 bytes 3..4 (deg/s).",
-    "brake_pressure_raw": "Master cylinder brake pressure count from VDC frame 0x2B4 bytes 0..1.",
-    "brake_switch": "Brake pedal switch bit from VDC frame 0x354 byte 6 bit 4.",
-    "vdc_status_raw": "VDC status byte from frame 0x354 byte 5.",
+_WATCH_META_DESCRIPTIONS: Mapping[str, str] = {
     "watch_status": "Active Dynamic Watch generation and group count echoed on 0x6F8.",
     "watch_echo": "Whether the ECU watch_state echo matches the requested Dynamic Watch generation.",
     "watch_slots": "Number of active Dynamic Watch RAM slots streaming on 0x6F9.",
@@ -99,66 +44,22 @@ VQ_CHANNEL_DESCRIPTIONS: Mapping[str, str] = {
     "watch_unknown": "Count of 0x6F9 frames whose generation did not match the host Watch session.",
 }
 
-VQ_CHANNEL_ALIASES: Mapping[str, str] = {
-    "rpm": "rpm",
-    "stock_rpm": "can_rpm",
-    "vehicle_speed_kmh": "vss",
-    "vehicle_speed_284_kmh": "vss284",
-    "maf_b1": "mafb1",
-    "maf_b2": "mafb2",
-    "maf_total": "maf_total",
-    "normalized_load": "eng_load",
-    "final_timing": "ign",
-    "apc_command": "apc",
-    "injection_average_ms": "inj",
-    "injection_0": "inj0",
-    "injection_1": "inj1",
-    "coolant": "ect",
-    "coolant_551_c": "ect551",
-    "app_180_pct": "app",
-    "iat": "iat",
-    "oil_temperature_did_source": "oil_t",
-    "battery_voltage": "vbat",
-    "bfs": "bfs",
-    "measured_afr_b1": "afr1",
-    "measured_afr_b2": "afr2",
-    "af_state_factor": "af_state",
-    "target_afr": "tgt_afr",
-    "lambda_error_b1_pct": "lam_err1",
-    "lambda_error_b2_pct": "lam_err2",
-    "total_fuel_trim_b1_pct": "trim1",
-    "total_fuel_trim_b2_pct": "trim2",
-    "idc_b1_pct": "idc1",
-    "idc_b2_pct": "idc2",
-    "stft_b1": "stft1",
-    "stft_b2": "stft2",
-    "ltft_b1": "ltft1",
-    "ltft_b2": "ltft2",
-    "absolute_throttle": "tps",
-    "intake_cvtc_actual_b1": "cvtc_in1",
-    "intake_cvtc_actual_b2": "cvtc_in2",
-    "intake_cvtc_target": "cvtc_in_tgt",
-    "exhaust_cvtc_actual_b1": "cvtc_ex1",
-    "exhaust_cvtc_actual_b2": "cvtc_ex2",
-    "exhaust_cvtc_target": "cvtc_ex_tgt",
-    "intake_cvtc_duty_b1": "cvtc_duty1",
-    "intake_cvtc_duty_b2": "cvtc_duty2",
-    "knock_timing_state": "knock_ret",
-    "knock_count_latched": "knock_cnt",
-    "tcm_gear": "gear",
-    "gear": "selector",
-    "selected_map": "map",
-    "throttle_target_channel_0": "thr_tgt1",
-    "lateral_g": "lat_g",
-    "longitudinal_g": "lon_g",
-    "yaw_rate_deg_s": "yaw",
-    "steering_angle_deg": "steer",
-    "rear_wheel_slip_pct": "slip",
-    "wheel_speed_fl_kmh": "ws_fl",
-    "wheel_speed_fr_kmh": "ws_fr",
-    "wheel_speed_rl_kmh": "ws_rl",
-    "wheel_speed_rr_kmh": "ws_rr",
-}
+
+def _load_telemetry_channel_metadata() -> tuple[dict[str, str], dict[str, str]]:
+    descriptions: dict[str, str] = dict(_WATCH_META_DESCRIPTIONS)
+    aliases: dict[str, str] = {}
+    raw_doc = discover_default_data_pack().load_telemetry_def()
+    if raw_doc is not None:
+        tdef = load_telemetry_def(raw_doc)
+        for ch in tdef.all_channel_defs():
+            if ch.description and ch.key not in descriptions:
+                descriptions[ch.key] = ch.description
+            if ch.alias and ch.key not in aliases:
+                aliases[ch.key] = ch.alias
+    return descriptions, aliases
+
+
+VQ_CHANNEL_DESCRIPTIONS, VQ_CHANNEL_ALIASES = _load_telemetry_channel_metadata()
 
 VQ_QH0_AXIS_RULES: tuple[AxisBindingRule, ...] = (
     AxisBindingRule(

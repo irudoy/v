@@ -367,6 +367,9 @@ def render_tables(manifest):
     return "\n".join(lines) + "\n"
 
 
+_DEAD_TK_DASHBOARD_KEYS = frozenset({"feed", "order", "panel", "panel_label"})
+
+
 def _field_json(field):
     try:
         terms = can_telemetry_schema.scale_terms(field.scale)
@@ -382,7 +385,13 @@ def _field_json(field):
         **terms,
     }
     if field.dashboard is not None:
-        result["dashboard"] = field.dashboard
+        cleaned = {
+            k: v
+            for k, v in field.dashboard.items()
+            if k not in _DEAD_TK_DASHBOARD_KEYS
+        }
+        if cleaned:
+            result["dashboard"] = cleaned
     return result
 
 

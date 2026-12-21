@@ -6,7 +6,6 @@ on repository-internal packages.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
 import struct
 import threading
@@ -37,8 +36,14 @@ from nulz.sdk import (
     decode_j2012_dtc,
 )
 from nulz.transport.isotp import IsoTpTimeoutError
+from nulz_telemetry import (
+    TelemetryDef,
+    TelemetryFrameDecoder,
+    load_telemetry_def,
+)
 
 from .data_pack import VqDataPack, discover_default_data_pack
+from .watch import VqDynamicWatchProvider
 
 VQ_TELEMETRY_V3_PROTOCOL_ID = "vq-telemetry-v3"
 VQ_CAN_DECODER_ID = "nulz.vq.can_v3"
@@ -79,49 +84,6 @@ NISSAN_WORK_SUPPORT_APPLY = 0x00
 NISSAN_WORK_SUPPORT_STORE = 0x55
 NISSAN_WORK_SUPPORT_FINISH = 0xFF
 
-_DISPLAY_UNITS: dict[str, str] = {"percent": "%", "ratio": "", "count": "cnt"}
-
-_SELECTOR_LEVER_MAP: dict[int, str] = {
-    0x08: "P",
-    0x10: "R",
-    0x18: "N",
-    0x20: "D",
-    0x28: "DS",
-    0x80: "M1",
-    0x88: "M2",
-    0x90: "M3",
-    0x98: "M4",
-    0xA0: "M5",
-}
-
-_ASCD_BUTTON_MAP: dict[int, str] = {
-    0x20: "RELEASE",
-    0x10: "RES",
-    0x08: "SET",
-    0x02: "CANCEL",
-    0x01: "MAIN",
-}
-
-
-def _engineering_key(raw_name: str) -> str:
-    return raw_name[:-4] if raw_name.endswith("_raw") else raw_name
-
-
-def _display_unit(field: Mapping[str, Any]) -> str:
-    dashboard = field.get("dashboard") or {}
-    if isinstance(dashboard, Mapping) and dashboard.get("unit"):
-        return str(dashboard["unit"])
-    raw_u = str(field.get("unit") or "")
-    return _DISPLAY_UNITS.get(raw_u, raw_u)
-
-
-def _word_pair(data: bytes) -> tuple[int, int]:
-    return (data[0] << 4) | (data[1] >> 4), ((data[1] & 0x0F) << 8) | data[2]
-
-
-def _wheel_speed(raw: int) -> float | None:
-    return None if raw == 0xFFFF else raw / 200.0
-
 
 def _clean_ascii(raw: bytes) -> str:
     return bytes(b for b in raw if 0x20 <= b <= 0x7E).decode("ascii", errors="ignore").strip()
@@ -146,157 +108,41 @@ def _decode_kwp_dtc_status_label(status_byte: int) -> str:
     return "stored"
 
 
-@dataclass(frozen=True)
-class _StockChannelSpec:
-    key: str
-    label: str
-    group: str
-    unit: str = ""
-    digits: int = 1
-    numeric: bool = True
+_CACHED_STOCK_DECODER: TelemetryFrameDecoder | None = None
+_STOCK_DECODER_LOCK = threading.Lock()
 
 
-_STOCK_CHANNEL_SPECS: tuple[_StockChannelSpec, ...] = (
-    _StockChannelSpec("rpm", "Engine speed", "Engine", "RPM", 0, True),
-    _StockChannelSpec("stock_rpm", "Stock CAN RPM", "Stock CAN", "RPM", 0, True),
-    _StockChannelSpec("vehicle_speed_kmh", "Vehicle speed", "Vehicle", "km/h", 1, True),
-    _StockChannelSpec("coolant", "Coolant temperature", "Temperatures", "degC", 0, True),
-    _StockChannelSpec("coolant_551_c", "Coolant temperature 0x551", "Temperatures", "degC", 0, True),
-    _StockChannelSpec("app_180_pct", "Accelerator pedal 0x180", "Throttle", "%", 1, True),
-    _StockChannelSpec("throttle_monitor_182", "Throttle monitor 0x182", "Throttle", "cnt", 0, True),
-    _StockChannelSpec("mil_on_551", "MIL active", "Diagnostics", "", 0, True),
-    _StockChannelSpec("gear", "Selector", "Transmission", "", 0, False),
-    _StockChannelSpec("tcm_gear", "TCM gear", "Transmission", "", 0, True),
-    _StockChannelSpec("tcm_target_gear", "TCM target gear", "Transmission", "", 0, True),
-    _StockChannelSpec("tcm_output_speed", "TCM output speed", "Transmission", "cnt", 0, True),
-    _StockChannelSpec("tcm_turbine_speed", "TCM turbine speed", "Transmission", "cnt", 0, True),
-    _StockChannelSpec("tcm_speed_ratio", "TCM speed ratio", "Transmission", "ratio", 4, True),
-    _StockChannelSpec("can_actual_torque", "CAN actual torque", "Torque", "cnt", 0, True),
-    _StockChannelSpec("can_request", "CAN request torque", "Torque", "cnt", 0, True),
-    _StockChannelSpec("can_limited_request", "CAN limited request", "Torque", "cnt", 0, True),
-    _StockChannelSpec("can_parallel_torque", "CAN parallel torque", "Torque", "cnt", 0, True),
-    _StockChannelSpec("ascd_button", "ASCD button", "Context", "", 0, False),
-    _StockChannelSpec("dashboard_state", "Dashboard state", "Context", "", 0, True),
-    _StockChannelSpec("wheel_speed_fl_kmh", "Wheel speed FL", "Vehicle dynamics", "km/h", 2, True),
-    _StockChannelSpec("wheel_speed_fr_kmh", "Wheel speed FR", "Vehicle dynamics", "km/h", 2, True),
-    _StockChannelSpec("wheel_speed_rl_kmh", "Wheel speed RL", "Vehicle dynamics", "km/h", 2, True),
-    _StockChannelSpec("wheel_speed_rr_kmh", "Wheel speed RR", "Vehicle dynamics", "km/h", 2, True),
-    _StockChannelSpec("vehicle_speed_284_kmh", "Vehicle speed 0x284", "Vehicle dynamics", "km/h", 2, True),
-    _StockChannelSpec("steering_angle_deg", "Steering angle", "Vehicle dynamics", "deg", 1, True),
-    _StockChannelSpec("steering_rate_raw", "Steering rate", "Vehicle dynamics", "raw", 0, True),
-    _StockChannelSpec("lateral_g", "Lateral G", "Vehicle dynamics", "g", 3, True),
-    _StockChannelSpec("yaw_rate_deg_s", "Yaw rate", "Vehicle dynamics", "deg/s", 2, True),
-    _StockChannelSpec("brake_pressure_raw", "Brake pressure", "Vehicle dynamics", "raw", 0, True),
-    _StockChannelSpec("brake_switch", "Brake switch", "Vehicle dynamics", "", 0, True),
-    _StockChannelSpec("vdc_status_raw", "VDC status", "Vehicle dynamics", "raw", 0, True),
-)
+def _default_stock_decoder() -> TelemetryFrameDecoder:
+    global _CACHED_STOCK_DECODER
+    if _CACHED_STOCK_DECODER is None:
+        raw_doc = discover_default_data_pack().load_telemetry_def()
+        if raw_doc is None:
+            raise RuntimeError("vq-telemetry-def.json is missing from the active VQ data pack")
+        full = load_telemetry_def(raw_doc)
+        stock_only = TelemetryDef(
+            schema=full.schema,
+            def_id="vq.stock_bus",
+            display_name="VQ Stock Bus",
+            frames=tuple(f for f in full.frames if f.group == "stock_bus"),
+            derived=tuple(
+                d for d in full.derived if d.key in ("tcm_speed_ratio", "tcm_shift_code")
+            ),
+        )
+        _CACHED_STOCK_DECODER = TelemetryFrameDecoder(stock_only)
+    return _CACHED_STOCK_DECODER
 
 
 def decode_stock_nissan_frame(can_id: int, data: bytes) -> dict[str, Any]:
-    """Decode one standard 11-bit stock Nissan powertrain/chassis CAN frame."""
-    if can_id == 0x002 and len(data) >= 3:
-        angle = int.from_bytes(data[0:2], "little", signed=True) * 0.1
-        return {"steering_angle_deg": angle, "steering_rate_raw": data[2]}
-    if can_id == 0x160 and len(data) >= 3:
-        a, b = _word_pair(data[:3])
-        return {
-            "can_limited_request": None if a == 4095 else a,
-            "can_parallel_torque": None if b == 4095 else b,
-        }
-    if can_id == 0x174 and len(data) >= 4:
-        a, b = _word_pair(data)
-        cur = data[3] & 0x0F
-        target = (data[3] >> 4) & 0x0F
-        return {
-            "tcm_gear": cur if 1 <= cur <= 7 else None,
-            "tcm_target_gear": target if 1 <= target <= 7 else None,
-            "tcm_word_a": a,
-            "tcm_word_b": b,
-            "tcm_status": (data[4] >> 5) if len(data) >= 5 else None,
-        }
-    if can_id == 0x176 and len(data) >= 4:
-        output = int.from_bytes(data[:2], "big")
-        turbine = int.from_bytes(data[2:4], "big")
-        return {
-            "tcm_output_speed": output,
-            "tcm_turbine_speed": turbine,
-            "tcm_speed_ratio": (output / turbine) if turbine else None,
-        }
-    if can_id == 0x177 and len(data) >= 6:
-        return {
-            "tcm_gear_phase": data[2] & 0x07,
-            "tcm_reduction": data[4],
-            "tcm_shift_code": 15 if (data[5] & 0x80) else ((data[5] >> 3) & 0x0F),
-        }
-    if can_id == 0x180 and len(data) >= 5:
-        rpm_raw = int.from_bytes(data[0:2], "big")
-        rpm_val = None if rpm_raw == 0xFFFF else rpm_raw / 8.0
-        a, b = _word_pair(data[2:5])
-        out: dict[str, Any] = {
-            "rpm": rpm_val,
-            "stock_rpm": rpm_val,
-            "can_actual_torque": None if a == 4095 else a,
-            "can_request": None if b == 4095 else b,
-        }
-        if len(data) >= 7:
-            app_raw = (data[5] << 2) | (data[6] >> 6)
-            out["app_180_pct"] = app_raw / 8.0
-        return out
-    if can_id == 0x182 and len(data) >= 5:
-        return {"throttle_monitor_182": data[4]}
-    if can_id == 0x239 and len(data) >= 4:
-        raw_btn = data[3]
-        return {"ascd_button": _ASCD_BUTTON_MAP.get(raw_btn, f"0x{raw_btn:02X}")}
-    if can_id == 0x280 and len(data) >= 6:
-        raw_vss = int.from_bytes(data[4:6], "big")
-        return {"vehicle_speed_kmh": None if raw_vss == 0xFFFF else raw_vss * 0.01}
-    if can_id == 0x284 and len(data) >= 6:
-        fl = int.from_bytes(data[0:2], "big")
-        fr = int.from_bytes(data[2:4], "big")
-        vss = int.from_bytes(data[4:6], "big")
-        return {
-            "wheel_speed_fl_kmh": _wheel_speed(fl),
-            "wheel_speed_fr_kmh": _wheel_speed(fr),
-            "vehicle_speed_284_kmh": None if vss == 0xFFFF else vss / 100.0,
-        }
-    if can_id == 0x285 and len(data) >= 4:
-        rl = int.from_bytes(data[0:2], "big")
-        rr = int.from_bytes(data[2:4], "big")
-        return {
-            "wheel_speed_rl_kmh": _wheel_speed(rl),
-            "wheel_speed_rr_kmh": _wheel_speed(rr),
-        }
-    if can_id == 0x2A0 and len(data) >= 5:
-        lat_raw = int.from_bytes(data[1:3], "big")
-        yaw_raw = int.from_bytes(data[3:5], "big")
-        return {
-            "lateral_g": -(lat_raw - 0x8000) * 0.005,
-            "yaw_rate_deg_s": -(yaw_raw - 0x8000) * 0.20,
-        }
-    if can_id == 0x2B4 and len(data) >= 2:
-        return {"brake_pressure_raw": int.from_bytes(data[0:2], "big")}
-    if can_id == 0x354 and len(data) >= 7:
-        return {
-            "vdc_status_raw": data[5],
-            "brake_switch": (data[6] >> 4) & 1,
-        }
-    if can_id == 0x421 and len(data) >= 1:
-        return {"gear": _SELECTOR_LEVER_MAP.get(data[0], "TRANSITION")}
-    if can_id == 0x551 and len(data) >= 4:
-        ect = float(data[0] - 40)
-        out = {
-            "coolant": ect,
-            "coolant_551_c": ect,
-            "mil_on_551": (data[3] >> 5) & 1,
-        }
-        if len(data) >= 6:
-            out["dashboard_state"] = data[5]
-        return out
-    return {}
+    """Decode one standard 11-bit stock Nissan CAN frame via ``vq-telemetry-def.json``."""
+    with _STOCK_DECODER_LOCK:
+        dec = _default_stock_decoder()
+        dec.reset()
+        out = dec.decode_frame(can_id, data)
+        return dict(out) if out else {}
 
 
 class VqCanFrameDecoder:
-    """``CanFrameDecoderProvider`` decoding VQ Telemetry v3 (0x6F0..0x6F9) and stock Nissan CAN."""
+    """``CanFrameDecoderProvider`` driven by ``vq-telemetry-def.json`` and ``nulz_telemetry``."""
 
     decoder_id: str = VQ_CAN_DECODER_ID
     display_name: str = "VQ HR CAN Telemetry v3 (0x6F0..0x6F9 + Stock Nissan CAN)"
@@ -307,73 +153,60 @@ class VqCanFrameDecoder:
         *,
         base_can_id: int = VQ_DEFAULT_CAN_ID,
         data_pack: VqDataPack | None = None,
+        watch_provider: VqDynamicWatchProvider | None = None,
+        variant_context: Mapping[str, Any] | None = None,
     ) -> None:
-        self.base_can_id = int(base_can_id) & 0x7FF
+        self._base_can_id = int(base_can_id) & 0x7FF
         self._data_pack = data_pack or discover_default_data_pack()
-        self._schema: dict[str, Any] | None = None
-        self._fields_by_frame: dict[int, tuple[Mapping[str, Any], ...]] = {}
-        self._frame_count: int = 9
+        self._watch_provider = watch_provider
+        self._variant_context: dict[str, Any] = dict(variant_context or {})
+        self._tdef: TelemetryDef | None = None
+        self._engine: TelemetryFrameDecoder | None = None
         self._watch_offset: int = VQ_DYNAMIC_WATCH_OFFSET
-        self._control_commands: dict[str, bytes] = {
-            "start": bytes.fromhex("0100000000004BB0"),
-            "stop": bytes.fromhex("0200000000008550"),
-            "autostart_on": bytes.fromhex("0301000000006AA1"),
-            "autostart_off": bytes.fromhex("030000000000C0F0"),
-            "watch_clear": bytes.fromhex("1000000000001494"),
-        }
-        self._expected_protocol_version: int = 3
-        self._expected_schema_crc16: int = 0
-        self._reported_protocol_version: int | None = None
-        self._reported_schema_crc16: int | None = None
-        self._schema_verified: bool = False
-        self._latest_values: dict[str, Any] = {}
         self._watch_generation: int | None = None
         self._watch_groups: tuple[tuple[Mapping[str, Any], ...], ...] = ()
-        self._load_schema()
+        self._latest_values: dict[str, Any] = {}
+        self._load_definition()
 
-    def _load_schema(self) -> None:
+    @property
+    def base_can_id(self) -> int:
+        return self._base_can_id
+
+    @base_can_id.setter
+    def base_can_id(self, value: int) -> None:
+        new_id = int(value) & 0x7FF
+        if new_id != self._base_can_id:
+            self._base_can_id = new_id
+            self._rebuild_engine()
+
+    def _load_definition(self) -> None:
+        raw_doc = self._data_pack.load_telemetry_def()
+        self._tdef = load_telemetry_def(raw_doc) if raw_doc is not None else None
         schema = self._data_pack.load_telemetry_schema()
-        self._schema = schema
-        self._fields_by_frame = {}
-        if not isinstance(schema, Mapping):
+        if isinstance(schema, Mapping):
+            watch = schema.get("watch")
+            if isinstance(watch, Mapping) and isinstance(watch.get("frame_offset"), int):
+                self._watch_offset = int(watch["frame_offset"])
+        self._rebuild_engine()
+
+    def _rebuild_engine(self) -> None:
+        if self._tdef is None:
+            self._engine = None
             return
-        frames = schema.get("frames")
-        if isinstance(frames, list) and frames:
-            self._frame_count = len(frames)
-        watch = schema.get("watch")
-        if isinstance(watch, Mapping) and isinstance(watch.get("frame_offset"), int):
-            self._watch_offset = int(watch["frame_offset"])
-        if isinstance(schema.get("protocol_version"), int):
-            self._expected_protocol_version = int(schema["protocol_version"])
-        raw_crc = schema.get("schema_crc16")
-        if isinstance(raw_crc, (int, str)):
-            try:
-                self._expected_schema_crc16 = int(raw_crc, 0) if isinstance(raw_crc, str) else int(raw_crc)
-            except ValueError:
-                pass
-        ctrl = schema.get("control")
-        if isinstance(ctrl, Mapping) and isinstance(ctrl.get("commands"), Mapping):
-            for cmd_name, hex_val in ctrl["commands"].items():
-                if isinstance(hex_val, str):
-                    try:
-                        self._control_commands[str(cmd_name)] = bytes.fromhex(hex_val)
-                    except ValueError:
-                        pass
-        grouped: dict[int, list[Mapping[str, Any]]] = {}
-        for fld in schema.get("fields", ()):
-            if not isinstance(fld, Mapping):
-                continue
-            fidx = fld.get("frame")
-            if isinstance(fidx, int):
-                grouped.setdefault(fidx, []).append(fld)
-        self._fields_by_frame = {
-            fidx: tuple(sorted(rows, key=lambda r: int(r.get("offset", 0))))
-            for fidx, rows in grouped.items()
-        }
+        self._engine = TelemetryFrameDecoder(
+            self._tdef,
+            base_can_id=self._base_can_id,
+            variant_context=self._variant_context or None,
+            priority=self.priority,
+        )
 
     def set_data_pack(self, data_pack: VqDataPack) -> None:
         self._data_pack = data_pack
-        self._load_schema()
+        self._load_definition()
+
+    def set_variant_context(self, context: Mapping[str, Any] | None) -> None:
+        self._variant_context = dict(context or {})
+        self._rebuild_engine()
 
     def set_watch_session(
         self,
@@ -384,23 +217,27 @@ class VqCanFrameDecoder:
         self._watch_groups = tuple(tuple(dict(slot) for slot in grp) for grp in groups)
 
     @property
+    def telemetry_def(self) -> TelemetryDef | None:
+        return self._tdef
+
+    @property
     def expected_identity(self) -> tuple[int, int]:
-        return (self._expected_protocol_version, self._expected_schema_crc16)
+        if self._engine is not None and self._engine.expected_identity is not None:
+            return self._engine.expected_identity
+        return (3, 0)
 
     @property
     def reported_identity(self) -> tuple[int, int] | None:
-        if self._reported_protocol_version is None or self._reported_schema_crc16 is None:
-            return None
-        return (self._reported_protocol_version, self._reported_schema_crc16)
+        return None if self._engine is None else self._engine.reported_identity
 
     @property
     def schema_verified(self) -> bool:
-        return self._schema_verified
+        return False if self._engine is None else self._engine.schema_verified
 
     def supported_can_ids(self) -> frozenset[int]:
-        telem_ids = {self.base_can_id + i for i in range(self._frame_count)}
-        telem_ids.add(self.base_can_id + self._watch_offset)
-        return frozenset(telem_ids | set(VQ_STOCK_CAN_IDS))
+        ids = set(self._engine.supported_can_ids()) if self._engine is not None else set(VQ_STOCK_CAN_IDS)
+        ids.add(self._base_can_id + self._watch_offset)
+        return frozenset(ids)
 
     def can_handle_frame(self, can_id: int, *, is_extended_id: bool = False) -> bool:
         if is_extended_id:
@@ -408,43 +245,11 @@ class VqCanFrameDecoder:
         return can_id in self.supported_can_ids()
 
     def reset(self) -> None:
-        self._reported_protocol_version = None
-        self._reported_schema_crc16 = None
-        self._schema_verified = False
+        if self._engine is not None:
+            self._engine.reset()
         self._latest_values.clear()
 
-    def _decode_schema_field(self, field: Mapping[str, Any], payload: bytes) -> tuple[str, Any]:
-        raw_name = str(field["name"])
-        key = _engineering_key(raw_name)
-        offset = int(field["offset"])
-        width = int(field["width"])
-        signed = bool(field.get("signed", False))
-        raw_int = int.from_bytes(payload[offset : offset + width], "big", signed=signed)
-
-        conv = field.get("conversion")
-        if isinstance(conv, Mapping):
-            factor = float(conv.get("factor", 1.0))
-            bias = float(conv.get("offset", 0.0))
-            return key, float(raw_int) * factor + bias
-
-        values_map = field.get("values")
-        if isinstance(values_map, Mapping):
-            str_k = str(raw_int)
-            if str_k in values_map:
-                return key, values_map[str_k]
-
-        bits_map = field.get("bits")
-        if isinstance(bits_map, Mapping):
-            active = [
-                str(label)
-                for bit_idx, label in sorted(bits_map.items(), key=lambda kv: int(kv[0]))
-                if raw_int & (1 << int(bit_idx))
-            ]
-            return key, (" | ".join(active) if active else "NONE")
-
-        return key, raw_int
-
-    def _decode_watch_frame(self, payload: bytes) -> dict[str, Any]:
+    def _decode_legacy_watch_frame(self, payload: bytes) -> dict[str, Any]:
         if len(payload) != 8 or self._watch_generation is None:
             return {}
         header = payload[0]
@@ -468,30 +273,6 @@ class VqCanFrameDecoder:
             offset += width
         return out
 
-    def _compute_derived(self, updated: dict[str, Any]) -> None:
-        vals = self._latest_values
-        af_factor = vals.get("af_state_factor")
-        if isinstance(af_factor, (int, float)) and af_factor > 0.1:
-            updated["target_afr"] = 14.7 / float(af_factor)
-        inj0 = vals.get("injection_0")
-        inj1 = vals.get("injection_1")
-        if isinstance(inj0, (int, float)) and isinstance(inj1, (int, float)):
-            updated["injection_average_ms"] = (float(inj0) + float(inj1)) * 0.5
-        for bank in ("b1", "b2"):
-            stft = vals.get(f"stft_{bank}")
-            ltft = vals.get(f"ltft_{bank}")
-            if isinstance(stft, (int, float)) and isinstance(ltft, (int, float)):
-                updated[f"total_fuel_trim_{bank}_pct"] = float(stft) + float(ltft)
-        fl = vals.get("wheel_speed_fl_kmh")
-        fr = vals.get("wheel_speed_fr_kmh")
-        rl = vals.get("wheel_speed_rl_kmh")
-        rr = vals.get("wheel_speed_rr_kmh")
-        if all(isinstance(v, (int, float)) for v in (fl, fr, rl, rr)):
-            front_avg = (float(fl) + float(fr)) * 0.5
-            rear_avg = (float(rl) + float(rr)) * 0.5
-            if front_avg > 1.0:
-                updated["rear_wheel_slip_pct"] = ((rear_avg - front_avg) / front_avg) * 100.0
-
     def decode_frame(
         self,
         can_id: int,
@@ -500,64 +281,55 @@ class VqCanFrameDecoder:
         is_extended_id: bool = False,
         timestamp: float = 0.0,
     ) -> Mapping[str, Any] | None:
-        del timestamp
         if is_extended_id:
             return None
         payload = bytes(data)
-        decoded: dict[str, Any] = {}
 
-        if self.base_can_id <= can_id < self.base_can_id + self._frame_count:
-            if len(payload) != 8:
+        if can_id == self._base_can_id + self._watch_offset:
+            decoded: dict[str, Any] = {}
+            if self._watch_provider is not None:
+                decoded = self._watch_provider.decode_watch_frame(payload)
+            if not decoded and self._watch_generation is not None:
+                decoded = self._decode_legacy_watch_frame(payload)
+            if not decoded:
                 return None
-            frame_idx = can_id - self.base_can_id
-            fields = self._fields_by_frame.get(frame_idx, ())
-            for fld in fields:
-                k, v = self._decode_schema_field(fld, payload)
-                decoded[k] = v
-            if "protocol_version" in decoded and "schema_crc16" in decoded:
-                pv = decoded["protocol_version"]
-                crc = decoded["schema_crc16"]
-                if isinstance(pv, int) and isinstance(crc, int):
-                    self._reported_protocol_version = pv
-                    self._reported_schema_crc16 = crc
-                    self._schema_verified = (
-                        pv == self._expected_protocol_version
-                        and crc == self._expected_schema_crc16
-                    )
-        elif can_id == self.base_can_id + self._watch_offset:
-            decoded = self._decode_watch_frame(payload)
-        elif can_id in VQ_STOCK_CAN_IDS:
-            decoded = decode_stock_nissan_frame(can_id, payload)
-        else:
-            return None
+            for k, v in decoded.items():
+                if v is not None:
+                    self._latest_values[k] = v
+            return decoded
 
-        if not decoded:
+        if self._engine is None:
             return None
+        raw_out = self._engine.decode_frame(
+            can_id, payload, is_extended_id=is_extended_id, timestamp=timestamp
+        )
+        if not raw_out:
+            return None
+        decoded = dict(raw_out)
+        if self._watch_provider is not None and "watch_state" in decoded:
+            ws = decoded["watch_state"]
+            if isinstance(ws, (int, float)):
+                self._watch_provider.update_watch_state_echo(int(ws))
         for k, v in decoded.items():
-            if v is not None:
-                self._latest_values[k] = v
-        self._compute_derived(decoded)
-        for k, v in decoded.items():
-            if v is not None:
+            if v is None:
+                self._latest_values.pop(k, None)
+            else:
                 self._latest_values[k] = v
         return decoded
 
     def start_stream(self, connection: Any, **options: Any) -> bool:
-        del options
-        cmd = self._control_commands.get("start")
-        if cmd is None or not hasattr(connection, "send_frame"):
+        if self._engine is None:
             return False
-        connection.send_frame(self.base_can_id + VQ_CONTROL_OFFSET, cmd)
-        return True
+        return self._engine.start_stream(connection, **options)
 
     def stop_stream(self, connection: Any) -> None:
-        cmd = self._control_commands.get("stop")
-        if cmd is not None and hasattr(connection, "send_frame"):
-            connection.send_frame(self.base_can_id + VQ_CONTROL_OFFSET, cmd)
+        if self._engine is not None:
+            self._engine.stop_stream(connection)
 
     def handle_control(self, command: str, payload: Any = None) -> bytes | None:
-        del payload
-        return self._control_commands.get(str(command or "").strip().lower())
+        if self._engine is None:
+            return None
+        return self._engine.handle_control(command, payload)
 
 
 class VqTelemetryV3Session(ProtocolSession):
@@ -724,56 +496,30 @@ class VqTelemetryV3Protocol(ProtocolProvider):
     def supported_parameters(self) -> tuple[ProtocolParameter, ...]:
         if self._cached_params is not None:
             return self._cached_params
+        raw_doc = self._data_pack.load_telemetry_def()
+        if raw_doc is None:
+            self._cached_params = ()
+            return self._cached_params
+        tdef = load_telemetry_def(raw_doc)
         params: list[ProtocolParameter] = []
         seen: set[str] = set()
-        for spec in _STOCK_CHANNEL_SPECS:
-            seen.add(spec.key)
+        for ch in tdef.all_channel_defs():
+            if ch.key in seen:
+                continue
+            seen.add(ch.key)
             params.append(
                 ProtocolParameter(
-                    key=spec.key,
-                    param_id=spec.key,
-                    label=spec.label,
-                    group=spec.group,
-                    unit=spec.unit,
-                    digits=spec.digits,
-                    numeric=spec.numeric,
-                    logparam=spec.key,
+                    key=ch.key,
+                    param_id=ch.key,
+                    label=ch.label,
+                    group=ch.group,
+                    unit=ch.unit,
+                    digits=ch.digits,
+                    numeric=ch.is_numeric,
+                    description=ch.description,
+                    logparam=ch.key,
                 )
             )
-        schema = self._data_pack.load_telemetry_schema()
-        if isinstance(schema, Mapping):
-            for fld in schema.get("fields", ()):
-                if not isinstance(fld, Mapping) or "name" not in fld:
-                    continue
-                key = _engineering_key(str(fld["name"]))
-                if key in seen:
-                    continue
-                seen.add(key)
-                dash = fld.get("dashboard") or {}
-                label = str(
-                    dash.get("panel_label") or dash.get("label") or key
-                    if isinstance(dash, Mapping)
-                    else key
-                )
-                group = str(dash.get("group") or "Telemetry") if isinstance(dash, Mapping) else "Telemetry"
-                digits = int(dash.get("digits", 0)) if isinstance(dash, Mapping) else 0
-                desc = str(dash.get("description") or "") if isinstance(dash, Mapping) else ""
-                numeric = ("conversion" in fld) or not any(
-                    tag in fld for tag in ("values", "bits", "field")
-                )
-                params.append(
-                    ProtocolParameter(
-                        key=key,
-                        param_id=str(fld["name"]),
-                        label=label,
-                        group=group,
-                        unit=_display_unit(fld),
-                        digits=digits,
-                        numeric=numeric,
-                        description=desc,
-                        logparam=key,
-                    )
-                )
         self._cached_params = tuple(params)
         return self._cached_params
 

@@ -31,8 +31,7 @@ QUEUE_TOLERANCE_SECONDS = 1.0
 STREAM_GAP_SECONDS = 0.1
 STREAM_FLOOR_SECONDS = 1.0
 DASHBOARD_KEYS = frozenset({
-    "label", "digits", "unit", "hexadecimal", "group", "panel", "panel_label",
-    "order", "description",
+    "label", "digits", "unit", "hexadecimal", "group", "description",
 })
 DISPLAY_UNITS = {"percent": "%", "ratio": "", "count": "cnt"}
 
@@ -471,7 +470,7 @@ def _number(value):
 def _validate_dashboard(dashboard, terms, context):
     if not isinstance(dashboard, dict) or not set(dashboard) <= DASHBOARD_KEYS:
         raise DecodeError(f"{context} must be an object of presentation keys")
-    optional_text = ("unit", "panel", "panel_label", "description")
+    optional_text = ("unit", "description")
     if (
         not _text(dashboard.get("label"))
         or not _text(dashboard.get("group"))
@@ -482,9 +481,6 @@ def _validate_dashboard(dashboard, terms, context):
             for key in optional_text
         )
         or type(dashboard.get("hexadecimal", False)) is not bool
-        or ("order" in dashboard) != ("panel" in dashboard)
-        or ("panel_label" in dashboard and "panel" not in dashboard)
-        or ("order" in dashboard and type(dashboard["order"]) is not int)
     ):
         raise DecodeError(f"{context} has an invalid presentation")
     if ("unit" in terms or "unit" in terms.get("field", {})) and "unit" in dashboard:

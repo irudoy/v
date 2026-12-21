@@ -28,6 +28,7 @@ def test_lanes_partition_graph_docker_and_offline_checks():
         "runtime-targets",
         "definition-projections",
         "rom-homology",
+        "telemetry-def",
         "architecture",
         "node-app",
     } <= offline_labels

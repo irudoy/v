@@ -737,3 +737,20 @@ consumers = [
     "tools/nulz_vq_plugin/",
 ]
 read = "open"
+
+[[projection]]
+path = "defs/telemetry/vq-telemetry-def.json"
+generator = "uv run python tools/logs/build_telemetry_def.py"
+check = ["uv", "run", "python", "tools/logs/build_telemetry_def.py", "--check"]
+inputs = [
+    "patches/can-telemetry-schema.json",
+    "defs/telemetry/nissan-stock-can.toml",
+    "tools/logs/build_telemetry_def.py",
+]
+consumers = [
+    "tools/logs/telemetry_def.py",
+    "tools/logs/telemetry_model.py",
+    "tools/logs/telemetry_recording.py",
+    "tools/nulz_vq_plugin/",
+]
+read = "open"

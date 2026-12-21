@@ -97,4 +97,5 @@ def test_0x239_ascd_and_0x421_selector_match_telemetry_model(
     # 0x421 byte 0 matches telemetry_model.PRND_CODES including manual M1..M5.
     for code, expected in telemetry_model.PRND_CODES.items():
         assert protocols.decode_stock_nissan_frame(0x421, bytes((code, 0x00))) == {"gear": expected}
-    assert protocols.decode_stock_nissan_frame(0x421, bytes((0xFF,))) == {"gear": "TRANSITION"}
+    assert protocols.decode_stock_nissan_frame(0x421, bytes((0x00,))) == {"gear": "TRANSITION"}
+    assert protocols.decode_stock_nissan_frame(0x421, bytes((0xFF,))) == {"gear": "0xFF"}
