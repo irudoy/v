@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable reference model for EcuTek-style and cruise-free Map Switching.
+"""Executable reference model for stationary-menu and cruise-free Map Switching.
 
 Defines the 32-byte ROM configuration record (``MSCF`` v2), the stationary
 vehicle-speed predicate over CAN 0x284, the three non-overlapping map

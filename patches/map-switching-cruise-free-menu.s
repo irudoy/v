@@ -1,4 +1,4 @@
-// JK08A EcuTek-style stationary cruise map-switching menu (Mode 1) and shared
+// JK08A stationary cruise map-switching menu (Mode 1) and shared
 // commit+MIL helper.
 //
 // Placed at c_start + 0x620..0x800 (0x000D6E20..0x000D7000 on JK08A, 480 bytes).
