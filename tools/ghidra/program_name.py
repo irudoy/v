@@ -13,21 +13,30 @@ Prints "<program>\t<sha256 of the registered image>", and with --cache-key a
 third field: the key of the outputs that decompile.sh keeps for the program.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
-import os
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+from kb import ghidra_preparation as preparation
+from kb import repo
+from tools.mapkit import rom
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 _ENTRY = re.compile(r"^  [0-9a-fA-F]{8}:(?P<name>.*):[^:]*$")
 
 
-def root_programs(index_text):
+def root_programs(index_text: str) -> list[str]:
     """Program names stored in the root folder of a Ghidra project index."""
-    names = []
-    folder = None
+    names: list[str] = []
+    folder: str | None = None
     for line in index_text.splitlines():
         if line.startswith("/"):
             folder = line.strip()
@@ -38,7 +47,7 @@ def root_programs(index_text):
     return names
 
 
-def resolve(rom_key, image_name, programs):
+def resolve(rom_key: str, image_name: str, programs: Sequence[str] | None) -> str:
     """Pick the program of `rom_key` among the stored program names.
 
     The file name of the registered image wins. Otherwise the only program
@@ -58,7 +67,7 @@ def resolve(rom_key, image_name, programs):
     )
 
 
-def read_index(project_dir, project_name):
+def read_index(project_dir: Path | str, project_name: str) -> list[str] | None:
     index = Path(project_dir) / f"{project_name}.rep" / "idata" / "~index.dat"
     try:
         return root_programs(index.read_text())
@@ -66,15 +75,13 @@ def read_index(project_dir, project_name):
         return None
 
 
-def cache_key(rom_key, program, image_sha256, root=ROOT):
+def cache_key(rom_key: str, program: str, image_sha256: str, root: Path = ROOT) -> str:
     """The key of the decompilations and listings of a program: the pinned
     Ghidra release, the program and its image, and, when the image is the L0
     image of a layout, the digests of the layout's L0 manifest and of its
     curated function names. Configured preparation inputs bind directly to the
     key before a re-export. The primary code scripts and entry points also
     invalidate cached outputs when their acceptance contract changes."""
-    from kb import repo
-
     parts = [
         f"ghidra={repo.ghidra_version(root)}",
         f"program={program}",
@@ -89,8 +96,6 @@ def cache_key(rom_key, program, image_sha256, root=ROOT):
         names = root / "tools" / "ghidra" / "symbols" / f"{layout.id}.csv"
         if names.is_file():
             parts.append(f"names={repo.sha256_file(names)[:16]}")
-        from kb import ghidra_preparation as preparation
-
         prepared = preparation.plan(layout.id, root)
         if prepared is not None:
             parts.append(f"preparation={prepared.digest}")
@@ -108,12 +113,10 @@ def cache_key(rom_key, program, image_sha256, root=ROOT):
     return " ".join(parts)
 
 
-def main(argv=None):
-    from tools.mapkit import rom
-
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     parser.add_argument("rom")
-    parser.add_argument("--project-dir", default=os.path.expanduser("~/tools/ghidra-projects"))
+    parser.add_argument("--project-dir", default=str(Path("~/tools/ghidra-projects").expanduser()))
     parser.add_argument("--project-name", default="vq-hr")
     parser.add_argument("--program", default="")
     parser.add_argument(
@@ -125,7 +128,7 @@ def main(argv=None):
     sha256 = hashlib.sha256(bytes(image.data)).hexdigest()
     try:
         program = args.program or resolve(
-            args.rom, os.path.basename(image.path), read_index(args.project_dir, args.project_name)
+            args.rom, Path(image.path).name, read_index(args.project_dir, args.project_name)
         )
     except LookupError as error:
         print(error, file=sys.stderr)

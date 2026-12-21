@@ -1,13 +1,8 @@
 """Repository source snapshots require exact metadata and retained bytes."""
 
-import sys
-from pathlib import Path
-
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-from catalog import CatalogError, require_pinned_snapshot, sha256_file
+from tools.diagnostics.catalog import CatalogError, require_pinned_snapshot, sha256_file
 
 REVISION = "0123456789abcdef0123456789abcdef01234567"
 SOURCE_URL = "https://example.com/pinned-source"

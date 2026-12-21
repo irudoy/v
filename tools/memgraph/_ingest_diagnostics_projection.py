@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import json
-import os
 import sys
 from collections import defaultdict
+from pathlib import Path
 from typing import Any
 
-_MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
-if _MEMGRAPH_DIR not in sys.path:
-    sys.path.insert(0, _MEMGRAPH_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _ingest_diagnostics_catalog import (  # noqa: E402
+from tools.memgraph._ingest_diagnostics_catalog import (  # noqa: E402
     GRAPH_SCOPE,
     SECTION_KINDS,
     Catalog,
@@ -26,19 +26,49 @@ from _ingest_diagnostics_catalog import (  # noqa: E402
     split_list,
 )
 
+_NODE_LABELS = {
+    "SourcePack",
+    "SourceDocument",
+    "SourceFragment",
+    "VehicleVariant",
+    "Ecu",
+    "DtcCode",
+    "DtcDefinition",
+    "DiagnosticSection",
+    "RomDtcDescriptor",
+    "DiagnosticParameter",
+    "ParameterDefinition",
+    "DiagnosticRequest",
+    "DiagnosticService",
+    "DiagnosticOperation",
+    "CanSignal",
+    "CanSignalDefinition",
+    "CanFrame",
+    "CanFrameDefinition",
+    "CanSignalBinding",
+}
+_SECTION_KEYS = {
+    "dataset_id",
+    "kind",
+    "heading",
+    "ecu_id",
+    "vehicle_id",
+    "pdf_page",
+    "page_label",
+    "info_id",
+}
 
-def collect_projection(catalog: Catalog) -> dict[str, Any]:
-    projection: dict[str, Any] = defaultdict(list)
-    vehicle_ids = set()
-    ecu_ids = set()
 
+def _project_packs_documents_fragments(
+    catalog: Catalog,
+    projection: dict[str, Any],
+    vehicle_ids: set[str],
+    ecu_ids: set[str],
+) -> None:
     for dataset in catalog.datasets:
-        pack = properties(
-            dataset.pack,
-            dataset_id=dataset.id,
-            graph_scope=GRAPH_SCOPE,
+        projection["SourcePack"].append(
+            properties(dataset.pack, dataset_id=dataset.id, graph_scope=GRAPH_SCOPE)
         )
-        projection["SourcePack"].append(pack)
         vehicle = str(dataset.pack.get("vehicle_id", "")).strip()
         if vehicle:
             vehicle_ids.add(vehicle)
@@ -48,8 +78,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         projection["document_pack"].append({"from": row["id"], "to": row["dataset_id"]})
 
     for row in catalog.all("fragments"):
-        fragment = properties(row, graph_scope=GRAPH_SCOPE)
-        projection["SourceFragment"].append(fragment)
+        projection["SourceFragment"].append(properties(row, graph_scope=GRAPH_SCOPE))
         projection["fragment_document"].append({"from": row["id"], "to": row["document_id"]})
         vehicle = str(row.get("vehicle_id", "")).strip()
         ecu = str(row.get("ecu_id", "")).strip()
@@ -57,29 +86,15 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             vehicle_ids.add(vehicle)
         if ecu:
             ecu_ids.add(ecu)
-        for code in split_list(row.get("dtc_codes", [])):
-            code = code.upper()
+        dtc_codes = [raw_code.upper() for raw_code in split_list(row.get("dtc_codes", []))]
+        for code in dtc_codes:
             projection["DtcCode"].append({"code": code, "graph_scope": GRAPH_SCOPE})
             projection["fragment_dtc"].append({"from": row["id"], "to": code})
         if str(row.get("kind", "")) in SECTION_KINDS:
             section_id = f"{row['id']}:section"
             projection["DiagnosticSection"].append(
                 properties(
-                    {
-                        key: value
-                        for key, value in row.items()
-                        if key
-                        in {
-                            "dataset_id",
-                            "kind",
-                            "heading",
-                            "ecu_id",
-                            "vehicle_id",
-                            "pdf_page",
-                            "page_label",
-                            "info_id",
-                        }
-                    },
+                    {key: value for key, value in row.items() if key in _SECTION_KEYS},
                     id=section_id,
                     graph_scope=GRAPH_SCOPE,
                 )
@@ -92,13 +107,19 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
                     "source_prop": "section",
                 }
             )
-            for code in split_list(row.get("dtc_codes", [])):
-                projection["section_dtc"].append({"from": section_id, "to": code.upper()})
+            for code in dtc_codes:
+                projection["section_dtc"].append({"from": section_id, "to": code})
 
+
+def _project_dtcs(
+    catalog: Catalog,
+    projection: dict[str, Any],
+    vehicle_ids: set[str],
+    ecu_ids: set[str],
+) -> None:
     for row in catalog.all("dtc_definitions"):
         code = str(row["code"]).upper()
-        claim = properties(row, code=code, graph_scope=GRAPH_SCOPE)
-        projection["DtcDefinition"].append(claim)
+        projection["DtcDefinition"].append(properties(row, code=code, graph_scope=GRAPH_SCOPE))
         projection["DtcCode"].append({"code": code, "graph_scope": GRAPH_SCOPE})
         projection["dtc_definition_code"].append({"from": row["id"], "to": code})
         projection["claim_source"].append(
@@ -122,8 +143,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
 
     for row in catalog.all("rom_dtc_descriptors"):
         code = str(row["code"]).upper()
-        claim = properties(row, code=code, graph_scope=GRAPH_SCOPE)
-        projection["RomDtcDescriptor"].append(claim)
+        projection["RomDtcDescriptor"].append(properties(row, code=code, graph_scope=GRAPH_SCOPE))
         projection["DtcCode"].append({"code": code, "graph_scope": GRAPH_SCOPE})
         projection["rom_descriptor_code"].append({"from": row["id"], "to": code})
         projection["rom_descriptor_rom"].append({"from": row["id"], "to": row["rom"]})
@@ -136,19 +156,23 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             }
         )
 
-    parameter_claim_to_canonical = {}
+
+def _project_parameters_and_requests(
+    catalog: Catalog,
+    projection: dict[str, Any],
+    vehicle_ids: set[str],
+    ecu_ids: set[str],
+) -> None:
+    parameter_claim_to_canonical: dict[str, str] = {}
     request_parameters_by_dataset: dict[tuple[str, str], list[str]] = defaultdict(list)
     for row in catalog.all("diagnostic_parameters"):
         canonical_id = canonical_parameter_id(row)
         parameter_claim_to_canonical[str(row["id"])] = canonical_id
-        claim = properties(row, canonical_id=canonical_id, graph_scope=GRAPH_SCOPE)
-        projection["ParameterDefinition"].append(claim)
+        projection["ParameterDefinition"].append(
+            properties(row, canonical_id=canonical_id, graph_scope=GRAPH_SCOPE)
+        )
         projection["DiagnosticParameter"].append(
-            {
-                "id": canonical_id,
-                "name": str(row.get("name", "")),
-                "graph_scope": GRAPH_SCOPE,
-            }
+            {"id": canonical_id, "name": str(row.get("name", "")), "graph_scope": GRAPH_SCOPE}
         )
         projection["parameter_definition"].append({"from": row["id"], "to": canonical_id})
         projection["claim_source"].append(
@@ -171,9 +195,7 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
                 {"label": "ParameterDefinition", "from": row["id"], "to": ecu}
             )
 
-    request_ids = set()
     for row in catalog.all("diagnostic_requests"):
-        request_ids.add(str(row["id"]))
         service_id = canonical_service_id(row)
         projection["DiagnosticRequest"].append(
             properties(row, service_node_id=service_id, graph_scope=GRAPH_SCOPE)
@@ -223,15 +245,16 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             "request_input_parameter" if direction == "send" else "request_output_parameter"
         )
         projection[collection].append(
-            properties(
-                row,
-                **{
-                    "from": row["request_id"],
-                    "to": canonical_id,
-                },
-            )
+            properties(row, **{"from": row["request_id"], "to": canonical_id})
         )
 
+
+def _project_operations_and_can(
+    catalog: Catalog,
+    projection: dict[str, Any],
+    vehicle_ids: set[str],
+    ecu_ids: set[str],
+) -> None:
     for row in catalog.all("diagnostic_operations"):
         projection["DiagnosticOperation"].append(properties(row, graph_scope=GRAPH_SCOPE))
         projection["claim_source"].append(
@@ -314,19 +337,10 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         signal_id = canonical_signal_id(str(row["signal_name"]))
         frame_id = canonical_frame_id(row)
         projection["CanSignalBinding"].append(
-            properties(
-                row,
-                signal_id=signal_id,
-                frame_id=frame_id,
-                graph_scope=GRAPH_SCOPE,
-            )
+            properties(row, signal_id=signal_id, frame_id=frame_id, graph_scope=GRAPH_SCOPE)
         )
         projection["CanSignal"].append(
-            {
-                "id": signal_id,
-                "name": row["signal_name"],
-                "graph_scope": GRAPH_SCOPE,
-            }
+            {"id": signal_id, "name": row["signal_name"], "graph_scope": GRAPH_SCOPE}
         )
         projection["CanFrame"].append(
             properties(
@@ -350,6 +364,12 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
             }
         )
 
+
+def _finalize_projection(
+    projection: dict[str, Any],
+    vehicle_ids: set[str],
+    ecu_ids: set[str],
+) -> None:
     for vehicle in sorted(vehicle_ids):
         projection["VehicleVariant"].append({"id": vehicle, "graph_scope": GRAPH_SCOPE})
     for ecu in sorted(ecu_ids):
@@ -375,38 +395,26 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
         "Ecu",
     ):
         key = "code" if label == "DtcCode" else "id"
-        merged = {}
+        merged: dict[object, dict[str, Any]] = {}
         for row in projection[label]:
-            identity = row[key]
-            merged.setdefault(identity, {}).update(row)
+            merged.setdefault(row[key], {}).update(row)
         projection[label] = list(merged.values())
 
     for edge_name, rows in list(projection.items()):
-        if edge_name in {
-            "SourcePack",
-            "SourceDocument",
-            "SourceFragment",
-            "VehicleVariant",
-            "Ecu",
-            "DtcCode",
-            "DtcDefinition",
-            "DiagnosticSection",
-            "RomDtcDescriptor",
-            "DiagnosticParameter",
-            "ParameterDefinition",
-            "DiagnosticRequest",
-            "DiagnosticService",
-            "DiagnosticOperation",
-            "CanSignal",
-            "CanSignalDefinition",
-            "CanFrame",
-            "CanFrameDefinition",
-            "CanSignalBinding",
-        }:
+        if edge_name in _NODE_LABELS:
             continue
-        unique = {}
-        for row in rows:
-            key = json.dumps(row, sort_keys=True, default=str)
-            unique[key] = row
+        unique = {json.dumps(row, sort_keys=True, default=str): row for row in rows}
         projection[edge_name] = list(unique.values())
+
+
+def collect_projection(catalog: Catalog) -> dict[str, Any]:
+    projection: dict[str, Any] = defaultdict(list)
+    vehicle_ids: set[str] = set()
+    ecu_ids: set[str] = set()
+
+    _project_packs_documents_fragments(catalog, projection, vehicle_ids, ecu_ids)
+    _project_dtcs(catalog, projection, vehicle_ids, ecu_ids)
+    _project_parameters_and_requests(catalog, projection, vehicle_ids, ecu_ids)
+    _project_operations_and_can(catalog, projection, vehicle_ids, ecu_ids)
+    _finalize_projection(projection, vehicle_ids, ecu_ids)
     return projection

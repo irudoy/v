@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Code-understanding layer and claim provenance. The contract is in
 # tools/map-analysis-pipeline.md; rom-images/homology.toml resolves canonical sources.
 # Canonical JK08A holds the only live funcs/vars/findings/axes set; exact-code ROMs inherit
@@ -11,19 +10,18 @@
 # Default ROM: JK08A.
 from __future__ import annotations
 
-import os
 import sys
 from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
 
-_MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
-_TOOLS_DIR = os.path.dirname(_MEMGRAPH_DIR)
-if _MEMGRAPH_DIR not in sys.path:
-    sys.path.insert(0, _MEMGRAPH_DIR)
-if _TOOLS_DIR not in sys.path:
-    sys.path.insert(0, _TOOLS_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-import rom_sources  # noqa: E402
-from _load_code_sources import (  # noqa: E402
+from tools import rom_sources  # noqa: E402
+from tools.memgraph._load_code_sources import (  # noqa: E402
     AXIS_FIELDS,
     CAN_OFFS,
     CODE_LABELS,
@@ -50,20 +48,44 @@ from _load_code_sources import (  # noqa: E402
     resolve_dependencies,
     source_claims,
 )
-from provenance import (  # noqa: E402
+from tools.memgraph.provenance import (  # noqa: E402
     ADDR_RE,
     CATALOG_ROLES,
     EDGE_ROLES,
     LEVELS,
     STRUCTURAL,
+    ClaimAnalysis,
     ClaimKey,
     Dependency,
+    ProjectionKey,
     ProvenanceError,
     analyze_claims,
     compare_projection,
     parse_evidence,
     target_property_allowed,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
+    from contextlib import AbstractContextManager
+
+
+class _Runner(Protocol):
+    def run(self, query: str, /, **params: object) -> Any: ...  # noqa: ANN401
+
+
+class _Transaction(_Runner, Protocol):
+    def commit(self) -> None: ...
+    def rollback(self) -> None: ...
+
+
+class _Session(_Runner, Protocol):
+    def begin_transaction(self) -> _Transaction: ...
+
+
+class _Driver(Protocol):
+    def session(self) -> AbstractContextManager[_Session]: ...
+
 
 __all__ = [
     "ADDR_RE",
@@ -116,104 +138,136 @@ __all__ = [
 ]
 
 
-def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), l0_dir=None):
-    code_rom = code_rom or rom
+@dataclass(frozen=True)
+class _L0StubInputs:
+    func_addrs: Sequence[str]
+    vars_: Sequence[Mapping[str, str]]
+    claims: Sequence[Mapping[str, Any]]
+
+
+def _ensure_l0_code_nodes(
+    tx: _Runner,
+    rom: str,
+    l0_dir: Path | str,
+    inputs: _L0StubInputs,
+) -> None:
+    l0_funcs = read_l0_funcs(l0_dir)
+    l0_regs = read_l0_regs(l0_dir)
+    missing = sorted(set(inputs.func_addrs) - set(l0_funcs))
+    if missing:
+        raise LoadError(f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}")
+    needed_funcs = set(inputs.func_addrs)
+    needed_regs = {r["addr"] for r in inputs.vars_}
+    for item in inputs.claims:
+        for token in item["tokens"]:
+            if not (token.is_dependency and token.target_prop == STRUCTURAL):
+                continue
+            roles = EDGE_ROLES[token.role]
+            if "Func" in roles and token.target_addr in l0_funcs:
+                needed_funcs.add(token.target_addr)
+            if "Reg" in roles and token.target_addr in l0_regs:
+                needed_regs.add(token.target_addr)
+    func_stub_rows = [l0_funcs[addr] for addr in sorted(needed_funcs)]
+    if func_stub_rows:
+        tx.run(
+            """
+            UNWIND $rows AS r
+            MERGE (n:Func {rom:$rom, addr:r.addr})
+            SET n.size = toInteger(r.size),
+                n.is_thunk = (r.is_thunk = 'true'),
+                n.is_external = (r.is_external = 'true')
+            """,
+            rom=rom,
+            rows=func_stub_rows,
+        )
+    reg_stub_rows = []
+    for addr in sorted(needed_regs):
+        region, name = classify(int(addr, 16))
+        reg_stub_rows.append({"addr": addr, "region": region, "name": name})
+    if reg_stub_rows:
+        tx.run(
+            """
+            UNWIND $rows AS r
+            MERGE (n:Reg {rom:$rom, addr:r.addr})
+            ON CREATE SET n.region = r.region, n.name = r.name
+            """,
+            rom=rom,
+            rows=reg_stub_rows,
+        )
+
+
+def _ensure_graph_code_nodes(
+    tx: _Runner,
+    rom: str,
+    code_rom: str,
+    func_addrs: Sequence[str],
+    var_rows: Sequence[Mapping[str, str]],
+) -> None:
+    present = {
+        r["addr"]
+        for r in tx.run(
+            "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
+            rom=code_rom,
+            addrs=func_addrs,
+        )
+    }
+    missing = sorted(set(func_addrs) - present)
+    if missing:
+        raise LoadError(f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}")
+
+    # Some manual Reg nodes use base+offset addressing and have no direct xref. vars.csv may
+    # legitimately introduce such a Reg; an arbitrary evidence target without a vars row
+    # still fails.
+    if code_rom == rom:
+        tx.run(
+            """
+            UNWIND $rows AS r
+            MERGE (n:Reg {rom:$rom, addr:r.addr})
+            ON CREATE SET n.region = r.region, n.name = r.name
+            """,
+            rom=rom,
+            rows=var_rows,
+        )
+        return
+    var_addrs = [r["addr"] for r in var_rows]
+    present_vars = {
+        r["addr"]
+        for r in tx.run(
+            "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
+            rom=code_rom,
+            addrs=var_addrs,
+        )
+    }
+    missing_vars = sorted(set(var_addrs) - present_vars)
+    if missing_vars:
+        raise LoadError(
+            f"vars.csv: {len(missing_vars)} addresses do not resolve to :Reg on "
+            f"{code_rom}: {missing_vars[:10]}"
+        )
+
+
+def ensure_sources(  # noqa: PLR0913, PLR0917
+    tx: _Runner,
+    rom: str,
+    funcs: Sequence[Mapping[str, str]],
+    vars_: Sequence[Mapping[str, str]],
+    maps: Sequence[Mapping[str, str]],
+    axes: Sequence[Mapping[str, str]],
+    code_rom: str | None = None,
+    claims: Sequence[Mapping[str, Any]] = (),
+    l0_dir: Path | str | None = None,
+) -> list[dict[str, str]]:
+    resolved_code_rom = code_rom or rom
     func_addrs = [r["addr"] for r in funcs]
-    var_rows = []
+    var_rows: list[dict[str, str]] = []
     for row in vars_:
         region, name = classify(int(row["addr"], 16))
         var_rows.append({**row, "region": region, "name": name})
 
-    if code_rom == rom and l0_dir is not None:
-        l0_funcs = read_l0_funcs(l0_dir)
-        l0_regs = read_l0_regs(l0_dir)
-        missing = sorted(set(func_addrs) - set(l0_funcs))
-        if missing:
-            raise LoadError(
-                f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}"
-            )
-        needed_funcs = set(func_addrs)
-        needed_regs = {r["addr"] for r in vars_}
-        for item in claims:
-            for token in item["tokens"]:
-                if not (token.is_dependency and token.target_prop == STRUCTURAL):
-                    continue
-                roles = EDGE_ROLES[token.role]
-                if "Func" in roles and token.target_addr in l0_funcs:
-                    needed_funcs.add(token.target_addr)
-                if "Reg" in roles and token.target_addr in l0_regs:
-                    needed_regs.add(token.target_addr)
-        func_stub_rows = [l0_funcs[addr] for addr in sorted(needed_funcs)]
-        if func_stub_rows:
-            tx.run(
-                """
-                UNWIND $rows AS r
-                MERGE (n:Func {rom:$rom, addr:r.addr})
-                SET n.size = toInteger(r.size),
-                    n.is_thunk = (r.is_thunk = 'true'),
-                    n.is_external = (r.is_external = 'true')
-                """,
-                rom=rom,
-                rows=func_stub_rows,
-            )
-        reg_stub_rows = []
-        for addr in sorted(needed_regs):
-            region, name = classify(int(addr, 16))
-            reg_stub_rows.append({"addr": addr, "region": region, "name": name})
-        if reg_stub_rows:
-            tx.run(
-                """
-                UNWIND $rows AS r
-                MERGE (n:Reg {rom:$rom, addr:r.addr})
-                ON CREATE SET n.region = r.region, n.name = r.name
-                """,
-                rom=rom,
-                rows=reg_stub_rows,
-            )
+    if resolved_code_rom == rom and l0_dir is not None:
+        _ensure_l0_code_nodes(tx, rom, l0_dir, _L0StubInputs(func_addrs, vars_, claims))
     else:
-        present = {
-            r["addr"]
-            for r in tx.run(
-                "MATCH (n:Func {rom:$rom}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
-                rom=code_rom,
-                addrs=func_addrs,
-            )
-        }
-        missing = sorted(set(func_addrs) - present)
-        if missing:
-            raise LoadError(
-                f"funcs.csv: {len(missing)} addresses do not resolve to :Func: {missing}"
-            )
-
-        # Some manual Reg nodes use base+offset addressing and have no direct xref. vars.csv may
-        # legitimately introduce such a Reg; an arbitrary evidence target without a vars row
-        # still fails.
-        if code_rom == rom:
-            tx.run(
-                """
-                UNWIND $rows AS r
-                MERGE (n:Reg {rom:$rom, addr:r.addr})
-                ON CREATE SET n.region = r.region, n.name = r.name
-                """,
-                rom=rom,
-                rows=var_rows,
-            )
-        else:
-            var_addrs = [r["addr"] for r in vars_]
-            present_vars = {
-                r["addr"]
-                for r in tx.run(
-                    "MATCH (n:Reg {rom:$rom}) WHERE n.addr IN $addrs RETURN n.addr AS addr",
-                    rom=code_rom,
-                    addrs=var_addrs,
-                )
-            }
-            missing_vars = sorted(set(var_addrs) - present_vars)
-            if missing_vars:
-                raise LoadError(
-                    f"vars.csv: {len(missing_vars)} addresses do not resolve to :Reg on {code_rom}: "
-                    f"{missing_vars[:10]}"
-                )
+        _ensure_graph_code_nodes(tx, rom, resolved_code_rom, func_addrs, var_rows)
 
     for label, rows in (("Map", maps), ("Axis", axes)):
         addrs = [r["addr"] for r in rows]
@@ -234,7 +288,16 @@ def ensure_sources(tx, rom, funcs, vars_, maps, axes, code_rom=None, claims=(), 
     return var_rows
 
 
-def project_properties(tx, rom, source_rom, funcs, vars_, maps, axes, code_rom=None):
+def project_properties(  # noqa: PLR0913, PLR0917
+    tx: _Runner,
+    rom: str,
+    source_rom: str,
+    funcs: Sequence[Mapping[str, str]],
+    vars_: Sequence[Mapping[str, str]],
+    maps: Sequence[Mapping[str, str]],
+    axes: Sequence[Mapping[str, str]],
+    code_rom: str | None = None,
+) -> None:
     code_rom = code_rom or rom
     # Removing stale annotations is mandatory: a row deleted from CSV must not survive in the graph.
     if code_rom == rom:
@@ -309,7 +372,7 @@ def project_properties(tx, rom, source_rom, funcs, vars_, maps, axes, code_rom=N
     )
 
 
-def project_source_model(tx, model):
+def project_source_model(tx: _Runner, model: rom_sources.SourceModel) -> None:
     """Record the annotation source as a verifiable ROM-level relationship."""
     tx.run(
         """
@@ -354,7 +417,12 @@ def project_source_model(tx, model):
         )
 
 
-def project_edges(tx, rom, dependencies, code_rom=None):
+def project_edges(
+    tx: _Runner,
+    rom: str,
+    dependencies: Sequence[Dependency],
+    code_rom: str | None = None,
+) -> None:
     code_rom = code_rom or rom
     owned_sources = ("Func", "Reg", "Map", "Axis") if code_rom == rom else ("Map", "Axis")
     for label in owned_sources:
@@ -398,14 +466,16 @@ def project_edges(tx, rom, dependencies, code_rom=None):
             )
 
 
-def actual_projection(tx, rom, code_rom=None):
-    code_rom = code_rom or rom
-    actual = []
+def actual_projection(tx: _Runner, rom: str, code_rom: str | None = None) -> list[ProjectionKey]:
+    resolved_code_rom = code_rom or rom
+    actual: list[ProjectionKey] = []
     for source_label in ("Func", "Reg", "Map", "Axis"):
-        src_rom = _owner_rom(rom, code_rom, source_label)
+        src_rom = _owner_rom(rom, resolved_code_rom, source_label)
         for target_label in ("Func", "Reg", "Map", "Axis"):
             dst_rom = (
-                code_rom if source_label in CODE_LABELS else _owner_rom(rom, code_rom, target_label)
+                resolved_code_rom
+                if source_label in CODE_LABELS
+                else _owner_rom(rom, resolved_code_rom, target_label)
             )
             rows = tx.run(
                 f"""
@@ -421,26 +491,31 @@ def actual_projection(tx, rom, code_rom=None):
             actual.extend(
                 (
                     source_label,
-                    row["source"],
-                    row["source_prop"] or "",
-                    row["role"] or "",
+                    str(row["source"]),
+                    str(row["source_prop"] or ""),
+                    str(row["role"] or ""),
                     target_label,
-                    row["target"],
-                    row["target_prop"] or "",
-                    row["ref"] or "",
+                    str(row["target"]),
+                    str(row["target_prop"] or ""),
+                    str(row["ref"] or ""),
                 )
                 for row in rows
             )
     return actual
 
 
-def exact_audit(tx, rom, dependencies, code_rom=None):
+def exact_audit(
+    tx: _Runner,
+    rom: str,
+    dependencies: Sequence[Dependency],
+    code_rom: str | None = None,
+) -> int:
     expected = [dep.projection_key() for dep in dependencies]
     actual = actual_projection(tx, rom, code_rom=code_rom)
     diff = compare_projection(expected, actual)
     if not diff.clean:
 
-        def sample(counter):
+        def sample(counter: Counter[ProjectionKey]) -> list[tuple[ProjectionKey, int]]:
             return list(counter.items())[:10]
 
         raise LoadError(
@@ -452,7 +527,13 @@ def exact_audit(tx, rom, dependencies, code_rom=None):
     return len(expected)
 
 
-def report_analysis(claims, dependencies, levels, grounded, gaps):
+def report_analysis(
+    claims: Sequence[Mapping[str, Any]],
+    dependencies: Sequence[Dependency],
+    levels: Mapping[ClaimKey, str],
+    grounded: Iterable[ClaimKey],
+    gaps: Sequence[str],
+) -> ClaimAnalysis:
     analysis = analyze_claims(levels, dependencies, grounded)
     declared_code = {
         claim: level for claim, level in levels.items() if level in ("code", "silicon")
@@ -497,17 +578,33 @@ def report_analysis(claims, dependencies, levels, grounded, gaps):
     return analysis
 
 
-def load(driver, rom, paths, root, code_rom=None, l0_dir=None):
+def _materialize_str_rows(
+    model: rom_sources.SourceModel, label: str, rows: Sequence[Mapping[str, str]]
+) -> list[dict[str, str]]:
+    return [
+        {key: str(value) for key, value in row.items()}
+        for row in rom_sources.materialize_rows(model, label, rows)
+    ]
+
+
+def load(  # noqa: PLR0913, PLR0917
+    driver: _Driver,
+    rom: str,
+    paths: Mapping[str, Path],
+    root: Path,
+    code_rom: str | None = None,
+    l0_dir: Path | str | None = None,
+) -> None:
     """Load reviewed claims from views of the compiler's current model."""
     code_rom = code_rom or rom
     model = rom_sources.resolve(
         rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv"
     )
     rom_sources.verify_image_binding(model, root / "rom-images/roms.csv")
-    funcs = rom_sources.materialize_rows(model, "Func", read_rows(paths["Func"], FUNC_FIELDS))
-    vars_ = rom_sources.materialize_rows(model, "Reg", read_rows(paths["Reg"], VAR_FIELDS))
-    maps = rom_sources.materialize_rows(model, "Map", read_rows(paths["Map"], MAP_FIELDS))
-    axes = rom_sources.materialize_rows(model, "Axis", read_rows(paths["Axis"], AXIS_FIELDS))
+    funcs = _materialize_str_rows(model, "Func", read_rows(paths["Func"], FUNC_FIELDS))
+    vars_ = _materialize_str_rows(model, "Reg", read_rows(paths["Reg"], VAR_FIELDS))
+    maps = _materialize_str_rows(model, "Map", read_rows(paths["Map"], MAP_FIELDS))
+    axes = _materialize_str_rows(model, "Axis", read_rows(paths["Axis"], AXIS_FIELDS))
     check_func_contracts(funcs, paths["Func"])
     claims = source_claims(
         rom,
@@ -558,7 +655,7 @@ def load(driver, rom, paths, root, code_rom=None, l0_dir=None):
             raise
 
 
-def main():
+def main() -> None:
     raise SystemExit("This layer belongs to the kb compiler; use `uv run kb sync`.")
 
 

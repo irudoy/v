@@ -11,11 +11,11 @@ import rom_sources
 
 class RomSourcesTest(unittest.TestCase):
     def registry(self, text):
-        temp = tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False)
-        self.addCleanup(Path(temp.name).unlink, missing_ok=True)
-        temp.write(text)
-        temp.close()
-        return Path(temp.name)
+        with tempfile.NamedTemporaryFile("w", suffix=".toml", delete=False) as temp:
+            temp.write(text)
+            name = temp.name
+        self.addCleanup(Path(name).unlink, missing_ok=True)
+        return Path(name)
 
     def test_unlisted_rom_is_its_own_canonical_source(self):
         model = rom_sources.resolve("JK08A", self.registry(""))

@@ -1,15 +1,9 @@
 from __future__ import annotations
 
-import sys
 import unittest
-from pathlib import Path
 from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "memgraph"))
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-
-import ingest_diagnostics
+from tools.memgraph import ingest_diagnostics
 
 
 class DiagnosticProjectionTest(unittest.TestCase):
@@ -82,6 +76,12 @@ class DiagnosticProjectionTest(unittest.TestCase):
 
     def test_replacement_audits_inside_the_transaction(self) -> None:
         calls = []
+
+        class DummyTx:
+            @staticmethod
+            def run(_query, **_parameters):
+                raise AssertionError("unexpected query")
+
         with (
             patch.object(
                 ingest_diagnostics,
@@ -104,7 +104,7 @@ class DiagnosticProjectionTest(unittest.TestCase):
                 side_effect=lambda _tx, _counts: calls.append("audit"),
             ),
         ):
-            ingest_diagnostics.replace_projection(object(), {}, {})
+            ingest_diagnostics.replace_projection(DummyTx(), {}, {})
         self.assertEqual(["delete", "write", "cleanup", "audit"], calls)
 
     def test_corpus_replacement_invalidates_static_bindings(self) -> None:

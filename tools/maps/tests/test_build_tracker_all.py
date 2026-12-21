@@ -10,28 +10,28 @@ from tools.maps import build_tracker
 
 def test_report_names_unaccessed_maps_with_their_retained_disposition(capsys):
     rows = [
-        dict(
-            table="00000100",
-            confidence="code",
-            family="direct-row-major",
-            role="dead",
-            semantics="",
-            via="",
-            accessors="",
-            diagnostic_context="",
-            note="Retained unreferenced calibration data.",
-        ),
-        dict(
-            table="00000200",
-            confidence="candidate",
-            family="direct-row-major",
-            role="table",
-            semantics="",
-            via="",
-            accessors="",
-            diagnostic_context="",
-            note="",
-        ),
+        {
+            "table": "00000100",
+            "confidence": "code",
+            "family": "direct-row-major",
+            "role": "dead",
+            "semantics": "",
+            "via": "",
+            "accessors": "",
+            "diagnostic_context": "",
+            "note": "Retained unreferenced calibration data.",
+        },
+        {
+            "table": "00000200",
+            "confidence": "candidate",
+            "family": "direct-row-major",
+            "role": "table",
+            "semantics": "",
+            "via": "",
+            "accessors": "",
+            "diagnostic_context": "",
+            "note": "",
+        },
     ]
     build_tracker.report(rows, "defs/EXAMPLE.maps.csv")
     output = capsys.readouterr().out
@@ -46,6 +46,7 @@ def _fake_emitter(failing_rom=None):
     def emit(rom, tracker=None, display_tracker=None):
         if rom == failing_rom:
             raise RuntimeError(f"failed {rom}")
+        assert tracker is not None
         Path(tracker).write_text(f"ledger {rom}\n", encoding="utf-8")
 
     return emit

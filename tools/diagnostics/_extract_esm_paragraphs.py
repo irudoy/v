@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _extract_esm_layout import (  # noqa: E402
+from tools.diagnostics._extract_esm_layout import (  # noqa: E402
     clean_semantic_value,
     semantic_cell_text,
     semantic_keywords,
@@ -18,27 +19,38 @@ from _extract_esm_layout import (  # noqa: E402
     semantic_text_continues,
     semantic_text_is_terminal,
 )
-from _extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     HEADER_NAMES,
     join_table_text,
+    row_int,
     strip_page_sidebar,
 )
 
 
-def semantic_column_paragraphs(
-    lines: list[str],
-    field: str,
-    start: int,
-    end: int | None,
-    first_line: int,
-    last_line: int,
-    rows: list[dict[str, object]],
-    groups: list[list[int]],
-    boundaries: list[int],
-    anchor_lines: set[int],
-    split_short_conditions: bool = False,
-) -> list[tuple[int, int, str, int | None]]:
-    paragraphs = []
+@dataclass(frozen=True)
+class ColumnScan:
+    lines: list[str]
+    field: str
+    start: int
+    end: int | None
+    first_line: int
+    last_line: int
+    rows: list[dict[str, object]]
+    groups: list[list[int]]
+    boundaries: list[int]
+    anchor_lines: set[int]
+    split_short_conditions: bool = False
+
+
+def semantic_column_paragraphs(scan: ColumnScan) -> list[tuple[int, int, str, int | None]]:
+    lines = scan.lines
+    field = scan.field
+    start = scan.start
+    end = scan.end
+    groups = scan.groups
+    boundaries = scan.boundaries
+    anchor_lines = scan.anchor_lines
+    paragraphs: list[tuple[int, int, str, int | None]] = []
     current_start: int | None = None
     current_end = 0
     current_parts: list[str] = []
@@ -46,10 +58,9 @@ def semantic_column_paragraphs(
     current_hint: int | None = None
     previous_value = ""
     previous_index: int | None = None
-    for index in range(first_line, last_line):
+    for index in range(scan.first_line, scan.last_line):
         line = strip_page_sidebar(lines[index])
-        value = semantic_cell_text(line, field, start, end)
-        value = clean_semantic_value(value)
+        value = clean_semantic_value(semantic_cell_text(line, field, start, end))
         if not value or value.upper() in HEADER_NAMES or not re.search(r"[A-Za-z0-9]", value):
             continue
         line_group = next(
@@ -66,12 +77,7 @@ def semantic_column_paragraphs(
                 not re.search(
                     r"[A-Za-z0-9]",
                     clean_semantic_value(
-                        semantic_cell_text(
-                            strip_page_sidebar(lines[gap]),
-                            field,
-                            start,
-                            end,
-                        )
+                        semantic_cell_text(strip_page_sidebar(lines[gap]), field, start, end)
                     ),
                 )
                 for gap in range(previous_index + 1, index)
@@ -84,7 +90,7 @@ def semantic_column_paragraphs(
             current_start is None
             or value.startswith("•")
             or (
-                split_short_conditions
+                scan.split_short_conditions
                 and field == "conditions"
                 and not continuation
                 and len(value) <= 24
@@ -113,55 +119,9 @@ def semantic_column_paragraphs(
         if starts_paragraph:
             if current_start is not None:
                 paragraphs.append(
-                    (
-                        current_start,
-                        current_end,
-                        join_table_text(current_parts),
-                        current_hint,
-                    )
+                    (current_start, current_end, join_table_text(current_parts), current_hint)
                 )
-            target_hint = None
-            current_keywords = semantic_keywords(value)
-            next_group_keywords = (
-                {
-                    keyword
-                    for row_index in groups[line_group + 1]
-                    for keyword in semantic_keywords(str(rows[row_index]["name"]))
-                }
-                if line_group + 1 < len(groups)
-                else set()
-            )
-            next_group_semantic_prefix = False
-            if line_group + 1 < len(groups) and index == boundaries[line_group + 1] - 1:
-                next_anchor = int(rows[groups[line_group + 1][0]]["start_line"])
-                for probe_index in range(
-                    index + 1,
-                    min(last_line, next_anchor + 3),
-                ):
-                    probe_value = clean_semantic_value(
-                        semantic_cell_text(
-                            strip_page_sidebar(lines[probe_index]),
-                            field,
-                            start,
-                            end,
-                        )
-                    )
-                    if not probe_value:
-                        continue
-                    current_prefix = semantic_prefix(value)
-                    next_group_semantic_prefix = (
-                        len(current_prefix) == 3 and semantic_prefix(probe_value) == current_prefix
-                    )
-                    break
-            if (
-                line_group + 1 < len(groups)
-                and index == boundaries[line_group + 1] - 1
-                and index not in anchor_lines
-                and (
-                    current_keywords.intersection(next_group_keywords) or next_group_semantic_prefix
-                )
-            ):
-                target_hint = line_group + 1
+            target_hint = _next_group_hint(scan, line_group, index, value)
             current_start = index
             current_parts = [value]
             current_group = line_group
@@ -174,14 +134,62 @@ def semantic_column_paragraphs(
         previous_index = index
     if current_start is not None:
         paragraphs.append(
-            (
-                current_start,
-                current_end,
-                join_table_text(current_parts),
-                current_hint,
-            )
+            (current_start, current_end, join_table_text(current_parts), current_hint)
         )
     return [paragraph for paragraph in paragraphs if paragraph[2]]
+
+
+def _next_group_hint(scan: ColumnScan, line_group: int, index: int, value: str) -> int | None:
+    if (
+        line_group + 1 >= len(scan.groups)
+        or index != scan.boundaries[line_group + 1] - 1
+        or index in scan.anchor_lines
+    ):
+        return None
+    current_keywords = semantic_keywords(value)
+    next_group_keywords = {
+        keyword
+        for row_index in scan.groups[line_group + 1]
+        for keyword in semantic_keywords(str(scan.rows[row_index]["name"]))
+    }
+    if current_keywords.intersection(next_group_keywords):
+        return line_group + 1
+    next_anchor = row_int(scan.rows[scan.groups[line_group + 1][0]], "start_line")
+    for probe_index in range(index + 1, min(scan.last_line, next_anchor + 3)):
+        probe_value = clean_semantic_value(
+            semantic_cell_text(
+                strip_page_sidebar(scan.lines[probe_index]),
+                scan.field,
+                scan.start,
+                scan.end,
+            )
+        )
+        if not probe_value:
+            continue
+        current_prefix = semantic_prefix(value)
+        if len(current_prefix) == 3 and semantic_prefix(probe_value) == current_prefix:
+            return line_group + 1
+        break
+    return None
+
+
+def _collect_status_values(
+    lines: list[str],
+    start: int,
+    end: int | None,
+    first_line: int,
+    last_line: int,
+) -> list[tuple[int, str]] | None:
+    values: list[tuple[int, str]] = []
+    for index in range(first_line, last_line):
+        value = semantic_cell_text(strip_page_sidebar(lines[index]), "remarks", start, end)
+        value = re.sub(r"\s+", " ", value.strip()).upper()
+        if not value or not re.search(r"[A-Z0-9]", value):
+            continue
+        if value not in {"AUTO", "OFF", "ON"}:
+            return None
+        values.append((index, value))
+    return values or None
 
 
 def status_reference_paragraphs(
@@ -191,21 +199,8 @@ def status_reference_paragraphs(
     first_line: int,
     last_line: int,
 ) -> list[tuple[int, int, str, int | None]] | None:
-    values = []
-    for index in range(first_line, last_line):
-        value = semantic_cell_text(
-            strip_page_sidebar(lines[index]),
-            "remarks",
-            start,
-            end,
-        )
-        value = re.sub(r"\s+", " ", value.strip()).upper()
-        if not value or not re.search(r"[A-Z0-9]", value):
-            continue
-        if value not in {"AUTO", "OFF", "ON"}:
-            return None
-        values.append((index, value))
-    if not values:
+    values = _collect_status_values(lines, start, end, first_line, last_line)
+    if values is None:
         return None
 
     paragraphs: list[tuple[int, int, str, int | None]] = []
@@ -215,12 +210,7 @@ def status_reference_paragraphs(
         if not current:
             return
         paragraphs.append(
-            (
-                current[0][0],
-                current[-1][0],
-                " ".join(value for _index, value in current),
-                None,
-            )
+            (current[0][0], current[-1][0], " ".join(value for _index, value in current), None)
         )
         current.clear()
 
@@ -251,8 +241,8 @@ def closest_row_group(
     paragraph_center = (paragraph_start + paragraph_end) / 2
     candidates = []
     for index, group in enumerate(groups):
-        first = int(rows[group[0]]["start_line"])
-        last = int(rows[group[-1]]["start_line"])
+        first = row_int(rows[group[0]], "start_line")
+        last = row_int(rows[group[-1]], "start_line")
         if paragraph_end < first:
             distance = first - paragraph_end
         elif paragraph_start > last:

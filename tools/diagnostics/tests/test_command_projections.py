@@ -1,22 +1,19 @@
 """Complete byte checks through the public and ROM diagnostic writers."""
 
 import hashlib
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-
-import extract_rom_dtc
-import import_370z_logger
-import import_ecudocs
-import import_nissan_datatable
-import import_obd2tools
-from catalog import CatalogError
-from check_projection import check
+from tools.diagnostics import (
+    extract_rom_dtc,
+    import_370z_logger,
+    import_ecudocs,
+    import_nissan_datatable,
+    import_obd2tools,
+)
+from tools.diagnostics.catalog import CatalogError
+from tools.diagnostics.check_projection import check
 
 MODULES = (
     extract_rom_dtc,
@@ -34,7 +31,9 @@ def projection(request, tmp_path):
     output.mkdir()
     if module is extract_rom_dtc:
         data = []
-        writer = lambda directory, rows: module.write(directory / "descriptors.csv", rows)
+
+        def writer(directory, rows):
+            module.write(directory / "descriptors.csv", rows)
     else:
         data = {
             key: []
@@ -140,12 +139,12 @@ def pin(tmp_path, **changes):
     data = b"identity-check fixture"
     source = tmp_path / "NissanDatatable.pdf"
     source.write_bytes(data)
-    values = dict(
-        filename=source.name,
-        source_url="https://example.com/source.pdf",
-        sha256=hashlib.sha256(data).hexdigest(),
-        pages=7,
-    )
+    values = {
+        "filename": source.name,
+        "source_url": "https://example.com/source.pdf",
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "pages": 7,
+    }
     values.update(changes)
     manifest = tmp_path / "source.toml"
     text = "\n".join(

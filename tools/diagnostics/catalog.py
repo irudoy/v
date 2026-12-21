@@ -11,10 +11,14 @@ import csv
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import tomllib
-from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 REFS = ROOT / "refs" / "diagnostics"
@@ -30,6 +34,32 @@ HEX_RE = re.compile(r"^(?:0x)?[0-9a-fA-F]+$")
 
 class CatalogError(ValueError):
     """A source projection violates its deterministic contract."""
+
+
+def _validate_snapshot_files(
+    manifest_path: Path, source_root: Path, files: object, paths: Sequence[str]
+) -> None:
+    if not isinstance(files, dict) or set(files) != set(paths):
+        raise CatalogError(f"{manifest_path}: file keys do not match the required source files")
+    for relative, expected in files.items():
+        path = Path(relative)
+        if path.is_absolute() or ".." in path.parts or path.as_posix() != relative:
+            raise CatalogError(f"{manifest_path}: invalid source-relative path {relative!r}")
+        if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
+            raise CatalogError(f"{manifest_path}: invalid SHA-256 for {relative}")
+        source_path = source_root
+        for part in path.parts:
+            source_path = source_path / part
+            if source_path.is_symlink():
+                raise CatalogError(f"{source_path}: expected a non-symlink source path")
+        if not source_path.is_file():
+            raise CatalogError(f"{source_path}: required regular source file is missing")
+        try:
+            actual = sha256_file(source_path)
+        except OSError as error:
+            raise CatalogError(f"{source_path}: cannot read source file: {error}") from error
+        if actual != expected:
+            raise CatalogError(f"{source_path}: SHA-256 does not match the source manifest")
 
 
 def require_pinned_snapshot(
@@ -62,38 +92,17 @@ def require_pinned_snapshot(
         raise CatalogError(f"{manifest_path}: revision does not match {revision}")
     if manifest.get("license") != expected_license:
         raise CatalogError(f"{manifest_path}: source license does not match {expected_license}")
-    files = manifest.get("files")
-    if not isinstance(files, dict) or set(files) != set(paths):
-        raise CatalogError(f"{manifest_path}: file keys do not match the required source files")
-    for relative, expected in files.items():
-        path = Path(relative)
-        if path.is_absolute() or ".." in path.parts or path.as_posix() != relative:
-            raise CatalogError(f"{manifest_path}: invalid source-relative path {relative!r}")
-        if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-f]{64}", expected):
-            raise CatalogError(f"{manifest_path}: invalid SHA-256 for {relative}")
-        source_path = source_root
-        for part in path.parts:
-            source_path = source_path / part
-            if source_path.is_symlink():
-                raise CatalogError(f"{source_path}: expected a non-symlink source path")
-        if not source_path.is_file():
-            raise CatalogError(f"{source_path}: required regular source file is missing")
-        try:
-            actual = sha256_file(source_path)
-        except OSError as error:
-            raise CatalogError(f"{source_path}: cannot read source file: {error}") from error
-        if actual != expected:
-            raise CatalogError(f"{source_path}: SHA-256 does not match the source manifest")
+    _validate_snapshot_files(manifest_path, source_root, manifest.get("files"), paths)
 
 
 def require_pinned_git_tree(source_root: Path, revision: str, paths: Sequence[str]) -> None:
     """Require the selected source files to match a pinned Git revision."""
+    git_bin = shutil.which("git") or "git"
     try:
-        head = subprocess.run(
-            ["git", "-C", str(source_root), "rev-parse", "HEAD"],
+        head = subprocess.run(  # noqa: S603
+            [git_bin, "-C", str(source_root), "rev-parse", "HEAD"],
             check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             text=True,
         ).stdout.strip()
     except (FileNotFoundError, subprocess.CalledProcessError) as error:
@@ -103,9 +112,9 @@ def require_pinned_git_tree(source_root: Path, revision: str, paths: Sequence[st
         raise CatalogError(f"{source_root}: revision {head}, expected {revision}")
 
     try:
-        difference = subprocess.run(
+        difference = subprocess.run(  # noqa: S603
             [
-                "git",
+                git_bin,
                 "-C",
                 str(source_root),
                 "diff",
@@ -116,8 +125,7 @@ def require_pinned_git_tree(source_root: Path, revision: str, paths: Sequence[st
                 *paths,
             ],
             check=False,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             text=True,
         )
     except FileNotFoundError as error:
@@ -216,15 +224,18 @@ def read_csv(path: Path) -> list[dict[str, str]]:
 
 
 def read_jsonl(path: Path) -> list[dict[str, object]]:
-    rows = []
+    rows: list[dict[str, object]] = []
     with path.open(encoding="utf-8") as source:
         for number, line in enumerate(source, 1):
             if not line.strip():
                 continue
             try:
-                rows.append(json.loads(line))
+                parsed = json.loads(line)
             except json.JSONDecodeError as error:
                 raise CatalogError(f"{path}:{number}: {error}") from error
+            if not isinstance(parsed, dict):
+                raise CatalogError(f"{path}:{number}: expected a JSON object")
+            rows.append({str(key): value for key, value in parsed.items()})
     return rows
 
 

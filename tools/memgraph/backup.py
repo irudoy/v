@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Daily Memgraph backup to an SMB NAS.
 
 The script does not use a local intermediate archive:
@@ -19,6 +18,7 @@ Invocation:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import csv
 import fcntl
 import gzip
@@ -33,9 +33,13 @@ import time
 import tomllib
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path, PurePosixPath
+from typing import TYPE_CHECKING
 from urllib.parse import unquote, urlparse
+
+if TYPE_CHECKING:
+    from collections.abc import Generator, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 MEMGRAPH_DIR = Path(__file__).resolve().parent
@@ -101,18 +105,44 @@ def iso_utc(value: datetime) -> str:
 
 def parse_utc(value: str) -> datetime:
     if not isinstance(value, str):
-        raise ValueError("timestamp is not a string")
-    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        raise TypeError("timestamp is not a string")
+    parsed = datetime.fromisoformat(value)
     if parsed.tzinfo is None:
         raise ValueError("timestamp does not contain a timezone")
     return parsed.astimezone(UTC)
 
 
-def require_int(data, key, default=None):
+def require_int(data: Mapping[str, object], key: str, default: int | None = None) -> int:
     value = data.get(key, default)
     if isinstance(value, bool) or not isinstance(value, int):
         raise BackupError(f"{key} must be an integer")
     return value
+
+
+def _validate_smb_url(path: Path, smb_url: str) -> None:
+    parsed_url = urlparse(smb_url)
+    if parsed_url.scheme.lower() != "smb" or parsed_url.hostname is None or not parsed_url.hostname:
+        raise BackupError(f"{path}: smb_url must have the form smb://server/share")
+    if not parsed_url.path.strip("/"):
+        raise BackupError(f"{path}: smb_url must identify a specific share")
+    if any(char in smb_url for char in ('"', "\n", "\r")):
+        raise BackupError(f"{path}: smb_url contains invalid characters")
+
+
+def _validate_paths(path: Path, data: Mapping[str, object]) -> tuple[Path, PurePosixPath]:
+    mount_point = Path(str(data["mount_point"]))
+    if not mount_point.is_absolute():
+        raise BackupError(f"{path}: mount_point must be absolute")
+
+    backup_subdir = PurePosixPath(str(data["backup_subdir"]))
+    if (
+        backup_subdir.is_absolute()
+        or not backup_subdir.parts
+        or backup_subdir == PurePosixPath(".")
+        or ".." in backup_subdir.parts
+    ):
+        raise BackupError(f"{path}: backup_subdir must be a safe relative path")
+    return mount_point, backup_subdir
 
 
 def load_config(path: Path) -> Config:
@@ -145,26 +175,8 @@ def load_config(path: Path) -> Config:
         raise BackupError(f"{path}: missing string parameters: {', '.join(missing)}")
 
     smb_url = data["smb_url"]
-    parsed_url = urlparse(smb_url)
-    if parsed_url.scheme.lower() != "smb" or not parsed_url.hostname:
-        raise BackupError(f"{path}: smb_url must have the form smb://server/share")
-    if not parsed_url.path.strip("/"):
-        raise BackupError(f"{path}: smb_url must identify a specific share")
-    if any(char in smb_url for char in ('"', "\n", "\r")):
-        raise BackupError(f"{path}: smb_url contains invalid characters")
-
-    mount_point = Path(data["mount_point"])
-    if not mount_point.is_absolute():
-        raise BackupError(f"{path}: mount_point must be absolute")
-
-    backup_subdir = PurePosixPath(data["backup_subdir"])
-    if (
-        backup_subdir.is_absolute()
-        or not backup_subdir.parts
-        or backup_subdir == PurePosixPath(".")
-        or ".." in backup_subdir.parts
-    ):
-        raise BackupError(f"{path}: backup_subdir must be a safe relative path")
+    _validate_smb_url(path, smb_url)
+    mount_point, backup_subdir = _validate_paths(path, data)
 
     minimum_interval_hours = require_int(
         data, "minimum_interval_hours", MINIMUM_ALLOWED_INTERVAL_HOURS
@@ -211,13 +223,13 @@ def read_state(path: Path) -> BackupState | None:
         raise BackupError(f"{path}: invalid local state: {error}") from error
 
 
-def write_json_atomic(path: Path, data) -> None:
+def write_json_atomic(path: Path, data: object) -> None:
     temporary = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     temporary.write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
-    os.replace(temporary, path)
+    temporary.replace(path)
 
 
 def write_state(path: Path, state: BackupState) -> None:
@@ -236,7 +248,7 @@ def due_status(
     destination: Path,
     minimum_interval_hours: int,
     now: datetime,
-):
+) -> tuple[bool, str, datetime | None]:
     if state is None:
         return True, "no local state", None
     if state.destination != str(destination):
@@ -248,7 +260,7 @@ def due_status(
 
 
 @contextmanager
-def exclusive_lock(path: Path):
+def exclusive_lock(path: Path) -> Generator[None, None, None]:
     with path.open("a+", encoding="utf-8") as fh:
         try:
             fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -257,14 +269,20 @@ def exclusive_lock(path: Path):
         yield
 
 
-def run_capture(args, *, input_text=None, timeout=30, cwd=None, env=None):
+def run_capture(
+    args: Sequence[str],
+    *,
+    input_text: str | None = None,
+    timeout: int = 30,
+    cwd: Path | None = None,
+    env: Mapping[str, str] | None = None,
+) -> str:
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603
             args,
             input=input_text,
             text=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             timeout=timeout,
             cwd=cwd,
             env=env,
@@ -280,7 +298,7 @@ def run_capture(args, *, input_text=None, timeout=30, cwd=None, env=None):
     return result.stdout
 
 
-def docker_environment():
+def docker_environment() -> dict[str, str]:
     environment = os.environ.copy()
     environment["DOCKER_CONTEXT"] = DOCKER_CONTEXT
     # DOCKER_HOST takes precedence over DOCKER_CONTEXT in the Docker CLI.
@@ -297,7 +315,7 @@ def mount_record(mount_point: Path) -> str | None:
     return None
 
 
-def mount_source(record: str):
+def mount_source(record: str) -> tuple[str | None, str]:
     source = record.split(" on ", 1)[0]
     parsed = urlparse(f"smb:{source}")
     return parsed.hostname, unquote(parsed.path).strip("/")
@@ -312,6 +330,7 @@ def matching_mount_record(config: Config) -> str | None:
     expected_share = unquote(expected.path).strip("/")
     if (
         actual_host is None
+        or expected.hostname is None
         or actual_host.casefold() != expected.hostname.casefold()
         or actual_share.casefold() != expected_share.casefold()
     ):
@@ -320,7 +339,7 @@ def matching_mount_record(config: Config) -> str | None:
 
 
 def ensure_smb_mount(config: Config) -> bool:
-    if matching_mount_record(config):
+    if matching_mount_record(config) is not None:
         return False
 
     run_capture(
@@ -329,7 +348,7 @@ def ensure_smb_mount(config: Config) -> bool:
     )
     deadline = time.monotonic() + config.mount_timeout_seconds
     while time.monotonic() < deadline:
-        if matching_mount_record(config):
+        if matching_mount_record(config) is not None:
             return True
         time.sleep(0.5)
     raise BackupError(f"SMB share {config.smb_url} did not appear at {config.mount_point}")
@@ -337,7 +356,7 @@ def ensure_smb_mount(config: Config) -> bool:
 
 def require_smb_mount(config: Config) -> str:
     record = matching_mount_record(config)
-    if not record:
+    if record is None:
         raise BackupError(f"{config.mount_point} is not an SMB mount; write stopped")
     return record
 
@@ -375,13 +394,19 @@ def container_image(config: Config) -> str:
 
 
 def create_snapshot(config: Config) -> Snapshot:
-    docker_mgconsole(
-        config,
-        "CREATE SNAPSHOT;\n",
-        "csv",
-    )
+    docker_mgconsole(config, "CREATE SNAPSHOT;\n", "csv")
     output = docker_mgconsole(config, "SHOW SNAPSHOTS;\n", "csv")
     return parse_snapshot_output(output)
+
+
+def _extract_latest_snapshot_row(output: str) -> tuple[str, int, str]:
+    reader = csv.DictReader(io.StringIO(output))
+    required = {"path", "timestamp", "creation_time"}
+    if reader.fieldnames is None or not required.issubset(reader.fieldnames):
+        raise ValueError(f"header {reader.fieldnames}; expected {sorted(required)}")
+    rows = list(reader)
+    row = max(rows, key=lambda item: int(item["timestamp"]))
+    return str(row["path"]).strip('"'), int(row["timestamp"]), str(row["creation_time"]).strip('"')
 
 
 def parse_snapshot_output(
@@ -391,15 +416,7 @@ def parse_snapshot_output(
     if snapshot_dir is None:
         snapshot_dir = SNAPSHOT_DIR
     try:
-        reader = csv.DictReader(io.StringIO(output))
-        required = {"path", "timestamp", "creation_time"}
-        if reader.fieldnames is None or not required.issubset(reader.fieldnames):
-            raise ValueError(f"header {reader.fieldnames}; expected {sorted(required)}")
-        rows = list(reader)
-        row = max(rows, key=lambda item: int(item["timestamp"]))
-        container_path = row["path"].strip('"')
-        timestamp = int(row["timestamp"])
-        creation_time = row["creation_time"].strip('"')
+        container_path, timestamp, creation_time = _extract_latest_snapshot_row(output)
     except (KeyError, TypeError, ValueError) as error:
         raise BackupError(f"SHOW SNAPSHOTS returned an unexpected response: {error}") from error
     if not container_path:
@@ -412,7 +429,7 @@ def parse_snapshot_output(
 
 def stream_dump(config: Config, destination: Path) -> None:
     gzip_bin = shutil.which("gzip")
-    if not gzip_bin:
+    if gzip_bin is None:
         raise BackupError("gzip is absent from PATH")
     command = [
         "docker",
@@ -425,15 +442,16 @@ def stream_dump(config: Config, destination: Path) -> None:
     ]
     try:
         with destination.open("wb") as output:
-            database = subprocess.Popen(
+            database = subprocess.Popen(  # noqa: S603
                 command,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 env=docker_environment(),
             )
-            assert database.stdout is not None
-            compressor = subprocess.Popen(
+            if database.stdout is None:
+                raise BackupError("docker exec did not expose stdout pipe")
+            compressor = subprocess.Popen(  # noqa: S603
                 [gzip_bin, "-c"],
                 stdin=database.stdout,
                 stdout=output,
@@ -465,33 +483,42 @@ def stream_dump(config: Config, destination: Path) -> None:
         raise BackupError(f"gzip exited with code {compressor.returncode}: {detail}")
 
 
-def inspect_dump(path: Path) -> DumpStats:
+def _scan_dump_lines(path: Path) -> tuple[DumpStats, bool, bool]:
     lines = nodes = relationships = indexes = uncompressed_bytes = 0
     cleanup = drop_temporary_index = False
+    with gzip.open(path, "rb") as fh:
+        for line in fh:
+            lines += 1
+            uncompressed_bytes += len(line)
+            if line.startswith(b"CREATE (:__mg_vertex__"):
+                nodes += 1
+            elif line.startswith(b"MATCH (u:__mg_vertex__), (v:__mg_vertex__)"):
+                relationships += 1
+            elif line.startswith(b"CREATE INDEX ON :") and b":__mg_vertex__" not in line:
+                indexes += 1
+            elif line.startswith(b"DROP INDEX ON :__mg_vertex__"):
+                drop_temporary_index = True
+            elif line.startswith(b"MATCH (u) REMOVE u:__mg_vertex__"):
+                cleanup = True
+    return (
+        DumpStats(lines, nodes, relationships, indexes, uncompressed_bytes),
+        cleanup,
+        drop_temporary_index,
+    )
+
+
+def inspect_dump(path: Path) -> DumpStats:
     try:
-        with gzip.open(path, "rb") as fh:
-            for line in fh:
-                lines += 1
-                uncompressed_bytes += len(line)
-                if line.startswith(b"CREATE (:__mg_vertex__"):
-                    nodes += 1
-                elif line.startswith(b"MATCH (u:__mg_vertex__), (v:__mg_vertex__)"):
-                    relationships += 1
-                elif line.startswith(b"CREATE INDEX ON :") and b":__mg_vertex__" not in line:
-                    indexes += 1
-                elif line.startswith(b"DROP INDEX ON :__mg_vertex__"):
-                    drop_temporary_index = True
-                elif line.startswith(b"MATCH (u) REMOVE u:__mg_vertex__"):
-                    cleanup = True
+        stats, cleanup, drop_temporary_index = _scan_dump_lines(path)
     except (OSError, EOFError, gzip.BadGzipFile) as error:
         raise BackupError(f"{path}: corrupt gzip: {error}") from error
-    if nodes <= 0:
+    if stats.nodes <= 0:
         raise BackupError(f"{path}: dump contains no nodes")
-    if relationships <= 0:
+    if stats.relationships <= 0:
         raise BackupError(f"{path}: dump contains no relationships")
     if not cleanup or not drop_temporary_index:
         raise BackupError(f"{path}: dump lacks final cleanup of temporary data")
-    return DumpStats(lines, nodes, relationships, indexes, uncompressed_bytes)
+    return stats
 
 
 def sha256(path: Path) -> str:
@@ -502,7 +529,7 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def git_metadata() -> dict:
+def git_metadata() -> dict[str, object]:
     head = run_capture(["git", "rev-parse", "HEAD"], cwd=ROOT, timeout=30).strip()
     branch = run_capture(["git", "branch", "--show-current"], cwd=ROOT, timeout=30).strip()
     status = run_capture(["git", "status", "--porcelain=v1"], cwd=ROOT, timeout=30)
@@ -560,11 +587,17 @@ def _copy_and_sha256(source: Path, destination: Path) -> str:
         for chunk in iter(lambda: inp.read(1 << 20), b""):
             digest.update(chunk)
             out.write(chunk)
-    try:
+    with contextlib.suppress(OSError):
         shutil.copystat(source, destination)
-    except OSError:
-        pass
     return digest.hexdigest()
+
+
+def _copy_verified_snapshot(source: Path, destination: Path) -> str:
+    source_hash = _copy_and_sha256(source, destination)
+    copied_hash = sha256(destination)
+    if source_hash != copied_hash:
+        raise BackupError(f"snapshot SHA-256 does not match after copying: {destination}")
+    return copied_hash
 
 
 def create_bundle(
@@ -595,10 +628,7 @@ def create_bundle(
         snapshot_dir = partial / "snapshot"
         snapshot_dir.mkdir()
         snapshot_path = snapshot_dir / snapshot.host_path.name
-        source_snapshot_hash = _copy_and_sha256(snapshot.host_path, snapshot_path)
-        copied_snapshot_hash = sha256(snapshot_path)
-        if source_snapshot_hash != copied_snapshot_hash:
-            raise BackupError(f"snapshot SHA-256 does not match after copying: {snapshot_path}")
+        copied_snapshot_hash = _copy_verified_snapshot(snapshot.host_path, snapshot_path)
 
         require_smb_mount(config)
         dump_path = partial / "database.cypherl.gz"
@@ -652,11 +682,9 @@ def create_bundle(
         require_smb_mount(config)
         partial.rename(final)
     except Exception:
-        try:
+        with contextlib.suppress(OSError):
             if partial.exists():
                 shutil.rmtree(partial)
-        except OSError:
-            pass
         raise
     return BackupState(created_at, str(destination), final.name)
 
@@ -724,7 +752,7 @@ def run_backup(
         return 0
 
 
-def parser():
+def parser() -> argparse.ArgumentParser:
     out = argparse.ArgumentParser(description=__doc__)
     mode = out.add_mutually_exclusive_group(required=True)
     mode.add_argument(
@@ -748,7 +776,7 @@ def parser():
     return out
 
 
-def main():
+def main() -> int:
     args = parser().parse_args()
     try:
         config = load_config(args.config.expanduser().resolve())

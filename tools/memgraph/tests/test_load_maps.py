@@ -55,13 +55,13 @@ def with_geometry(row, entry):
 
 class RegistryTest(unittest.TestCase):
     def registry(self, rows):
-        tmp = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, newline="")
-        writer = csv.DictWriter(tmp, fieldnames=HEADER)
-        writer.writeheader()
-        writer.writerows(rows)
-        tmp.close()
-        self.addCleanup(Path(tmp.name).unlink)
-        return tmp.name
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, newline="") as tmp:
+            writer = csv.DictWriter(tmp, fieldnames=HEADER)
+            writer.writeheader()
+            writer.writerows(rows)
+            name = tmp.name
+        self.addCleanup(Path(name).unlink)
+        return name
 
     def test_fused_entry_names_itself_as_kernel(self):
         path = self.registry(
@@ -208,7 +208,7 @@ class BuildTest(unittest.TestCase):
                 census_row("00028d88", "00028440", "00010000", "00010020", "00010030"), entry
             )
         ]
-        maps, axes, interps, kernels, accesses, dropped = load_maps.build(rows)
+        _maps, axes, interps, kernels, _accesses, _dropped = load_maps.build(rows)
         self.assertEqual(set(interps), {"00028d88", "00028440"})
         self.assertEqual(interps["00028d88"]["role"], "kernel")
         self.assertEqual(interps["00028440"]["role"], "wrapper")
@@ -267,7 +267,7 @@ class BuildTest(unittest.TestCase):
             "axistype_y": "",
         }
         rows = [with_geometry(census_row("000289cc", "000289cc", "0000b97a"), entry)]
-        maps, axes, interps, kernels, accesses, dropped = load_maps.build(rows)
+        maps, _axes, interps, _kernels, _accesses, _dropped = load_maps.build(rows)
         self.assertEqual(set(interps), {"000289cc"})
         self.assertEqual(interps["000289cc"]["role"], "fused")
         self.assertEqual(maps["0000b97a"]["limit"], 7 * 8192)
@@ -287,14 +287,14 @@ class FindingsTest(unittest.TestCase):
             confidence="candidate",
             role="table",
         )
-        tmp = tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, newline="")
-        writer = csv.DictWriter(tmp, fieldnames=header)
-        writer.writeheader()
-        writer.writerow(row)
-        tmp.close()
-        self.addCleanup(Path(tmp.name).unlink)
+        with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, newline="") as tmp:
+            writer = csv.DictWriter(tmp, fieldnames=header)
+            writer.writeheader()
+            writer.writerow(row)
+            name = tmp.name
+        self.addCleanup(Path(name).unlink)
         with self.assertRaises(SystemExit) as raised:
-            load_maps.apply_findings(tmp.name, {}, [])
+            load_maps.apply_findings(name, {}, [])
         self.assertIn("which is an access model", str(raised.exception))
 
 

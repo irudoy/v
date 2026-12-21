@@ -4,16 +4,15 @@ from __future__ import annotations
 
 import csv
 import json
-import os
 import re
 import sys
 from pathlib import Path
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from catalog import (  # noqa: E402
+from tools.diagnostics.catalog import (  # noqa: E402
     REFS,
     ROOT,
     CatalogError,
@@ -159,15 +158,16 @@ def document_id(relative_path: str) -> str:
     return f"{DATASET_ID}:{slug(relative_path)}"
 
 
-def source_fragment(
+def source_fragment(  # noqa: PLR0913
     relative_path: str,
     line_start: int,
     line_end: int,
     kind: str,
     text: str,
+    *,
     heading: str = "",
 ) -> dict[str, object]:
-    fragment = {
+    return {
         "id": (f"{document_id(relative_path)}:l{line_start:04d}-l{line_end:04d}:{slug(kind)}"),
         "dataset_id": DATASET_ID,
         "document_id": document_id(relative_path),
@@ -180,7 +180,6 @@ def source_fragment(
         "text_sha256": sha256_text(text),
         "text": text,
     }
-    return fragment
 
 
 def read_csv_rows(
@@ -206,7 +205,7 @@ def read_csv_rows(
                 end,
                 f"source_row_{Path(relative_path).stem}",
                 text,
-                next(iter(normalized.values()), ""),
+                heading=next(iter(normalized.values()), ""),
             )
             normalized["_fragment_id"] = str(fragment["id"])
             normalized["_line_start"] = str(start)
@@ -224,7 +223,7 @@ def parse_float(value: str) -> str:
 
 def parse_period_ms(value: str) -> str:
     match = re.search(r"(\d+(?:\.\d+)?)\s*ms", value, re.IGNORECASE)
-    return match.group(1) if match else ""
+    return str(match.group(1)) if match else ""
 
 
 def clean_can_id(value: str) -> str:
@@ -236,7 +235,7 @@ def clean_can_id(value: str) -> str:
 
 
 def build_documents(source_root: Path) -> list[dict[str, object]]:
-    documents = []
+    documents: list[dict[str, object]] = []
     for relative_path in SOURCE_FILES:
         path = source_root / relative_path
         if not path.is_file():
@@ -258,7 +257,7 @@ def build_documents(source_root: Path) -> list[dict[str, object]]:
     return documents
 
 
-def parameter_row(
+def parameter_row(  # noqa: PLR0913
     *,
     fragment_id: str,
     name: str,
@@ -297,7 +296,7 @@ def parameter_row(
     }
 
 
-def request_row(
+def request_row(  # noqa: PLR0913
     *,
     fragment_id: str,
     protocol: str,

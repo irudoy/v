@@ -2,15 +2,11 @@
 
 import sys
 import tomllib
-from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-import import_370z_logger
-import import_ecudocs
-from catalog import CatalogError, require_pinned_snapshot
+from tools.diagnostics import import_370z_logger, import_ecudocs
+from tools.diagnostics.catalog import CatalogError, require_pinned_snapshot
 
 MODULES = (import_370z_logger, import_ecudocs)
 

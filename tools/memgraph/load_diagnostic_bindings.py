@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Project static firmware-to-diagnostic claims into Memgraph.
 
 The CSV layer is target-ROM scoped and preserves three independent facts:
@@ -18,33 +17,39 @@ Invocation:
 from __future__ import annotations
 
 import csv
-import os
 import re
 import sys
 from collections import Counter
-from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from neo4j.exceptions import Neo4jError
 
-import rom_sources
-from load_code import (
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools import rom_sources  # noqa: E402
+from tools.memgraph.load_code import (  # noqa: E402
     classify,
     read_l0_funcs,
     read_l0_regs,
 )
-from load_code import create_indexes as create_code_indexes
-from provenance import (
+from tools.memgraph.load_code import create_indexes as create_code_indexes  # noqa: E402
+from tools.memgraph.provenance import (  # noqa: E402
     ADDR_RE,
     EDGE_ROLES,
     LEVEL_RANK,
     STRUCTURAL,
+    EvidenceToken,
     evidence_machine_anchor,
     parse_evidence,
     target_property_allowed,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator, Mapping
+    from contextlib import AbstractContextManager
 
 FIELDS = [
     "id",
@@ -94,7 +99,7 @@ APPLICABILITIES = frozenset(
 ROM_SCOPES = frozenset({"exact-rom", "exact-code"})
 
 # Canonical diagnostic node -> source-specific claim -> required relationship.
-DIAGNOSTIC_SOURCES = {
+DIAGNOSTIC_SOURCES: dict[str, dict[str, Any]] = {
     "DiagnosticParameter": {
         "key": "id",
         "claims": {"ParameterDefinition": "DEFINES"},
@@ -120,7 +125,42 @@ class BindingError(ValueError):
     """A static binding source or graph projection violates its contract."""
 
 
-def read_rows(path: str | Path) -> list[dict[str, str]]:
+class _Record(Protocol):
+    def data(self) -> dict[str, Any]: ...
+    def __getitem__(self, key: str) -> object: ...
+
+
+class _SingleResult(Protocol):
+    def single(self) -> _Record | None: ...
+
+
+class _QueryRunner(Protocol):
+    def run(self, query: str, /, **parameters: Any) -> _SingleResult: ...  # noqa: ANN401
+
+
+class _FullResult(_SingleResult, Protocol):
+    def consume(self) -> object: ...
+    def __iter__(self) -> Iterator[Mapping[str, Any]]: ...
+
+
+class _Runner(Protocol):
+    def run(self, query: str, /, **parameters: Any) -> _FullResult: ...  # noqa: ANN401
+
+
+class _Transaction(_Runner, Protocol):
+    def commit(self) -> object: ...
+    def rollback(self) -> object: ...
+
+
+class _Session(_Runner, Protocol):
+    def begin_transaction(self) -> _Transaction: ...
+
+
+class _Driver(Protocol):
+    def session(self) -> AbstractContextManager[_Session]: ...
+
+
+def read_rows(path: str | Path) -> list[dict[str | None, str | None]]:
     path = Path(path)
     if not path.is_file():
         raise BindingError(f"diagnostic binding source not found: {path}")
@@ -128,116 +168,121 @@ def read_rows(path: str | Path) -> list[dict[str, str]]:
         reader = csv.DictReader(source)
         if reader.fieldnames != FIELDS:
             raise BindingError(f"{path}: header {reader.fieldnames}; expected {FIELDS}")
-        rows = list(reader)
-    return rows
+        return list(reader)
 
 
 def _row_error(path: str | Path, number: int, message: str) -> BindingError:
     return BindingError(f"{path}:{number}: {message}")
 
 
-def validate_rows(rows: Iterable[dict[str, str]], path: str | Path) -> list[dict[str, Any]]:
-    """Validate the complete CSV contract without accessing Memgraph."""
-    validated: list[dict[str, Any]] = []
-    ids: set[str] = set()
-    for number, source in enumerate(rows, 2):
-        if None in source or any(value is None for value in source.values()):
-            raise _row_error(path, number, "field count does not match the header")
-        row = {key: str(value).strip() for key, value in source.items()}
-        identity = row["id"]
-        if not ID_RE.fullmatch(identity):
-            raise _row_error(path, number, f"invalid id {identity!r}")
-        if identity in ids:
-            raise _row_error(path, number, f"duplicate id {identity!r}")
-        ids.add(identity)
-
-        if row["kind"] not in KINDS:
-            raise _row_error(
-                path,
-                number,
-                f"kind {row['kind']!r} is outside {sorted(KINDS)}",
-            )
-        if row["firmware_label"] not in FIRMWARE_LABELS:
-            raise _row_error(
-                path,
-                number,
-                f"firmware_label {row['firmware_label']!r} is outside {sorted(FIRMWARE_LABELS)}",
-            )
-        if not ADDR_RE.fullmatch(row["firmware_addr"]):
-            raise _row_error(
-                path,
-                number,
-                "firmware_addr is not eight lowercase hexadecimal digits",
-            )
-
-        diagnostic = DIAGNOSTIC_SOURCES.get(row["diagnostic_label"])
-        if diagnostic is None:
-            raise _row_error(
-                path,
-                number,
-                f"diagnostic_label {row['diagnostic_label']!r} is outside "
-                f"{sorted(DIAGNOSTIC_SOURCES)}",
-            )
-        if not row["diagnostic_key"]:
-            raise _row_error(path, number, "diagnostic_key is empty")
-        if row["diagnostic_label"] == "DtcCode" and not DTC_RE.fullmatch(row["diagnostic_key"]):
-            raise _row_error(path, number, "diagnostic_key is not a canonical DTC")
-        if row["source_claim_label"] not in diagnostic["claims"]:
-            raise _row_error(
-                path,
-                number,
-                f"{row['source_claim_label']!r} cannot support {row['diagnostic_label']}",
-            )
-        if not row["source_claim_id"]:
-            raise _row_error(path, number, "source_claim_id is empty")
-
-        if row["confidence"] not in STATIC_LEVELS:
-            raise _row_error(
-                path,
-                number,
-                f"confidence {row['confidence']!r} is outside {sorted(STATIC_LEVELS)}",
-            )
-        if row["applicability"] not in APPLICABILITIES:
-            raise _row_error(
-                path,
-                number,
-                f"applicability {row['applicability']!r} is outside {sorted(APPLICABILITIES)}",
-            )
-        if row["rom_scope"] not in ROM_SCOPES:
-            raise _row_error(
-                path,
-                number,
-                f"rom_scope {row['rom_scope']!r} is outside {sorted(ROM_SCOPES)}",
-            )
-        try:
-            priority = int(row["priority"], 10)
-        except ValueError as error:
-            raise _row_error(path, number, "priority is not a decimal integer") from error
-        if not 0 <= priority <= 100:
-            raise _row_error(path, number, "priority is outside 0..100")
-
-        context = f"{path}:{number}:{identity}.evidence"
-        try:
-            tokens = parse_evidence(row["evidence"], "confidence", context)
-        except ValueError as error:
-            raise _row_error(path, number, str(error)) from error
-        if not tokens:
-            raise _row_error(path, number, "evidence is empty")
-        if not any(evidence_machine_anchor(token) for token in tokens):
-            raise _row_error(
-                path,
-                number,
-                "a static binding requires at least one machine-address anchor",
-            )
-
-        validated.append(
-            {
-                **row,
-                "priority": priority,
-                "tokens": tokens,
-            }
+def _validate_firmware_fields(row: Mapping[str, str], path: str | Path, number: int) -> None:
+    if row["kind"] not in KINDS:
+        raise _row_error(path, number, f"kind {row['kind']!r} is outside {sorted(KINDS)}")
+    if row["firmware_label"] not in FIRMWARE_LABELS:
+        raise _row_error(
+            path,
+            number,
+            f"firmware_label {row['firmware_label']!r} is outside {sorted(FIRMWARE_LABELS)}",
         )
-    return validated
+    if not ADDR_RE.fullmatch(row["firmware_addr"]):
+        raise _row_error(path, number, "firmware_addr is not eight lowercase hexadecimal digits")
+
+
+def _validate_diagnostic_fields(row: Mapping[str, str], path: str | Path, number: int) -> None:
+    diagnostic = DIAGNOSTIC_SOURCES.get(row["diagnostic_label"])
+    if diagnostic is None:
+        raise _row_error(
+            path,
+            number,
+            f"diagnostic_label {row['diagnostic_label']!r} is outside {sorted(DIAGNOSTIC_SOURCES)}",
+        )
+    if not row["diagnostic_key"]:
+        raise _row_error(path, number, "diagnostic_key is empty")
+    if row["diagnostic_label"] == "DtcCode" and not DTC_RE.fullmatch(row["diagnostic_key"]):
+        raise _row_error(path, number, "diagnostic_key is not a canonical DTC")
+    if row["source_claim_label"] not in diagnostic["claims"]:
+        raise _row_error(
+            path,
+            number,
+            f"{row['source_claim_label']!r} cannot support {row['diagnostic_label']}",
+        )
+    if not row["source_claim_id"]:
+        raise _row_error(path, number, "source_claim_id is empty")
+
+
+def _validate_metadata_and_evidence(
+    row: Mapping[str, str],
+    path: str | Path,
+    number: int,
+    identity: str,
+) -> tuple[int, list[EvidenceToken]]:
+    if row["confidence"] not in STATIC_LEVELS:
+        raise _row_error(
+            path, number, f"confidence {row['confidence']!r} is outside {sorted(STATIC_LEVELS)}"
+        )
+    if row["applicability"] not in APPLICABILITIES:
+        raise _row_error(
+            path,
+            number,
+            f"applicability {row['applicability']!r} is outside {sorted(APPLICABILITIES)}",
+        )
+    if row["rom_scope"] not in ROM_SCOPES:
+        raise _row_error(
+            path, number, f"rom_scope {row['rom_scope']!r} is outside {sorted(ROM_SCOPES)}"
+        )
+    try:
+        priority = int(row["priority"], 10)
+    except ValueError as error:
+        raise _row_error(path, number, "priority is not a decimal integer") from error
+    if not 0 <= priority <= 100:
+        raise _row_error(path, number, "priority is outside 0..100")
+
+    context = f"{path}:{number}:{identity}.evidence"
+    try:
+        tokens = parse_evidence(row["evidence"], "confidence", context)
+    except ValueError as error:
+        raise _row_error(path, number, str(error)) from error
+    if not tokens:
+        raise _row_error(path, number, "evidence is empty")
+    if not any(evidence_machine_anchor(token) for token in tokens):
+        raise _row_error(
+            path,
+            number,
+            "a static binding requires at least one machine-address anchor",
+        )
+    return priority, tokens
+
+
+def _validate_single_row(
+    source: Mapping[str | None, str | None],
+    path: str | Path,
+    number: int,
+    ids: set[str],
+) -> dict[str, Any]:
+    if None in source or any(value is None for value in source.values()):
+        raise _row_error(path, number, "field count does not match the header")
+    row = {str(key): str(value).strip() for key, value in source.items()}
+    identity = row["id"]
+    if not ID_RE.fullmatch(identity):
+        raise _row_error(path, number, f"invalid id {identity!r}")
+    if identity in ids:
+        raise _row_error(path, number, f"duplicate id {identity!r}")
+    ids.add(identity)
+
+    _validate_firmware_fields(row, path, number)
+    _validate_diagnostic_fields(row, path, number)
+    priority, tokens = _validate_metadata_and_evidence(row, path, number, identity)
+    return {**row, "priority": priority, "tokens": tokens}
+
+
+def validate_rows(
+    rows: Iterable[Mapping[str | None, str | None]], path: str | Path
+) -> list[dict[str, Any]]:
+    """Validate the complete CSV contract without accessing Memgraph."""
+    ids: set[str] = set()
+    return [
+        _validate_single_row(source, path, number, ids) for number, source in enumerate(rows, 2)
+    ]
 
 
 def materialize_rows(
@@ -248,12 +293,12 @@ def materialize_rows(
     return rom_sources.materialize_rows(model, "DiagnosticBinding", selected)
 
 
-def _single(tx: Any, query: str, **parameters: Any) -> dict[str, Any] | None:
+def _single(tx: _QueryRunner, query: str, **parameters: object) -> dict[str, Any] | None:
     row = tx.run(query, **parameters).single()
     return row.data() if row is not None else None
 
 
-def _firmware_node(tx: Any, rom: str, label: str, addr: str) -> dict[str, Any] | None:
+def _firmware_node(tx: _QueryRunner, rom: str, label: str, addr: str) -> dict[str, Any] | None:
     return _single(
         tx,
         f"MATCH (n:{label} {{rom:$rom, addr:$addr}}) "
@@ -266,7 +311,7 @@ def _firmware_node(tx: Any, rom: str, label: str, addr: str) -> dict[str, Any] |
     )
 
 
-def _diagnostic_source(tx: Any, row: dict[str, Any]) -> dict[str, Any] | None:
+def _diagnostic_source(tx: _QueryRunner, row: Mapping[str, Any]) -> dict[str, Any] | None:
     diagnostic = DIAGNOSTIC_SOURCES[row["diagnostic_label"]]
     relationship = diagnostic["claims"][row["source_claim_label"]]
     key = diagnostic["key"]
@@ -291,7 +336,11 @@ def _owner_rom(rom: str, code_rom: str | None, label: str) -> str:
     return (code_rom or rom) if label in CODE_LABELS else rom
 
 
-def _resolve_token(tx: Any, rom: str, token: Any, code_rom: str | None = None) -> dict[str, Any]:
+def _resolve_token(
+    tx: _QueryRunner, rom: str, token: EvidenceToken, code_rom: str | None = None
+) -> dict[str, Any]:
+    if token.target_addr is None or token.target_prop is None:
+        raise BindingError(f"evidence token {token.role}:{token.value} is not a dependency")
     for label in EDGE_ROLES[token.role]:
         node = _firmware_node(tx, _owner_rom(rom, code_rom, label), label, token.target_addr)
         if node is None:
@@ -313,7 +362,7 @@ def _resolve_token(tx: Any, rom: str, token: Any, code_rom: str | None = None) -
 
 
 def resolve_rows(
-    tx: Any, rom: str, rows: Iterable[dict[str, Any]], code_rom: str | None = None
+    tx: _QueryRunner, rom: str, rows: Iterable[dict[str, Any]], code_rom: str | None = None
 ) -> list[dict[str, Any]]:
     """Resolve every target and evidence dependency before replacing bindings."""
     resolved = []
@@ -387,28 +436,19 @@ def chunks(rows: list[dict[str, Any]], size: int = 500) -> Iterable[list[dict[st
         yield rows[offset : offset + size]
 
 
-def create_indexes(session: Any) -> None:
+def create_indexes(session: _Runner) -> None:
     for prop in ("id", "rom"):
         try:
             session.run(f"CREATE INDEX ON :DiagnosticBinding({prop})").consume()
-        except Exception as error:
+        except Neo4jError as error:
             message = str(error).lower()
             if "already exists" not in message and "exists" not in message:
                 raise
 
 
-def write_projection(
-    tx: Any, rom: str, rows: list[dict[str, Any]], code_rom: str | None = None
-) -> None:
-    tx.run(
-        "MATCH (b:DiagnosticBinding {rom:$rom}) DETACH DELETE b",
-        rom=rom,
-    ).consume()
-    if not rows:
-        return
-
+def _write_binding_nodes(tx: _Runner, rows: list[dict[str, Any]]) -> None:
     node_rows = [
-        {key: value for key, value in row.items() if key not in {"dependencies"}} for row in rows
+        {key: value for key, value in row.items() if key != "dependencies"} for row in rows
     ]
     for batch in chunks(node_rows):
         tx.run(
@@ -444,6 +484,10 @@ def write_projection(
             rows=batch,
         ).consume()
 
+
+def _write_binding_edges(
+    tx: _Runner, rom: str, rows: list[dict[str, Any]], code_rom: str | None
+) -> None:
     for label in FIRMWARE_LABELS:
         part = [row for row in rows if row["firmware_label"] == label]
         target_rom = _owner_rom(rom, code_rom, label)
@@ -490,12 +534,12 @@ def write_projection(
                 rows=batch,
             ).consume()
 
+
+def _write_dependency_edges(
+    tx: _Runner, rom: str, rows: list[dict[str, Any]], code_rom: str | None
+) -> None:
     dependencies = [
-        {
-            "graph_id": row["graph_id"],
-            "rom": row["rom"],
-            **dependency,
-        }
+        {"graph_id": row["graph_id"], "rom": row["rom"], **dependency}
         for row in rows
         for dependency in row["dependencies"]
     ]
@@ -520,7 +564,21 @@ def write_projection(
             ).consume()
 
 
-def audit(tx: Any, rom: str, expected: int) -> None:
+def write_projection(
+    tx: _Runner, rom: str, rows: list[dict[str, Any]], code_rom: str | None = None
+) -> None:
+    tx.run(
+        "MATCH (b:DiagnosticBinding {rom:$rom}) DETACH DELETE b",
+        rom=rom,
+    ).consume()
+    if not rows:
+        return
+    _write_binding_nodes(tx, rows)
+    _write_binding_edges(tx, rom, rows, code_rom)
+    _write_dependency_edges(tx, rom, rows, code_rom)
+
+
+def audit(tx: _Runner, rom: str, expected: int) -> None:
     row = tx.run(
         """
         MATCH (b:DiagnosticBinding {rom:$rom})
@@ -534,6 +592,8 @@ def audit(tx: Any, rom: str, expected: int) -> None:
         """,
         rom=rom,
     ).single()
+    if row is None:
+        raise BindingError(f"DiagnosticBinding audit returned no row for {rom}")
     actual = {
         "bindings": row["bindings"],
         "firmware_edges": row["firmware_edges"],
@@ -556,22 +616,26 @@ def report(rom: str, rows: list[dict[str, Any]]) -> None:
 
 
 def load_source(
-    rom: str, path=None, root=rom_sources.ROOT
+    rom: str, path: str | Path | None = None, root: Path = rom_sources.ROOT
 ) -> tuple[rom_sources.SourceModel, Path, list[dict[str, Any]]]:
     model = rom_sources.resolve(
         rom, root / "rom-images/homology.toml", root / "rom-images/roms.csv"
     )
     rom_sources.verify_image_binding(model, root / "rom-images/roms.csv")
-    path = path or rom_sources.definition_paths(model, root)["DiagnosticBinding"]
-    rows = validate_rows(read_rows(path), path)
+    resolved_path = (
+        Path(path)
+        if path is not None
+        else rom_sources.definition_paths(model, root)["DiagnosticBinding"]
+    )
+    rows = validate_rows(read_rows(resolved_path), resolved_path)
     rows = materialize_rows(model, rows)
     for row in rows:
         row["annotation_source"] = model.source
-    return model, path, rows
+    return model, resolved_path, rows
 
 
 def ensure_structural_targets(
-    tx: Any, rom: str, rows: Iterable[dict[str, Any]], l0_dir: str | Path
+    tx: _Runner, rom: str, rows: Iterable[dict[str, Any]], l0_dir: str | Path
 ) -> None:
     """Materialize L0-validated :Func/:Reg stubs for @structural evidence targets."""
     structural_tokens = [
@@ -645,11 +709,18 @@ def ensure_structural_targets(
                 ).consume()
 
 
-def load(driver, rom, path, root, code_rom=None, l0_dir=None):
+def load(  # noqa: PLR0913, PLR0917
+    driver: _Driver,
+    rom: str,
+    path: str | Path | None,
+    root: Path,
+    code_rom: str | None = None,
+    l0_dir: str | Path | None = None,
+) -> None:
     """Load static bindings after the compiler loads the diagnostic corpus."""
     code_rom = code_rom or rom
-    model, path, rows = load_source(rom, path, root)
-    print(f"Preflight {rom}: source={model.source}, mode={model.kind}, file={path}")
+    model, resolved_path, rows = load_source(rom, path, root)
+    print(f"Preflight {rom}: source={model.source}, mode={model.kind}, file={resolved_path}")
     with driver.session() as session:
         create_indexes(session)
         if code_rom == rom and l0_dir is not None:

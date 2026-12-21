@@ -1,15 +1,13 @@
 from __future__ import annotations
 
 import csv
-import sys
 import unittest
 from collections import Counter
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
+from tools.diagnostics import extract_rom_dtc
 
-import extract_rom_dtc
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class RomDtcCatalogTest(unittest.TestCase):
@@ -48,7 +46,7 @@ class RomDtcCatalogTest(unittest.TestCase):
     def test_1ek7a_preserves_distinct_descriptors_for_the_same_code(self) -> None:
         rows = [row for row in self.rows if row["rom"] == "1EK7A"]
         matches = {
-            int(row["index"]): (row["record_hex"], row["attribute_addr"])
+            int(str(row["index"])): (row["record_hex"], row["attribute_addr"])
             for row in rows
             if row["code"] == "P0443"
         }
@@ -62,7 +60,7 @@ class RomDtcCatalogTest(unittest.TestCase):
             self.assertEqual(32, counts["P0605"])
 
     def test_curated_jk08a_rows_join_exactly(self) -> None:
-        by_index = {int(row["index"]): row for row in self.rows if row["rom"] == "JK08A"}
+        by_index = {int(str(row["index"])): row for row in self.rows if row["rom"] == "JK08A"}
         path = ROOT / "defs" / "registries" / "JK08A.dtc.csv"
         with path.open(newline="", encoding="utf-8") as source:
             curated = list(csv.DictReader(source))
@@ -76,8 +74,8 @@ class RomDtcCatalogTest(unittest.TestCase):
             self.assertEqual(row["record_addr"], descriptor["record_addr"])
             self.assertEqual(row["attribute_addr"], descriptor["attribute_addr"])
             self.assertEqual(row["stock_attribute"], descriptor["attribute_hex"])
-            pointer_slot = int(layout["pointer_start"]) + int(row["index"]) * int(
-                layout["pointer_size"]
+            pointer_slot = int(str(layout["pointer_start"])) + int(row["index"]) * int(
+                str(layout["pointer_size"])
             )
             expected = (
                 f"rom_const:{descriptor['record_addr']}={descriptor['record_hex']}",

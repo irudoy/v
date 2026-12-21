@@ -12,7 +12,7 @@ EVIDENCE_COLUMN = {
     "scale_conf": "scale_evidence",
     "contract_conf": "contract_evidence",
 }
-HARDWARE_TOKEN = "spec:hardware-results:"
+HARDWARE_REF_PREFIX = "spec:hardware-results:"
 
 
 def silicon_claims():
@@ -22,6 +22,7 @@ def silicon_claims():
             continue
         with path.open(newline="", encoding="utf-8") as source:
             reader = csv.DictReader(source)
+            assert reader.fieldnames is not None
             key = reader.fieldnames[0]
             for row in reader:
                 for prop, column in EVIDENCE_COLUMN.items():
@@ -50,11 +51,11 @@ class SiliconGroundingTest(unittest.TestCase):
         self.assertTrue(claims)
         for name, row_id, prop, evidence in claims:
             with self.subTest(file=name, row=row_id, prop=prop):
-                self.assertIsNotNone(evidence)
+                assert evidence is not None
                 keys = [
-                    token.removeprefix(HARDWARE_TOKEN)
+                    token.removeprefix(HARDWARE_REF_PREFIX)
                     for token in (item.strip() for item in evidence.split(";"))
-                    if token.startswith(HARDWARE_TOKEN)
+                    if token.startswith(HARDWARE_REF_PREFIX)
                 ]
                 self.assertTrue(keys)
                 for key in keys:

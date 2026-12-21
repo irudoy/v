@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import csv
 import io
-import json
 import subprocess
 import sys
 import tomllib
@@ -11,15 +10,14 @@ import types
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
+from typing import Any, Self
 from unittest.mock import patch
+
+from tools.diagnostics import catalog, query
 
 ROOT = Path(__file__).resolve().parents[3]
 CORPUS = ROOT / "refs" / "diagnostics"
 PUBLIC = ROOT / "refs" / "diagnostics" / "public"
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-
-import catalog
-import query
 
 
 def read_csv(path: Path) -> list[dict[str, str]]:
@@ -173,7 +171,7 @@ class PublicCatalogTest(unittest.TestCase):
             def __init__(self) -> None:
                 self.calls: list[tuple[str, dict[str, object]]] = []
 
-            def run(self, statement: str, **parameters: object) -> list[dict]:
+            def run(self, statement: str, **parameters: object) -> list[dict[str, Any]]:
                 self.calls.append((statement, parameters))
                 return responses[statement]
 
@@ -416,13 +414,13 @@ class PublicCatalogTest(unittest.TestCase):
             pass
 
         class OfflineSession:
-            def __enter__(self) -> OfflineSession:
+            def __enter__(self) -> Self:
                 return self
 
             def __exit__(self, *args: object) -> None:
                 return None
 
-            def run(self, *args: object, **kwargs: object) -> list[dict]:
+            def run(self, *args: object, **kwargs: object) -> list[dict[str, object]]:
                 raise DriverError("database offline")
 
         class OfflineDriver:
@@ -434,8 +432,8 @@ class PublicCatalogTest(unittest.TestCase):
 
         neo4j_module = types.ModuleType("neo4j")
         exceptions_module = types.ModuleType("neo4j.exceptions")
-        exceptions_module.DriverError = DriverError
-        exceptions_module.Neo4jError = Neo4jError
+        exceptions_module.__dict__["DriverError"] = DriverError
+        exceptions_module.__dict__["Neo4jError"] = Neo4jError
         error_output = io.StringIO()
         with (
             patch.dict(
@@ -534,9 +532,11 @@ class PublicCatalogTest(unittest.TestCase):
             args=[], returncode=0, stdout="abc123\n", stderr=""
         )
         dirty_diff = subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="")
-        with patch.object(catalog.subprocess, "run", side_effect=[clean_head, dirty_diff]):
-            with self.assertRaisesRegex(catalog.CatalogError, "pinned source files differ"):
-                catalog.require_pinned_git_tree(Path("/source"), "abc123", ("input.csv",))
+        with (
+            patch.object(catalog.subprocess, "run", side_effect=[clean_head, dirty_diff]),
+            self.assertRaisesRegex(catalog.CatalogError, "pinned source files differ"),
+        ):
+            catalog.require_pinned_git_tree(Path("/source"), "abc123", ("input.csv",))
 
 
 if __name__ == "__main__":

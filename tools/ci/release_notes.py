@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write release notes and SHA-256 checksums for the packaged build."""
 
 from __future__ import annotations
@@ -6,11 +5,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import re
+import shutil
 import subprocess
 import sys
 import tomllib
 from html import escape
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -27,17 +31,23 @@ COMMIT_TYPES = {
 CONVENTIONAL_SUBJECT = re.compile(r"^([a-z]+)(?:\(([^()]+)\))?!?: (.+)$")
 
 
-def git(root, *arguments):
-    return subprocess.check_output(["git", *arguments], cwd=root, encoding="utf-8").strip()
+def _git_bin() -> str:
+    return shutil.which("git") or "git"
 
 
-def previous_build(root, commit):
+def git(root: Path | str, *arguments: str) -> str:
+    return subprocess.check_output(  # noqa: S603
+        [_git_bin(), *arguments], cwd=root, encoding="utf-8"
+    ).strip()
+
+
+def previous_build(root: Path | str, commit: str) -> str | None:
     # Exclude tags of this build so a rerun has the same history boundary.
     current_tags = git(root, "tag", "--list", "build-*", "--points-at", commit).splitlines()
     exclusions = [f"--exclude={tag}" for tag in current_tags]
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [
-            "git",
+            _git_bin(),
             "describe",
             "--tags",
             "--first-parent",
@@ -49,15 +59,16 @@ def previous_build(root, commit):
         cwd=root,
         capture_output=True,
         encoding="utf-8",
+        check=False,
     )
     return result.stdout.strip() if result.returncode == 0 else None
 
 
-def markdown(text):
+def markdown(text: str) -> str:
     return re.sub(r"([\\`*_\[\]~])", r"\\\1", escape(text, quote=False))
 
 
-def nulz_plugin_version(root=ROOT):
+def nulz_plugin_version(root: Path | str = ROOT) -> str:
     manifest = Path(root) / "tools/nulz_vq_plugin/plugin.toml"
     if not manifest.is_file():
         manifest = ROOT / "tools/nulz_vq_plugin/plugin.toml"
@@ -65,7 +76,9 @@ def nulz_plugin_version(root=ROOT):
     return str(raw["plugin"]["version"]).strip()
 
 
-def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
+def write_release_notes(
+    assets: Path, output: Path, *, revision: str = "HEAD", root: Path | str = ROOT
+) -> None:
     commit = git(root, "rev-parse", "--verify", f"{revision}^{{commit}}")
     previous = previous_build(root, commit)
     plugin_ver = f"v{nulz_plugin_version(root)}"
@@ -73,8 +86,8 @@ def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
         "Editor definitions": f"vq-defs-{commit[:8]}.zip",
         f"nulz VQ HR / Hitachi Plugin {plugin_ver}": f"nulz-plugin-vq-{plugin_ver}.zip",
     }
-    artifact_rows = []
-    checksums = []
+    artifact_rows: list[str] = []
+    checksums: list[str] = []
     for label, filename in filenames.items():
         with (assets / filename).open("rb") as source:
             digest = hashlib.file_digest(source, "sha256").hexdigest()
@@ -82,21 +95,23 @@ def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
         checksums.append(f"{digest}  {filename}")
 
     lines = [f"Build from commit `{commit}`.", ""]
-    if previous:
+    if bool(previous):
         lines.extend([f"Changes since `{previous}`.", ""])
         history = [f"{previous}..{commit}"]
     else:
         lines.extend(["Up to 20 recent commits.", ""])
         history = ["--max-count=20", commit]
 
-    groups = {heading: [] for heading in HEADINGS}
+    groups: dict[str, list[str]] = {heading: [] for heading in HEADINGS}
     for entry in git(root, "log", "--format=%h%x09%s", *history).splitlines():
         short, _, subject = entry.partition("\t")
         heading = HEADINGS[-1]
         if match := CONVENTIONAL_SUBJECT.fullmatch(subject):
             kind, scope, subject = match.groups()
             heading = COMMIT_TYPES.get(kind, heading)
-            subject = f"**{markdown(scope)}** – {markdown(subject)}" if scope else markdown(subject)
+            subject = (
+                f"**{markdown(scope)}** \u2013 {markdown(subject)}" if scope else markdown(subject)
+            )
         else:
             subject = markdown(subject)
         groups[heading].append(f"- {subject} (`{short}`)")
@@ -118,7 +133,7 @@ def write_release_notes(assets, output, *, revision="HEAD", root=ROOT):
     (assets / "SHA256SUMS.txt").write_text("\n".join(checksums) + "\n", encoding="ascii")
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--commit", default="HEAD")
     parser.add_argument("--assets", type=Path, required=True)

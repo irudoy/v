@@ -160,7 +160,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         with BINDINGS.open(newline="", encoding="utf-8") as source:
             cls.bindings = {row["id"]: row for row in csv.DictReader(source)}
 
-    def assertOps(self, expected):
+    def assert_ops(self, expected):
         for address, opcode in expected:
             with self.subTest(address=hex(address)):
                 self.assertEqual(u16(self.rom, address), opcode)
@@ -179,7 +179,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(mov_w_literal(rom, 0x3419C), 0xFFFF8005)
         self.assertEqual(mov_l_literal(rom, 0x3419E), 0xFFFF39C4)
         self.assertEqual(mov_w_literal(rom, 0x341A2), 0x0640)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x341A0, 0x6650),  # mov.b @r5,r6
                 (0x341AA, 0x0D64),  # mov.b r6,@(r0,r13)
@@ -194,7 +194,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(rom[0x11E3D:0x11E41], bytes((0xC0, 0x00, 0x00, 0x00)))
         self.assertEqual(mov_l_literal(rom, 0x34220), 0x2EC9A)
         # VALUE 0xFFFF8006 and CONTROL 0xFFFF8007 -> 0xFFFF28F8 + 0x29C/0x29D.
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x3422E, 0x8451),  # mov.b @(1,r5),r0
                 (0x3423A, 0x0E24),  # mov.b r2,@(r0,r14)
@@ -209,7 +209,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
     def test_lid_table_masks_and_slots(self):
         rom = self.rom
         self.assertEqual(mov_l_literal(rom, 0x34246), LID_TABLE + 2)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x3424C, 0x77FE),  # add #-2,r7
                 (0x3424E, 0x047D),  # mov.w @(r0,r7),r4
@@ -226,7 +226,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         # Slot base 0xFFFF99DC; the store uses base - 1 indexed by LID.
         self.assertEqual(mov_w_literal(rom, 0x34262), 0xFFFF99DC)
         self.assertEqual(mov_w_literal(rom, 0x34322), 0xFFFF99DC)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x34368, 0x76FF),  # add #-1,r6
                 (0x34396, 0x76FF),
@@ -234,7 +234,9 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
             )
         )
         # LIDs 4 and above take the second path; LIDs 21 and above answer 0x12.
-        self.assertOps(((0x34230, 0xE404), (0x34234, 0x3643), (0x34304, 0xE415), (0x34306, 0x3643)))
+        self.assert_ops(
+            ((0x34230, 0xE404), (0x34234, 0x3643), (0x34304, 0xE415), (0x34306, 0x3643))
+        )
         self.assertEqual(conditional_target(rom, 0x34242), 0x34304)
         self.assertEqual(conditional_target(rom, 0x34308), 0x343A6)
 
@@ -242,7 +244,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         rom = self.rom
         # Control 0x00 of LIDs 1..3 checks 0xFFFF40CC.
         self.assertEqual(mov_l_literal(rom, 0x34278), 0xFFFF40CC)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x34268, 0x2228),  # tst r2,r2 (CONTROL)
                 (0x3427A, 0xE6FF),  # mov #-1,r6
@@ -261,7 +263,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(conditional_target(rom, 0x342A0), 0x342CA)
         self.assertEqual(mov_l_literal(rom, 0x342A8), 0xFFFF40CC)
         self.assertEqual(conditional_target(rom, 0x342B4), 0x34348)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x342BA, 0x4200),  # shll r2
                 (0x342BE, 0x252B),  # or r2,r5: store bit
@@ -271,20 +273,20 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
             )
         )
         # Control 0xFF clears both bits and zeroes the slot; others answer 0x12.
-        self.assertOps(((0x342CA, 0xE6FF), (0x342CE, 0x3260)))
+        self.assert_ops(((0x342CA, 0xE6FF), (0x342CE, 0x3260)))
         self.assertEqual(conditional_target(rom, 0x342D0), 0x343A6)
-        self.assertOps(((0x342E8, 0x2760), (0x342EA, 0xE600), (0x342F6, 0x0564)))
+        self.assert_ops(((0x342E8, 0x2760), (0x342EA, 0xE600), (0x342F6, 0x0564)))
         self.assertEqual(branch_target(rom, 0x342F4), 0x3439E)
         # LIDs 4..20: control 0x00 checks 0xFFFF40CC + 0x46 = 0xFFFF4112.
         self.assertEqual(conditional_target(rom, 0x3432E), 0x34374)
         self.assertEqual(mov_l_literal(rom, 0x34338), 0xFFFF40CC)
-        self.assertOps(((0x3433A, 0xE046), (0x3433E, 0x052C)))
+        self.assert_ops(((0x3433A, 0xE046), (0x3433E, 0x052C)))
         self.assertEqual(conditional_target(rom, 0x34346), 0x3434C)
         self.assertEqual(conditional_target(rom, 0x3437A), 0x343A6)
         # A failed status check answers with the status byte in r5.
         self.assertEqual(branch_target(rom, 0x34348), 0x343AA)
         self.assertEqual(u16(rom, 0x3434A), 0xE43B)  # mov #0x3b,r4
-        self.assertOps(((0x343A6, 0xE43B), (0x343A8, 0xE512)))
+        self.assert_ops(((0x343A6, 0xE43B), (0x343A8, 0xE512)))
         self.assertEqual(branch_target(rom, 0x343AA), 0x34114)
         self.assertEqual(branch_target(rom, 0x3439E), 0x343B8)
 
@@ -292,7 +294,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         rom = self.rom
         self.assertEqual(branch_target(rom, 0x2E824), 0x2E76E)
         self.assertEqual(mov_w_literal(rom, 0x2E828), 0xFFFF99D8)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x2E82E, 0xE706),  # mov #6,r7
                 (0x2E832, 0x741C),  # add #0x1c,r4: 0xFFFF99F4
@@ -305,7 +307,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
             )
         )
         # FUN_0002EA0A: transport state 8 and 0xFFFF8468 not 3 or 4.
-        self.assertOps(((0x2EC1A, 0x8808), (0x2EC22, 0x8803), (0x2EC26, 0x8804)))
+        self.assert_ops(((0x2EC1A, 0x8808), (0x2EC22, 0x8803), (0x2EC26, 0x8804)))
         self.assertEqual(mov_w_literal(rom, 0x2EC1E), 0xFFFF8468)
         self.assertEqual(branch_target(rom, 0x2EC2A), 0x2E81A)
 
@@ -313,7 +315,9 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         rom = self.rom
         self.assertEqual(u16(rom, 0x212EC), 0xEE00 | SCHEDULER_ENTRIES)
         self.assertEqual(mov_l_literal(rom, 0x212EE), SCHEDULER_TABLE)
-        self.assertOps(((0x212F0, 0x62D2), (0x212F2, 0x420B), (0x212F4, 0x7D04), (0x212F6, 0x4E10)))
+        self.assert_ops(
+            ((0x212F0, 0x62D2), (0x212F2, 0x420B), (0x212F4, 0x7D04), (0x212F6, 0x4E10))
+        )
         self.assertEqual(conditional_target(rom, 0x212F8), 0x212F0)
         last = SCHEDULER_TABLE + 4 * (SCHEDULER_ENTRIES - 1)
         self.assertEqual(last, 0x21B58)
@@ -341,19 +345,23 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(mov_l_literal(rom, 0x21060), 0xFFFF417E)
         self.assertEqual(mov_l_literal(rom, 0x21074), 0xFFFF4180)
         self.assertEqual(mov_l_literal(rom, 0x21078), 0xFFFF417F)
-        self.assertOps(((0x21072, 0x6240), (0x21076, 0x2620), (0x2107A, 0x6260), (0x2107E, 0x2420)))
+        self.assert_ops(
+            ((0x21072, 0x6240), (0x21076, 0x2620), (0x2107A, 0x6260), (0x2107E, 0x2420))
+        )
         self.assertEqual(mov_l_literal(rom, 0x21084), 0xFFFF4184)
         self.assertEqual(mov_l_literal(rom, 0x2108A), 0xFFFF4186)
         self.assertEqual(mov_l_literal(rom, 0x2108E), 0xFFFF4185)
-        self.assertOps(((0x21088, 0x6240), (0x2108C, 0x2620), (0x21090, 0x6260), (0x21092, 0x2420)))
+        self.assert_ops(
+            ((0x21088, 0x6240), (0x2108C, 0x2620), (0x21090, 0x6260), (0x21092, 0x2420))
+        )
         self.assertEqual(mov_l_literal(rom, 0x2109C), 0xFFFF41A7)
         self.assertEqual(mov_l_literal(rom, 0x210A4), 0xFFFF41A5)
-        self.assertOps(((0x210A8, 0x8461), (0x210BA, 0x8041)))
+        self.assert_ops(((0x210A8, 0x8461), (0x210BA, 0x8041)))
         # 0x80 bytes 0xFFFF1114 -> 0xFFFF1094: r12 = 0xF0, r0 = r12 - 0x70.
         self.assertEqual(mov_l_literal(rom, 0x20F48), 0xFFFF1094)  # r1
         self.assertEqual(mov_l_literal(rom, 0x20F50), 0xFFFF1114)  # r2
         self.assertEqual(((u16(rom, 0x20F48) >> 8) & 0xF, (u16(rom, 0x20F50) >> 8) & 0xF), (1, 2))
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x20E14, 0xECF0),
                 (0x20E16, 0x6CCC),
@@ -370,13 +378,13 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(mov_l_literal(rom, 0x2131E), 0xFFFF40CC)  # r1
         self.assertEqual(mov_l_literal(rom, 0x2132A), 0xFFFF4124)  # r2
         self.assertEqual(((u16(rom, 0x2131E) >> 8) & 0xF, (u16(rom, 0x2132A) >> 8) & 0xF), (1, 2))
-        self.assertOps(((0x2132C, 0x490B), (0x2132E, 0xE058)))
+        self.assert_ops(((0x2132C, 0x490B), (0x2132E, 0xE058)))
         self.assertEqual(mov_l_literal(rom, 0x21330), 0xFFFF564C)  # r1
         self.assertEqual(mov_l_literal(rom, 0x21332), 0xFFFF56B2)  # r2
         self.assertEqual(((u16(rom, 0x21330) >> 8) & 0xF, (u16(rom, 0x21332) >> 8) & 0xF), (1, 2))
         # FUN_00022558 copies r0 bytes from @r2 to @r1.
-        self.assertOps(((0x22564, 0x340C), (0x22566, 0x6024), (0x22568, 0x2100)))
-        self.assertOps(((0x21334, 0x4B0B), (0x21336, 0xE066)))
+        self.assert_ops(((0x22564, 0x340C), (0x22566, 0x6024), (0x22568, 0x2100)))
+        self.assert_ops(((0x21334, 0x4B0B), (0x21336, 0xE066)))
         for source, destination, length, cell, copy in (
             (0xFFFF4124, 0xFFFF40CC, u16(rom, 0x2132E) & 0xFF, 0xFFFF4124, 0xFFFF40CC),
             (0xFFFF4124, 0xFFFF40CC, u16(rom, 0x2132E) & 0xFF, 0xFFFF416A, 0xFFFF4112),
@@ -397,7 +405,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         rom = self.rom
         self.assertEqual(mov_l_literal(rom, 0x683DA), 0xFFFF4124)
         # r12 carries 0xA2, 0xA3, 0xA1; r10 carries the later checks.
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x68496, 0xEC00),
                 (0x6849A, 0x6AC3),
@@ -457,7 +465,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(mov_l_literal(rom, 0x68276), 0x8CC7)
         self.assertEqual(mov_l_literal(rom, 0x68278), 0xFFFF106A)
         self.assertEqual((u8(rom, 0x8CC7), u8(rom, 0x8CC8)), (0xFF, 110))
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x6827A, 0x8471),
                 (0x6827E, 0x8447),
@@ -479,7 +487,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(u16(rom, 0x683C6), 0x8061)  # mov.b r0,@(1,r6)
         # FUN_00038618: PLDR bit 4 debouncer and 0xFFFF4185 bit 7.
         self.assertEqual(mov_w_literal(rom, 0x387D6), 0xFFFFF756)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x38896, 0x8554),
                 (0x3889A, 0xC810),
@@ -499,14 +507,16 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(mov_l_literal(rom, 0x388FA), 0xFFFF39C4)
         self.assertEqual(mov_l_literal(rom, 0x38948), 0xFFFF417C)
         # FUN_0007F870: 0xFFFF41A6 bit 5 while state 4 counts 1..100.
-        self.assertOps(((0x7FA08, 0x8804), (0x7FA12, 0xE564), (0x7FA46, 0xCF20), (0x7FA4A, 0xCDDF)))
+        self.assert_ops(
+            ((0x7FA08, 0x8804), (0x7FA12, 0xE564), (0x7FA46, 0xCF20), (0x7FA4A, 0xCDDF))
+        )
 
     def test_adjustment_routing_and_edges(self):
         rom = self.rom
         self.assertEqual(mov_w_literal(rom, 0x683E0), 0xFFFF99F4)
         self.assertEqual(mov_l_literal(rom, 0x683E2), 0xFFFF424C)
         # Rising edges of store bits 1, 3, and 5.
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x68402, 0xC902),
                 (0x6840C, 0xC802),
@@ -526,7 +536,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
             )
         )
         # Accepted LID 1 -> 0xFFFF424C bit 4.
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x6853A, 0xC803),
                 (0x68540, 0xC810),
@@ -537,7 +547,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         )
         self.assertEqual(mov_l_literal(rom, 0x6854E), 0xFFFF424C)
         # Accepted LID 2 -> 0xFFFF41EF bit 3 and 0xFFFF3168 = min(99DD, 20).
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x68554, 0xC80C),
                 (0x6855A, 0xC810),
@@ -555,10 +565,12 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(mov_w_literal(rom, 0x68582), 0x0870)
         self.assertEqual(u16(rom, 0x68586), 0x0264)  # mov.b r6,@(r0,r2)
         # Accepted LID 3 -> 0xFFFF56BA = 0xFFFF99DE.
-        self.assertOps(((0x68598, 0xC830), (0x6859E, 0xC810), (0x685A6, 0x8452), (0x685A8, 0x8028)))
+        self.assert_ops(
+            ((0x68598, 0xC830), (0x6859E, 0xC810), (0x685A6, 0x8452), (0x685A8, 0x8028))
+        )
         self.assertEqual(mov_l_literal(rom, 0x685A4), 0xFFFF56B2)
         # Previous levels.
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x685B2, 0xC9FD),
                 (0x685B4, 0xCB02),
@@ -577,14 +589,14 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(mov_l_literal(rom, 0x4AAD2), 0x821C)
         self.assertEqual((s8(rom, 0x821D), s8(rom, 0x821C)), (-5, 0))
         self.assertEqual(mov_l_literal(rom, 0x4AAD4), 0xFFFF41A9)
-        self.assertOps(((0x4AAD6, 0xE010), (0x4AADA, 0xC801)))
+        self.assert_ops(((0x4AAD6, 0xE010), (0x4AADA, 0xC801)))
         self.assertEqual(conditional_target(rom, 0x4AADC), 0x4AB6A)
         self.assertEqual(mov_l_literal(rom, 0x4AADE), 0xFFFF424C)
-        self.assertOps(((0x4AAE2, 0xC810), (0x4AB06, 0xC820)))
+        self.assert_ops(((0x4AAE2, 0xC810), (0x4AB06, 0xC820)))
         self.assertEqual(mov_w_literal(rom, 0x4AAE6), 0xFFFF99DC)
         # Automatic step of 0xFFFF10DA: 0 below 0x20, -8 from 0xC0,
         # else 4 - 2 * (x >> 5).
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x4AB0E, 0xE520),
                 (0x4AB1A, 0xE600),
@@ -601,7 +613,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         # FUN_0004DBE8 adds 0xFFFF564C only while 0xFFFF5B31 bits 1..5 are clear.
         self.assertEqual(mov_l_literal(rom, 0x4DC00), 0xFFFF119C)
         self.assertEqual(mov_l_literal(rom, 0x4DC04), 0xFFFF5B31)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x4DC02, 0xE017),
                 (0x4DC06, 0x062C),  # 0xFFFF11B3
@@ -612,7 +624,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         )
         self.assertEqual((u8(rom, 0x8897), u8(rom, 0x8896)), (48, 128))
         self.assertEqual((u8(rom, 0x8768), u8(rom, 0x8767)), (64, 96))
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x4DC0E, 0xC804),
                 (0x4DC14, 0x7508),
@@ -659,7 +671,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(u8(rom, 0x870E) & 1, 0)
         self.assertEqual(u16(rom, 0x42E5E), 0xC801)
         self.assertEqual(mov_l_literal(rom, 0x42E66), 0xFFFF41A9)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x42E68, 0xE010),
                 (0x42E6C, 0xC801),  # 0xFFFF41B9 bit 0
@@ -691,16 +703,18 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         rom = self.rom
         # FUN_000682A2 counts changes of 0xFFFF417E bit 6 against 0xFFFF4180.
         self.assertEqual(mov_l_literal(rom, 0x682A2), 0xFFFF417C)
-        self.assertOps(((0x682A4, 0x8472), (0x682AE, 0x8474), (0x682C0, 0xE5FF), (0x682DA, 0x0454)))
+        self.assert_ops(
+            ((0x682A4, 0x8472), (0x682AE, 0x8474), (0x682C0, 0xE5FF), (0x682DA, 0x0454))
+        )
         self.assertEqual(mov_w_literal(rom, 0x682C2), 0x027A)
         # FUN_000682E0 closes the decision window.
         self.assertEqual(mov_l_literal(rom, 0x682E0), 0xFFFF244F)
         self.assertEqual(mov_l_literal(rom, 0x682E8), 0xFFFF41A9)
-        self.assertOps(((0x682E4, 0xC820), (0x682EC, 0xCB08), (0x682F0, 0x8061)))
+        self.assert_ops(((0x682E4, 0xC820), (0x682EC, 0xCB08), (0x682F0, 0x8061)))
         # FUN_000682F6 selects the request.
         self.assertEqual(mov_l_literal(rom, 0x682F8), 0xFFFF417E)
         self.assertEqual((u8(rom, 0x8B34), u8(rom, 0x8B42)), (0x81, 0xE0))
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x682FE, 0xC808),
                 (0x68306, 0xC802),
@@ -727,7 +741,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(gbr_byte(u16(rom, 0x682FC), 0xFFFF417E), 0xFFFF41AA)
         self.assertEqual(0xFFFF417E + 0x71, 0xFFFF41EF)
         # FUN_0006836E withdraws the requests.
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x68378, 0xC802),
                 (0x6837E, 0xC403),
@@ -744,7 +758,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual((0xFFFF41A5 + 5, 0xFFFF41A5 + 0x4A), (0xFFFF41AA, 0xFFFF41EF))
         # FUN_000685F2 routes the requests.
         self.assertEqual(mov_l_literal(rom, 0x685F4), 0xFFFF4184)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x68606, 0xC980),
                 (0x6860E, 0xC840),
@@ -775,7 +789,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         rom = self.rom
         self.assertEqual(mov_l_literal(rom, 0x6804A), 0xFFFF4184)
         self.assertEqual(mov_w_literal(rom, 0x68050), 0xFFFF9A65)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x6805E, 0xC810),
                 (0x68066, 0xC9CF),  # bit 4 clears 4, 5
@@ -835,7 +849,7 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(0xFFFF28F8 + 0x3EA, 0xFFFF2CE2)
         # FUN_000686B8 restores records 0x74 and 0x7E.
         self.assertEqual(mov_l_literal(rom, 0x686C6), 0x6727C)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x686C2, 0xC801),
                 (0x686C8, 0x420B),
@@ -861,12 +875,14 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         self.assertEqual(u8(rom, 0x8A37), 3)
         self.assertEqual(branch_target(rom, 0x672A0), 0x66BD0)
         self.assertEqual(branch_target(rom, 0x672A8), 0x66BD0)
-        self.assertOps(((0x672B2, 0x3E50), (0x672B8, 0xCDFE), (0x672CC, 0xCF01), (0x672CE, 0xE000)))
+        self.assert_ops(
+            ((0x672B2, 0x3E50), (0x672B8, 0xCDFE), (0x672CC, 0xCF01), (0x672CE, 0xE000))
+        )
 
     def test_lids_4_to_20_status(self):
         rom = self.rom
         self.assertEqual(mov_l_literal(rom, 0x34FEE), 0xFFFF4124)
-        self.assertOps(
+        self.assert_ops(
             (
                 (0x34FF4, 0xC4E9),
                 (0x34FF8, 0xC495),

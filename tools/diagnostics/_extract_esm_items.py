@@ -2,28 +2,33 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
+from itertools import pairwise
+from pathlib import Path
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     HEADER_NAMES,
     NAME_CONTINUATIONS,
     RESERVED_PREFIXES,
     UNIT_ATOMS,
     join_table_text,
+    row_int,
 )
 
 
 def valid_item_name(name: str) -> bool:
     normalized = name.strip("[]<> ").upper()
-    if len(normalized) < 3 or normalized in HEADER_NAMES:
-        return False
-    if name.startswith(("<", "[", "(")) or name.endswith(">"):
+    if (
+        len(normalized) < 3
+        or normalized in HEADER_NAMES
+        or name.startswith(("<", "[", "("))
+        or name.endswith(">")
+    ):
         return False
     if name.endswith(")") and not re.search(r"\(B[12]\)$", normalized):
         return False
@@ -34,11 +39,10 @@ def valid_item_name(name: str) -> bool:
         return False
     if any(normalized.startswith(prefix) for prefix in RESERVED_PREFIXES):
         return False
-    if re.fullmatch(r"[A-Z]\d*", normalized):
-        return False
-    if re.fullmatch(r"[A-Z]\d{1,3}(?:\s+\d+){0,2}", normalized):
-        return False
-    return True
+    return not (
+        re.fullmatch(r"[A-Z]\d*", normalized)
+        or re.fullmatch(r"[A-Z]\d{1,3}(?:\s+\d+){0,2}", normalized)
+    )
 
 
 def unit_value(candidate: str) -> str:
@@ -116,138 +120,156 @@ def repeated_section_heading(lines: list[str], index: int, heading: str) -> bool
     return False
 
 
+def _is_first_column_break(
+    rows: list[dict[str, object]],
+    first: str,
+    indentation: int,
+    lines: list[str],
+    index: int,
+) -> bool:
+    if rows and first.upper() in {"AV COMM MONITOR", "CAN DIAGNOSTIC SUPPORT MONITOR"}:
+        return True
+    if rows and re.fullmatch(r"DTC\s*&\s*SRT CONFIRMATION MODE", first, re.IGNORECASE):
+        return True
+    if rows and indentation <= 1 and len(first) > 42:
+        return True
+    return repeated_section_heading(lines, index, first)
+
+
+def _consume_multiline_bracket_unit(
+    rows: list[dict[str, object]],
+    lines: list[str],
+    index: int,
+    first: str,
+) -> int | None:
+    parts = [first]
+    following_index = index
+    for following_index in range(index + 1, min(index + 4, len(lines))):
+        following_line = lines[following_index].lstrip()
+        following_cell = re.split(r"\s{2,}", following_line, maxsplit=1)[0]
+        parts.append(re.sub(r"\s+", " ", following_cell.strip()))
+        if following_cell.rstrip().endswith("]"):
+            break
+    combined = " ".join(parts)
+    if combined.endswith("]"):
+        unit = unit_value(combined[1:-1])
+        if unit:
+            rows[-1]["unit"] = rows[-1]["unit"] or unit
+            rows[-1]["end_line"] = following_index
+            return following_index
+    return None
+
+
+def _consume_attached_modifier(
+    rows: list[dict[str, object]],
+    lines: list[str],
+    index: int,
+    last_row_line: int,
+    first: str,
+) -> tuple[bool, int, int]:
+    """Return (consumed, new_last_row_line, new_consumed_until)."""
+    if not rows or index - last_row_line > 3:
+        return False, last_row_line, -1
+    if re.fullmatch(r"\(?NOTE\s+\d+\)?", first, re.IGNORECASE) or (
+        str(rows[-1]["name"]).endswith("-") and re.fullmatch(r"B[12]", first)
+    ):
+        if not re.fullmatch(r"\(?NOTE\s+\d+\)?", first, re.IGNORECASE):
+            rows[-1]["name"] = f"{rows[-1]['name']}{first}"
+        rows[-1]["end_line"] = index
+        return True, index, -1
+    parenthesized_unit = re.fullmatch(r"\(([^)]{1,30})\)", first)
+    if parenthesized_unit:
+        unit = unit_value(parenthesized_unit.group(1))
+        if unit:
+            rows[-1]["unit"] = rows[-1]["unit"] or unit
+            rows[-1]["end_line"] = index
+            return True, index, -1
+    bracket_unit = re.fullmatch(r"\[([^\]]{1,30})\]", first)
+    if bracket_unit:
+        unit = unit_value(bracket_unit.group(1))
+        if unit and not rows[-1]["unit"]:
+            rows[-1]["unit"] = unit
+        rows[-1]["end_line"] = index
+        return True, last_row_line, -1
+    if first.startswith("[") and not first.endswith("]"):
+        end_idx = _consume_multiline_bracket_unit(rows, lines, index, first)
+        if end_idx is not None:
+            return True, end_idx, end_idx
+    return False, last_row_line, -1
+
+
+def _try_merge_continuation(
+    rows: list[dict[str, object]],
+    index: int,
+    last_row_line: int,
+    first: str,
+    unit: str,
+) -> bool:
+    if not rows or index - last_row_line > 3:
+        return False
+    previous = str(rows[-1]["name"])
+    if not (
+        previous.endswith("-")
+        or first in NAME_CONTINUATIONS
+        or (first == "DUTY" and previous == "ALTERNATOR")
+    ):
+        return False
+    separator = "" if previous.endswith("-") else " "
+    rows[-1]["name"] = f"{previous.rstrip('-')}{separator}{first}"
+    rows[-1]["unit"] = rows[-1]["unit"] or unit
+    rows[-1]["end_line"] = index
+    return True
+
+
+def _is_valid_first_column_item(first: str, embedded_unit: str) -> bool:
+    return bool(
+        first
+        and valid_item_name(first)
+        and (embedded_unit or not any(character.islower() for character in first))
+        and re.search(r"[A-Z]", first)
+        and len(first) <= 42
+    )
+
+
 def first_column_rows(text: str, width: int) -> list[dict[str, object]]:
     rows: list[dict[str, object]] = []
     lines = text.splitlines()
     last_row_line = -100
     consumed_until = -1
+    max_indent = min(16, width // 2)
     for index, line in enumerate(lines):
         if index <= consumed_until:
             continue
         stripped = line.strip()
         if stripped.startswith("Revision:"):
             break
-        if not stripped or line.lstrip().startswith(("•", "-", "*", "NOTE:")):
+        if (
+            not stripped
+            or line.lstrip().startswith(("•", "-", "*", "NOTE:"))
+            or len(line) - len(line.lstrip()) > max_indent
+        ):
             continue
         indentation = len(line) - len(line.lstrip())
-        if indentation > min(16, width // 2):
-            continue
         cells = re.split(r"\s{2,}", line.lstrip(), maxsplit=1)
         first = re.sub(r"\s+", " ", cells[0].strip())
         rest = cells[1].strip() if len(cells) > 1 else ""
-        if rows and first.upper() in {
-            "AV COMM MONITOR",
-            "CAN DIAGNOSTIC SUPPORT MONITOR",
-        }:
-            break
-        if rows and re.fullmatch(
-            r"DTC\s*&\s*SRT CONFIRMATION MODE",
-            first,
-            re.IGNORECASE,
-        ):
-            break
-        if (
-            rows
-            and re.fullmatch(r"\(?NOTE\s+\d+\)?", first, re.IGNORECASE)
-            and index - last_row_line <= 3
-        ):
-            rows[-1]["end_line"] = index
-            last_row_line = index
-            continue
-        parenthesized_unit = re.fullmatch(r"\(([^)]{1,30})\)", first)
-        if parenthesized_unit and rows and index - last_row_line <= 3:
-            unit = unit_value(parenthesized_unit.group(1))
-            if unit:
-                rows[-1]["unit"] = rows[-1]["unit"] or unit
-                rows[-1]["end_line"] = index
-                last_row_line = index
-                continue
-        if rows and indentation <= 1 and len(first) > 42:
-            break
-        if repeated_section_heading(lines, index, first):
-            break
-        bracket_unit = re.fullmatch(r"\[([^\]]{1,30})\]", first)
-        if bracket_unit and rows and index - last_row_line <= 3:
-            unit = unit_value(bracket_unit.group(1))
-            if unit and not rows[-1]["unit"]:
-                rows[-1]["unit"] = unit
-            rows[-1]["end_line"] = index
-            continue
-        if (
-            first.startswith("[")
-            and not first.endswith("]")
-            and rows
-            and index - last_row_line <= 3
-        ):
-            parts = [first]
-            following_index = index
-            for following_index in range(
-                index + 1,
-                min(index + 4, len(lines)),
-            ):
-                following_line = lines[following_index].lstrip()
-                following_cell = re.split(
-                    r"\s{2,}",
-                    following_line,
-                    maxsplit=1,
-                )[0]
-                parts.append(re.sub(r"\s+", " ", following_cell.strip()))
-                if following_cell.rstrip().endswith("]"):
-                    break
-            combined = " ".join(parts)
-            if combined.endswith("]"):
-                unit = unit_value(combined[1:-1])
-                if unit:
-                    rows[-1]["unit"] = rows[-1]["unit"] or unit
-                    rows[-1]["end_line"] = following_index
-                    last_row_line = following_index
-                    consumed_until = following_index
-                    continue
-        first, embedded_unit = split_name_unit(first)
-        if (
-            rows
-            and index - last_row_line <= 3
-            and str(rows[-1]["name"]).endswith("-")
-            and re.fullmatch(r"B[12]", first)
-        ):
-            rows[-1]["name"] = f"{rows[-1]['name']}{first}"
-            rows[-1]["end_line"] = index
-            last_row_line = index
-            continue
-        if not first or not valid_item_name(first):
-            continue
-        if any(character.islower() for character in first) and not embedded_unit:
-            continue
-        if not re.search(r"[A-Z]", first) or len(first) > 42:
-            continue
-        unit = embedded_unit
-        if rest:
-            candidate = re.split(r"\s{2,}", rest, maxsplit=1)[0].strip()
-            unit = unit or unit_value(candidate)
-        if (
-            rows
-            and index - last_row_line <= 3
-            and (
-                str(rows[-1]["name"]).endswith("-")
-                or first in NAME_CONTINUATIONS
-                or (first == "DUTY" and str(rows[-1]["name"]) == "ALTERNATOR")
-            )
-        ):
-            previous = str(rows[-1]["name"])
-            separator = "" if previous.endswith("-") else " "
-            rows[-1]["name"] = f"{previous.rstrip('-')}{separator}{first}"
-            rows[-1]["unit"] = rows[-1]["unit"] or unit
-            rows[-1]["end_line"] = index
-            last_row_line = index
-            continue
-        rows.append(
-            {
-                "name": first,
-                "unit": unit,
-                "start_line": index,
-                "end_line": index,
-            }
+        consumed, last_row_line, new_consumed = _consume_attached_modifier(
+            rows, lines, index, last_row_line, first
         )
+        if consumed:
+            consumed_until = max(consumed_until, new_consumed)
+            continue
+        if _is_first_column_break(rows, first, indentation, lines, index):
+            break
+        first, embedded_unit = split_name_unit(first)
+        if not _is_valid_first_column_item(first, embedded_unit):
+            continue
+        candidate = re.split(r"\s{2,}", rest, maxsplit=1)[0].strip() if rest else ""
+        unit = embedded_unit or (unit_value(candidate) if candidate else "")
+        if _try_merge_continuation(rows, index, last_row_line, first, unit):
+            last_row_line = index
+            continue
+        rows.append({"name": first, "unit": unit, "start_line": index, "end_line": index})
         last_row_line = index
     for row in rows:
         row["name"] = str(row["name"]).rstrip("-").strip()
@@ -289,7 +311,9 @@ def data_monitor_row_groups(
         following = index + 1
         while key and following < len(rows):
             following_key = paired_monitor_item_key(str(rows[following]["name"]))
-            distance = int(rows[following]["start_line"]) - int(rows[members[-1]]["start_line"])
+            distance = row_int(rows[following], "start_line") - row_int(
+                rows[members[-1]], "start_line"
+            )
             if following_key != key or distance > 8:
                 break
             members.append(following)
@@ -306,9 +330,9 @@ def grouped_table_boundaries(
     table_end: int,
 ) -> list[int]:
     boundaries = [header_index + 1]
-    for left_group, right_group in zip(groups, groups[1:]):
-        left = int(rows[left_group[-1]]["end_line"])
-        right = int(rows[right_group[0]]["start_line"])
+    for left_group, right_group in pairwise(groups):
+        left = row_int(rows[left_group[-1]], "end_line")
+        right = row_int(rows[right_group[0]], "start_line")
         boundaries.append(
             max(
                 left + 1,
@@ -405,7 +429,7 @@ def standalone_work_support_items(
             continue
         candidates.append((index, name))
 
-    items = {}
+    items: dict[int, tuple[str, str]] = {}
     for position, (index, name) in enumerate(candidates):
         next_candidate = (
             candidates[position + 1][0] if position + 1 < len(candidates) else section_end

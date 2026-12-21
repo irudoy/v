@@ -1,21 +1,19 @@
-#!/usr/bin/env python3
 """Validate and project the reproducible diagnostic catalogs into Memgraph."""
 
 from __future__ import annotations
 
 import argparse
-import os
 import sys
 import tomllib
-from collections.abc import Iterable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
 
-_MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
-if _MEMGRAPH_DIR not in sys.path:
-    sys.path.insert(0, _MEMGRAPH_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _ingest_diagnostics_catalog import (  # noqa: E402
+from tools.diagnostics.catalog import extract_dtc_codes  # noqa: E402
+from tools.memgraph._ingest_diagnostics_catalog import (  # noqa: E402
     BOLT,
     BOOL_FIELDS,
     COLLECTION_FILES,
@@ -49,8 +47,33 @@ from _ingest_diagnostics_catalog import (  # noqa: E402
     validate_catalog,
     validate_expected,
 )
-from _ingest_diagnostics_projection import collect_projection  # noqa: E402
-from catalog import extract_dtc_codes  # noqa: E402
+from tools.memgraph._ingest_diagnostics_projection import collect_projection  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+    from contextlib import AbstractContextManager
+
+
+class _Result(Protocol):
+    def consume(self) -> object: ...
+    def single(self) -> Any: ...  # noqa: ANN401
+
+
+class _Runner(Protocol):
+    def run(self, query: str, /, **parameters: object) -> _Result: ...
+
+
+class _Transaction(_Runner, Protocol):
+    def commit(self) -> None: ...
+
+
+class _Session(_Runner, Protocol):
+    def begin_transaction(self) -> AbstractContextManager[_Transaction]: ...
+
+
+class _Driver(Protocol):
+    def session(self) -> AbstractContextManager[_Session]: ...
+
 
 __all__ = [
     "BOLT",
@@ -110,7 +133,7 @@ def chunks(rows: list[dict[str, Any]], size: int = 500) -> Iterable[list[dict[st
         yield rows[offset : offset + size]
 
 
-def merge_nodes(tx: Any, label: str, key: str, rows: list[dict[str, Any]]) -> None:
+def merge_nodes(tx: _Runner, label: str, key: str, rows: list[dict[str, Any]]) -> None:
     if not rows:
         return
     for batch in chunks(rows):
@@ -120,7 +143,7 @@ def merge_nodes(tx: Any, label: str, key: str, rows: list[dict[str, Any]]) -> No
         ).consume()
 
 
-def merge_claim_nodes(tx: Any, label: str, rows: list[dict[str, Any]]) -> None:
+def merge_claim_nodes(tx: _Runner, label: str, rows: list[dict[str, Any]]) -> None:
     if not rows:
         return
     for batch in chunks(rows):
@@ -130,8 +153,8 @@ def merge_claim_nodes(tx: Any, label: str, rows: list[dict[str, Any]]) -> None:
         ).consume()
 
 
-def merge_edges(
-    tx: Any,
+def merge_edges(  # noqa: PLR0913
+    tx: _Runner,
     from_label: str,
     to_label: str,
     relationship: str,
@@ -154,7 +177,7 @@ def merge_edges(
         ).consume()
 
 
-def create_indexes(session: Any) -> None:
+def create_indexes(session: _Runner) -> None:
     for label, prop in INDEXES:
         try:
             session.run(f"CREATE INDEX ON :{label}({prop})").consume()
@@ -164,7 +187,7 @@ def create_indexes(session: Any) -> None:
                 raise
 
 
-def delete_graph_scope_claims(tx: Any) -> None:
+def delete_graph_scope_claims(tx: _Runner) -> None:
     # Static firmware bindings rest on source-specific diagnostic claims. A
     # corpus replacement invalidates those edges, so remove the dependent
     # projection instead of leaving apparently valid orphan claims. Per-ROM
@@ -180,7 +203,7 @@ def delete_graph_scope_claims(tx: Any) -> None:
     ).consume()
 
 
-def write_projection(tx: Any, projection: dict[str, Any]) -> None:
+def write_projection(tx: _Runner, projection: dict[str, Any]) -> None:
     merge_nodes(tx, "SourcePack", "id", projection["SourcePack"])
     merge_nodes(tx, "SourceDocument", "id", projection["SourceDocument"])
     merge_nodes(tx, "SourceFragment", "id", projection["SourceFragment"])
@@ -364,19 +387,29 @@ def write_projection(tx: Any, projection: dict[str, Any]) -> None:
         merge_edges(tx, label, "VehicleVariant", "APPLIES_TO", rows)
 
 
-def cleanup_orphans(tx: Any) -> None:
+def cleanup_orphans(tx: _Runner) -> None:
     statements = (
-        "MATCH (n:DiagnosticParameter {graph_scope:$scope}) "
-        "WHERE NOT ()-[:DEFINES]->(n) "
-        "AND NOT ()-[:RETURNS|SENDS]->(n) DETACH DELETE n",
-        "MATCH (n:DtcCode {graph_scope:$scope}) "
-        "WHERE NOT ()-[:DEFINES|ENCODES|DESCRIBES_DTC]->(n) DETACH DELETE n",
-        "MATCH (n:DiagnosticService {graph_scope:$scope}) "
-        "WHERE NOT ()-[:USES_SERVICE]->(n) DETACH DELETE n",
-        "MATCH (n:CanSignal {graph_scope:$scope}) "
-        "WHERE NOT ()-[:DEFINES|BINDS_SIGNAL]->(n) DETACH DELETE n",
-        "MATCH (n:CanFrame {graph_scope:$scope}) "
-        "WHERE NOT ()-[:DEFINES|BINDS_FRAME]->(n) DETACH DELETE n",
+        (
+            "MATCH (n:DiagnosticParameter {graph_scope:$scope}) "
+            "WHERE NOT ()-[:DEFINES]->(n) "
+            "AND NOT ()-[:RETURNS|SENDS]->(n) DETACH DELETE n"
+        ),
+        (
+            "MATCH (n:DtcCode {graph_scope:$scope}) "
+            "WHERE NOT ()-[:DEFINES|ENCODES|DESCRIBES_DTC]->(n) DETACH DELETE n"
+        ),
+        (
+            "MATCH (n:DiagnosticService {graph_scope:$scope}) "
+            "WHERE NOT ()-[:USES_SERVICE]->(n) DETACH DELETE n"
+        ),
+        (
+            "MATCH (n:CanSignal {graph_scope:$scope}) "
+            "WHERE NOT ()-[:DEFINES|BINDS_SIGNAL]->(n) DETACH DELETE n"
+        ),
+        (
+            "MATCH (n:CanFrame {graph_scope:$scope}) "
+            "WHERE NOT ()-[:DEFINES|BINDS_FRAME]->(n) DETACH DELETE n"
+        ),
         "MATCH (n:Ecu {graph_scope:$scope}) WHERE NOT (n)--() DETACH DELETE n",
         "MATCH (n:VehicleVariant {graph_scope:$scope}) WHERE NOT (n)--() DETACH DELETE n",
     )
@@ -405,7 +438,7 @@ def projection_counts(projection: dict[str, Any]) -> dict[str, int]:
     return {label: len(projection[label]) for label in labels}
 
 
-def audit(runner: Any, expected: dict[str, int]) -> None:
+def audit(runner: _Runner, expected: dict[str, int]) -> None:
     mismatches = []
     for label, count in expected.items():
         key = "code" if label == "DtcCode" else "id"
@@ -421,7 +454,7 @@ def audit(runner: Any, expected: dict[str, int]) -> None:
         raise CatalogError("Memgraph audit failed: " + "; ".join(mismatches))
 
 
-def replace_projection(tx: Any, projection: dict[str, Any], counts: dict[str, int]) -> None:
+def replace_projection(tx: _Runner, projection: dict[str, Any], counts: dict[str, int]) -> None:
     delete_graph_scope_claims(tx)
     write_projection(tx, projection)
     cleanup_orphans(tx)
@@ -432,7 +465,7 @@ def format_counts(counts: dict[str, int]) -> str:
     return ", ".join(f"{label}={count}" for label, count in counts.items())
 
 
-def load(driver, root):
+def load(driver: _Driver, root: Path = DIAGNOSTICS) -> dict[str, int]:
     """Replace and audit the corpus through the primary compiler's connection."""
     catalog = load_catalog(root)
     projection = collect_projection(catalog)

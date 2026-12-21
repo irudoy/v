@@ -2,25 +2,26 @@
 
 from __future__ import annotations
 
-import os
 import re
 import sys
+from pathlib import Path
+from typing import TYPE_CHECKING
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _extract_esm_items import (  # noqa: E402
+from tools.diagnostics._extract_esm_items import (  # noqa: E402
     first_column_rows,
     standalone_active_test_items,
     standalone_work_support_items,
     valid_item_name,
 )
-from _extract_esm_layout import (  # noqa: E402
+from tools.diagnostics._extract_esm_layout import (  # noqa: E402
     clean_semantic_value,
     semantic_table_end,
 )
-from _extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     MODE_HEADING_RE,
     QUOTED_OPERATION_RE,
     TABLE_MARKERS,
@@ -28,8 +29,11 @@ from _extract_esm_schema import (  # noqa: E402
     page_sidebar_start,
     strip_page_sidebar,
 )
-from _extract_esm_semantic import semantic_table_rows  # noqa: E402
-from catalog import keyed_slug  # noqa: E402
+from tools.diagnostics._extract_esm_semantic import semantic_table_rows  # noqa: E402
+from tools.diagnostics.catalog import keyed_slug  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 def structured_section(text: str, kind: str) -> str:
@@ -117,7 +121,7 @@ def leading_structured_section(text: str) -> str:
 
 
 def structured_sections(
-    fragment: dict[str, object],
+    fragment: Mapping[str, object],
     kind: str,
 ) -> list[str]:
     text = str(fragment["text"])
@@ -165,7 +169,7 @@ def service_setting_rows(text: str) -> list[dict[str, str]]:
     if len(group_starts) != len(names):
         return []
     result = []
-    for group_index, (start, row) in enumerate(zip(group_starts, names)):
+    for group_index, (start, row) in enumerate(zip(group_starts, names, strict=True)):
         end = (
             group_starts[group_index + 1]
             if group_index + 1 < len(group_starts)
@@ -190,7 +194,7 @@ def service_setting_rows(text: str) -> list[dict[str, str]]:
     return result
 
 
-def diagnostic_parameters(fragment: dict[str, object]) -> list[dict[str, object]]:
+def diagnostic_parameters(fragment: Mapping[str, object]) -> list[dict[str, object]]:
     if fragment["kind"] != "data_monitor":
         return []
     sections = structured_sections(fragment, "data_monitor")
@@ -242,77 +246,78 @@ def diagnostic_parameters(fragment: dict[str, object]) -> list[dict[str, object]
     return rows
 
 
-def diagnostic_operations(fragment: dict[str, object]) -> list[dict[str, object]]:
+def _collect_section_operations(
+    section: str,
+    kind: str,
+    parsed_by_name: dict[str, dict[str, str]],
+) -> list[str]:
+    parsed_rows = service_setting_rows(section) if kind == "work_support" else []
+    if not parsed_rows:
+        parsed_rows = semantic_table_rows(section, kind, 34)
+    for parsed in parsed_rows:
+        parsed_by_name.setdefault(parsed["name"], parsed)
+    section_lines = section.splitlines()
+    sidebar_start = page_sidebar_start(section_lines)
+    section_lines = [strip_page_sidebar(line, sidebar_start) for line in section_lines]
+    standalone_items = (
+        standalone_active_test_items(section_lines)
+        if kind == "active_test"
+        else standalone_work_support_items(section_lines)
+    )
+    for name, description in standalone_items.values():
+        parsed = parsed_by_name.setdefault(
+            name,
+            {"name": name, "description": "", "conditions": "", "usage": ""},
+        )
+        if description and not parsed["description"]:
+            parsed["description"] = description
+    footnotes = [
+        join_table_text([match.group(1)])
+        for line in section.splitlines()
+        if (match := re.match(r"^\*:\s*(.+)$", line.strip()))
+    ]
+    if footnotes:
+        for name, parsed in parsed_by_name.items():
+            if name.endswith("*") and not any(
+                parsed.get(field, "") for field in ("description", "conditions", "usage")
+            ):
+                parsed["description"] = footnotes[0]
+    found = list(parsed_by_name)
+    for quoted, mode in QUOTED_OPERATION_RE.findall(section):
+        expected = "work_support" if mode.upper() == "WORK SUPPORT" else "active_test"
+        if expected == kind and valid_item_name(quoted):
+            found.append(re.sub(r"\s+", " ", quoted).strip())
+    return found
+
+
+def diagnostic_operations(fragment: Mapping[str, object]) -> list[dict[str, object]]:
     kind = str(fragment["kind"])
     if kind not in {"active_test", "work_support"}:
         return []
     sections = structured_sections(fragment, kind)
     if not sections:
         return []
-    parsed_by_name = {}
-    names = []
+    parsed_by_name: dict[str, dict[str, str]] = {}
+    names: list[str] = []
     for section in sections:
-        parsed_rows = service_setting_rows(section) if kind == "work_support" else []
-        if not parsed_rows:
-            parsed_rows = semantic_table_rows(section, kind, 34)
-        for parsed in parsed_rows:
-            parsed_by_name.setdefault(parsed["name"], parsed)
-        section_lines = section.splitlines()
-        sidebar_start = page_sidebar_start(section_lines)
-        section_lines = [strip_page_sidebar(line, sidebar_start) for line in section_lines]
-        standalone_items = (
-            standalone_active_test_items(section_lines)
-            if kind == "active_test"
-            else standalone_work_support_items(section_lines)
-        )
-        for _line_index, (name, description) in standalone_items.items():
-            parsed = parsed_by_name.setdefault(
-                name,
-                {
-                    "name": name,
-                    "description": "",
-                    "conditions": "",
-                    "usage": "",
-                },
-            )
-            if description and not parsed["description"]:
-                parsed["description"] = description
-        footnotes = [
-            join_table_text([match.group(1)])
-            for line in section.splitlines()
-            if (match := re.match(r"^\*:\s*(.+)$", line.strip()))
-        ]
-        if footnotes:
-            for name, parsed in parsed_by_name.items():
-                if name.endswith("*") and not any(
-                    parsed.get(field, "") for field in ("description", "conditions", "usage")
-                ):
-                    parsed["description"] = footnotes[0]
-        names.extend(parsed_by_name)
-        for quoted, mode in QUOTED_OPERATION_RE.findall(section):
-            expected = "work_support" if mode.upper() == "WORK SUPPORT" else "active_test"
-            if expected == kind and valid_item_name(quoted):
-                names.append(re.sub(r"\s+", " ", quoted).strip())
-    rows = []
-    for name in sorted(set(names)):
-        parsed = parsed_by_name.get(name, {})
-        rows.append(
-            {
-                "id": f"{fragment['id']}:{keyed_slug(name)}",
-                "dataset_id": fragment["dataset_id"],
-                "kind": kind,
-                "name": name,
-                "ecu_id": fragment["ecu_id"],
-                "description": parsed.get("description", ""),
-                "conditions": parsed.get("conditions", ""),
-                "usage": parsed.get("usage", ""),
-                "protocol": "consult-iii",
-                "request_hex": "",
-                "read_only": False,
-                "executable": False,
-                "applicability_status": "exact_manual",
-                "verification_status": "factory_defined",
-                "source_fragment_id": fragment["id"],
-            }
-        )
-    return rows
+        names.extend(_collect_section_operations(section, kind, parsed_by_name))
+    return [
+        {
+            "id": f"{fragment['id']}:{keyed_slug(name)}",
+            "dataset_id": fragment["dataset_id"],
+            "kind": kind,
+            "name": name,
+            "ecu_id": fragment["ecu_id"],
+            "description": parsed_by_name.get(name, {}).get("description", ""),
+            "conditions": parsed_by_name.get(name, {}).get("conditions", ""),
+            "usage": parsed_by_name.get(name, {}).get("usage", ""),
+            "protocol": "consult-iii",
+            "request_hex": "",
+            "read_only": False,
+            "executable": False,
+            "applicability_status": "exact_manual",
+            "verification_status": "factory_defined",
+            "source_fragment_id": fragment["id"],
+        }
+        for name in sorted(set(names))
+    ]

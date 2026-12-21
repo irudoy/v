@@ -1,14 +1,11 @@
 """ESM inventory and byte-comparison failures preserve existing projections."""
 
 import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-import extract_esm
+from tools.diagnostics import extract_esm
 
 
 @pytest.fixture

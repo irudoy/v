@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Validate and summarize JK08A tuning-signal observation coverage."""
 
 from __future__ import annotations
@@ -11,13 +10,17 @@ import tomllib
 from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_profile
-from tools.diagnostics import sid22_inventory
+from patches import can_telemetry_profile  # noqa: E402
+from tools.diagnostics import sid22_inventory  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Sequence
 
 DEFAULT_SOURCE = ROOT / "defs" / "registries" / "JK08A.tuning-signals.toml"
 ALLOWED_PRIORITIES = {"core", "high", "medium", "research"}
@@ -60,7 +63,8 @@ class Signal:
     @property
     def source_ranges(self) -> tuple[range, ...]:
         return tuple(
-            range(source, source + width) for source, width in zip(self.sources, self.widths)
+            range(source, source + width)
+            for source, width in zip(self.sources, self.widths, strict=True)
         )
 
     def contains_range(self, source: int, width: int) -> bool:
@@ -97,21 +101,50 @@ class Catalog:
         return {signal.signal_id: signal for signal in self.signals}
 
 
-def _require_keys(table, required, context):
+def _require_keys(table: object, required: Iterable[str], context: str) -> dict[str, Any]:
     if not isinstance(table, dict):
-        raise ValueError(f"{context}: expected a TOML table")
-    required = set(required)
+        raise TypeError(f"{context}: expected a TOML table")
+    required_set = set(required)
     actual = set(table)
-    if actual != required:
+    if actual != required_set:
         raise ValueError(
-            f"{context}: fields differ; missing={sorted(required - actual)}; "
-            f"extra={sorted(actual - required)}"
+            f"{context}: fields differ; missing={sorted(required_set - actual)}; "
+            f"extra={sorted(actual - required_set)}"
         )
+    return {str(key): value for key, value in table.items()}
 
 
-def _parse_signal(raw, index):
+def _validate_signal_metadata(signal: Signal, context: str) -> None:
+    if not SIGNAL_ID.fullmatch(signal.signal_id):
+        raise ValueError(f"{context}: invalid signal id")
+    if any(not value for value in (signal.domain, signal.label, signal.note)):
+        raise ValueError(f"{context}: text fields must be nonempty strings")
+    if signal.priority not in ALLOWED_PRIORITIES:
+        raise ValueError(f"{context}: invalid priority {signal.priority!r}")
+    if signal.coverage not in ALLOWED_COVERAGE:
+        raise ValueError(f"{context}: invalid coverage {signal.coverage!r}")
+    if signal.evidence not in ALLOWED_EVIDENCE:
+        raise ValueError(f"{context}: invalid evidence {signal.evidence!r}")
+
+
+def _validate_signal_arrays(signal: Signal, context: str) -> None:
+    if len(signal.sources) != len(signal.widths):
+        raise ValueError(f"{context}: sources and widths differ")
+    if any(type(source) is not int for source in signal.sources):
+        raise ValueError(f"{context}: source addresses must be integers")
+    if any(type(width) is not int or not 1 <= width <= 4 for width in signal.widths):
+        raise ValueError(f"{context}: source widths must be 1 through 4")
+    if any(type(did) is not int or not 0 <= did <= 0xFFFF for did in signal.dids):
+        raise ValueError(f"{context}: DIDs must be uint16 values")
+    if len(set(signal.current_fields)) != len(signal.current_fields):
+        raise ValueError(f"{context}: duplicate current fields")
+    if len(set(signal.dids)) != len(signal.dids):
+        raise ValueError(f"{context}: duplicate DIDs")
+
+
+def _parse_signal(raw: object, index: int) -> Signal:
     context = f"signal[{index}]"
-    _require_keys(
+    table = _require_keys(
         raw,
         {
             "id",
@@ -128,74 +161,61 @@ def _parse_signal(raw, index):
         },
         context,
     )
+    for key in ("id", "domain", "label", "priority", "coverage", "evidence", "note"):
+        if not isinstance(table[key], str):
+            raise TypeError(f"{context}: {key} must be a string")
     signal = Signal(
-        signal_id=raw["id"],
-        domain=raw["domain"],
-        label=raw["label"],
-        priority=raw["priority"],
-        coverage=raw["coverage"],
-        current_fields=tuple(raw["current_fields"]),
-        sources=tuple(raw["sources"]),
-        widths=tuple(raw["widths"]),
-        dids=tuple(raw["dids"]),
-        evidence=raw["evidence"],
-        note=raw["note"],
+        signal_id=table["id"],
+        domain=table["domain"],
+        label=table["label"],
+        priority=table["priority"],
+        coverage=table["coverage"],
+        current_fields=tuple(table["current_fields"]),
+        sources=tuple(table["sources"]),
+        widths=tuple(table["widths"]),
+        dids=tuple(table["dids"]),
+        evidence=table["evidence"],
+        note=table["note"],
     )
-    if not isinstance(signal.signal_id, str) or not SIGNAL_ID.fullmatch(signal.signal_id):
-        raise ValueError(f"{context}: invalid signal id")
-    if any(
-        not isinstance(value, str) or not value
-        for value in (signal.domain, signal.label, signal.note)
-    ):
-        raise ValueError(f"{context}: text fields must be nonempty strings")
-    if signal.priority not in ALLOWED_PRIORITIES:
-        raise ValueError(f"{context}: invalid priority {signal.priority!r}")
-    if signal.coverage not in ALLOWED_COVERAGE:
-        raise ValueError(f"{context}: invalid coverage {signal.coverage!r}")
-    if signal.evidence not in ALLOWED_EVIDENCE:
-        raise ValueError(f"{context}: invalid evidence {signal.evidence!r}")
-    if len(signal.sources) != len(signal.widths):
-        raise ValueError(f"{context}: sources and widths differ")
-    if any(type(source) is not int for source in signal.sources):
-        raise ValueError(f"{context}: source addresses must be integers")
-    if any(type(width) is not int or not 1 <= width <= 4 for width in signal.widths):
-        raise ValueError(f"{context}: source widths must be 1 through 4")
-    if any(type(did) is not int or not 0 <= did <= 0xFFFF for did in signal.dids):
-        raise ValueError(f"{context}: DIDs must be uint16 values")
-    if len(set(signal.current_fields)) != len(signal.current_fields):
-        raise ValueError(f"{context}: duplicate current fields")
-    if len(set(signal.dids)) != len(signal.dids):
-        raise ValueError(f"{context}: duplicate DIDs")
+    _validate_signal_metadata(signal, context)
+    _validate_signal_arrays(signal, context)
     return signal
 
 
-def _validate_profile_coverage(catalog, manifest):
+def _validate_signal_fields_membership(
+    signal: Signal,
+    all_fields: dict[str, can_telemetry_profile.Field],
+    fixed: dict[str, can_telemetry_profile.Field],
+    rotating: dict[str, can_telemetry_profile.Field],
+    owners: dict[str, str],
+) -> None:
+    for name in signal.current_fields:
+        if name not in all_fields:
+            raise ValueError(f"{signal.signal_id}: unknown current telemetry field {name!r}")
+        if name in owners:
+            raise ValueError(
+                f"telemetry field {name!r} belongs to both {owners[name]} and {signal.signal_id}"
+            )
+        owners[name] = signal.signal_id
+        field = all_fields[name]
+        if not signal.contains_range(field.source, field.width):
+            raise ValueError(f"{signal.signal_id}: field {name!r} lies outside declared sources")
+        if signal.coverage in {"fixed", "latched"} and name not in fixed:
+            raise ValueError(f"{signal.signal_id}: {name!r} is not fixed-rate")
+        if signal.coverage == "rotating" and name not in rotating:
+            raise ValueError(f"{signal.signal_id}: {name!r} is not sub-rate")
+
+
+def _validate_profile_coverage(catalog: Catalog, manifest: can_telemetry_profile.Manifest) -> None:
     by_frame = manifest.frame_by_index
     fixed = {field.name: field for field in manifest.fields if by_frame[field.frame].rate_div == 1}
     rotating = {
         field.name: field for field in manifest.fields if by_frame[field.frame].rate_div > 1
     }
     all_fields = fixed | rotating
-    owners = {}
+    owners: dict[str, str] = {}
     for signal in catalog.signals:
-        for name in signal.current_fields:
-            if name not in all_fields:
-                raise ValueError(f"{signal.signal_id}: unknown current telemetry field {name!r}")
-            if name in owners:
-                raise ValueError(
-                    f"telemetry field {name!r} belongs to both "
-                    f"{owners[name]} and {signal.signal_id}"
-                )
-            owners[name] = signal.signal_id
-            field = all_fields[name]
-            if not signal.contains_range(field.source, field.width):
-                raise ValueError(
-                    f"{signal.signal_id}: field {name!r} lies outside declared sources"
-                )
-            if signal.coverage in {"fixed", "latched"} and name not in fixed:
-                raise ValueError(f"{signal.signal_id}: {name!r} is not fixed-rate")
-            if signal.coverage == "rotating" and name not in rotating:
-                raise ValueError(f"{signal.signal_id}: {name!r} is not sub-rate")
+        _validate_signal_fields_membership(signal, all_fields, fixed, rotating, owners)
 
     tuning_fields = (
         {field.name for field in manifest.fields if field.kind == "ecu_ram"}
@@ -214,9 +234,9 @@ def _validate_profile_coverage(catalog, manifest):
             raise ValueError(f"{signal.signal_id}: {signal.coverage} signal has current fields")
 
 
-def _validate_dids(catalog, inventory):
+def _validate_dids(catalog: Catalog, inventory: Sequence[sid22_inventory.Entry]) -> None:
     by_did = {entry.did: entry for entry in inventory}
-    owners = {}
+    owners: dict[int, str] = {}
     for signal in catalog.signals:
         for did in signal.dids:
             if did not in by_did:
@@ -244,7 +264,7 @@ def _validate_dids(catalog, inventory):
                 )
 
 
-def load_catalog(path=DEFAULT_SOURCE):
+def load_catalog(path: Path | str = DEFAULT_SOURCE) -> Catalog:
     path = Path(path)
     with path.open("rb") as source:
         raw = tomllib.load(source)
@@ -285,7 +305,7 @@ def load_catalog(path=DEFAULT_SOURCE):
     return catalog
 
 
-def summary(catalog):
+def summary(catalog: Catalog) -> dict[str, Any]:
     coverage = Counter(signal.coverage for signal in catalog.signals)
     priority = Counter(signal.priority for signal in catalog.signals)
     missing = tuple(
@@ -311,7 +331,7 @@ def summary(catalog):
     }
 
 
-def render_markdown(catalog):
+def render_markdown(catalog: Catalog) -> str:
     report = summary(catalog)
     lines = [
         f"JK08A {report['profile']} tuning-signal coverage",
@@ -334,7 +354,7 @@ def render_markdown(catalog):
     return "\n".join(lines) + "\n"
 
 
-def main(argv=None):
+def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Validate and summarize JK08A tuning-signal coverage"
     )

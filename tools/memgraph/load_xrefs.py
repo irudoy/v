@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Add a peripheral-access layer (xrefs.csv of the L0 of the ROM's layout) over the Memgraph call
 # graph. Creates :Reg {addr,region,name} nodes and (:Func)-[:USES {kind}]->(:Reg)
 # relationships; sets aggregates on :Func (n_can, n_sci, n_rxpr, n_ram). SH7058/59 register
@@ -8,13 +7,18 @@
 # Invocation: uv run python tools/memgraph/load_xrefs.py \
 #           <l0_dir> <rom_label>
 # Defaults: l0_dir = the L0 of the ROM's layout, rom = 1ND0A.
-import csv
-import os
-import sys
-from pathlib import Path
+from __future__ import annotations
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import rom_sources
+import contextlib
+import csv
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
+
+from neo4j.exceptions import Neo4jError
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Sequence
+    from contextlib import AbstractContextManager
 
 CAN_OFFS = {
     0x00: "MCR",
@@ -36,14 +40,25 @@ CAN_OFFS = {
 SCI_OFFS = {0: "SMR", 1: "BRR", 2: "SCR", 3: "TDR", 4: "SSR", 5: "RDR", 6: "SDCR"}
 
 
-def classify(addr):
+class _Session(Protocol):
+    def run(self, query: str, /, **params: object) -> Any: ...  # noqa: ANN401
+
+
+class _Driver(Protocol):
+    def session(self) -> AbstractContextManager[_Session]: ...
+
+
+def classify(addr: int) -> tuple[str, str]:
     if 0xFFFFD000 <= addr <= 0xFFFFDFFF:
         base = 0xFFFFD000 if addr < 0xFFFFD800 else 0xFFFFD800
         ch = 0 if base == 0xFFFFD000 else 1
         off = addr - base
-        if off >= 0x100:
-            return "CAN", f"HCAN{ch}_MB{(off - 0x100) // 0x20}"
-        return "CAN", f"HCAN{ch}_" + CAN_OFFS.get(off & 0xFE, f"{off:03x}")
+        label = (
+            f"HCAN{ch}_MB{(off - 0x100) // 0x20}"
+            if off >= 0x100
+            else f"HCAN{ch}_" + CAN_OFFS.get(off & 0xFE, f"{off:03x}")
+        )
+        return "CAN", label
     if 0xFFFFF000 <= addr <= 0xFFFFF027:
         ch = (addr - 0xFFFFF000) // 8
         off = (addr - 0xFFFFF000) % 8
@@ -57,21 +72,22 @@ def classify(addr):
     return "OTHER", f"{addr:08x}"
 
 
-def read_csv(path):
-    with open(path, newline="") as f:
+def read_csv(path: Path | str) -> list[dict[str, str]]:
+    with Path(path).open(newline="") as f:
         return list(csv.DictReader(f))
 
 
-def _chunks(rows, size=5000):
+def _chunks(rows: Sequence[dict[str, str]], size: int = 5000) -> Iterator[Sequence[dict[str, str]]]:
     for start in range(0, len(rows), size):
         yield rows[start : start + size]
 
 
-def load(driver, rom, outdir):
+def load(driver: _Driver, rom: str, outdir: Path | str) -> None:
     """Load the peripheral layer from the compiler-selected L0."""
-
-    rows = read_csv(os.path.join(outdir, "xrefs.csv"))
-    edges, regs, seen_edges = [], {}, set()
+    rows = read_csv(Path(outdir) / "xrefs.csv")
+    edges: list[dict[str, str]] = []
+    regs: dict[str, dict[str, str]] = {}
+    seen_edges: set[tuple[str, str, str]] = set()
     for r in rows:
         addr = int(r["periph_addr"], 16)
         region, name = classify(addr)
@@ -89,10 +105,8 @@ def load(driver, rom, outdir):
             "CREATE INDEX ON :Reg(addr)",
             "CREATE INDEX ON :Reg(rom)",
         ):
-            try:
+            with contextlib.suppress(Neo4jError):
                 s.run(idx)
-            except Exception:
-                pass
         for batch in _chunks(list(regs.values())):
             s.run(
                 """
@@ -134,7 +148,7 @@ def load(driver, rom, outdir):
         print(f"Memgraph: {nr} :Reg nodes, {nu} :USES edges")
 
         print("\n=== CAN communication functions (immo candidates; RXPR readers marked) ===")
-        rows = s.run(
+        can_rows = s.run(
             """
             MATCH (f:Func {rom:$rom})-[:USES]->(r:Reg {rom:$rom, region:'CAN'})
             WITH f, count(DISTINCT r) AS can_regs,
@@ -145,7 +159,7 @@ def load(driver, rom, outdir):
             """,
             rom=rom,
         )
-        for r in rows:
+        for r in can_rows:
             flag = " <-RX" if r["rxpr"] else ""
             print(
                 f"  {r['addr']}  can={r['can_regs']:>2} rxpr={r['rxpr']}{flag}  "
@@ -153,7 +167,7 @@ def load(driver, rom, outdir):
             )
 
         print("\n=== functions using BOTH CAN and SCI (protocol bridges) ===")
-        rows = s.run(
+        bridge_rows = s.run(
             """
             MATCH (f:Func {rom:$rom})-[:USES]->(c:Reg {rom:$rom, region:'CAN'})
             MATCH (f)-[:USES]->(sc:Reg {rom:$rom, region:'SCI'})
@@ -162,11 +176,11 @@ def load(driver, rom, outdir):
             """,
             rom=rom,
         )
-        for r in rows:
+        for r in bridge_rows:
             print(f"  {r['addr']}  can={r['can']} sci={r['sci']}")
 
 
-def main():
+def main() -> None:
     raise SystemExit("This layer belongs to the kb compiler; use `uv run kb sync`.")
 
 

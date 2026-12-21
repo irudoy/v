@@ -470,7 +470,7 @@ class FakeResult:
         return FakeRecord(self.row) if self.row is not None else None
 
 
-class FakeRecord(dict):
+class FakeRecord(dict[str, object]):
     def data(self):
         return dict(self)
 

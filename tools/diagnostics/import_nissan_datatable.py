@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Normalize the legacy Generic Nissan ECU Register Table PDF."""
 
 from __future__ import annotations
@@ -10,7 +9,11 @@ import sys
 import tomllib
 from pathlib import Path
 
-from catalog import (
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools.diagnostics.catalog import (  # noqa: E402
     REFS,
     ROOT,
     CatalogError,
@@ -23,7 +26,7 @@ from catalog import (
     write_csv,
     write_jsonl,
 )
-from check_projection import check as check_projection
+from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
 
 DATASET_ID = "generic-nissan-datatable-2003-v1"
 VEHICLE_ID = "generic-nissan-legacy"
@@ -32,7 +35,7 @@ SOURCE_MANIFEST = REFS.parent / "nissan-datatable" / "source.toml"
 EXPECTED_PAGES = 7
 
 
-def source_pdf(path=None, *, manifest=SOURCE_MANIFEST):
+def source_pdf(path: Path | None = None, *, manifest: Path = SOURCE_MANIFEST) -> Path:
     """Bind this dataset to its declared immutable source PDF."""
     with manifest.open("rb") as source:
         pin = tomllib.load(source)
@@ -158,11 +161,10 @@ ACTIVE_RE = re.compile(
 
 def run_text(command: list[str]) -> str:
     try:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603
             command,
             check=True,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
+            capture_output=True,
             text=True,
             encoding="utf-8",
             errors="replace",
@@ -272,7 +274,7 @@ def unit_from_text(text: str) -> str:
 
 
 def build_parameters(fragments_by_page: dict[int, dict[str, object]]) -> list[dict[str, object]]:
-    rows = []
+    rows: list[dict[str, object]] = []
     for page, fragment in sorted(fragments_by_page.items()):
         for line in parameter_lines(page, str(fragment["text"])):
             match = REGISTER_RE.match(line)
@@ -320,9 +322,9 @@ def build_parameters(fragments_by_page: dict[int, dict[str, object]]) -> list[di
 def command_rows(
     fragments_by_page: dict[int, dict[str, object]],
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
-    operations = []
-    requests = []
-    for page, fragment in sorted(fragments_by_page.items()):
+    operations: list[dict[str, object]] = []
+    requests: list[dict[str, object]] = []
+    for _page, fragment in sorted(fragments_by_page.items()):
         for line in str(fragment["text"]).splitlines():
             match = COMMAND_RE.match(line)
             if not match:
@@ -431,7 +433,7 @@ def build(source_path: Path) -> dict[str, list[dict[str, object]]]:
             f"expected {EXPECTED_PAGES}"
         )
     document_id = f"{DATASET_ID}:{slug(source_path.stem)}"
-    documents = [
+    documents: list[dict[str, object]] = [
         {
             "id": document_id,
             "dataset_id": DATASET_ID,
@@ -444,8 +446,8 @@ def build(source_path: Path) -> dict[str, list[dict[str, object]]]:
             "applicability_status": "generic_legacy",
         }
     ]
-    fragments = []
-    fragments_by_page = {}
+    fragments: list[dict[str, object]] = []
+    fragments_by_page: dict[int, dict[str, object]] = {}
     for page, text in enumerate(pages, 1):
         kind = "active_test" if "ACTIVE TESTS" in text.upper() else "register_table"
         fragment = page_fragment(document_id, page, kind, text)

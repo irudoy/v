@@ -1,19 +1,17 @@
-#!/usr/bin/env python3
 """Normalize the pinned 370Z-CAN-Logger source tree into diagnostic catalogs."""
 
 from __future__ import annotations
 
 import argparse
-import os
 import re
 import sys
 from pathlib import Path
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from _import_370z_schema import (  # noqa: E402
+from tools.diagnostics._import_370z_schema import (  # noqa: E402
     CAN_BINDING_FIELDS,
     CAN_FRAME_FIELDS,
     CAN_SIGNAL_FIELDS,
@@ -40,7 +38,7 @@ from _import_370z_schema import (  # noqa: E402
     request_row,
     source_fragment,
 )
-from catalog import (  # noqa: E402
+from tools.diagnostics.catalog import (  # noqa: E402
     REFS,
     ROOT,
     CatalogError,
@@ -51,7 +49,7 @@ from catalog import (  # noqa: E402
     write_csv,
     write_jsonl,
 )
-from check_projection import check as check_projection  # noqa: E402
+from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
 
 __all__ = [
     "CAN_BINDING_FIELDS",
@@ -169,7 +167,7 @@ def build_can_signals(
             transmitters = []
             receivers = []
             for column, value in row.items():
-                if column.startswith("_") or column.startswith("Unnamed:"):
+                if column.startswith(("_", "Unnamed:")):
                     continue
                 normalized = value.upper().strip()
                 ecu = column.rstrip("*0123456789").strip()
@@ -217,7 +215,7 @@ def decoder_fragments(
         if match:
             starts.append((number, clean_can_id(match.group(1))))
     result: dict[str, dict[str, object]] = {}
-    fragments = []
+    fragments: list[dict[str, object]] = []
     for index, (start, can_id) in enumerate(starts):
         end = starts[index + 1][0] - 1 if index + 1 < len(starts) else start
         if index + 1 == len(starts):
@@ -226,16 +224,17 @@ def decoder_fragments(
                     end = number - 1
                     break
         text = "\n".join(lines[start - 1 : end]) + "\n"
-        fragment = source_fragment(relative_path, start, end, "can_decoder", text, can_id)
+        fragment = source_fragment(relative_path, start, end, "can_decoder", text, heading=can_id)
         result[can_id] = fragment
         fragments.append(fragment)
     return result, fragments
 
 
-def binding(
+def binding(  # noqa: PLR0913
     fragments: dict[str, dict[str, object]],
     can_id: str,
     signal_name: str,
+    *,
     byte_offset: int,
     byte_length: int,
     byte_order: str,
@@ -244,7 +243,6 @@ def binding(
     addend: object,
     unit: str,
     formula: str,
-    *,
     value_map: str = "",
     approximate: bool = False,
 ) -> dict[str, object]:
@@ -282,135 +280,135 @@ def build_can_bindings(
             fragments,
             "0x180",
             "Engine speed",
-            0,
-            2,
-            "big",
-            False,
-            0.125,
-            0,
-            "rpm",
-            "((A << 8) + B) / 8",
+            byte_offset=0,
+            byte_length=2,
+            byte_order="big",
+            signed=False,
+            factor=0.125,
+            addend=0,
+            unit="rpm",
+            formula="((A << 8) + B) / 8",
         ),
         binding(
             fragments,
             "0x180",
             "Throttle pedal position",
-            5,
-            1,
-            "big",
-            False,
-            100 / 255,
-            0,
-            "%",
-            "F / 255 * 100",
+            byte_offset=5,
+            byte_length=1,
+            byte_order="big",
+            signed=False,
+            factor=100 / 255,
+            addend=0,
+            unit="%",
+            formula="F / 255 * 100",
         ),
         binding(
             fragments,
             "0x1F9",
             "Engine speed",
-            2,
-            2,
-            "big",
-            False,
-            0.125,
-            0,
-            "rpm",
-            "((C << 8) + D) / 8",
+            byte_offset=2,
+            byte_length=2,
+            byte_order="big",
+            signed=False,
+            factor=0.125,
+            addend=0,
+            unit="rpm",
+            formula="((C << 8) + D) / 8",
         ),
         binding(
             fragments,
             "0x280",
             "Vehicle speed",
-            4,
-            2,
-            "big",
-            False,
-            0.01,
-            0,
-            "km/h",
-            "((E << 8) + F) / 100",
+            byte_offset=4,
+            byte_length=2,
+            byte_order="big",
+            signed=False,
+            factor=0.01,
+            addend=0,
+            unit="km/h",
+            formula="((E << 8) + F) / 100",
             approximate=True,
         ),
         binding(
             fragments,
             "0x002",
             "Steering angle",
-            0,
-            2,
-            "little",
-            True,
-            0.1,
-            0,
-            "degree",
-            "signed16((B << 8) + A) / 10",
+            byte_offset=0,
+            byte_length=2,
+            byte_order="little",
+            signed=True,
+            factor=0.1,
+            addend=0,
+            unit="degree",
+            formula="signed16((B << 8) + A) / 10",
         ),
         binding(
             fragments,
             "0x551",
             "Engine coolant temperature",
-            0,
-            1,
-            "big",
-            False,
-            1,
-            -40,
-            "degC",
-            "A - 40",
+            byte_offset=0,
+            byte_length=1,
+            byte_order="big",
+            signed=False,
+            factor=1,
+            addend=-40,
+            unit="degC",
+            formula="A - 40",
             approximate=True,
         ),
         binding(
             fragments,
             "0x551",
             "Cruise control set point",
-            4,
-            1,
-            "big",
-            False,
-            1,
-            0,
-            "km/h",
-            "E; zero means unavailable",
+            byte_offset=4,
+            byte_length=1,
+            byte_order="big",
+            signed=False,
+            factor=1,
+            addend=0,
+            unit="km/h",
+            formula="E; zero means unavailable",
         ),
         binding(
             fragments,
             "0x551",
             "Cruise control status",
-            5,
-            1,
-            "big",
-            False,
-            1,
-            0,
-            "",
-            "F == 2",
+            byte_offset=5,
+            byte_length=1,
+            byte_order="big",
+            signed=False,
+            factor=1,
+            addend=0,
+            unit="",
+            formula="F == 2",
             value_map="2=Active;other=Inactive",
         ),
         binding(
             fragments,
             "0x216",
             "Clutch position",
-            0,
-            1,
-            "big",
-            False,
-            1,
-            0,
-            "",
-            "A",
+            byte_offset=0,
+            byte_length=1,
+            byte_order="big",
+            signed=False,
+            factor=1,
+            addend=0,
+            unit="",
+            formula="A",
             value_map="100=Engaged;108=Pressed",
         ),
         binding(
             fragments,
             "0x421",
             "Gear position",
-            0,
-            1,
-            "big",
-            False,
-            1,
-            0,
-            "",
-            "A",
+            byte_offset=0,
+            byte_length=1,
+            byte_order="big",
+            signed=False,
+            factor=1,
+            addend=0,
+            unit="",
+            formula="A",
             value_map="16=Reverse;24=Neutral;128=First",
         ),
     ]

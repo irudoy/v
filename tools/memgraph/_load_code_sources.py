@@ -3,16 +3,16 @@
 from __future__ import annotations
 
 import csv
-import os
 import sys
 from collections import Counter
 from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
 
-_MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
-if _MEMGRAPH_DIR not in sys.path:
-    sys.path.insert(0, _MEMGRAPH_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from provenance import (  # noqa: E402
+from tools.memgraph.provenance import (  # noqa: E402
     ADDR_RE,
     CATALOG_ROLES,
     EDGE_ROLES,
@@ -20,10 +20,19 @@ from provenance import (  # noqa: E402
     STRUCTURAL,
     ClaimKey,
     Dependency,
+    EvidenceToken,
     ProvenanceError,
     parse_evidence,
     target_property_allowed,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
+
+class _Runner(Protocol):
+    def run(self, query: str, /, **params: object) -> Any: ...  # noqa: ANN401
+
 
 FUNC_ROLES = {
     "",
@@ -115,14 +124,17 @@ class LoadError(ProvenanceError):
     pass
 
 
-def classify(addr):
+def classify(addr: int) -> tuple[str, str]:
     if 0xFFFFD000 <= addr <= 0xFFFFDFFF:
         base = 0xFFFFD000 if addr < 0xFFFFD800 else 0xFFFFD800
         ch = 0 if base == 0xFFFFD000 else 1
         off = addr - base
-        if off >= 0x100:
-            return "CAN", f"HCAN{ch}_MB{(off - 0x100) // 0x20}"
-        return "CAN", f"HCAN{ch}_" + CAN_OFFS.get(off & 0xFE, f"{off:03x}")
+        label = (
+            f"HCAN{ch}_MB{(off - 0x100) // 0x20}"
+            if off >= 0x100
+            else f"HCAN{ch}_" + CAN_OFFS.get(off & 0xFE, f"{off:03x}")
+        )
+        return "CAN", label
     if 0xFFFFF000 <= addr <= 0xFFFFF027:
         ch = (addr - 0xFFFFF000) // 8
         off = (addr - 0xFFFFF000) % 8
@@ -136,7 +148,7 @@ def classify(addr):
     return "OTHER", f"{addr:08x}"
 
 
-def create_indexes(session):
+def create_indexes(session: _Runner) -> None:
     for idx in (
         "CREATE INDEX ON :Func(rom, addr)",
         "CREATE INDEX ON :Func(rom)",
@@ -151,11 +163,11 @@ def create_indexes(session):
                 raise
 
 
-def read_l0_funcs(l0_dir):
+def read_l0_funcs(l0_dir: Path | str) -> dict[str, dict[str, str]]:
     path = Path(l0_dir) / "funcs.csv"
     if not path.is_file():
         raise LoadError(f"L0 funcs.csv not found: {path}")
-    l0_funcs = {}
+    l0_funcs: dict[str, dict[str, str]] = {}
     with path.open(newline="", encoding="utf-8") as fh:
         for row in csv.DictReader(fh):
             addr = row["addr"]
@@ -169,7 +181,7 @@ def read_l0_funcs(l0_dir):
     return l0_funcs
 
 
-def read_l0_regs(l0_dir):
+def read_l0_regs(l0_dir: Path | str) -> set[str]:
     path = Path(l0_dir) / "xrefs.csv"
     if not path.is_file():
         raise LoadError(f"L0 xrefs.csv not found: {path}")
@@ -177,25 +189,26 @@ def read_l0_regs(l0_dir):
         return {row["periph_addr"] for row in csv.DictReader(fh)}
 
 
-def read_rows(path, expected):
-    if not os.path.exists(path):
+def read_rows(path: Path | str, expected: Sequence[str]) -> list[dict[str, str]]:
+    source = Path(path)
+    if not source.exists():
         raise LoadError(f"git source not found: {path}")
-    with open(path, newline="", encoding="utf-8") as fh:
+    with source.open(newline="", encoding="utf-8") as fh:
         reader = csv.DictReader(fh)
-        if reader.fieldnames != expected:
+        if reader.fieldnames != list(expected):
             raise LoadError(f"{path}: header {reader.fieldnames}; expected {expected}")
-        rows = []
+        rows: list[dict[str, str]] = []
         for line_number, row in enumerate(reader, 2):
             if None in row:
                 raise LoadError(f"{path}:{line_number}: row has extra columns {row[None]!r}")
             missing = [field for field, value in row.items() if value is None]
             if missing:
                 raise LoadError(f"{path}:{line_number}: row is missing columns {missing}")
-            rows.append(row)
+            rows.append({str(k): str(v) for k, v in row.items()})
         return rows
 
 
-def check_unique(rows, path):
+def check_unique(rows: Sequence[Mapping[str, str]], path: Path | str) -> None:
     counts = Counter(r["addr"] for r in rows)
     bad_addr = sorted(a for a in counts if not ADDR_RE.match(a))
     if bad_addr:
@@ -205,9 +218,11 @@ def check_unique(rows, path):
         raise LoadError(f"{path}: nonunique addr values, {len(dup)}: {dup[:5]}")
 
 
-def source_claims(rom, sources):
+def source_claims(
+    rom: str, sources: Sequence[tuple[str, Sequence[Mapping[str, str]], Path | str]]
+) -> list[dict[str, Any]]:
     """Build claims and evidence tokens and apply local gates before accessing the graph."""
-    claims = []
+    claims: list[dict[str, Any]] = []
     for label, rows, path in sources:
         check_unique(rows, path)
         for row in rows:
@@ -247,7 +262,7 @@ def source_claims(rom, sources):
     return claims
 
 
-def check_func_contracts(funcs, path):
+def check_func_contracts(funcs: Sequence[Mapping[str, str]], path: Path | str) -> None:
     for row in funcs:
         contract = bool(row["contract"])
         level = bool(row["contract_conf"])
@@ -260,7 +275,9 @@ def check_func_contracts(funcs, path):
             raise LoadError(f"{path}:{row['addr']}: contract_evidence exists without contract")
 
 
-def check_catalog_claim_levels(tx, rom, label, rows):
+def check_catalog_claim_levels(
+    tx: _Runner, rom: str, label: str, rows: Sequence[Mapping[str, str]]
+) -> None:
     """Verify that the Map/Axis owner already projected confidence levels from CSV."""
     props = [prop for prop, _, _ in SOURCE_COLUMNS[label]]
     returns = ", ".join(f"n.{prop} AS {prop}" for prop in props)
@@ -274,16 +291,15 @@ def check_catalog_claim_levels(tx, rom, label, rows):
         )
     }
     missing = sorted(row["addr"] for row in rows if row["addr"] not in graph)
-    mismatches = []
+    mismatches: list[str] = []
     for row in rows:
         if row["addr"] not in graph:
             continue
-        for prop in props:
-            if graph[row["addr"]][prop] != row[prop]:
-                mismatches.append(
-                    f"{label}:{row['addr']}.{prop} CSV={row[prop]!r}, "
-                    f"graph={graph[row['addr']][prop]!r}"
-                )
+        mismatches.extend(
+            f"{label}:{row['addr']}.{prop} CSV={row[prop]!r}, graph={graph[row['addr']][prop]!r}"
+            for prop in props
+            if graph[row["addr"]][prop] != row[prop]
+        )
     if missing or mismatches:
         details = []
         if missing:
@@ -294,11 +310,17 @@ def check_catalog_claim_levels(tx, rom, label, rows):
         )
 
 
-def _owner_rom(rom, code_rom, label):
+def _owner_rom(rom: str, code_rom: str | None, label: str) -> str:
     return (code_rom or rom) if label in CODE_LABELS else rom
 
 
-def check_source_claim_properties(tx, rom, label, rows, code_rom=None):
+def check_source_claim_properties(
+    tx: _Runner,
+    rom: str,
+    label: str,
+    rows: Sequence[Mapping[str, str]],
+    code_rom: str | None = None,
+) -> None:
     """Compare claim-specific node properties with canonical CSV files."""
     owner = _owner_rom(rom, code_rom, label)
     columns = [column for prop, evidence, _ in SOURCE_COLUMNS[label] for column in (prop, evidence)]
@@ -313,7 +335,7 @@ def check_source_claim_properties(tx, rom, label, rows, code_rom=None):
         )
     }
     missing = sorted(row["addr"] for row in rows if row["addr"] not in graph)
-    mismatches = []
+    mismatches: list[str] = []
     for row in rows:
         current = graph.get(row["addr"])
         if current is None:
@@ -332,7 +354,12 @@ def check_source_claim_properties(tx, rom, label, rows, code_rom=None):
         raise LoadError("claim-specific properties do not match CSV: " + "; ".join(details))
 
 
-def node_inventory(tx, rom, wanted, code_rom=None):
+def node_inventory(
+    tx: _Runner,
+    rom: str,
+    wanted: Sequence[str],
+    code_rom: str | None = None,
+) -> dict[str, dict[str, dict[str, str]]]:
     labels = sorted({label for choices in EDGE_ROLES.values() for label in choices})
     props = {
         "Func": ("confidence", "contract_conf"),
@@ -340,7 +367,7 @@ def node_inventory(tx, rom, wanted, code_rom=None):
         "Map": ("confidence", "scale_conf"),
         "Axis": ("confidence", "scale_conf"),
     }
-    inventory = {}
+    inventory: dict[str, dict[str, dict[str, str]]] = {}
     for label in labels:
         returns = ", ".join(f"n.{p} AS {p}" for p in props[label])
         rows = tx.run(
@@ -355,71 +382,101 @@ def node_inventory(tx, rom, wanted, code_rom=None):
     return inventory
 
 
-def resolve_claim_dependencies(rom, claims, inventory):
+def _resolve_dependency_token(
+    rom: str,
+    source: ClaimKey,
+    token: EvidenceToken,
+    inventory: Mapping[str, Mapping[str, Mapping[str, str]]],
+    levels: dict[ClaimKey, str],
+) -> tuple[Dependency | None, str | None]:
+    target_addr = token.target_addr
+    target_prop = token.target_prop
+    if target_addr is None or target_prop is None:
+        raise LoadError(f"{source.short()}: malformed dependency token {token!r}")
+    label = next(
+        (candidate for candidate in EDGE_ROLES[token.role] if target_addr in inventory[candidate]),
+        None,
+    )
+    if label is None:
+        miss = f"{source.short()} {token.role}:{token.value}@{target_prop}"
+        if token.role in CATALOG_ROLES:
+            return None, miss
+        raise LoadError(f"unresolvable evidence: {miss}")
+    if not target_property_allowed(label, target_prop):
+        raise LoadError(f"{source.short()}: {label}.{target_prop} does not exist")
+    if target_prop != STRUCTURAL:
+        level = inventory[label][target_addr].get(target_prop, "")
+        if level not in LEVELS:
+            raise LoadError(
+                f"{source.short()}: target {label}:{target_addr}.{target_prop} "
+                "has no confidence level"
+            )
+        target = ClaimKey(rom, label, target_addr, target_prop)
+        previous = levels.setdefault(target, level)
+        if previous != level:
+            raise LoadError(
+                f"{target.short()}: source confidence {previous}; graph confidence {level}"
+            )
+    return (
+        Dependency(
+            source=source,
+            role=token.role,
+            target_label=label,
+            target_addr=target_addr,
+            target_prop=target_prop,
+            ref=token.value,
+        ),
+        None,
+    )
+
+
+def resolve_claim_dependencies(
+    rom: str,
+    claims: Sequence[Mapping[str, Any]],
+    inventory: Mapping[str, Mapping[str, Mapping[str, str]]],
+) -> tuple[list[Dependency], list[str], dict[ClaimKey, str], set[ClaimKey]]:
     """Resolve evidence tokens against the completed node and confidence inventory."""
-    dependencies = []
-    gaps = []
-    levels = {item["claim"]: item["level"] for item in claims}
-    grounded = set()
+    dependencies: list[Dependency] = []
+    gaps: list[str] = []
+    levels: dict[ClaimKey, str] = {item["claim"]: item["level"] for item in claims}
+    grounded: set[ClaimKey] = set()
 
     for item in claims:
         source = item["claim"]
+        if not isinstance(source, ClaimKey):
+            raise LoadError(f"unexpected claim key: {source!r}")
         for token in item["tokens"]:
             if token.is_terminal:
                 grounded.add(source)
                 continue
             if not token.is_dependency:
                 continue
-            label = next(
-                (
-                    candidate
-                    for candidate in EDGE_ROLES[token.role]
-                    if token.target_addr in inventory[candidate]
-                ),
-                None,
-            )
-            if label is None:
-                miss = f"{source.short()} {token.role}:{token.value}@{token.target_prop}"
-                if token.role in CATALOG_ROLES:
-                    gaps.append(miss)
-                    continue
-                raise LoadError(f"unresolvable evidence: {miss}")
-            if not target_property_allowed(label, token.target_prop):
-                raise LoadError(f"{source.short()}: {label}.{token.target_prop} does not exist")
-            if token.target_prop != STRUCTURAL:
-                level = inventory[label][token.target_addr].get(token.target_prop, "")
-                if level not in LEVELS:
-                    raise LoadError(
-                        f"{source.short()}: target {label}:{token.target_addr}."
-                        f"{token.target_prop} has no confidence level"
-                    )
-                target = ClaimKey(rom, label, token.target_addr, token.target_prop)
-                previous = levels.setdefault(target, level)
-                if previous != level:
-                    raise LoadError(
-                        f"{target.short()}: source confidence {previous}; graph confidence {level}"
-                    )
-            dependencies.append(
-                Dependency(
-                    source=source,
-                    role=token.role,
-                    target_label=label,
-                    target_addr=token.target_addr,
-                    target_prop=token.target_prop,
-                    ref=token.value,
-                )
-            )
+            dep, miss = _resolve_dependency_token(rom, source, token, inventory, levels)
+            if miss is not None:
+                gaps.append(miss)
+            elif dep is not None:
+                dependencies.append(dep)
     return dependencies, gaps, levels, grounded
 
 
-def resolve_dependencies(tx, rom, claims, code_rom=None):
+def resolve_dependencies(
+    tx: _Runner,
+    rom: str,
+    claims: Sequence[Mapping[str, Any]],
+    code_rom: str | None = None,
+) -> tuple[list[Dependency], list[str], dict[ClaimKey, str], set[ClaimKey]]:
     wanted = sorted(
-        {token.target_addr for item in claims for token in item["tokens"] if token.is_dependency}
+        {
+            token.target_addr
+            for item in claims
+            for token in item["tokens"]
+            if token.is_dependency and token.target_addr is not None
+        }
     )
     inventory = node_inventory(tx, rom, wanted, code_rom=code_rom)
     return resolve_claim_dependencies(rom, claims, inventory)
 
 
-def require_no_gaps(gaps):
+def require_no_gaps(gaps: Sequence[str]) -> None:
     if gaps:
         raise LoadError(f"catalog gaps in evidence: {len(gaps)}: {gaps[:10]}")

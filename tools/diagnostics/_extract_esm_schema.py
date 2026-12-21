@@ -1,20 +1,30 @@
-"""Source pack schema, regex patterns, vocabulary constants, and sidebar helpers for ESM extraction."""
+"""Source pack schema, regex patterns, vocabulary constants, and sidebar helpers for ESMs."""
 
 from __future__ import annotations
 
-import os
 import re
 import sys
 import tomllib
-from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-_DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
-if _DIAG_DIR not in sys.path:
-    sys.path.insert(0, _DIAG_DIR)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from catalog import REFS, CatalogError  # noqa: E402
+from tools.diagnostics.catalog import REFS, CatalogError  # noqa: E402
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping
+
+
+def row_int(row: Mapping[str, object], key: str) -> int:
+    value = row[key]
+    if isinstance(value, int) and not isinstance(value, bool):
+        return value
+    return int(str(value))
+
 
 DEFAULT_PACK = REFS / "nissan-esm-2007-g35-sedan" / "source_pack.toml"
 DATASET_ID = "nissan-esm-2007-g35-sedan-v1"

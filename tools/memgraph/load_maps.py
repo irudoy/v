@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Load the calibration layer described in tools/map-analysis-pipeline.md
 # into Memgraph: :Interp/:Map/:Axis nodes and
 # :ACCESSES/:VIA/:KERNEL/:AXIS_X/:AXIS_Y relationships. Adds what :CALLS does not
@@ -22,19 +21,22 @@
 # rom-images/homology.toml resolves structural and manual-layer paths.
 from __future__ import annotations
 
+import contextlib
 import csv
 import os
 import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Protocol
 
-_MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
-_TOOLS_DIR = os.path.dirname(_MEMGRAPH_DIR)
-if _MEMGRAPH_DIR not in sys.path:
-    sys.path.insert(0, _MEMGRAPH_DIR)
-if _TOOLS_DIR not in sys.path:
-    sys.path.insert(0, _TOOLS_DIR)
+from neo4j.exceptions import Neo4jError
 
-import rom_sources  # noqa: E402
-from _load_maps_catalog import (  # noqa: E402
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+from tools import rom_sources  # noqa: E402
+from tools.mapkit import rom as romkit  # noqa: E402
+from tools.memgraph._load_maps_catalog import (  # noqa: E402
     AXIS_FIELDS,
     AXIS_KINDS,
     FAMILIES,
@@ -58,7 +60,10 @@ from _load_maps_catalog import (  # noqa: E402
     rom_addr,
     scale_roundtrip,
 )
-from mapkit import rom as romkit  # noqa: E402 - adjacent package is not installed
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator, Mapping, Sequence
+    from contextlib import AbstractContextManager
 
 __all__ = [
     "AXIS_FIELDS",
@@ -91,27 +96,63 @@ __all__ = [
 ]
 
 
-def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, findings, naxes):
-    nfind, nmanual = findings
-    d2 = sum(1 for i in interps.values() if i["dims"] == 2)
-    callsites = {row["callsite"] for row in rows}
-    projected = {(row["accessor"], row["callsite"], row["base"]) for row in accesses}
-    print(f"censuses: {', '.join(sorted(os.path.basename(p) for p in taken))}")
-    print(
-        f"CSV: {len(rows)} rows for {len(callsites)} call sites, "
-        f"{len(set(kernels.values()))} cores, {len(kernels)} entries"
-    )
-    print(
-        f"Layer: {len(maps)} maps, {len(axes)} axes, {len(interps)} interpolation nodes "
-        f"({d2} 2D entries), {len(accesses)} access rows / "
-        f"{len(projected)} unique"
-    )
-    if dropped:
-        print(f"  r6 at 1D entries not treated as an axis: {dropped} values (not a call argument)")
+class _Result(Protocol):
+    def single(self) -> Mapping[str, Any] | None: ...
+    def __iter__(self) -> Iterator[Mapping[str, Any]]: ...
 
+
+class _Session(Protocol):
+    def run(self, query: str, **params: Any) -> _Result: ...  # noqa: ANN401
+
+
+class _Driver(Protocol):
+    def session(self) -> AbstractContextManager[_Session]: ...
+
+
+def _report_image_stats(
+    maps: Mapping[str, Mapping[str, Any]],
+    axes: Mapping[str, Mapping[str, Any]],
+) -> None:
+    # Stage 4 captures what the image itself says about the layer. Deduplication includes
+    # both contents and shape: identical bytes with different shapes are different tables.
+    print(f"  measured from the image: {len(maps)} maps, {len(axes)} axes")
+    seen_ax = {tuple(x["values"]) for x in axes.values()}
+    seen_m = {(m["values_hash"], m["width"], m["height"], m["storagetype"]) for m in maps.values()}
+    print(
+        f"    distinct by contents: {len(seen_ax)} axes of {len(axes)} "
+        f"(several maps sharing an axis is normal), {len(seen_m)} maps of {len(maps)}"
+    )
+
+    # Increasing order is a core requirement rather than a semantic guess. A reverse linear
+    # scan from the highest point reads only an increasing array; a nonincreasing array
+    # cannot work as an axis.
+    bad = sorted(x["addr"] for x in axes.values() if not x["monotonic"])
+    if bad:
+        print(
+            "    WARNING: array is not increasing and the core cannot read it with "
+            f"reverse linear search: {', '.join(bad)}"
+        )
+    blank_ax = [x["addr"] for x in axes.values() if romkit.erased(x["values"], x["storagetype"])]
+    blank_m = [
+        m["addr"]
+        for m in maps.values()
+        if m["vmin"] == m["vmax"] == romkit.ERASED[m["storagetype"]]
+    ]
+    if blank_ax or blank_m:
+        print(
+            "    all 0xFF (unprogrammed flash or saturated limit; a trace distinguishes them): "
+            f"{len(blank_ax)} axes, {len(blank_m)} maps"
+        )
+
+
+def _report_disjointness(
+    maps: Mapping[str, Mapping[str, Any]],
+    accesses: Sequence[Mapping[str, str]],
+) -> None:
     # Census disjointness: a table shared by two access families is a finding rather than
     # normal variation. The table at the end of the report gives map counts per entry.
-    per_table, per_family = {}, {}
+    per_table: dict[str, set[str]] = {}
+    per_family: dict[str, set[str]] = {}
     for a in accesses:
         if a["kernel"]:
             per_table.setdefault(a["base"], set()).add(a["kernel"])
@@ -125,6 +166,38 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
     if not shared:
         print(f"  table censuses are disjoint ({len(per_table)} bases)")
 
+
+def report(  # noqa: PLR0913, PLR0917
+    rows: Sequence[Mapping[str, str]],
+    maps: Mapping[str, Mapping[str, Any]],
+    axes: Mapping[str, Mapping[str, Any]],
+    interps: Mapping[str, Mapping[str, Any]],
+    kernels: Mapping[str, str],
+    accesses: Sequence[Mapping[str, str]],
+    dropped: int,
+    taken: Iterable[str | Path],
+    findings: tuple[int, int],
+    naxes: int,
+) -> None:
+    nfind, nmanual = findings
+    d2 = sum(1 for i in interps.values() if i["dims"] == 2)
+    callsites = {row["callsite"] for row in rows}
+    projected = {(row["accessor"], row["callsite"], row["base"]) for row in accesses}
+    print(f"censuses: {', '.join(sorted(Path(p).name for p in taken))}")
+    print(
+        f"CSV: {len(rows)} rows for {len(callsites)} call sites, "
+        f"{len(set(kernels.values()))} cores, {len(kernels)} entries"
+    )
+    print(
+        f"Layer: {len(maps)} maps, {len(axes)} axes, {len(interps)} interpolation nodes "
+        f"({d2} 2D entries), {len(accesses)} access rows / "
+        f"{len(projected)} unique"
+    )
+    if dropped:
+        print(f"  r6 at 1D entries not treated as an axis: {dropped} values (not a call argument)")
+
+    _report_disjointness(maps, accesses)
+
     print(
         f"  manual layer: {nfind} findings, of which {nmanual} declare a map outside "
         f"access models; {naxes} axes annotated"
@@ -136,11 +209,11 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
         f"  interpretable (semantics + scaling): {both} maps; semantics on {named}, "
         f"scaling on {scaled}"
     )
-    lvl = {}
+    lvl: dict[str, int] = {}
     for m in maps.values():
         lvl[m["confidence"]] = lvl.get(m["confidence"], 0) + 1
     print("  confidence levels: " + ", ".join(f"{k}={lvl[k]}" for k in LEVELS if k in lvl))
-    role = {}
+    role: dict[str, int] = {}
     for m in maps.values():
         role[m["role"]] = role.get(m["role"], 0) + 1
     print("  roles: " + ", ".join(f"{k}={role[k]}" for k in ROLES if k in role))
@@ -161,40 +234,19 @@ def report(rows, maps, axes, interps, kernels, accesses, dropped, taken, finding
         f"{len(axsel)} accesses at {len(axsel_sites)} call sites; "
         f"{len(weak)} axes rely only on fallback evidence (pattern confidence) - same input"
     )
-
-    # Stage 4 captures what the image itself says about the layer. Deduplication includes
-    # both contents and shape: identical bytes with different shapes are different tables.
-    print(f"  measured from the image: {len(maps)} maps, {len(axes)} axes")
-    seen_ax = {tuple(x["values"]) for x in axes.values()}
-    seen_m = {(m["values_hash"], m["width"], m["height"], m["storagetype"]) for m in maps.values()}
-    print(
-        f"    distinct by contents: {len(seen_ax)} axes of {len(axes)} "
-        f"(several maps sharing an axis is normal), {len(seen_m)} maps of {len(maps)}"
-    )
-
-    # Increasing order is a core requirement rather than a semantic guess. A reverse linear
-    # scan from the highest point reads only an increasing array; a nonincreasing array
-    # cannot work as an axis.
-    bad = sorted(x["addr"] for x in axes.values() if not x["monotonic"])
-    if bad:
-        print(
-            f"    WARNING: array is not increasing and the core cannot read it with reverse linear search: "
-            f"{', '.join(bad)}"
-        )
-    blank_ax = [x["addr"] for x in axes.values() if romkit.erased(x["values"], x["storagetype"])]
-    blank_m = [
-        m["addr"]
-        for m in maps.values()
-        if m["vmin"] == m["vmax"] == romkit.ERASED[m["storagetype"]]
-    ]
-    if blank_ax or blank_m:
-        print(
-            f"    all 0xFF (unprogrammed flash or saturated limit; a trace distinguishes them): "
-            f"{len(blank_ax)} axes, {len(blank_m)} maps"
-        )
+    _report_image_stats(maps, axes)
 
 
-def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
+def load(  # noqa: PLR0913, PLR0917
+    driver: _Driver,
+    rom: str,
+    outdir: str | Path,
+    registry: str | Path,
+    findings: str | Path,
+    axfile: str | Path,
+    root: Path,
+    code_rom: str | None = None,
+) -> None:
     """Load geometry and measurements from the compiler's current views."""
     code_rom = code_rom or rom
     source_model = rom_sources.resolve(
@@ -219,9 +271,9 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
     report(rows, maps, axes, interps, kernels, accesses, dropped, taken, found, naxes)
 
     orphan = 0
-    funcs_path = os.path.join(outdir, "funcs.csv")
-    if os.path.exists(funcs_path):
-        with open(funcs_path, newline="", encoding="utf-8") as fh:
+    funcs_path = Path(outdir) / "funcs.csv"
+    if funcs_path.exists():
+        with funcs_path.open(newline="", encoding="utf-8") as fh:
             known_funcs = {row["addr"] for row in csv.DictReader(fh)}
         orphan = len({x["accessor"] for x in accesses} - known_funcs)
 
@@ -232,18 +284,14 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
                 f"CREATE INDEX ON :{lbl}(rom, addr)",
                 f"CREATE INDEX ON :{lbl}(rom)",
             ):
-                try:
+                with contextlib.suppress(Neo4jError):
                     s.run(idx)
-                except Exception:
-                    pass
         for idx in (
             "CREATE INDEX ON :Func(rom, addr)",
             "CREATE INDEX ON :Func(rom)",
         ):
-            try:
+            with contextlib.suppress(Neo4jError):
                 s.run(idx)
-            except Exception:
-                pass
 
         s.run(
             """
@@ -349,10 +397,11 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
             rom=rom,
             code_rom=code_rom,
         ).single()
-        print(
-            f"Memgraph: {counts['maps']} :Map, {counts['axes']} :Axis, "
-            f"{counts['acc']} :ACCESSES, {counts['via']} :VIA"
-        )
+        if counts is not None:
+            print(
+                f"Memgraph: {counts['maps']} :Map, {counts['axes']} :Axis, "
+                f"{counts['acc']} :ACCESSES, {counts['via']} :VIA"
+            )
         if orphan:
             print(
                 f"WARNING: {orphan} accessors are absent from funcs.csv - the L0 export predates "
@@ -374,7 +423,7 @@ def load(driver, rom, outdir, registry, findings, axfile, root, code_rom=None):
             print(f"  {r['family']:<8} entry {r['wrapper']}  {shape:<7}  maps {r['maps']:>3}")
 
 
-def main():
+def main() -> None:
     raise SystemExit("This layer belongs to the kb compiler; use `uv run kb sync`.")
 
 
