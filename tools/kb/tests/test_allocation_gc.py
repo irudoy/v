@@ -6,7 +6,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from threading import Event
 from types import SimpleNamespace
-from typing import Any, ClassVar
+from typing import Any, ClassVar, cast
 
 import pytest
 from kb.allocation import allocation_phase
@@ -58,7 +58,7 @@ def test_original_phase_callbacks_and_exceptions_restore_caller_state(
         def invoke():
             return kb_compile.build(Path("fixture-root"), {"example": "text"}, ())
 
-        expected = [(("fixture-root", {"example": "text"}), {})]
+        expected = [((Path("fixture-root"), {"example": "text"}), {})]
     else:
 
         class Model:
@@ -71,7 +71,7 @@ def test_original_phase_callbacks_and_exceptions_restore_caller_state(
         monkeypatch.setattr(checks, "audit", lambda model, sections: {})
 
         def invoke():
-            return write._issues(model)
+            return write._issues(cast("Any", model))
 
         expected = [((model,), {})]
 

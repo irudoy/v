@@ -163,7 +163,7 @@ def test_write_set_creates_and_reverts_catalog_targets(tmp_path, monkeypatch):
     (tmp_path / path).parent.mkdir(parents=True)
     (tmp_path / path).write_text(store.render("feature", source), encoding="utf-8")
 
-    change = write.Change(found, None, root=tmp_path)
+    change = write.Change(found, cast("Any", None), root=tmp_path)
     change.run(
         {
             "cmd": "set",
@@ -194,7 +194,9 @@ def test_write_set_creates_and_reverts_catalog_targets(tmp_path, monkeypatch):
         },
         3,
     )
-    written = tomllib.loads(change.texts()[path])["target"]
+    written_text = change.texts()[path]
+    assert written_text is not None
+    written = tomllib.loads(written_text)["target"]
     assert written == [
         {"layout": "home", "status": "unsupported", "note": "Not fitted."},
         {"layout": "other", "status": "planned", "note": "Custom plan"},
@@ -222,10 +224,12 @@ def test_write_set_creates_and_reverts_catalog_targets(tmp_path, monkeypatch):
         },
         5,
     )
-    reverted = tomllib.loads(change.texts()[path])["target"]
+    reverted_text = change.texts()[path]
+    assert reverted_text is not None
+    reverted = tomllib.loads(reverted_text)["target"]
     assert reverted == [{"layout": "parked", "status": "planned"}]
 
-    empty = write.Change(found, None, root=tmp_path)
+    empty = write.Change(found, cast("Any", None), root=tmp_path)
     with pytest.raises(KbError) as caught:
         empty.run(
             {
@@ -239,7 +243,7 @@ def test_write_set_creates_and_reverts_catalog_targets(tmp_path, monkeypatch):
         )
     assert caught.value.code == 5
 
-    non_l0 = write.Change(found, None, root=tmp_path)
+    non_l0 = write.Change(found, cast("Any", None), root=tmp_path)
     with pytest.raises(KbError) as caught_non_l0:
         non_l0.run(
             {
@@ -266,7 +270,10 @@ def test_independent_channels_keep_distinct_evidence_and_never_promote_candidate
     first = {"kind": "function-match", "at": "other:00000200", "value": "exact_sha256"}
     second = {"kind": "masked-match", "at": "other:00000202", "value": 8}
     result = Search(
-        origin, "other", "masked-match", {0x200: Candidate(0x200, first, 3, [first, first, second])}
+        cast("Any", origin),
+        "other",
+        "masked-match",
+        {0x200: Candidate(0x200, first, 3, [first, first, second])},
     )
     channels = suggest.symbol_channels(result)
     assert set(channels) == {"function-match", "masked-match"}
@@ -276,7 +283,7 @@ def test_independent_channels_keep_distinct_evidence_and_never_promote_candidate
 
 
 def test_empty_search_has_no_invented_alternative_channel():
-    assert suggest.symbol_channels(Search("source", "other", "masked-match")) == {}
+    assert suggest.symbol_channels(Search(cast("Any", "source"), "other", "masked-match")) == {}
 
 
 def test_symbol_and_block_syntax_share_read_only_mcp_without_required_reference():

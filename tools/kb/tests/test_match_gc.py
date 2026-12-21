@@ -2,6 +2,7 @@
 
 import gc
 from types import SimpleNamespace
+from typing import Any, cast
 
 import pytest
 
@@ -41,10 +42,10 @@ def test_index_load_restores_caller_gc_state_on_every_path(
             with pytest.raises(RuntimeError, match="fixture loader failure"):
                 match.code("fixture", tmp_path)
         else:
-            assert match.code("fixture", tmp_path).marker == "unchanged index"
+            assert cast("Any", match.code("fixture", tmp_path)).marker == "unchanged index"
             assert gc.isenabled() == collecting
             match._code.cache_clear()
-            assert match.code("fixture", tmp_path).marker == "unchanged index"
+            assert cast("Any", match.code("fixture", tmp_path)).marker == "unchanged index"
             assert calls == ["fixture"]
         assert gc.isenabled() == collecting
         assert gc.get_threshold() == thresholds

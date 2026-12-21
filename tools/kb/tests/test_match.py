@@ -385,6 +385,7 @@ class ApcOutputTest(unittest.TestCase):
     def test_the_stock_store_aligns_with_the_jk00d_store(self):
         home, other = match.code("7mfk"), match.code("jk00d")
         region = home.aligned(APC_STORE, other)
+        assert region is not None
         self.assertEqual((region.start, region.match, region.words), (APC_REGION, APC_MATCH, 14))
         self.assertIn((APC_JK00D, "store"), other.touches(region.site))
 
@@ -423,12 +424,12 @@ class ApcOutputTest(unittest.TestCase):
         model = self.model(APC_JK00D)
         symbol = model.symbols[SymbolKey("jk00d", "ram", APC_JK00D)]
         self.assertIsNone(match.verify(model, symbol, item))
-        self.assertIn("count 2", match.verify(model, symbol, {**item, "count": 2}))
-        self.assertIn("differ", match.verify(model, symbol, {**item, "to": "7mfk:0004e068"}))
+        self.assertIn("count 2", match.verify(model, symbol, {**item, "count": 2}) or "")
+        self.assertIn("differ", match.verify(model, symbol, {**item, "to": "7mfk:0004e068"}) or "")
         former = self.model(APC_FORMER)
         self.assertIn(
             "relates",
-            match.verify(former, former.symbols[SymbolKey("jk00d", "ram", APC_FORMER)], item),
+            match.verify(former, former.symbols[SymbolKey("jk00d", "ram", APC_FORMER)], item) or "",
         )
 
 
@@ -469,7 +470,7 @@ class TypedTest(unittest.TestCase):
         ]
         self.assertTrue(refuted)
         self.assertTrue(
-            all("neither one meaning" in match.verify(m, symbol, item) for item in refuted)
+            all("neither one meaning" in (match.verify(m, symbol, item) or "") for item in refuted)
         )
 
     def test_touching_lists_every_instruction_that_touches_the_storage(self):
@@ -554,6 +555,7 @@ class IndirectBaseTest(unittest.TestCase):
                 "value": offset,
             },
         )
+        assert item is not None
         self.assertIsNone(match.verify(m, symbol, item))
         base = address - offset - 4
         self.assertEqual(
@@ -858,7 +860,7 @@ class TestEvidenceTest(unittest.TestCase):
             "path": "git:archive-tag:../test_case.py",
             "key": "test_case",
         }
-        self.assertIn("repository-relative", match.verify(m, symbol, item))
+        self.assertIn("repository-relative", match.verify(m, symbol, item) or "")
         self.assertEqual(match.rank(item, symbol, m), -1)
         self.assertTrue(list(checks._evidence_issues([item], "probe", "probe", True)))
 
@@ -965,7 +967,9 @@ class ImageBytesTest(unittest.TestCase):
         self.assertEqual({item["at"] for item in symbol.evidence}, set(offsets))
         for item in symbol.evidence:
             offset = offsets[item["at"]]
-            address = match.location(item["at"])[1]
+            loc = match.location(item["at"])
+            assert loc is not None
+            address = loc[1]
             for changed_rom, data in images:
                 with self.subTest(span=item["at"], image=changed_rom):
                     changed = bytearray(data)
@@ -1310,10 +1314,11 @@ class CompactCacheTest(unittest.TestCase):
         self.assertEqual(owner.get(None, -1), -1)
         with self.assertRaises(KeyError):
             _ = owner[0x103]
+        owner_any: Any = owner
         with self.assertRaises(KeyError):
-            _ = owner["bad"]
+            _ = owner_any["bad"]
         with self.assertRaises(KeyError):
-            _ = owner[None]
+            _ = owner_any[None]
 
     def test_compressed_cache_roundtrip_and_key_mismatch(self):
         import struct

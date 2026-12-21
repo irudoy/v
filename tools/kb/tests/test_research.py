@@ -66,10 +66,7 @@ def test_exact_retained_aliases_preserve_the_immutable_record_and_repeated_calls
     frozen = deepcopy(record)
     current["from"] = "renamed_input/ram"
     current["via"] = ["renamed_first/fn", "second/fn", "renamed_first/fn"]
-    assert (
-        research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=alias_model())
-        is not None
-    ) is None
+    assert research.validate(record, current, SOURCE, GRAMMAR, PATH, 1, model=alias_model()) is None
     assert record == frozen and current["research"] == frozen
 
 
@@ -80,10 +77,7 @@ def test_archived_spec_can_follow_its_registered_move():
     current = {key: value for key, value in original.items() if key != "note"}
     current["specs"] = ["defs/analysis/valve-timing/JK08A.cvtc.md"]
     current["research"] = deepcopy(record)
-    assert (
-        research.validate(record, current, source, GRAMMAR, PATH, 1, model=alias_model())
-        is not None
-    ) is None
+    assert research.validate(record, current, source, GRAMMAR, PATH, 1, model=alias_model()) is None
     assert record["original"] == research.exact_step(original)
     current["specs"] = ["defs/analysis/valve-timing/other.md"]
     assert (

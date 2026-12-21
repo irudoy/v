@@ -645,6 +645,7 @@ def test_full_repository_plan_retains_every_untouched_document():
     operation = {**OP, "keys": {"note": "Controlled existing-link planning contract."}}
     change, texts, result = write.plan([operation], model, write.model_resolver(model))
     _, _, path = change._file_of(STATE)
+    assert path is not None
     original = store.load(repo.ROOT, path, model.overlay)
     expected = copy.deepcopy(original)
     selected = [

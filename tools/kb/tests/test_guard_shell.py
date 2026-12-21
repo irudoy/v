@@ -1104,9 +1104,9 @@ class DecisionBudgetTest(GuardCase):
         def stalled(_pattern, recursive=False):
             # A recursive pattern over a large tree outside the repository
             # scans for a long time before it yields a match.
-            while True:
+            while time.monotonic() >= 0:
                 time.sleep(0.01)
-            yield
+            yield ""
 
         command = f"ls {self.outside}/{{a,b,c,d,e,f}}/**/zz; cat open.txt"
         handler = signal.getsignal(signal.SIGALRM)

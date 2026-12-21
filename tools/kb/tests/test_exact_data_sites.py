@@ -476,13 +476,13 @@ def test_changing_shared_filter_source_invalidates_persisted_match_cache(
     monkeypatch.setattr(match, "PACKAGE", package)
     loader = Mock(side_effect=[SimpleNamespace(revision=1), SimpleNamespace(revision=2)])
     monkeypatch.setattr(match.Code, "load", loader)
-    assert match.code("t1", bounded_code.root).revision == 1
+    assert cast("Any", match.code("t1", bounded_code.root)).revision == 1
     match._code.cache_clear()
-    assert match.code("t1", bounded_code.root).revision == 1
+    assert cast("Any", match.code("t1", bounded_code.root)).revision == 1
     assert loader.call_count == 1
     (package / "sites.py").write_text("updated shared census filter\n")
     match._code.cache_clear()
-    assert match.code("t1", bounded_code.root).revision == 2
+    assert cast("Any", match.code("t1", bounded_code.root)).revision == 2
     assert loader.call_count == 2
 
 

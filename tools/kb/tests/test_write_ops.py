@@ -37,9 +37,13 @@ from tools.kb.tests.write_test_support import (
     THROTTLE_HOME,
     THROTTLE_JK78C,
     assign,
+    isolated_feature_model,  # noqa: F401
+    isolated_model,  # noqa: F401
     link,
     move,
+    preserved_full_models,  # noqa: F401
     rename,
+    source_order,  # noqa: F401
 )
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
@@ -98,7 +102,9 @@ class SetTest(unittest.TestCase):
             self.base,
             write.model_resolver(self.base),
         )
-        document = tomllib.loads(texts[self.INHIBIT_FILE])
+        inhibit_text = texts[self.INHIBIT_FILE]
+        assert inhibit_text is not None
+        document = tomllib.loads(inhibit_text)
         self.assertEqual(document["bit"], [{"bit": 2, "name": "active", "level": "pattern"}])
         entry = next(entry for entry in document["symbol"] if entry["layout"] == "jk00c")
         self.assertEqual((entry["bit"], entry["note"]), ([{"bit": 6, "name": "active"}], "probe"))
@@ -166,7 +172,9 @@ class SetTest(unittest.TestCase):
         _, texts, result = write.plan(
             ops, self.base, write.model_resolver(self.base), root=self.base.root
         )
-        existing, added = tomllib.loads(texts[self.PROBE_FILE])["target"]
+        probe_text = texts[self.PROBE_FILE]
+        assert probe_text is not None
+        existing, added = tomllib.loads(probe_text)["target"]
         self.assertEqual(
             existing,
             {"layout": "jk00c", "status": "planned", "basis": {"maps": "stock", "timing": "stock"}},
@@ -622,10 +630,10 @@ class MoveTest(unittest.TestCase):
         old, new_ref = (
             f"{THROTTLE}/jk78c-{address:08x}" for address in (self.WRONG, THROTTLE_JK78C)
         )
+        file_text = texts[self.FILE]
+        assert file_text is not None
         entry = next(
-            entry
-            for entry in tomllib.loads(texts[self.FILE])["symbol"]
-            if entry["layout"] == "jk78c"
+            entry for entry in tomllib.loads(file_text)["symbol"] if entry["layout"] == "jk78c"
         )
         self.assertEqual(
             entry,
@@ -638,6 +646,7 @@ class MoveTest(unittest.TestCase):
             },
         )
         symbol = result.symbols[SymbolKey("jk78c", "ram", THROTTLE_JK78C)]
+        assert symbol.meaning is not None
         self.assertEqual((symbol.meaning.key, symbol.former), (THROTTLE, ("throttle_runtime",)))
         self.assertNotIn(SymbolKey("jk78c", "ram", self.WRONG), result.symbols)
         self.assertEqual(
@@ -1073,7 +1082,7 @@ class MoveMeaningTest(unittest.TestCase):
             f"move {self.WRONG} to {THROTTLE}: the compiled model does not join the "
             f"symbol with {THROTTLE} alone; `kb raw {self.WRONG}` shows the registry "
             "rows that state it",
-            expected(self.base),
+            expected(self.base) or "",
         )
         # A registry name of the symbol that names the target in the result.
         throttle = self.base.meaning_of(SymbolKey("7mfk", "ram", THROTTLE_HOME))
@@ -1087,7 +1096,7 @@ class MoveMeaningTest(unittest.TestCase):
         result = mock.Mock(meaning_of=lambda key: renamed_meaning if key in joined else inhibit)
         self.assertIn(
             f"the compiled model names the meanings throttle_state/ram and {INHIBIT}",
-            expected(result),
+            expected(result) or "",
         )
         with mock.patch.object(write.compile, "build", return_value=self.base):
             message = self.refused(move(self.SYMBOL, THROTTLE, evidence=[SPEC]))

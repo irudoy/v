@@ -272,23 +272,23 @@ def test_bin_reader_direct_bsr_and_mutations(tmp_path):
 
     # Wrong symbol address -> rejected
     bad_model, bad_sym = _make_model(root, layouts, 0x1000, 0x1204, [item])
-    assert "not 00001204" in match.verify(bad_model, bad_sym, item)
+    assert "not 00001204" in (match.verify(bad_model, bad_sym, item) or "")
 
     # Wrong pool address -> rejected
     bad_pool = {**item, "value": {**item["value"], "pool": "00002244"}}
-    assert "reads pool 00002240" in match.verify(model, sym, bad_pool)
+    assert "reads pool 00002240" in (match.verify(model, sym, bad_pool) or "")
 
     # Non-mov.l instruction -> rejected
     bad_site = {**item, "at": "lite:00002206"}
-    assert "not a 32-bit PC-relative pool load" in match.verify(model, sym, bad_site)
+    assert "not a 32-bit PC-relative pool load" in (match.verify(model, sym, bad_site) or "")
 
     # Wrong wrapper target -> rejected
     bad_wrap = {**item, "value": {**item["value"], "wrapper": "00002342"}}
-    assert "resolves to 00002340" in match.verify(model, sym, bad_wrap)
+    assert "resolves to 00002340" in (match.verify(model, sym, bad_wrap) or "")
 
     # Overstated masked homology length -> rejected
     bad_words = {**item, "value": {**item["value"], "words": 20}}
-    assert "fewer than 20" in match.verify(model, sym, bad_words)
+    assert "fewer than 20" in (match.verify(model, sym, bad_words) or "")
 
 
 def test_bin_reader_offset_and_jsr_wrapper(tmp_path):
@@ -312,11 +312,11 @@ def test_bin_reader_offset_and_jsr_wrapper(tmp_path):
 
     # Wrong jsr wrapper -> rejected
     bad_wrap = {**item, "value": {**item["value"], "wrapper": "00002364"}}
-    assert "resolves to 00002360" in match.verify(model, sym, bad_wrap)
+    assert "resolves to 00002360" in (match.verify(model, sym, bad_wrap) or "")
 
     # Wrong offset -> rejected
     bad_off = {**item, "value": {**item["value"], "offset": 0x12}}
-    assert "not 00001260" in match.verify(model, sym, bad_off)
+    assert "not 00001260" in (match.verify(model, sym, bad_off) or "")
 
 
 def test_bin_reader_explicit_anchor_register_reallocation(tmp_path):
@@ -342,14 +342,14 @@ def test_bin_reader_explicit_anchor_register_reallocation(tmp_path):
         **item,
         "value": {"reader": "00002a00", "pool": "00002a60", "words": 12},
     }
-    assert "register mismatch" in match.verify(model, sym, no_anchor)
+    assert "register mismatch" in (match.verify(model, sym, no_anchor) or "")
 
     # Anchor in a different donor L0 function fails
     bad_anchor = {
         **item,
         "value": {**item["value"], "donor_anchor": "00002004"},
     }
-    assert "does not share an L0 function" in match.verify(model, sym, bad_anchor)
+    assert "does not share an L0 function" in (match.verify(model, sym, bad_anchor) or "")
 
 
 def test_byte_identical_non_l0_function_against_l0_donor(tmp_path):
@@ -379,12 +379,15 @@ def test_byte_identical_non_l0_function_against_l0_donor(tmp_path):
     target_sym = Symbol(key=SymbolKey("lite", "fn", 0x3100), meaning=meaning, evidence=[item])
     meaning.symbols["donor"] = donor_sym
     meaning.symbols["lite"] = target_sym
-    model = SimpleNamespace(
-        root=root,
-        layouts=layouts,
-        config={"match": {"words": 12}},
-        symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
-        meanings=[meaning],
+    model = cast(
+        "Any",
+        SimpleNamespace(
+            root=root,
+            layouts=layouts,
+            config={"match": {"words": 12}},
+            symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
+            meanings=[meaning],
+        ),
     )
     assert match.verify(model, target_sym, item) is None
 
@@ -393,7 +396,7 @@ def test_byte_identical_non_l0_function_against_l0_donor(tmp_path):
     buf[0x3104] ^= 0x01
     target_bin.write_bytes(buf)
     match.reset_indexes()
-    assert "differ from sha256" in match.verify(model, target_sym, item)
+    assert "differ from sha256" in (match.verify(model, target_sym, item) or "")
 
 
 def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
@@ -437,12 +440,15 @@ def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
     target_sym = Symbol(key=SymbolKey("lite", "fn", 0x2200), meaning=meaning, evidence=[item])
     meaning.symbols["donor"] = donor_sym
     meaning.symbols["lite"] = target_sym
-    model = SimpleNamespace(
-        root=root,
-        layouts=layouts,
-        config={"match": {"words": 12}},
-        symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
-        meanings=[meaning],
+    model = cast(
+        "Any",
+        SimpleNamespace(
+            root=root,
+            layouts=layouts,
+            config={"match": {"words": 12}},
+            symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
+            meanings=[meaning],
+        ),
     )
     match.reset_indexes()
     assert match.verify(model, target_sym, item) is None
@@ -451,14 +457,14 @@ def test_masked_match_non_l0_function_against_l0_donor(tmp_path):
     target_buf[0x221B] ^= 0x01
     target_bin.write_bytes(target_buf)
     match.reset_indexes()
-    assert "differ from sha256" in match.verify(model, target_sym, item)
+    assert "differ from sha256" in (match.verify(model, target_sym, item) or "")
 
     # Restore trailing bitmask, mutate one instruction in 12-word prefix -> rejected by mask
     target_buf[0x221B] ^= 0x01
     target_buf[0x220E] ^= 0x01
     target_bin.write_bytes(target_buf)
     match.reset_indexes()
-    assert "masked words" in match.verify(model, target_sym, item)
+    assert "masked words" in (match.verify(model, target_sym, item) or "")
 
 
 def test_shape_masked_bin_reader_and_non_l0_function(tmp_path):
@@ -520,16 +526,19 @@ def test_shape_masked_bin_reader_and_non_l0_function(tmp_path):
     target_sym = Symbol(key=SymbolKey("lite", "fn", 0x2200), meaning=meaning, evidence=[fn_item])
     meaning.symbols["donor"] = donor_sym
     meaning.symbols["lite"] = target_sym
-    fn_model = SimpleNamespace(
-        root=root,
-        layouts=layouts,
-        config={"match": {"words": 12}},
-        symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
-        meanings=[meaning],
+    fn_model = cast(
+        "Any",
+        SimpleNamespace(
+            root=root,
+            layouts=layouts,
+            config={"match": {"words": 12}},
+            symbols={donor_sym.key: donor_sym, target_sym.key: target_sym},
+            meanings=[meaning],
+        ),
     )
     match.reset_indexes()
     assert match.verify(fn_model, target_sym, fn_item) is None
 
     # Size override without sha256 -> rejected
     no_sha = {k: v for k, v in fn_item.items() if k != "sha256"}
-    assert "requires sha256" in match.verify(fn_model, target_sym, no_sha)
+    assert "requires sha256" in (match.verify(fn_model, target_sym, no_sha) or "")
