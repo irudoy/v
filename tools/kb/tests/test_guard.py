@@ -56,10 +56,12 @@ AGY_SETTINGS = {"kb-guard": {"PreToolUse": [{
 
 def make_repo(root, files=None):
     """A git working tree with the guard inputs and `files`, all tracked."""
+    hook_dir = Path(project.hook.__file__).resolve().parent
     defaults = {
         "tools/kb/config.toml": CONFIG,
         "tools/kb/projections.toml": PROJECTIONS,
         "tools/kb/hook.py": (project.hook.__file__,),
+        **{f"tools/kb/{p.name}": (str(p),) for p in sorted(hook_dir.glob("_hook_*.py"))},
         "tools/defs/build.py": "",
         "tools/guide.py": "",
         "defs/source.toml": "",

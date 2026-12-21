@@ -21,11 +21,19 @@ PACKAGE = "tools/kb/src/kb"
 # guard, and the instances, and the adapters of converted registries, by their
 # path in the package. They do not change the graph, so they are no compiler
 # inputs.
-NOT_COMPILER = frozenset({"answer.py", "checks.py", "cli.py", "convert.py", "guard.py",
+NOT_COMPILER = frozenset({"answer.py", "checks.py", "_checks_arch.py",
+                          "cli.py", "_cli_parser.py", "_cli_write.py",
+                          "convert.py", "guard.py",
                           "instance.py", "levels.py", "lock.py", "mcp.py", "passes.py", "project.py",
-                          "read.py", "refs.py", "spec.py", "write.py", "legacy_reservation.py",
+                          "read.py", "_read_format.py", "_read_graph.py", "_read_reports.py",
+                          "refs.py", "spec.py",
+                          "write.py", "_write_core.py", "_write_docs.py", "_write_helpers.py",
+                          "_write_links.py", "_write_merge.py",
+                          "legacy_reservation.py",
                           "architecture_projection.py", "ledger_projection.py", "history.py", "suggest.py",
                           "arithmetic.py", "research.py", "reader.py", "family.py", "publication.py",
+                          "adapters/_native_project.py",
+                          "adapters/_profiles_declare.py", "adapters/_profiles_render.py",
                           *(f"adapters/{adapter.__name__.rsplit('.', 1)[1]}.py"
                             for adapter in adapters.CONVERTED)})
 

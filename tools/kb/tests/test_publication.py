@@ -493,6 +493,8 @@ def test_native_sync_census_refusal_recovers_through_the_guarded_cli(tmp_path, m
     package = tmp_path / 'tools/kb/src/kb'
     shutil.copytree(Path(publication.__file__).parent, package, ignore=shutil.ignore_patterns('__pycache__'))
     shutil.copyfile(repo.ROOT / 'tools/kb/hook.py', tmp_path / 'tools/kb/hook.py')
+    for helper in (repo.ROOT / 'tools/kb').glob('_hook_*.py'):
+        shutil.copyfile(helper, tmp_path / 'tools/kb' / helper.name)
     environment = {**os.environ, 'PYTHONPATH': str(package.parent)}
     environment.pop('KB_GUARD', None)
     guard = project.hook.Guard(repo.ROOT)
