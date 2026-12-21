@@ -96,8 +96,9 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
   `tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) in the same
   commit/PR so `nulz studio` Plugin Manager offers the update cleanly.
-- Commit coherent single-subsystem changes locally on `master` without waiting
-  (explain cross-subsystem exceptions in the body; leave unrelated/other-session
+- Commit coherent single-subsystem changes locally on a feature branch for a
+  pull request into `master` (never commit directly to `master`; explain
+  cross-subsystem exceptions in the body; leave unrelated/other-session
   changes unstaged). Use Conventional Commits (`type(scope): concise
   present-tense English description`, details in body after blank line; no `!`,
   `BREAKING CHANGE`, or agent/tool/model/session attribution).
@@ -122,8 +123,6 @@ Permitted without separate confirmation:
   interval only after graph data/schema changes and run when due (force only on
   explicit request).
 - `nulz-org/vq` issue management under the Issues section.
-- Pushing reviewed local commits on `master` to `origin` (force push, history
-  rewrites, and other remote branches/tags require confirmation).
 
 ## Working conventions
 

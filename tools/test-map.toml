@@ -28,6 +28,7 @@ pytest = [
     "patches/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
+    "tools/sm2/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -45,6 +46,7 @@ pytest = [
     "patches/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
+    "tools/sm2/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -80,6 +82,7 @@ pytest = [
     "tools/hitachi_flasher/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
+    "tools/sm2/tests",
     "tools/tests",
 ]
 
@@ -87,6 +90,20 @@ pytest = [
 name = "hitachi_flasher tests"
 paths = ["tools/hitachi_flasher/tests/**"]
 pytest = ["tools/hitachi_flasher/tests"]
+
+[[subsystem]]
+name = "sm2"
+paths = ["tools/sm2/*.py"]
+pytest = [
+    "tools/hitachi_flasher/tests",
+    "tools/sm2/tests",
+    "tools/tests",
+]
+
+[[subsystem]]
+name = "sm2 tests"
+paths = ["tools/sm2/tests/**"]
+pytest = ["tools/sm2/tests"]
 
 [[subsystem]]
 name = "diagnostics"
@@ -147,6 +164,7 @@ pytest = [
     "patches/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
+    "tools/sm2/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -168,6 +186,7 @@ pytest = [
     "patches/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
+    "tools/sm2/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",
@@ -248,6 +267,7 @@ pytest = ["tools/tests"]
 name = "repository checks"
 paths = [
     "tools/changed_tests.py",
+    "tools/check_file_limits.py",
     "tools/check_projection_contract.py",
     "tools/run_checks.py",
     "tools/single_source.py",
@@ -301,6 +321,7 @@ pytest = [
     "patches/tests",
     "tools/diagnostics/tests",
     "tools/hitachi_flasher/tests",
+    "tools/sm2/tests",
     "tools/kb/tests",
     "tools/logs/tests",
     "tools/mapkit/tests",

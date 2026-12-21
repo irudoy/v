@@ -1,8 +1,8 @@
 #!/bin/sh
 set -eu
 
-tool_dir=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
-repo_root=$(CDPATH= cd -- "$tool_dir/../.." && pwd)
+tool_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+repo_root=$(CDPATH='' cd -- "$tool_dir/../.." && pwd)
 image_name=${VQ_SH_ELF_IMAGE:-vq-sh-elf-run:16.3}
 npkern_source=${VQ_NPKERN_SOURCE:-$repo_root/../../oss/npkern}
 expected_revision=d364011963c1da59a907ca291e1c0602977e9fd0
@@ -16,9 +16,9 @@ if [ ! -d "$npkern_source" ]; then
     exit 0
 fi
 
-npkern_source=$(CDPATH= cd -- "$npkern_source" && pwd)
+npkern_source=$(CDPATH='' cd -- "$npkern_source" && pwd)
 actual_root=$(git -C "$npkern_source" rev-parse --show-toplevel)
-actual_root=$(CDPATH= cd -- "$actual_root" && pwd)
+actual_root=$(CDPATH='' cd -- "$actual_root" && pwd)
 if [ "$actual_root" != "$npkern_source" ]; then
     echo "NPKERN_CAN_VERIFY status=FAIL reason=source_root_mismatch source=$npkern_source git_root=$actual_root" >&2
     exit 1
