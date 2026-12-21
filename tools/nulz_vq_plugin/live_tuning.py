@@ -9,16 +9,17 @@ from __future__ import annotations
 from bisect import bisect_right
 from dataclasses import dataclass
 import hashlib
+import math
 import queue
 import struct
 import threading
 import time
-from typing import TYPE_CHECKING, Any, Callable, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Callable, Mapping, Protocol, runtime_checkable
 
 from nulz.sdk import (
-    LiveSlotAllocation,
+    LiveAllocationItem,
+    LiveResourceUsage,
     LiveSyncState,
-    LiveTuningDirectScalarMeta,
     LiveTuningError,
     LiveTuningRomMeta,
     LiveTuningStateListener,
@@ -70,10 +71,115 @@ _SCALAR_CAPABILITIES = frozenset({"direct_scalar", "ms_limiter_shadow"})
 
 _DISCONNECTED = object()
 
+
+@dataclass(frozen=True)
+class VqDirectScalarMeta:
+    """VQ RamTune v1 direct scalar or MSCF limiter shadow descriptor."""
+
+    scalar_id: int
+    name: str
+    rom_addr: int | None
+    shadow_off: int
+    width: int
+    total_bytes: int
+    allowed_sub_offs: tuple[int, ...] = (0,)
+    reject_zero: bool = False
+    requires_mscf: bool = False
+
+
+@dataclass(frozen=True)
+class _VqSlotAllocation:
+    """Internal VQ RamTune v1 pool redirect slot state."""
+
+    slot: int
+    rom_addr: int
+    pool_off: int
+    length: int
+    flags: int
+    gen: int
+    table_name: str
+
+    def to_allocation_item(self) -> LiveAllocationItem:
+        return LiveAllocationItem(
+            item_id=f"slot:{self.slot}",
+            table_name=self.table_name,
+            rom_addr=self.rom_addr,
+            length=self.length,
+            state="active",
+            detail=f"slot #{self.slot}, pool +0x{self.pool_off:04X}",
+            protocol_meta={
+                "slot": self.slot,
+                "pool_off": self.pool_off,
+                "flags": self.flags,
+                "gen": self.gen,
+            },
+        )
+
+
+def _parse_vq_direct_scalars(
+    rom_meta: LiveTuningRomMeta | None,
+) -> tuple[VqDirectScalarMeta, ...]:
+    if rom_meta is None:
+        return ()
+    pm = getattr(rom_meta, "protocol_meta", None) or {}
+    raw_list = pm.get("direct_scalars") or ()
+    out: list[VqDirectScalarMeta] = []
+    for item in raw_list:
+        if isinstance(item, VqDirectScalarMeta):
+            out.append(item)
+            continue
+        if not isinstance(item, Mapping):
+            continue
+        rom_addr_raw = item.get("rom_addr")
+        width = int(item.get("width", 1))
+        total_raw = item.get("total_bytes")
+        allowed_raw = item.get("allowed_sub_offs")
+        out.append(
+            VqDirectScalarMeta(
+                scalar_id=int(item["scalar_id"]),
+                name=str(item.get("name", "")),
+                rom_addr=int(rom_addr_raw) if rom_addr_raw is not None else None,
+                shadow_off=int(item.get("shadow_off", 0)),
+                width=width,
+                total_bytes=int(total_raw) if total_raw is not None else width,
+                allowed_sub_offs=(
+                    tuple(int(off) for off in allowed_raw)
+                    if allowed_raw is not None
+                    else (0,)
+                ),
+                reject_zero=bool(item.get("reject_zero", False)),
+                requires_mscf=bool(item.get("requires_mscf", False)),
+            )
+        )
+    return tuple(out)
+
+
+def _table_vq_fields(
+    meta: LiveTuningTableMeta | None,
+) -> tuple[str, int | None, int | None, tuple[int, ...], str | None, int | None]:
+    if meta is None:
+        return ("flash_only", None, None, (), None, None)
+    pm = getattr(meta, "protocol_meta", None) or {}
+    ctx_sel = getattr(meta, "context_selector", None) or {}
+    cap = str(pm.get("capability") or ("flash_only" if not meta.is_live_tunable else meta.mode))
+    scalar_id_raw = pm.get("scalar_id")
+    sub_off_raw = pm.get("sub_off")
+    linked_raw = pm.get("linked_addresses") or ()
+    map_slot_raw = ctx_sel.get("active_map_slot")
+    return (
+        cap,
+        int(scalar_id_raw) if scalar_id_raw is not None else None,
+        int(sub_off_raw) if sub_off_raw is not None else None,
+        tuple(int(addr) for addr in linked_raw),
+        meta.axis_mono,
+        int(map_slot_raw) if map_slot_raw is not None else None,
+    )
+
+
 # Fallback direct-scalar layout for synthetic ROM definitions that omit
-# ``live_tuning.direct_scalars``; matches the vq_ramtune_v1 wire specification.
-_FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
-    0: LiveTuningDirectScalarMeta(
+# ``live_tuning.protocol_meta.direct_scalars``; matches the vq_ramtune_v1 wire specification.
+_FALLBACK_SCALAR_SPECS: dict[int, VqDirectScalarMeta] = {
+    0: VqDirectScalarMeta(
         scalar_id=0,
         name="maf_fuel_k_value",
         rom_addr=0x00009284,
@@ -84,7 +190,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=True,
         requires_mscf=False,
     ),
-    1: LiveTuningDirectScalarMeta(
+    1: VqDirectScalarMeta(
         scalar_id=1,
         name="maf_scaling_factor",
         rom_addr=0x00008A27,
@@ -95,7 +201,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=True,
         requires_mscf=False,
     ),
-    2: LiveTuningDirectScalarMeta(
+    2: VqDirectScalarMeta(
         scalar_id=2,
         name="base_fuel_schedule_reference",
         rom_addr=0x00009534,
@@ -106,7 +212,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=True,
         requires_mscf=False,
     ),
-    3: LiveTuningDirectScalarMeta(
+    3: VqDirectScalarMeta(
         scalar_id=3,
         name="injector_latency_14v",
         rom_addr=0x00008C9E,
@@ -117,7 +223,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    4: LiveTuningDirectScalarMeta(
+    4: VqDirectScalarMeta(
         scalar_id=4,
         name="injector_latency_voltage_slope",
         rom_addr=0x000084F6,
@@ -128,7 +234,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    5: LiveTuningDirectScalarMeta(
+    5: VqDirectScalarMeta(
         scalar_id=5,
         name="injector_min_pulse_precursor",
         rom_addr=0x000094E8,
@@ -139,7 +245,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    6: LiveTuningDirectScalarMeta(
+    6: VqDirectScalarMeta(
         scalar_id=6,
         name="injector_min_pulse_affine_floor",
         rom_addr=0x000091DA,
@@ -150,7 +256,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    7: LiveTuningDirectScalarMeta(
+    7: VqDirectScalarMeta(
         scalar_id=7,
         name="rev_limit_fuel_cut",
         rom_addr=None,
@@ -161,7 +267,7 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=True,
     ),
-    8: LiveTuningDirectScalarMeta(
+    8: VqDirectScalarMeta(
         scalar_id=8,
         name="rev_limit_throttle_cut",
         rom_addr=None,
@@ -174,8 +280,8 @@ _FALLBACK_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
     ),
 }
 
-_FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
-    0: LiveTuningDirectScalarMeta(
+_FALLBACK_1ME3B_SCALAR_SPECS: dict[int, VqDirectScalarMeta] = {
+    0: VqDirectScalarMeta(
         scalar_id=0,
         name="maf_fuel_k_value",
         rom_addr=0x00009170,
@@ -186,7 +292,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=True,
         requires_mscf=False,
     ),
-    1: LiveTuningDirectScalarMeta(
+    1: VqDirectScalarMeta(
         scalar_id=1,
         name="maf_scaling_factor",
         rom_addr=0x00008965,
@@ -197,7 +303,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=True,
         requires_mscf=False,
     ),
-    2: LiveTuningDirectScalarMeta(
+    2: VqDirectScalarMeta(
         scalar_id=2,
         name="base_fuel_schedule_reference",
         rom_addr=0x000094D4,
@@ -208,7 +314,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=True,
         requires_mscf=False,
     ),
-    3: LiveTuningDirectScalarMeta(
+    3: VqDirectScalarMeta(
         scalar_id=3,
         name="injector_latency_14v",
         rom_addr=0x00008B79,
@@ -219,7 +325,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    4: LiveTuningDirectScalarMeta(
+    4: VqDirectScalarMeta(
         scalar_id=4,
         name="injector_latency_voltage_slope",
         rom_addr=0x00008493,
@@ -230,7 +336,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    5: LiveTuningDirectScalarMeta(
+    5: VqDirectScalarMeta(
         scalar_id=5,
         name="injector_min_pulse_precursor",
         rom_addr=0x00009492,
@@ -241,7 +347,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    6: LiveTuningDirectScalarMeta(
+    6: VqDirectScalarMeta(
         scalar_id=6,
         name="injector_min_pulse_affine_floor",
         rom_addr=0x00009096,
@@ -252,7 +358,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=False,
     ),
-    7: LiveTuningDirectScalarMeta(
+    7: VqDirectScalarMeta(
         scalar_id=7,
         name="rev_limit_fuel_cut_caps",
         rom_addr=None,
@@ -263,7 +369,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=True,
     ),
-    8: LiveTuningDirectScalarMeta(
+    8: VqDirectScalarMeta(
         scalar_id=8,
         name="rev_limit_throttle_cut",
         rom_addr=None,
@@ -274,7 +380,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
         reject_zero=False,
         requires_mscf=True,
     ),
-    9: LiveTuningDirectScalarMeta(
+    9: VqDirectScalarMeta(
         scalar_id=9,
         name="rev_limit_fuel_cut_curves",
         rom_addr=None,
@@ -287,7 +393,7 @@ _FALLBACK_1ME3B_SCALAR_SPECS: dict[int, LiveTuningDirectScalarMeta] = {
     ),
 }
 
-_FALLBACK_SCALAR_SPECS_BY_ROM: dict[str, dict[int, LiveTuningDirectScalarMeta]] = {
+_FALLBACK_SCALAR_SPECS_BY_ROM: dict[str, dict[int, VqDirectScalarMeta]] = {
     "1ME3B": _FALLBACK_1ME3B_SCALAR_SPECS,
 }
 
@@ -1036,28 +1142,29 @@ class VqLiveTuningManager:
             session.definition, "live_tuning", None
         )
         self._rom_meta: LiveTuningRomMeta | None = rom_meta
+        pm: Mapping[str, Any] = (
+            getattr(rom_meta, "protocol_meta", None) or {}
+            if rom_meta is not None
+            else {}
+        )
+        self._rom_scalar_specs: dict[int, VqDirectScalarMeta] = {
+            spec.scalar_id: spec for spec in _parse_vq_direct_scalars(rom_meta)
+        }
         default_pool_base = _POOL_BASE_BY_ROM.get(
             self._rom_xmlid(), DEFAULT_POOL_BASE
         )
+        pm_pool_base = int(pm.get("pool_base") or 0)
         self._pool_base: int = (
             pool_base
             if pool_base is not None
-            else (
-                rom_meta.pool_base
-                if (rom_meta is not None and rom_meta.pool_base != 0)
-                else default_pool_base
-            )
+            else (pm_pool_base if pm_pool_base != 0 else default_pool_base)
         )
-        self._pool_size: int = rom_meta.pool_size if rom_meta is not None else 0
-        self._max_slots: int = (
-            rom_meta.max_slots if rom_meta is not None else ltp.MAX_SLOTS
+        self._pool_size: int = int(pm.get("pool_size") or 0)
+        self._max_slots: int = int(pm.get("max_slots") or ltp.MAX_SLOTS)
+        self._max_slot_length: int = int(
+            pm.get("max_slot_length") or ltp.MAX_SLOT_LENGTH
         )
-        self._max_slot_length: int = (
-            rom_meta.max_slot_length if rom_meta is not None else ltp.MAX_SLOT_LENGTH
-        )
-        self._staging_size: int = (
-            rom_meta.staging_size if rom_meta is not None else ltp.STAGING_SIZE
-        )
+        self._staging_size: int = int(pm.get("staging_size") or ltp.STAGING_SIZE)
         self._scalar_count: int = 0
         self._cap_flags: int = 0
 
@@ -1074,7 +1181,7 @@ class VqLiveTuningManager:
         self._seq8: int = 0
         self._seq7: int = 0
 
-        self._slots: dict[int, LiveSlotAllocation] = {}
+        self._slots: dict[int, _VqSlotAllocation] = {}
         self._slot_by_rom_addr: dict[int, int] = {}
         self._slot_gen_cache: dict[int, int] = {}
         self._cell_states: dict[int, LiveSyncState] = {}
@@ -1135,7 +1242,7 @@ class VqLiveTuningManager:
         return sum(alloc.length for alloc in self._slots.values())
 
     @property
-    def active_slots(self) -> tuple[LiveSlotAllocation, ...]:
+    def active_slots(self) -> tuple[_VqSlotAllocation, ...]:
         return tuple(self._slots[idx] for idx in sorted(self._slots))
 
     @property
@@ -1150,14 +1257,18 @@ class VqLiveTuningManager:
 
     def status(self) -> LiveTuningStatus:
         """Return an immutable snapshot of the current live-tuning state."""
+        allocations = tuple(a.to_allocation_item() for a in self.active_slots)
+        resources: tuple[LiveResourceUsage, ...] = (
+            LiveResourceUsage("Slots", len(self._slots), self._max_slots),
+            LiveResourceUsage("RAM Pool", self.pool_used, self._pool_size, "B"),
+        )
         return LiveTuningStatus(
             armed=self._armed,
             locked_keep_ram=self._locked_keep_ram,
             connected=self._connected,
             ram_diverged=self._ram_diverged,
-            active_slots=self.active_slots,
-            pool_used=self.pool_used,
-            pool_size=self._pool_size,
+            allocations=allocations,
+            resources=resources,
             last_error=self._last_error,
             fingerprint_hex=self.fingerprint_hex,
         )
@@ -1266,6 +1377,14 @@ class VqLiveTuningManager:
             meta: LiveTuningTableMeta = (
                 getattr(tbl, "live_tuning", None) or LiveTuningTableMeta()
             )
+            (
+                cap,
+                scalar_id,
+                sub_off,
+                linked_addresses,
+                axis_mono,
+                map_slot,
+            ) = _table_vq_fields(meta)
             prefer = tbl.bit_mask is None
             if getattr(tbl, "is_multi_segment_switch", False) and getattr(
                 tbl, "switch_regions", None
@@ -1276,13 +1395,13 @@ class VqLiveTuningManager:
                         byte_length=seg_len,
                         table_id=tbl.id,
                         table_name=tbl.name,
-                        capability=meta.capability,
-                        scalar_id=meta.scalar_id,
-                        sub_off=meta.sub_off,
-                        linked_addresses=meta.linked_addresses,
+                        capability=cap,
+                        scalar_id=scalar_id,
+                        sub_off=sub_off,
+                        linked_addresses=linked_addresses,
                         mirror_addresses=(),
-                        axis_mono=meta.axis_mono,
-                        map_slot=meta.map_slot,
+                        axis_mono=axis_mono,
+                        map_slot=map_slot,
                         element_width=1,
                     )
                     _register(reg, prefer=prefer)
@@ -1295,26 +1414,26 @@ class VqLiveTuningManager:
                     byte_length=tbl.byte_length,
                     table_id=tbl.id,
                     table_name=tbl.name,
-                    capability=meta.capability,
-                    scalar_id=meta.scalar_id,
-                    sub_off=meta.sub_off,
-                    linked_addresses=meta.linked_addresses,
+                    capability=cap,
+                    scalar_id=scalar_id,
+                    sub_off=sub_off,
+                    linked_addresses=linked_addresses,
                     mirror_addresses=mirrors,
-                    axis_mono=meta.axis_mono,
-                    map_slot=meta.map_slot,
+                    axis_mono=axis_mono,
+                    map_slot=map_slot,
                     element_width=tbl.element_width,
                 )
                 _register(reg, prefer=prefer)
                 if (
-                    meta.capability == "ms_limiter_shadow"
-                    and meta.scalar_id is not None
-                    and self._is_mscf_scalar_id(meta.scalar_id)
+                    cap == "ms_limiter_shadow"
+                    and scalar_id is not None
+                    and self._is_mscf_scalar_id(scalar_id)
                 ):
                     ms_offsets.update(range(base_addr, base_addr + tbl.byte_length))
-                    if meta.map_slot is not None and (
-                        (meta.scalar_id, meta.map_slot) not in ms_by_key or prefer
+                    if map_slot is not None and (
+                        (scalar_id, map_slot) not in ms_by_key or prefer
                     ):
-                        ms_by_key[(meta.scalar_id, meta.map_slot)] = reg
+                        ms_by_key[(scalar_id, map_slot)] = reg
 
             for ax in (tbl.x_axis, tbl.y_axis):
                 if (
@@ -1327,6 +1446,14 @@ class VqLiveTuningManager:
                 ax_meta: LiveTuningTableMeta = (
                     getattr(ax, "live_tuning", None) or LiveTuningTableMeta()
                 )
+                (
+                    ax_cap,
+                    ax_scalar_id,
+                    ax_sub_off,
+                    ax_linked,
+                    ax_mono,
+                    ax_map_slot,
+                ) = _table_vq_fields(ax_meta)
                 ax_addrs = ax.all_addresses
                 for ax_addr in ax_addrs:
                     ax_mirrors = tuple(a for a in ax_addrs if a != ax_addr)
@@ -1335,13 +1462,13 @@ class VqLiveTuningManager:
                         byte_length=ax.byte_length,
                         table_id=None,
                         table_name=ax.name,
-                        capability=ax_meta.capability,
-                        scalar_id=ax_meta.scalar_id,
-                        sub_off=ax_meta.sub_off,
-                        linked_addresses=ax_meta.linked_addresses,
+                        capability=ax_cap,
+                        scalar_id=ax_scalar_id,
+                        sub_off=ax_sub_off,
+                        linked_addresses=ax_linked,
                         mirror_addresses=ax_mirrors,
-                        axis_mono=ax_meta.axis_mono,
-                        map_slot=ax_meta.map_slot,
+                        axis_mono=ax_mono,
+                        map_slot=ax_map_slot,
                         element_width=ax.element_width or 1,
                     )
                     _register(ax_reg, prefer=False)
@@ -1367,21 +1494,20 @@ class VqLiveTuningManager:
         rom_id = getattr(self._session.definition, "rom_id", None)
         return str(getattr(rom_id, "xmlid", "") or "").upper()
 
-    def _fallback_scalar_specs(self) -> dict[int, LiveTuningDirectScalarMeta]:
+    def _fallback_scalar_specs(self) -> dict[int, VqDirectScalarMeta]:
         return _FALLBACK_SCALAR_SPECS_BY_ROM.get(
             self._rom_xmlid(), _FALLBACK_SCALAR_SPECS
         )
 
-    def _scalar_spec(self, scalar_id: int) -> LiveTuningDirectScalarMeta | None:
-        if self._rom_meta is not None:
-            found = self._rom_meta.scalar_by_id(scalar_id)
-            if found is not None:
-                return found
+    def _scalar_spec(self, scalar_id: int) -> VqDirectScalarMeta | None:
+        found = self._rom_scalar_specs.get(scalar_id)
+        if found is not None:
+            return found
         return self._fallback_scalar_specs().get(scalar_id)
 
-    def _all_scalar_specs(self) -> tuple[LiveTuningDirectScalarMeta, ...]:
-        if self._rom_meta is not None and self._rom_meta.direct_scalars:
-            return self._rom_meta.direct_scalars
+    def _all_scalar_specs(self) -> tuple[VqDirectScalarMeta, ...]:
+        if self._rom_scalar_specs:
+            return tuple(self._rom_scalar_specs.values())
         return tuple(self._fallback_scalar_specs().values())
 
     def _is_mscf_scalar_id(self, scalar_id: int) -> bool:
@@ -1391,7 +1517,8 @@ class VqLiveTuningManager:
         return scalar_id in (7, 8, 9)
 
     def _config_addr(self) -> int:
-        raw = getattr(self._rom_meta, "config_addr", None)
+        pm = getattr(self._rom_meta, "protocol_meta", None) or {}
+        raw = pm.get("config_addr")
         if isinstance(raw, int) and not isinstance(raw, bool) and raw > 0:
             return raw
         return _LTCF_CONFIG_ADDR_BY_ROM.get(self._rom_xmlid(), LTCF_CONFIG_ADDR)
@@ -1461,20 +1588,24 @@ class VqLiveTuningManager:
             self._fail_arm(f"LT_HELLO page 2 returned unexpected type {type(p2).__name__}")
             raise LiveTuningError(self._last_error)
 
+        pm = getattr(rom_meta, "protocol_meta", None) or {}
+        rom_pool_size = int(pm.get("pool_size") or 0)
+        rom_max_slots = int(pm.get("max_slots") or ltp.MAX_SLOTS)
+
         if p0.protocol_version != ltp.PROTOCOL_VERSION:
             self._fail_arm(
                 f"Unsupported ECU live-tuning protocol version {p0.protocol_version} "
                 f"(expected {ltp.PROTOCOL_VERSION})."
             )
             raise LiveTuningError(self._last_error)
-        if p0.pool_size < 4 or (p0.pool_size & 3) != 0 or p0.pool_size > rom_meta.pool_size:
+        if p0.pool_size < 4 or (p0.pool_size & 3) != 0 or p0.pool_size > rom_pool_size:
             self._fail_arm(
-                f"Invalid ECU pool_size {p0.pool_size} (ROM definition allows up to {rom_meta.pool_size})."
+                f"Invalid ECU pool_size {p0.pool_size} (ROM definition allows up to {rom_pool_size})."
             )
             raise LiveTuningError(self._last_error)
-        if not (1 <= p2.max_slots <= min(ltp.MAX_SLOTS, rom_meta.max_slots)):
+        if not (1 <= p2.max_slots <= min(ltp.MAX_SLOTS, rom_max_slots)):
             self._fail_arm(
-                f"Invalid ECU max_slots {p2.max_slots} (ROM definition allows 1..{rom_meta.max_slots})."
+                f"Invalid ECU max_slots {p2.max_slots} (ROM definition allows 1..{rom_max_slots})."
             )
             raise LiveTuningError(self._last_error)
         if p1.build_fingerprint == 0:
@@ -1550,11 +1681,11 @@ class VqLiveTuningManager:
         self._last_error = reason
         self._notify_state_listeners()
 
-    def reconnect_sync(self) -> tuple[LiveSlotAllocation, ...]:
+    def reconnect_sync(self) -> LiveTuningStatus:
         """Query ECU redirect table (region 3) plus scalar shadows and rebuild local state."""
         ltp = self._ltp
         raw_slots = self._provider.discover_slots()
-        slots: dict[int, LiveSlotAllocation] = {}
+        slots: dict[int, _VqSlotAllocation] = {}
         by_rom: dict[int, int] = {}
         for slot, rom_addr, ram_addr, length, flags, gen in raw_slots:
             self._slot_gen_cache[slot] = gen
@@ -1576,7 +1707,7 @@ class VqLiveTuningManager:
                 )
             reg = self._region_by_rom_addr.get(rom_addr)
             table_name = reg.table_name if reg is not None else f"0x{rom_addr:05X}"
-            alloc = LiveSlotAllocation(
+            alloc = _VqSlotAllocation(
                 slot=slot,
                 rom_addr=rom_addr,
                 pool_off=pool_off,
@@ -1699,7 +1830,7 @@ class VqLiveTuningManager:
         if diverged:
             self._last_error = "Reconnected ECU RAM differs from current working ROM."
         self._notify_state_listeners()
-        return self.active_slots
+        return self.status()
 
     def disarm(
         self,
@@ -1834,6 +1965,40 @@ class VqLiveTuningManager:
         self._recompute_ram_diverged()
         self._notify_state_listeners()
         return self.status()
+
+    def unmap_item(self, item_id: str) -> LiveTuningStatus:
+        """Unmap an allocation by vendor-neutral ``item_id`` (``slot:<N>``)."""
+        raw = str(item_id).strip()
+        if raw.startswith("slot:"):
+            raw = raw[5:]
+        try:
+            slot = int(raw)
+        except ValueError as exc:
+            raise LiveTuningError(f"Invalid allocation item_id {item_id!r}.") from exc
+        return self.unmap_slot(slot)
+
+    def required_telemetry_semantics(self) -> frozenset[str]:
+        """Return semantic telemetry roles needed for live context tracking."""
+        return frozenset({"active_map_slot"})
+
+    def on_telemetry_context(self, values: Mapping[str, Any]) -> None:
+        """Update active Map Switching slot from vendor-neutral telemetry context."""
+        if "active_map_slot" not in values:
+            return
+        raw = values.get("active_map_slot")
+        if raw is None or isinstance(raw, bool):
+            self.on_active_map_slot_changed(None)
+            return
+        try:
+            fval = float(raw)
+        except (TypeError, ValueError):
+            self.on_active_map_slot_changed(None)
+            return
+        if not math.isfinite(fval):
+            self.on_active_map_slot_changed(None)
+            return
+        slot = int(round(fval))
+        self.on_active_map_slot_changed(slot if 0 <= slot <= 4 else None)
 
     def on_bus_disconnect(self) -> None:
         """Fail-closed handler when the CAN bus disconnects."""
@@ -2057,7 +2222,7 @@ class VqLiveTuningManager:
         spans = [(alloc.pool_off, alloc.length) for alloc in self._slots.values()]
         return self._find_pool_span_in(spans, length)
 
-    def _ensure_mapped(self, reg: _OwnedRegion) -> tuple[LiveSlotAllocation, bool]:
+    def _ensure_mapped(self, reg: _OwnedRegion) -> tuple[_VqSlotAllocation, bool]:
         """Return ``(allocation, newly_mapped)`` for a pool-backed region."""
         ltp = self._ltp
         existing_slot = self._slot_by_rom_addr.get(reg.rom_addr)
@@ -2105,7 +2270,7 @@ class VqLiveTuningManager:
 
         next_gen = (self._slot_gen_cache.get(slot, 0) + 1) & 0xFF
         self._slot_gen_cache[slot] = next_gen
-        alloc = LiveSlotAllocation(
+        alloc = _VqSlotAllocation(
             slot=slot,
             rom_addr=reg.rom_addr,
             pool_off=pool_off,
@@ -2548,7 +2713,7 @@ class VqLiveTuningManager:
                 )
             next_gen = (alloc.gen + 1) & 0xFF
             self._slot_gen_cache[alloc.slot] = next_gen
-            alloc = LiveSlotAllocation(
+            alloc = _VqSlotAllocation(
                 slot=alloc.slot,
                 rom_addr=alloc.rom_addr,
                 pool_off=new_off,
@@ -2607,7 +2772,7 @@ class VqLiveTuningManager:
     def _write_pool_offsets(
         self,
         owner: _OwnedRegion,
-        alloc: LiveSlotAllocation,
+        alloc: _VqSlotAllocation,
         rel_offsets: list[int],
     ) -> None:
         ltp = self._ltp
@@ -2636,7 +2801,7 @@ class VqLiveTuningManager:
                     )
                 next_gen = (alloc.gen + 1) & 0xFF
                 self._slot_gen_cache[alloc.slot] = next_gen
-                alloc = LiveSlotAllocation(
+                alloc = _VqSlotAllocation(
                     slot=alloc.slot,
                     rom_addr=alloc.rom_addr,
                     pool_off=new_off,
