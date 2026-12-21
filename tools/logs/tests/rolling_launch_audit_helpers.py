@@ -1,14 +1,13 @@
 """Shared fixtures and simulation helpers for Rolling Launch hold audit tests."""
 
 import contextlib
-from dataclasses import replace
 import io
+from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
 from patches import launch_control as model
 from tools.logs import rolling_launch_audit as audit
-
 
 SLOT = model.Slot(rolling_ki=3)
 MODEL_CALIBRATION = replace(

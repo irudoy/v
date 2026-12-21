@@ -1,10 +1,9 @@
 """Bind both MAF ADC word inputs, unsigned shifts, and word stores to stock."""
 
 import pytest
-
-from kb import compile, derive, repo, sh2
 from kb.model import SymbolKey
 
+from kb import compile, derive, repo, sh2
 
 SLICES = (
     (

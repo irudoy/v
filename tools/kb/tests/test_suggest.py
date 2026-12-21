@@ -1,9 +1,9 @@
 from unittest.mock import Mock
 
 import pytest
+from kb.repo import KbError
 
 from kb import suggest
-from kb.repo import KbError
 
 
 def test_a_unique_dominant_block_guides_unplaced_members_without_changing_them():

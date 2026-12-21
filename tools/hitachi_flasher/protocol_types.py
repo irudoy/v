@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
 import hashlib
 import logging
 import os
-from pathlib import Path
 import tempfile
-from typing import Callable, Literal
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Literal
 
 from tools.hitachi_flasher.crypto import (
     CAL_END,

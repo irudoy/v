@@ -1,13 +1,12 @@
 """Patch-only orchestration, dependency boundaries and literal-consumer fixtures."""
 
 import importlib
-from pathlib import Path
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -28,9 +28,9 @@ The address profiles state the same facts of the other layouts with the
 helpers of this module.
 """
 
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-import tomllib
 
 from kb.values import hexed
 

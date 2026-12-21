@@ -2,20 +2,19 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import os
-from pathlib import Path
 import re
 import sys
 import tomllib
-from typing import Iterable
+from collections.abc import Iterable
+from dataclasses import dataclass
+from pathlib import Path
 
 _DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
 if _DIAG_DIR not in sys.path:
     sys.path.insert(0, _DIAG_DIR)
 
-from catalog import CatalogError, REFS  # noqa: E402
-
+from catalog import REFS, CatalogError  # noqa: E402
 
 DEFAULT_PACK = REFS / "nissan-esm-2007-g35-sedan" / "source_pack.toml"
 DATASET_ID = "nissan-esm-2007-g35-sedan-v1"
@@ -334,7 +333,6 @@ UNIT_ATOMS = {
     "°ca",
     "°f",
     "°",
-    "°",
 }
 NAME_CONTINUATIONS = {
     "ANCE",
@@ -423,50 +421,50 @@ ECU_LABEL_ALIASES = (
 
 TABLE_COLUMN_PATTERNS = {
     "data_monitor": (
-        ("name", re.compile(r"\b(?:MONITORED ITEM|MONITOR ITEM|DISPLAY ITEM)\b", re.I)),
-        ("unit", re.compile(r"\bUNIT\b", re.I)),
+        ("name", re.compile(r"\b(?:MONITORED ITEM|MONITOR ITEM|DISPLAY ITEM)\b", re.IGNORECASE)),
+        ("unit", re.compile(r"\bUNIT\b", re.IGNORECASE)),
         (
             "description",
             re.compile(
                 r"\b(?:DESCRIPTION|CONTENTS|DISPLAY CONTENT|VEHICLE STATUS)\b",
-                re.I,
+                re.IGNORECASE,
             ),
         ),
-        ("conditions", re.compile(r"\bCONDITION\b", re.I)),
+        ("conditions", re.compile(r"\bCONDITION\b", re.IGNORECASE)),
         (
             "remarks",
             re.compile(
                 r"\b(?:REMARKS|REFERENCE VALUE(?:\s+IN)?|SPECIFICATION)\b",
-                re.I,
+                re.IGNORECASE,
             ),
         ),
     ),
     "active_test": (
-        ("name", re.compile(r"\bTEST ITEM\b", re.I)),
+        ("name", re.compile(r"\bTEST ITEM\b", re.IGNORECASE)),
         (
             "conditions",
             re.compile(
                 r"\b(?:CONDITION|OPERATION(?: ITEM)?|CONTROL SIGNAL)\b",
-                re.I,
+                re.IGNORECASE,
             ),
         ),
         (
             "description",
-            re.compile(r"\b(?:JUDGEMENT|DESCRIPTION|REMARKS)\b", re.I),
+            re.compile(r"\b(?:JUDGEMENT|DESCRIPTION|REMARKS)\b", re.IGNORECASE),
         ),
-        ("usage", re.compile(r"\bCHECK ITEM(?:\s+\(REMEDY\))?\b", re.I)),
+        ("usage", re.compile(r"\bCHECK ITEM(?:\s+\(REMEDY\))?\b", re.IGNORECASE)),
     ),
     "work_support": (
         (
             "name",
             re.compile(
                 r"\b(?:DTC WORK SUPPORT ITEM|WORK ITEM|MONITOR ITEM)\b",
-                re.I,
+                re.IGNORECASE,
             ),
         ),
-        ("conditions", re.compile(r"\bCONDITION\b", re.I)),
-        ("description", re.compile(r"\bDESCRIPTION\b", re.I)),
-        ("usage", re.compile(r"\b(?:CHECK ITEM|USAGE)\b", re.I)),
+        ("conditions", re.compile(r"\bCONDITION\b", re.IGNORECASE)),
+        ("description", re.compile(r"\bDESCRIPTION\b", re.IGNORECASE)),
+        ("usage", re.compile(r"\b(?:CHECK ITEM|USAGE)\b", re.IGNORECASE)),
     ),
 }
 

@@ -2,18 +2,15 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import hashlib
 import struct
+from dataclasses import replace
 
 import pytest
 
-from patches import apply_live_tuning
+from patches import apply_live_tuning, live_tuning_assembly, live_tuning_compose, rom_checksums
 from patches import live_tuning as lt
-from patches import live_tuning_assembly
-from patches import live_tuning_compose
 from patches import live_tuning_layout as lt_layout
-from patches import rom_checksums
 from tools.logs import live_tuning_protocol as proto
 
 

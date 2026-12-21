@@ -22,12 +22,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
-
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 if str(TOOL_DIR) not in sys.path:
@@ -39,8 +38,6 @@ if str(ROOT) not in sys.path:
 
 import verify_can_telemetry
 import verify_map_switching as base_verifier
-from elf_storage_layout import ELFStorageError, require_separate_storage
-
 from _verify_live_tuning_1me3b_asm import (
     HCAN_INIT_SENTINEL,
     LT_1ME3B_HELPERS_ASM,
@@ -60,8 +57,8 @@ from _verify_live_tuning_1me3b_asm import (
     STUB_WARMI_PR,
     STUB_WARMI_SP,
     VerificationError,
-    _assert_unstubbed_regions_intact,
     _assemble_stub,
+    _assert_unstubbed_regions_intact,
     _install_stubs,
     require_no_hcan_reg_movl,
 )
@@ -78,12 +75,14 @@ from _verify_live_tuning_1me3b_checks import (
     _sim_memory_args,
     _verify_branch_outcomes,
 )
+from elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import live_tuning_assembly
-from patches import live_tuning_compose
-from patches import live_tuning_layout
-from patches import map_switching_assembly
-
+from patches import (
+    live_tuning_assembly,
+    live_tuning_compose,
+    live_tuning_layout,
+    map_switching_assembly,
+)
 
 HARNESS_SOURCE = TOOL_DIR / "live_tuning_1me3b_harness.c"
 MIN_INSTRUCTION_COVERAGE = 0.99

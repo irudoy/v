@@ -5,10 +5,9 @@ for exact JK08A Live Tuning (`LTCF` v1).
 
 from __future__ import annotations
 
-from pathlib import Path
 import sys
 import tomllib
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -16,7 +15,6 @@ if str(ROOT) not in sys.path:
 
 from patches import live_tuning_layout as layout_model
 from patches import map_switching_assembly as common
-
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("live-tuning-payloads.toml")
 ME3B_PAYLOADS = Path(__file__).with_name("live-tuning-1me3b-payloads.toml")

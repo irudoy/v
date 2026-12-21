@@ -1,12 +1,12 @@
 """Exact-input completion records for coupled compatibility projections."""
 
-from contextlib import contextmanager
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import sys
 import tempfile
+from contextlib import contextmanager
+from dataclasses import dataclass
+from pathlib import Path
 
 import kb
 from kb import repo
@@ -58,7 +58,7 @@ class Captured:
                 if name not in destinations or data is None:
                     continue
                 relative = Path(destinations[name])
-                if relative.is_absolute() or ".." in relative.parts or relative == Path("."):
+                if relative.is_absolute() or ".." in relative.parts or relative == Path():
                     raise repo.KbError(
                         f"invalid captured input destination {name}: {relative}", code=6
                     )

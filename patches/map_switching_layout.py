@@ -10,10 +10,10 @@ a ROM image.
 
 from __future__ import annotations
 
-from functools import lru_cache
-from pathlib import Path
 import sys
 import tomllib
+from functools import cache, lru_cache
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -23,36 +23,42 @@ from patches import map_switching_cruise_free as cruise_free_model
 from patches import map_switching_eeprom as eeprom_model
 from patches._map_switching_layout_image import (
     _validate_image_contract,
-    _validate_source_image as _validate_source_image_impl,
     erased_rom,
-    materialize_calibration_copies as _materialize_calibration_copies_impl,
     validate_assembled_blob,
-    validate_compatible_image as _validate_compatible_image_impl,
-    validate_image as _validate_image_impl,
 )
+from patches._map_switching_layout_image import (
+    _validate_source_image as _validate_source_image_impl,
+)
+from patches._map_switching_layout_image import (
+    materialize_calibration_copies as _materialize_calibration_copies_impl,
+)
+from patches._map_switching_layout_image import (
+    validate_compatible_image as _validate_compatible_image_impl,
+)
+from patches._map_switching_layout_image import validate_image as _validate_image_impl
 from patches._map_switching_layout_types import (
-    AddressRange,
-    Anchor,
-    AssemblyUnit,
     COMPATIBLE_CALIBRATION_END,
     COMPATIBLE_CALIBRATION_START,
     COMPATIBLE_IDENTITY_END,
     COMPATIBLE_IDENTITY_START,
     COMPATIBLE_PROTECTED_RANGES,
+    DEFAULT_MANIFEST,
+    FUSED_IGNITION_VARIANTS,
+    IGNITION_STATE_FAMILY_KEYS,
+    IGNITION_STATE_VARIANTS,
+    STORAGE_BYTES,
+    VQ37_VARIANTS,
+    AddressRange,
+    Anchor,
+    AssemblyUnit,
     CodeRegion,
     CruiseFreeLayout,
-    DEFAULT_MANIFEST,
     EepromPersistenceLayout,
-    FUSED_IGNITION_VARIANTS,
     Family,
     FeedbackLayout,
     Hook,
-    IGNITION_STATE_FAMILY_KEYS,
-    IGNITION_STATE_VARIANTS,
     Layout,
     RamLayout,
-    STORAGE_BYTES,
-    VQ37_VARIANTS,
     _require_keys,
     _unique,
     compatible_protected_ranges,
@@ -61,29 +67,29 @@ from patches._map_switching_layout_validate import validate_structure
 from tools.mapkit import rom as romkit
 
 __all__ = [
-    "AddressRange",
-    "Anchor",
-    "AssemblyUnit",
     "COMPATIBLE_CALIBRATION_END",
     "COMPATIBLE_CALIBRATION_START",
     "COMPATIBLE_IDENTITY_END",
     "COMPATIBLE_IDENTITY_START",
     "COMPATIBLE_PROTECTED_RANGES",
+    "DEFAULT_MANIFEST",
+    "FUSED_IGNITION_VARIANTS",
+    "IGNITION_STATE_FAMILY_KEYS",
+    "IGNITION_STATE_VARIANTS",
+    "ROOT",
+    "STORAGE_BYTES",
+    "VQ37_VARIANTS",
+    "AddressRange",
+    "Anchor",
+    "AssemblyUnit",
     "CodeRegion",
     "CruiseFreeLayout",
-    "DEFAULT_MANIFEST",
     "EepromPersistenceLayout",
-    "FUSED_IGNITION_VARIANTS",
     "Family",
     "FeedbackLayout",
     "Hook",
-    "IGNITION_STATE_FAMILY_KEYS",
-    "IGNITION_STATE_VARIANTS",
     "Layout",
-    "ROOT",
     "RamLayout",
-    "STORAGE_BYTES",
-    "VQ37_VARIANTS",
     "compatible_protected_ranges",
     "cruise_free_model",
     "eeprom_model",
@@ -106,7 +112,7 @@ def load_layout(path=DEFAULT_MANIFEST):
     return _load_layout_cached(path.resolve(), st.st_mtime_ns, st.st_size)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_layout_cached(path, _mtime_ns, _size):
     with path.open("rb") as source:
         raw = tomllib.load(source)

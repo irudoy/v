@@ -1,9 +1,9 @@
 """Verification checks and merge-registry helpers for L0 exports."""
 
 import csv
-from dataclasses import dataclass
 import json
 import tomllib
+from dataclasses import dataclass
 
 from kb import repo
 

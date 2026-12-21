@@ -15,10 +15,10 @@ software units; the audit does not prove any physical unit.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from pathlib import Path
 import statistics
 import sys
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:

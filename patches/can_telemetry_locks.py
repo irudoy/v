@@ -11,23 +11,20 @@ these values in the layout text and keeps every other byte of the file.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
 import hashlib
-from pathlib import Path
 import re
 import sys
 import tempfile
 import tomllib
-
+from dataclasses import dataclass, replace
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
+from patches import can_telemetry_compose, can_telemetry_layout
 from patches import map_switching_assembly as common
-
 
 ZERO_SHA256 = "0" * 64
 COMPOSITION_FIELD = "expected_composition_sha256"

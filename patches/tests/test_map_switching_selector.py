@@ -1,9 +1,8 @@
 import importlib.util
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from patches import map_switching_layout
-
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "patches" / "map_switching_selector.py"

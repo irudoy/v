@@ -4,16 +4,15 @@
 from __future__ import annotations
 
 import copy
-from dataclasses import dataclass
-from functools import lru_cache
 import hashlib
-from pathlib import Path
 import re
 import tomllib
+from dataclasses import dataclass
+from functools import cache, lru_cache
+from pathlib import Path
 
 from tools.mapkit import native_targets
 from tools.mapkit import rom as romkit
-
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "defs" / "registries" / "vq37-native-fuel-cut.toml"
@@ -143,7 +142,7 @@ def load_registry(path=DEFAULT_REGISTRY):
     return dict(_load_registry_cached(path.resolve(), st.st_mtime_ns, st.st_size))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_registry_cached(path, _mtime_ns, _size):
     try:
         with path.open("rb") as source:

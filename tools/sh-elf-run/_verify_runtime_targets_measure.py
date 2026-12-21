@@ -6,14 +6,14 @@ import os
 
 import verify_can_telemetry as can_verifier
 import verify_map_switching as base_verifier
-from elf_storage_layout import ELFStorageError, require_separate_storage
-
 from _verify_runtime_targets_fixture import (
     DUAL_BANK_MMIO_BASE,
     POP_PR_RETURN_STUB,
     VerificationError,
     _simulator_env,
 )
+from elf_storage_layout import ELFStorageError, require_separate_storage
+
 from patches import map_switching_assembly
 
 

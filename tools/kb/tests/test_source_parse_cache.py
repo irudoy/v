@@ -1,8 +1,8 @@
 """Source reuse must preserve independent data and observe every new input."""
 
+import tomllib
 from decimal import Decimal
 from pathlib import Path
-import tomllib
 from unittest import mock
 
 import pytest

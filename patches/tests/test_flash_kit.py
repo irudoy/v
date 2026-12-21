@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
-from types import SimpleNamespace
 import zipfile
+from types import SimpleNamespace
 
 import pytest
 

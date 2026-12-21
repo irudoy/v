@@ -1,8 +1,8 @@
 import contextlib
-from dataclasses import replace
 import io
-from pathlib import Path
 import unittest
+from dataclasses import replace
+from pathlib import Path
 from unittest import mock
 
 from patches import launch_control as model
@@ -153,7 +153,7 @@ class HoldAuditTest(unittest.TestCase):
         }
         page = audit.DynamicPage.of(legacy_profile)
         self.assertEqual(page.field, "telemetry_page_configuration")
-        values = {name: 7 for name in (*audit.TELEMETRY_SOURCES, *audit.HOLD_SOURCES)}
+        values = dict.fromkeys((*audit.TELEMETRY_SOURCES, *audit.HOLD_SOURCES), 7)
         expected = {
             0: set(),
             1: LAUNCH_LAW[0][1],
@@ -378,24 +378,22 @@ class CurrentRunTest(unittest.TestCase):
                 *model.encode_state(
                     replace(
                         model.RuntimeState(),
-                        **{
-                            "phase": model.Phase.ACTIVE,
-                            "branch": model.Branch.ROLLING,
-                            "run_ticks": 3,
-                            "target_speed": 500,
-                            "selected_target": 500,
-                            "law_output": 700,
-                            "torque_fraction": 700,
-                            "applied_trim": 20,
-                            "active_max_trim": 20,
-                            "stock_command": 90,
-                            "effective_command": 110,
-                            "applied_efficiency": 824,
-                            "actuation_ready": True,
-                            "cut_fraction": model.cut_fraction(700, 824),
-                            "input_status": 7,
-                            "accepted_button": model.BUTTON_CANCEL,
-                        },
+                        phase=model.Phase.ACTIVE,
+                        branch=model.Branch.ROLLING,
+                        run_ticks=3,
+                        target_speed=500,
+                        selected_target=500,
+                        law_output=700,
+                        torque_fraction=700,
+                        applied_trim=20,
+                        active_max_trim=20,
+                        stock_command=90,
+                        effective_command=110,
+                        applied_efficiency=824,
+                        actuation_ready=True,
+                        cut_fraction=model.cut_fraction(700, 824),
+                        input_status=7,
+                        accepted_button=model.BUTTON_CANCEL,
                     ),
                     model.SparkCutState(),
                 )

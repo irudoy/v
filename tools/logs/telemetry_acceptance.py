@@ -4,24 +4,23 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter, defaultdict
-from dataclasses import asdict, replace
 import hashlib
 import json
 import math
-from pathlib import Path
 import struct
 import sys
+from collections import Counter, defaultdict
+from dataclasses import asdict, replace
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import telemetry_recording as recording
-from tools.logs.telemetry_model import BASE_TICK_SECONDS, DashboardModel, FrameRecord
 from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit, trc_to_mlg
+from tools.logs import telemetry_recording as recording
 from tools.logs.map_selection_audit import MapSelectionAudit
-
+from tools.logs.telemetry_model import BASE_TICK_SECONDS, DashboardModel, FrameRecord
 
 EXAMPLE_LIMIT = 8
 COUNTERS = ("snapshot_overrun_count", "tx_abort_count")
@@ -144,11 +143,8 @@ class Pairing:
                 expected = model.raw.get(name)
             actual = self.columns[name][index]
             if self.bootstrapping and (
-                expected is None
-                and math.isfinite(actual)
-                or name == "schema_verified"
-                and expected is False
-                and actual == 1
+                (expected is None and math.isfinite(actual))
+                or (name == "schema_verified" and expected is False and actual == 1)
             ):
                 missing.add(name)
                 continue

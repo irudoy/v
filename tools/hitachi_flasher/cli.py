@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-from pathlib import Path
 import sys
 import time
-from typing import Callable, Sequence
+from collections.abc import Callable, Sequence
+from pathlib import Path
 
 from tools.hitachi_flasher.isotp import (
     DEFAULT_RX_ID,
@@ -75,7 +75,7 @@ def _make_progress_printer(
                 flush=True,
             )
             if pct == 100:
-                print("", file=sys.stderr)
+                print(file=sys.stderr)
 
     return _cb
 

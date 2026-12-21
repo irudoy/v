@@ -1,8 +1,8 @@
 """Serialize the JK08A ledger projections and curated aliases from native owners."""
 
-from collections import defaultdict
 import csv
 import io
+from collections import defaultdict
 
 from kb import compile, match, repo, store, tokens, vocab
 from kb.adapters import curated, ledgers

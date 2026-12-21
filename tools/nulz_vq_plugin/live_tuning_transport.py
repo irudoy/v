@@ -9,13 +9,13 @@ import time
 from typing import Any
 
 from .live_tuning_types import (
+    _DEFAULT_UNLOCK_MODE_UNLOCK,
+    _DISCONNECTED,
     DEFAULT_MAX_RETRIES,
     DEFAULT_TIMEOUT_S,
     LiveTuningProtocolError,
     LiveTuningTimeoutError,
     LiveTuningTransportError,
-    _DEFAULT_UNLOCK_MODE_UNLOCK,
-    _DISCONNECTED,
     _import_live_tuning_protocol,
     default_session_key_for_fingerprint,
 )

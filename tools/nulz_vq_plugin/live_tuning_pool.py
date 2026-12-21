@@ -7,12 +7,12 @@ import sys
 from nulz.sdk import LiveSyncState, LiveTuningError
 
 from .live_tuning_types import (
-    _OwnedRegion,
     _POOL_CAPABILITIES,
-    _VqSlotAllocation,
     _coalesce_runs,
+    _OwnedRegion,
     _status_name,
     _status_or_none,
+    _VqSlotAllocation,
 )
 
 _NULZ_ENV_REFS = (

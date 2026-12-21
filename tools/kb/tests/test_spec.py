@@ -2,12 +2,12 @@
 
 import argparse
 import contextlib
-from dataclasses import dataclass, field
 import io
-from pathlib import Path
 import re
 import tempfile
 import unittest
+from dataclasses import dataclass, field
+from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from kb import cli, mcp, project, repo, spec

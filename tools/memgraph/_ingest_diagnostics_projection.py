@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 import json
 import os
 import sys
+from collections import defaultdict
 from typing import Any
 
 _MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))

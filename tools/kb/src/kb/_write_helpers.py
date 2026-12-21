@@ -1,9 +1,9 @@
 """Constants, parsing, link/source joining, and ledger selection helpers for `kb.write`."""
 
 import copy
-from pathlib import Path
 import re
 import tomllib
+from pathlib import Path
 
 from kb import checks, ledger_projection, match, refs, repo, store, tokens, vocab
 from kb.repo import KbError
@@ -222,8 +222,10 @@ def renamed(value, others, kind, target, key=None):
             and inner.group("name") in others
             and (
                 inner.group("kind") == kind
-                or inner.group("kind") is None
-                and vocab.GENERATED_NAME.fullmatch(inner.group("name"))
+                or (
+                    inner.group("kind") is None
+                    and vocab.GENERATED_NAME.fullmatch(inner.group("name"))
+                )
             )
         ):
             count += 1

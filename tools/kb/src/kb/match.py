@@ -29,21 +29,21 @@ the L0 files it indexes, the image, the census plan, and the sources of this
 module and of the derivations.
 """
 
-from array import array
 import ast
 import bisect
-from collections import Counter, defaultdict
 import collections.abc
+import gc
+import hashlib
+import json
+import tomllib
+import weakref
+from array import array
+from collections import Counter, defaultdict
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import lru_cache
-import gc
-import hashlib
-import json
 from pathlib import Path
-import tomllib
-import weakref
 
 from kb import derive, evidence_ref, l0, l0_store, repo, sh2, sites, store, vocab
 from kb.model import SymbolKey
@@ -191,7 +191,7 @@ class _OwnerMap(collections.abc.Mapping):
     the same function collapse into half-open intervals [start, end).
     """
 
-    __slots__ = ("_starts", "_ends", "_funcs", "_len")
+    __slots__ = ("_ends", "_funcs", "_len", "_starts")
 
     def __init__(self, pairs):
         starts = array("I")

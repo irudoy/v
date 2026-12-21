@@ -9,7 +9,8 @@ hierarchy (``TransportError``, ``TransportTimeoutError``,
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 import nulz_gsusb as _gs
 from nulz_gsusb import (
@@ -78,9 +79,9 @@ from nulz_gsusb import (
 from nulz_gsusb.usb_utils import claim_usb_interface as _claim_usb_interface
 
 from tools.hitachi_flasher.isotp import (
-    CanFrame,
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
+    CanFrame,
     TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
@@ -456,8 +457,6 @@ __all__: Sequence[str] = (
     "CAN_ERR_FLAG",
     "CAN_RTR_FLAG",
     "CAN_SFF_MASK",
-    "CandleLightIsoTpInfo",
-    "CandleLightIsoTpTransport",
     "GS_CAN_FEATURE_BATCH_RX",
     "GS_CAN_FEATURE_PAD_PKTS_TO_MAX_PKT_SIZE",
     "GS_CAN_MODE_HW_TIMESTAMP",
@@ -475,8 +474,8 @@ __all__: Sequence[str] = (
     "GS_ISOTP_CMD_SEND_ONLY",
     "GS_ISOTP_ERR_BAD_ARG",
     "GS_ISOTP_ERR_BAD_FRAME",
-    "GS_ISOTP_ERR_CAN_TX",
     "GS_ISOTP_ERR_CANCELLED",
+    "GS_ISOTP_ERR_CAN_TX",
     "GS_ISOTP_ERR_N_BS_TIMEOUT",
     "GS_ISOTP_ERR_N_CR_TIMEOUT",
     "GS_ISOTP_ERR_OVERFLOW",
@@ -504,9 +503,11 @@ __all__: Sequence[str] = (
     "GS_USB_ENDPOINT_OUT",
     "GS_USB_NONE_ECHO_ID",
     "GS_USB_VID_PIDS",
-    "NativeGsUsbBus",
     "USB_REQ_VENDOR_IFACE_IN",
     "USB_REQ_VENDOR_IFACE_OUT",
+    "CandleLightIsoTpInfo",
+    "CandleLightIsoTpTransport",
+    "NativeGsUsbBus",
     "UsbDeviceLike",
     "compute_gs_usb_bittiming",
     "ensure_pyusb_libusb_backend",

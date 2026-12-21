@@ -1,8 +1,7 @@
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from patches import jk08a_checksums as checksums
-
 
 ROOT = Path(__file__).resolve().parents[2]
 STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"

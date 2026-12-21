@@ -1,8 +1,8 @@
 """Rendering and projection helpers for `kb.adapters.profiles`."""
 
-from collections import defaultdict
 import csv
 import io
+from collections import defaultdict
 
 from kb import match, repo, store
 from kb.adapters import telemetry

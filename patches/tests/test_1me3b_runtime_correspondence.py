@@ -1,11 +1,9 @@
 import csv
-from pathlib import Path
 import re
+from pathlib import Path
 
-from patches import can_telemetry_profile
-from patches import rom_address_profiles
+from patches import can_telemetry_profile, rom_address_profiles
 from tools.mapkit import vq37_native_fuel_cut
-
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "patches" / "1me3b-runtime-correspondence.csv"

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+from patches import live_tuning as live_tuning_patch
 from patches import (
-    live_tuning as live_tuning_patch,
     map_switching_layout,
     runtime_targets,
 )

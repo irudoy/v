@@ -11,10 +11,9 @@ for 2 s, exceeds its time limit, or meets a gap in the samples is discarded.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import math
-from typing import Iterable, Sequence
-
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
 
 DROP_KMH = 2.0
 STALL_SECONDS = 2.0
@@ -41,7 +40,7 @@ def make_speed_run(
     name: str | None = None,
     arm_below_kmh: float | None = None,
     max_seconds: float | None = None,
-) -> "SpeedRun":
+) -> SpeedRun:
     """Construct a SpeedRun for an arbitrary ``from_kmh < to_kmh`` interval."""
     start = float(from_kmh)
     end = float(to_kmh)
@@ -95,7 +94,7 @@ class SpeedRun:
         self._peak = None
         self._peak_at = None
 
-    def clone(self) -> "SpeedRun":
+    def clone(self) -> SpeedRun:
         """Return a fast copy of run state for replay checkpoints."""
         copy_obj = SpeedRun.__new__(SpeedRun)
         copy_obj.name = self.name
@@ -193,7 +192,7 @@ class AccelerationTimer:
             runs.append(item)
         self.runs: tuple[SpeedRun, ...] = tuple(runs)
 
-    def clone(self) -> "AccelerationTimer":
+    def clone(self) -> AccelerationTimer:
         """Return a fast copy of all run states for replay checkpoints."""
         copy_obj = AccelerationTimer.__new__(AccelerationTimer)
         copy_obj.runs = tuple(run.clone() for run in self.runs)

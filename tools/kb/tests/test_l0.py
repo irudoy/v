@@ -1,14 +1,15 @@
 import csv
 import hashlib
 import io
-from pathlib import Path
 import shutil
 import tempfile
 import tomllib
 import unittest
+from pathlib import Path
+
+from kb.repo import KbError
 
 from kb import l0, repo
-from kb.repo import KbError
 
 _IMG = bytearray(b"\x00\x09" * 0x100)
 _IMG[0x100:0x104] = bytes.fromhex("910e430b")  # mov.w @(0x120),r1; jsr @r3

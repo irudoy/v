@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from contextlib import contextmanager
 import hashlib
 import logging
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable, Iterator
 
 from tools.hitachi_flasher.crypto import verify_ram_kernel_image
 from tools.hitachi_flasher.eep_kernel_payload import (

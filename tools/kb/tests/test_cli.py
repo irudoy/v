@@ -1,14 +1,15 @@
-from argparse import Namespace
 import contextlib
 import io
 import json
 import unittest
+from argparse import Namespace
 from unittest import mock
 
-from kb import cli, repo
 from kb.answer import Answer
 from kb.refs import Ref
 from kb.repo import KbError
+
+from kb import cli, repo
 
 
 class LocationTest(unittest.TestCase):

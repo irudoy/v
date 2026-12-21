@@ -1,11 +1,10 @@
 """Bind both MAF coordinates, word interpolation, and delay-slot publication."""
 
 import pytest
+from kb.model import SymbolKey
 
 from kb import compile, derive, repo, sh2
 from tools.kb.tests.stock_corruption import slice_byte_ids, slice_byte_samples
-from kb.model import SymbolKey
-
 
 CURVE_ONE = (
     211,

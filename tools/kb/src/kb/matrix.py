@@ -16,8 +16,8 @@ specification that names no file refuses the rendering. The facts live in the
 feature files of `kb/`; the section only shows them.
 """
 
-from collections import Counter, defaultdict
 import os
+from collections import Counter, defaultdict
 from pathlib import Path
 
 from kb import repo

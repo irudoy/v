@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import bisect
-from pathlib import Path
 import statistics
+from pathlib import Path
 
 from tools.logs.tcm_shift_capture import (
     BINDING_FRAMES,

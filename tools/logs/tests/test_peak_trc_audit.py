@@ -1,13 +1,12 @@
-from pathlib import Path
 import tempfile
 import tracemalloc
 import unittest
 import warnings
+from pathlib import Path
 
 import pytest
 
 from tools.logs import peak_trc_audit
-
 
 TRACE = """;$FILEVERSION=1.1
 ;$STARTTIME=46250.0
@@ -197,14 +196,16 @@ class PeakTrcAuditTest(unittest.TestCase):
             (TRACE + cut + "\n" + CUT_ROWS[1], 10),
         )
         for text, line in cases:
-            with self.subTest(line=line, text=text[-60:]):
-                with self.assertRaisesRegex(
+            with (
+                self.subTest(line=line, text=text[-60:]),
+                self.assertRaisesRegex(
                     peak_trc_audit.TraceError, rf"capture.trc:{line}: unsupported TRC row"
-                ):
-                    peak_trc_audit.load_trace(self.write(text.encode("ascii")))
+                ),
+            ):
+                peak_trc_audit.load_trace(self.write(text.encode("ascii")))
 
     def test_a_trace_of_only_a_cut_row_has_no_frames(self):
-        path = self.write((TRACE.split("     1)")[0] + CUT_ROWS[0]).encode("ascii"))
+        path = self.write((TRACE.split("     1)", maxsplit=1)[0] + CUT_ROWS[0]).encode("ascii"))
         with self.assertWarns(peak_trc_audit.IncompleteTailWarning):
             with self.assertRaisesRegex(peak_trc_audit.TraceError, "no supported CAN frames"):
                 peak_trc_audit.load_trace(path)
@@ -217,7 +218,7 @@ class PeakTrcAuditTest(unittest.TestCase):
                 f"{number:7d}) {number * 0.1:12.1f}  Rx         0160  8  00 01 02 03 04 05 06 07\n"
                 for number in range(1, count + 1)
             )
-            path = self.write((TRACE.split("     1)")[0] + rows).encode("ascii"))
+            path = self.write((TRACE.split("     1)", maxsplit=1)[0] + rows).encode("ascii"))
             tracemalloc.start()
             try:
                 frames = sum(1 for _record in peak_trc_audit.iter_records(path))

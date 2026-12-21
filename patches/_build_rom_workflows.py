@@ -2,38 +2,39 @@
 
 from __future__ import annotations
 
-from dataclasses import asdict, replace
 import json
-from pathlib import Path
 import sys
+from dataclasses import asdict, replace
+from pathlib import Path
 
-from patches import apply_map_switching
-from patches import can_telemetry
-from patches import can_telemetry_profile
-from patches import launch_control
-from patches import live_tuning
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import rom_checksums
-from patches import rotational_idle
-from patches import runtime_targets
+from patches import (
+    apply_map_switching,
+    can_telemetry,
+    can_telemetry_profile,
+    launch_control,
+    live_tuning,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    rom_checksums,
+    rotational_idle,
+    runtime_targets,
+)
 from patches._build_rom_types import (
     AUTO_ROM,
-    BuildError,
     MANIFEST_SCHEMA_VERSION,
     PROFILE_SCHEMA_VERSION,
-    Profile,
     RUNTIME_MAGIC_HEADERS,
     SUPPORTED_ROMS,
     TOOL_NAME,
+    BuildError,
+    Profile,
     _component_offsets,
     _default_live_tuning_for_scope,
     _validate_preservation,
     md5,
     sha256,
 )
-from tools import rom_homology
-from tools import rom_supersessions
+from tools import rom_homology, rom_supersessions
 from tools.hitachi_flasher import crypto as flasher_crypto
 
 

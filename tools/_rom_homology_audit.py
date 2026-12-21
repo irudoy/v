@@ -2,17 +2,16 @@
 
 from __future__ import annotations
 
-from array import array
-from collections import Counter
 import csv
-from dataclasses import dataclass
-from functools import reduce
 import io
-from operator import xor
-from pathlib import Path
 import re
 import sys
-
+from array import array
+from collections import Counter
+from dataclasses import dataclass
+from functools import reduce
+from operator import xor
+from pathlib import Path
 
 STAGE_ACTIVE = "active"
 STAGE_PARKED = "parked"

@@ -32,25 +32,23 @@ The output is one `key = value` line per figure in TOML syntax.
 from __future__ import annotations
 
 import argparse
-from dataclasses import fields, replace
 import itertools
 import math
-from pathlib import Path
 import statistics
 import sys
+from dataclasses import fields, replace
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry
-from tools.logs import mlg_relation_audit
-from tools.logs import peak_trc_audit
+from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit
 from tools.logs.telemetry_model import (
     BASE_TICK_SECONDS,
+    RPM_PER_COUNT,
     DashboardModel,
     FrameRecord,
-    RPM_PER_COUNT,
 )
 from tools.logs.torque_scale_capture import (
     ACTUAL_TORQUE_ID,
@@ -71,7 +69,6 @@ from tools.logs.torque_scale_capture import (
     COUPLING_RANGE,
     FIT_HALF_SECONDS,
     FULL_PEDAL_APP1,
-    G,
     LOCKED_GEAR,
     LOCKED_MIN_SPEED_KMH,
     LOCKED_RATIO_TOLERANCE,
@@ -94,6 +91,7 @@ from tools.logs.torque_scale_capture import (
     VEHICLE_BOX,
     BaseTerm,
     Capture,
+    G,
     Point,
     Sample,
     Vehicle,

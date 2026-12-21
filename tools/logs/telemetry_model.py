@@ -2,17 +2,19 @@
 
 from __future__ import annotations
 
+import time
 from collections import deque
 from pathlib import Path
-import time
 
-from tools.logs.acceleration import AccelerationTimer
-from tools.logs.selected_map import MAP_COUNT, MapTracker
 from tools.logs import can_telemetry, can_telemetry_schema
 from tools.logs import telemetry_def as stock
+from tools.logs.acceleration import AccelerationTimer
+from tools.logs.selected_map import MAP_COUNT, MapTracker
 from tools.logs.telemetry_model_demo import DemoGenerator
 from tools.logs.telemetry_model_records import _DashboardRecordsMixin
 from tools.logs.telemetry_model_support import (
+    _INJECTION_KEYS,
+    _STOCK_FIELD_KEYS,
     ASCD_BUTTON_CODES,
     ASCD_BUTTON_ID,
     BASE_TICK_SECONDS,
@@ -45,8 +47,6 @@ from tools.logs.telemetry_model_support import (
     FrameRecord,
     LiveStats,
     SnapshotRecord,
-    _INJECTION_KEYS,
-    _STOCK_FIELD_KEYS,
     _finite,
     _packed_display,
     _set_bits,

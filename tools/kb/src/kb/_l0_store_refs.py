@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import csv
-from pathlib import Path
 import struct
-from typing import Iterable, Iterator
+from collections.abc import Iterable, Iterator
+from pathlib import Path
 
 from kb import repo, sh2
 from kb._l0_store_ranges import (
@@ -14,9 +14,9 @@ from kb._l0_store_ranges import (
     ROM_HI,
     L0StoreError,
     Reference,
-    _RangeIndex,
     _opcode_tables,
     _parse_addr,
+    _RangeIndex,
     _step_at,
     _synthesized_ref,
     _validate_ranges_bounds,

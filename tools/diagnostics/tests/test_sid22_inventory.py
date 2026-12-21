@@ -1,6 +1,6 @@
+import hashlib
 from collections import Counter
 from dataclasses import replace
-import hashlib
 
 import pytest
 

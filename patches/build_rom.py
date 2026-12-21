@@ -21,33 +21,32 @@ expose those transfer stages for an explicit local workflow.
 from __future__ import annotations
 
 import argparse
-from pathlib import Path
 import sys
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_can_telemetry
-from patches import apply_launch_control
-from patches import apply_live_tuning
-from patches import apply_map_switching
-from patches import apply_rotational_idle
-from patches import can_telemetry
-from patches import can_telemetry_profile
-from patches import launch_control
-from patches import live_tuning
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import rom_checksums
-from patches import rotational_idle
-from patches import runtime_targets
+from patches import (
+    apply_can_telemetry,
+    apply_launch_control,
+    apply_live_tuning,
+    apply_map_switching,
+    apply_rotational_idle,
+    can_telemetry,
+    can_telemetry_profile,
+    launch_control,
+    live_tuning,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    rom_checksums,
+    rotational_idle,
+    runtime_targets,
+)
 from patches._build_rom_profile import load_profile, parse_profile, profile_text
 from patches._build_rom_types import (
     AUTO_ROM,
-    BuildError,
-    BuildResult,
     CANONICAL_ROM,
     DISABLED_PROFILE_NAME,
     LAUNCH_CONTROL_INTEGER_KEYS,
@@ -61,19 +60,21 @@ from patches._build_rom_types import (
     PROFILE_OPTIONAL_ROOT_KEYS,
     PROFILE_REQUIRED_ROOT_KEYS,
     PROFILE_SCHEMA_VERSION,
-    Profile,
     ROM_SERIES,
     ROTATIONAL_IDLE_INTEGER_KEYS,
     ROTATIONAL_IDLE_PROFILE_KEYS,
     ROTATIONAL_IDLE_SLOT_KEYS,
     RUNTIME_MAGIC_HEADERS,
     SUPPORTED_ROMS,
-    SeriesContext,
     TELEMETRY_PROFILE_KEYS,
     TOOL_NAME,
     TRIM_AXIS_ADDRESS,
     TRIM_POINTS,
     TRIM_TABLE_ADDRESS,
+    BuildError,
+    BuildResult,
+    Profile,
+    SeriesContext,
     _component_offsets,
     _component_ranges,
     _default_live_tuning_for_scope,
@@ -110,8 +111,6 @@ from patches._build_rom_workflows import (
 
 __all__ = [
     "AUTO_ROM",
-    "BuildError",
-    "BuildResult",
     "CANONICAL_ROM",
     "DISABLED_PROFILE_NAME",
     "LAUNCH_CONTROL_INTEGER_KEYS",
@@ -125,7 +124,6 @@ __all__ = [
     "PROFILE_OPTIONAL_ROOT_KEYS",
     "PROFILE_REQUIRED_ROOT_KEYS",
     "PROFILE_SCHEMA_VERSION",
-    "Profile",
     "ROM_SERIES",
     "ROOT",
     "ROTATIONAL_IDLE_INTEGER_KEYS",
@@ -133,12 +131,15 @@ __all__ = [
     "ROTATIONAL_IDLE_SLOT_KEYS",
     "RUNTIME_MAGIC_HEADERS",
     "SUPPORTED_ROMS",
-    "SeriesContext",
     "TELEMETRY_PROFILE_KEYS",
     "TOOL_NAME",
     "TRIM_AXIS_ADDRESS",
     "TRIM_POINTS",
     "TRIM_TABLE_ADDRESS",
+    "BuildError",
+    "BuildResult",
+    "Profile",
+    "SeriesContext",
     "apply_can_telemetry",
     "apply_launch_control",
     "apply_live_tuning",

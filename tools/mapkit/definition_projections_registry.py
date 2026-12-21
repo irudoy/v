@@ -3,15 +3,14 @@
 from __future__ import annotations
 
 import csv
-from dataclasses import dataclass
-from functools import lru_cache
 import hashlib
-from pathlib import Path
 import re
 import tomllib
+from dataclasses import dataclass
+from functools import cache, lru_cache
+from pathlib import Path
 
 from tools.mapkit import rom as romkit
-
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "defs" / "definition-projections.toml"
@@ -121,7 +120,7 @@ def _read_addresses(path):
     return _read_addresses_cached(path.resolve(), st.st_mtime_ns, st.st_size)
 
 
-@lru_cache(maxsize=None)
+@cache
 def _read_addresses_cached(path, _mtime_ns, _size):
     try:
         with path.open(newline="", encoding="utf-8") as source:
@@ -232,7 +231,7 @@ def _parse_projection(target, row, path):
     address_name = row["addresses"]
     if (
         not isinstance(address_name, str)
-        or Path(address_name).parent not in (Path("."), Path("registries"))
+        or Path(address_name).parent not in (Path(), Path("registries"))
         or not address_name.endswith(".csv")
     ):
         raise DefinitionProjectionError(
@@ -271,7 +270,7 @@ def _parse_projection(target, row, path):
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_registry_document(path, _mtime_ns, _size):
     try:
         with path.open("rb") as source:

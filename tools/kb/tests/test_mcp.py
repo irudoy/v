@@ -2,17 +2,18 @@ import contextlib
 import io
 import json
 import os
-from pathlib import Path
 import py_compile
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
-from kb import cli, mcp, repo
 from kb.answer import Answer
+
+from kb import cli, mcp, repo
 from tools.kb.tests.test_sites import synthetic_root
 
 # Commands that change state or serve, and so are no MCP read tools.

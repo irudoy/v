@@ -16,14 +16,13 @@ that executable-verification gap.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
-
+from dataclasses import dataclass
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 HARNESS = TOOL_DIR / "npkern_can_harness.c"

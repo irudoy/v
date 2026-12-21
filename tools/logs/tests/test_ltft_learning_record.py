@@ -1,6 +1,6 @@
-from pathlib import Path
 import tomllib
 import unittest
+from pathlib import Path
 
 import pytest
 
@@ -8,7 +8,6 @@ pytestmark = pytest.mark.hardware_record
 
 from tools.logs import ltft_publication_audit as audit
 from tools.mapkit import rom as romkit
-
 
 ROOT = Path(__file__).resolve().parents[3]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"

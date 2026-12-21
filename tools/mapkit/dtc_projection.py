@@ -24,13 +24,12 @@ from __future__ import annotations
 import argparse
 import csv
 import io
-from dataclasses import dataclass
-from pathlib import Path
 import re
 import struct
 import sys
 import tomllib
-
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -379,7 +378,7 @@ def main(argv=None):
     )
     mode.add_argument("--write", action="store_true", help="rewrite the tracked target registries")
     args = parser.parse_args(argv)
-    target_roms = args.roms if args.roms else list(projected_roms())
+    target_roms = args.roms or list(projected_roms())
 
     source_rows = read_registry(SOURCE_ROM)
     source = romkit.load(SOURCE_ROM).data

@@ -1,7 +1,7 @@
 """Fields, architecture, L0/census checks, and audit helpers for `kb.checks`."""
 
-from collections import defaultdict
 import hashlib
+from collections import defaultdict
 from pathlib import Path
 
 from kb import match, repo, research, store, vocab
@@ -643,7 +643,8 @@ def code_check(model):
 
 def check_l0(root=repo.ROOT, only=None):
     """The `l0` check over every L0-backed layout, forbidding `l0/<layout>/` on non-L0 layouts."""
-    from kb import ghidra_preparation as preparation, l0, lock
+    from kb import ghidra_preparation as preparation
+    from kb import l0, lock
 
     known = repo.layouts(root)
     l0_known = {layout_id for layout_id, info in known.items() if repo.has_l0(info)}

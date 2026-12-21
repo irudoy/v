@@ -3,10 +3,9 @@
 from itertools import product
 
 import pytest
-
-from kb import checks, compile, levels, match, repo, sh2, sites, store
 from kb.model import SymbolKey
 
+from kb import checks, compile, levels, match, repo, sh2, sites, store
 
 ADDRESS = 0xFFFF157F
 IMAGES = ("JK00A", "JK03A", "JK03B", "JK08A")

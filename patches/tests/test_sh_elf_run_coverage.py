@@ -1,14 +1,13 @@
 import importlib.util
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from patches import map_switching_assembly as assembly_model
 from patches import map_switching_layout as layout_model
 from patches import runtime_targets
-
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE_PATH = ROOT / "tools/sh-elf-run/verify_map_switching.py"
@@ -793,16 +792,14 @@ class ShElfRunCoverageTest(unittest.TestCase):
             with (
                 patch.object(VERIFIER, "install_stock_return_stubs", overlap),
                 self.subTest(pc=hex(pc)),
+                self.assertRaisesRegex(VERIFIER.VerificationError, "throttle-cluster simulator"),
             ):
-                with self.assertRaisesRegex(
-                    VERIFIER.VerificationError, "throttle-cluster simulator"
-                ):
-                    VERIFIER.build_dynamic_fixture(
-                        SimpleNamespace(data=before),
-                        layout,
-                        {},
-                        throttle_reconstruction=reconstructed,
-                    )
+                VERIFIER.build_dynamic_fixture(
+                    SimpleNamespace(data=before),
+                    layout,
+                    {},
+                    throttle_reconstruction=reconstructed,
+                )
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))
     def test_throttle_cluster_trace_requires_both_successors_and_real_delay_slots(self):
@@ -1177,7 +1174,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                         Path("source.c"),
                         Path("rom.o"),
                         [Path("invoke.o")],
-                        Path("."),
+                        Path(),
                         "semantic marker",
                     )
                 command.assert_not_called()
@@ -1193,7 +1190,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
         with patch.object(VERIFIER, "run_command") as command:
             with self.assertRaisesRegex(VERIFIER.VerificationError, "map ROM control pool differs"):
                 VERIFIER.build_and_run_dynamic_harness(
-                    changed, Path("."), parsed_by_unit=parsed, composed_image=image, layout=layout
+                    changed, Path(), parsed_by_unit=parsed, composed_image=image, layout=layout
                 )
             command.assert_not_called()
 
@@ -1240,7 +1237,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                         RUNTIME_VERIFIER.VerificationError, "lacks its measured coverage terminal"
                     ):
                         RUNTIME_VERIFIER._run_harnesses(
-                            target, b"fixture", Path("."), map_parsed={}, composed_image=b"fixture"
+                            target, b"fixture", Path(), map_parsed={}, composed_image=b"fixture"
                         )
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))

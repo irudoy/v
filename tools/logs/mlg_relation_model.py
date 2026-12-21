@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import math
-from pathlib import Path
 import statistics
 import struct
+from dataclasses import dataclass
+from pathlib import Path
 
 from tools.logs import mlvlg
 from tools.logs import telemetry_recording as recording

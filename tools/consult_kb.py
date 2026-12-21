@@ -21,17 +21,16 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from pathlib import Path
 import re
 import sqlite3
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools._consult_kb_parsers import (
-    C3P_ENC_TABLE,
     _ATWS_RE,
     _C3P_ENC_INV,
     _CID_RE,
@@ -39,6 +38,7 @@ from tools._consult_kb_parsers import (
     _PARAM_TOKEN_RE,
     _SUPPORT_EXPR_RE,
     _UNIT_CODE_RE,
+    C3P_ENC_TABLE,
     _strip_xml_prolog,
     decode_c3p_enc,
     encode_c3p_enc,
@@ -466,9 +466,9 @@ def main(argv: list[str] | None = None) -> int:
             _emit_rows(rows, args.json)
         elif args.cmd == "did":
             raw_did = args.did.strip()
-            if raw_did.lower().startswith("0x"):
-                did_dec = int(raw_did, 16)
-            elif len(raw_did) == 4 and all(c in "0123456789abcdefABCDEF" for c in raw_did):
+            if raw_did.lower().startswith("0x") or (
+                len(raw_did) == 4 and all(c in "0123456789abcdefABCDEF" for c in raw_did)
+            ):
                 did_dec = int(raw_did, 16)
             else:
                 did_dec = int(raw_did, 10)

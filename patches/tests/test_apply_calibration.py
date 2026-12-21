@@ -1,26 +1,28 @@
 """Calibration applies only over a fresh stock build with the extracted settings."""
 
-from dataclasses import replace
-from functools import lru_cache
 import json
+from dataclasses import replace
+from functools import cache, lru_cache
 
 import pytest
 
-from patches import apply_calibration
-from patches import build_rom
-from patches import calibration_file
-from patches import extract_calibration
+from patches import (
+    apply_calibration,
+    build_rom,
+    calibration_file,
+    extract_calibration,
+    rom_checksums,
+    runtime_targets,
+)
 from patches import launch_control as rolling_launch
-from patches import rom_checksums
-from patches import runtime_targets
 
 
-@lru_cache(maxsize=None)
+@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@lru_cache(maxsize=None)
+@cache
 def built(rom, profile=None):
     return build_rom.build_image(
         target(rom).stock_image.data, profile=profile, source_name=f"{rom} stock"

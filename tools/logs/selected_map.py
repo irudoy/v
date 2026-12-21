@@ -28,7 +28,6 @@ from tools.logs.can_telemetry import (
     tick_step,
 )
 
-
 MAP_COUNT = 5
 BUTTON_RELEASED = 0x20
 BUTTON_SET = 0x08
@@ -83,7 +82,7 @@ class MapTracker:
         self._phase_since = None
         self._first_pulse = None
 
-    def clone(self) -> "MapTracker":
+    def clone(self) -> MapTracker:
         """Return a fast shallow-equivalent copy of tracker state for replay checkpoints."""
         copy_obj = MapTracker.__new__(MapTracker)
         copy_obj.on_selection = self.on_selection

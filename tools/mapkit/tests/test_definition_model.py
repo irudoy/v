@@ -1,16 +1,15 @@
 import json
-from pathlib import Path
 import tomllib
 import unittest
+from pathlib import Path
 
 from tools.mapkit import (
     build_rom_defs,
     definition_model,
-    launch_control as launch_projection,
     presentation,
     presentation_audit,
 )
-
+from tools.mapkit import launch_control as launch_projection
 
 ROOT = Path(__file__).resolve().parents[3]
 DTC_CATEGORY = "Diagnostics / DTC"

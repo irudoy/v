@@ -2,8 +2,7 @@
 
 import pytest
 
-from tools.romviz import architecture
-from tools.romviz import model
+from tools.romviz import architecture, model
 
 
 @pytest.fixture(scope="session")

@@ -10,13 +10,12 @@ refresh E after editing F with patches/refresh_launch_control.py.
 
 from __future__ import annotations
 
+import struct
 from copy import deepcopy
 from dataclasses import dataclass
-import struct
 
 from patches import launch_control as contract
 from patches import launch_control_layout
-
 
 STATIONARY_ENABLE_MASK_OFFSET = 0x05
 ROLLING_ENABLE_MASK_OFFSET = 0x06

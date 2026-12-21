@@ -6,10 +6,7 @@ import re
 
 import verify_map_switching as base_verifier
 
-from patches import launch_control_layout
-from patches import map_switching_assembly
-from patches import map_switching_layout
-
+from patches import launch_control_layout, map_switching_assembly, map_switching_layout
 
 CAN_COVERAGE_UNITS = ("wrappers", "control", "ecu_control", "capture", "completion")
 CAPTURE_MEASURED_REGIONS = (
@@ -295,18 +292,17 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                     outcomes.update(((pc, target), (pc, pc + 2)))
                 elif mnemonic == "bra":
                     direct_targets[pc] = target
+                elif target == config_entry:
+                    call_targets[pc] = target
+                    config_calls.add(pc)
+                elif (
+                    target in capture_callees
+                    or _in_measured_region(target, layout)
+                    or target in parsed.labels.values()
+                ):
+                    call_targets[pc] = target
                 else:
-                    if target == config_entry:
-                        call_targets[pc] = target
-                        config_calls.add(pc)
-                    elif (
-                        target in capture_callees
-                        or _in_measured_region(target, layout)
-                        or target in parsed.labels.values()
-                    ):
-                        call_targets[pc] = target
-                    else:
-                        raise VerificationError(f"unsupported CAN BSR target at {pc:#010x}")
+                    raise VerificationError(f"unsupported CAN BSR target at {pc:#010x}")
             if mnemonic in {"jsr", "rts", "bra", "bsr", "rte"}:
                 slots.add(pc + 2)
             if mnemonic == "jsr":
@@ -441,11 +437,7 @@ def require_wrapper_coverage(records, fixture, layout, parsed_by_unit, invoke_wo
                 raise VerificationError(f"CAN exception return leaves frame at {pc:#010x}")
             frames.pop()
             returned.add(isr_entry)
-        elif word == 0x002B and pc not in instructions and frames:
-            raise VerificationError(
-                f"unsupported transfer in active CAN wrapper frame at {pc:#010x}"
-            )
-        elif (
+        elif (word == 0x002B and pc not in instructions and frames) or (
             frames
             and pc not in tail_targets
             and (word & 0xFF00 == 0xC300 or word & 0xF0FF in {0x0003, 0x0023, 0x402B})

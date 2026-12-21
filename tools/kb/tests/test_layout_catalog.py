@@ -1,15 +1,15 @@
 """Bounded source-coverage and candidate-channel contracts."""
 
+import tomllib
 from copy import deepcopy
 from types import SimpleNamespace
-import tomllib
 
 import pytest
+from kb.match import Candidate, Search
+from kb.model import Entity, SymbolKey, Target
+from kb.repo import KbError
 
 from kb import catalog, cli, mcp, store, suggest
-from kb.model import Entity, SymbolKey, Target
-from kb.match import Candidate, Search
-from kb.repo import KbError
 
 
 def row(name, concept="", vendor="ecutek"):

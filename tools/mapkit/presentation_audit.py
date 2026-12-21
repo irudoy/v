@@ -4,21 +4,19 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
-from dataclasses import dataclass
 import json
-from pathlib import Path
 import re
 import sys
 import tomllib
-
+from collections import Counter
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import map_switching_layout
-
 
 DEFAULT_SOURCE = ROOT / "defs" / "JK08A.overrides.toml"
 ADDRESS_IN_NAME = re.compile(r"\(0x[0-9A-Fa-f]+\)")

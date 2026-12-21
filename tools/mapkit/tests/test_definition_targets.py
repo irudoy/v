@@ -1,11 +1,10 @@
 import csv
-from pathlib import Path
 import tempfile
 import tomllib
 import unittest
+from pathlib import Path
 
 from tools.mapkit import definition_targets
-
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"

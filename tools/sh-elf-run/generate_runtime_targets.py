@@ -4,13 +4,12 @@
 from __future__ import annotations
 
 import argparse
-from concurrent.futures import ProcessPoolExecutor
-from dataclasses import replace
 import os
-from pathlib import Path
 import sys
 import tempfile
-
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import replace
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 ROOT = TOOL_DIR.parents[1]
@@ -20,7 +19,6 @@ for item in (TOOL_DIR, ROOT):
 
 import verify_eep_kernel
 import verify_map_switching
-
 from _generate_runtime_targets_locks import (
     TELEMETRY_UPDATE_COMMAND,
     _assemble,
@@ -34,23 +32,26 @@ from _generate_runtime_targets_locks import (
     update_rotational_idle,
     update_telemetry,
 )
-from patches import can_telemetry_assembly
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
-from patches import can_telemetry_locks
-from patches import map_switching_assembly
-from patches import map_switching_compose
-from patches import map_switching_layout
-from patches import launch_control_assembly
-from patches import launch_control_compose
-from patches import launch_control_layout
-from patches import live_tuning_assembly
-from patches import live_tuning_compose
-from patches import live_tuning_layout
-from patches import rotational_idle_assembly
-from patches import rotational_idle_compose
-from patches import rotational_idle_layout
-from patches import runtime_targets
+
+from patches import (
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+    can_telemetry_locks,
+    launch_control_assembly,
+    launch_control_compose,
+    launch_control_layout,
+    live_tuning_assembly,
+    live_tuning_compose,
+    live_tuning_layout,
+    map_switching_assembly,
+    map_switching_compose,
+    map_switching_layout,
+    rotational_idle_assembly,
+    rotational_idle_compose,
+    rotational_idle_layout,
+    runtime_targets,
+)
 
 
 def build_eep_kernel():

@@ -1,13 +1,12 @@
+import tomllib
+import unittest
 from copy import deepcopy
 from pathlib import Path
-import tomllib
 from types import SimpleNamespace
-import unittest
 from unittest import mock
 
 from patches import map_switching_layout
 from tools.mapkit import build_rom_defs, definition_model, map_switching
-
 
 ROOT = Path(__file__).resolve().parents[3]
 

@@ -4,7 +4,6 @@ import pytest
 
 from kb import derive, repo
 
-
 WORDS = {
     0x3DEF0: 0xD093,  # GBR base from the literal pool.
     0x3DEF2: 0x401E,

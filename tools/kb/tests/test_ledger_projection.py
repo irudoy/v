@@ -1,16 +1,16 @@
+import copy
 import csv
 import io
-import copy
 import unittest
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
-
-from kb import compile, ledger_projection, match, repo, tokens, vocab
 from kb.adapters import ledgers
 from kb.model import Builder, SymbolKey
 from kb.repo import KbError
-from unittest.mock import patch
+
+from kb import compile, ledger_projection, match, repo, tokens, vocab
 
 
 def model_of(role="base", offset=7, relies="structure", supports="identity"):

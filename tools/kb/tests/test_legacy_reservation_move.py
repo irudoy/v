@@ -2,16 +2,17 @@
 
 from __future__ import annotations
 
-from contextlib import nullcontext, redirect_stdout
 import io
+from contextlib import nullcontext, redirect_stdout
 from types import SimpleNamespace
 from unittest import mock
 
 import pytest
-
-from kb import cli, compile, legacy_reservation as writer, names, refs, repo, store
 from kb.model import Builder, Meaning, Symbol, SymbolKey
 from kb.repo import KbError
+
+from kb import cli, compile, names, refs, repo, store
+from kb import legacy_reservation as writer
 from tools.kb.tests.test_refs import Store, sym
 
 OLD, NEW = 0x29588, 0x28EA2
@@ -118,9 +119,9 @@ def test_bad_reference_and_cross_layout_moves_fail_before_writes(source, target,
     with (
         mock.patch.object(writer, "reviewed_join") as joined,
         mock.patch.object(writer.compile, "build") as built,
+        pytest.raises(KbError) as failure,
     ):
-        with pytest.raises(KbError) as failure:
-            writer.plan_move(source, target, model())
+        writer.plan_move(source, target, model())
     assert failure.value.code == code
     joined.assert_not_called()
     built.assert_not_called()

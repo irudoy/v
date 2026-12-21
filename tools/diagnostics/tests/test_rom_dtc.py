@@ -6,11 +6,10 @@ import unittest
 from collections import Counter
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
 
-import extract_rom_dtc  # noqa: E402
+import extract_rom_dtc
 
 
 class RomDtcCatalogTest(unittest.TestCase):

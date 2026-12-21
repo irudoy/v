@@ -19,8 +19,8 @@ profile states it (`telemetry_units` of the stash).
 import csv
 import importlib.util
 import io
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from kb import derive, tokens, vocab
 from kb.adapters import curated, native
@@ -352,33 +352,31 @@ def dependency(row, to, token, supports, row_tokens):
     role, rk, tk = token.role, row.kind, to.kind
     if role == "writes" and rk in ("ram", "reg") and tk == "fn":
         return link(row, "writer", to)
-    elif role == "writes" and rk == "fn" and tk in ("ram", "reg"):
+    if role == "writes" and rk == "fn" and tk in ("ram", "reg"):
         return link(to, "writer", row, stated="to")
-    elif role == "writes" and rk in ("tbl", "axis") and tk in ("ram", "reg"):
+    if role == "writes" and rk in ("tbl", "axis") and tk in ("ram", "reg"):
         return link(to, "lookup", row, stated="to")
-    elif role == "consumer" and rk in DATUM and tk == "fn":
+    if role == "consumer" and rk in DATUM and tk == "fn":
         return link(row, "reader", to)
-    elif role == "indexed_by" and rk in ("tbl", "axis") and tk in ("ram", "reg"):
+    if role == "indexed_by" and rk in ("tbl", "axis") and tk in ("ram", "reg"):
         return link(row, "index", to)
-    elif role == "indexed_by" and rk in ("ram", "reg") and tk in DATUM:
+    if role == "indexed_by" and rk in ("ram", "reg") and tk in DATUM:
         return link(row, "input", to)
-    elif role == "indexed_by" and rk == "fn" and tk in ("ram", "reg"):
+    if role == "indexed_by" and rk == "fn" and tk in ("ram", "reg"):
         return link(to, "reader", row, stated="to", role="indexed_by")
-    elif role == "from_map" and rk in ("ram", "reg") and tk in ("tbl", "axis"):
+    if role == "from_map" and rk in ("ram", "reg") and tk in ("tbl", "axis"):
         table_tokens = row_tokens.get((to.layout, to.address), set())
         if ("indexed_by", row.address) in table_tokens:
             return link(to, "index", row, stated="to")
-        elif ("writes", row.address) in table_tokens:
+        if ("writes", row.address) in table_tokens:
             return link(row, "lookup", to)
-        else:
-            return link(row, "input", to)
-    elif role == "from_map" and rk == "fn" and tk in ("tbl", "axis"):
+        return link(row, "input", to)
+    if role == "from_map" and rk == "fn" and tk in ("tbl", "axis"):
         return link(to, "reader", row, stated="to")
-    elif role == "selector" and tk in DATUM:
+    if role == "selector" and tk in DATUM:
         return link(row, "selector", to)
-    elif role == "threshold" and tk in vocab.LINK_TYPES["threshold"][1]:
+    if role == "threshold" and tk in vocab.LINK_TYPES["threshold"][1]:
         return link(row, "threshold", to)
-    elif role == "base" and rk == "ram" and tk == "ram":
+    if role == "base" and rk == "ram" and tk == "ram":
         return link(row, "base", to, offset=token.offset or 0)
-    else:
-        return link(row, "depends", to, role=role)
+    return link(row, "depends", to, role=role)

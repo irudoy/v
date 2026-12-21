@@ -1,6 +1,6 @@
-from pathlib import Path
 import tomllib
 import unittest
+from pathlib import Path
 
 import pytest
 
@@ -8,7 +8,6 @@ pytestmark = pytest.mark.hardware_record
 
 from tools.logs import cvtc_intake_state_audit as state_audit
 from tools.logs import cvtc_target_audit
-
 
 ROOT = Path(__file__).resolve().parents[3]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
@@ -839,7 +838,7 @@ class IntakeIdleSourceCodeTest(unittest.TestCase):
         )
         index = cvtc_target_audit.coolant_index
         self.assertEqual([index(raw) for raw in (60, 70, 90, 100)], [80, 96, 128, 144])
-        for coolant in (*range(0, 61), *range(100, 256)):
+        for coolant in (*range(61), *range(100, 256)):
             for rpm50 in range(256):
                 self.assertEqual(
                     cvtc_target_audit.intake_alternate_target(source, rpm50, coolant),

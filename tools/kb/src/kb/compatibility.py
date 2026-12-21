@@ -5,18 +5,19 @@ Owned CSV views are rendered from the model into a private temporary directory;
 stale generated files in the working tree cannot supply graph facts.
 """
 
-from contextlib import contextmanager, redirect_stdout
-from dataclasses import asdict
 import csv
 import io
 import json
-from pathlib import Path
 import sys
 import tempfile
 import time
 import tomllib
+from contextlib import contextmanager, redirect_stdout
+from dataclasses import asdict
+from pathlib import Path
 
-from kb import compatibility_state as state, repo
+from kb import compatibility_state as state
+from kb import repo
 
 MODULES = (
     "tools/rom_sources.py",
@@ -83,6 +84,7 @@ def inputs(root=repo.ROOT):
 def modules(root=repo.ROOT):
     """Import the repository-contained builders without opening a connection."""
     sys.path.insert(0, str(root / "tools"))
+    import rom_sources
     from memgraph import (
         ingest_diagnostics,
         load_code,
@@ -90,7 +92,6 @@ def modules(root=repo.ROOT):
         load_maps,
         load_vendor,
     )
-    import rom_sources
 
     return dict(
         diagnostics=ingest_diagnostics,

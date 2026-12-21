@@ -4,9 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from patches import can_telemetry_layout
-from patches import map_switching_layout
-from patches import target_symbols
+from patches import can_telemetry_layout, map_switching_layout, target_symbols
 from patches._runtime_targets_render import (
     _bind_target_source,
     _projected_unit,

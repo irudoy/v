@@ -28,10 +28,10 @@ import bisect
 import collections
 import collections.abc
 import csv
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-import re
 
 from kb import derive, l0, l0_store, repo, sh2
 
@@ -123,9 +123,11 @@ def census_operands(row, data):
             continue
         fallback = complete and (
             kind in {"shared_sp", "shared_copy"}
-            or kind in {"sp", "copy"}
-            and row.get("verdict") != "selector"
-            and not row.get("branch")
+            or (
+                kind in {"sp", "copy"}
+                and row.get("verdict") != "selector"
+                and not row.get("branch")
+            )
         )
         if kind in CENSUS_KINDS or fallback:
             yield column, int(value, 16)
@@ -134,7 +136,7 @@ def census_operands(row, data):
 def delay_slot(data, site, flows):
     """The decoded delay slot of a complete delayed transfer of `flows` at
     `site`, or None."""
-    if not (0 <= site and site + 4 <= len(data)):
+    if not (site >= 0 and site + 4 <= len(data)):
         return None
     transfer = sh2.decode(derive._word(data, site), site)
     if not (transfer.delayed and transfer.flow in flows):

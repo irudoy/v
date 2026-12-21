@@ -26,12 +26,12 @@ patches.rom_checksums and tools.rom_triage.audit_checksums.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import hashlib
 import json
-from pathlib import Path
 import struct
 import sys
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
@@ -40,10 +40,7 @@ if str(ROOT) not in sys.path:
 from patches import rom_checksums
 from tools import rom_triage
 from tools._consult_dat_codec import (
-    ConsultDatError,
-    DatContainer,
-    DatFrame,
-    DecryptedImage,
+    _CRC16_X25_TABLE,
     FLASH_2MB_SIZE,
     FORMAT_ECM_CAN,
     FORMAT_TCM_IK2_M32R,
@@ -59,13 +56,16 @@ from tools._consult_dat_codec import (
     IK2_HEADER_TAG,
     PART_LEN,
     PART_TAG,
-    RomChecksumReport,
     SH7058_SIZE,
     SH7059_SIZE,
     SUPPORTED_FLASH_SIZES,
     TCM_RNDS_PREFIX,
     TRAILER_LEN,
-    _CRC16_X25_TABLE,
+    ConsultDatError,
+    DatContainer,
+    DatFrame,
+    DecryptedImage,
+    RomChecksumReport,
     _f1,
     _f2,
     _make_crc16_x25_table,
@@ -82,10 +82,6 @@ from tools._consult_dat_codec import (
 )
 
 __all__ = [
-    "ConsultDatError",
-    "DatContainer",
-    "DatFrame",
-    "DecryptedImage",
     "FLASH_2MB_SIZE",
     "FORMAT_ECM_CAN",
     "FORMAT_TCM_IK2_M32R",
@@ -101,13 +97,17 @@ __all__ = [
     "IK2_HEADER_TAG",
     "PART_LEN",
     "PART_TAG",
-    "RomChecksumReport",
     "SH7058_SIZE",
     "SH7059_SIZE",
     "SUPPORTED_FLASH_SIZES",
     "TCM_RNDS_PREFIX",
     "TRAILER_LEN",
     "_CRC16_X25_TABLE",
+    "ConsultDatError",
+    "DatContainer",
+    "DatFrame",
+    "DecryptedImage",
+    "RomChecksumReport",
     "_f1",
     "_f2",
     "_make_crc16_x25_table",

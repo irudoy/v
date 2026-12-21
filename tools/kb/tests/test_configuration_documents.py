@@ -1,14 +1,13 @@
 """Configuration preparation retains current sources and independent checks."""
 
-from concurrent.futures import ThreadPoolExecutor
 import pickle
 import tomllib
+from concurrent.futures import ThreadPoolExecutor
 from unittest import mock
 
 import pytest
 
 from kb import repo
-
 
 TEXT = 'title = "Probe"\nstamp = 2026-10-05T00:00:00Z\n[[items]]\nname = "first"\nvalues = [1, 2]\n'
 OWNERS = (

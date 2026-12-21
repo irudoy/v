@@ -8,8 +8,8 @@ of a cut answer reads `TRUNCATED` with the shown and total line counts and the
 option or narrower command that shows the rest.
 """
 
-from dataclasses import dataclass, field
 import math
+from dataclasses import dataclass, field
 
 # Section priorities: identity survives longest, evidence goes first.
 IDENTITY, FACTS, LINKS, DETAIL, EVIDENCE = 50, 40, 30, 20, 10

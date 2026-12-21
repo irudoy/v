@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import enum
 import json
 import math
+from dataclasses import dataclass
 from pathlib import Path
 
 from tools.logs import can_telemetry_schema

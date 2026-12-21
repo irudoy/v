@@ -27,9 +27,9 @@
   generator; `[sources]` is dropped, since the compiler knows its inputs.
 """
 
-from pathlib import Path
 import re
 import tomllib
+from pathlib import Path
 
 from kb import vocab
 from kb.model import SymbolKey

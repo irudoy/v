@@ -8,7 +8,6 @@ from pathlib import Path
 
 from tools.logs.telemetry_model import RPM_PER_COUNT
 
-
 ROOT = Path(__file__).resolve().parents[3]
 ROM = (ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin").read_bytes()
 PROFILE = tomllib.loads((ROOT / "patches/can-telemetry-profile.toml").read_text(encoding="utf-8"))
@@ -291,8 +290,8 @@ def test_stock_rows_divide_the_channels():
 
 
 def test_every_interval_holds_an_evaluation_from_the_profile_speed():
-    assert INTERVAL == Fraction(512, 10000)
-    assert FULL_COVERAGE_RPM == Fraction(234375, 100)
+    assert Fraction(512, 10000) == INTERVAL
+    assert Fraction(234375, 100) == FULL_COVERAGE_RPM
     rpm_raw = math.ceil(FULL_COVERAGE_RPM / RPM_STEP)
     assert RESULT["full_coverage_rpm_raw_min"] == rpm_raw
 

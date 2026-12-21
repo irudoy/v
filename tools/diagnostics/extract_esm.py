@@ -5,12 +5,12 @@ from __future__ import annotations
 
 import argparse
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tempfile
 import tomllib
+from pathlib import Path
 
 _DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
 if _DIAG_DIR not in sys.path:
@@ -95,12 +95,12 @@ from _extract_esm_schema import (  # noqa: E402
     QUOTED_OPERATION_RE,
     REFERENCE_POPPLER_VERSION,
     RESERVED_PREFIXES,
-    SourcePack,
     TABLE_COLUMN_PATTERNS,
     TABLE_MARKERS,
     UNIT_ATOMS,
     UNPARSED_FIELDS,
     VEHICLE_ID,
+    SourcePack,
     join_table_text,
     load_pack,
     page_sidebar_start,
@@ -119,9 +119,9 @@ from _extract_esm_sections import (  # noqa: E402
 )
 from _extract_esm_semantic import semantic_table_rows  # noqa: E402
 from catalog import (  # noqa: E402
-    CatalogError,
     REFS,
     ROOT,
+    CatalogError,
     extract_dtc_codes,
     require_unique,
     sha256_file,
@@ -133,7 +133,6 @@ from catalog import (  # noqa: E402
 
 __all__ = [
     "CAN_FIELDS",
-    "CatalogError",
     "DATASET_ID",
     "DEFAULT_PACK",
     "DISCOVERY_FIELDS",
@@ -158,12 +157,13 @@ __all__ = [
     "REFS",
     "RESERVED_PREFIXES",
     "ROOT",
-    "SourcePack",
     "TABLE_COLUMN_PATTERNS",
     "TABLE_MARKERS",
     "UNIT_ATOMS",
     "UNPARSED_FIELDS",
     "VEHICLE_ID",
+    "CatalogError",
+    "SourcePack",
     "build",
     "bullet_column_positions",
     "can_signals",

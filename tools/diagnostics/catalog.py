@@ -13,9 +13,8 @@ import json
 import re
 import subprocess
 import tomllib
+from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
-from typing import Iterable, Mapping, Sequence
-
 
 ROOT = Path(__file__).resolve().parents[2]
 REFS = ROOT / "refs" / "diagnostics"
@@ -176,8 +175,7 @@ def extract_dtc_codes(text: str) -> list[str]:
 
 def normalize_hex(value: str, *, even: bool = True) -> str:
     result = value.strip().lower()
-    if result.startswith("0x"):
-        result = result[2:]
+    result = result.removeprefix("0x")
     result = re.sub(r"[\s:_-]", "", result)
     if not result or not HEX_RE.fullmatch(result):
         raise CatalogError(f"invalid hexadecimal value: {value!r}")

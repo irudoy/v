@@ -9,10 +9,9 @@ the SH-2E Rotational Idle runtime.
 
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass
 from enum import IntEnum
-import struct
-
 
 MAGIC = b"RICF"
 SCHEMA_VERSION = 2
@@ -98,7 +97,7 @@ class SlotConfig:
         )
 
     @classmethod
-    def from_bytes(cls, data: bytes) -> "SlotConfig":
+    def from_bytes(cls, data: bytes) -> SlotConfig:
         if len(data) != SLOT_SIZE:
             raise ValueError(f"slot record must be {SLOT_SIZE} bytes")
         target_rpm, air_add, ign, res = struct.unpack(">HHBB", data)
@@ -165,7 +164,7 @@ class Calibration:
         return result
 
     @classmethod
-    def from_bytes(cls, data: bytes) -> "Calibration":
+    def from_bytes(cls, data: bytes) -> Calibration:
         if len(data) != CONFIG_SIZE:
             raise ValueError(f"RICF record must be {CONFIG_SIZE} bytes")
         magic, schema, enabled_maps, q_max, reserved_byte = struct.unpack(">4sBBBB", data[:8])
@@ -220,8 +219,7 @@ class RotatorState:
         if self.rot_k == 0:
             total = self.rot_acc + 6 * (q_cmd & 0xFF)
             n_cut = total >> 8
-            if n_cut > 6:
-                n_cut = 6
+            n_cut = min(n_cut, 6)
             self.rot_acc = total & 0xFF
             off = self.rot_offset if self.rot_offset < 6 else 0
             mask = 0

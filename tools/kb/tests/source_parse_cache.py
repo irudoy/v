@@ -6,6 +6,7 @@ The cache holds only immutable serialization of a parse of exact input text;
 root and effective adapter order partition the source preparation.
 """
 
+import tomllib
 from collections import OrderedDict
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -13,7 +14,6 @@ from dataclasses import dataclass
 from functools import wraps
 from pathlib import Path
 from types import SimpleNamespace
-import tomllib
 from weakref import WeakKeyDictionary
 
 from kb import adapters, compile, repo, source_documents, store, write

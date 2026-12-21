@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import sys
+from dataclasses import dataclass
 
-from patches import map_switching_layout
-from patches import runtime_targets
+from patches import map_switching_layout, runtime_targets
 from patches._runtime_endpoints_legacy import (
     CRUISE_FREE_HOOK_KEYS,
     CRUISE_FREE_UNIT_KEYS,

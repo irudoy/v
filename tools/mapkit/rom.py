@@ -16,9 +16,9 @@
 # value <= the current input. An array that violates this rule cannot act as its
 # axis regardless of its assigned name.
 import csv
-from functools import lru_cache
 import hashlib
 import os
+from functools import cache, lru_cache
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 IMAGES = os.path.join(HERE, "..", "..", "rom-images")
@@ -139,7 +139,7 @@ def monotone(values):
     return all(a <= b for a, b in zip(values, values[1:]))
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_registry_cached(resolved, mtime_ns, size):
     with open(resolved, newline="") as f:
         rows = list(csv.DictReader(f))
@@ -173,7 +173,7 @@ def registry(path=REGISTRY):
     return [dict(items) for items in _load_registry_cached(resolved, st.st_mtime_ns, st.st_size)]
 
 
-@lru_cache(maxsize=None)
+@cache
 def _read_verified_image(resolved, mtime_ns, size, expected_sha256):
     with open(resolved, "rb") as f:
         data = f.read()

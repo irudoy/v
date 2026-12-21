@@ -1,11 +1,10 @@
 import dataclasses
+import unittest
 from pathlib import Path
 from types import SimpleNamespace
-import unittest
 
 from tools.logs import cvtc_intake_state_audit as audit
 from tools.logs import cvtc_target_audit
-
 
 CALIBRATION = audit.load_state_calibration()
 REARM = 4

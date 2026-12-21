@@ -4,11 +4,10 @@ import hashlib
 import re
 
 import pytest
+from kb.model import SymbolKey
 
 from kb import compile, derive, repo, sh2
 from tools.kb.tests.stock_corruption import byte_span_ids, byte_span_samples
-from kb.model import SymbolKey
-
 
 SPANS = (
     (0x21CE0, 0x21DC6, "e77ecbefb7c84f7f75e93b1e704bb8b0fad41a5c1c9b63214097a0da3cd166df"),

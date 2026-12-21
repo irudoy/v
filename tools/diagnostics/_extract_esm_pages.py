@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections import defaultdict
 import os
 import re
 import sys
-from typing import Iterable
+from collections import defaultdict
+from collections.abc import Iterable
 
 _DIAG_DIR = os.path.dirname(os.path.abspath(__file__))
 if _DIAG_DIR not in sys.path:

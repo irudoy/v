@@ -1,21 +1,21 @@
 """Repository paths, the image catalog, the layouts, and the kb configuration."""
 
-from collections import OrderedDict
-from contextlib import contextmanager
-from dataclasses import dataclass
-from functools import lru_cache
 import csv
 import gc
 import hashlib
 import io
-from pathlib import Path
 import pickle
 import re
 import struct
 import tempfile
-from threading import Lock
 import tomllib
 import zlib
+from collections import OrderedDict
+from contextlib import contextmanager
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from threading import Lock
 
 from kb import source_documents
 
@@ -254,7 +254,7 @@ def signatures(layout_id, root=ROOT):
 def ghidra_version(root=ROOT):
     """The Ghidra release that the headless wrapper pins."""
     found = re.findall(
-        r"^GHIDRA_VERSION=(\S+)$", (root / GHIDRA_PIN).read_text(encoding="utf-8"), re.M
+        r"^GHIDRA_VERSION=(\S+)$", (root / GHIDRA_PIN).read_text(encoding="utf-8"), re.MULTILINE
     )
     if len(found) != 1:
         raise KbError(f"{GHIDRA_PIN}: expected one GHIDRA_VERSION pin")

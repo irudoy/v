@@ -1,17 +1,15 @@
-from collections import Counter
 import csv
 import hashlib
-from pathlib import Path
 import tomllib
 import unittest
+from collections import Counter
+from pathlib import Path
 
 import pytest
 
 from kb import targets as kb_targets
-
 from patches import launch_control as rolling_launch
 from patches import map_switching_layout as layout_model
-
 
 ROOT = Path(__file__).resolve().parents[2]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"

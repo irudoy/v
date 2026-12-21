@@ -1,13 +1,13 @@
 """Bounded lossless transfer and refusal contracts without a compiled model."""
 
+import tomllib
 from copy import deepcopy
 from types import SimpleNamespace
 
 import pytest
-import tomllib
+from kb.model import Meaning, Symbol, SymbolKey
 
 from kb import research
-from kb.model import Meaning, Symbol, SymbolKey
 
 SOURCE = b"""title = "Probe"
 [[step]]

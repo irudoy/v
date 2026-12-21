@@ -1,11 +1,10 @@
 import hashlib
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 from patches import apply_map_switching
 from patches import map_switching_compose as composer
 from patches import map_switching_layout as layout_model
-
 
 ROOT = Path(__file__).resolve().parents[2]
 

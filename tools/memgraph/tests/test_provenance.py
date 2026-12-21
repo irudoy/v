@@ -1,10 +1,10 @@
 import sys
-from pathlib import Path
 import unittest
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from provenance import (  # noqa: E402
+from provenance import (
     ClaimKey,
     Dependency,
     ProvenanceError,
@@ -18,7 +18,6 @@ from provenance import (  # noqa: E402
     parse_evidence,
     reverse_impact,
 )
-
 
 ROM = "TEST"
 

@@ -1,16 +1,16 @@
 """Default source snapshots are pinned, actionable, and read-only in checks."""
 
-from pathlib import Path
 import sys
 import tomllib
+from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
-from catalog import CatalogError, require_pinned_snapshot
 import import_370z_logger
 import import_ecudocs
+from catalog import CatalogError, require_pinned_snapshot
 
 MODULES = (import_370z_logger, import_ecudocs)
 

@@ -1,8 +1,8 @@
-from dataclasses import fields
-from pathlib import Path
 import statistics
 import tomllib
 import unittest
+from dataclasses import fields
+from pathlib import Path
 
 import pytest
 

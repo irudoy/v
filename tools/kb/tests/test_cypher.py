@@ -1,12 +1,11 @@
 """Identifier positions and actual writes have independent read-only contracts."""
 
-from contextlib import contextmanager
 import json
+from contextlib import contextmanager
 
 import pytest
 
 from kb import cli, graph, reader
-
 
 META_QUERY = (
     "MATCH (m:Kb:Meta) RETURN m.commit AS commit, m.dirty AS dirty, "

@@ -1,8 +1,8 @@
 """ESM inventory and byte-comparison failures preserve existing projections."""
 
+import sys
 from pathlib import Path
 from types import SimpleNamespace
-import sys
 
 import pytest
 

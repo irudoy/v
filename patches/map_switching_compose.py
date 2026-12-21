@@ -15,22 +15,21 @@ unchanged, so the resulting bytes are a non-flashable verification fixture.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
+import sys
+from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
-import sys
-
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import byte_diff
-from patches import map_switching_layout as layout_model
 from patches import map_switching_assembly as assembly_model
 from patches import map_switching_cruise_free as cruise_free_model
 from patches import map_switching_eeprom as eeprom_model
+from patches import map_switching_layout as layout_model
 
 
 @dataclass(frozen=True)

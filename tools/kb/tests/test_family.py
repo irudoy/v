@@ -1,13 +1,12 @@
 """Bounded comment-preserving onboarding contracts without stock execution."""
 
-from copy import deepcopy
 import tomllib
+from copy import deepcopy
 
 import pytest
-
-from kb import cli, family, repo
 from kb.repo import KbError
 
+from kb import cli, family, repo
 
 SOURCE = """schema_version = 1
 # Keep the analysis comment.

@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import hashlib
 import logging
 import struct
 import time
-from typing import Callable
+from collections.abc import Callable
+from dataclasses import dataclass
 
 from tools.hitachi_flasher.crypto import crc16_ccitt_reflected
 from tools.hitachi_flasher.isotp import (

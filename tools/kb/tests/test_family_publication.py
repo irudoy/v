@@ -8,20 +8,19 @@ interpretation and the graph server.
 import hashlib
 import json
 import os
-from pathlib import Path
 import shutil
 import signal
 import subprocess
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
-from kb import cli, compile, family, graph, l0, lock, names, project, publication, repo, write
 from kb.adapters import interp
 from kb.repo import KbError
-from tools import census_homology, rom_homology
 
+from kb import cli, compile, family, graph, l0, lock, names, project, publication, repo, write
+from tools import census_homology, rom_homology
 
 REPORT = Path("rom-images/homology.csv")
 METADATA = dict(kind="distinct-code", mcu="SH7058", flash_size=0x9000, software_ids=["FIXTURE"])

@@ -3,9 +3,9 @@
 import copy
 
 import pytest
+from kb.model import Builder, Entity, Link, SymbolKey
 
 from kb import architecture_projection, checks, compile, repo
-from kb.model import Builder, Entity, Link, SymbolKey
 
 
 @pytest.fixture

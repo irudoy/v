@@ -18,9 +18,9 @@
   declares.
 """
 
-from pathlib import Path
 import re
 import tomllib
+from pathlib import Path
 
 from kb import repo, store
 from kb.adapters import layouts
@@ -310,7 +310,7 @@ HEXADECIMAL = {
     "candidate_can_id": "0x{:X}",
     "control_can_id_offset": "0x{:X}",
     "source": "0x{:08X}",
-    **{key: "0x{:08X}" for key in ADDRESS_KEYS},
+    **dict.fromkeys(ADDRESS_KEYS, "0x{:08X}"),
 }
 TOKEN = re.compile(r"x|\d+(?:\.\d+)?|[-+*/]")
 

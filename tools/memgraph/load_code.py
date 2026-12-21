@@ -11,9 +11,9 @@
 # Default ROM: JK08A.
 from __future__ import annotations
 
-from collections import Counter
 import os
 import sys
+from collections import Counter
 
 _MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
 _TOOLS_DIR = os.path.dirname(_MEMGRAPH_DIR)
@@ -29,11 +29,11 @@ from _load_code_sources import (  # noqa: E402
     CODE_LABELS,
     FUNC_FIELDS,
     FUNC_ROLES,
-    LoadError,
     MAP_FIELDS,
     SCI_OFFS,
     SOURCE_COLUMNS,
     VAR_FIELDS,
+    LoadError,
     _owner_rom,
     check_catalog_claim_levels,
     check_func_contracts,
@@ -71,19 +71,19 @@ __all__ = [
     "CAN_OFFS",
     "CATALOG_ROLES",
     "CODE_LABELS",
-    "ClaimKey",
-    "Dependency",
     "EDGE_ROLES",
     "FUNC_FIELDS",
     "FUNC_ROLES",
     "LEVELS",
-    "LoadError",
     "MAP_FIELDS",
-    "ProvenanceError",
     "SCI_OFFS",
     "SOURCE_COLUMNS",
     "STRUCTURAL",
     "VAR_FIELDS",
+    "ClaimKey",
+    "Dependency",
+    "LoadError",
+    "ProvenanceError",
     "_owner_rom",
     "actual_projection",
     "analyze_claims",

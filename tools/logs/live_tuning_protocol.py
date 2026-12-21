@@ -6,12 +6,11 @@ without importing any dashboard modules.
 
 from __future__ import annotations
 
+import struct
 from dataclasses import dataclass
 from enum import IntEnum
-import struct
 
 from tools.logs.can_telemetry_schema import crc16_ccitt_false
-
 
 PROTOCOL_VERSION = 1
 

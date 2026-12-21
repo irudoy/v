@@ -1,6 +1,5 @@
 """Shell data and actual protected operations have separate guard decisions."""
 
-from pathlib import Path
 import json
 import os
 import signal
@@ -10,10 +9,11 @@ import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from kb import project
-from tools.kb.tests.test_guard import GuardCase, PROJECTIONS
+from tools.kb.tests.test_guard import PROJECTIONS, GuardCase
 
 
 class ShellOperationTest(GuardCase):

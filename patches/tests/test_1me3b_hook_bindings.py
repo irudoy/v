@@ -6,7 +6,6 @@ import pytest
 from patches import ignition_literal_consumers, rom_address_profiles, runtime_targets
 from tools import rom_homology
 
-
 MISSING_EARLIER_HOOKS = (
     "ignition_lookup_3",
     "ignition_lookup_4",

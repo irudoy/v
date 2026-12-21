@@ -2,8 +2,9 @@ import csv
 import importlib.util
 import unittest
 
-from kb import repo, tokens
 from kb.adapters import ledgers
+
+from kb import repo, tokens
 
 MANUAL = repo.config()["tokens"]["manual"]
 ARCHIVE_PATH = (

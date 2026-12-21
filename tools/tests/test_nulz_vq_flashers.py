@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-from collections import deque
-from dataclasses import dataclass
 import logging
 import struct
 import sys
 import types
+from collections import deque
+from dataclasses import dataclass
 
 import pytest
 
@@ -263,7 +263,7 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
                     ),
                     types.SimpleNamespace(
                         arbitration_id=0x180,
-                        data=struct.pack(">H", int(round(700.0 * 8.0))) + b"\x00" * 6,
+                        data=struct.pack(">H", round(700.0 * 8.0)) + b"\x00" * 6,
                     ),
                 ]
             )

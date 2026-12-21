@@ -1,14 +1,14 @@
 """Source-bound parity features, with explicit unresolved ECU requirements."""
 
-from collections import defaultdict
 import csv
 import hashlib
 import json
-from pathlib import Path
 import re
+from collections import defaultdict
+from pathlib import Path
 
 from kb import repo, store, write
-from kb.answer import Answer, DETAIL, FACTS, IDENTITY
+from kb.answer import DETAIL, FACTS, IDENTITY, Answer
 from kb.model import Issue
 from kb.repo import KbError
 

@@ -1,9 +1,9 @@
 """Grounding, homology search, typing, and writer-gate helpers for `kb.match`."""
 
+import hashlib
 from collections import defaultdict
 from dataclasses import dataclass, field
 from functools import lru_cache
-import hashlib
 
 from kb import repo, sites, vocab
 from kb._match_verifiers import mcu_manual
@@ -58,8 +58,7 @@ def rank(item, symbol=None, model=None, claim=None, *, origin=None):
             support not in vocab.SUPPORTS
             or symbol is None
             or model is None
-            or name in vocab.SUPPORTS
-            and support != name
+            or (name in vocab.SUPPORTS and support != name)
             or match.verify(model, symbol, item) is not None
         ):
             return -1

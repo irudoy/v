@@ -17,8 +17,8 @@ from kb import reader
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import rom_sources  # noqa: E402
-from load_code import (  # noqa: E402
+import rom_sources
+from load_code import (
     AXIS_FIELDS,
     FUNC_FIELDS,
     MAP_FIELDS,
@@ -31,7 +31,7 @@ from load_code import (  # noqa: E402
     resolve_dependencies,
     source_claims,
 )
-from provenance import (  # noqa: E402
+from provenance import (
     STRUCTURAL,
     ClaimKey,
     ProvenanceError,

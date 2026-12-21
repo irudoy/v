@@ -1,12 +1,11 @@
-from pathlib import Path
 import subprocess
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 from kb import history, read, refs
-
 
 INITIAL = """\
 [profile.JK00C.rolling_symbols]

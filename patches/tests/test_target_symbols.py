@@ -2,18 +2,16 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import importlib.util
-from pathlib import Path
 import re
 import subprocess
 import sys
+from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
-from patches import map_switching_assembly
-from patches import rom_address_profiles
-from patches import target_symbols
+from patches import map_switching_assembly, rom_address_profiles, target_symbols
 
 ROOT = Path(__file__).resolve().parents[2]
 PATCHES = ROOT / "patches"

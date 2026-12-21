@@ -23,11 +23,10 @@ replayed from each initial state.
 from __future__ import annotations
 
 import argparse
-from collections import Counter
 import math
-from pathlib import Path
 import sys
-
+from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:

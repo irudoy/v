@@ -3,8 +3,8 @@
 import fnmatch
 import glob
 import os
-from pathlib import Path
 import re
+from pathlib import Path
 
 from _hook_commands import (
     SEARCHERS,
@@ -597,5 +597,5 @@ class _GuardBashMixin:
             return False
         subcommand = words[index]
         if subcommand == "show":
-            return "show" in self.git or "--stat" in words[index:] and "show --stat" in self.git
+            return "show" in self.git or ("--stat" in words[index:] and "show --stat" in self.git)
         return subcommand in self.git

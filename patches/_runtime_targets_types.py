@@ -2,25 +2,26 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from functools import lru_cache
 import hashlib
-from pathlib import Path
 import re
 import tomllib
+from dataclasses import dataclass, field
+from functools import cache, lru_cache
+from pathlib import Path
 
-from patches import can_telemetry_layout
-from patches import can_telemetry_profile
-from patches import launch_control_layout
-from patches import live_tuning_layout
-from patches import map_switching_layout
-from patches import rom_address_profiles
-from patches import rom_checksums
-from patches import rotational_idle_layout
-from patches import runtime_bindings
-from patches import target_symbols
+from patches import (
+    can_telemetry_layout,
+    can_telemetry_profile,
+    launch_control_layout,
+    live_tuning_layout,
+    map_switching_layout,
+    rom_address_profiles,
+    rom_checksums,
+    rotational_idle_layout,
+    runtime_bindings,
+    target_symbols,
+)
 from tools.mapkit import rom as romkit
-
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("runtime-target-payloads.toml")
 EXACT_FAMILY = "sh7058_7mfkavn86"
@@ -96,20 +97,20 @@ def _binding(read, *args):
         raise RuntimeTargetError(f"runtime bindings: {error}") from error
 
 
-@lru_cache(maxsize=None)
+@cache
 def canonical_symbols(feature):
     """{key: value} of the JK08A target of a feature: symbol addresses,
     numbers, and record words."""
     return _binding(runtime_bindings.canonical_symbols, feature)
 
 
-@lru_cache(maxsize=None)
+@cache
 def map_hook_keys(rom):
     """{JK08A hook word: key} of the map hooks of the layout of a ROM."""
     return _binding(runtime_bindings.map_hook_keys, rom)
 
 
-@lru_cache(maxsize=None)
+@cache
 def ignition_state_template():
     """{family key: (table, pointer table)} that the ignition state adapter
     source names: the table base of each state-code family on the template
@@ -190,7 +191,7 @@ def _decode_payloads(row, context, *, allow_empty=False):
     return result
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_payload_locks(path=DEFAULT_PAYLOADS):
     path = Path(path)
     try:
@@ -252,13 +253,13 @@ def load_payload_locks(path=DEFAULT_PAYLOADS):
     return result
 
 
-@lru_cache(maxsize=None)
+@cache
 def ascd_main_mask(layout):
     """The mask of the MAIN switch bit of the ASCD flag byte on a layout."""
     return 1 << _binding(runtime_bindings.layout, layout)["ascd_main_bit"]
 
 
-@lru_cache(maxsize=None)
+@cache
 def field_bits(layout):
     """{field: (source bit, wire bit)} of the one-bit telemetry fields that a
     layout reads: the bit of the layout and the bit of the canonical layout,
@@ -270,7 +271,7 @@ def field_bits(layout):
     }
 
 
-@lru_cache(maxsize=None)
+@cache
 def bit_moves(layout):
     """The moves of the capture of a layout in bank byte order: one for each
     one-bit field whose source bit differs from its wire bit."""

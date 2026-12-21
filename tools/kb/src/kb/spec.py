@@ -1,8 +1,8 @@
 """Machine-owned KB command, ownership and benchmark contracts."""
 
-from pathlib import Path
 import re
 import tomllib
+from pathlib import Path
 
 from kb import repo
 from kb.repo import KbError

@@ -1,18 +1,20 @@
 """Telemetry byte locks follow from the unit sources, blobs and base."""
 
-from dataclasses import replace
-from functools import lru_cache
 import re
+from dataclasses import replace
+from functools import cache, lru_cache
 
 import pytest
 
-from patches import can_telemetry_assembly
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
-from patches import can_telemetry_locks
+from patches import (
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+    can_telemetry_locks,
+)
 
 
-@lru_cache(maxsize=None)
+@cache
 def tracked():
     return (
         can_telemetry_layout.load_layout(),
@@ -20,7 +22,7 @@ def tracked():
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def changed_table():
     """Append one data byte to the generated pointer table.
 

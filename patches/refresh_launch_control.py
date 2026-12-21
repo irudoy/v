@@ -11,20 +11,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_map_switching
-from patches import build_rom
-from patches import calibration_file
-from patches import launch_control
-from patches import preflash
-from patches import rom_checksums
-from patches import runtime_targets
+from patches import (
+    apply_map_switching,
+    build_rom,
+    calibration_file,
+    launch_control,
+    preflash,
+    rom_checksums,
+    runtime_targets,
+)
 
 
 class RefreshError(ValueError):

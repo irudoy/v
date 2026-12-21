@@ -1,18 +1,19 @@
 import csv
-from pathlib import Path
 import re
+from pathlib import Path
 
 import pytest
 
-from patches import build_rom
-from patches import can_telemetry_compose
-from patches import can_telemetry_profile
-from patches import extract_calibration
-from patches import map_switching_compose
-from patches import rom_checksums
-from patches import runtime_targets
+from patches import (
+    build_rom,
+    can_telemetry_compose,
+    can_telemetry_profile,
+    extract_calibration,
+    map_switching_compose,
+    rom_checksums,
+    runtime_targets,
+)
 from tools.mapkit import vq37_native_fuel_cut
-
 
 ROOT = Path(__file__).resolve().parents[2]
 EVIDENCE = ROOT / "patches" / "jk78c-runtime-correspondence.csv"

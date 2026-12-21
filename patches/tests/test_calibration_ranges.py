@@ -1,23 +1,19 @@
 """Calibration ranges partition the builder window on every registered ROM."""
 
-from functools import lru_cache
+import tomllib
+from functools import cache, lru_cache
 from itertools import chain
 from pathlib import Path
-import tomllib
 
 import pytest
 
-from patches import calibration_ranges
-from patches import live_tuning_compose
-from patches import map_switching_layout
-from patches import runtime_targets
+from patches import calibration_ranges, live_tuning_compose, map_switching_layout, runtime_targets
 from tools.mapkit import rom as romkit
-
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
-@lru_cache(maxsize=None)
+@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
@@ -43,7 +39,7 @@ def test_ranges_are_ordered_disjoint_and_builder_owned_elsewhere(rom):
     ordered = ranges.ranges
     assert all(left.end <= right.start for left, right in zip(ordered, ordered[1:]))
     for item in ranges.window:
-        assert calibration_ranges.WINDOW_START <= item.start
+        assert item.start >= calibration_ranges.WINDOW_START
         assert item.end <= calibration_ranges.WINDOW_END
     window = offsets(ranges.window)
     assert window.isdisjoint(ranges.write_offsets)

@@ -3,8 +3,7 @@ from dataclasses import replace
 import pytest
 
 from patches import can_telemetry_profile
-from tools.diagnostics import sid22_inventory
-from tools.diagnostics import tuning_signal_coverage
+from tools.diagnostics import sid22_inventory, tuning_signal_coverage
 
 
 def test_catalog_covers_every_current_tuning_field():

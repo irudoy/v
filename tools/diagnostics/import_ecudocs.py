@@ -8,14 +8,13 @@ import json
 import math
 import re
 import sys
-from check_projection import check as check_projection
 from pathlib import Path
 from typing import Any
 
 from catalog import (
-    CatalogError,
     REFS,
     ROOT,
+    CatalogError,
     keyed_slug,
     normalize_hex,
     require_pinned_git_tree,
@@ -27,7 +26,7 @@ from catalog import (
     write_csv,
     write_jsonl,
 )
-
+from check_projection import check as check_projection
 
 DATASET_ID = "ecudocs-p32m-997c5a9"
 REVISION = "997c5a98b4f7fe5a7dfebfeeaefce1710a11f385"

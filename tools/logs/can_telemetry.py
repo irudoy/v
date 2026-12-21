@@ -4,12 +4,11 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import json
-from pathlib import Path
 import re
 import sys
-
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -17,6 +16,8 @@ if str(ROOT) not in sys.path:
 
 from tools.logs import can_telemetry_schema
 from tools.logs.can_telemetry_wire import (
+    _CATALOG_CACHE,
+    _SCHEMA_CACHE,
     DASHBOARD_KEYS,
     DEFAULT_SCHEMA,
     DEFAULT_WATCH_CATALOG,
@@ -31,8 +32,6 @@ from tools.logs.can_telemetry_wire import (
     Snapshot,
     TickStep,
     WatchSession,
-    _CATALOG_CACHE,
-    _SCHEMA_CACHE,
     _decode_value,
     _number,
     _text,

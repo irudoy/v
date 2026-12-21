@@ -1,14 +1,14 @@
 """Long-lived readers follow exact inputs and withhold incoherent answers."""
 
+import hashlib
 from argparse import Namespace
 from contextlib import contextmanager, nullcontext
-import hashlib
 from types import SimpleNamespace
 
 import pytest
+from kb.repo import KbError
 
 from kb import cli, compile, derive, fingerprint, mcp, reader, repo
-from kb.repo import KbError
 from tools.kb.tests.test_derive import image
 
 

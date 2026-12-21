@@ -1,10 +1,10 @@
 """Flushed stage boundaries and durations; never firmware qualification."""
 
-from contextlib import contextmanager
 import json
 import math
 import time
 import uuid
+from contextlib import contextmanager
 
 PREFIX = "VQ_SH_ELF_STAGE "
 SCHEMA = 1

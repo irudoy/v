@@ -4,10 +4,9 @@ The form is ``git:<tag>:<repository-path>[#fragment]``. Parsing verifies
 syntax only; it neither resolves a tag nor reads or executes archived files.
 """
 
+import re
 from dataclasses import dataclass
 from pathlib import PurePosixPath
-import re
-
 
 STOCK_ARCHIVE = "archive/stock-proofs-2026-10-26"
 

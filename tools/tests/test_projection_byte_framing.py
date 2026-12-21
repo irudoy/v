@@ -1,8 +1,8 @@
 """Projection checks reject different bytes even when CSV text is equivalent."""
 
 import csv
-from pathlib import Path
 import sys
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -11,9 +11,10 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import census_homology as census
 import rom_homology as homology
+
+from kb import project
 from patches import can_telemetry_profile as profile
 from tools.mapkit import dtc_projection as dtc
-from kb import project
 
 
 @pytest.fixture(params=["rom-report", "census", "profile", "dtc", "native-file", "native-section"])
@@ -76,7 +77,7 @@ def projection(request, tmp_path, monkeypatch):
             return 0
     elif request.param == "dtc":
         monkeypatch.setattr(dtc, "DEFS", tmp_path)
-        rows = [{field: "fixture" for field in dtc.FIELDS}]
+        rows = [dict.fromkeys(dtc.FIELDS, "fixture")]
         monkeypatch.setattr(dtc, "INHERITED_ROMS", ())
         monkeypatch.setattr(dtc.romkit, "load", lambda rom: SimpleNamespace(data=b"fixture"))
         monkeypatch.setattr(dtc, "project", lambda rom, **kwargs: (rows, []))

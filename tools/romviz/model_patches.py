@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import tomllib
+from pathlib import Path
 
 from tools.romviz import patch_layer
 from tools.romviz.model_address_profiles import _address_profile_objects

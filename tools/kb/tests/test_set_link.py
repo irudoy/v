@@ -7,10 +7,10 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-
-from kb import adapters, catalog, cli, compile, convert, evidence_ref, mcp, repo, store, write
 from kb.adapters import files as file_adapter
 from kb.repo import KbError
+
+from kb import adapters, catalog, cli, compile, convert, evidence_ref, mcp, repo, store, write
 from tools.kb.tests import selector_sources
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses")
@@ -438,21 +438,21 @@ def test_late_refusal_writes_no_file_or_graph(baseline):
         mock.patch.object(write, "graph_resolver", return_value=write.model_resolver(model)),
         mock.patch.object(write.store, "write") as write_file,
         mock.patch.object(write.graph, "sync_held") as sync,
+        pytest.raises(KbError),
     ):
-        with pytest.raises(KbError):
-            write.apply(
-                [
-                    OP,
-                    {
-                        "cmd": "set-link",
-                        "meaning": STATE,
-                        "type": "writer",
-                        "to": FUNCTION,
-                        "keys": {"note": "Contradiction."},
-                    },
-                ],
-                model.root,
-            )
+        write.apply(
+            [
+                OP,
+                {
+                    "cmd": "set-link",
+                    "meaning": STATE,
+                    "type": "writer",
+                    "to": FUNCTION,
+                    "keys": {"note": "Contradiction."},
+                },
+            ],
+            model.root,
+        )
     write_file.assert_not_called()
     sync.assert_not_called()
 

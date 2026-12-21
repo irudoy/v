@@ -7,15 +7,11 @@ import re
 import subprocess
 
 import pytest
-
-from kb import compile, repo
 from kb.model import SymbolKey
-from tools.romviz import architecture
-from tools.romviz import build
-from tools.romviz import model
-from tools.romviz import graph_atlas
 from kb.repo import KbError
 
+from kb import compile, repo
+from tools.romviz import architecture, build, graph_atlas, model
 
 SOURCE = architecture.DEFAULT_SOURCE
 FINDINGS = architecture.ROOT / "defs" / "registries" / "JK08A.findings.csv"

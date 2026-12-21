@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
+import json
 from collections import defaultdict
 from collections.abc import Mapping
-import json
 from pathlib import Path
 
 from patches import rom_checksums

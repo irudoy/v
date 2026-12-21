@@ -132,7 +132,7 @@ def test_an_extension_in_the_slot_does_not_fix_a_merged_coordinate():
     assert rows
     assert any(not row["df_r6"] for row in rows)
     assert all(row["df_r6"] in ("", "00000000", "0000b400") for row in rows)
-    assert all(not row["df_r6"] or row["verdict"] == "selector" and row["branch"] for row in rows)
+    assert all(not row["df_r6"] or (row["verdict"] == "selector" and row["branch"]) for row in rows)
     assert all(row["bt_r6"] == "" for row in rows)
 
 
@@ -207,7 +207,7 @@ def test_the_high_range_selector_coordinate_is_not_one_clamp_value():
     assert rows
     assert any(not row["df_r5"] for row in rows)
     assert all(row["df_r5"] in ("", "0000c3ff") for row in rows)
-    assert all(not row["df_r5"] or row["verdict"] == "selector" and row["branch"] for row in rows)
+    assert all(not row["df_r5"] or (row["verdict"] == "selector" and row["branch"]) for row in rows)
 
 
 def test_a_missing_caller_axis_input_keeps_its_own_selector_path():

@@ -1,27 +1,29 @@
 """Extraction moves calibration and settings off an image of a stock build."""
 
 from dataclasses import replace
-from functools import lru_cache
+from functools import cache, lru_cache
 from unittest import mock
 
 import pytest
 
-from patches import build_rom
-from patches import calibration_file
-from patches import calibration_ranges
-from patches import extract_calibration
-from patches import rom_checksums
-from patches import runtime_endpoints
-from patches import runtime_targets
+from patches import (
+    build_rom,
+    calibration_file,
+    calibration_ranges,
+    extract_calibration,
+    rom_checksums,
+    runtime_endpoints,
+    runtime_targets,
+)
 from patches.tests import rolling_endpoint_images as endpoint_images
 
 
-@lru_cache(maxsize=None)
+@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
 
-@lru_cache(maxsize=None)
+@cache
 def built(rom):
     return build_rom.build_image(target(rom).stock_image.data, source_name=f"{rom} stock").data
 

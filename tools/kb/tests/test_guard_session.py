@@ -4,15 +4,14 @@ import contextlib
 import io
 import json
 import os
-from pathlib import Path
 import stat
 import tempfile
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 from kb import cli, project, repo
 from tools.kb.tests.test_guard import make_repo
-
 
 SESSION = "11111111-1111-4111-8111-111111111111"
 OTHER = "22222222-2222-4222-8222-222222222222"

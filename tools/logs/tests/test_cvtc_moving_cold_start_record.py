@@ -1,18 +1,17 @@
 import csv
-from fractions import Fraction
 import hashlib
-from pathlib import Path
 import tomllib
 import unittest
+from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
 pytestmark = pytest.mark.hardware_record
 
-from tools.logs import telemetry_model as model
 from tools.logs import cvtc_intake_state_audit as state_audit
 from tools.logs import cvtc_target_audit, mlg_relation_audit
-
+from tools.logs import telemetry_model as model
 
 ROOT = Path(__file__).resolve().parents[3]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"

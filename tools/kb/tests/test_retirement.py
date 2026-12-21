@@ -1,16 +1,16 @@
 """Fixed inactive-owner, incoming-consumer and permanent-name contracts."""
 
+import tomllib
 from copy import deepcopy
 from pathlib import Path
 from types import SimpleNamespace
-import tomllib
 
 import pytest
-
-from kb import cli, names, refs, retirement, store, write
 from kb.adapters import files
 from kb.model import Builder, Entity
 from kb.repo import KbError
+
+from kb import cli, names, refs, retirement, store, write
 
 
 def source_model(tmp_path):

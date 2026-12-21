@@ -2,7 +2,6 @@
 
 import re
 
-
 CATEGORY_CONFIDENCE_SUFFIX = re.compile(r"(?: \((?:traced|candidate)\))+$")
 CATEGORY_PATH_SEPARATOR = " / "
 

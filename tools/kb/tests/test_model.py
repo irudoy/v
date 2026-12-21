@@ -1,7 +1,8 @@
 import unittest
 
-from kb import compile, repo
 from kb.model import Builder, SymbolKey
+
+from kb import compile, repo
 
 
 def builder():

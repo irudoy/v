@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import bisect
-from dataclasses import dataclass, replace
 import hashlib
+from dataclasses import dataclass, replace
 from pathlib import Path
 
-from tools.logs import can_telemetry
-from tools.logs import peak_trc_audit
+from tools.logs import can_telemetry, peak_trc_audit
 from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.logs.torque_scale_audit import FULL_PEDAL_APP1, RE5R05A_RATIOS
 

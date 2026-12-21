@@ -11,16 +11,16 @@ Writer-preference turnstile:
   writer drains active readers without starving.
 """
 
-from contextlib import contextmanager
-from contextvars import ContextVar
 import fcntl
 import json
 import os
-from pathlib import Path
 import shlex
 import sys
 import time
 import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
+from pathlib import Path
 
 from kb import repo
 
@@ -90,8 +90,7 @@ def _status(handle, *, default_empty="another process (no valid lock status)"):
         or "operation" not in state
         or state["operation"] not in (None, "sync")
         or not isinstance(state.get("stage"), str)
-        or state["operation"] == "sync"
-        and not state["stage"]
+        or (state["operation"] == "sync" and not state["stage"])
         or type(state.get("progress")) is not int
         or state["progress"] < 0
     ):
@@ -245,7 +244,7 @@ def _acquire(handle, flags, status_fn, timeout, log, wait_state):
             if now >= wait_state["deadline"]:
                 reason = (
                     f"no new graph-sync progress for {timeout} s"
-                    if wait_state["renewed"] or state is not None and state["operation"] == "sync"
+                    if wait_state["renewed"] or (state is not None and state["operation"] == "sync")
                     else f"gave up after {timeout} s"
                 )
                 raise repo.KbError(
@@ -284,12 +283,11 @@ def held(root=repo.ROOT, timeout=None, log=sys.stderr, *, recovery=False, shared
             finally:
                 _shared.reset(token)
             return
-    else:
-        if _shared.get().get(resolved, 0) > 0 and resolved not in _holders.get():
-            raise repo.KbError(
-                f"cannot upgrade shared lock on {PATH} in place; release the shared lock first",
-                code=6,
-            )
+    elif _shared.get().get(resolved, 0) > 0 and resolved not in _holders.get():
+        raise repo.KbError(
+            f"cannot upgrade shared lock on {PATH} in place; release the shared lock first",
+            code=6,
+        )
 
     if timeout is None:
         # A pending publication may include config.toml. Do not read that

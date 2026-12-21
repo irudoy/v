@@ -1,19 +1,18 @@
 """Export maintenance preserves uncertainty and never reviews a new difference."""
 
+import contextlib
+import io
 from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
-import contextlib
-import io
 
 import pytest
 import tomlkit
-
-from kb import cli, fingerprint, l0, reconciliation, repo, write
 from kb.model import SymbolKey
 from kb.repo import KbError
-from tools.kb.tests.test_code_reconciliation import model, observed
 
+from kb import cli, fingerprint, l0, reconciliation, repo, write
+from tools.kb.tests.test_code_reconciliation import model, observed
 
 OLD = "0123456789abcdef"
 NEW = "fedcba9876543210"
@@ -219,9 +218,9 @@ def test_invalid_l0_refuses_writes_even_when_the_difference_would_reproduce(tmp_
             ],
         ),
         patch.object(write.store, "write") as save,
+        pytest.raises(KbError, match="requires valid L0"),
     ):
-        with pytest.raises(KbError, match="requires valid L0"):
-            write.apply([{"cmd": "rebase-reviews", "layout": "7mfk", "from_l0": OLD}], tmp_path)
+        write.apply([{"cmd": "rebase-reviews", "layout": "7mfk", "from_l0": OLD}], tmp_path)
     save.assert_not_called()
 
 

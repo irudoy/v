@@ -1,18 +1,17 @@
 """Run the primary container only after its checkout has no surviving gate child."""
 
 import argparse
-from contextlib import contextmanager
-from datetime import datetime, timezone
 import fcntl
 import hashlib
 import json
 import os
-from pathlib import Path
 import re
 import subprocess
 import sys
 import uuid
-
+from contextlib import contextmanager
+from datetime import UTC, datetime, timezone
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 import gate_paths as local_paths
@@ -52,7 +51,7 @@ class StaleImage(LifecycleError):
 
 
 def utc():
-    return datetime.now(timezone.utc).isoformat()
+    return datetime.now(UTC).isoformat()
 
 
 def current_image(docker, image, inputs):
@@ -113,8 +112,7 @@ class Docker:
                 or any(
                     type(row["running"]) is not bool
                     or not isinstance(row["mounts"], list)
-                    or row["labels"] is not None
-                    and not isinstance(row["labels"], dict)
+                    or (row["labels"] is not None and not isinstance(row["labels"], dict))
                     or type(row["status"]) is not str
                     or type(row["restart"]) is not str
                     or any(
@@ -139,8 +137,7 @@ class Docker:
             if (
                 type(identity) is not str
                 or IMAGE.fullmatch(identity) is None
-                or labels is not None
-                and not isinstance(labels, dict)
+                or (labels is not None and not isinstance(labels, dict))
             ):
                 raise ValueError("invalid image identity")
             inputs = (labels or {}).get(image_inputs.LABEL)

@@ -7,8 +7,7 @@ from collections import defaultdict
 
 from tools import rom_sources
 from tools.mapkit import definition_projections
-from tools.romviz import graph_atlas
-from tools.romviz import patch_layer
+from tools.romviz import graph_atlas, patch_layer
 from tools.romviz.model_address_profiles import _address_profile_objects
 from tools.romviz.model_calibrations import (
     _axis_objects,

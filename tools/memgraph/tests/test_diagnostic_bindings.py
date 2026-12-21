@@ -1,13 +1,12 @@
-from pathlib import Path
 import sys
 import unittest
-
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-import load_diagnostic_bindings as bindings  # noqa: E402
-import rom_sources  # noqa: E402
+import load_diagnostic_bindings as bindings
+import rom_sources
 
 
 class BindingSourceTest(unittest.TestCase):

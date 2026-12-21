@@ -5,19 +5,20 @@ import argparse
 import ast
 import csv
 import io
-from pathlib import Path
 import re
 import subprocess
 import sys
 import tomllib
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import runtime_targets
-from kb import spec as kb_spec
 from kb.repo import KbError
+
+from kb import spec as kb_spec
+from patches import runtime_targets
 from tools import rom_supersessions
 from tools.mapkit import dtc_projection
 

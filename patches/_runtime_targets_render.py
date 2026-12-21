@@ -4,23 +4,25 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from patches import can_telemetry_layout
-from patches import can_telemetry_profile
-from patches import map_switching_assembly
-from patches import map_switching_layout
-from patches import rom_address_profiles
-from patches import runtime_bindings
-from patches import target_symbols
+from patches import (
+    can_telemetry_layout,
+    can_telemetry_profile,
+    map_switching_assembly,
+    map_switching_layout,
+    rom_address_profiles,
+    runtime_bindings,
+    target_symbols,
+)
 from patches._runtime_targets_types import (
     BANK_PAGE_BYTES,
     BIT_MOVE_REACH,
     CAN_DYNAMIC_WINDOW_START,
     FIXED_PAGE_LOOP_END,
     NUMBER_RE,
-    RuntimeTargetError,
     SH7059_CAN_DYNAMIC_WINDOW_START,
     VQ37_MAP_VARIANTS,
     ZERO_SHA256,
+    RuntimeTargetError,
     _binding,
     _sha256,
     bit_moves,

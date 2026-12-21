@@ -1,9 +1,9 @@
 """Static guardrails that keep the pytest suite fast, scoped, and non-redundant."""
 
 import ast
-from pathlib import Path
 import re
 import tomllib
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 PYPROJECT = ROOT / "pyproject.toml"

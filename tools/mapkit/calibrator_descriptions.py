@@ -8,12 +8,11 @@ isolated inside ``kb/`` and technical specifications.
 
 from __future__ import annotations
 
+import re
+import tomllib
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-import re
-import tomllib
-
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_PATH = ROOT / "defs" / "calibrator-descriptions.toml"
@@ -93,8 +92,7 @@ def normalize_table_key(name: str) -> tuple[str, int | None, str | None]:
         slot = int(m_ri.group(1))
         clean = f"Rotational Idle Map N {m_ri.group(2)}"
 
-    if clean.endswith(" [stored count]"):
-        clean = clean[: -len(" [stored count]")]
+    clean = clean.removesuffix(" [stored count]")
 
     if clean.endswith(" - Validation Copy"):
         copy_role = "validation"
@@ -111,8 +109,7 @@ def normalize_table_key(name: str) -> tuple[str, int | None, str | None]:
 
 def normalize_axis_key(name: str) -> str:
     clean = " ".join((name or "").split())
-    if clean.endswith(" [stored count]"):
-        clean = clean[: -len(" [stored count]")]
+    clean = clean.removesuffix(" [stored count]")
     return clean
 
 

@@ -3,10 +3,10 @@
 import contextlib
 import importlib
 import io
-from pathlib import Path
 import shutil
 import tempfile
 import unittest
+from pathlib import Path
 from unittest import mock
 
 from tools.vendor import build_catalog as catalog
@@ -93,11 +93,13 @@ class VendorCatalogTest(unittest.TestCase):
         (self.vendor / "catalog.csv").write_bytes(b"stale\n")
         before = self.snapshot()
         generate = catalog.generate
-        with mock.patch.object(
-            catalog, "generate", side_effect=lambda **kw: generate(self.vendor, **kw)
+        with (
+            mock.patch.object(
+                catalog, "generate", side_effect=lambda **kw: generate(self.vendor, **kw)
+            ),
+            contextlib.redirect_stderr(io.StringIO()) as errors,
         ):
-            with contextlib.redirect_stderr(io.StringIO()) as errors:
-                self.assertEqual(catalog.main(["--check"]), 1)
+            self.assertEqual(catalog.main(["--check"]), 1)
         self.assertIn("make vendor-catalog", errors.getvalue())
         self.assertEqual(self.snapshot(), before)
 

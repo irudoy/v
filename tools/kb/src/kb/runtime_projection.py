@@ -4,7 +4,6 @@ import json
 
 from kb import repo, store, targets
 
-
 FEATURES = ("map_switching", "rolling_launch", "can_telemetry")
 IGNITION_TEMPLATE_LAYOUT = "1nd"
 # The one-bit telemetry fields and their named bits. The wire carries the bit

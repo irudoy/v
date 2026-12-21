@@ -1,10 +1,10 @@
 """Rendering and model projection helpers for `kb.adapters.native`."""
 
+import importlib.util
+import sys
 from collections import defaultdict
 from functools import lru_cache
-import importlib.util
 from pathlib import Path
-import sys
 
 from kb import match, repo, store, vocab
 

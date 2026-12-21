@@ -79,13 +79,13 @@ From their conversion the registries are projections of the files, which
   the first that redirects its word the `note` of its hook key.
 """
 
-from collections import defaultdict
 import csv
-from dataclasses import dataclass
 import io
-from pathlib import Path
 import re
 import tomllib
+from collections import defaultdict
+from dataclasses import dataclass
+from pathlib import Path
 
 from kb import match, repo, store, targets
 from kb.adapters import layouts, telemetry

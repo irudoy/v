@@ -1,17 +1,18 @@
 import copy
-from dataclasses import fields
 import pickle
 import re
 import tempfile
 import tomllib
 import unittest
+from dataclasses import fields
 from pathlib import Path
 from unittest.mock import patch
 
 from kb import repo, store
 
 EXAMPLE = re.compile(
-    r"^`kb/(?P<kind>[a-z]+)/(?P<name>[a-z_]+)\.toml`:\n\n```toml\n(?P<text>.*?)```$", re.M | re.S
+    r"^`kb/(?P<kind>[a-z]+)/(?P<name>[a-z_]+)\.toml`:\n\n```toml\n(?P<text>.*?)```$",
+    re.MULTILINE | re.DOTALL,
 )
 
 

@@ -1,8 +1,9 @@
 """Storage intersections fail before execution, including uninitialized sections."""
 
 import struct
-from pathlib import Path
 import sys
+from pathlib import Path
+
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/sh-elf-run"))

@@ -15,24 +15,26 @@ overwritten.
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_map_switching
-from patches import build_rom
-from patches import byte_diff
-from patches import calibration_file
-from patches import extract_calibration
-from patches import preflash
-from patches import rom_checksums
-from patches import runtime_targets
+from patches import (
+    apply_map_switching,
+    build_rom,
+    byte_diff,
+    calibration_file,
+    extract_calibration,
+    preflash,
+    rom_checksums,
+    runtime_targets,
+)
 
 
 class CopyError(ValueError):

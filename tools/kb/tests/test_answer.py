@@ -1,7 +1,8 @@
 import unittest
 
-from kb import answer
 from kb.answer import DETAIL, EVIDENCE, FACTS, IDENTITY, LINKS, Answer
+
+from kb import answer
 
 
 class TokensTest(unittest.TestCase):

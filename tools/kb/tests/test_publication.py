@@ -4,15 +4,17 @@ import contextlib
 import io
 import json
 import os
-from pathlib import Path
 import shutil
 import signal
 import subprocess
 import sys
 import threading
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from kb.adapters import files as file_adapter
+from kb.repo import KbError
 
 from kb import (
     adapters,
@@ -27,8 +29,6 @@ from kb import (
     store,
     write,
 )
-from kb.adapters import files as file_adapter
-from kb.repo import KbError
 from tools.kb.tests import writer_sources
 from tools.kb.tests.test_lock import virtual_time
 
@@ -142,9 +142,8 @@ def test_pending_sources_refuse_compilation_fingerprinting_writes_and_lock_entry
         with pytest.raises(KbError, match="kb recover") as error:
             command()
         assert error.value.code == 6
-    with pytest.raises(KbError, match="kb recover"):
-        with lock.held(sources.root):
-            pytest.fail("an ordinary command accepts the incomplete snapshot")
+    with pytest.raises(KbError, match="kb recover"), lock.held(sources.root):
+        pytest.fail("an ordinary command accepts the incomplete snapshot")
 
 
 @pytest.mark.parametrize("progress_at,release_at", [(None, 40), (50, 120)])

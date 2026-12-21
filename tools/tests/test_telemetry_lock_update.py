@@ -1,9 +1,9 @@
 """The telemetry update derives the layout locks with the payload manifest."""
 
-from dataclasses import replace
-from functools import lru_cache
-from pathlib import Path
 import sys
+from dataclasses import replace
+from functools import cache, lru_cache
+from pathlib import Path
 
 import pytest
 
@@ -11,13 +11,15 @@ TOOL_DIR = Path(__file__).resolve().parents[1] / "sh-elf-run"
 sys.path.insert(0, str(TOOL_DIR))
 import generate_runtime_targets as generator
 
-from patches import can_telemetry_assembly
-from patches import can_telemetry_layout
-from patches import can_telemetry_locks
-from patches import can_telemetry_profile
+from patches import (
+    can_telemetry_assembly,
+    can_telemetry_layout,
+    can_telemetry_locks,
+    can_telemetry_profile,
+)
 
 
-@lru_cache(maxsize=None)
+@cache
 def tracked():
     layout = can_telemetry_layout.load_layout()
     return (
@@ -39,7 +41,7 @@ def assembler(blobs):
     return assemble
 
 
-@lru_cache(maxsize=None)
+@cache
 def changed_table():
     """Append one data byte to the pointer table, as an intentional change."""
     layout, _text, _manifest, blobs = tracked()

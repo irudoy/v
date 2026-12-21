@@ -4,24 +4,22 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
-from datetime import datetime, timedelta
 import json
 import math
 import os
-from pathlib import Path
 import sys
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.logs import can_telemetry, peak_trc_audit
 from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.logs.telemetry_recording import TelemetryMlgRecorder, load_watch_sidecar
-from tools.logs import can_telemetry
-from tools.logs import peak_trc_audit
-
 
 OLE_AUTOMATION_EPOCH = datetime(1899, 12, 30)
 

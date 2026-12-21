@@ -2,7 +2,6 @@ import csv
 import unittest
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
 VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
@@ -272,10 +271,8 @@ class CoolantLatchRetentionTest(unittest.TestCase):
                 self.assertEqual(u16(rom, change), opcode)
                 if opcode >> 8 in (0xC9, 0xCB):
                     self.assertTrue(
-                        opcode >> 8 == 0xC9
-                        and opcode & 0x40
-                        or opcode >> 8 == 0xCB
-                        and not opcode & 0x40
+                        (opcode >> 8 == 0xC9 and opcode & 0x40)
+                        or (opcode >> 8 == 0xCB and not opcode & 0x40)
                     )
         self.assertEqual(u16(rom, 0x83F30), 0xE010)  # mov #0x10,r0
         self.assertEqual(u16(rom, 0x83F38), 0x6023)  # mov r2,r0

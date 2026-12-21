@@ -6,8 +6,8 @@ import json
 import pytest
 
 from patches import copy_map_slot, preflash, rom_checksums
-from patches.tests.test_preflash import built, target
 from patches.tests.test_extract_runtime_states import previous_current_image
+from patches.tests.test_preflash import built, target
 
 
 def slot(family, index):

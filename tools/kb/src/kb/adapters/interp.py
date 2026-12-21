@@ -30,11 +30,11 @@ item of such a symbol that names a wrapper on `7mfk`, and an `unsupported`
 row for every `unresolved` status with the method `interp-contract`.
 """
 
-from collections import defaultdict
 import csv
 import io
-from pathlib import Path
 import re
+from collections import defaultdict
+from pathlib import Path
 
 from kb import l0_store, match, repo
 from kb.model import SymbolKey

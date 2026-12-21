@@ -1,10 +1,9 @@
 """Bind editor writes and immutable axis labels to exact ROM storage."""
 
-from functools import lru_cache
 import math
+from functools import cache, lru_cache
 
 from patches import calibration_ranges, rom_checksums, runtime_targets
-
 
 STORAGE_BYTES = {
     "uint8": 1,
@@ -16,7 +15,7 @@ STORAGE_BYTES = {
 }
 
 
-@lru_cache(maxsize=None)
+@cache
 def writable_ranges(rom):
     """Return calibration storage and the records transferred in a profile."""
     if rom not in runtime_targets.SUPPORTED_ROMS:

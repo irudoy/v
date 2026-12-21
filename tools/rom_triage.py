@@ -14,18 +14,18 @@ registered lineage anchors:
 from __future__ import annotations
 
 import argparse
-from array import array
-from collections import Counter
 import csv
-from dataclasses import asdict, dataclass
-from functools import reduce
 import hashlib
 import json
-from operator import xor
-from pathlib import Path
 import re
 import sys
 import tomllib
+from array import array
+from collections import Counter
+from dataclasses import asdict, dataclass
+from functools import reduce
+from operator import xor
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:

@@ -13,7 +13,6 @@ from pathlib import Path
 from kb import l0, repo, store
 from tools.kb.tests import architecture_sources
 
-
 STATE, FUNCTION = "knock_timing_state/ram", "knock_function/fn"
 STATE_PATH = store.path_of("ram", "knock_timing_state")
 FUNCTION_PATH = store.path_of("fn", "knock_function")

@@ -4,10 +4,10 @@ Review records never verify a relation, raise a claim level, or suppress a
 new difference. They bind one exact difference and the normalized L0 digest.
 """
 
-from collections import defaultdict
-from functools import lru_cache
 import hashlib
 import json
+from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 from kb import evidence_ref, fingerprint, graph, l0graph, match, repo
@@ -315,8 +315,9 @@ def rebase(before, after, renames):
     configured = before.config.get("reconciliation", {})
     if not configured.get("enabled"):
         return None
-    from kb import store, write
     import tomlkit
+
+    from kb import store, write
 
     path = before.root / repo.OWNER_CONFIG
     if repo.OWNER_CONFIG in before.overlay:

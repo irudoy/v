@@ -7,22 +7,21 @@ import argparse
 import csv
 import json
 import sys
-from check_projection import check as check_projection
 import tomllib
 from pathlib import Path
 
 from catalog import (
-    CatalogError,
     REFS,
     ROM_IMAGES,
     ROOT,
+    CatalogError,
     require_unique,
     sha256_file,
     sha256_text,
     write_csv,
     write_jsonl,
 )
-
+from check_projection import check as check_projection
 
 DEFAULT_LAYOUTS = REFS / "rom-dtc" / "layouts.toml"
 DEFAULT_OUTPUT = REFS / "rom-dtc" / "rom_dtc_descriptors.csv"

@@ -39,7 +39,6 @@ import csv
 import os
 import sys
 
-
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CATALOG = os.path.join(ROOT, "refs", "vendor", "catalog.csv")
 FACTS = os.path.join(ROOT, "refs", "vendor", "facts.csv")

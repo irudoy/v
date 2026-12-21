@@ -1,11 +1,9 @@
+import unittest
 from dataclasses import replace
 from pathlib import Path
-import unittest
 
-from patches import apply_map_switching
+from patches import apply_map_switching, map_switching_assembly
 from patches import map_switching_layout as layout_model
-from patches import map_switching_assembly
-
 
 ROOT = Path(__file__).resolve().parents[2]
 

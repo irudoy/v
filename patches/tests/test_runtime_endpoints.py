@@ -2,20 +2,21 @@
 registered historical endpoint is placed by its own addresses."""
 
 from dataclasses import replace
-from functools import lru_cache
+from functools import cache, lru_cache
 
 import pytest
 
-from patches import build_rom
-from patches import calibration_ranges
-from patches import can_telemetry
-from patches import extract_calibration
-from patches import map_switching_compose
-from patches import rom_checksums
-from patches import runtime_endpoints
-from patches import runtime_targets
+from patches import (
+    build_rom,
+    calibration_ranges,
+    can_telemetry,
+    extract_calibration,
+    map_switching_compose,
+    rom_checksums,
+    runtime_endpoints,
+    runtime_targets,
+)
 from patches.tests import rolling_endpoint_images as endpoint_images
-
 
 # The two endpoints flashed on JK08A: the uniform-gain speed hold and the
 # per-map slots with the fixed retard trim.
@@ -38,7 +39,7 @@ SPARK_VECTOR_WORD = (0x000202E4, 0x000D60C0)
 RESTORED_ENDPOINT_WORDS = FUEL_PATH_WORDS + (SPARK_VECTOR_WORD,)
 
 
-@lru_cache(maxsize=None)
+@cache
 def target(rom):
     return runtime_targets.load_runtime_target(rom)
 
@@ -75,7 +76,7 @@ def test_a_relocated_rom_has_no_rolling_launch_endpoint(rom):
     assert not runtime_endpoints.historical_endpoints(rom)
 
 
-@lru_cache(maxsize=None)
+@cache
 def map_only_image():
     """The JK08A stock image with the current Map Switching runtime alone."""
     current = target("JK08A")
@@ -203,7 +204,7 @@ def test_flashed_endpoints_are_scoped_to_their_roms():
         assert "schema-5-fixed-trim" not in keys
 
 
-@lru_cache(maxsize=None)
+@cache
 def built_image():
     return build_rom.build_image(target("JK08A").stock_image.data, source_name="JK08A stock").data
 

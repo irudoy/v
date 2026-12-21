@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 import re
 import struct
 import xml.etree.ElementTree as ET
-
+from pathlib import Path
 
 # 64-byte 6-bit substitution table from FileIo.dll (CBinDecoder, 0x10018090).
 C3P_ENC_TABLE = bytes.fromhex(
@@ -24,7 +23,7 @@ _CID_RE = re.compile(
 _ATWS_RE = re.compile(rb"(?<![A-Za-z0-9_])(?:TCS|CSI)_(AT|WS)_([A-Za-z0-9_]+)(?!\.dll)")
 _DTC_RE = re.compile(
     rb"DTC_[A-Za-z0-9_]+\x00.{0,24}?([PBCU][0-9A-F]{4})\x00.{0,12}?(\d{1,7})\x00.{0,12}?([A-Za-z0-9_.\-/\"'() ]{3,80})",
-    re.S,
+    re.DOTALL,
 )
 _PARAM_TOKEN_RE = re.compile(r"\b(P\d{2,4}|PR\d{3,7}|E\d{2,4}|Legacy_[A-Za-z0-9]+|ID\d+)\b")
 _UNIT_CODE_RE = re.compile(rb"\x04\x00\x00\x00(U\d{3})")
@@ -39,7 +38,7 @@ def decode_c3p_enc(data: bytes) -> bytes:
     if pad not in (0, 1, 2):
         raise ValueError(f"invalid .enc pad header {pad}")
     table = C3P_ENC_TABLE
-    out = bytearray((len(data) - 1))
+    out = bytearray(len(data) - 1)
     dst = 0
     for i in range(1, len(data), 3):
         b0, b1, b2 = data[i], data[i + 1], data[i + 2]

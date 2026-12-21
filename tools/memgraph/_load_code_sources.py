@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import csv
 import os
-from pathlib import Path
 import sys
+from collections import Counter
+from pathlib import Path
 
 _MEMGRAPH_DIR = os.path.dirname(os.path.abspath(__file__))
 if _MEMGRAPH_DIR not in sys.path:

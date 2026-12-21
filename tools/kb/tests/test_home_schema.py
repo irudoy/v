@@ -2,9 +2,9 @@
 stated home is the layout of one of its symbols."""
 
 import pytest
+from kb.model import Builder
 
 from kb import checks, compile, repo
-from kb.model import Builder
 
 
 def model_of(layouts, home=None):

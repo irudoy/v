@@ -3,9 +3,8 @@
 from __future__ import annotations
 
 import binascii
-from dataclasses import dataclass
 import struct
-
+from dataclasses import dataclass
 
 HEADER_TAG = 0xA1
 HEADER_LEN = 37

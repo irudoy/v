@@ -6,25 +6,23 @@ catalog, and specification slot tables)."""
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass, field as dataclass_field
-from functools import lru_cache
 import json
 import os
-from pathlib import Path
 import stat
 import sys
 import tempfile
 import tomllib
-
+from dataclasses import dataclass
+from dataclasses import field as dataclass_field
+from functools import cache, lru_cache
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import can_telemetry_watch_catalog
-from tools.logs import can_telemetry
-from tools.logs import can_telemetry_schema
-
+from tools.logs import can_telemetry, can_telemetry_schema
 
 DEFAULT_SOURCE = Path(__file__).with_name("can-telemetry-profile.toml")
 DEFAULT_TABLES = Path(__file__).with_name("can-telemetry-tables.s")
@@ -175,7 +173,7 @@ def _parse_field(raw, *, context, core_frame_count, config_addr, runtime_spans):
     ):
         raise ValueError(f"{context}: invalid field contract")
     if field.kind == "ecu_ram" and not (
-        0xFFFF1000 <= field.source and field.source + field.width <= 0xFFFF5D00
+        field.source >= 0xFFFF1000 and field.source + field.width <= 0xFFFF5D00
     ):
         raise ValueError(f"{context}: ECU RAM source is outside the safe application range")
     if field.kind == "telemetry_state" and not any(
@@ -209,7 +207,7 @@ def load_manifest(path=DEFAULT_SOURCE):
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def _load_manifest_cached(path, _mtime_ns, _size, _res_path, _res_mtime_ns, _res_size):
     with path.open("rb") as source:
         raw = tomllib.load(source)

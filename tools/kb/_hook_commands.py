@@ -2,8 +2,8 @@
 
 import glob
 import os
-from pathlib import Path
 import re
+from pathlib import Path
 
 from _hook_shell import ShellWord, _assignment, candidates, shell_value
 
@@ -907,8 +907,7 @@ def search_operands(words, environment=None):
     )
     recursive = program != "rg" and any(
         option in {"-r", "-R", "--recursive"}
-        or option in {"-d", "--directories"}
-        and value == "recurse"
+        or (option in {"-d", "--directories"} and value == "recurse")
         for option, value in seen
     )
     pattern = any(option in {"-e", "--regexp", "-f", "--file", "--files"} for option, _ in seen)

@@ -5,9 +5,10 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from kb import checks, compile, derive, levels, match, names, repo, store, tokens, vocab
 from kb.adapters import files
 from kb.model import Builder, SymbolKey
+
+from kb import checks, compile, derive, levels, match, names, repo, store, tokens, vocab
 
 APC_7MFK, APC_JK00D, APC_FORMER = 0xFFFF2022, 0xFFFF11F5, 0xFFFF206C
 APC_STORE, APC_REGION, APC_MATCH = 0x4E070, 0x4E066, 0x4F9B0

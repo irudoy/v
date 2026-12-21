@@ -5,12 +5,11 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools" / "memgraph"))
 sys.path.insert(0, str(ROOT / "tools" / "diagnostics"))
 
-import ingest_diagnostics  # noqa: E402
+import ingest_diagnostics
 
 
 class DiagnosticProjectionTest(unittest.TestCase):

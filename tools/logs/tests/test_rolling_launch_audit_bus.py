@@ -1,27 +1,22 @@
 """Veto geometry, endpoint calibration, demo recording, bus join, and release timing tests."""
 
 import contextlib
-from dataclasses import replace
-from functools import lru_cache
 import io
 import json
-from pathlib import Path
 import statistics
 import struct
 import tempfile
-from types import SimpleNamespace
 import unittest
+from dataclasses import replace
+from functools import cache, lru_cache
+from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
-from patches import build_rom
+from patches import build_rom, rom_checksums, runtime_endpoints, runtime_targets
 from patches import launch_control as model
-from patches import rom_checksums
-from patches import runtime_endpoints
-from patches import runtime_targets
 from patches.tests import rolling_endpoint_images as endpoint_images
-from tools.logs import can_telemetry
-from tools.logs import can_telemetry_schema
-from tools.logs import raw_log
+from tools.logs import can_telemetry, can_telemetry_schema, raw_log
 from tools.logs import rolling_launch_audit as audit
 from tools.logs import telemetry_model as dashboard
 from tools.logs.tests.rolling_launch_audit_helpers import (
@@ -330,7 +325,7 @@ def endpoint_record(key, slots=None, **head):
     return struct.pack(layout, *values)
 
 
-@lru_cache(maxsize=None)
+@cache
 def endpoint_image(key):
     """The current JK08A build with a flashed endpoint in place of the
     current Rolling Launch layer."""
@@ -722,7 +717,7 @@ class ReleaseCutTimingTest(unittest.TestCase):
         samples = tuple(
             replace(
                 s,
-                phase=1 if 1 <= i < 6 or next_hold and i >= 10 else 2,
+                phase=1 if 1 <= i < 6 or (next_hold and i >= 10) else 2,
                 button=2 if i < 3 else 32,
                 cut_requests=counters[i],
             )

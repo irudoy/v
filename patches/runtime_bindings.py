@@ -1,9 +1,8 @@
 """Read generated numeric runtime bindings without loading the knowledge model."""
 
-from functools import lru_cache
-from pathlib import Path
 import tomllib
-
+from functools import cache, lru_cache
+from pathlib import Path
 
 DEFAULT_BINDINGS = Path(__file__).with_name("runtime-bindings.toml")
 CANONICAL = "7mfk"
@@ -24,7 +23,7 @@ def _table(value, context):
     return value
 
 
-@lru_cache(maxsize=None)
+@cache
 def load(path=DEFAULT_BINDINGS):
     """Load and validate one complete machine projection."""
     try:

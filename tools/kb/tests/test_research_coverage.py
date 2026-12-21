@@ -1,6 +1,7 @@
-from kb import research_coverage
 from kb.model import Entity, Meaning, Model, Status, Symbol, SymbolKey
 from kb.repo import Layout
+
+from kb import research_coverage
 
 
 def test_research_coverage_respects_image_and_layout_scope():

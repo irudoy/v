@@ -1,15 +1,14 @@
 import hashlib
 import json
 import os
-from pathlib import Path
 import subprocess
 import zipfile
+from pathlib import Path
 
 import pytest
 import yaml
 
 from tools.ci import package_defs, release_notes
-
 
 ROOT = Path(__file__).resolve().parents[2]
 

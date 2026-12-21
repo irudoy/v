@@ -1,14 +1,15 @@
 """Conservation of the architecture view, including kind and ordered steps."""
 
-from types import SimpleNamespace
 import tomllib
+from types import SimpleNamespace
 
 import pytest
-
-from kb import architecture_projection as projection, compile, repo
 from kb.adapters import architecture
 from kb.model import Symbol, SymbolKey
 from kb.repo import KbError
+
+from kb import architecture_projection as projection
+from kb import compile, repo
 from tools.romviz import architecture as romviz
 
 

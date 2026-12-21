@@ -8,10 +8,10 @@ from typing import TYPE_CHECKING
 from nulz.sdk import LiveSyncState
 
 from .live_tuning_types import (
-    _OwnedRegion,
     _POOL_CAPABILITIES,
     _SCALAR_CAPABILITIES,
     _is_axis_monotonic,
+    _OwnedRegion,
 )
 
 if TYPE_CHECKING:

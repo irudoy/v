@@ -4,15 +4,15 @@ from __future__ import annotations
 
 import math
 import time
-from typing import Iterable, Mapping
+from collections.abc import Iterable, Mapping
 
 from tools.logs.selected_map import MAP_COUNT
 from tools.logs.telemetry_model_support import (
+    _INJECTION_KEYS,
+    _STOCK_FIELD_KEYS,
     DERIVED_KEYS,
     HIGH_DETONATION_MASK,
     STOICH_AFR,
-    _INJECTION_KEYS,
-    _STOCK_FIELD_KEYS,
     _finite,
     rpm_counts,
 )

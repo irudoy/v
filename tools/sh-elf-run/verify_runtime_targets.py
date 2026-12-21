@@ -3,12 +3,11 @@
 
 from __future__ import annotations
 
-from concurrent.futures import ProcessPoolExecutor
 import os
-from pathlib import Path
 import sys
 import tempfile
-
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 ROOT = TOOL_DIR.parents[1]
@@ -18,8 +17,6 @@ for item in (TOOL_DIR, ROOT):
 
 import verify_can_telemetry as can_verifier
 import verify_map_switching as base_verifier
-from elf_storage_layout import ELFStorageError, require_separate_storage
-
 from _verify_runtime_targets_fixture import (
     DUAL_BANK_MMIO_BASE,
     DUAL_BANK_MMIO_SIZE,
@@ -54,12 +51,10 @@ from _verify_runtime_targets_measure import (
     _require_stock_warm_trace,
     _stock_warm_binding,
 )
+from elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import can_telemetry_assembly
-from patches import map_switching_assembly
-from patches import runtime_targets
+from patches import can_telemetry_assembly, map_switching_assembly, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
-
 
 # Harness target define and exact PASS marker of every VQ37 map variant.
 VQ37_MAP_HARNESS_BY_VARIANT = {

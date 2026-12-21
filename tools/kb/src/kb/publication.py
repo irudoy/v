@@ -6,18 +6,18 @@ previous bytes only when every current file is one of the recorded states.
 It does not accept a batch, relax a source gate, or roll back the derived graph.
 """
 
-from contextlib import contextmanager
-from contextvars import ContextVar
 import base64
 import hashlib
 import json
 import math
 import os
-from pathlib import Path
 import re
 import stat
 import tempfile
 import uuid
+from contextlib import contextmanager
+from contextvars import ContextVar
+from pathlib import Path
 
 from kb import repo, vocab
 

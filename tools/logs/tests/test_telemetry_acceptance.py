@@ -3,18 +3,18 @@
 from __future__ import annotations
 
 import contextlib
-from dataclasses import replace
 import io
 import json
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from dataclasses import replace
+from pathlib import Path
+from types import SimpleNamespace
 
-from tools.logs import raw_log, telemetry_model as model, telemetry_recording as recording
-from tools.logs import can_telemetry, can_telemetry_schema, telemetry_acceptance as audit
-from tools.logs import trc_to_mlg
-
+from tools.logs import can_telemetry, can_telemetry_schema, raw_log, trc_to_mlg
+from tools.logs import telemetry_acceptance as audit
+from tools.logs import telemetry_model as model
+from tools.logs import telemetry_recording as recording
 
 EPOCH = trc_to_mlg.trace_start_epoch(SimpleNamespace(start_time="46333.5"), "Asia/Vladivostok")
 HEADER = raw_log.header(EPOCH)

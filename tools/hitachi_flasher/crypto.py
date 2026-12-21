@@ -18,10 +18,10 @@ CAN traces on ``1ME3B``:
 
 from __future__ import annotations
 
-from array import array
-from dataclasses import dataclass
 import struct
 import sys
+from array import array
+from dataclasses import dataclass
 
 # ---------------------------------------------------------------------------
 # Constants verified across SH7058 (JK08A/JK78C) and SH7059 (1ME3B/1ND0A)
@@ -745,7 +745,6 @@ __all__ = [
     "CAL_START",
     "CODE_START",
     "CRC16_RESIDUAL",
-    "DualSum16Report",
     "FEISTEL_KEY_OFFSET",
     "KNOWN_ROM_SIZES",
     "LOW_ROM_END",
@@ -762,6 +761,7 @@ __all__ = [
     "TAIL_MAGIC",
     "TAIL_MAGIC_FROM_END",
     "TRANSFER_BLOCK_SIZE",
+    "DualSum16Report",
     "append_crc16_f0b8",
     "build_ram_kernel_image",
     "crc16_ccitt_reflected",

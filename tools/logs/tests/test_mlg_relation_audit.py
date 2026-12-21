@@ -1,10 +1,10 @@
 import math
-from pathlib import Path
 import tempfile
 import unittest
+from pathlib import Path
 
-from tools.logs import telemetry_recording as recording
 from tools.logs import mlg_relation_audit, mlvlg
+from tools.logs import telemetry_recording as recording
 from tools.logs.load_axis_audit import calculated_load_raw
 
 
@@ -69,7 +69,7 @@ def sparse_values(calibration, index):
     """
     values = synthetic_values(calibration, index)
     if index < 10:
-        return {name: math.nan for name in values}
+        return dict.fromkeys(values, math.nan)
     if index < 100:
         values["exhaust_cvtc_actual_b1_raw"] = math.nan
     return values

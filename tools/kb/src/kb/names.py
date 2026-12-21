@@ -10,10 +10,10 @@ its row leaves `kb/names.csv` in the conversion of its registry.
 
 import csv
 import io
-from dataclasses import dataclass
-from pathlib import Path
 import random
 import re
+from dataclasses import dataclass
+from pathlib import Path
 
 from kb import repo, vocab
 

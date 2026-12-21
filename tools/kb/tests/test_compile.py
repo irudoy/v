@@ -1,17 +1,15 @@
-from collections import Counter, defaultdict
 import copy
 import csv
 import re
 import subprocess
 import textwrap
 import tomllib
-from types import SimpleNamespace
 import unittest
+from collections import Counter, defaultdict
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
-
-from kb import adapters, checks, compile, derive, levels, match, names, repo, tokens, vocab
 from kb.adapters import (
     architecture,
     curated,
@@ -26,6 +24,8 @@ from kb.adapters import (
 )
 from kb.model import Builder, Ref, SymbolKey
 from kb.repo import KbError
+
+from kb import adapters, checks, compile, derive, levels, match, names, repo, tokens, vocab
 from tools.mapkit import dtc_projection
 
 
@@ -310,9 +310,8 @@ class RamStructureEvidenceTest(unittest.TestCase):
         }
         self.assert_pair(address, [*pair, independent])
         for omitted in range(2):
-            with self.subTest(omitted=omitted):
-                with self.assertRaises(AssertionError):
-                    self.assert_pair(address, [pair[1 - omitted], independent])
+            with self.subTest(omitted=omitted), self.assertRaises(AssertionError):
+                self.assert_pair(address, [pair[1 - omitted], independent])
         for index, field, value in (
             (0, "value", pair[0]["value"] + 1),
             (0, "supports", "structure"),
@@ -390,7 +389,7 @@ class RamStructureEvidenceTest(unittest.TestCase):
         issues = checks.homology(m, subjects=set(failures))
         self.assertEqual(
             Counter(issue.subject for issue in issues),
-            Counter({subject: 1 for subject in failures}),
+            Counter(dict.fromkeys(failures, 1)),
         )
         for issue in issues:
             self.assertIn(failures[issue.subject], issue.message)

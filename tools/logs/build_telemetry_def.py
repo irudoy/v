@@ -11,10 +11,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import sys
 import tomllib
-from typing import Any, Mapping
+from collections.abc import Mapping
+from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
@@ -31,7 +32,7 @@ _DISPLAY_UNITS: dict[str, str] = {"percent": "%", "ratio": "", "count": "cnt"}
 
 
 def _engineering_key(raw_name: str) -> str:
-    return raw_name[:-4] if raw_name.endswith("_raw") else raw_name
+    return raw_name.removesuffix("_raw")
 
 
 def _display_unit(field: Mapping[str, Any]) -> str:

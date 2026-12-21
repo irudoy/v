@@ -1,7 +1,7 @@
-from pathlib import Path
-from copy import deepcopy
 import subprocess
 import sys
+from copy import deepcopy
+from pathlib import Path
 
 import pytest
 

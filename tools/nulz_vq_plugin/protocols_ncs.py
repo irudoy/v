@@ -5,7 +5,8 @@ from __future__ import annotations
 import struct
 import sys
 import time
-from typing import Any, Callable, Sequence
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from nulz.protocols.uds import (
     UDS_DDDI_DEFAULT_ID,

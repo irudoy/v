@@ -738,10 +738,8 @@ class _ChangeCoreMixin:
             raise KbError(
                 f"{subject.key}: retirement has consumers: " + "; ".join(consumers), code=3
             )
-        if (
-            document.get("ledger")
-            and not withdrawn
-            or any(entry.get("curated") for entry in document.get("symbol", ()))
+        if (document.get("ledger") and not withdrawn) or any(
+            entry.get("curated") for entry in document.get("symbol", ())
         ):
             raise KbError(f"{subject.key}: generated selectors prevent retirement", code=3)
         document["retired"] = True

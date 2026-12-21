@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from tools.mapkit import build_rom_defs, rom as romkit
-
+from tools.mapkit import build_rom_defs
+from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"

@@ -1,12 +1,16 @@
 import contextlib
 import copy
 import json
-from pathlib import Path
 import tomllib
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import pytest
+from kb.adapters import files as file_adapter
+from kb.adapters import profiles
+from kb.model import SymbolKey
+from kb.repo import KbError
 
 from kb import (
     adapters,
@@ -22,10 +26,6 @@ from kb import (
     vocab,
     write,
 )
-from kb.adapters import files as file_adapter
-from kb.adapters import profiles
-from kb.model import SymbolKey
-from kb.repo import KbError
 from tools.kb.tests import writer_sources
 from tools.kb.tests.write_test_support import (
     BRANCH,

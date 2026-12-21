@@ -1,13 +1,12 @@
-from pathlib import Path
 import sys
 import tempfile
 import unittest
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT / "tools"))
 
-import rom_sources  # noqa: E402
+import rom_sources
 
 
 class RomSourcesTest(unittest.TestCase):

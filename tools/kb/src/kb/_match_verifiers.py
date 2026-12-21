@@ -2,10 +2,10 @@
 
 import ast
 import bisect
-from collections import defaultdict
-from functools import lru_cache
 import hashlib
 import weakref
+from collections import defaultdict
+from functools import lru_cache
 
 from kb import derive, repo, sh2, sites, vocab
 from kb._match_verify import (
@@ -373,10 +373,8 @@ def _verify_indirect(ctx):
         return failure
     base = (ctx.symbol.address - offset) & sh2.MASK
     exact = _owned_data(ctx.model, ctx.symbol)
-    if (
-        base in sites.references(layout, ctx.model.root, effective=exact).get(site, ())
-        or exact
-        and _image_reference(ctx, base)
+    if base in sites.references(layout, ctx.model.root, effective=exact).get(site, ()) or (
+        exact and _image_reference(ctx, base)
     ):
         return None
     return f"L0 of {layout} holds no reference to the base {base:08x} at {site:08x}"
@@ -501,7 +499,7 @@ def _resolve_bin_call(data, reader, call_site):
             if reg in prev.writes:
                 if prev.value and prev.value[0] == "pool" and prev.value[2] == 4:
                     pool = prev.value[1]
-                    if 0 <= pool and pool + 4 <= len(data):
+                    if pool >= 0 and pool + 4 <= len(data):
                         return derive._long(data, pool)
                 return None
             if prev.flow == "return":

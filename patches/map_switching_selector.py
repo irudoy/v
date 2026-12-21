@@ -11,7 +11,6 @@ from enum import IntEnum
 
 from patches.map_switching_layout import load_layout
 
-
 RELEASED = 0x20
 CANCEL = 0x02
 SET_COAST = 0x08

@@ -1,30 +1,30 @@
 import ast
 import contextlib
-from dataclasses import replace
 import io
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 from unittest import mock
 
 import pytest
 
-from patches import build_rom
+from patches import (
+    build_rom,
+    can_telemetry,
+    launch_control,
+    launch_control_layout,
+    live_tuning,
+    live_tuning_layout,
+    map_switching_layout,
+    rom_checksums,
+    rotational_idle_layout,
+    runtime_targets,
+)
 from patches import jk08a_checksums as checksums
-from patches import launch_control
-from patches import launch_control_layout
-from patches import live_tuning
-from patches import live_tuning_layout
-from patches import map_switching_layout
-from patches import can_telemetry
-from patches import rom_checksums
-from patches import rotational_idle_layout
-from patches import runtime_targets
-from tools import rom_homology
-from tools import rom_supersessions
-
+from tools import rom_homology, rom_supersessions
 
 ROOT = Path(__file__).resolve().parents[2]
 STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
@@ -154,15 +154,14 @@ class ProfileSchemaTest(unittest.TestCase):
             "rolling_trim": ("[0, 41, 0, 0, 0]", "map 2"),
         }
         for key, (value, maps) in cases.items():
-            with self.subTest(key=key):
-                with self.assertRaisesRegex(
-                    build_rom.BuildError, f"calibration is invalid in {maps}"
-                ):
-                    parse(profile_text(**{key: value}))
+            with (
+                self.subTest(key=key),
+                self.assertRaisesRegex(build_rom.BuildError, f"calibration is invalid in {maps}"),
+            ):
+                parse(profile_text(**{key: value}))
         for value in ("[1, 2]", "true", "[360, 360, 360, 360, 360.0]"):
-            with self.subTest(value=value):
-                with self.assertRaises(build_rom.BuildError):
-                    parse(profile_text(stationary_rpm_native=value))
+            with self.subTest(value=value), self.assertRaises(build_rom.BuildError):
+                parse(profile_text(stationary_rpm_native=value))
 
     def test_builtin_profile_is_the_disabled_record_of_every_family(self):
         for rom in (
@@ -851,9 +850,7 @@ class BuildRomTest(unittest.TestCase):
         tree = ast.parse(source)
         imports = []
         for node in ast.walk(tree):
-            if isinstance(node, ast.Import):
-                imports.extend(alias.name for alias in node.names)
-            elif isinstance(node, ast.ImportFrom):
+            if isinstance(node, ast.Import) or isinstance(node, ast.ImportFrom):
                 imports.extend(alias.name for alias in node.names)
         self.assertFalse(any(name.startswith("build_map_switching_") for name in imports))
 
@@ -967,11 +964,13 @@ class BuildArtifactsTest(unittest.TestCase):
                         raise failure("injected publication failure")
                     link(source, destination)
 
-                with mock.patch.object(
-                    build_rom.apply_map_switching.os, "link", side_effect=publish
+                with (
+                    mock.patch.object(
+                        build_rom.apply_map_switching.os, "link", side_effect=publish
+                    ),
+                    self.assertRaises(failure),
                 ):
-                    with self.assertRaises(failure):
-                        build_rom.write_artifacts(self.base_result, STOCK, output)
+                    build_rom.write_artifacts(self.base_result, STOCK, output)
                 remaining = {digest}
                 if failure is KeyboardInterrupt:
                     remaining.add(Path(f"{output}.md5"))

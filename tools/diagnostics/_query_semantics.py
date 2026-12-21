@@ -4,11 +4,10 @@ from __future__ import annotations
 
 import argparse
 import ast
+import re
 from decimal import Decimal, InvalidOperation
 from itertools import product
-import re
 from typing import Any
-
 
 SEARCH_STOP_WORDS = {
     "a",
@@ -254,8 +253,7 @@ def canonical_binding_identifier(value: str) -> str | None:
     if code is not None:
         return code.lower()
     address = value.strip().lower()
-    if address.startswith("0x"):
-        address = address[2:]
+    address = address.removeprefix("0x")
     return address if re.fullmatch(r"[0-9a-f]{8}", address) else None
 
 

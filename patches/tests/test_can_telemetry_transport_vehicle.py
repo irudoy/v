@@ -1,10 +1,9 @@
-from pathlib import Path
 import json
 import tomllib
 import unittest
+from pathlib import Path
 
 from tools.logs import peak_trc_audit
-
 
 ROOT = Path(__file__).resolve().parents[2]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"

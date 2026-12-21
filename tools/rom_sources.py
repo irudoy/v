@@ -5,16 +5,15 @@ The code structure of a ROM is the L0 of its layout in `l0/<layout>/`, and the
 curated function names of the layout are in `tools/ghidra/symbols/<layout>.csv`.
 """
 
-from dataclasses import dataclass
 import csv
 import hashlib
-from pathlib import Path
 import re
 import tomllib
+from dataclasses import dataclass
+from pathlib import Path
 
 from kb import l0 as kb_l0
 from kb import repo as kb_repo
-
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "rom-images" / "homology.toml"

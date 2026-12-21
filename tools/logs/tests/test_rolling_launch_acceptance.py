@@ -1,13 +1,13 @@
 """The steady-window acceptance metrics of the hold audit."""
 
 import contextlib
-from dataclasses import replace
 import io
 import math
-from pathlib import Path
 import statistics
 import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 from unittest import mock
 
 from patches import launch_control as model
@@ -22,7 +22,6 @@ from tools.logs.tests.test_rolling_launch_audit import (
     rpm_run,
     run_main,
 )
-
 
 THRESHOLDS = """\
 schema_version = 1

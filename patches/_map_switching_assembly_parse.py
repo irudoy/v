@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import ast
-from dataclasses import dataclass
-from pathlib import Path
 import re
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
 LABEL_RE = re.compile(r"^([A-Za-z_][A-Za-z0-9_]*):$")
 # `.include "<name>"` names a generated header of this directory. Its

@@ -1,7 +1,7 @@
 """Write-command handlers for `kb.cli`."""
 
-from pathlib import Path
 import sys
+from pathlib import Path
 
 from kb import repo
 from kb.repo import KbError

@@ -1,11 +1,13 @@
 import unittest
 
-from patches import apply_can_telemetry
-from patches import can_telemetry
-from patches import can_telemetry_assembly
-from patches import can_telemetry_layout
+from patches import (
+    apply_can_telemetry,
+    can_telemetry,
+    can_telemetry_assembly,
+    can_telemetry_layout,
+    launch_control_compose,
+)
 from patches import jk08a_checksums as checksums
-from patches import launch_control_compose
 
 
 class ApplyCanTelemetryTest(unittest.TestCase):

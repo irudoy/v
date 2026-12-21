@@ -12,7 +12,6 @@ from pathlib import Path
 
 from kb import store
 
-
 ROOT = Path(__file__).resolve().parents[3]
 IMAGES = ROOT / "rom-images"
 

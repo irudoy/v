@@ -9,7 +9,6 @@ import pytest
 
 from tools.mapkit import build_rom_defs, calibrator_descriptions
 
-
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
 

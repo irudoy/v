@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from contextlib import redirect_stdout
 import io
 import os
-from pathlib import Path
 import re
 import sys
 import types
+from contextlib import redirect_stdout
+from pathlib import Path
 
-from execution_report import stage
 from _verify_map_switching_consumers import (
     RETURN_STUB,
     STARTUP_TRAMPOLINE,
@@ -18,8 +17,9 @@ from _verify_map_switching_consumers import (
     THROTTLE_CLUSTER_WINDOWS,
     VerificationError,
 )
-from patches import map_switching_assembly as assembly_model
+from execution_report import stage
 
+from patches import map_switching_assembly as assembly_model
 
 PC_COVERAGE_UNITS = (
     "startup_wrapper",

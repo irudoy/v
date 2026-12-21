@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import importlib
 import json
-from pathlib import Path
 import struct
 import sys
+from pathlib import Path
 
 import pytest
-
 from nulz_telemetry import compute_wire_crc16, load_telemetry_def
+
 from tools.logs import build_telemetry_def, telemetry_model
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack
 from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs
@@ -312,8 +312,8 @@ def test_demo_generator_stock_and_ecu_parity_with_telemetry_model(
 
 
 def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
-    from dataclasses import dataclass, field
     import types
+    from dataclasses import dataclass, field
 
     sdk_mod = sys.modules["nulz.sdk"]
 
@@ -532,6 +532,7 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
     from types import SimpleNamespace
 
     from nulz_telemetry import ChannelDef, DynamicBinding, DynamicSignalDef, LinearCodec
+
     from tools.logs.telemetry_def import decode_stock_frame
 
     _install_nulz_diag_stubs(monkeypatch)

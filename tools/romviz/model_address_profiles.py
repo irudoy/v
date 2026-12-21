@@ -2,8 +2,7 @@
 
 from __future__ import annotations
 
-from patches import rom_address_profiles
-from patches import runtime_targets
+from patches import rom_address_profiles, runtime_targets
 from tools.romviz import patch_layer
 from tools.romviz.model_manifests import (
     ModelError,

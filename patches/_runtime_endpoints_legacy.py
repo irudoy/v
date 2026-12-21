@@ -72,7 +72,7 @@ HISTORICAL_JK08A_CRUISE_FREE_PAIRS = frozenset(
     }
 )
 HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM = {
-    **{rom: HISTORICAL_JK08A_CRUISE_FREE_PAIRS for rom in runtime_targets.EXACT_ROMS},
+    **dict.fromkeys(runtime_targets.EXACT_ROMS, HISTORICAL_JK08A_CRUISE_FREE_PAIRS),
     "JK00C": frozenset(
         {
             (

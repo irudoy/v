@@ -2,14 +2,13 @@ import contextlib
 import dataclasses
 import io
 import math
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 
-from tools.logs import telemetry_model as model
 from tools.logs import cvtc_target_audit, mlg_relation_audit, trc_to_mlg
-
+from tools.logs import telemetry_model as model
 
 # Report fields that describe the capture container rather than its snapshots.
 SOURCE_ONLY_FIELDS = {

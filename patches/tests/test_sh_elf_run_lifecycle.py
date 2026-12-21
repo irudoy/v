@@ -1,16 +1,15 @@
 """Exact-child lifecycle contracts with controlled Docker state and client loss."""
 
-from copy import deepcopy
 import importlib
 import json
 import os
-from pathlib import Path
 import signal
 import subprocess
 import sys
+from copy import deepcopy
+from pathlib import Path
 
 import pytest
-
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -316,9 +315,8 @@ def test_corrupt_owner_is_not_replaced_to_avoid_the_guard(lifecycle, tmp_path, c
 def test_host_lock_refuses_concurrent_gate_without_touching_docker(lifecycle, tmp_path):
     docker = ControlledDocker(lifecycle, tmp_path)
     gate = lifecycle.Lifecycle(tmp_path, docker)
-    with gate.locked():
-        with pytest.raises(lifecycle.LifecycleError, match="another host gate"):
-            lifecycle.Lifecycle(tmp_path, docker).execute("controlled-image", 120, [])
+    with gate.locked(), pytest.raises(lifecycle.LifecycleError, match="another host gate"):
+        lifecycle.Lifecycle(tmp_path, docker).execute("controlled-image", 120, [])
     assert docker.commands == []
 
 
@@ -553,8 +551,8 @@ def test_primary_shell_preserves_arguments_timeout_and_default_context(tmp_path,
     probe = tmp_path / "python-boundary.py"
     probe.write_text(
         "import json,os,sys\nfrom pathlib import Path\n"
-        + f"Path({str(received)!r}).write_text(json.dumps(dict(arguments=sys.argv[1:],"
-        + 'context=os.environ.get("DOCKER_CONTEXT"),host=os.environ.get("DOCKER_HOST"))))\n'
+        f"Path({str(received)!r}).write_text(json.dumps(dict(arguments=sys.argv[1:],"
+        'context=os.environ.get("DOCKER_CONTEXT"),host=os.environ.get("DOCKER_HOST"))))\n'
     )
     executable = binary / "python3"
     executable.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{probe}" "$@"\n')

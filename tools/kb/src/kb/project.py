@@ -1,14 +1,14 @@
 """Generate and check declared repository projections and knowledge access rules."""
 
-from importlib import import_module
 import importlib.util
 import os
-from pathlib import Path
 import re
 import shlex
 import subprocess
 import tempfile
 import tomllib
+from importlib import import_module
+from pathlib import Path
 
 from kb import repo
 from kb.repo import KbError

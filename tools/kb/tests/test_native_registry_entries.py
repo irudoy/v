@@ -1,8 +1,8 @@
 """Native registry entries carry the keys of their kind and their editor
 presentation."""
 
-from types import SimpleNamespace
 import tomllib
+from types import SimpleNamespace
 
 from kb.adapters import native
 from kb.model import Link, Meaning, Symbol, SymbolKey

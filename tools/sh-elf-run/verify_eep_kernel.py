@@ -16,13 +16,12 @@ import argparse
 import base64
 import hashlib
 import os
-from pathlib import Path
 import re
 import struct
 import subprocess
 import sys
 import tempfile
-
+from pathlib import Path
 
 TOOL_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TOOL_DIR.parent.parent

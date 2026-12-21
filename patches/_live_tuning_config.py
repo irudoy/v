@@ -2,14 +2,13 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import struct
+from dataclasses import dataclass
 
 from patches._live_tuning_specs import (
     CONFIG_INTEGRITY,
     CONFIG_MAGIC,
     CONFIG_SIZE,
-    DirectScalarSpec,
     JK08A_ALLOWED_WINDOWS,
     JK08A_DEFAULT_BUILD_FINGERPRINT,
     JK08A_DIRECT_SCALARS,
@@ -25,6 +24,7 @@ from patches._live_tuning_specs import (
     SCALAR_RECORD_SIZE,
     SCALAR_SHADOW_SIZE,
     SCALAR_TABLE_SIZE,
+    DirectScalarSpec,
     _normalize_rom,
     derive_session_key,
 )
@@ -33,8 +33,8 @@ from tools.logs.live_tuning_protocol import (
     CAP_DUAL_MAF,
     CAP_MSCF_PRESENT,
     CAP_VALID_MASK,
-    MAP_FLAG_AXIS_U16_MONO,
     MAP_FLAG_AXIS_U8_MONO,
+    MAP_FLAG_AXIS_U16_MONO,
     MAX_SLOTS,
     PROTOCOL_VERSION,
 )

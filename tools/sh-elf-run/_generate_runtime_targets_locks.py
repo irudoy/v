@@ -2,28 +2,30 @@
 
 from __future__ import annotations
 
-from dataclasses import replace
 import hashlib
 import os
-from pathlib import Path
 import re
 import tempfile
+from dataclasses import replace
+from pathlib import Path
 
 import verify_map_switching
 
-from patches import can_telemetry_assembly
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
-from patches import can_telemetry_locks
-from patches import launch_control_assembly
-from patches import launch_control_compose
-from patches import launch_control_layout
-from patches import live_tuning_assembly
-from patches import live_tuning_compose
-from patches import live_tuning_layout
-from patches import rotational_idle_assembly
-from patches import rotational_idle_compose
-from patches import rotational_idle_layout
+from patches import (
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+    can_telemetry_locks,
+    launch_control_assembly,
+    launch_control_compose,
+    launch_control_layout,
+    live_tuning_assembly,
+    live_tuning_compose,
+    live_tuning_layout,
+    rotational_idle_assembly,
+    rotational_idle_compose,
+    rotational_idle_layout,
+)
 
 TELEMETRY_UPDATE_COMMAND = "tools/sh-elf-run/generate-targets.sh --telemetry --update"
 

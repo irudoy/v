@@ -2,12 +2,11 @@
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
 import csv
+import re
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
-import re
-
 
 ADDRESS_RE = re.compile(r"^[0-9a-f]{8}$")
 SHA256_RE = re.compile(r"^[0-9a-f]{64}$")

@@ -1,11 +1,11 @@
 """Native source preparation retains values, aliases and separate containers."""
 
-from datetime import datetime, timezone
 import math
 import pickle
 import struct
-from types import SimpleNamespace
 import tomllib
+from datetime import UTC, datetime, timezone
+from types import SimpleNamespace
 
 from kb import source_documents
 
@@ -34,7 +34,7 @@ def test_native_float_bits_retain_nan_and_signed_zero():
 
 
 def test_native_datetime_keeps_the_original_pickle_encoding():
-    document = {"stamp": datetime(2026, 10, 12, tzinfo=timezone.utc), "values": [1]}
+    document = {"stamp": datetime(2026, 10, 12, tzinfo=UTC), "values": [1]}
     packed = source_documents.freeze(document, native=True)
     assert packed == pickle.dumps(document, protocol=pickle.HIGHEST_PROTOCOL)
     first = source_documents.thaw(packed)

@@ -1,7 +1,7 @@
 """Bound automatic collection to the boundaries of synchronous allocation."""
 
-from functools import wraps
 import gc
+from functools import wraps
 from threading import RLock
 
 _LOCK = RLock()

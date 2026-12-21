@@ -22,30 +22,32 @@ locally. The command prints its results and writes no tracked file.
 """
 
 import argparse
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import shlex
 import subprocess
 import sys
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_calibration
-from patches import build_rom
-from patches import byte_diff
-from patches import can_telemetry
-from patches import extract_calibration
-from patches import live_tuning
-from patches import map_switching_cruise_free
-from patches import map_switching_eeprom
-from patches import launch_control
-from patches import rom_checksums
-from patches import rotational_idle
-from patches import runtime_targets
+from patches import (
+    apply_calibration,
+    build_rom,
+    byte_diff,
+    can_telemetry,
+    extract_calibration,
+    launch_control,
+    live_tuning,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+    rom_checksums,
+    rotational_idle,
+    runtime_targets,
+)
 
 WORKFLOW = "Verify"
 GATE = ROOT / "tools/sh-elf-run/run.sh"

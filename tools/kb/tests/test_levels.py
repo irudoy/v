@@ -2,9 +2,9 @@ import unittest
 from unittest.mock import patch
 
 import pytest
+from kb.model import Builder, SymbolKey
 
 from kb import checks, compile, levels, match, repo, vocab
-from kb.model import Builder, SymbolKey
 
 CANDIDATE, CODE, SILICON = (vocab.LEVEL_RANK[level] for level in ("candidate", "code", "silicon"))
 # A function entry of the builder and an address where no function starts.

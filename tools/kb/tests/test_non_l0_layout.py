@@ -1,14 +1,15 @@
 """Tests for lightweight non-L0 layouts and direct `.bin` reader bindings."""
 
-from pathlib import Path
-from types import SimpleNamespace
 import hashlib
 import struct
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
-
-from kb import checks, compile as kb_compile, fingerprint, graph, match, repo, sites
 from kb.model import Meaning, Symbol, SymbolKey
+
+from kb import checks, fingerprint, graph, match, repo, sites
+from kb import compile as kb_compile
 from tools import rom_homology
 
 

@@ -1,18 +1,17 @@
-from datetime import datetime, timedelta, timezone
 import gzip
 import json
-from pathlib import Path
 import sys
 import tempfile
 import unittest
+from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import backup  # noqa: E402
+import backup
 
-
-NOW = datetime(2026, 7, 24, 3, 0, tzinfo=timezone.utc)
+NOW = datetime(2026, 7, 24, 3, 0, tzinfo=UTC)
 
 
 class ConfigTest(unittest.TestCase):
@@ -263,7 +262,7 @@ class RemoteStateTest(unittest.TestCase):
         self.assertEqual(state.bundle, "newer")
         self.assertEqual(
             state.created_at,
-            datetime(2026, 7, 23, 3, 0, tzinfo=timezone.utc),
+            datetime(2026, 7, 23, 3, 0, tzinfo=UTC),
         )
 
 

@@ -2,9 +2,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from kb import checks, compile, graph, names, repo, store
 from kb.adapters import files, ledgers, telemetry
 from kb.model import Builder, SymbolKey
+
+from kb import checks, compile, graph, names, repo, store
 
 WRITER = 0x3BD1C
 COPIER = 0x20DFE

@@ -1,16 +1,16 @@
 """Fixed source-bound uncertainty and permanent-name owner contracts."""
 
-from copy import deepcopy
 import hashlib
+from copy import deepcopy
 from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 import tomlkit
-
-from kb import evidence_ref, l0, match, names, reconciliation, repo
 from kb.adapters import dids
 from kb.model import SymbolKey
+
+from kb import evidence_ref, l0, match, names, reconciliation, repo
 
 
 def model():

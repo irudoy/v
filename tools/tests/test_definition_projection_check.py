@@ -5,12 +5,11 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-
 from kb.repo import KbError
+
 from tools import projection_check
 from tools.mapkit import definition_model, definition_targets
 from tools.maps import build_tracker
-
 
 SOURCES = definition_targets.registered_sources()
 FILES = [(build_tracker, f"{rom}.maps.csv") for rom in SOURCES]
@@ -120,11 +119,13 @@ def test_render_failure_preserves_every_existing_output(renderer):
 def test_primary_read_failure_is_propagated_without_rendering_or_writing(renderer):
     output, _, _ = renderer(build_tracker)
     before = snapshot(output)
-    with mock.patch.object(
-        build_tracker.reader, "session", side_effect=KbError("unavailable", code=6)
+    with (
+        mock.patch.object(
+            build_tracker.reader, "session", side_effect=KbError("unavailable", code=6)
+        ),
+        pytest.raises(KbError, match="unavailable"),
     ):
-        with pytest.raises(KbError, match="unavailable"):
-            build_tracker.emit_all(output, check=True)
+        build_tracker.emit_all(output, check=True)
     assert snapshot(output) == before
 
 
@@ -162,9 +163,8 @@ def test_check_cli_defaults_to_all_and_selects_check_mode(args):
     "args", [["JK08A", "--check"], ["all", "out", "--check"], ["--check", "--check"]]
 )
 def test_check_cli_refuses_partial_sets_or_explicit_output_paths(args):
-    with mock.patch.object(build_tracker, "emit_all") as emit:
-        with pytest.raises(SystemExit):
-            build_tracker.main(args)
+    with mock.patch.object(build_tracker, "emit_all") as emit, pytest.raises(SystemExit):
+        build_tracker.main(args)
     emit.assert_not_called()
 
 

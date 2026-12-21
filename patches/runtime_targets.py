@@ -15,34 +15,36 @@ digests match both the projected layout and independently assembled sources.
 from __future__ import annotations
 
 import argparse
-from functools import lru_cache
-from pathlib import Path
 import sys
+from functools import cache, lru_cache
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import apply_map_switching
-from patches import can_telemetry_assembly
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
-from patches import can_telemetry_profile
-from patches import ignition_literal_consumers
-from patches import launch_control_assembly
-from patches import launch_control_compose
-from patches import launch_control_layout
-from patches import live_tuning_assembly
-from patches import live_tuning_layout
-from patches import map_switching_assembly
-from patches import map_switching_compose
-from patches import map_switching_layout
-from patches import rom_address_profiles
-from patches import rom_checksums
-from patches import rotational_idle_assembly
-from patches import rotational_idle_layout
-from patches import runtime_bindings
-from patches import target_symbols
+from patches import (
+    apply_map_switching,
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+    can_telemetry_profile,
+    ignition_literal_consumers,
+    launch_control_assembly,
+    launch_control_compose,
+    launch_control_layout,
+    live_tuning_assembly,
+    live_tuning_layout,
+    map_switching_assembly,
+    map_switching_compose,
+    map_switching_layout,
+    rom_address_profiles,
+    rom_checksums,
+    rotational_idle_assembly,
+    rotational_idle_layout,
+    runtime_bindings,
+    target_symbols,
+)
 from patches._runtime_targets_project_map import _project_map
 from patches._runtime_targets_render import (
     _add_mapping,
@@ -65,9 +67,8 @@ from patches._runtime_targets_types import (
     ASCD_STATE,
     BANK_PAGE_BYTES,
     BIT_MOVE_REACH,
-    BitMove,
-    CANONICAL_ASCD_MAIN_MASK,
     CAN_DYNAMIC_WINDOW_START,
+    CANONICAL_ASCD_MAIN_MASK,
     DEFAULT_PAYLOADS,
     EXACT_FAMILY,
     EXACT_ROMS,
@@ -78,12 +79,9 @@ from patches._runtime_targets_types import (
     IGNITION_STATE_TEMPLATE_LOOKUP,
     INTAKE_CVTC_TARGET_NAME,
     NUMBER_RE,
-    PayloadLocks,
     RELOCATED_8MFK_FAMILY,
     RELOCATED_8MFK_ROMS,
     RELOCATED_ROMS,
-    RuntimeTarget,
-    RuntimeTargetError,
     SH7058_JK78C_FAMILY,
     SH7058_JK78C_ROMS,
     SH7059_1EK7A_FAMILY,
@@ -97,6 +95,10 @@ from patches._runtime_targets_types import (
     VQ37_MAP_VARIANTS,
     VQ37_RUNTIME_ROMS,
     ZERO_SHA256,
+    BitMove,
+    PayloadLocks,
+    RuntimeTarget,
+    RuntimeTargetError,
     _binding,
     _decode_payloads,
     _require_sha256,
@@ -125,7 +127,6 @@ __all__ = [
     "ASCD_STATE",
     "BANK_PAGE_BYTES",
     "BIT_MOVE_REACH",
-    "BitMove",
     "CANONICAL_ASCD_MAIN_MASK",
     "CAN_DYNAMIC_WINDOW_START",
     "DEFAULT_PAYLOADS",
@@ -138,13 +139,10 @@ __all__ = [
     "IGNITION_STATE_TEMPLATE_LOOKUP",
     "INTAKE_CVTC_TARGET_NAME",
     "NUMBER_RE",
-    "PayloadLocks",
     "RELOCATED_8MFK_FAMILY",
     "RELOCATED_8MFK_ROMS",
     "RELOCATED_ROMS",
     "ROOT",
-    "RuntimeTarget",
-    "RuntimeTargetError",
     "SH7058_JK78C_FAMILY",
     "SH7058_JK78C_ROMS",
     "SH7059_1EK7A_FAMILY",
@@ -158,6 +156,10 @@ __all__ = [
     "VQ37_MAP_VARIANTS",
     "VQ37_RUNTIME_ROMS",
     "ZERO_SHA256",
+    "BitMove",
+    "PayloadLocks",
+    "RuntimeTarget",
+    "RuntimeTargetError",
     "ascd_main_mask",
     "bit_moves",
     "can_dynamic_window_overrides",
@@ -226,7 +228,7 @@ def project_relocated_target(rom, locks=None):
     )
 
 
-@lru_cache(maxsize=None)
+@cache
 def load_runtime_target(rom, payload_path=DEFAULT_PAYLOADS):
     rom = str(rom).upper()
     images = rom_homology.load_images()

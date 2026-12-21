@@ -1,19 +1,21 @@
-from dataclasses import replace
 import copy
 import hashlib
 import json
 import os
-from pathlib import Path
 import tempfile
 import unittest
+from dataclasses import replace
+from pathlib import Path
 
-from patches import can_telemetry
-from patches import can_telemetry_assembly
-from patches import can_telemetry_compose
-from patches import can_telemetry_layout
-from patches import can_telemetry_profile
-from patches import jk08a_runtime_reservations
-from patches import map_switching_assembly
+from patches import (
+    can_telemetry,
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+    can_telemetry_profile,
+    jk08a_runtime_reservations,
+    map_switching_assembly,
+)
 from tools.logs import can_telemetry_schema
 
 
@@ -375,9 +377,8 @@ class CanTelemetryContractTest(unittest.TestCase):
             ),
         )
         for item in cases:
-            with self.subTest(item=item):
-                with self.assertRaises(ValueError):
-                    can_telemetry_layout.validate_structure(item)
+            with self.subTest(item=item), self.assertRaises(ValueError):
+                can_telemetry_layout.validate_structure(item)
 
     def test_shared_reservation_ledger_is_disjoint_and_erased(self):
         ledger = jk08a_runtime_reservations.load_ledger()

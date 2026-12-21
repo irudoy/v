@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from collections import Counter
 import math
-from pathlib import Path
 import statistics
+from collections import Counter
+from pathlib import Path
 
 from tools.logs import can_telemetry, mlg_relation_audit
 from tools.logs.cvtc_target_replay import (

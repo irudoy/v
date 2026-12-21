@@ -12,14 +12,14 @@ Enforces ``nulz`` ``PluginHost`` archive safety limits (<= 512 members,
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import re
 import sys
 import tomllib
 import zipfile
+from dataclasses import dataclass
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:

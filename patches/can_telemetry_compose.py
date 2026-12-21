@@ -4,24 +4,25 @@
 from __future__ import annotations
 
 import argparse
-from dataclasses import dataclass
 import hashlib
+import sys
+from dataclasses import dataclass
 from itertools import chain
 from pathlib import Path
-import sys
-
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import byte_diff
-from patches import can_telemetry
-from patches import can_telemetry_assembly
-from patches import can_telemetry_layout
-from patches import can_telemetry_profile
+from patches import (
+    byte_diff,
+    can_telemetry,
+    can_telemetry_assembly,
+    can_telemetry_layout,
+    can_telemetry_profile,
+    launch_control_compose,
+)
 from patches import map_switching_layout as common
-from patches import launch_control_compose
 
 
 @dataclass(frozen=True)

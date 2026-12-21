@@ -7,11 +7,11 @@ content. `.kb/cache/hashes.json` keeps each input hash with its size,
 modification time, and file status change time.
 """
 
-from dataclasses import dataclass
 import hashlib
 import json
-from pathlib import Path
 import subprocess
+from dataclasses import dataclass
+from pathlib import Path
 
 import kb
 from kb import compile, repo

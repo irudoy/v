@@ -1,15 +1,16 @@
 import contextlib
-from dataclasses import replace
-from datetime import datetime
 import io
-from pathlib import Path
 import tempfile
 import tomllib
 import unittest
+from dataclasses import replace
+from datetime import datetime
+from pathlib import Path
 from unittest import mock
 
+from tools.logs import mlvlg
 from tools.logs import telemetry_model as dashboard
-from tools.logs import mlvlg, torque_scale_audit as audit
+from tools.logs import torque_scale_audit as audit
 from tools.mapkit import rom as romkit
 
 STOCK_AXIS = (64, 128, 192, 256, 320, 416, 512, 608)
