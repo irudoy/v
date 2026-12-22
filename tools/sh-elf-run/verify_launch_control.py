@@ -89,7 +89,9 @@ def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> byte
     pad = addr & 3
     prefix = ".section .text\n" + (".word 0x0009\n" if pad == 2 else "")
     src.write_text(prefix + asm_text + "\n", encoding="utf-8")
-    base_verifier.run_command([base_verifier.AS, "-big", "--isa=sh2e", "-o", str(obj), str(src)])
+    base_verifier.run_command(
+        [base_verifier.AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", str(obj), str(src)]
+    )
     base_verifier.run_command(
         [base_verifier.OBJCOPY, "-O", "binary", "-j", ".text", str(obj), str(raw)]
     )
@@ -322,6 +324,7 @@ def _build_and_run_launch_harness(
             base_verifier.AS,
             "--big",
             "--isa=sh2e",
+            "--fatal-warnings",
             "-o",
             str(invoke_obj),
             str(TOOL_DIR / "invoke.s"),

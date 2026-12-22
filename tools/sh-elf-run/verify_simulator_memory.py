@@ -169,7 +169,9 @@ def build_first_access_stubs(directory: Path) -> dict[str, tuple[Path, int]]:
         obj_path = directory / f"first-{name}.o"
         elf_path = directory / f"first-{name}.elf"
         asm_path.write_text(asm_text, encoding="ascii")
-        base.run_command([base.AS, "--big", "--isa=sh2e", "-o", obj_path, asm_path])
+        base.run_command(
+            [base.AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", obj_path, asm_path]
+        )
         base.run_command(
             [
                 base.GCC,

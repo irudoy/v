@@ -365,7 +365,9 @@ def build_and_run_dynamic_harness(
     source = source_path.read_text(encoding="utf-8")
     positive_source = build_dir / "map-switching-harness-positive.c"
     positive_source.write_text(source, encoding="utf-8")
-    run_command([AS, "--big", "--isa=sh2e", "-o", invoke_object, TOOL_DIR / "invoke.s"])
+    run_command(
+        [AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", invoke_object, TOOL_DIR / "invoke.s"]
+    )
     command: list[str | Path] = [
         GCC,
         "-m2e",

@@ -169,7 +169,7 @@ irq_trigger:
 #if PROBE_CASE == 28
     bra irq_resume
     /* Original GNU delay-slot signal control: PC-relative MOV.L. */
-    .word 0xD304
+    .word 0xD304 /* sh2e-lint: disable=delay-slot-missing */
 #endif
 #if PROBE_CASE == 1 || PROBE_CASE == 6 || PROBE_CASE == 29 || PROBE_CASE == 30
     mov.l .Lsecond,r1
@@ -307,7 +307,7 @@ irq_inner_continuation:
     mov.l @r15+,r0
     rte
 #if PROBE_CASE == 37
-    .word 0xD304
+    .word 0xD304 /* sh2e-lint: disable=delay-slot-missing */
 #elif PROBE_CASE == 33
     mov.l r15,@r1
 #else

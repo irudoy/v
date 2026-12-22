@@ -31,6 +31,7 @@ def test_lanes_partition_graph_docker_and_offline_checks():
         "shellcheck",
         "actionlint",
         "tombi",
+        "check-asm",
         "projection-contract",
         "single-source",
         "rom-supersessions",

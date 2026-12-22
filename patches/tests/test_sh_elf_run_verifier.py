@@ -77,12 +77,17 @@ or 0xF0,r0
 tst 0x80,r0
 cmp/hs r1,r0
 mov #0x5,r1
+mov.l @(host_lit,pc),r0
+mov.w @(half_lit,pc),R1
+mova @(table_lit,pc),r0
+mov.l @(0x10,pc),r0
 """
         self.assertEqual(
             VERIFIER.preprocess_gnu_source(source),
             "\n.balign 4\ncmp/eq #0x2,r0\nadd #-0x1,r4\n"
             "or #0xF0,r0\ntst #0x80,r0\ncmp/hs r1,r0\n"
-            "mov #0x5,r1\n",
+            "mov #0x5,r1\nmov.l host_lit,r0\nmov.w half_lit,R1\n"
+            "mova table_lit,r0\nmov.l @(0x10,pc),r0\n",
         )
 
     def test_high_ram_alias_preserves_low_sixteen_bits(self):

@@ -224,6 +224,7 @@ def _build_1me3b_elves(
             base_verifier.AS,
             "--big",
             "--isa=sh2e",
+            "--fatal-warnings",
             "-o",
             str(helpers_obj),
             str(helpers_src),
