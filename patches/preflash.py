@@ -290,7 +290,11 @@ def firmware_commit(runner: CommandRunner = subprocess.run) -> tuple[str, str]:
 
 def _first_green(runs: list[dict[str, object]]) -> dict[str, object] | None:
     for run in runs:
-        if run.get("status") == "completed" and run.get("conclusion") == "success":
+        if (
+            run.get("status") == "completed"
+            and run.get("conclusion") == "success"
+            and run.get("event") != "pull_request"
+        ):
             return run
     return None
 
@@ -317,26 +321,30 @@ def green_run(
 ) -> dict[str, object]:
     """Return a green ``Verify`` run covering ``commit`` (up to ``head``)."""
     target = head or commit
-    runs = _parse_run_list(
-        _output(
-            [
-                "gh",
-                "run",
-                "list",
-                "--workflow",
-                WORKFLOW,
-                "--branch",
-                "master",
-                "--commit",
-                target,
-                "--json",
-                "databaseId,status,conclusion,url,headSha",
-                "--limit",
-                "20",
-            ],
-            runner,
+    runs = [
+        run
+        for run in _parse_run_list(
+            _output(
+                [
+                    "gh",
+                    "run",
+                    "list",
+                    "--workflow",
+                    WORKFLOW,
+                    "--branch",
+                    "master",
+                    "--commit",
+                    target,
+                    "--json",
+                    "databaseId,status,conclusion,url,headSha,event",
+                    "--limit",
+                    "20",
+                ],
+                runner,
+            )
         )
-    )
+        if run.get("event") != "pull_request"
+    ]
     matched = _first_green(runs)
     if matched is not None:
         return matched
@@ -355,7 +363,7 @@ def green_run(
                     "--status",
                     "success",
                     "--json",
-                    "databaseId,status,conclusion,url,headSha",
+                    "databaseId,status,conclusion,url,headSha,event",
                     "--limit",
                     "30",
                 ],
@@ -367,6 +375,7 @@ def green_run(
             if (
                 run.get("status") == "completed"
                 and run.get("conclusion") == "success"
+                and run.get("event") != "pull_request"
                 and isinstance(sha, str)
                 and sha
                 and (sha == commit or _is_ancestor(commit, sha, runner))

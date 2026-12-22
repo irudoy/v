@@ -47,7 +47,7 @@ jobs:
             exit 0
           fi
           changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
-          if grep -Eq '^(patches/|tools/sh-elf-run/|rom-images/|\.github/actions/gate-image/|tools/hitachi_flasher/(eep_kernel/|eep_kernel_payload\.py$|crypto\.py$)|tools/logs/(can_telemetry|live_tuning_protocol)|tools/mapkit/(vq37_native_fuel_cut|native_targets|rom)\.py$|defs/registries/vq37-native-fuel-cut\.toml$|tools/rom_homology\.py$|Makefile$|\.github/workflows/verify\.yml$)' <<< "$changed"; then
+          if grep -Eq '^(patches/|tools/sh-elf-run/|rom-images/|\.github/actions/gate-image/|tools/hitachi_flasher/(eep_kernel/|eep_kernel_payload\.py$|crypto\.py$)|tools/logs/(can_telemetry|live_tuning_protocol)|tools/mapkit/(vq37_native_fuel_cut|native_targets|rom)\.py$|defs/registries/vq37-native-fuel-cut\.toml$|tools/(rom_homology|_rom_homology_audit)\.py$|Makefile$|\.github/workflows/verify\.yml$)' <<< "$changed"; then
             echo "firmware=true" >> "$GITHUB_OUTPUT"
           else
             echo "firmware=false" >> "$GITHUB_OUTPUT"
