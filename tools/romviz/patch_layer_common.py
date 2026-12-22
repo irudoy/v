@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import tomllib
 from collections import defaultdict
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
@@ -14,7 +15,7 @@ from patches import rom_address_profiles, runtime_targets
 from tools.mapkit import rom_defs_pack
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
+    from collections.abc import Callable, Sequence
 
 
 class StockNode(Protocol):
@@ -257,7 +258,7 @@ def _as_str(value: object, default: str = "") -> str:
 
 
 def _as_mapping(value: object) -> Mapping[str, object]:
-    if isinstance(value, dict):
+    if isinstance(value, Mapping):
         return {str(key): item for key, item in value.items()}
     return {}
 
@@ -265,7 +266,7 @@ def _as_mapping(value: object) -> Mapping[str, object]:
 def _as_mappings(value: object) -> list[Mapping[str, object]]:
     if not isinstance(value, (list, tuple)):
         return []
-    return [_as_mapping(item) for item in value if isinstance(item, dict)]
+    return [_as_mapping(item) for item in value if isinstance(item, Mapping)]
 
 
 def _positive_int(value: object, default: int = 1) -> int:
@@ -377,7 +378,7 @@ def _load_definition_rom_entry(
         if target_rom
         else (next(iter(by_id.values())) if len(by_id) == 1 else None)
     )
-    if not isinstance(raw_entry, dict):
+    if not isinstance(raw_entry, Mapping):
         return None, None
     rom_entry = _as_mapping(raw_entry)
     try:
