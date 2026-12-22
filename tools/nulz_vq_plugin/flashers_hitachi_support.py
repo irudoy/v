@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import importlib
 import logging
 import sys
 import threading
 import time
+import types
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -23,7 +25,7 @@ from nulz.sdk import (  # ty: ignore[import-not-found]
 from nulz.transport.isotp import IsoTpError, IsoTpTimeoutError  # ty: ignore[import-not-found]
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Generator
     from contextlib import AbstractContextManager
     from types import ModuleType
 
@@ -158,6 +160,12 @@ class _NulzIsoTpAdapter:
     def __init__(self, client: IsoTpRequestClient, hf: ModuleType) -> None:
         self._client = client
         self._hf: Any = hf
+        max_pdu = getattr(client, "hardware_isotp_max_pdu_size", None)
+        self.info: Any = (
+            types.SimpleNamespace(max_pdu_size=max_pdu)
+            if isinstance(max_pdu, int) and max_pdu >= 8
+            else None
+        )
 
     def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
         hf = self._hf
@@ -185,6 +193,14 @@ class _NulzIsoTpAdapter:
                 flush_fn()
             except Exception as exc:  # noqa: BLE001
                 _LOG.debug("Ignoring flush error on ISO-TP connection: %s", exc)
+
+    @contextlib.contextmanager
+    def bulk_read_session(self) -> Generator[None]:
+        """Delegate NRC-0x78-free bulk ISO-TP read mode to ``IsoTpRequestClient`` when available."""
+        fn = getattr(self._client, "bulk_read_session", None)
+        ctx = fn() if callable(fn) else contextlib.nullcontext()
+        with ctx:
+            yield
 
     def _flush_before_sniff(self, conn: object) -> bool:
         if not getattr(conn, "supports_nonblocking_flush", True):

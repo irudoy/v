@@ -220,9 +220,9 @@ class NissanTcmFlashProvider:
     def preferred_transport_config(self, transport_id: str, channel: str) -> TransportConfig | None:
         tid = transport_id.strip().lower()
         ch = channel.strip()
-        if tid == "j2534":
+        if tid in ("j2534", "sm2"):
             return TransportConfig(
-                provider_id="j2534",
+                provider_id=tid,
                 channel=ch,
                 interface="iso14230",
                 protocol="iso14230",
@@ -249,7 +249,7 @@ class NissanTcmFlashProvider:
             supports_recovery=False,
             write_hardware_qualified=False,
             read_only_default=True,
-            supported_transports=("j2534", "serial-kline"),
+            supported_transports=("j2534", "sm2", "serial-kline"),
             expected_rom_sizes=(int(self._config.rom_size),),
             block_size=MPC555_BOOT_SIZE,
             erase_blocks=MPC555_ERASE_BLOCKS,
