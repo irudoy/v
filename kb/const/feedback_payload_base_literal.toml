@@ -4,7 +4,7 @@ address = "00143b08"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = "The serializer loads its payload base through this literal at 0x1438EA."
 
 [[symbol.evidence]]

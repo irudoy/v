@@ -9,7 +9,8 @@ from _verify_runtime_targets_fixture import POP_PR_RETURN_STUB, VerificationErro
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from patches import map_switching_layout, runtime_targets
+    from patches import runtime_targets
+    from patches.map_switching import map_switching_layout
 
 TraceRecord = tuple[int, int, int]
 

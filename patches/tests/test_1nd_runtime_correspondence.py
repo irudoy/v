@@ -2,7 +2,7 @@ import csv
 import re
 from pathlib import Path
 
-from patches import can_telemetry_profile
+from patches.can_telemetry import can_telemetry_profile
 from tools.mapkit import vq37_native_fuel_cut
 
 ROOT = Path(__file__).resolve().parents[2]

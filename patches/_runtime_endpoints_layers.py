@@ -8,20 +8,8 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import (
-    can_telemetry,
-    launch_control,
-    live_tuning,
-    live_tuning_assembly,
-    live_tuning_compose,
-    map_switching_assembly,
-    map_switching_compose,
-    map_switching_cruise_free,
-    map_switching_eeprom,
-    rom_checksums,
-    rotational_idle,
-)
 from patches import jk08a_checksums as canonical_checksums
+from patches import rom_checksums
 from patches._runtime_endpoints_catalog import (
     CRUISE_FREE_HOOK_KEYS,
     CRUISE_FREE_UNIT_KEYS,
@@ -48,15 +36,23 @@ from patches._runtime_endpoints_historical import (
     _matches_historical,
     configuration_record,
 )
+from patches.can_telemetry import can_telemetry
+from patches.launch_control import launch_control
+from patches.live_tuning import live_tuning, live_tuning_assembly, live_tuning_compose
+from patches.map_switching import (
+    map_switching_assembly,
+    map_switching_compose,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+)
+from patches.rotational_idle import rotational_idle
 
 if TYPE_CHECKING:
-    from patches import (
-        can_telemetry_layout,
-        launch_control_layout,
-        live_tuning_layout,
-        map_switching_layout,
-        rotational_idle_layout,
-    )
+    from patches.can_telemetry import can_telemetry_layout
+    from patches.launch_control import launch_control_layout
+    from patches.live_tuning import live_tuning_layout
+    from patches.map_switching import map_switching_layout
+    from patches.rotational_idle import rotational_idle_layout
 
 ImageBytes = bytes | bytearray | memoryview
 
@@ -629,7 +625,7 @@ def _parsed_live_tuning_wrappers(
     source_name: str, start: int, end: int
 ) -> map_switching_assembly.ParsedSource:
     return map_switching_assembly.parse_source(
-        Path(__file__).resolve().parent / source_name,
+        Path(__file__).resolve().parent / "live_tuning" / source_name,
         start,
         end,
     )

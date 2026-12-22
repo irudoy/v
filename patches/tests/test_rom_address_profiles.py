@@ -2,7 +2,8 @@ from dataclasses import replace
 
 import pytest
 
-from patches import can_telemetry_profile, rom_address_profiles
+from patches import rom_address_profiles
+from patches.can_telemetry import can_telemetry_profile
 from tools import rom_homology
 
 

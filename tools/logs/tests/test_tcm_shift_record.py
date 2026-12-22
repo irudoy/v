@@ -11,7 +11,7 @@ pytestmark = pytest.mark.hardware_record
 
 ROOT = Path(__file__).resolve().parents[3]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
-LAYOUT = ROOT / "patches" / "map-switching-layout.toml"
+LAYOUT = ROOT / "patches" / "map_switching" / "map-switching-layout.toml"
 KEY = "transmission_interface.vehicle_2026_09_22"
 SCALAR_HOOK = "rev_throttle_scalar_base"
 

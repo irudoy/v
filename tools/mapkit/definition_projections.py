@@ -20,13 +20,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (  # noqa: E402
-    launch_control_layout,
-    map_switching_layout,
-    rom_address_profiles,
-    rom_checksums,
-    runtime_targets,
-)
+from patches import rom_address_profiles, rom_checksums, runtime_targets  # noqa: E402
+from patches.launch_control import launch_control_layout  # noqa: E402
+from patches.map_switching import map_switching_layout  # noqa: E402
 from tools.logs import can_telemetry  # noqa: E402
 from tools.mapkit import rom as romkit  # noqa: E402
 from tools.mapkit import vq37_native_fuel_cut, vq37_native_tables  # noqa: E402

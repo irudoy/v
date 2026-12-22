@@ -25,7 +25,7 @@ value = "d691e50166603656890ad590e015005cc8408905e014005cc8028901a2990009"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM admission inhibit gate byte 1 on 1nd"
 
 [[symbol]]
@@ -47,7 +47,7 @@ value = "02bc3256890ad58ae013005cc8808905e012005cc8048901a33d0009"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM admission inhibit gate byte 1 on jk00c"
 
 [[symbol]]
@@ -69,5 +69,5 @@ value = "02bc3256890ad58ae013005cc8808905e012005cc8048901a33d0009"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM admission inhibit gate byte 1 on jk00d"

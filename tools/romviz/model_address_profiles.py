@@ -20,7 +20,8 @@ from tools.romviz.model_manifests import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from patches import can_telemetry_layout, map_switching_layout
+    from patches.can_telemetry import can_telemetry_layout
+    from patches.map_switching import map_switching_layout
 
 
 def _add_profile_hooks_and_dids(

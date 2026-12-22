@@ -20,7 +20,7 @@ value = "0009dc38"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus acquire helper for M95320 EEPROM transfers on 1ek7a"
 
 [[symbol]]
@@ -42,7 +42,7 @@ value = "00099f7c"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus acquire helper for M95320 EEPROM transfers on 1me3b"
 
 [[symbol]]
@@ -64,7 +64,7 @@ value = "00094178"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus acquire helper for M95320 EEPROM transfers on 1nd"
 
 [[symbol]]
@@ -81,7 +81,7 @@ value = "b4fb"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus acquire helper for M95320 EEPROM transfers on jk00c"
 
 [[symbol]]
@@ -98,7 +98,7 @@ value = "b4fb"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus acquire helper for M95320 EEPROM transfers on jk00d"
 
 [[symbol]]
@@ -115,5 +115,5 @@ value = "b4fb"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock SCI2 bus acquire helper for M95320 EEPROM transfers on jk78c"

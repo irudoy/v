@@ -48,7 +48,7 @@ address = "fffe90fa"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The periodic coordinator reads the saturating event count at 0x73640 and \
 0x73688 and clears it at 0x736C0."""

@@ -38,7 +38,7 @@ value = "a89d6df6"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on 1me3b"
 
 [[symbol]]
@@ -65,5 +65,5 @@ value = "a8a86ef6"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on 1nd"

@@ -56,7 +56,9 @@ from _verify_runtime_targets_measure import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import can_telemetry_assembly, map_switching_assembly, runtime_targets  # noqa: E402
+from patches import runtime_targets  # noqa: E402
+from patches.can_telemetry import can_telemetry_assembly  # noqa: E402
+from patches.map_switching import map_switching_assembly  # noqa: E402
 from tools.mapkit import vq37_native_fuel_cut  # noqa: E402
 
 if TYPE_CHECKING:

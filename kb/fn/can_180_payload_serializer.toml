@@ -108,7 +108,7 @@ value = "851f"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer payload serializer on 1ek7a"
 
 [[symbol]]
@@ -135,7 +135,7 @@ value = "851e"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer payload serializer on 1me3b"
 
 [[symbol]]
@@ -162,7 +162,7 @@ value = "851e"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer payload serializer on 1nd"
 
 [[symbol]]

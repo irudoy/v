@@ -6,7 +6,7 @@ address = "000099b0"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = "The stock mailbox 28 record remains an active type 4."
 
 [[symbol.evidence]]

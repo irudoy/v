@@ -18,12 +18,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (  # noqa: E402
-    can_telemetry_layout,
-    map_switching_layout,
-    rom_address_profiles,
-    runtime_bindings,
-)
+from patches import rom_address_profiles, runtime_bindings  # noqa: E402
+from patches.can_telemetry import can_telemetry_layout  # noqa: E402
+from patches.map_switching import map_switching_layout  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

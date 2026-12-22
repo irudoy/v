@@ -4,7 +4,7 @@ Custom CAN Telemetry v3 on JK08A, disabled by default: Multi-ID staggered \
 frames on base_can_id + 0..8 (97.66 / 48.83 / 12.21 Hz) over one TX mailbox, \
 optional on-the-fly Dynamic Watch on base_can_id + 9 (up to 4 groups x 7 \
 bytes), and unified CRC-protected control on base_can_id + 0x0F."""
-specs = ["patches/can-telemetry.md"]
+specs = ["patches/can_telemetry/can-telemetry.md"]
 base_tick_numerator = 204800
 byte_order = "big"
 candidate_can_id = 1776

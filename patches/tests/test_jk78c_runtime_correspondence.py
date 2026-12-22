@@ -4,15 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from patches import (
-    build_rom,
-    can_telemetry_compose,
-    can_telemetry_profile,
-    extract_calibration,
-    map_switching_compose,
-    rom_checksums,
-    runtime_targets,
-)
+from patches import build_rom, extract_calibration, rom_checksums, runtime_targets
+from patches.can_telemetry import can_telemetry_compose, can_telemetry_profile
+from patches.map_switching import map_switching_compose
 from tools.mapkit import vq37_native_fuel_cut
 
 ROOT = Path(__file__).resolve().parents[2]

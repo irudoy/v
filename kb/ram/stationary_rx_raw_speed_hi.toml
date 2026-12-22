@@ -17,7 +17,7 @@ value = "e1c4601c014c7001611c054c4118"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on \
 1ek7a"""
@@ -38,7 +38,7 @@ value = "e1c4601c014c7001611c064c4118"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on \
 1me3b"""
@@ -58,7 +58,7 @@ value = "e1c4601c014c7001611c064c4118"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on 1nd"""
 
@@ -81,7 +81,7 @@ value = "8455"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on \
 jk00c"""
@@ -107,7 +107,7 @@ value = "8455"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on \
 jk00d"""
@@ -133,7 +133,7 @@ value = "8455"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stationary vehicle-speed CAN RX raw speed high byte (big-endian u16) on \
 jk78c"""

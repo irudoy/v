@@ -31,12 +31,12 @@ if str(ROOT) not in sys.path:
 import verify_map_switching as base_verifier  # noqa: E402
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import launch_control as lc_model  # noqa: E402
-from patches import launch_control_assembly as lc_asm  # noqa: E402
-from patches import launch_control_layout as lc_layout  # noqa: E402
-from patches import map_switching_assembly as ms_asm  # noqa: E402
-from patches import map_switching_compose as ms_compose  # noqa: E402
-from patches import map_switching_layout as ms_layout  # noqa: E402
+from patches.launch_control import launch_control as lc_model  # noqa: E402
+from patches.launch_control import launch_control_assembly as lc_asm  # noqa: E402
+from patches.launch_control import launch_control_layout as lc_layout  # noqa: E402
+from patches.map_switching import map_switching_assembly as ms_asm  # noqa: E402
+from patches.map_switching import map_switching_compose as ms_compose  # noqa: E402
+from patches.map_switching import map_switching_layout as ms_layout  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

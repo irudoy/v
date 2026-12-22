@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 
-from patches import launch_control as lc
+from patches.launch_control import launch_control as lc
 
 STOCK_F_AXIS = (0, 3, 6, 9, 12, 15, 18, 21, 24, 27, 30, 33, 36, 39, 42, 45)
 STOCK_F_VALUES = (0, 1, 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144, 169, 196, 225)
@@ -458,10 +458,10 @@ def test_decode_state_rejects_reserved_tail_and_mismatched_branch():
 
 
 def test_launch_control_layout_and_payload_contract():
-    from patches import launch_control_assembly as lc_asm
-    from patches import launch_control_layout as lc_layout
-    from patches import map_switching_layout as ms_layout
-    from patches import rotational_idle_layout as ri_layout
+    from patches.launch_control import launch_control_assembly as lc_asm
+    from patches.launch_control import launch_control_layout as lc_layout
+    from patches.map_switching import map_switching_layout as ms_layout
+    from patches.rotational_idle import rotational_idle_layout as ri_layout
 
     layout = lc_layout.load_layout()
     blobs = lc_asm.load_payloads(layout)
@@ -489,8 +489,8 @@ def test_launch_control_layout_and_payload_contract():
 
 
 def test_launch_control_assembly_sources_and_entries():
-    from patches import launch_control_assembly as lc_asm
-    from patches import launch_control_layout as lc_layout
+    from patches.launch_control import launch_control_assembly as lc_asm
+    from patches.launch_control import launch_control_layout as lc_layout
 
     layout = lc_layout.load_layout()
     parsed = lc_asm.validate_assembly_sources(layout)
@@ -502,8 +502,8 @@ def test_launch_control_assembly_sources_and_entries():
 
 
 def test_launch_control_composition_lock_and_closed_writes():
-    from patches import launch_control_compose as lc_compose
-    from patches import launch_control_layout as lc_layout
+    from patches.launch_control import launch_control_compose as lc_compose
+    from patches.launch_control import launch_control_layout as lc_layout
 
     layout = lc_layout.load_layout()
     result = lc_compose.compose(layout=layout)
@@ -517,9 +517,9 @@ def test_launch_control_composition_lock_and_closed_writes():
 
 
 def test_apply_launch_control_patches_and_verifies_checksums():
-    from patches import apply_launch_control
     from patches import jk08a_checksums as checksums
-    from patches import launch_control_compose as lc_compose
+    from patches.launch_control import apply_launch_control
+    from patches.launch_control import launch_control_compose as lc_compose
 
     base = bytes(checksums.recalculate(lc_compose.build_base_composition().data))
     cal = replace(
@@ -534,7 +534,7 @@ def test_apply_launch_control_patches_and_verifies_checksums():
         efficiency=efficiency,
         expected_source_sha256=None,
     )
-    from patches import launch_control_layout as lc_layout
+    from patches.launch_control import launch_control_layout as lc_layout
 
     assert checksums.verify(result.data).valid
     assert result.configuration == cal.to_bytes()
@@ -543,9 +543,10 @@ def test_apply_launch_control_patches_and_verifies_checksums():
 
 
 def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit():
-    from patches import build_rom, preflash, refresh_launch_control, runtime_targets
+    from patches import build_rom, preflash, runtime_targets
     from patches import jk08a_checksums as checksums
-    from patches import launch_control_layout as lc_layout
+    from patches.launch_control import launch_control_layout as lc_layout
+    from patches.launch_control import refresh_launch_control
 
     target = runtime_targets.load_runtime_target("JK08A")
     built = build_rom.build_image(target.stock_image.data, rom="JK08A").data

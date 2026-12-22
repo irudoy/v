@@ -20,7 +20,7 @@ value = "e003ebff80538454"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word read routine on 1ek7a"
 
 [[symbol]]
@@ -42,7 +42,7 @@ value = "e003ebff80538454"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word read routine on 1me3b"
 
 [[symbol]]
@@ -64,5 +64,5 @@ value = "e003ebff80538454"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word read routine on 1nd"

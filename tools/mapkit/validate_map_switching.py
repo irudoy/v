@@ -10,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import launch_control_layout, map_switching_layout, rom_checksums  # noqa: E402
+from patches import rom_checksums  # noqa: E402
+from patches.launch_control import launch_control_layout  # noqa: E402
+from patches.map_switching import map_switching_layout  # noqa: E402
 from tools.mapkit import build_rom_defs, definition_model, rom_defs_pack  # noqa: E402
 from tools.mapkit import launch_control as launch_projection  # noqa: E402
 from tools.mapkit import rom as romkit  # noqa: E402

@@ -141,7 +141,7 @@ value = "c05c"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock battery voltage publisher routine on 1me3b"
 
 [[symbol]]
@@ -173,7 +173,7 @@ value = "c068"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock battery voltage publisher routine on 1nd"
 
 [[symbol]]

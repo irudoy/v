@@ -14,7 +14,7 @@ from patches import (
     rom_checksums,
     runtime_targets,
 )
-from patches import launch_control as rolling_launch
+from patches.launch_control import launch_control as rolling_launch
 
 
 @cache

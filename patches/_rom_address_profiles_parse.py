@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from patches import can_telemetry_profile
 from patches._rom_address_profiles_schema import (
     CAN_COMPLETION_VARIANTS,
     CAN_HOOK_KEYS,
@@ -41,6 +40,7 @@ from patches._rom_address_profiles_schema import (
     IgnitionStateStorage,
 )
 from patches._rom_address_profiles_structure import _validate_structure
+from patches.can_telemetry import can_telemetry_profile
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping

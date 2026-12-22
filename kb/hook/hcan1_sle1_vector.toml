@@ -6,7 +6,7 @@ address = "000203a0"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The stock HCAN1 SLE1 vector selects the 178-byte interrupt handler that \
 terminates with RTE."""

@@ -61,7 +61,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
     assert hook["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
     assert hook["profiles"] == ["composed"]
     assert (hook["start"], hook["end"]) == (0x00021970, 0x00021974)
-    assert hook["source"] == "patches/launch-control-layout.toml"
+    assert hook["source"] == "patches/launch_control/launch-control-layout.toml"
     assert hook["addressObjectId"] == hook_id
     assert by_obj[hook_id]["patchNodeId"] == hook_id
 
@@ -83,7 +83,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
     assert engine["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
     assert engine["profiles"] == ["composed"]
     assert (engine["start"], engine["end"]) == (0x000D9400, 0x000D9B00)
-    assert engine["source"] == "patches/launch-control-layout.toml"
+    assert engine["source"] == "patches/launch_control/launch-control-layout.toml"
     assert engine["addressObjectId"] == engine_id
     assert by_obj[engine_id]["patchNodeId"] == engine_id
 
@@ -98,7 +98,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
     assert copy["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
     assert copy["profiles"] == ["composed"]
     assert (copy["start"], copy["end"]) == (0x000D2400, 0x000D2410)
-    assert copy["source"] == "patches/map-switching-layout.toml"
+    assert copy["source"] == "patches/map_switching/map-switching-layout.toml"
     assert copy["addressObjectId"] == copy_id
     assert set(copy["addressObjectIds"]) == {copy_id, custom_id}
     assert by_obj[copy_id]["patchNodeId"] == copy_id

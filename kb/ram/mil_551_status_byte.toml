@@ -20,7 +20,7 @@ value = "c99fcb20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on 1ek7a"
 
 [[symbol]]
@@ -42,7 +42,7 @@ value = "c99fcb20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on 1me3b"
 
 [[symbol]]
@@ -64,7 +64,7 @@ value = "c99fcb20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on 1nd"
 
 [[symbol]]
@@ -86,7 +86,7 @@ value = "cb20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on jk00c"
 
 [[symbol]]
@@ -108,7 +108,7 @@ value = "cb20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on jk00d"
 
 [[symbol]]
@@ -130,5 +130,5 @@ value = "cb20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x551 byte 3 MIL status byte on jk78c"

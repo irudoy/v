@@ -267,7 +267,7 @@ value = "8576c8028d02"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on 1ek7a"
 
 [[symbol]]
@@ -290,7 +290,7 @@ value = "85e6c8028d02"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on 1me3b"
 
 [[symbol]]
@@ -313,7 +313,7 @@ value = "85e6c8028d02"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on 1nd"
 
 [[symbol]]
@@ -465,7 +465,7 @@ value = "c001"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on jk00c"
 
 [[symbol]]
@@ -483,7 +483,7 @@ value = "c001"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on jk00d"
 
 [[symbol]]
@@ -501,7 +501,7 @@ value = "c001"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Active-high brake switch status byte for cruise-free selector on jk78c"
 
 [[link]]

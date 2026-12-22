@@ -5,8 +5,8 @@ import unittest
 from types import SimpleNamespace
 from typing import cast
 
-from patches import launch_control as contract
-from patches import launch_control_layout
+from patches.launch_control import launch_control as contract
+from patches.launch_control import launch_control_layout
 from tools.mapkit import build_rom_defs, definition_model
 from tools.mapkit import launch_control as projection_module
 

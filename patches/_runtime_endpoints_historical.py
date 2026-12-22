@@ -20,9 +20,11 @@ from patches._runtime_endpoints_catalog import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from patches import can_telemetry_layout, launch_control_layout, map_switching_layout
     from patches._runtime_endpoints_catalog import RollingEndpointSignature
     from patches._runtime_targets_types import RuntimeTarget
+    from patches.can_telemetry import can_telemetry_layout
+    from patches.launch_control import launch_control_layout
+    from patches.map_switching import map_switching_layout
 
 HISTORICAL_SCHEMA_FORMATS = {
     1: ">H8B6H5sBHH",

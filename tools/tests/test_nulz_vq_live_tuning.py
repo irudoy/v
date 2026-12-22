@@ -13,7 +13,7 @@ from typing import Any
 
 import pytest
 
-from patches import live_tuning as lt_patch
+from patches.live_tuning import live_tuning as lt_patch
 from tools.logs import live_tuning_protocol as ltp
 from tools.mapkit import rom_defs_pack
 
@@ -230,7 +230,7 @@ class _FakeRomSession:
 
 
 class _ModelTransport:
-    """In-memory LiveTuningTransportProvider backed by patches.live_tuning.LiveTuningModel."""
+    """In-memory LiveTuningTransportProvider backed by ``LiveTuningModel``."""
 
     def __init__(self, model: lt_patch.LiveTuningModel) -> None:
         self.model = model

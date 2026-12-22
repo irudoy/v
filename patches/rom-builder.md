@@ -738,7 +738,7 @@ editors. A map-slot edit leaves the table current.
 After editing the F table, normalize the image into a new file:
 
 ```bash
-uv run python patches/refresh_launch_control.py tmp/edited.bin \
+uv run python patches/launch_control/refresh_launch_control.py tmp/edited.bin \
   --output tmp/ready.bin
 make preflash INPUT=tmp/ready.bin ROM=JK08A
 ```

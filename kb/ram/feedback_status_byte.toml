@@ -61,7 +61,7 @@ value = "0308aa20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 TX 0x551 payload byte 5 on jk00c (payload_base + 0x2A + 5; stock serializer \
 store 8045, descriptor 0308aa20)"""
@@ -88,7 +88,7 @@ value = "0308aa20"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 TX 0x551 payload byte 5 on jk00d (payload_base + 0x2A + 5; stock serializer \
 store 8045, descriptor 0308aa20)"""

@@ -277,7 +277,7 @@ value = "80c6"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Ignition/port state byte gating CAN stationary frame reception and EEPROM \
 write admission on 1nd"""
@@ -411,7 +411,7 @@ value = "8028"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Ignition/port state byte gating CAN stationary frame reception and EEPROM \
 write admission on jk00c"""
@@ -463,7 +463,7 @@ value = "8028"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Ignition/port state byte gating CAN stationary frame reception and EEPROM \
 write admission on jk00d"""
@@ -515,7 +515,7 @@ value = "8028"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Ignition/port state byte gating CAN stationary frame reception and EEPROM \
 write admission on jk78c"""

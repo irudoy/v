@@ -8,38 +8,27 @@ from functools import cache
 from itertools import chain
 from typing import TYPE_CHECKING
 
-from patches import (
-    byte_diff,
-    can_telemetry,
-    can_telemetry_compose,
-    jk08a_runtime_reservations,
-    launch_control,
-    launch_control_compose,
-    live_tuning,
-    live_tuning_compose,
-    map_switching_compose,
-    map_switching_layout,
-    rom_checksums,
-    rotational_idle_compose,
-    runtime_targets,
-)
+from patches import byte_diff, jk08a_runtime_reservations, rom_checksums, runtime_targets
 from patches import jk08a_checksums as canonical_checksums
-from patches.map_switching_cruise_free import CruiseFreeConfig
-from patches.map_switching_eeprom import EepromPersistenceConfig
-from patches.rotational_idle import Calibration as RotationalIdleCalibration
+from patches.can_telemetry import can_telemetry, can_telemetry_compose
+from patches.launch_control import launch_control, launch_control_compose
+from patches.live_tuning import live_tuning, live_tuning_compose
+from patches.map_switching import map_switching_compose, map_switching_layout
+from patches.map_switching.map_switching_cruise_free import CruiseFreeConfig
+from patches.map_switching.map_switching_eeprom import EepromPersistenceConfig
+from patches.rotational_idle import rotational_idle_compose
+from patches.rotational_idle.rotational_idle import Calibration as RotationalIdleCalibration
 from tools import rom_homology
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
     from pathlib import Path
 
-    from patches import (
-        can_telemetry_layout,
-        launch_control_layout,
-        live_tuning_layout,
-        rotational_idle_layout,
-    )
-    from patches.live_tuning import LiveTuningConfig
+    from patches.can_telemetry import can_telemetry_layout
+    from patches.launch_control import launch_control_layout
+    from patches.live_tuning import live_tuning_layout
+    from patches.live_tuning.live_tuning import LiveTuningConfig
+    from patches.rotational_idle import rotational_idle_layout
 
 AUTO_ROM = "auto"
 ROM_SERIES = "sh7058_7mfkavn86"

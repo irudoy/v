@@ -6,7 +6,7 @@ address = "00140e1c"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The application recovery path loads the same controller initializer and \
 tail-calls it at 0x140DD2."""

@@ -5,15 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import (
-    can_telemetry_layout,
-    can_telemetry_profile,
-    map_switching_assembly,
-    map_switching_layout,
-    rom_address_profiles,
-    runtime_bindings,
-    target_symbols,
-)
+from patches import rom_address_profiles, runtime_bindings, target_symbols
 from patches._runtime_targets_types import (
     BANK_PAGE_BYTES,
     BIT_MOVE_REACH,
@@ -30,6 +22,8 @@ from patches._runtime_targets_types import (
     canonical_symbols,
     map_hook_keys,
 )
+from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
+from patches.map_switching import map_switching_assembly, map_switching_layout
 
 if TYPE_CHECKING:
     import re
@@ -237,8 +231,25 @@ def render_target_text(
     return _render_harness_text(source, profile, _address_mapping(profile), overrides)
 
 
+_FEATURE_PREFIX_DIRS: tuple[tuple[str, str], ...] = (
+    ("map-switching-", "map_switching"),
+    ("can-telemetry-", "can_telemetry"),
+    ("launch-control-", "launch_control"),
+    ("live-tuning-", "live_tuning"),
+    ("rotational-idle-", "rotational_idle"),
+)
+
+
+def resolve_patch_source(name: str) -> Path:
+    patches_dir = Path(__file__).resolve().parent
+    for prefix, subdir in _FEATURE_PREFIX_DIRS:
+        if name.startswith(prefix):
+            return patches_dir / subdir / name
+    return patches_dir / name
+
+
 def _read_source(name: str) -> str:
-    return (Path(__file__).parent / name).read_text(encoding="utf-8")
+    return resolve_patch_source(name).read_text(encoding="utf-8")
 
 
 def _bind_target_source(rom: str, source_name: str, *, equ_header: str | None = None) -> str:

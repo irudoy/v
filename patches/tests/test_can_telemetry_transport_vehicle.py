@@ -7,7 +7,7 @@ from tools.logs import peak_trc_audit
 
 ROOT = Path(__file__).resolve().parents[2]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
-SCHEMA = ROOT / "patches" / "can-telemetry-schema.json"
+SCHEMA = ROOT / "patches" / "can_telemetry" / "can-telemetry-schema.json"
 SESSION_KEY = "can_telemetry.schema2_profile5_drive_2026_09_22"
 KEY = "can_telemetry.schema2_transport_2026_09_22"
 PREVIOUS_SESSION_KEY = "can_telemetry.schema2_profile5_drive_2026_09_21"

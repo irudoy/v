@@ -14,7 +14,7 @@ value = "01085080"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stock stationary vehicle-speed CAN RX software descriptor record on jk00c"""
 
@@ -33,7 +33,7 @@ value = "01085080"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stock stationary vehicle-speed CAN RX software descriptor record on jk00d"""
 
@@ -52,6 +52,6 @@ value = "01085080"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Stock stationary vehicle-speed CAN RX software descriptor record on jk78c"""

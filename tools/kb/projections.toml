@@ -204,7 +204,7 @@ consumers = [
 read = "guarded"
 
 [[projection]]
-path = "patches/can-telemetry-profile.toml"
+path = "patches/can_telemetry/can-telemetry-profile.toml"
 generator = "kb.adapters.telemetry:profile"
 inputs = [
     "kb/field/",
@@ -214,11 +214,11 @@ inputs = [
     "tools/kb/src/kb/adapters/telemetry.py",
 ]
 consumers = [
-    "patches/can_telemetry_profile.py",
-    "patches/can_telemetry.py",
-    "patches/can_telemetry_assembly.py",
-    "patches/can_telemetry_compose.py",
-    "patches/can_telemetry_layout.py",
+    "patches/can_telemetry/can_telemetry_profile.py",
+    "patches/can_telemetry/can_telemetry.py",
+    "patches/can_telemetry/can_telemetry_assembly.py",
+    "patches/can_telemetry/can_telemetry_compose.py",
+    "patches/can_telemetry/can_telemetry_layout.py",
     "patches/rom_address_profiles.py",
     "patches/runtime_targets.py",
     "tools/diagnostics/tuning_signal_coverage.py",
@@ -436,29 +436,29 @@ consumers = ["tools/memgraph/load_vendor.py"]
 read = "open"
 
 [[projection]]
-path = "patches/can-telemetry-{tables.s,schema.json,identity.h,watch-catalog.json}"
-generator = "uv run python patches/can_telemetry_profile.py"
-check = ["uv","run","python","patches/can_telemetry_profile.py","--check"]
+path = "patches/can_telemetry/can-telemetry-{tables.s,schema.json,identity.h,watch-catalog.json}"
+generator = "uv run python patches/can_telemetry/can_telemetry_profile.py"
+check = ["uv","run","python","patches/can_telemetry/can_telemetry_profile.py","--check"]
 inputs = [
-    "patches/can-telemetry-profile.toml",
-    "patches/can-telemetry-layout.toml",
-    "patches/map-switching-layout.toml",
-    "patches/launch-control-layout.toml",
-    "patches/launch_control.py",
-    "patches/rotational-idle-layout.toml",
+    "patches/can_telemetry/can-telemetry-profile.toml",
+    "patches/can_telemetry/can-telemetry-layout.toml",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/launch_control/launch_control.py",
+    "patches/rotational_idle/rotational-idle-layout.toml",
     "patches/jk08a-runtime-reservations.toml",
-    "patches/can_telemetry_profile.py",
-    "patches/can_telemetry_watch_catalog.py",
-    "patches/can_telemetry.py",
+    "patches/can_telemetry/can_telemetry_profile.py",
+    "patches/can_telemetry/can_telemetry_watch_catalog.py",
+    "patches/can_telemetry/can_telemetry.py",
     "tools/logs/can_telemetry_schema.py",
     "tools/logs/can_telemetry.py",
     "kb/",
     "tools/kb/src/kb/",
 ]
 consumers = [
-    "patches/can_telemetry_assembly.py",
-    "patches/can-telemetry-capture.s",
-    "patches/can-telemetry-control.s",
+    "patches/can_telemetry/can_telemetry_assembly.py",
+    "patches/can_telemetry/can-telemetry-capture.s",
+    "patches/can_telemetry/can-telemetry-control.s",
     "patches/runtime_targets.py",
     "tools/sh-elf-run/verify_can_telemetry.py",
     "tools/sh-elf-run/can_telemetry_harness.c",
@@ -470,31 +470,37 @@ consumers = [
 read = "open"
 
 [[projection]]
-path = "patches/can-telemetry.md#telemetry-slots"
-generator = "uv run python patches/can_telemetry_profile.py"
-check = ["uv","run","python","patches/can_telemetry_profile.py","--check"]
+path = "patches/can_telemetry/can-telemetry.md#telemetry-slots"
+generator = "uv run python patches/can_telemetry/can_telemetry_profile.py"
+check = ["uv","run","python","patches/can_telemetry/can_telemetry_profile.py","--check"]
 inputs = [
-    "patches/can-telemetry-profile.toml",
+    "patches/can_telemetry/can-telemetry-profile.toml",
     "patches/jk08a-runtime-reservations.toml",
-    "patches/can_telemetry_profile.py",
+    "patches/can_telemetry/can_telemetry_profile.py",
 ]
 consumers = ["GitHub"]
 read = "open"
 
 [[projection]]
-path = "patches/can-telemetry-payloads.toml"
+path = "patches/can_telemetry/can-telemetry-payloads.toml"
 generator = "tools/sh-elf-run/generate-targets.sh --telemetry"
 check = ["tools/sh-elf-run/generate-targets.sh","--telemetry","--check"]
 inputs = [
-    "patches/can-telemetry-layout.toml",
-    "patches/can-telemetry-*.s",
-    "patches/can-telemetry-identity.h",
-    "patches/{map-switching,launch-control}-layout.toml",
-    "patches/map-switching-payloads.toml",
-    "patches/launch-control-payloads.toml",
+    "patches/can_telemetry/can-telemetry-layout.toml",
+    "patches/can_telemetry/can-telemetry-*.s",
+    "patches/can_telemetry/can-telemetry-identity.h",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/map_switching/map-switching-payloads.toml",
+    "patches/launch_control/launch-control-payloads.toml",
     "patches/jk08a-runtime-reservations.toml",
     "patches/checksum-layouts.toml",
     "patches/*.py",
+    "patches/can_telemetry/*.py",
+    "patches/map_switching/*.py",
+    "patches/launch_control/*.py",
+    "patches/live_tuning/*.py",
+    "patches/rotational_idle/*.py",
     "tools/mapkit/",
     "tools/logs/",
     "tools/rom_sources.py",
@@ -508,8 +514,8 @@ inputs = [
     "rom-images/",
 ]
 consumers = [
-    "patches/can_telemetry_compose.py",
-    "patches/apply_can_telemetry.py",
+    "patches/can_telemetry/can_telemetry_compose.py",
+    "patches/can_telemetry/apply_can_telemetry.py",
     "patches/build_rom.py",
     "patches/runtime_targets.py",
     "tools/sh-elf-run/verify_can_telemetry.py",
@@ -523,8 +529,14 @@ check = ["tools/sh-elf-run/generate-targets.sh","--check"]
 inputs = [
     "patches/rom-address-profiles.toml",
     "patches/*-runtime-correspondence.csv",
-    "patches/*.s",
-    "patches/{map-switching,launch-control,can-telemetry}-layout.toml",
+    "patches/map_switching/*.s",
+    "patches/can_telemetry/*.s",
+    "patches/launch_control/*.s",
+    "patches/live_tuning/*.s",
+    "patches/rotational_idle/*.s",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/can_telemetry/can-telemetry-layout.toml",
     "patches/checksum-layouts.toml",
     "rom-images/roms.csv",
     "rom-images/homology.toml",
@@ -542,9 +554,14 @@ inputs = [
     "tools/sh-elf-run/generate-targets.sh",
     "tools/sh-elf-run/verify_map_switching.py",
     "patches/*.py",
-    "patches/can-telemetry-identity.h",
-    "patches/map-switching-payloads.toml",
-    "patches/launch-control-payloads.toml",
+    "patches/map_switching/*.py",
+    "patches/can_telemetry/*.py",
+    "patches/launch_control/*.py",
+    "patches/live_tuning/*.py",
+    "patches/rotational_idle/*.py",
+    "patches/can_telemetry/can-telemetry-identity.h",
+    "patches/map_switching/map-switching-payloads.toml",
+    "patches/launch_control/launch-control-payloads.toml",
     "patches/jk08a-runtime-reservations.toml",
     "tools/mapkit/",
     "tools/logs/",
@@ -694,14 +711,14 @@ inputs = [
     "defs/registries/vq37-native-tables.toml",
     "defs/registries/vq37-native-fuel-cut.toml",
     "defs/registries/JK08A.{findings,axes,funcs,vars,interp,diagnostic-bindings}.csv",
-    "patches/map-switching-layout.toml",
-    "patches/launch-control-layout.toml",
-    "patches/rotational-idle-layout.toml",
-    "patches/live-tuning-layout.toml",
-    "patches/live_tuning.py",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/rotational_idle/rotational-idle-layout.toml",
+    "patches/live_tuning/live-tuning-layout.toml",
+    "patches/live_tuning/live_tuning.py",
     "patches/rom-address-profiles.toml",
     "patches/checksum-layouts.toml",
-    "patches/can-telemetry-schema.json",
+    "patches/can_telemetry/can-telemetry-schema.json",
     "rom-images/roms.csv",
     "rom-images/homology.toml",
     "tools/rom_supersessions.py",
@@ -743,7 +760,7 @@ path = "defs/telemetry/vq-telemetry-def.json"
 generator = "uv run python tools/logs/build_telemetry_def.py"
 check = ["uv", "run", "python", "tools/logs/build_telemetry_def.py", "--check"]
 inputs = [
-    "patches/can-telemetry-schema.json",
+    "patches/can_telemetry/can-telemetry-schema.json",
     "defs/telemetry/nissan-stock-can.toml",
     "tools/logs/build_telemetry_def.py",
 ]

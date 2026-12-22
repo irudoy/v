@@ -22,7 +22,7 @@ former = ["pistachio-spider/ram/1ek7a-fffe937a"]
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The Fuel Compensation caller loads the snapshot word from FFFE937A, extracts \
 its high byte and passes it as the column at 0x49D1E."""

@@ -20,7 +20,7 @@ value = "20298143e00180117601"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L input register (PLIR) on 1ek7a"
 
 [[symbol]]
@@ -42,7 +42,7 @@ value = "20298143e00180117601"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L input register (PLIR) on 1me3b"
 
 [[symbol]]
@@ -64,7 +64,7 @@ value = "20298143e00180117601"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L input register (PLIR) on 1nd"
 
 [[symbol]]
@@ -101,7 +101,7 @@ value = "8123"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L input register (PLIR) on jk00c"
 
 [[symbol]]
@@ -128,7 +128,7 @@ value = "8123"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L input register (PLIR) on jk00d"
 
 [[symbol]]
@@ -155,5 +155,5 @@ value = "8123"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L input register (PLIR) on jk78c"

@@ -22,7 +22,7 @@ value = "0424"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on 1ek7a"
 
 [[symbol]]
@@ -45,7 +45,7 @@ value = "0424"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on 1me3b"
 
 [[symbol]]
@@ -68,7 +68,7 @@ value = "0424"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on 1nd"
 
 [[symbol]]
@@ -101,7 +101,7 @@ value = "8021"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on jk00c"
 
 [[symbol]]
@@ -124,7 +124,7 @@ value = "8021"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on jk00d"
 
 [[symbol]]
@@ -147,7 +147,7 @@ value = "8021"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock CAN 0x180 tachometer RPM high payload byte on jk78c"
 
 [[link]]

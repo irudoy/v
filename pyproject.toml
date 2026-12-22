@@ -147,6 +147,11 @@ ignore = [
 # CLI scripts write user-facing output directly to stdout/stderr.
 "tools/*.py" = ["T201"]
 "patches/*.py" = ["T201"]
+"patches/can_telemetry/*.py" = ["T201"]
+"patches/launch_control/*.py" = ["T201"]
+"patches/live_tuning/*.py" = ["T201"]
+"patches/map_switching/*.py" = ["T201"]
+"patches/rotational_idle/*.py" = ["T201"]
 "tools/ci/*.py" = ["T201"]
 "tools/diagnostics/*.py" = ["T201"]
 "tools/ghidra/*.py" = ["T201"]

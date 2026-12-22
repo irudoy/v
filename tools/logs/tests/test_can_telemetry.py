@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from patches import can_telemetry_profile
+from patches.can_telemetry import can_telemetry_profile
 from tools.logs import can_telemetry, can_telemetry_schema
 
 

@@ -18,7 +18,7 @@ automatically from their mapped table axes. All homologous target \
 coordinates have a measured common physical scale. Source references: \
 defs/analysis/throttle/JK08A.throttle-control.md:334-398, \
 defs/analysis/can/JK08A.tuning-telemetry.md:107-113, \
-patches/can-telemetry.md:331-366."""
+patches/can_telemetry/can-telemetry.md:331-366."""
 level = "code"
 width = 16
 
@@ -112,7 +112,7 @@ address = "fffe899e"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 R13 is FFFE8280 and the indexed store adds 0x71E, publishing the curve-pair \
 result to FFFE899E. The 0xB01DC literal independently selects this word for \

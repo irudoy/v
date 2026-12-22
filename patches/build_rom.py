@@ -29,21 +29,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (  # noqa: E402
-    apply_can_telemetry,
-    apply_launch_control,
-    apply_live_tuning,
-    apply_map_switching,
-    apply_rotational_idle,
-    can_telemetry,
-    can_telemetry_profile,
-    live_tuning,
-    map_switching_cruise_free,
-    map_switching_eeprom,
-    rom_checksums,
-    rotational_idle,
-    runtime_targets,
-)
+from patches import rom_checksums, runtime_targets  # noqa: E402
 from patches._build_rom_profile import (  # noqa: E402
     load_profile,
     parse_profile,
@@ -100,6 +86,15 @@ from patches._build_rom_workflows import (  # noqa: E402
     upgrade_image,
     write_artifacts,
 )
+from patches.can_telemetry import apply_can_telemetry, can_telemetry, can_telemetry_profile  # noqa: E402
+from patches.launch_control import apply_launch_control  # noqa: E402
+from patches.live_tuning import apply_live_tuning, live_tuning  # noqa: E402
+from patches.map_switching import (  # noqa: E402
+    apply_map_switching,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+)
+from patches.rotational_idle import apply_rotational_idle, rotational_idle  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

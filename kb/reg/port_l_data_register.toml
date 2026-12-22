@@ -18,7 +18,7 @@ value = "c810"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L data register (PLDR, IG sense bit 4) on 1ek7a"
 
 [[symbol]]
@@ -41,7 +41,7 @@ value = "c810"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L data register (PLDR, IG sense bit 4) on 1me3b"
 
 [[symbol]]
@@ -64,7 +64,7 @@ value = "c810"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L data register (PLDR, IG sense bit 4) on 1nd"
 
 [[symbol]]
@@ -97,7 +97,7 @@ value = "c810"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L data register (PLDR, IG sense bit 4) on jk00c"
 
 [[symbol]]
@@ -120,7 +120,7 @@ value = "c810"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L data register (PLDR, IG sense bit 4) on jk00d"
 
 [[symbol]]
@@ -143,7 +143,7 @@ value = "c810"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 Port L data register (PLDR, IG sense bit 4) on jk78c"
 
 [[link]]

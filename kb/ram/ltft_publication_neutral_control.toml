@@ -20,7 +20,7 @@ name = "neutralize_publication_and_reset_grid"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The request setter uses OR #0x20 and writes GBR + 0x17 (FFFEBD23); its 1ME3B \
 counterpart uses bit 2."""

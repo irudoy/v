@@ -21,12 +21,12 @@ from _verify_map_switching_consumers import (
 )
 from execution_report import stage
 
-from patches import map_switching_assembly as assembly_model
+from patches.map_switching import map_switching_assembly as assembly_model
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches import map_switching_layout as layout_model
+    from patches.map_switching import map_switching_layout as layout_model
 
 TraceRecord = tuple[int, int, int]
 _Frame = tuple[int, int, int, set[int], int | None]

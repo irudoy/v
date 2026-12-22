@@ -8,19 +8,21 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from patches import (
+from patches import runtime_targets
+from patches.can_telemetry import (
     can_telemetry,
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,
     can_telemetry_profile,
+)
+from patches.launch_control import (
     launch_control_assembly,
     launch_control_compose,
     launch_control_layout,
-    runtime_targets,
 )
-from patches import map_switching_assembly as assembly_model
-from patches import map_switching_layout as layout_model
+from patches.map_switching import map_switching_assembly as assembly_model
+from patches.map_switching import map_switching_layout as layout_model
 
 ROOT = Path(__file__).resolve().parents[2]
 

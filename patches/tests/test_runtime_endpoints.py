@@ -11,11 +11,11 @@ from patches import (
     build_rom,
     calibration_ranges,
     extract_calibration,
-    map_switching_compose,
     rom_checksums,
     runtime_endpoints,
     runtime_targets,
 )
+from patches.map_switching import map_switching_compose
 from patches.tests import rolling_endpoint_images as endpoint_images
 
 # The two endpoints flashed on JK08A: the uniform-gain speed hold and the

@@ -521,7 +521,9 @@ def _discover_layout_specs(
     status = "composed" if rom in runtime_targets.SUPPORTED_ROMS else "candidate"
 
     discovered: list[tuple[Path, dict[str, object]]] = []
-    for layout_path in sorted(patches_dir.glob("*-layout.toml")):
+    for layout_path in sorted(patches_dir.rglob("*-layout.toml")):
+        if "tests" in layout_path.relative_to(patches_dir).parts:
+            continue
         try:
             with layout_path.open("rb") as handle:
                 raw = tomllib.load(handle)
@@ -575,7 +577,7 @@ def discover_patch_specs(
 ) -> list[dict[str, object]]:
     """Combine manifest-declared patches with auto-discovered tracked patch sources.
 
-    Any tracked ``patches/*-layout.toml`` matching the ROM (or its exact-code
+    Any tracked ``patches/**/*-layout.toml`` matching the ROM (or its exact-code
     family canonical ROM) and any matching ``patches/rom-address-profiles.toml``
     entry is included automatically so new patches appear in the atlas without
     editing per-ROM manifests.

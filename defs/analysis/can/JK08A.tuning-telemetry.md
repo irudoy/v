@@ -55,7 +55,7 @@ speeds (`0x284`/`0x285`), steering angle (`0x002`), lateral G and yaw rate
 state (`0x551`). Additional diagnostic or subsystem variables (such as Rolling
 Launch regulator internals, bank 1 LTFT summands, secondary TPS, or per-channel
 knock diagnostics) are attached on demand via Dynamic Watch presets in
-`patches/can-telemetry-watch-catalog.json`.
+`patches/can_telemetry/can-telemetry-watch-catalog.json`.
 
 ## Closed control-loop coverage
 
@@ -124,7 +124,7 @@ Knock margin fields `knock_margin_min_ch1_raw` through
 `knock_margin_min_ch6_raw` publish the per-channel minimum of
 `threshold - metric` as a signed word in evaluator units, latched by the
 mechanism in
-[`../../../patches/can-telemetry.md`](../../../patches/can-telemetry.md#knock-margin-latches).
+[`../../../patches/can_telemetry/can-telemetry.md`](../../../patches/can_telemetry/can-telemetry.md#knock-margin-latches).
 A negative value is an evaluation that the stock comparison counts as a knock
 event, limited at `-32768`. Context tag 4 publishes the six minimums and
 rearms them with `32767`, which stands for an interval without an evaluation
@@ -168,7 +168,7 @@ in JK08A, reads zero, and is not streamed.
 
 CAN Telemetry v3 uses `protocol_version = 3`, `schema_version = 3`, and
 `schema_crc16 = 0x94E7` from the generated
-[`../../../patches/can-telemetry-identity.h`](../../../patches/can-telemetry-identity.h),
+[`../../../patches/can_telemetry/can-telemetry-identity.h`](../../../patches/can_telemetry/can-telemetry-identity.h),
 transmitting staggered Multi-ID frames `base + 0..8` (`0x6F0..0x6F8`) and
 optional Dynamic Watch `base + 9` (`0x6F9`) through physical mailbox 26 while
 receiving unified CRC-16 control commands on `base + 0x0F` (`0x6FF`) through

@@ -14,7 +14,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from patches import build_rom, rom_checksums, runtime_endpoints, runtime_targets
-from patches import launch_control as model
+from patches.launch_control import launch_control as model
 from patches.tests import rolling_endpoint_images as endpoint_images
 from tools.logs import can_telemetry, can_telemetry_schema, raw_log
 from tools.logs import rolling_launch_audit as audit

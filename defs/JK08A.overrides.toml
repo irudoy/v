@@ -83,9 +83,9 @@ the canonical ledger. Categories follow the functional organization used by
 commercial Nissan tuning suites and do not encode confidence. Units ending in
 [cand] use a multiplier from the A2L catalog or data shape that has not been
 confirmed by code. The common definition exposes Map 1 through Map 5 storage
-from patches/map-switching-layout.toml. Map 2 through Map 5 are erased and
-inactive in stock firmware; they require the project map-switching patch before
-runtime use.
+from patches/map_switching/map-switching-layout.toml. Map 2 through Map 5 are
+erased and inactive in stock firmware; they require the project map-switching
+patch before runtime use.
 """
 
 [[switch]]

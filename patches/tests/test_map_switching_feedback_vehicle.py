@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 from kb import targets as kb_targets
-from patches import launch_control as rolling_launch
-from patches import map_switching_layout as layout_model
+from patches.launch_control import launch_control as rolling_launch
+from patches.map_switching import map_switching_layout as layout_model
 
 ROOT = Path(__file__).resolve().parents[2]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"

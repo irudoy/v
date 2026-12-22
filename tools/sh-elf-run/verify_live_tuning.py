@@ -1,7 +1,7 @@
 """Verify exact JK08A (7MFK) Live Tuning (`LTCF` v1) instructions with GNU SH-2E tools.
 
 Independently assembles all three Live Tuning SH-2E units (`hooks`, `wrappers`,
-`protocol`), checks byte-for-byte identity against `patches/live-tuning-payloads.toml`
+`protocol`), checks byte-for-byte identity against `patches/live_tuning/live-tuning-payloads.toml`
 and the SHA-locked 5-layer composition, validates assembly sources and instruction
 semantics, runs `live_tuning_harness.c` in GNU `sh-elf-run` with
 `VQ_SH_HIGH_RAM_BASE=0x01000000` (zero ROM RAM-literal relocation, zero
@@ -53,12 +53,12 @@ from _verify_live_tuning_fixture import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import live_tuning_assembly, live_tuning_compose, live_tuning_layout  # noqa: E402
+from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches import map_switching_assembly
+    from patches.map_switching import map_switching_assembly
 
 __all__ = [
     "HARNESS_SOURCE",

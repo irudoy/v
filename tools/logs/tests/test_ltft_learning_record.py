@@ -11,7 +11,7 @@ from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[3]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
-PROFILE = ROOT / "patches" / "can-telemetry-profile.toml"
+PROFILE = ROOT / "patches" / "can_telemetry" / "can-telemetry-profile.toml"
 LOGS = ROOT / "tmp" / "logs-09-22"
 IMAGE = ROOT / "tmp" / "1JK08A-tune-v3-1.bin"
 RAM_WINDOW = 0xFFFF128C
@@ -442,7 +442,9 @@ class LtftTelemetryCoverageTest(unittest.TestCase):
         import json
 
         catalog = json.loads(
-            (ROOT / "patches" / "can-telemetry-watch-catalog.json").read_text(encoding="utf-8")
+            (ROOT / "patches" / "can_telemetry" / "can-telemetry-watch-catalog.json").read_text(
+                encoding="utf-8"
+            )
         )
         cls.watch_slots = {slot["name"]: int(slot["address"], 16) for slot in catalog["parameters"]}
         cls.presets = {preset["id"]: tuple(preset["slots"]) for preset in catalog["presets"]}

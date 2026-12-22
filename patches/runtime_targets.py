@@ -23,30 +23,13 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (  # noqa: E402
-    apply_map_switching,
-    can_telemetry_assembly,
-    can_telemetry_compose,
-    can_telemetry_layout,
-    launch_control_assembly,
-    launch_control_compose,
-    launch_control_layout,
-    live_tuning_assembly,
-    live_tuning_layout,
-    map_switching_assembly,
-    map_switching_compose,
-    map_switching_layout,
-    rom_address_profiles,
-    rom_checksums,
-    rotational_idle_assembly,
-    rotational_idle_layout,
-    runtime_bindings,
-)
+from patches import rom_address_profiles, rom_checksums, runtime_bindings  # noqa: E402
 from patches._runtime_targets_project_map import _project_map  # noqa: E402
 from patches._runtime_targets_render import (  # noqa: E402
     _address_mapping,
     can_dynamic_window_overrides,
     render_target_text,
+    resolve_patch_source,
 )
 from patches._runtime_targets_types import (  # noqa: E402
     ASCD_STATE,
@@ -101,6 +84,24 @@ from patches._runtime_targets_validate import (  # noqa: E402
     _validate_state_dispatch_coordinator,
     _validate_vq37_ignition_halves,
 )
+from patches.can_telemetry import (  # noqa: E402
+    can_telemetry_assembly,
+    can_telemetry_compose,
+    can_telemetry_layout,
+)
+from patches.launch_control import (  # noqa: E402
+    launch_control_assembly,
+    launch_control_compose,
+    launch_control_layout,
+)
+from patches.live_tuning import live_tuning_assembly, live_tuning_layout  # noqa: E402
+from patches.map_switching import (  # noqa: E402
+    apply_map_switching,
+    map_switching_assembly,
+    map_switching_compose,
+    map_switching_layout,
+)
+from patches.rotational_idle import rotational_idle_assembly, rotational_idle_layout  # noqa: E402
 from tools import rom_homology  # noqa: E402
 from tools.mapkit import rom as romkit  # noqa: E402
 
@@ -160,6 +161,7 @@ __all__ = [
     "map_hook_keys",
     "project_relocated_target",
     "render_target_text",
+    "resolve_patch_source",
     "runtime_bindings",
     "validate_all_relocated_targets",
     "validate_relocated_target",

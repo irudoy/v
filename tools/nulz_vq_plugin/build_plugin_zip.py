@@ -76,9 +76,12 @@ HITACHI_FLASHER_MODULES: tuple[str, ...] = (
 )
 
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
-    ("patches/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
+    ("patches/can_telemetry/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
     ("defs/telemetry/vq-telemetry-def.json", "data/vq-telemetry-def.json"),
-    ("patches/can-telemetry-watch-catalog.json", "data/can-telemetry-watch-catalog.json"),
+    (
+        "patches/can_telemetry/can-telemetry-watch-catalog.json",
+        "data/can-telemetry-watch-catalog.json",
+    ),
 )
 ROM_DEFS_REPO_REL = "defs/rom-defs"
 ROM_DEFS_ZIP_DIR = "data/rom-defs"

@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches.map_switching_layout import load_layout  # noqa: E402
+from patches.map_switching.map_switching_layout import load_layout  # noqa: E402
 from tools.logs import can_telemetry, peak_trc_audit  # noqa: E402
 from tools.logs.cvtc_target_audit import (  # noqa: E402
     explicit_axis_position,

@@ -109,7 +109,7 @@ def tracked_axes():
 
 def stream_fields():
     """Return the fields of the telemetry profile."""
-    path = ROOT / "patches" / "can-telemetry-profile.toml"
+    path = ROOT / "patches" / "can_telemetry" / "can-telemetry-profile.toml"
     with path.open("rb") as stream:
         profile = tomllib.load(stream)
     return list(profile["field"])

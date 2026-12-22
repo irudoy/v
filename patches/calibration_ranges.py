@@ -21,16 +21,12 @@ from functools import cache
 from itertools import chain
 from typing import TYPE_CHECKING
 
-from patches import (
-    can_telemetry_compose,
-    launch_control_compose,
-    live_tuning_compose,
-    map_switching_compose,
-    map_switching_layout,
-    rom_checksums,
-    rotational_idle_compose,
-    runtime_targets,
-)
+from patches import rom_checksums, runtime_targets
+from patches.can_telemetry import can_telemetry_compose
+from patches.launch_control import launch_control_compose
+from patches.live_tuning import live_tuning_compose
+from patches.map_switching import map_switching_compose, map_switching_layout
+from patches.rotational_idle import rotational_idle_compose
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

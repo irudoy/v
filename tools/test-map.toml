@@ -40,7 +40,14 @@ js = true
 
 [[subsystem]]
 name = "patches"
-paths = ["patches/*.py"]
+paths = [
+    "patches/*.py",
+    "patches/can_telemetry/*.py",
+    "patches/launch_control/*.py",
+    "patches/live_tuning/*.py",
+    "patches/map_switching/*.py",
+    "patches/rotational_idle/*.py",
+]
 pytest = [
     "patches/tests",
     "tools/diagnostics/tests",

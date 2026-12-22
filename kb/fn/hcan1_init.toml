@@ -12,7 +12,7 @@ level = "code"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The application primary path loads the controller initializer and calls it \
 at 0x355C8."""

@@ -5,12 +5,9 @@ from dataclasses import replace
 
 import pytest
 
-from patches import (
-    launch_control,
-    map_switching_assembly,
-    runtime_bindings,
-    runtime_targets,
-)
+from patches import runtime_bindings, runtime_targets
+from patches.launch_control import launch_control
+from patches.map_switching import map_switching_assembly
 from tools.mapkit import vq37_native_fuel_cut
 
 FUSED_IGNITION_ROMS = runtime_targets.SH7059_1ME3B_ROMS + runtime_targets.SH7059_1EK7A_ROMS
@@ -95,8 +92,8 @@ def test_runtime_binding_reads_keep_the_cached_machine_input_unchanged():
 def test_the_ignition_state_template_uses_symbolic_equ_bindings():
     from patches import target_symbols
 
-    source = (
-        runtime_targets.ROOT / "patches" / runtime_targets.IGNITION_STATE_ADAPTER_SOURCE
+    source = runtime_targets.resolve_patch_source(
+        runtime_targets.IGNITION_STATE_ADAPTER_SOURCE
     ).read_text(encoding="utf-8")
     for token in (
         "MS_IGNITION_STATE_ADAPTER_ORG",

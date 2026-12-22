@@ -5,13 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from patches import (
-    can_telemetry_layout,
-    ignition_literal_consumers,
-    map_switching_layout,
-    rom_address_profiles,
-    target_symbols,
-)
+from patches import ignition_literal_consumers, rom_address_profiles, target_symbols
 from patches._runtime_targets_render import (
     _bind_target_source,
     _move_field_bits,
@@ -25,6 +19,8 @@ from patches._runtime_targets_types import (
     ZERO_SHA256,
     RuntimeTargetError,
 )
+from patches.can_telemetry import can_telemetry_layout
+from patches.map_switching import map_switching_layout
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

@@ -12,20 +12,13 @@ from unittest import mock
 
 import pytest
 
-from patches import (
-    build_rom,
-    can_telemetry,
-    can_telemetry_layout,
-    launch_control,
-    launch_control_layout,
-    live_tuning,
-    live_tuning_layout,
-    map_switching_layout,
-    rom_checksums,
-    rotational_idle_layout,
-    runtime_targets,
-)
+from patches import build_rom, rom_checksums, runtime_targets
 from patches import jk08a_checksums as checksums
+from patches.can_telemetry import can_telemetry, can_telemetry_layout
+from patches.launch_control import launch_control, launch_control_layout
+from patches.live_tuning import live_tuning, live_tuning_layout
+from patches.map_switching import map_switching_layout
+from patches.rotational_idle import rotational_idle_layout
 from tools import rom_homology, rom_supersessions
 
 ROOT = Path(__file__).resolve().parents[2]

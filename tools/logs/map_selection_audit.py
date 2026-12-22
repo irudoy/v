@@ -7,7 +7,7 @@ from dataclasses import asdict, dataclass, replace
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
-from patches.map_switching_layout import load_layout
+from patches.map_switching.map_switching_layout import load_layout
 from tools.logs.ignition_surface_audit import MapCommit, detect_map_commits
 from tools.logs.selected_map import (
     DISPLAY_STATE_OFF,

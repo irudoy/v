@@ -34,24 +34,28 @@ from _generate_runtime_targets_locks import (  # noqa: E402
     update_telemetry,
 )
 
-from patches import (  # noqa: E402
+from patches import runtime_targets  # noqa: E402
+from patches.can_telemetry import (  # noqa: E402
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,
     can_telemetry_locks,
+)
+from patches.launch_control import (  # noqa: E402
     launch_control_assembly,
     launch_control_compose,
     launch_control_layout,
-    live_tuning_assembly,
-    live_tuning_compose,
-    live_tuning_layout,
+)
+from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout  # noqa: E402
+from patches.map_switching import (  # noqa: E402
     map_switching_assembly,
     map_switching_compose,
     map_switching_layout,
+)
+from patches.rotational_idle import (  # noqa: E402
     rotational_idle_assembly,
     rotational_idle_compose,
     rotational_idle_layout,
-    runtime_targets,
 )
 
 if TYPE_CHECKING:

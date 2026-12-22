@@ -32,7 +32,7 @@ value = "420b"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Foreground ECU reinitialization mode 32-bit word gating EEPROM writes on \
 1ek7a"""
@@ -68,7 +68,7 @@ value = "420b"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Foreground ECU reinitialization mode 32-bit word gating EEPROM writes on \
 1me3b"""
@@ -102,7 +102,7 @@ value = "420b"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Foreground ECU reinitialization mode 32-bit word gating EEPROM writes on \
 1nd"""

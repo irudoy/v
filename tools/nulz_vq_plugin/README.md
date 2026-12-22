@@ -83,7 +83,7 @@ This creates two deterministic release artifacts:
 ## Versioning and Publishing to GitHub Releases
 
 Every change to `tools/nulz_vq_plugin/` or its bundled `data/` assets
-(`defs/telemetry/`, `defs/rom-defs/`, `patches/can-telemetry-*`) must bump the
+(`defs/telemetry/`, `defs/rom-defs/`, `patches/can_telemetry/can-telemetry-*`) must bump the
 plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
 `tools/nulz_vq_plugin/plugin.py` (`VQ_PLUGIN_VERSION`) before merging to
 `master`:

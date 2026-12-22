@@ -20,7 +20,7 @@ value = "c000"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on 1ek7a"
 
 [[symbol]]
@@ -42,7 +42,7 @@ value = "c022"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on 1me3b"
 
 [[symbol]]
@@ -64,7 +64,7 @@ value = "c022"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on 1nd"
 
 [[symbol]]
@@ -86,7 +86,7 @@ value = "0524"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on jk00c"
 
 [[symbol]]
@@ -108,7 +108,7 @@ value = "0524"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on jk00d"
 
 [[symbol]]
@@ -130,5 +130,5 @@ value = "0524"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM queue busy flag byte (idle at 0) on jk78c"

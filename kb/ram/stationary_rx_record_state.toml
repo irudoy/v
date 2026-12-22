@@ -25,7 +25,7 @@ value = "60c0c8028901d074cf0860c0c8018b01a2030009624dd571"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on 1ek7a"
 
 [[symbol]]
@@ -52,7 +52,7 @@ value = "60c0c8028901d06fcf0860c0c8018b01a2160009624dd56c"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on 1me3b"
 
 [[symbol]]
@@ -79,7 +79,7 @@ value = "60c0c8028901d071cf0860c0c8018b01a1f00009624dd56e"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on 1nd"
 
 [[symbol]]
@@ -116,7 +116,7 @@ value = "2c00"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on jk00c"
 
 [[symbol]]
@@ -153,7 +153,7 @@ value = "2c00"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on jk00d"
 
 [[symbol]]
@@ -190,5 +190,5 @@ value = "2c00"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stationary vehicle-speed CAN RX software record status byte on jk78c"

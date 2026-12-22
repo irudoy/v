@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from patches import live_tuning as lt
+from patches.live_tuning import live_tuning as lt
 from tools.logs import live_tuning_protocol as proto
 from tools.logs.can_telemetry_schema import crc16_ccitt_false
 
@@ -159,7 +159,7 @@ def test_hello_and_redirect_helpers_round_trip():
 
 
 # ---------------------------------------------------------------------------
-# 2. LTCF v1 Config & Direct-Scalar Descriptor Table (`patches/live_tuning.py`)
+# 2. LTCF v1 Config & Direct-Scalar Descriptor Table (`patches/live_tuning/live_tuning.py`)
 # ---------------------------------------------------------------------------
 
 

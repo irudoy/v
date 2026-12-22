@@ -1,8 +1,9 @@
 """The canonical feature layouts (tools/kb/SPEC.md, section 7.9),
 which own the patch design of `7mfk`.
 
-- The `[[hook]]` entries of `patches/map-switching-layout.toml`,
-  `patches/launch-control-layout.toml`, and `patches/can-telemetry-layout.toml`
+- The `[[hook]]` entries of `patches/map_switching/map-switching-layout.toml`,
+  `patches/launch_control/launch-control-layout.toml`, and
+  `patches/can_telemetry/can-telemetry-layout.toml`
   give the `7mfk` hook words and, under the canonical keys of their features,
   their replacements in the `7mfk` targets. The features apply in that order:
   a later feature redirects the replacement of an earlier one, the stock of the
@@ -47,9 +48,9 @@ if TYPE_CHECKING:
     _DidEntry: TypeAlias = tuple[str, str, int, int, int, int, str]
 
 LAYOUTS = {
-    "map_switching": Path("patches/map-switching-layout.toml"),
-    "rolling_launch": Path("patches/launch-control-layout.toml"),
-    "can_telemetry": Path("patches/can-telemetry-layout.toml"),
+    "map_switching": Path("patches/map_switching/map-switching-layout.toml"),
+    "rolling_launch": Path("patches/launch_control/launch-control-layout.toml"),
+    "can_telemetry": Path("patches/can_telemetry/can-telemetry-layout.toml"),
 }
 RESERVATIONS = Path("patches/jk08a-runtime-reservations.toml")
 CANONICAL = "7mfk"

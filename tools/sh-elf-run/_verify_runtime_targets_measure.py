@@ -17,14 +17,16 @@ from _verify_runtime_targets_fixture import (
 from _verify_runtime_targets_warm import _require_stock_warm_trace, _stock_warm_binding
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import map_switching_assembly
+from patches.map_switching import map_switching_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
     from pathlib import Path
     from subprocess import CompletedProcess
 
-    from patches import can_telemetry_layout, map_switching_layout, runtime_targets
+    from patches import runtime_targets
+    from patches.can_telemetry import can_telemetry_layout
+    from patches.map_switching import map_switching_layout
 
 __all__ = [
     "CanMeasureContext",

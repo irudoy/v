@@ -9,7 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import launch_control as rolling_launch
+from patches.launch_control import launch_control as rolling_launch
 from tools.logs.rolling_launch_calibration import (
     HoldSlot,
     _bit,

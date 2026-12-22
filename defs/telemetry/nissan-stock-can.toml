@@ -1,7 +1,7 @@
 # Declarative Nissan/Infiniti VQ HR stock CAN frames, ECU signal metadata,
 # derived formulas, and platform variants.
 #
-# Combined with patches/can-telemetry-schema.json by
+# Combined with patches/can_telemetry/can-telemetry-schema.json by
 # tools/logs/build_telemetry_def.py into defs/telemetry/vq-telemetry-def.json
 # (schema = "nulz.telemetry.v1").
 

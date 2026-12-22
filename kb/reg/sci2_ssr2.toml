@@ -13,7 +13,7 @@ value = "e1f0411871108411924d650ce0ee600c0e55"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1ek7a"
 
 [[symbol]]
@@ -31,7 +31,7 @@ value = "e1f0411871108411924d650ce0f4600c0e55"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1me3b"
 
 [[symbol]]
@@ -49,7 +49,7 @@ value = "e1f0411871108411924d650ce0f4600c0e55"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "SH7058/SH7059 SCI2 serial status register (SSR2) on 1nd"
 
 [[symbol]]

@@ -31,21 +31,23 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import (  # noqa: E402
-    apply_map_switching,
     build_rom,
     byte_diff,
     calibration_file,
     calibration_ranges,
-    can_telemetry,
     extract_calibration,
-    launch_control,
-    live_tuning,
-    map_switching_cruise_free,
-    map_switching_eeprom,
     rom_checksums,
-    rotational_idle,
     runtime_targets,
 )
+from patches.can_telemetry import can_telemetry  # noqa: E402
+from patches.launch_control import launch_control  # noqa: E402
+from patches.live_tuning import live_tuning  # noqa: E402
+from patches.map_switching import (  # noqa: E402
+    apply_map_switching,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+)
+from patches.rotational_idle import rotational_idle  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

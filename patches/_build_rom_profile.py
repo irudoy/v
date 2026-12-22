@@ -6,14 +6,6 @@ import json
 import tomllib
 from pathlib import Path
 
-from patches import (
-    can_telemetry,
-    launch_control,
-    live_tuning,
-    map_switching_cruise_free,
-    map_switching_eeprom,
-    rotational_idle,
-)
 from patches._build_rom_types import (
     LAUNCH_CONTROL_INTEGER_KEYS,
     LAUNCH_CONTROL_PROFILE_KEYS,
@@ -39,6 +31,11 @@ from patches._build_rom_types import (
     default_live_tuning_for_scope,
     sha256,
 )
+from patches.can_telemetry import can_telemetry
+from patches.launch_control import launch_control
+from patches.live_tuning import live_tuning
+from patches.map_switching import map_switching_cruise_free, map_switching_eeprom
+from patches.rotational_idle import rotational_idle
 
 
 def load_profile(path: Path | str) -> Profile:

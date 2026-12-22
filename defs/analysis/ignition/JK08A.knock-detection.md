@@ -224,7 +224,7 @@ that speed an interval can end without one. A row of `0xFFFF` thresholds
 publishes a value below `32767` only for a metric above 32768, so on channels
 3 and 5 the value `32767` does not distinguish an interval without an
 evaluation from evaluated metrics of at most 32768. The profile carries no
-evaluation count or metric per channel. `patches/can-telemetry.md` defines the
+evaluation count or metric per channel. `patches/can_telemetry/can-telemetry.md` defines the
 wire contract.
 
 ## Vehicle result of 2026-09-21

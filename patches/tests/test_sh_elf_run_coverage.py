@@ -6,9 +6,9 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from patches import map_switching_assembly as assembly_model
-from patches import map_switching_layout as layout_model
 from patches import runtime_targets
+from patches.map_switching import map_switching_assembly as assembly_model
+from patches.map_switching import map_switching_layout as layout_model
 
 ROOT = Path(__file__).resolve().parents[2]
 

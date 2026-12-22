@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
-from patches import map_switching_layout
+from patches.map_switching import map_switching_layout
 
 DEFAULT_REGISTRY = Path(__file__).with_name("rom-address-profiles.toml")
 
