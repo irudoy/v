@@ -37,8 +37,8 @@ if TYPE_CHECKING:
 
     from kb.model import Builder, Entity, Model
 
-PROFILE = Path("patches/can-telemetry-profile.toml")
-LAYOUT = Path("patches/can-telemetry-layout.toml")
+PROFILE = Path("patches/can_telemetry/can-telemetry-profile.toml")
+LAYOUT = Path("patches/can_telemetry/can-telemetry-layout.toml")
 RESERVATIONS = Path("patches/jk08a-runtime-reservations.toml")
 SCHEMA_VERSION = 3
 CANONICAL = "7mfk"
@@ -555,7 +555,7 @@ def _block(
 
 
 def render_profile(document: Mapping[str, object]) -> str:
-    """The text of `patches/can-telemetry-profile.toml` from its document."""
+    """The text of `patches/can_telemetry/can-telemetry-profile.toml` from its document."""
     top = {key: value for key, value in document.items() if key not in ("frame", "field")}
     blocks = [HEADER + "\n" + _block(None, top, TOP, "profile")]
     raw_frames = document.get("frame", ())
@@ -628,7 +628,7 @@ def scale_changes(
 
 
 def profile(root: Path = repo.ROOT) -> str:
-    """The text of `patches/can-telemetry-profile.toml` from the model."""
+    """The text of `patches/can_telemetry/can-telemetry-profile.toml` from the model."""
     from kb import compile as kb_compile  # noqa: PLC0415
 
     return render_profile(profile_document(kb_compile.cached(root)))

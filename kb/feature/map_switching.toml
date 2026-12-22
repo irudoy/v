@@ -7,8 +7,8 @@ occupy layout-owned ROM, a commit publishes limiter clusters atomically, and \
 configurable CRUISE/SET, MIL, or stationary tachometer feedback confirms the \
 selection."""
 specs = [
-    "patches/map-switching-selector.md",
-    "patches/map-switching-cruise-free.md",
+    "patches/map_switching/map-switching-selector.md",
+    "patches/map_switching/map-switching-cruise-free.md",
 ]
 
 [[target]]

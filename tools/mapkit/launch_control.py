@@ -3,9 +3,9 @@
 Projects the 110-byte LCCF v1 head controls, independent Stationary and Rolling
 per-map enable masks, and five map slots into the definition model
 (`defs/rom-defs/`) backed by
-patches/launch-control-layout.toml.
+patches/launch_control/launch-control-layout.toml.
 The efficiency table E[0..40] derived from stock F and reserved bytes stay hidden;
-refresh E after editing F with patches/refresh_launch_control.py.
+refresh E after editing F with patches/launch_control/refresh_launch_control.py.
 """
 
 from __future__ import annotations
@@ -15,8 +15,8 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from patches import launch_control as contract
-from patches import launch_control_layout
+from patches.launch_control import launch_control as contract
+from patches.launch_control import launch_control_layout
 
 STATIONARY_ENABLE_MASK_OFFSET = 0x05
 ROLLING_ENABLE_MASK_OFFSET = 0x06
@@ -45,12 +45,12 @@ class Control:
 SPEED_NOTE = (
     "The runtime reads the vehicle-speed word 0xFFFF113C (0.1 km/h units) populated from CAN 0x284."
 )
-TRIM_REFRESH_TOOL = "patches/refresh_launch_control.py"
+TRIM_REFRESH_TOOL = "patches/launch_control/refresh_launch_control.py"
 TRIM_NOTE = (
     " The trim is latched at activation. The hidden efficiency table E[0..40] "
     "derives from stock F; after editing F, refresh it with "
     + TRIM_REFRESH_TOOL
-    + " as documented in patches/launch-control.md."
+    + " as documented in patches/launch_control/launch-control.md."
 )
 
 CONTROLS = (

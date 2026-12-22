@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from typing import cast
 from unittest import mock
 
-from patches import map_switching_layout
+from patches.map_switching import map_switching_layout
 from tools.mapkit import build_rom_defs, definition_model, map_switching
 
 ROOT = Path(__file__).resolve().parents[3]

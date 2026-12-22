@@ -2,7 +2,7 @@
 
 The input maps remain graph-backed canonical facts. This module clones only
 their storage addresses and tuner presentation for the slot copies declared by
-``patches/map-switching-layout.toml``. ``definition_model.py`` places the projection
+``patches/map_switching/map-switching-layout.toml``. ``definition_model.py`` places the projection
 inside each target-specific editor definition model. Slot numbers are added to names;
 each copy remains in the canonical functional category. This module does not
 write artifacts.
@@ -14,7 +14,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from patches.map_switching_layout import Family, Layout, load_layout
+from patches.map_switching.map_switching_layout import Family, Layout, load_layout
 
 
 @dataclass(frozen=True)

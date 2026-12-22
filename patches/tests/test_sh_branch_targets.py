@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from patches import map_switching_assembly as assembly
+from patches.map_switching import map_switching_assembly as assembly
 
 ROOT = Path(__file__).resolve().parents[2]
 

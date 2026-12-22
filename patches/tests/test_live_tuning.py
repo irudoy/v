@@ -15,22 +15,19 @@ if TYPE_CHECKING:
 import pytest
 
 from patches import (
-    apply_live_tuning,
     build_rom,
-    can_telemetry,
-    can_telemetry_compose,
     extract_calibration,
     jk08a_checksums,
-    live_tuning_assembly,
-    live_tuning_compose,
     preflash,
-    rotational_idle_compose,
     runtime_endpoints,
     runtime_targets,
 )
 from patches import jk08a_runtime_reservations as reservations
-from patches import live_tuning as lt
-from patches import live_tuning_layout as lt_layout
+from patches.can_telemetry import can_telemetry, can_telemetry_compose
+from patches.live_tuning import apply_live_tuning, live_tuning_assembly, live_tuning_compose
+from patches.live_tuning import live_tuning as lt
+from patches.live_tuning import live_tuning_layout as lt_layout
+from patches.rotational_idle import rotational_idle_compose
 
 
 @pytest.fixture(scope="module")

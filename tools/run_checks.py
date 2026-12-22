@@ -127,7 +127,10 @@ def build_lanes(
             [*py, "tools/census_homology.py", "--source", "1ME3B", "--target", "1EK7A", "--check"],
         ),
         ("rom-homology", [*py, "tools/rom_homology.py", "--check"]),
-        ("can-telemetry-profile", [*py, "patches/can_telemetry_profile.py", "--check"]),
+        (
+            "can-telemetry-profile",
+            [*py, "patches/can_telemetry/can_telemetry_profile.py", "--check"],
+        ),
         ("telemetry-def", [*py, "tools/logs/build_telemetry_def.py", "--check"]),
         ("architecture", [*py, "tools/romviz/architecture.py", "check"]),
         ("node-loader", [*node, "--check", "tools/romviz/loader.js"]),

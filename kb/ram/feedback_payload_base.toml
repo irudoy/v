@@ -47,7 +47,7 @@ address = "fffeb425"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The serializer loads this base at 0x1438EA before indexing offsets 0x142 to \
 0x149."""

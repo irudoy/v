@@ -8,9 +8,10 @@ from dataclasses import replace
 
 import pytest
 
-from patches import apply_live_tuning, live_tuning_assembly, live_tuning_compose, rom_checksums
-from patches import live_tuning as lt
-from patches import live_tuning_layout as lt_layout
+from patches import rom_checksums
+from patches.live_tuning import apply_live_tuning, live_tuning_assembly, live_tuning_compose
+from patches.live_tuning import live_tuning as lt
+from patches.live_tuning import live_tuning_layout as lt_layout
 from tools.logs import live_tuning_protocol as proto
 
 

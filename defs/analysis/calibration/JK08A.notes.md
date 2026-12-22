@@ -119,7 +119,7 @@ The following documents own complete current subsystem models:
   stored work-support timing and idle-speed adjustments;
 - `JK08A.diagnostics.md` - UDS publication, diagnostic bindings, rear-O2,
   catalyst, EVAP, and P0128 monitor boundaries;
-- `patches/map-switching-selector.md` - current five-slot runtime and gates;
+- `patches/map_switching/map-switching-selector.md` - current five-slot runtime and gates;
 - `patches/rolling-launch.md` - current Rolling Launch behavior and safety;
 - `patches/immo-off-developer-flag.md` - Developer Immobilizer execution path;
 - `patches/cruise-control-switch.md` - Cruise Control Switch sites, decoders,

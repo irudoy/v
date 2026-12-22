@@ -17,16 +17,15 @@ from patches import (
     build_rom,
     byte_diff,
     calibration_ranges,
-    can_telemetry,
     extract_calibration,
-    launch_control,
-    map_switching_cruise_free,
-    map_switching_eeprom,
     preflash,
     rom_checksums,
     runtime_endpoints,
     runtime_targets,
 )
+from patches.can_telemetry import can_telemetry
+from patches.launch_control import launch_control
+from patches.map_switching import map_switching_cruise_free, map_switching_eeprom
 from patches.tests import rolling_endpoint_images as endpoint_images
 
 pytestmark = pytest.mark.slow

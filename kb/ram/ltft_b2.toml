@@ -167,7 +167,7 @@ address = "fffe92ca"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE92CA on 1EK7A."""

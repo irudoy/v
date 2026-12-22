@@ -6,16 +6,12 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from patches import (
-    apply_can_telemetry,
-    apply_launch_control,
-    launch_control,
-    launch_control_compose,
-)
-from patches import apply_map_switching as patcher
 from patches import jk08a_checksums as checksums
-from patches import map_switching_compose as composer
-from patches import map_switching_layout as layout_model
+from patches.can_telemetry import apply_can_telemetry
+from patches.launch_control import apply_launch_control, launch_control, launch_control_compose
+from patches.map_switching import apply_map_switching as patcher
+from patches.map_switching import map_switching_compose as composer
+from patches.map_switching import map_switching_layout as layout_model
 from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[2]

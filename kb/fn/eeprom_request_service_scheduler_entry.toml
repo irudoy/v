@@ -78,7 +78,7 @@ value = "4f22bef30009a8774f26"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on jk00c"
 
 [[symbol]]
@@ -101,7 +101,7 @@ value = "4f22bef30009a8774f26"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on jk00d"
 
 [[symbol]]
@@ -124,7 +124,7 @@ value = "4f22beef0009a8774f26"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on jk78c"
 
 [[link]]

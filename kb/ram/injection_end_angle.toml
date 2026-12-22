@@ -76,7 +76,7 @@ address = "fffe8956"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The terminal injection-angle path caps the coordinate at 209, doubles it and \
 stores it through the FFFE8956 literal at 0x85D70."""

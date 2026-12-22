@@ -7,7 +7,7 @@ import statistics
 from itertools import pairwise
 from typing import TYPE_CHECKING, Any
 
-from patches import launch_control as rolling_launch
+from patches.launch_control import launch_control as rolling_launch
 from tools.logs import tcm_shift_audit
 from tools.logs.rolling_launch_calibration import _reason_name
 from tools.logs.rolling_launch_capture import BRAKE_FRAME_ID, BUS_IDS

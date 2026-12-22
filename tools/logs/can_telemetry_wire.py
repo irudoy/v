@@ -15,8 +15,8 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_SCHEMA = ROOT / "patches" / "can-telemetry-schema.json"
-DEFAULT_WATCH_CATALOG = ROOT / "patches" / "can-telemetry-watch-catalog.json"
+DEFAULT_SCHEMA = ROOT / "patches" / "can_telemetry" / "can-telemetry-schema.json"
+DEFAULT_WATCH_CATALOG = ROOT / "patches" / "can_telemetry" / "can-telemetry-watch-catalog.json"
 TICK_SECONDS = 0.01024
 RESTART_GAP_SECONDS = 0.5
 PRODUCER_RUN_TICK_MAX = 0x10

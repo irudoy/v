@@ -5,7 +5,7 @@ layout: Stationary Launch (brake + pedal at standstill with approach-band \
 retard and live RAM RPM adjustment with tachometer display) and Rolling \
 Launch (CANCEL speed-capture PI hold with non-positive integrator I <= 0), \
 using ignition retard and dwell-arming spark cut with no fuel-cut request."""
-specs = ["patches/launch-control.md"]
+specs = ["patches/launch_control/launch-control.md"]
 name = "Launch Control"
 
 [[target]]

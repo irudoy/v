@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from patches import build_rom, calibration_ranges, runtime_endpoints, runtime_targets
-from patches import launch_control as rolling_launch
+from patches.launch_control import launch_control as rolling_launch
 from tools.logs import mlg_relation_audit
 from tools.logs.rolling_launch_capture import (
     CONFIGURATION_ID_MASK,

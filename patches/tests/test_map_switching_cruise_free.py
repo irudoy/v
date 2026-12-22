@@ -2,7 +2,7 @@ import unittest
 from dataclasses import replace
 from typing import Any
 
-from patches import map_switching_cruise_free as cf
+from patches.map_switching import map_switching_cruise_free as cf
 
 STATIONARY = cf.StationaryState(
     flags=cf.STATIONARY_OBSERVED_BIT | cf.STATIONARY_VALID_BIT,

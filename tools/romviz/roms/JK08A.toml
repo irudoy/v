@@ -23,7 +23,7 @@ label = "Map switching"
 kind = "layout"
 status = "composed"
 source_rom = "JK08A"
-path = "patches/map-switching-layout.toml"
+path = "patches/map_switching/map-switching-layout.toml"
 
 [[patch]]
 id = "rolling-launch"
@@ -31,7 +31,7 @@ label = "Launch Control"
 kind = "layout"
 status = "composed"
 source_rom = "JK08A"
-path = "patches/launch-control-layout.toml"
+path = "patches/launch_control/launch-control-layout.toml"
 
 [[patch]]
 id = "can-telemetry"
@@ -39,4 +39,4 @@ label = "CAN telemetry"
 kind = "layout"
 status = "composed"
 source_rom = "JK08A"
-path = "patches/can-telemetry-layout.toml"
+path = "patches/can_telemetry/can-telemetry-layout.toml"

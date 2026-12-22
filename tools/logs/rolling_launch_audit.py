@@ -13,7 +13,7 @@ coverage gap: the audit reports the configurations of those snapshots and
 the abort reason, checks nothing in the run, and continues with the other
 runs.
 
-The hold audit replays the runtime of `patches/launch_control.py` with the
+The hold audit replays the runtime of `patches/launch_control/launch_control.py` with the
 Rolling Launch record of the flashed image through every ACTIVE run: the
 record of the current runtime with its efficiency table, or the record of
 the registered historical endpoint that the image carries.
@@ -120,7 +120,7 @@ from patches import (  # noqa: E402
     runtime_endpoints,
     runtime_targets,
 )
-from patches import launch_control as rolling_launch  # noqa: E402
+from patches.launch_control import launch_control as rolling_launch  # noqa: E402
 from tools.logs import (  # noqa: E402
     can_telemetry,
     mlg_relation_audit,

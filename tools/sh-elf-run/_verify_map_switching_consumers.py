@@ -10,14 +10,15 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
-from patches import apply_map_switching, target_symbols
-from patches import map_switching_assembly as assembly_model
-from patches import map_switching_layout as layout_model
+from patches import runtime_targets, target_symbols
+from patches.map_switching import apply_map_switching
+from patches.map_switching import map_switching_assembly as assembly_model
+from patches.map_switching import map_switching_layout as layout_model
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
-    from patches import map_switching_compose as composer
+    from patches.map_switching import map_switching_compose as composer
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL_DIR = Path(__file__).resolve().parent
@@ -202,7 +203,9 @@ def assemble_unit(
 ) -> bytes:
     """Assemble one source with GNU ``sh-elf-as`` and its ``.equ`` symbol header."""
     run_cmd = _active_run_command()
-    source_path = ROOT / "patches" / unit.source
+    source_path = (
+        parsed.path if parsed.path.is_file() else runtime_targets.resolve_patch_source(unit.source)
+    )
     object_path = build_dir / f"{unit.key}.o"
     elf_path = build_dir / f"{unit.key}.elf"
     binary_path = build_dir / f"{unit.key}.raw"

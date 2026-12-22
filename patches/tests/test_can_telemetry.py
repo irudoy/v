@@ -8,15 +8,15 @@ from pathlib import Path
 from typing import Any, cast
 from unittest import mock
 
-from patches import (
+from patches import jk08a_runtime_reservations
+from patches.can_telemetry import (
     can_telemetry,
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,
     can_telemetry_profile,
-    jk08a_runtime_reservations,
-    map_switching_assembly,
 )
+from patches.map_switching import map_switching_assembly
 from tools.logs import can_telemetry_schema
 
 
@@ -463,7 +463,7 @@ class RuntimeStateSpanTest(unittest.TestCase):
 
 class DynamicWatchCatalogTest(unittest.TestCase):
     def test_rotational_idle_entries_and_presets_match_ricf_v2_layout(self):
-        from patches import can_telemetry_watch_catalog
+        from patches.can_telemetry import can_telemetry_watch_catalog
         from tools.logs import can_telemetry_schema
 
         catalog: dict[str, Any] = can_telemetry_watch_catalog.build_catalog()

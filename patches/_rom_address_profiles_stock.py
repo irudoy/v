@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from patches import map_switching_layout
 from patches._rom_address_profiles_schema import AddressProfileError
 from patches._rom_address_profiles_structure import _map_family_sources
+from patches.map_switching import map_switching_layout
 
 if TYPE_CHECKING:
     from patches._rom_address_profiles_schema import AddressProfile, EepromPersistenceProfile

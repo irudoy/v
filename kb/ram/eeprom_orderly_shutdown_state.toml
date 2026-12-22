@@ -25,7 +25,7 @@ value = "2e42"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on 1ek7a"
 
 [[symbol]]
@@ -52,7 +52,7 @@ value = "2512"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on 1me3b"
 
 [[symbol]]
@@ -79,7 +79,7 @@ value = "2512"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on 1nd"
 
 [[symbol]]
@@ -106,7 +106,7 @@ value = "15d6"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on jk00c"
 
 [[symbol]]
@@ -133,7 +133,7 @@ value = "15d6"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on jk00d"
 
 [[symbol]]
@@ -160,5 +160,5 @@ value = "15d6"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown state 32-bit word gating EEPROM writes on jk78c"

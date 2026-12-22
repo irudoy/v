@@ -11,13 +11,13 @@ from typing import TYPE_CHECKING, Protocol
 import verify_map_switching as base_verifier
 from _verify_live_tuning_1me3b_asm import VerificationError
 
-from patches import live_tuning_assembly
+from patches.live_tuning import live_tuning_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
-    from patches import map_switching_assembly
+    from patches.map_switching import map_switching_assembly
 
 
 class _HasText(Protocol):

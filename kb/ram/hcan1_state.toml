@@ -50,7 +50,7 @@ value = "c810"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 1ek7a"""
@@ -76,7 +76,7 @@ value = "c840"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 1me3b"""
@@ -102,7 +102,7 @@ value = "c840"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 1nd"""
@@ -142,7 +142,7 @@ value = "c801"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 jk00c"""
@@ -168,7 +168,7 @@ value = "c801"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 jk00d"""
@@ -194,7 +194,7 @@ value = "c802"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 HCAN1 initialization state byte gating CAN stationary frame reception on \
 jk78c"""

@@ -12,7 +12,7 @@ value = "00144024"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "a180hook on 1ek7a"
 
 [[symbol]]
@@ -29,7 +29,7 @@ value = "00123978"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "a180hook on 1me3b"
 
 [[symbol]]
@@ -46,7 +46,7 @@ value = "00117468"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "a180hook on 1nd"
 
 [[symbol]]
@@ -67,7 +67,7 @@ value = "000cd00c"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "a180hook on jk00c"
 
 [[symbol]]
@@ -84,7 +84,7 @@ value = "000cd748"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "a180hook on jk00d"
 
 [[symbol]]
@@ -101,7 +101,7 @@ value = "000ed456"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "a180hook on jk78c"
 
 [[link]]
@@ -112,5 +112,5 @@ layouts = ["1ek7a", "1me3b", "1nd", "jk00c", "jk00d", "jk78c"]
 [[link.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock hook target pointer on 1ek7a, 1me3b, 1nd, jk00c, jk00d, jk78c"

@@ -26,7 +26,6 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches import (  # noqa: E402
-    apply_map_switching,
     build_rom,
     byte_diff,
     calibration_file,
@@ -35,11 +34,12 @@ from patches import (  # noqa: E402
     rom_checksums,
     runtime_targets,
 )
+from patches.map_switching import apply_map_switching  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
-    from patches import map_switching_layout
+    from patches.map_switching import map_switching_layout
 
 
 class CopyError(ValueError):

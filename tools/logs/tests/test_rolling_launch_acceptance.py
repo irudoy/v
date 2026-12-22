@@ -10,7 +10,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest import mock
 
-from patches import launch_control as model
+from patches.launch_control import launch_control as model
 from tools.logs import rolling_launch_audit as audit
 from tools.logs.tests.rolling_launch_audit_helpers import (
     HISTORICAL,

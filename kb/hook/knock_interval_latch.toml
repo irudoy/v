@@ -6,7 +6,7 @@ address = "00022280"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The periodic task word selects the knock coordinator, which consumes the \
 saturating count and clears it at 0x736C0."""

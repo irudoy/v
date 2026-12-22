@@ -41,17 +41,15 @@ from _verify_can_telemetry_coverage import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import (  # noqa: E402
+from patches.can_telemetry import (  # noqa: E402
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,
     can_telemetry_locks,
     can_telemetry_profile,
-    launch_control_assembly,
-    launch_control_layout,
-    map_switching_assembly,
-    map_switching_layout,
 )
+from patches.launch_control import launch_control_assembly, launch_control_layout  # noqa: E402
+from patches.map_switching import map_switching_assembly, map_switching_layout  # noqa: E402
 
 if TYPE_CHECKING:
     import subprocess
@@ -97,7 +95,7 @@ __all__ = [
 
 HARNESS_ISR_RETURNS = 5
 HARNESS_SOURCE = TOOL_DIR / "can_telemetry_harness.c"
-HARNESS_INCLUDE_DIR = ROOT / "patches"
+HARNESS_INCLUDE_DIR = ROOT / "patches" / "can_telemetry"
 # The harness takes its configuration fixture from the generated identity
 # header, whose freshness the profile generator checks.
 HARNESS_CONFIGURATION = (

@@ -12,7 +12,7 @@
 /defs/definition-projections.toml
 /patches/rom-address-profiles.toml
 /patches/*-runtime-correspondence.csv
-/patches/can-telemetry-profile.toml
+/patches/can_telemetry/can-telemetry-profile.toml
 /defs/registries/JK08A.tuning-signals.toml
 /defs/JK08A.overrides.toml
 /defs/registries/JK08A.funcs.csv

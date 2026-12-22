@@ -16,17 +16,11 @@ if TYPE_CHECKING:
 
 import pytest
 
-from patches import (
-    build_rom,
-    live_tuning,
-    map_switching_cruise_free,
-    map_switching_eeprom,
-    preflash,
-    rom_checksums,
-    rotational_idle,
-    runtime_targets,
-)
-from patches import launch_control as rolling_launch
+from patches import build_rom, preflash, rom_checksums, runtime_targets
+from patches.launch_control import launch_control as rolling_launch
+from patches.live_tuning import live_tuning
+from patches.map_switching import map_switching_cruise_free, map_switching_eeprom
+from patches.rotational_idle import rotational_idle
 
 COMMIT = "0123456789abcdef0123456789abcdef01234567"
 FW_COMMIT = "1111111111111111111111111111111111111111"

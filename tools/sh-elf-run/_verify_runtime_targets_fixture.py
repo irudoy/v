@@ -11,13 +11,15 @@ from typing import TYPE_CHECKING, Protocol, TypedDict
 import verify_can_telemetry as can_verifier
 import verify_map_switching as base_verifier
 
-from patches import can_telemetry_compose, map_switching_compose, runtime_targets
+from patches import runtime_targets
+from patches.can_telemetry import can_telemetry_compose
+from patches.map_switching import map_switching_compose
 from tools.mapkit import vq37_native_fuel_cut
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches import map_switching_assembly, map_switching_layout
+    from patches.map_switching import map_switching_assembly, map_switching_layout
 
 TOOL_DIR = Path(__file__).resolve().parent
 

@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import can_telemetry_profile  # noqa: E402
+from patches.can_telemetry import can_telemetry_profile  # noqa: E402
 from tools.diagnostics import sid22_inventory  # noqa: E402
 
 if TYPE_CHECKING:

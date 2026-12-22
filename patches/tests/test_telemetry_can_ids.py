@@ -4,7 +4,8 @@ from dataclasses import replace
 
 import pytest
 
-from patches import build_rom, can_telemetry, can_telemetry_compose, rom_checksums, runtime_targets
+from patches import build_rom, rom_checksums, runtime_targets
+from patches.can_telemetry import can_telemetry, can_telemetry_compose
 
 
 def build(target, can_id, *, enabled=True):

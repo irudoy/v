@@ -1,7 +1,7 @@
 """Definition projection for the exact-family Rotational Idle configuration.
 
 The runtime stores its map-enable mask, global engineering controller controls,
-and five map slots in a validated RICF v2 record (`patches/rotational_idle.py`).
+and five map slots in a validated RICF v2 record (`patches/rotational_idle/rotational_idle.py`).
 This module projects the editable fields into the definition model
 (`defs/rom-defs/`) backed by
 the canonical executable layout. Header magic,
@@ -15,8 +15,8 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from patches import rotational_idle as contract
-from patches import rotational_idle_layout
+from patches.rotational_idle import rotational_idle as contract
+from patches.rotational_idle import rotational_idle_layout
 
 ENABLE_MASK_OFFSET = 0x05
 

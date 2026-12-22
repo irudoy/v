@@ -20,7 +20,7 @@ value = "fffea426"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM write request state byte on 1ek7a"
 
 [[symbol]]
@@ -42,7 +42,7 @@ value = "fffea2cb"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM write request state byte on 1me3b"
 
 [[symbol]]
@@ -64,7 +64,7 @@ value = "fffea20d"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM write request state byte on 1nd"
 
 [[symbol]]
@@ -81,7 +81,7 @@ value = "02bc"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM write request state byte on jk00c"
 
 [[symbol]]
@@ -98,7 +98,7 @@ value = "02bc"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM write request state byte on jk00d"
 
 [[symbol]]
@@ -115,5 +115,5 @@ value = "02bc"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM write request state byte on jk78c"

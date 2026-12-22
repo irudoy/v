@@ -4,7 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from patches import jk08a_runtime_reservations as reservations
-from patches import launch_control_layout
+from patches.launch_control import launch_control_layout
 
 
 @pytest.fixture

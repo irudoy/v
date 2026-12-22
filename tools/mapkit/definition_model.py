@@ -33,7 +33,9 @@ from tools.memgraph import provenance
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
-    from patches import launch_control_layout, map_switching_layout, rotational_idle_layout
+    from patches.launch_control import launch_control_layout
+    from patches.map_switching import map_switching_layout
+    from patches.rotational_idle import rotational_idle_layout
     from tools.mapkit import rom as romkit
     from tools.mapkit.launch_control import DefinitionProjection as LaunchControlProjection
     from tools.mapkit.map_switching import DefinitionProjection as MapSwitchingProjection

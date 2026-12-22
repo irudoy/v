@@ -115,10 +115,11 @@ from _verify_map_switching_coverage import (  # noqa: E402
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 from execution_report import stage  # noqa: E402
 
-from patches import apply_map_switching, runtime_targets  # noqa: E402
-from patches import map_switching_assembly as assembly_model  # noqa: E402
-from patches import map_switching_compose as composer  # noqa: E402
-from patches import map_switching_layout as layout_model  # noqa: E402
+from patches import runtime_targets  # noqa: E402
+from patches.map_switching import apply_map_switching  # noqa: E402
+from patches.map_switching import map_switching_assembly as assembly_model  # noqa: E402
+from patches.map_switching import map_switching_compose as composer  # noqa: E402
+from patches.map_switching import map_switching_layout as layout_model  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping, Sequence

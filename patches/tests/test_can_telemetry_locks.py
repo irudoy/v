@@ -6,7 +6,7 @@ from functools import cache
 
 import pytest
 
-from patches import (
+from patches.can_telemetry import (
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,

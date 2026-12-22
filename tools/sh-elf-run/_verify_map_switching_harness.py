@@ -16,9 +16,9 @@ if TYPE_CHECKING:
 
     from _verify_map_switching_consumers import _RunCommandFn
 
-    from patches import map_switching_assembly as assembly_model
-    from patches import map_switching_compose as composer
-    from patches import map_switching_layout as layout_model
+    from patches.map_switching import map_switching_assembly as assembly_model
+    from patches.map_switching import map_switching_compose as composer
+    from patches.map_switching import map_switching_layout as layout_model
 
 
 @dataclass(frozen=True)

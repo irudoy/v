@@ -1389,7 +1389,7 @@ The minimum controlled validation set is:
    opening time `0xFFFF2436`, and confirm that channel-8 output `i` drives
    the injector of cylinder `i + 1`.
 5. Map Switching includes the DFCO held-request and intermediate-restore
-   families. `../../../patches/map-switching-layout.toml` owns their storage and hooks, and
+   families. `../../../patches/map_switching/map-switching-layout.toml` owns their storage and hooks, and
    `../../../patches/hardware-results.toml` records passing `full_runtime` stages
    16 and 17. Their historical stage results do not qualify a different image
    or unexercised operating conditions.

@@ -750,7 +750,7 @@ address = "00020d20"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The application main-loop loads the periodic snapshot target at 0x337C6 and \
 calls it at 0x337C8."""

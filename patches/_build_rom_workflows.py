@@ -8,18 +8,7 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import (
-    apply_map_switching,
-    can_telemetry,
-    can_telemetry_profile,
-    launch_control,
-    live_tuning,
-    map_switching_cruise_free,
-    map_switching_eeprom,
-    rom_checksums,
-    rotational_idle,
-    runtime_targets,
-)
+from patches import rom_checksums, runtime_targets
 from patches._build_rom_types import (
     AUTO_ROM,
     MANIFEST_SCHEMA_VERSION,
@@ -36,6 +25,15 @@ from patches._build_rom_types import (
     md5,
     sha256,
 )
+from patches.can_telemetry import can_telemetry, can_telemetry_profile
+from patches.launch_control import launch_control
+from patches.live_tuning import live_tuning
+from patches.map_switching import (
+    apply_map_switching,
+    map_switching_cruise_free,
+    map_switching_eeprom,
+)
+from patches.rotational_idle import rotational_idle
 from tools import rom_homology, rom_supersessions
 from tools.hitachi_flasher import crypto as flasher_crypto
 

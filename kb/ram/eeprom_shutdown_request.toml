@@ -35,7 +35,7 @@ value = "2622"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on 1ek7a"
 
 [[symbol]]
@@ -72,7 +72,7 @@ value = "2622"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on 1me3b"
 
 [[symbol]]
@@ -109,7 +109,7 @@ value = "2622"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on 1nd"
 
 [[symbol]]
@@ -146,7 +146,7 @@ value = "2622"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on jk00c"
 
 [[symbol]]
@@ -183,7 +183,7 @@ value = "2622"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on jk00d"
 
 [[symbol]]
@@ -220,5 +220,5 @@ value = "2622"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Orderly ECU shutdown request flag byte gating EEPROM writes on jk78c"

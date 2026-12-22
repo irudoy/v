@@ -3,8 +3,8 @@ from dataclasses import replace
 from itertools import pairwise
 from pathlib import Path
 
-from patches import apply_map_switching, map_switching_assembly
-from patches import map_switching_layout as layout_model
+from patches.map_switching import apply_map_switching, map_switching_assembly
+from patches.map_switching import map_switching_layout as layout_model
 
 ROOT = Path(__file__).resolve().parents[2]
 

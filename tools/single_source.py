@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 COMPOSE = "tools/memgraph/docker-compose.yml"
 EXPORT_OWNER = "tools/rom_sources.py"
-TELEMETRY_PROFILE = "patches/can-telemetry-profile.toml"
+TELEMETRY_PROFILE = "patches/can_telemetry/can-telemetry-profile.toml"
 IMAGE_REGISTRY = "rom-images/roms.csv"
 IDENTITY_REGISTRY = "defs/rom-identities.toml"
 HOMOLOGY_REGISTRY = "rom-images/homology.toml"

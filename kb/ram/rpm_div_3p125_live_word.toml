@@ -22,7 +22,7 @@ value = "6063400181df"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on 1ek7a"""
@@ -44,7 +44,7 @@ value = "6063400181de"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on 1me3b"""
@@ -66,7 +66,7 @@ value = "6063400181de"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on 1nd"""
@@ -98,7 +98,7 @@ value = "852e"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on jk00c"""
@@ -120,7 +120,7 @@ value = "852e"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on jk00d"""
@@ -142,7 +142,7 @@ value = "852d"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = """
 Fine engine speed word (3.125 RPM/count) for cruise-free stationary guard \
 and tach override on jk78c"""

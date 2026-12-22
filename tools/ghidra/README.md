@@ -525,8 +525,8 @@ CSV output is a local test artifact and is not tracked.
 
 ## Current map-switching p-code coverage
 
-The current runtime is reconstructed from `patches/map-switching-layout.toml`,
-`patches/map-switching-payloads.toml`, and the assembly sources named by the
+The current runtime is reconstructed from `patches/map_switching/map-switching-layout.toml`,
+`patches/map_switching/map-switching-payloads.toml`, and the assembly sources named by the
 layout.
 
 | Harness | Responsibility |

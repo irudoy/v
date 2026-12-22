@@ -11,10 +11,10 @@ from pathlib import Path
 
 import pytest
 
-from patches import map_switching_assembly, rom_address_profiles, target_symbols
+from patches import rom_address_profiles, runtime_targets, target_symbols
+from patches.map_switching import map_switching_assembly
 
 ROOT = Path(__file__).resolve().parents[2]
-PATCHES = ROOT / "patches"
 
 VERIFIER_SPEC = importlib.util.spec_from_file_location(
     "verify_map_switching_sym", ROOT / "tools/sh-elf-run/verify_map_switching.py"
@@ -134,7 +134,7 @@ def test_expand_includes_rejects_duplicate_else():
 def test_every_emitted_symbol_is_used_by_a_shared_template():
     used_tokens: set[str] = set()
     for name in SHARED_TEMPLATES:
-        text = (PATCHES / name).read_text(encoding="utf-8")
+        text = runtime_targets.resolve_patch_source(name).read_text(encoding="utf-8")
         for line in text.splitlines():
             code = line.split("//", 1)[0].split(";", 1)[0]
             used_tokens.update(re.findall(r"\b[A-Z][A-Z0-9_]*\b", code))
@@ -191,7 +191,9 @@ def test_relocated_can_telemetry_profile_symbols_and_tail_chain_parsing():
     assert "CAN_STOCK_MB28_COMPLETE" not in syms
 
     # Verify completion template parses cleanly with CAN_COMPLETION_TAIL_CHAIN=1
-    completion_src = (PATCHES / "can-telemetry-completion.s").read_text(encoding="utf-8")
+    completion_src = runtime_targets.resolve_patch_source("can-telemetry-completion.s").read_text(
+        encoding="utf-8"
+    )
     parsed = map_switching_assembly.parse_source_text(
         completion_src,
         "can-telemetry-completion.s",
@@ -205,7 +207,7 @@ def test_relocated_can_telemetry_profile_symbols_and_tail_chain_parsing():
 
 @pytest.mark.parametrize("filename", SHARED_TEMPLATES)
 def test_shared_templates_are_symbolic_and_clarify_coordinate_ownership(filename):
-    text = (PATCHES / filename).read_text(encoding="utf-8")
+    text = runtime_targets.resolve_patch_source(filename).read_text(encoding="utf-8")
     header = "\n".join(text.splitlines()[:6])
     assert "for exact JK08A" not in header, f"{filename}: misleading exact JK08A header"
     assert "target_symbols.py" in header, f"{filename}: missing target_symbols.py header note"

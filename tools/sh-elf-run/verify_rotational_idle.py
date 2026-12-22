@@ -30,13 +30,10 @@ import verify_can_telemetry as ct_verifier  # noqa: E402
 import verify_map_switching as base_verifier  # noqa: E402
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import (  # noqa: E402
-    can_telemetry_assembly,
-    can_telemetry_layout,
-    launch_control_assembly,
-    launch_control_layout,
-    map_switching_assembly,
-    map_switching_layout,
+from patches.can_telemetry import can_telemetry_assembly, can_telemetry_layout  # noqa: E402
+from patches.launch_control import launch_control_assembly, launch_control_layout  # noqa: E402
+from patches.map_switching import map_switching_assembly, map_switching_layout  # noqa: E402
+from patches.rotational_idle import (  # noqa: E402
     rotational_idle_assembly,
     rotational_idle_compose,
     rotational_idle_layout,

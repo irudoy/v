@@ -186,7 +186,7 @@ address fffe8032. The periodic snapshot copies it to fffe8030.""",
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The corresponding OEM SID 0x22 slot publishes the same operand as 1ME3B, \
 from FFFE8032 on 1EK7A."""

@@ -13,7 +13,7 @@ import census_homology as census
 import rom_homology as homology
 
 from kb import project
-from patches import can_telemetry_profile as profile
+from patches.can_telemetry import can_telemetry_profile as profile
 from tools.mapkit import dtc_projection as dtc
 
 

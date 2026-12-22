@@ -6,7 +6,7 @@ address = "000099c4"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 Type A3 configures stock feedback ID 0x551 as an alias of physical HCAN1 \
 mailbox 1."""

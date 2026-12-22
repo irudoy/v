@@ -31,9 +31,9 @@ _DEFAULT_ROM_DEFS_INDEX = "index.json"
 _SHARDED_PACK_FORMAT = "sharded-v1"
 _ROMDEF_SUFFIX = ".romdef.json"
 
-_REPO_SCHEMA_REL = Path("patches") / _DEFAULT_SCHEMA_NAME
+_REPO_SCHEMA_REL = Path("patches") / "can_telemetry" / _DEFAULT_SCHEMA_NAME
 _REPO_TELEMETRY_DEF_REL = Path("defs") / "telemetry" / _DEFAULT_TELEMETRY_DEF_NAME
-_REPO_WATCH_CATALOG_REL = Path("patches") / _DEFAULT_WATCH_CATALOG_NAME
+_REPO_WATCH_CATALOG_REL = Path("patches") / "can_telemetry" / _DEFAULT_WATCH_CATALOG_NAME
 _REPO_ROM_DEFS_REL = Path("defs") / _DEFAULT_ROM_DEFS_NAME
 _REPO_ROM_DEFS_DIR_REL = Path("defs") / _DEFAULT_ROM_DEFS_DIR
 

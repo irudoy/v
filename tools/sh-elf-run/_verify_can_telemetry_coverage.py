@@ -8,14 +8,15 @@ from typing import TYPE_CHECKING
 
 import verify_map_switching as base_verifier
 
-from patches import launch_control_layout, map_switching_assembly, map_switching_layout
+from patches.launch_control import launch_control_layout
+from patches.map_switching import map_switching_assembly, map_switching_layout
 from tools.logs import can_telemetry as host_decoder
 from tools.logs import can_telemetry_schema
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches import can_telemetry_layout
+    from patches.can_telemetry import can_telemetry_layout
 
 CAN_COVERAGE_UNITS = ("wrappers", "control", "ecu_control", "capture", "completion")
 CAPTURE_MEASURED_REGIONS = (

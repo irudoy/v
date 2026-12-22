@@ -5,11 +5,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from patches import live_tuning as live_tuning_patch
-from patches import (
-    map_switching_layout,
-    runtime_targets,
-)
+from patches import runtime_targets
+from patches.live_tuning import live_tuning as live_tuning_patch
+from patches.map_switching import map_switching_layout
 from tools.logs import live_tuning_protocol
 from tools.mapkit import (
     definition_model,

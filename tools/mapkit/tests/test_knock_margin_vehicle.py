@@ -10,7 +10,9 @@ from tools.logs.telemetry_model import RPM_PER_COUNT
 
 ROOT = Path(__file__).resolve().parents[3]
 ROM = (ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin").read_bytes()
-PROFILE = tomllib.loads((ROOT / "patches/can-telemetry-profile.toml").read_text(encoding="utf-8"))
+PROFILE = tomllib.loads(
+    (ROOT / "patches/can_telemetry/can-telemetry-profile.toml").read_text(encoding="utf-8")
+)
 REGISTRY = tomllib.loads((ROOT / "patches/hardware-results.toml").read_text(encoding="utf-8"))
 RESULT = REGISTRY["knock_margin"]["vehicle_2026_09_21"]
 

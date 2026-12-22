@@ -40,15 +40,14 @@ from patches import (  # noqa: E402
     apply_calibration,
     build_rom,
     byte_diff,
-    can_telemetry,
     extract_calibration,
-    launch_control,
-    map_switching_cruise_free,
-    map_switching_eeprom,
     rom_checksums,
-    rotational_idle,
     runtime_targets,
 )
+from patches.can_telemetry import can_telemetry  # noqa: E402
+from patches.launch_control import launch_control  # noqa: E402
+from patches.map_switching import map_switching_cruise_free, map_switching_eeprom  # noqa: E402
+from patches.rotational_idle import rotational_idle  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -209,7 +208,7 @@ def require_trim_efficiency(
     if data[span.start : span.end] != expected:
         raise PreflashError(
             "Launch Control trim efficiency table differs from the F table of "
-            "the image; run uv run python patches/refresh_launch_control.py "
+            "the image; run uv run python patches/launch_control/refresh_launch_control.py "
             "INPUT --output OUTPUT"
         )
 
@@ -228,7 +227,7 @@ def check_image(data: bytes | bytearray, rom: str) -> ImageReport:
     except extract_calibration.ExtractionError as error:
         raise PreflashError(
             f"{error}; for editor changes to Launch Control, run "
-            "uv run python patches/refresh_launch_control.py INPUT --output OUTPUT"
+            "uv run python patches/launch_control/refresh_launch_control.py INPUT --output OUTPUT"
         ) from error
     if extraction.unexpressed:
         raise PreflashError(

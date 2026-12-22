@@ -12,17 +12,19 @@ from typing import TYPE_CHECKING, Protocol, cast
 
 import verify_map_switching
 
-from patches import (
+from patches.can_telemetry import (
     can_telemetry_assembly,
     can_telemetry_compose,
     can_telemetry_layout,
     can_telemetry_locks,
+)
+from patches.launch_control import (
     launch_control_assembly,
     launch_control_compose,
     launch_control_layout,
-    live_tuning_assembly,
-    live_tuning_compose,
-    live_tuning_layout,
+)
+from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout
+from patches.rotational_idle import (
     rotational_idle_assembly,
     rotational_idle_compose,
     rotational_idle_layout,
@@ -31,7 +33,7 @@ from patches import (
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches.map_switching_assembly import ParsedSource
+    from patches.map_switching.map_switching_assembly import ParsedSource
     from patches.runtime_targets import PayloadLocks
 
 TELEMETRY_UPDATE_COMMAND = "tools/sh-elf-run/generate-targets.sh --telemetry --update"

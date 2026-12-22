@@ -10,12 +10,12 @@ from typing import TYPE_CHECKING
 
 import verify_map_switching as base_verifier
 
-from patches import live_tuning_assembly, live_tuning_layout
+from patches.live_tuning import live_tuning_assembly, live_tuning_layout
 
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from patches import map_switching_assembly
+    from patches.map_switching import map_switching_assembly
 
 # Simulator-only stub telemetry block in test RAM (0x0100FE00..0x0100FE4F).
 STUB_LOG = 0x0100FE00

@@ -22,5 +22,5 @@ value = "a8936df6"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock periodic EEPROM scheduler task entry on 1ek7a"

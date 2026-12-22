@@ -2,7 +2,7 @@
 
 Independently assembles all three 1ME3B Live Tuning SH-2E units (`hooks`,
 `wrappers`, `protocol`), checks byte-for-byte identity against
-`patches/live-tuning-1me3b-payloads.toml` and the SHA-locked 2-layer
+`patches/live_tuning/live-tuning-1me3b-payloads.toml` and the SHA-locked 2-layer
 (`MSCF` v2 + `Live Tuning`) 1.5 MiB composition, validates assembly sources
 and instruction semantics (including zero 32-bit `mov.l` accesses across
 HCAN-II `0xFFFFD800..0xFFFFDDFF`), runs `live_tuning_1me3b_harness.c` in GNU
@@ -78,12 +78,8 @@ from _verify_live_tuning_1me3b_checks import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import (  # noqa: E402
-    live_tuning_assembly,
-    live_tuning_compose,
-    live_tuning_layout,
-    map_switching_assembly,
-)
+from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout  # noqa: E402
+from patches.map_switching import map_switching_assembly  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

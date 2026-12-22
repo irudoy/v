@@ -6,7 +6,7 @@ address = "000099a8"
 
 [[symbol.evidence]]
 kind = "spec"
-path = "patches/can-telemetry.md"
+path = "patches/can_telemetry/can-telemetry.md"
 note = """
 The stock mailbox 26 record is inactive in the 36-record application HCAN1 \
 table at 0x9944."""

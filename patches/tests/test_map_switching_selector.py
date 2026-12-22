@@ -3,10 +3,10 @@ import sys
 import unittest
 from pathlib import Path
 
-from patches import map_switching_layout
+from patches.map_switching import map_switching_layout
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE_PATH = ROOT / "patches" / "map_switching_selector.py"
+MODULE_PATH = ROOT / "patches" / "map_switching" / "map_switching_selector.py"
 SPEC = importlib.util.spec_from_file_location("map_switching_selector", MODULE_PATH)
 assert SPEC is not None and SPEC.loader is not None
 selector = importlib.util.module_from_spec(SPEC)

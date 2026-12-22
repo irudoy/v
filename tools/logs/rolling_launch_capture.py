@@ -9,7 +9,7 @@ from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from patches import launch_control as rolling_launch
+from patches.launch_control import launch_control as rolling_launch
 from tools.logs import (
     can_telemetry,
     mlg_relation_audit,
@@ -116,7 +116,7 @@ CURRENT_VIEWS = (
 # The sample attributes of the hold fields of a historical endpoint.
 HISTORICAL_VIEWS = ("speed_error", "integrator")
 # The packed views of the runtime extension: wire_mode_trim, wire_efficiency
-# and wire_status of patches/launch_control.py.
+# and wire_status of patches/launch_control/launch_control.py.
 MODE_TRIM_VALUE_MASK = 0x3F
 MODE_TRIM_SPEED_BIT = 6
 MODE_TRIM_READY_BIT = 7

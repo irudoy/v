@@ -53,7 +53,7 @@ content is enabled, as described by the official
 acceptance from the TRC and MLG of one CAN Telemetry v3 dashboard recording.
 It verifies the Multi-ID stream (`0x6F0..0x6F8`, optional Dynamic Watch
 `0x6F9` with companion `.watch.json` sidecar) against `--schema`
-(`patches/can-telemetry-schema.json`). It reports staggered frame schedule
+(`patches/can_telemetry/can-telemetry-schema.json`). It reports staggered frame schedule
 completeness, `seq8` continuity, producer restarts, reconstructed stream
 pauses, overrun and abort counters, CAN Warning/Error records, stock RX period
 distributions, and bus-load bounds.
@@ -162,7 +162,7 @@ Decode a capture to one JSON object per complete snapshot:
 
 ```bash
 python3 tools/logs/can_telemetry.py \
-  --schema patches/can-telemetry-schema.json \
+  --schema patches/can_telemetry/can-telemetry-schema.json \
   --profile tuning \
   --can-id 0x6F0 \
   capture.log > snapshots.jsonl
@@ -192,7 +192,7 @@ The producer keeps `tick16` in RAM and restarts it with the controller, so a
 capture that spans an ignition cycle carries several producer runs.
 `can_telemetry.tick_step` classifies each group against the previous accepted
 group by tick and receive time under the rule of
-[`../../patches/can-telemetry.md`](../../patches/can-telemetry.md): a tick
+[`../../patches/can_telemetry/can-telemetry.md`](../../patches/can_telemetry/can-telemetry.md): a tick
 that falls back into the opening window `0x0000..0x00FF`, falls back after a
 receive pause longer than 0.5 s, or steps forward further than the receive time
 allows opens a new run. The decoder keeps decoding, restarts the unwrapped
@@ -234,7 +234,7 @@ It does not replay the capture in real time.
 
 ```bash
 python3 tools/logs/trc_to_mlg.py \
-  --schema patches/can-telemetry-schema.json \
+  --schema patches/can_telemetry/can-telemetry-schema.json \
   --profile tuning \
   --can-id 0x6F0 \
   --tick-divisor 1 \

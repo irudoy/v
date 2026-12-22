@@ -707,7 +707,7 @@ services the bounded queue, executes the exact mailbox-28 side effects, restores
 the interrupted state, and returns through one `RTE`.
 
 The custom telemetry implementation that uses this boundary is specified in
-`../../../patches/can-telemetry.md`.
+`../../../patches/can_telemetry/can-telemetry.md`.
 
 ## Stock receive dispatch and node timeout topology
 

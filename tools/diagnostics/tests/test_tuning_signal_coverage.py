@@ -2,7 +2,7 @@ from dataclasses import replace
 
 import pytest
 
-from patches import can_telemetry_profile
+from patches.can_telemetry import can_telemetry_profile
 from tools.diagnostics import sid22_inventory, tuning_signal_coverage
 
 

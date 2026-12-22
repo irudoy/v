@@ -17,7 +17,7 @@ from tools.nulz_vq_plugin import build_plugin_zip, data_pack
 from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs
 
 ROOT = Path(__file__).resolve().parents[2]
-WIRE_SCHEMA_PATH = ROOT / "patches" / "can-telemetry-schema.json"
+WIRE_SCHEMA_PATH = ROOT / "patches" / "can_telemetry" / "can-telemetry-schema.json"
 TELEMETRY_DEF_PATH = ROOT / "defs" / "telemetry" / "vq-telemetry-def.json"
 
 

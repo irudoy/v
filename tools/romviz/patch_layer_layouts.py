@@ -572,7 +572,7 @@ def add_layout_patch(
     path: Path,
     context: PatchContext,
 ) -> None:
-    """Emit patch nodes and explicit edges from a ``patches/*-layout.toml`` file."""
+    """Emit patch nodes and explicit edges from a ``patches/**/*-layout.toml`` file."""
     with path.open("rb") as handle:
         raw: Mapping[str, object] = tomllib.load(handle)
 

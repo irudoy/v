@@ -5,7 +5,7 @@ from __future__ import annotations
 import unittest
 import zlib
 
-from patches import map_switching_eeprom as ee
+from patches.map_switching import map_switching_eeprom as ee
 
 
 class RecordAndRecoveryTest(unittest.TestCase):

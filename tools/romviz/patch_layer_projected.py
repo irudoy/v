@@ -21,12 +21,9 @@ from tools.romviz.patch_layer_common import (
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches import (
-        can_telemetry_layout,
-        map_switching_layout,
-        rom_address_profiles,
-        runtime_targets,
-    )
+    from patches import rom_address_profiles, runtime_targets
+    from patches.can_telemetry import can_telemetry_layout
+    from patches.map_switching import map_switching_layout
 
 
 def _emit_projected_code_and_units(

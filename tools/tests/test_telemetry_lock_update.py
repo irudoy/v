@@ -11,7 +11,7 @@ TOOL_DIR = Path(__file__).resolve().parents[1] / "sh-elf-run"
 sys.path.insert(0, str(TOOL_DIR))
 import generate_runtime_targets as generator
 
-from patches import (
+from patches.can_telemetry import (
     can_telemetry_assembly,
     can_telemetry_layout,
     can_telemetry_locks,

@@ -7,7 +7,7 @@ import sys
 from dataclasses import dataclass
 from typing import Literal
 
-from patches import map_switching_layout, runtime_targets
+from patches import runtime_targets
 from patches._runtime_endpoints_legacy import (
     CRUISE_FREE_HOOK_KEYS,
     CRUISE_FREE_UNIT_KEYS,
@@ -26,6 +26,7 @@ from patches._runtime_endpoints_legacy import (
     LIVE_TUNING_STANDALONE_CAN_LOWER_LAYER_HOOK_KEYS,
     PRE_ISC_FREEZE_STOCK_HOOKS,
 )
+from patches.map_switching import map_switching_layout
 
 __all__ = [
     "BOUNDED_SPEED_CONTROLLER_SHA256",

@@ -14,19 +14,12 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (  # noqa: E402
-    can_telemetry_compose,
-    can_telemetry_layout,
-    launch_control_compose,
-    launch_control_layout,
-    live_tuning_compose,
-    live_tuning_layout,
-    map_switching_compose,
-    map_switching_layout,
-    rotational_idle_compose,
-    rotational_idle_layout,
-)
 from patches import jk08a_checksums as checksums  # noqa: E402
+from patches.can_telemetry import can_telemetry_compose, can_telemetry_layout  # noqa: E402
+from patches.launch_control import launch_control_compose, launch_control_layout  # noqa: E402
+from patches.live_tuning import live_tuning_compose, live_tuning_layout  # noqa: E402
+from patches.map_switching import map_switching_compose, map_switching_layout  # noqa: E402
+from patches.rotational_idle import rotational_idle_compose, rotational_idle_layout  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence

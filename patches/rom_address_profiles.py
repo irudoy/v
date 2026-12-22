@@ -19,11 +19,6 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import (  # noqa: E402
-    can_telemetry_layout,
-    can_telemetry_profile,
-    map_switching_layout,
-)
 from patches._rom_address_profiles_parse import (  # noqa: E402
     _address_table,
     _parse_profile,
@@ -90,6 +85,8 @@ from patches._rom_address_profiles_schema import (  # noqa: E402
 )
 from patches._rom_address_profiles_stock import validate_stock_profile  # noqa: E402
 from patches._rom_address_profiles_structure import _validate_structure  # noqa: E402
+from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile  # noqa: E402
+from patches.map_switching import map_switching_layout  # noqa: E402
 from tools import rom_homology  # noqa: E402
 
 if TYPE_CHECKING:

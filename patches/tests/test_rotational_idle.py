@@ -11,13 +11,15 @@ from patches import (
     build_rom,
     extract_calibration,
     rom_checksums,
-    rotational_idle_assembly,
-    rotational_idle_compose,
-    rotational_idle_layout,
     runtime_endpoints,
     runtime_targets,
 )
-from patches import rotational_idle as ri
+from patches.rotational_idle import rotational_idle as ri
+from patches.rotational_idle import (
+    rotational_idle_assembly,
+    rotational_idle_compose,
+    rotational_idle_layout,
+)
 
 
 def _base_inputs(**overrides: Any) -> ri.TickInputs:

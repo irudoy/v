@@ -43,7 +43,7 @@ value = "2fd62fe64f13d050401ede50"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM background write worker on 1me3b"
 
 [[symbol]]
@@ -71,7 +71,7 @@ value = "2fe64f13d04e401ed74e6170"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM background write worker on 1nd"
 
 [[symbol]]
@@ -105,7 +105,7 @@ value = "4f22bef30009a8774f26"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM background write worker on jk00c"
 
 [[symbol]]
@@ -128,7 +128,7 @@ value = "4f22bef30009a8774f26"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM background write worker on jk00d"
 
 [[symbol]]
@@ -151,5 +151,5 @@ value = "4f22beef0009a8774f26"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock EEPROM background write worker on jk78c"

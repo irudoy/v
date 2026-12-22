@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from patches import can_telemetry_layout, can_telemetry_profile, map_switching_layout
 from patches._rom_address_profiles_schema import (
     CAN_HOOK_KEYS,
     DUAL_CVTC_MAP_FAMILY_KEYS,
@@ -20,6 +19,8 @@ from patches._rom_address_profiles_schema import (
     AddressRange,
     Capabilities,
 )
+from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
+from patches.map_switching import map_switching_layout
 
 if TYPE_CHECKING:
     from patches._rom_address_profiles_schema import AddressProfile

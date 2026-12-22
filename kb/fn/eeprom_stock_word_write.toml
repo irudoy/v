@@ -20,7 +20,7 @@ value = "0009dcda"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word write routine on 1ek7a"
 
 [[symbol]]
@@ -42,7 +42,7 @@ value = "0009a01e"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word write routine on 1me3b"
 
 [[symbol]]
@@ -64,7 +64,7 @@ value = "0009421a"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word write routine on 1nd"
 
 [[symbol]]
@@ -86,7 +86,7 @@ value = "b47c"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word write routine on jk00c"
 
 [[symbol]]
@@ -108,7 +108,7 @@ value = "b47c"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word write routine on jk00d"
 
 [[symbol]]
@@ -130,5 +130,5 @@ value = "b47a"
 [[symbol.evidence]]
 kind = "spec"
 supports = "identity"
-path = "patches/map-switching-cruise-free.md"
+path = "patches/map_switching/map-switching-cruise-free.md"
 note = "Stock M95320 EEPROM word write routine on jk78c"
