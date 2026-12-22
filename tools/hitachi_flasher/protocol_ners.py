@@ -346,43 +346,46 @@ class _HitachiNersMixin:
         )
         vbat_interval = max(0.0, float(self.config.voltage_poll_interval_s))
         last_vbat_poll = self._clock()
+        bulk_session_fn = getattr(self.transport, "bulk_transfer_session", None)
+        bulk_ctx = bulk_session_fn() if callable(bulk_session_fn) else contextlib.nullcontext()
 
-        for addr in range(plan.start_addr, plan.end_addr, TRANSFER_BLOCK_SIZE):
-            if (
-                self._voltage_reader is not None
-                and vbat_interval > 0.0
-                and (self._clock() - last_vbat_poll) >= vbat_interval
-            ):
-                self._record_voltage(self._read_external_voltage(), "write")
-                last_vbat_poll = self._clock()
-            chunk = image[addr : addr + TRANSFER_BLOCK_SIZE]
-            if len(chunk) != TRANSFER_BLOCK_SIZE:
-                raise FlashWriteInterruptedError(
-                    f"misaligned block at 0x{addr:06X}: {len(chunk)} bytes",
-                    phase="write",
-                    bytes_written=bytes_written,
-                    last_address=addr,
+        with bulk_ctx:
+            for addr in range(plan.start_addr, plan.end_addr, TRANSFER_BLOCK_SIZE):
+                if (
+                    self._voltage_reader is not None
+                    and vbat_interval > 0.0
+                    and (self._clock() - last_vbat_poll) >= vbat_interval
+                ):
+                    self._record_voltage(self._read_external_voltage(), "write")
+                    last_vbat_poll = self._clock()
+                chunk = image[addr : addr + TRANSFER_BLOCK_SIZE]
+                if len(chunk) != TRANSFER_BLOCK_SIZE:
+                    raise FlashWriteInterruptedError(
+                        f"misaligned block at 0x{addr:06X}: {len(chunk)} bytes",
+                        phase="write",
+                        bytes_written=bytes_written,
+                        last_address=addr,
+                    )
+                enc = feistel_encrypt(chunk, plan.key32)
+                header = bytes(
+                    (
+                        SID_DOWNLOAD,
+                        plan.subfunc,
+                        (addr >> 16) & 0xFF,
+                        (addr >> 8) & 0xFF,
+                        addr & 0xFF,
+                        TRANSFER_BLOCK_SIZE,
+                    )
                 )
-            enc = feistel_encrypt(chunk, plan.key32)
-            header = bytes(
-                (
-                    SID_DOWNLOAD,
-                    plan.subfunc,
-                    (addr >> 16) & 0xFF,
-                    (addr >> 8) & 0xFF,
-                    addr & 0xFF,
-                    TRANSFER_BLOCK_SIZE,
+                pdu = append_crc16_f0b8(header + enc)
+                total_retries += self._send_ners_block(
+                    pdu, addr=addr, subfunc=plan.subfunc, bytes_written=bytes_written
                 )
-            )
-            pdu = append_crc16_f0b8(header + enc)
-            total_retries += self._send_ners_block(
-                pdu, addr=addr, subfunc=plan.subfunc, bytes_written=bytes_written
-            )
-            bytes_written += TRANSFER_BLOCK_SIZE
-            blocks_written += 1
-            log.debug("Wrote block 0x%06X (%d/%d B)", addr, bytes_written, total_bytes)
-            if plan.on_progress is not None:
-                plan.on_progress(bytes_written, total_bytes, f"Writing 0x{addr:06X}")
+                bytes_written += TRANSFER_BLOCK_SIZE
+                blocks_written += 1
+                log.debug("Wrote block 0x%06X (%d/%d B)", addr, bytes_written, total_bytes)
+                if plan.on_progress is not None:
+                    plan.on_progress(bytes_written, total_bytes, f"Writing 0x{addr:06X}")
 
         log.info(
             "Flash transfer complete: 34 %02X (%d blocks, %d B, %d retries)",

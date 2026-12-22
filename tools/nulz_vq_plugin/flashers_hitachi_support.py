@@ -195,9 +195,9 @@ class _NulzIsoTpAdapter:
                 _LOG.debug("Ignoring flush error on ISO-TP connection: %s", exc)
 
     @contextlib.contextmanager
-    def bulk_read_session(self) -> Generator[None]:
-        """Delegate NRC-0x78-free bulk ISO-TP read mode to ``IsoTpRequestClient`` when available."""
-        fn = getattr(self._client, "bulk_read_session", None)
+    def bulk_transfer_session(self) -> Generator[None]:
+        """Delegate NRC-0x78-free bulk ISO-TP transfer mode to ``IsoTpRequestClient``."""
+        fn = getattr(self._client, "bulk_transfer_session", None)
         ctx = fn() if callable(fn) else contextlib.nullcontext()
         with ctx:
             yield

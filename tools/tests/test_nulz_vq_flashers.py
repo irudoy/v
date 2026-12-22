@@ -350,7 +350,7 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
     assert tcm_cfg.protocol == "iso14230"
 
     # Hardware ISO-TP adapter propagates IsoTpRequestClient.hardware_isotp_max_pdu_size
-    # (for 496 B RAM-kernel reads), delegates bulk_read_session(), and suppresses non-CAN
+    # (for 496 B RAM-kernel reads), delegates bulk_transfer_session(), and suppresses non-CAN
     # recv_frame NotImplementedError in sniff_can_frame.
     from contextlib import contextmanager
 
@@ -379,15 +379,17 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
         finally:
             bulk_events.append("exit")
 
-    sm2_client.bulk_read_session = _fake_bulk_session
+    sm2_client.bulk_transfer_session = _fake_bulk_session
     sm2_adapter = _NulzIsoTpAdapter(sm2_client, hf)
     assert sm2_adapter.info is not None
     assert sm2_adapter.info.max_pdu_size == 4095
     assert sm2_adapter.sniff_can_frame(0x180, 0.05) is None
 
-    # EepKernelClient.read_flash() enters bulk_read_session around 0xA8 reads + 0xA9 CRC-16.
+    # EepKernelClient.read_flash() enters bulk_transfer_session around 0xA8 reads + 0xA9 CRC-16.
     from tools.hitachi_flasher.crypto import crc16_ccitt_reflected
     from tools.hitachi_flasher.eep_kernel_protocol import EepKernelClient
+    from tools.hitachi_flasher.protocol import HitachiCanFlasher
+    from tools.hitachi_flasher.protocol_ners import _NersTransferPlan
 
     rom_sample = bytes((i * 37 + 11) & 0xFF for i in range(512))
     seen_inside_bulk: list[bool] = []
@@ -411,11 +413,32 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
     assert seen_inside_bulk == [True, True, True]
     assert bulk_events == ["enter", "exit"]
 
+    # HitachiCanFlasher._transfer_ners_blocks() enters bulk_transfer_session around 34 81/82 writes
+    # and restores the normal mode cleanly on exit.
+    bulk_events.clear()
+    write_inside_bulk: list[bool] = []
+
+    def _fake_write_request(pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+        del timeout_s
+        assert pdu[0] == 0x34 and pdu[1] == 0x81
+        write_inside_bulk.append(bulk_events == ["enter"])
+        return b"\x74\x02"
+
+    sm2_client.request = _fake_write_request
+    flasher = HitachiCanFlasher(sm2_adapter)
+    image = bytes(0x8300)
+    plan = _NersTransferPlan(start_addr=0x8200, end_addr=0x8300, subfunc=0x81, key32=0x04C9BD9F)
+    blocks_written, retries = flasher._transfer_ners_blocks(image, plan)
+    assert blocks_written == 2
+    assert retries == 0
+    assert write_inside_bulk == [True, True]
+    assert bulk_events == ["enter", "exit"]
+
     # Older IsoTpRequestClient without bulk/PDU hooks degrades cleanly.
     legacy_client = sdk_mod.IsoTpRequestClient(sm2_conn)
     legacy_adapter = _NulzIsoTpAdapter(legacy_client, hf)
     assert legacy_adapter.info is None
-    with legacy_adapter.bulk_read_session():
+    with legacy_adapter.bulk_transfer_session():
         pass
 
     # IsoTpError cause maps to retryable TransportError; TransportError cause maps to disconnect.
