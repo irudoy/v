@@ -19,6 +19,7 @@ from nulz.sdk import (  # ty: ignore[import-not-found]
     FlashResult,
     IsoTpRequestClient,
     ProtocolError,
+    TransportConfig,
     TransportConnection,
 )
 
@@ -187,7 +188,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             supports_recovery=True,
             write_hardware_qualified=bool(self.config.hardware_qualified),
             read_only_default=False,
-            supported_transports=("python-can", "j2534"),
+            supported_transports=("python-can", "sm2", "j2534"),
             expected_rom_sizes=expected_sizes,
             block_size=block_size,
             erase_blocks=erase_blocks,
@@ -387,6 +388,24 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             in_bootloader=ident.in_bootloader,
             extra=extra,
         )
+
+    def preferred_transport_config(self, transport_id: str, channel: str) -> TransportConfig | None:
+        tid = transport_id.strip().lower()
+        ch = channel.strip()
+        if tid == "sm2":
+            return TransportConfig(
+                provider_id="sm2",
+                channel=ch,
+                interface="iso15765",
+                protocol="iso15765",
+                bitrate=500_000,
+                listen_only=False,
+                options={
+                    "isotp_tx_id": int(self.config.tx_id),
+                    "isotp_rx_id": int(self.config.rx_id),
+                },
+            )
+        return None
 
     def read_rom(
         self,

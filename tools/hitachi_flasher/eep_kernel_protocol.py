@@ -373,21 +373,24 @@ class EepKernelClient:
         )
         out = bytearray(rom_size)
         done = 0
-        while done < rom_size:
-            if cancel_check is not None and cancel_check():
-                raise FlashCancelledError(f"ROM read cancelled at 0x{start_addr + done:06X}")
-            step = min(eff_chunk, rom_size - done)
-            addr = start_addr + done
-            out[done : done + step] = self.read_mem_chunk(addr, step)
-            done += step
-            if on_progress is not None:
-                on_progress(done, rom_size, f"Reading ROM 0x{addr:06X}")
+        bulk_session_fn = getattr(self.transport, "bulk_read_session", None)
+        bulk_ctx = bulk_session_fn() if callable(bulk_session_fn) else contextlib.nullcontext()
+        with bulk_ctx:
+            while done < rom_size:
+                if cancel_check is not None and cancel_check():
+                    raise FlashCancelledError(f"ROM read cancelled at 0x{start_addr + done:06X}")
+                step = min(eff_chunk, rom_size - done)
+                addr = start_addr + done
+                out[done : done + step] = self.read_mem_chunk(addr, step)
+                done += step
+                if on_progress is not None:
+                    on_progress(done, rom_size, f"Reading ROM 0x{addr:06X}")
 
-        data = bytes(out)
-        if on_progress is not None:
-            on_progress(rom_size, rom_size, "Verifying ROM CRC-16...")
-        crc_host = crc16_ccitt_reflected(data)
-        crc_ecu = self.crc16_mem(start_addr, rom_size)
+            data = bytes(out)
+            if on_progress is not None:
+                on_progress(rom_size, rom_size, "Verifying ROM CRC-16...")
+            crc_host = crc16_ccitt_reflected(data)
+            crc_ecu = self.crc16_mem(start_addr, rom_size)
         if crc_host != crc_ecu:
             log.error(
                 "RAM-kernel ROM read CRC-16 mismatch: host=0x%04X ecu=0x%04X", crc_host, crc_ecu

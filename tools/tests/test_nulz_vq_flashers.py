@@ -71,6 +71,22 @@ def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
         def __init__(self, connection, **kwargs):
             self.connection = connection
             self._clock = kwargs.get("clock", lambda: 0.0)
+            cfg = getattr(connection, "config", None)
+            proto = str(getattr(cfg, "protocol", "") or "").strip().lower()
+            iface = str(getattr(cfg, "interface", "") or "").strip().lower()
+            self.use_hardware_isotp = bool(
+                kwargs.get("use_hardware_isotp", proto == "iso15765" or iface == "iso15765")
+            )
+
+    @dataclass
+    class _TransportConfig:
+        provider_id: str = ""
+        channel: str = ""
+        interface: str = ""
+        protocol: str = ""
+        bitrate: int = 500_000
+        listen_only: bool = False
+        options: dict[str, Any] | None = None
 
     sdk_mod.ChecksumDomainStatus = type("ChecksumDomainStatus", (object,), {})
     sdk_mod.ChecksumReport = type("ChecksumReport", (object,), {})
@@ -80,7 +96,7 @@ def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
     sdk_mod.IsoTpRequestClient = _IsoTpRequestClient
     sdk_mod.NegativeResponseError = type("NegativeResponseError", (Exception,), {})
     sdk_mod.ProtocolError = type("ProtocolError", (Exception,), {})
-    sdk_mod.TransportConfig = type("TransportConfig", (object,), {})
+    sdk_mod.TransportConfig = _TransportConfig
     sdk_mod.TransportConnection = type("TransportConnection", (object,), {})
     sdk_mod.TransportError = type("TransportError", (Exception,), {})
 
@@ -300,3 +316,124 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
     raw_180 = adapter_busy.sniff_can_frame(0x180, 0.10)
     assert raw_180 is not None
     assert round(((raw_180[0] << 8) | raw_180[1]) * 0.125, 1) == 700.0
+
+
+def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    sdk_mod = _install_nulz_stubs(monkeypatch)
+    import tools.hitachi_flasher as hf
+    from tools.nulz_vq_plugin.flashers import (
+        HitachiCanFlashProvider,
+        NissanTcmFlashProvider,
+        _NulzIsoTpAdapter,
+    )
+
+    ecu_prov = HitachiCanFlashProvider()
+    assert "sm2" in ecu_prov.capabilities().supported_transports
+    ecu_cfg = ecu_prov.preferred_transport_config("sm2", "128:1")
+    assert ecu_cfg is not None
+    assert ecu_cfg.provider_id == "sm2"
+    assert ecu_cfg.interface == "iso15765"
+    assert ecu_cfg.protocol == "iso15765"
+    assert ecu_cfg.channel == "128:1"
+    assert ecu_cfg.bitrate == 500_000
+    assert ecu_cfg.options == {"isotp_tx_id": 0x7E0, "isotp_rx_id": 0x7E8}
+    assert ecu_prov.preferred_transport_config("python-can", "0") is None
+
+    tcm_prov = NissanTcmFlashProvider()
+    assert "sm2" in tcm_prov.capabilities().supported_transports
+    tcm_cfg = tcm_prov.preferred_transport_config("sm2", "128:1")
+    assert tcm_cfg is not None
+    assert tcm_cfg.provider_id == "sm2"
+    assert tcm_cfg.interface == "iso14230"
+    assert tcm_cfg.protocol == "iso14230"
+
+    # Hardware ISO-TP adapter propagates IsoTpRequestClient.hardware_isotp_max_pdu_size
+    # (for 496 B RAM-kernel reads), delegates bulk_read_session(), and suppresses non-CAN
+    # recv_frame NotImplementedError in sniff_can_frame.
+    from contextlib import contextmanager
+
+    class _Sm2IsoTpConn:
+        config = sdk_mod.TransportConfig(
+            provider_id="sm2", interface="iso15765", protocol="iso15765"
+        )
+
+        def flush(self) -> None:
+            pass
+
+        def recv_frame(self, *, timeout_s: float = 0.0):
+            del timeout_s
+            raise NotImplementedError("recv_frame is not supported in SM2 'iso15765' mode")
+
+    sm2_conn = _Sm2IsoTpConn()
+    sm2_client = sdk_mod.IsoTpRequestClient(sm2_conn)
+    sm2_client.hardware_isotp_max_pdu_size = 4095
+    bulk_events: list[str] = []
+
+    @contextmanager
+    def _fake_bulk_session():
+        bulk_events.append("enter")
+        try:
+            yield
+        finally:
+            bulk_events.append("exit")
+
+    sm2_client.bulk_read_session = _fake_bulk_session
+    sm2_adapter = _NulzIsoTpAdapter(sm2_client, hf)
+    assert sm2_adapter.info is not None
+    assert sm2_adapter.info.max_pdu_size == 4095
+    assert sm2_adapter.sniff_can_frame(0x180, 0.05) is None
+
+    # EepKernelClient.read_flash() enters bulk_read_session around 0xA8 reads + 0xA9 CRC-16.
+    from tools.hitachi_flasher.crypto import crc16_ccitt_reflected
+    from tools.hitachi_flasher.eep_kernel_protocol import EepKernelClient
+
+    rom_sample = bytes((i * 37 + 11) & 0xFF for i in range(512))
+    seen_inside_bulk: list[bool] = []
+
+    def _fake_request(pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+        del timeout_s
+        seen_inside_bulk.append(bulk_events == ["enter"])
+        if pdu[0] == 0xA8:
+            addr = (pdu[1] << 16) | (pdu[2] << 8) | pdu[3]
+            length = (pdu[4] << 8) | pdu[5]
+            return b"\xe8\x00" + rom_sample[addr : addr + length]
+        if pdu[0] == 0xA9:
+            crc = crc16_ccitt_reflected(rom_sample)
+            return bytes((0xE9, 0x00, (crc >> 8) & 0xFF, crc & 0xFF))
+        raise AssertionError(f"unexpected PDU: {pdu.hex()}")
+
+    sm2_client.request = _fake_request
+    report = EepKernelClient(sm2_adapter).read_flash(len(rom_sample))
+    assert report.data == rom_sample
+    assert report.chunk_size == 496
+    assert seen_inside_bulk == [True, True, True]
+    assert bulk_events == ["enter", "exit"]
+
+    # Older IsoTpRequestClient without bulk/PDU hooks degrades cleanly.
+    legacy_client = sdk_mod.IsoTpRequestClient(sm2_conn)
+    legacy_adapter = _NulzIsoTpAdapter(legacy_client, hf)
+    assert legacy_adapter.info is None
+    with legacy_adapter.bulk_read_session():
+        pass
+
+    # IsoTpError cause maps to retryable TransportError; TransportError cause maps to disconnect.
+    from nulz.transport.isotp import IsoTpError  # ty: ignore[import-not-found]
+
+    def _raise_isotp_framing(_pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+        del timeout_s
+        raise sdk_mod.ProtocolError("sequence mismatch") from IsoTpError("sequence mismatch")
+
+    sm2_client.request = _raise_isotp_framing
+    with pytest.raises(hf.TransportError) as exc_info:
+        sm2_adapter.request(b"\xa8\x00\x00\x00\x00\x10")
+    assert not isinstance(exc_info.value, hf.TransportDisconnectedError)
+
+    def _raise_usb_disconnect(_pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+        del timeout_s
+        raise sdk_mod.ProtocolError("USB unplugged") from sdk_mod.TransportError("USB unplugged")
+
+    sm2_client.request = _raise_usb_disconnect
+    with pytest.raises(hf.TransportDisconnectedError):
+        sm2_adapter.request(b"\xa8\x00\x00\x00\x00\x10")
