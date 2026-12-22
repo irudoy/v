@@ -373,7 +373,7 @@ class EepKernelClient:
         )
         out = bytearray(rom_size)
         done = 0
-        bulk_session_fn = getattr(self.transport, "bulk_read_session", None)
+        bulk_session_fn = getattr(self.transport, "bulk_transfer_session", None)
         bulk_ctx = bulk_session_fn() if callable(bulk_session_fn) else contextlib.nullcontext()
         with bulk_ctx:
             while done < rom_size:
@@ -428,20 +428,23 @@ class EepKernelClient:
         log.info("Starting EEPROM read (%d B)", EEP_TOTAL_SIZE)
         out = bytearray()
         addr = 0
-        while addr < EEP_TOTAL_SIZE:
-            if cancel_check is not None and cancel_check():
-                raise FlashCancelledError(f"EEPROM read cancelled at 0x{addr:04X}")
-            step = min(EEP_READ_CHUNK_MAX, EEP_TOTAL_SIZE - addr)
-            out.extend(self.read_chunk(addr, step))
-            addr += step
-            log.debug("EEPROM read 0x%04X/%04X", addr, EEP_TOTAL_SIZE)
-            if on_progress is not None:
-                on_progress(
-                    addr, EEP_TOTAL_SIZE, f"Reading EEPROM 0x{addr:04X}/{EEP_TOTAL_SIZE:04X}"
-                )
-        data = bytes(out)
-        crc_host = crc16_ccitt_reflected(data)
-        crc_ecu = self.crc16_range(0, EEP_TOTAL_SIZE)
+        bulk_session_fn = getattr(self.transport, "bulk_transfer_session", None)
+        bulk_ctx = bulk_session_fn() if callable(bulk_session_fn) else contextlib.nullcontext()
+        with bulk_ctx:
+            while addr < EEP_TOTAL_SIZE:
+                if cancel_check is not None and cancel_check():
+                    raise FlashCancelledError(f"EEPROM read cancelled at 0x{addr:04X}")
+                step = min(EEP_READ_CHUNK_MAX, EEP_TOTAL_SIZE - addr)
+                out.extend(self.read_chunk(addr, step))
+                addr += step
+                log.debug("EEPROM read 0x%04X/%04X", addr, EEP_TOTAL_SIZE)
+                if on_progress is not None:
+                    on_progress(
+                        addr, EEP_TOTAL_SIZE, f"Reading EEPROM 0x{addr:04X}/{EEP_TOTAL_SIZE:04X}"
+                    )
+            data = bytes(out)
+            crc_host = crc16_ccitt_reflected(data)
+            crc_ecu = self.crc16_range(0, EEP_TOTAL_SIZE)
         if crc_host != crc_ecu:
             log.error("EEPROM read CRC-16 mismatch: host=0x%04X ecu=0x%04X", crc_host, crc_ecu)
             raise EepKernelError(
@@ -566,33 +569,36 @@ class EepKernelClient:
         armed = self.arm_write(enable=True)
         if not armed:
             raise EepKernelError("failed to arm EEPROM write gate")
+        bulk_session_fn = getattr(self.transport, "bulk_transfer_session", None)
+        bulk_ctx = bulk_session_fn() if callable(bulk_session_fn) else contextlib.nullcontext()
         try:
-            for page_addr in range(0, EEP_TOTAL_SIZE, EEP_PAGE_SIZE):
-                page = target[page_addr : page_addr + EEP_PAGE_SIZE]
-                if (
-                    only_changed_pages
-                    and baseline is not None
-                    and baseline[page_addr : page_addr + EEP_PAGE_SIZE] == page
-                ):
-                    pages_skipped += 1
+            with bulk_ctx:
+                for page_addr in range(0, EEP_TOTAL_SIZE, EEP_PAGE_SIZE):
+                    page = target[page_addr : page_addr + EEP_PAGE_SIZE]
+                    if (
+                        only_changed_pages
+                        and baseline is not None
+                        and baseline[page_addr : page_addr + EEP_PAGE_SIZE] == page
+                    ):
+                        pages_skipped += 1
+                        if on_progress is not None:
+                            on_progress(
+                                page_addr + EEP_PAGE_SIZE,
+                                EEP_TOTAL_SIZE,
+                                f"Skipping unchanged page 0x{page_addr:04X}",
+                            )
+                        continue
+                    self.stage_page(page)
+                    self.commit_page(page_addr, page)
+                    pages_written += 1
+                    bytes_written += EEP_PAGE_SIZE
+                    log.debug("EEPROM committed & verified page 0x%04X", page_addr)
                     if on_progress is not None:
                         on_progress(
                             page_addr + EEP_PAGE_SIZE,
                             EEP_TOTAL_SIZE,
-                            f"Skipping unchanged page 0x{page_addr:04X}",
+                            f"Wrote & verified page 0x{page_addr:04X}",
                         )
-                    continue
-                self.stage_page(page)
-                self.commit_page(page_addr, page)
-                pages_written += 1
-                bytes_written += EEP_PAGE_SIZE
-                log.debug("EEPROM committed & verified page 0x%04X", page_addr)
-                if on_progress is not None:
-                    on_progress(
-                        page_addr + EEP_PAGE_SIZE,
-                        EEP_TOTAL_SIZE,
-                        f"Wrote & verified page 0x{page_addr:04X}",
-                    )
         finally:
             with contextlib.suppress(EepKernelError, TransportError):
                 self.arm_write(enable=False)

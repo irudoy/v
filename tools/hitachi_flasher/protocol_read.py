@@ -268,22 +268,25 @@ class _HitachiReadMixin:
         if vbat_interval > 0.0 and self.last_battery_voltage_v is None:
             self._sample_voltage_in_read_session("read")
             last_vbat_poll = self._clock()
+        bulk_session_fn = getattr(self.transport, "bulk_transfer_session", None)
+        bulk_ctx = bulk_session_fn() if callable(bulk_session_fn) else contextlib.nullcontext()
         try:
-            while done < length:
-                if cancel_check is not None and cancel_check():
-                    raise FlashCancelledError(f"read cancelled at 0x{start_address + done:08X}")
-                if vbat_interval > 0.0 and (self._clock() - last_vbat_poll) >= vbat_interval:
-                    self._sample_voltage_in_read_session("read")
-                    last_vbat_poll = self._clock()
-                step = min(chunk_max, length - done)
-                addr = start_address + done
-                chunk, chunk_retries = self._read_chunk_with_retries(addr, step)
-                read_retries += chunk_retries
-                log.debug("Read 0x%08X [%d B]", addr, step)
-                out[done : done + step] = chunk
-                done += step
-                if on_progress is not None:
-                    on_progress(done, length, f"Reading 0x{addr:08X}")
+            with bulk_ctx:
+                while done < length:
+                    if cancel_check is not None and cancel_check():
+                        raise FlashCancelledError(f"read cancelled at 0x{start_address + done:08X}")
+                    if vbat_interval > 0.0 and (self._clock() - last_vbat_poll) >= vbat_interval:
+                        self._sample_voltage_in_read_session("read")
+                        last_vbat_poll = self._clock()
+                    step = min(chunk_max, length - done)
+                    addr = start_address + done
+                    chunk, chunk_retries = self._read_chunk_with_retries(addr, step)
+                    read_retries += chunk_retries
+                    log.debug("Read 0x%08X [%d B]", addr, step)
+                    out[done : done + step] = chunk
+                    done += step
+                    if on_progress is not None:
+                        on_progress(done, length, f"Reading 0x{addr:08X}")
         finally:
             with contextlib.suppress(FlashProtocolError, TransportError):
                 self._enter_session(SESSION_DEFAULT)
