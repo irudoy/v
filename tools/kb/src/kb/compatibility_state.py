@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 import kb
-from kb import compile as kb_compile
 from kb import repo
 
 if TYPE_CHECKING:
@@ -48,6 +47,8 @@ class Captured:
     arguments: str
 
     def digest(self) -> str:
+        from kb import compile as kb_compile  # noqa: PLC0415
+
         payload = {
             "version": VERSION,
             "compiler": kb.__version__,
