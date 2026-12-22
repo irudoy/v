@@ -203,7 +203,6 @@ extend_exclude = [
 known_first_party = [
     "patches",
     "tools",
-    "hitachi_flasher",
     # Standalone script sibling modules imported via sys.path in tools/kb/hook.py,
     # tools/sh-elf-run/, tools/memgraph/, tools/mapkit/, and top-level tools/.
     "_hook_bash",
