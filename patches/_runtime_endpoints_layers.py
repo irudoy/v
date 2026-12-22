@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import sys
+from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -48,8 +50,6 @@ from patches._runtime_endpoints_historical import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
-
     from patches import (
         can_telemetry_layout,
         launch_control_layout,
@@ -297,6 +297,26 @@ def _detect_legacy_map_state(
     return legacy_pre_cf, legacy_pre_eeprom
 
 
+def _active_cruise_free_pairs_by_rom() -> Mapping[str, frozenset[tuple[str, str]]]:
+    facade = sys.modules.get("patches.runtime_endpoints")
+    if facade is not None:
+        pairs = getattr(facade, "HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM", None)
+        if isinstance(pairs, Mapping):
+            return {
+                key: frozenset(
+                    (item[0], item[1])
+                    for item in value
+                    if isinstance(item, tuple)
+                    and len(item) == 2
+                    and isinstance(item[0], str)
+                    and isinstance(item[1], str)
+                )
+                for key, value in pairs.items()
+                if isinstance(key, str) and isinstance(value, frozenset)
+            }
+    return HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM
+
+
 def _has_historical_cruise_free_pair(
     source: ImageBytes,
     map_layout: map_switching_layout.Layout,
@@ -306,7 +326,7 @@ def _has_historical_cruise_free_pair(
 ) -> bool:
     if legacy_pre_cf or map_layout.cruise_free is None:
         return False
-    allowed_pairs = HISTORICAL_CRUISE_FREE_PAIRS_BY_ROM.get(rom)
+    allowed_pairs = _active_cruise_free_pairs_by_rom().get(rom)
     if allowed_pairs is None:
         return False
     cf_sel = map_layout.assembly_unit_by_key["cruise_free_selector"]

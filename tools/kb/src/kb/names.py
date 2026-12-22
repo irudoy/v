@@ -18,10 +18,6 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import coolname
-from rapidfuzz import process
-from rapidfuzz.distance import DamerauLevenshtein
-
 from kb import repo, retirement, store, vocab
 from kb.adapters import dids
 from kb.model import Issue, Model, SymbolKey
@@ -233,6 +229,9 @@ class Taken:
     def near(self, name: str, distance: int = 2) -> str | None:
         if name in self.names:
             return name
+        from rapidfuzz import process  # noqa: PLC0415
+        from rapidfuzz.distance import DamerauLevenshtein  # noqa: PLC0415
+
         found = process.extractOne(
             name, self._list, scorer=DamerauLevenshtein.distance, score_cutoff=distance
         )
@@ -261,6 +260,8 @@ def draw(
     rand: random.Random | None = None,
 ) -> str:
     """A generated name that passes every rule; it joins `taken`."""
+    import coolname  # noqa: PLC0415
+
     generator = rand if rand is not None else random.SystemRandom()
     coolname.replace_random(generator)
     for _ in range(attempts):
