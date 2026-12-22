@@ -325,7 +325,7 @@ class Kwp2000KlineClient:
             try:
                 resp = self.request(bytes((KWP_SID_STOP_COMM,)), timeout_s=0.4)
                 acked = bool(resp) and resp[0] == (KWP_SID_STOP_COMM + 0x40)
-            except (ProtocolError, TransportError, OSError, RuntimeError, TimeoutError):
+            except Exception:  # noqa: BLE001
                 acked = False
             self._comm_started = False
         self._restore_init_baud()
@@ -342,15 +342,13 @@ class Kwp2000KlineClient:
         try:
             resp = self.request(bytes((KWP_SID_TESTER_PRESENT,)), timeout_s=0.8)
             return bool(resp) and resp[0] == (KWP_SID_TESTER_PRESENT + 0x40)
-        except (ProtocolError, TransportError, OSError, RuntimeError, TimeoutError):
+        except Exception:  # noqa: BLE001
             return False
 
     def _apply_post_baud_timing(self, timing_payload: bytes | None) -> None:
         if timing_payload is None or not timing_payload:
             return
-        with contextlib.suppress(
-            ProtocolError, TransportError, OSError, RuntimeError, TimeoutError
-        ):
+        with contextlib.suppress(Exception):
             t_resp = self.request(timing_payload, timeout_s=0.6)
             if t_resp and t_resp[0] == (KWP_SID_ACCESS_TIMING + 0x40):
                 self.set_timings(p3_min_ms=5.0, p4_min_ms=1.0)
@@ -394,6 +392,6 @@ class Kwp2000KlineClient:
             return False
         try:
             return self._perform_baud_switch(set_baud, session_id, baud_id, baud, timing_payload)
-        except (ProtocolError, TransportError, OSError, RuntimeError, TimeoutError):
+        except Exception:  # noqa: BLE001
             self.recover_to_init_baud()
             return False

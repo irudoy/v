@@ -581,6 +581,28 @@ def test_any_green_run_of_the_commit_qualifies_it():
     assert preflash.green_run(COMMIT, Runner(runs=runs))["databaseId"] == 7
 
 
+def test_green_run_rejects_pull_request_event_runs():
+    pr_run = {
+        "databaseId": 10,
+        "status": "completed",
+        "conclusion": "success",
+        "event": "pull_request",
+        "url": RUN_URL,
+        "headSha": COMMIT,
+    }
+    with pytest.raises(preflash.PreflashError, match="has no green Verify run"):
+        preflash.green_run(COMMIT, Runner(runs=[pr_run]))
+    runner = Runner(
+        head=COMMIT,
+        fw_commit=FW_COMMIT,
+        runs=[],
+        success_runs=[{**pr_run, "headSha": VERIFIED_COMMIT}],
+        ancestors={(FW_COMMIT, VERIFIED_COMMIT), (VERIFIED_COMMIT, COMMIT)},
+    )
+    with pytest.raises(preflash.PreflashError, match="has no green Verify run"):
+        preflash.green_run(FW_COMMIT, runner, head=COMMIT)
+
+
 def test_dirty_firmware_worktree_is_refused():
     runner = Runner(status=" M patches/build_rom.py\n")
     with pytest.raises(preflash.PreflashError, match="tracked firmware files differ from HEAD"):

@@ -286,7 +286,7 @@ class NissanTcmFlashProvider:
             try:
                 val = reader()
                 vbat = float(val) if isinstance(val, (int, float)) else None
-            except (OSError, RuntimeError, ValueError, TypeError, ProtocolError, TransportError):
+            except Exception:  # noqa: BLE001
                 vbat = None
         extra: dict[str, str] = {}
         sw_id = ""

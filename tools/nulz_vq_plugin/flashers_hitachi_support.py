@@ -183,7 +183,7 @@ class _NulzIsoTpAdapter:
         if callable(flush_fn):
             try:
                 flush_fn()
-            except (OSError, RuntimeError, TransportError, ProtocolError) as exc:
+            except Exception as exc:  # noqa: BLE001
                 _LOG.debug("Ignoring flush error on ISO-TP connection: %s", exc)
 
     def _flush_before_sniff(self, conn: object) -> bool:

@@ -448,7 +448,7 @@ class VqMcpExtensionProvider(McpExtensionProvider):
                 val = str(cfg.get("vq_repo_root") or cfg.get("repo_root") or "").strip()
                 if val:
                     return val
-            except (OSError, RuntimeError, ValueError, TypeError, KeyError, AttributeError) as err:
+            except Exception as err:  # noqa: BLE001
                 _LOG.debug("Ignoring settings_getter error while resolving repo root: %s", err)
         return str(getattr(agent_settings, "repo_root", "") or "").strip()
 
