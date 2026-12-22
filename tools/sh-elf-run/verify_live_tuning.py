@@ -175,6 +175,7 @@ def _build_live_tuning_elves(fixture_bytes: bytes, build_dir: Path) -> tuple[Pat
             base_verifier.AS,
             "--big",
             "--isa=sh2e",
+            "--fatal-warnings",
             "-o",
             str(helpers_obj),
             str(helpers_src),

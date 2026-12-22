@@ -33,3 +33,8 @@ repos:
         language: system
         types: [toml]
         exclude: ^(kb|defs/analysis)/
+      - id: sh2e-asm-lint
+        name: SH-2E assembly lint
+        entry: uv run python tools/check_sh2e_asm.py
+        language: system
+        files: \.[sS]$

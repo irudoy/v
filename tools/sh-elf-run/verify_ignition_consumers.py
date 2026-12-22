@@ -161,7 +161,9 @@ def require_reconstruction(
     spans = (*declared["code"], *((at, at + 4) for at in declared["pools"]))
     origin = min(start for start, end in spans) & ~3
     stem = directory / "ignition-consumers"
-    base.run_command([base.AS, "--big", "--isa=sh2e", "-o", stem.with_suffix(".o"), source])
+    base.run_command(
+        [base.AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", stem.with_suffix(".o"), source]
+    )
     base.run_command(
         [
             base.LD,
@@ -200,6 +202,7 @@ def assemble_callee(source: Path, address: int, directory: Path) -> bytes:
             base.AS,
             "--big",
             "--isa=sh2e",
+            "--fatal-warnings",
             "--defsym",
             f"STOCK_LOOKUP_ENTRY={address}",
             "-o",
@@ -318,7 +321,9 @@ def verify(
     }
     fixture = prepare_fixture(declared, image, baseline_fixture, stubs)
     observer = directory / "invoke.o"
-    base.run_command([base.AS, "--big", "--isa=sh2e", "-o", observer, private / SOURCES[2]])
+    base.run_command(
+        [base.AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", observer, private / SOURCES[2]]
+    )
     fixture_path, rom_object = directory / "fixture.bin", directory / "fixture.o"
     fixture_path.write_bytes(fixture)
     base.run_command(

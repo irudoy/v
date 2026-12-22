@@ -149,6 +149,7 @@ def compile_probe(
             "-Wall",
             "-Wextra",
             "-Werror",
+            "-Wa,--fatal-warnings",
             f"-DPROBE_CASE={case}",
             f"-DPROBE_EXIT={exit_code}",
             *flags,

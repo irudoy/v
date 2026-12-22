@@ -441,8 +441,18 @@ def verify(
     rom_obj = rt._build_rom_object(f"{rom}-a001", map_fixture, work)  # noqa: SLF001
     invoke_obj = work / "invoke.o"
     irq_obj = work / "a001-irq.o"
-    base.run_command([base.AS, "--big", "--isa=sh2e", "-o", invoke_obj, TOOL_DIR / "invoke.s"])
-    base.run_command([base.AS, "--big", "--isa=sh2e", "-o", irq_obj, IRQ_ASM])
+    base.run_command(
+        [
+            base.AS,
+            "--big",
+            "--isa=sh2e",
+            "--fatal-warnings",
+            "-o",
+            invoke_obj,
+            TOOL_DIR / "invoke.s",
+        ]
+    )
+    base.run_command([base.AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", irq_obj, IRQ_ASM])
 
     elf = work / f"{rom.lower()}-a001.elf"
     driver_text_base = max(base.DRIVER_TEXT_BASE, len(target.stock_image.data) + 0x10000)

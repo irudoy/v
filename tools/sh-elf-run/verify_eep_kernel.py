@@ -441,7 +441,15 @@ def build_and_verify(
 
         # 1. Compile kernel units once (shared identically between production and simulator).
         run_cmd(
-            [AS, "--big", "--isa=sh2e", "-o", str(entry_o), str(KERNEL_DIR / "eep_kernel_entry.s")]
+            [
+                AS,
+                "--big",
+                "--isa=sh2e",
+                "--fatal-warnings",
+                "-o",
+                str(entry_o),
+                str(KERNEL_DIR / "eep_kernel_entry.s"),
+            ]
         )
         run_cmd([GCC, *CFLAGS, "-c", "-o", str(kernel_o), str(KERNEL_DIR / "eep_kernel.c")])
         run_cmd([GCC, *CFLAGS, "-c", "-o", str(loop_o), str(KERNEL_DIR / "eep_kernel_loop.c")])

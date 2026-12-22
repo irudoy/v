@@ -170,6 +170,17 @@ def preprocess_gnu_source(source: str) -> str:
         if immediate:
             start, end = immediate.span("value")
             line = line[:start] + "#" + line[start:end] + line[end:]
+        pc_rel = re.match(
+            r"^(\s*)(?P<op>(?i:mov\.[wl]|mova))\s+@\(\s*"
+            r"(?P<target>\.?[A-Za-z_][A-Za-z0-9_.$]*)\s*,\s*(?i:pc)\s*\)"
+            r"\s*,\s*(?P<reg>(?i:r(?:1[0-5]|[0-9])))(\s*)$",
+            line,
+        )
+        if pc_rel:
+            line = (
+                f"{pc_rel.group(1)}{pc_rel.group('op')} "
+                f"{pc_rel.group('target')},{pc_rel.group('reg')}{pc_rel.group(5)}"
+            )
         result.append(line)
     return "\n".join(result) + "\n"
 
@@ -205,7 +216,7 @@ def assemble_unit(
     source = preprocess_gnu_source(source_text)
 
     run_cmd(
-        [AS, "--big", "--isa=sh2e", "-o", object_path, "-"],
+        [AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", object_path, "-"],
         input_text=source,
     )
     run_cmd(
@@ -289,7 +300,9 @@ def _assemble_consumer_binary(
     object_path = build_dir / f"{stem}.o"
     elf_path = build_dir / f"{stem}.elf"
     binary_path = build_dir / f"{stem}.bin"
-    run_cmd([AS, "--big", "--isa=sh2e", "-o", object_path, TOOL_DIR / source_name])
+    run_cmd(
+        [AS, "--big", "--isa=sh2e", "--fatal-warnings", "-o", object_path, TOOL_DIR / source_name]
+    )
     run_cmd(
         [
             LD,
@@ -708,6 +721,7 @@ def build_delay_slot_probe(slot_word: int, name: str, build_dir: Path) -> Path:
             AS,
             "--big",
             "--isa=sh2e",
+            "--fatal-warnings",
             "--defsym",
             f"SLOT_WORD={slot_word:#x}",
             "-o",
