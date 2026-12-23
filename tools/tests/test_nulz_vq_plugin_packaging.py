@@ -54,6 +54,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     tracked_doc = rom_defs_pack.load_pack_document(DEFS / "rom-defs")
     with zipfile.ZipFile(summary.zip_path, "r") as zf:
         names = set(zf.namelist())
+        assert "hitachi_flasher/candlelight_isotp.py" not in names
+        assert "hitachi_flasher/cli.py" not in names
+        assert "hitachi_flasher/__main__.py" not in names
         assert "data/vq-rom-defs.json" not in names
         assert "data/rom-defs/index.json" in names
         romdef_members = sorted(

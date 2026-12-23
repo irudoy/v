@@ -1,7 +1,8 @@
-"""Standalone ISO 15765-2 (ISO-TP) transport and raw CAN bus protocol for ``hitachi_flasher``.
+"""Pure ISO 15765-2 (ISO-TP) transport and raw CAN bus abstractions for ``hitachi_flasher``.
 
-Kept self-contained so ``tools/hitachi_flasher`` can run standalone from CLI/bench
-scripts or inside the external ``tools/nulz_vq_plugin`` package for ``nulz``.
+Provides the transport interfaces (``CanFrame``, ``RawCanBus``, ``PduTransport``,
+``IsoTpTransport``, and transport error types) consumed by the Hitachi protocol
+engine, in-memory ECU simulator, and the ``nulz.vq`` plugin for ``nulz studio``.
 """
 
 from __future__ import annotations
@@ -9,7 +10,7 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Protocol, runtime_checkable
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -70,13 +71,6 @@ class PduTransport(Protocol):
     def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes: ...
 
     def flush(self) -> None: ...
-
-
-@runtime_checkable
-class CloseableResource(Protocol):
-    """Minimal closable handle returned alongside a live ``PduTransport``."""
-
-    def close(self) -> None: ...
 
 
 def pad_frame(data: bytes, *, pad_byte: int = 0x00, length: int = 8) -> bytes:
@@ -436,202 +430,6 @@ class IsoTpTransport:
             return resp
 
 
-class PythonCanBusAdapter:
-    """Thin ``RawCanBus`` adapter over an open ``python-can`` ``BusABC`` instance."""
-
-    def __init__(self, bus: object) -> None:
-        self._bus: Any = bus
-
-    @property
-    def supports_nonblocking_flush(self) -> bool:
-        return (
-            type(self._bus).__name__ not in ("GsUsbBus", "NativeGsUsbBus")
-            and getattr(self._bus, "gs_usb", None) is None
-            and getattr(self._bus, "usb_dev", None) is None
-        )
-
-    def send(self, frame: CanFrame) -> None:
-        # Lazy import so tests and dashboard plugin never require python-can.
-        import can  # noqa: PLC0415  # ty: ignore[import-not-found]
-
-        msg = can.Message(
-            arbitration_id=frame.arbitration_id,
-            data=frame.data,
-            is_extended_id=frame.is_extended_id,
-        )
-        try:
-            self._bus.send(msg)
-        except Exception as exc:  # pragma: no cover - hardware driver errors
-            raise TransportDisconnectedError(f"CAN send failed: {exc}") from exc
-
-    def recv(self, timeout_s: float) -> CanFrame | None:
-        try:
-            msg = self._bus.recv(timeout=max(0.0, timeout_s))
-        except Exception as exc:  # pragma: no cover - hardware driver errors
-            raise TransportDisconnectedError(f"CAN recv failed: {exc}") from exc
-        if msg is None:
-            return None
-        return CanFrame(
-            arbitration_id=int(msg.arbitration_id),
-            data=bytes(msg.data),
-            timestamp_s=float(getattr(msg, "timestamp", 0.0) or 0.0),
-            is_extended_id=bool(getattr(msg, "is_extended_id", False)),
-        )
-
-    def close(self) -> None:
-        gs_dev = None
-        try:
-            from tools.hitachi_flasher.candlelight_isotp import (  # noqa: PLC0415
-                extract_gs_usb_device_from_python_can,
-            )
-
-            gs_dev = extract_gs_usb_device_from_python_can(self._bus)
-        except Exception as exc:  # noqa: BLE001
-            log.debug("gs_usb device extraction skipped during close: %s", exc)
-            gs_dev = None
-        shutdown = getattr(self._bus, "shutdown", None)
-        if callable(shutdown):
-            try:
-                shutdown()
-            except Exception as exc:  # noqa: BLE001
-                log.debug("python-can bus shutdown error ignored: %s", exc)
-        if gs_dev is not None:
-            try:
-                import usb.util  # noqa: PLC0415
-
-                usb.util.dispose_resources(gs_dev)
-            except Exception as exc:  # noqa: BLE001
-                log.debug("pyusb resource disposal error ignored: %s", exc)
-
-
-def _open_gs_usb_transport(
-    *,
-    channel: str,
-    bitrate: int,
-    can_ids: tuple[int, int, bool],
-    auto_hw_isotp: bool,
-) -> tuple[PduTransport, CloseableResource]:
-    tx_id, rx_id, is_extended_id = can_ids
-    from tools.hitachi_flasher.candlelight_isotp import (  # noqa: PLC0415
-        open_native_gs_usb_bus,
-        try_open_candlelight_isotp_transport,
-    )
-
-    if auto_hw_isotp:
-        hw = try_open_candlelight_isotp_transport(
-            channel=channel,
-            bitrate=bitrate,
-            tx_id=tx_id,
-            rx_id=rx_id,
-            is_extended_id=is_extended_id,
-        )
-        if hw is not None:
-            return hw, hw
-
-    native_bus = open_native_gs_usb_bus(channel=channel, bitrate=bitrate)
-    return (
-        IsoTpTransport(native_bus, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id),
-        native_bus,
-    )
-
-
-def _build_rx_filters(rx_id: int, *, is_extended_id: bool) -> list[dict[str, Any]]:
-    can_mask = 0x1FFFFFFF if is_extended_id else 0x7FF
-    rx_filters: list[dict[str, Any]] = [
-        {"can_id": int(rx_id), "can_mask": can_mask, "extended": bool(is_extended_id)}
-    ]
-    if is_extended_id or int(rx_id) != 0x180:
-        rx_filters.append({"can_id": 0x180, "can_mask": 0x7FF, "extended": False})
-    return rx_filters
-
-
-def open_python_can_transport(  # noqa: PLR0913
-    *,
-    interface: str,
-    channel: str,
-    bitrate: int = 500_000,
-    tx_id: int = DEFAULT_TX_ID,
-    rx_id: int = DEFAULT_RX_ID,
-    is_extended_id: bool = False,
-    auto_hw_isotp: bool = True,
-) -> tuple[PduTransport, CloseableResource]:
-    """Open a live CAN bus (``pcan``, ``gs_usb``, ``socketcan``, ``slcan``) as ``PduTransport``.
-
-    When ``interface == "gs_usb"`` and ``auto_hw_isotp=True`` (default), probes
-    for the patched ``candleLight`` hardware ISO-TP extension first and uses it
-    automatically if present, falling back transparently to software ISO-TP over
-    ``python-can`` on stock ``candleLight`` adapters. Passing
-    ``interface == "candlelight-isotp"`` requires hardware ISO-TP fail-closed.
-
-    Applies a CAN acceptance filter for ``rx_id`` when supported by the backend
-    so unrelated vehicle broadcast traffic does not overflow the driver RX queue
-    during long flash erases. Wraps backend initialization and import failures
-    into ``TransportError``.
-    """
-    iface = interface.strip().lower()
-    if iface in ("candlelight-isotp", "candlelight_isotp"):
-        from tools.hitachi_flasher.candlelight_isotp import (  # noqa: PLC0415
-            open_candlelight_isotp_transport,
-        )
-
-        hw = open_candlelight_isotp_transport(
-            channel=channel,
-            bitrate=bitrate,
-            tx_id=tx_id,
-            rx_id=rx_id,
-            is_extended_id=is_extended_id,
-        )
-        return hw, hw
-
-    if iface == "gs_usb":
-        return _open_gs_usb_transport(
-            channel=channel,
-            bitrate=bitrate,
-            can_ids=(tx_id, rx_id, is_extended_id),
-            auto_hw_isotp=auto_hw_isotp,
-        )
-
-    try:
-        import can  # noqa: PLC0415  # ty: ignore[import-not-found]
-    except ImportError as exc:
-        raise TransportError(
-            "python-can is not installed (run with `uv run --with python-can ...` "
-            "or install python-can)"
-        ) from exc
-
-    rx_filters = _build_rx_filters(rx_id, is_extended_id=is_extended_id)
-    open_kwargs: dict[str, Any] = {
-        "interface": interface,
-        "channel": channel,
-        "bitrate": bitrate,
-        "receive_own_messages": False,
-        "ignore_config": True,
-        # MacCAN / PCBUSB can reject hardware acceptance filters during Initialize;
-        # open unfiltered and apply software/driver filter best-effort afterwards.
-        "can_filters": None if iface == "pcan" else rx_filters,
-    }
-
-    try:
-        try:
-            bus = can.Bus(**open_kwargs)
-        except TypeError:
-            bus = can.Bus(interface=interface, channel=channel, bitrate=bitrate)
-    except Exception as exc:
-        raise TransportError(
-            f"failed to open CAN interface {interface!r} channel {channel!r}: {exc}"
-        ) from exc
-
-    if open_kwargs.get("can_filters") is None:
-        set_filters = getattr(bus, "set_filters", None)
-        if callable(set_filters):
-            try:
-                set_filters(rx_filters)
-            except Exception as exc:  # noqa: BLE001
-                log.debug("post-open CAN filter setup skipped: %s", exc)
-    adapter = PythonCanBusAdapter(bus)
-    return IsoTpTransport(adapter, tx_id=tx_id, rx_id=rx_id, is_extended_id=is_extended_id), adapter
-
-
 __all__ = [
     "DEFAULT_FUNC_ID",
     "DEFAULT_RX_ID",
@@ -647,13 +445,11 @@ __all__ = [
     "CanFrame",
     "IsoTpTransport",
     "PduTransport",
-    "PythonCanBusAdapter",
     "RawCanBus",
     "TransportDisconnectedError",
     "TransportError",
     "TransportTimeoutError",
     "encode_fc",
-    "open_python_can_transport",
     "pad_frame",
     "parse_st_min_s",
 ]

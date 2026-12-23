@@ -115,12 +115,12 @@ def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
     return sdk_mod
 
 
-def test_hitachi_flasher_log_bridge_idempotent_candlelight_and_debug_propagation(
+def test_hitachi_flasher_log_bridge_idempotent_and_debug_propagation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from tools.hitachi_flasher import candlelight_isotp as cl_mod
+    from tools.hitachi_flasher import eep_kernel_protocol as eep_mod
 
-    assert cl_mod.logger.name == "hitachi_flasher.candlelight_isotp"
+    assert eep_mod.log.name == "hitachi_flasher.eep_kernel"
 
     _install_nulz_stubs(monkeypatch)
     from tools.nulz_vq_plugin.flashers import ensure_hitachi_flasher_log_bridge
@@ -150,21 +150,21 @@ def test_hitachi_flasher_log_bridge_idempotent_candlelight_and_debug_propagation
         assert len(bridges) == 1
 
         logging.getLogger("hitachi_flasher.protocol").info("bridge-smoke-test-message")
-        cl_mod.logger.info("candlelight-routed-info")
-        cl_mod.logger.debug("candlelight-suppressed-at-info")
+        eep_mod.log.info("eep-kernel-routed-info")
+        eep_mod.log.debug("eep-kernel-suppressed-at-info")
         assert captured == [
             (logging.INFO, "bridge-smoke-test-message"),
-            (logging.INFO, "candlelight-routed-info"),
+            (logging.INFO, "eep-kernel-routed-info"),
         ]
 
         captured.clear()
         nulz_flasher_log.setLevel(logging.DEBUG)
         ensure_hitachi_flasher_log_bridge()
         assert hf_log.level == logging.DEBUG
-        cl_mod.logger.debug("candlelight-routed-debug")
+        eep_mod.log.debug("eep-kernel-routed-debug")
         logging.getLogger("hitachi_flasher.protocol").debug("protocol-routed-debug")
         assert captured == [
-            (logging.DEBUG, "candlelight-routed-debug"),
+            (logging.DEBUG, "eep-kernel-routed-debug"),
             (logging.DEBUG, "protocol-routed-debug"),
         ]
     finally:
@@ -331,6 +331,7 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
 
     ecu_prov = HitachiCanFlashProvider()
     assert "sm2" in ecu_prov.capabilities().supported_transports
+    assert "gs_usb" in ecu_prov.capabilities().supported_transports
     ecu_cfg = ecu_prov.preferred_transport_config("sm2", "128:1")
     assert ecu_cfg is not None
     assert ecu_cfg.provider_id == "sm2"
@@ -460,3 +461,24 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
     sm2_client.request = _raise_usb_disconnect
     with pytest.raises(hf.TransportDisconnectedError):
         sm2_adapter.request(b"\xa8\x00\x00\x00\x00\x10")
+
+    # Provider must never expose private bus-borrowing helpers and must route
+    # TransportConnection strictly through nulz.sdk.IsoTpRequestClient.
+    assert not hasattr(ecu_prov, "_try_borrow_candlelight_isotp")
+
+    class _HostTransportConn(sdk_mod.TransportConnection):
+        config = sdk_mod.TransportConfig(provider_id="gs_usb", interface="can", protocol="can")
+        hardware_isotp_max_pdu_size = 512
+
+        @property
+        def bus(self) -> object:
+            raise AssertionError("nulz.vq must not access private connection.bus")
+
+        def read_battery_voltage(self) -> float:
+            return 12.6
+
+    host_conn = _HostTransportConn()
+    with ecu_prov._open_flasher(host_conn) as (opened_flasher, _hf_mod):
+        assert isinstance(opened_flasher.transport, _NulzIsoTpAdapter)
+        assert opened_flasher._voltage_reader is not None
+        assert opened_flasher._voltage_reader() == 12.6

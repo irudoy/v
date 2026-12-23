@@ -78,16 +78,6 @@ def load_default_eep_kernel_image() -> bytes:
     return raw
 
 
-def _load_kernel_binary(path: Path | None) -> bytes:
-    if path is None:
-        return load_default_eep_kernel_image()
-    raw = path.read_bytes()
-    ok, _ = verify_ram_kernel_image(raw)
-    if not ok:
-        raise EepKernelError(f"RAM-kernel image {path} failed length/RIPEMD-160 verification")
-    return raw
-
-
 def _probe_active_ram_kernel(
     flasher: HitachiCanFlasher,
     eff_clock: Callable[[], float],

@@ -1,4 +1,4 @@
-"""Standalone Hitachi SH7058/SH7059 Native CAN Flashing Suite."""
+"""Hitachi SH7058/SH7059 Native CAN Flashing Protocol & Simulator Suite."""
 
 from tools.hitachi_flasher.crypto import (
     CAL_END,
@@ -70,12 +70,10 @@ from tools.hitachi_flasher.isotp import (
     CanFrame,
     IsoTpTransport,
     PduTransport,
-    PythonCanBusAdapter,
     RawCanBus,
     TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
-    open_python_can_transport,
 )
 from tools.hitachi_flasher.protocol import (
     BATTERY_VOLTAGE_SCALE,
@@ -166,8 +164,6 @@ __all__ = [
     "TAIL_MAGIC_FROM_END",
     "TRANSFER_BLOCK_SIZE",
     "CanFrame",
-    "CandleLightIsoTpInfo",
-    "CandleLightIsoTpTransport",
     "DualSum16Report",
     "EcuIdentity",
     "EepKernelClient",
@@ -190,9 +186,7 @@ __all__ = [
     "HitachiEcuSimulator",
     "HitachiFlasherConfig",
     "IsoTpTransport",
-    "NativeGsUsbBus",
     "PduTransport",
-    "PythonCanBusAdapter",
     "RamKernelUnavailableError",
     "RawCanBus",
     "TransportDisconnectedError",
@@ -206,7 +200,6 @@ __all__ = [
     "build_synthetic_rom",
     "crc16_ccitt_reflected",
     "derive_key_27",
-    "extract_gs_usb_device_from_python_can",
     "extract_ners_slot_c",
     "extract_rom_security_params",
     "feistel_decrypt",
@@ -214,10 +207,6 @@ __all__ = [
     "has_valid_boot_header_flags",
     "has_valid_tail_magic",
     "load_default_eep_kernel_image",
-    "open_candlelight_isotp_transport",
-    "open_native_gs_usb_bus",
-    "open_python_can_transport",
-    "probe_candlelight_isotp",
     "reboot_eeprom_kernel",
     "recalc_dual_sum16",
     "ripemd160",
@@ -225,39 +214,8 @@ __all__ = [
     "run_eeprom_kernel_write",
     "run_flash_kernel_read",
     "save_atomic_backup",
-    "try_open_candlelight_isotp_transport",
     "validate_write_image",
     "verify_crc16_f0b8",
     "verify_dual_sum16",
     "verify_ram_kernel_image",
 ]
-
-# Deferred re-exports backed by ``nulz_gsusb`` so stdlib-only environments
-# (such as the GNU SH-2E firmware verification container) can import
-# ``tools.hitachi_flasher.crypto`` and other pure-stdlib submodules cleanly.
-_CANDLELIGHT_EXPORTS = frozenset(
-    {
-        "CandleLightIsoTpInfo",
-        "CandleLightIsoTpTransport",
-        "NativeGsUsbBus",
-        "extract_gs_usb_device_from_python_can",
-        "open_candlelight_isotp_transport",
-        "open_native_gs_usb_bus",
-        "probe_candlelight_isotp",
-        "try_open_candlelight_isotp_transport",
-    }
-)
-
-
-def __getattr__(name: str) -> object:
-    if name in _CANDLELIGHT_EXPORTS:
-        from tools.hitachi_flasher import candlelight_isotp as _candlelight_isotp  # noqa: PLC0415
-
-        value = getattr(_candlelight_isotp, name)
-        globals()[name] = value
-        return value
-    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-
-
-def __dir__() -> list[str]:
-    return sorted(set(globals()) | _CANDLELIGHT_EXPORTS)

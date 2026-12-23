@@ -188,7 +188,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             supports_recovery=True,
             write_hardware_qualified=bool(self.config.hardware_qualified),
             read_only_default=False,
-            supported_transports=("python-can", "sm2", "j2534"),
+            supported_transports=("python-can", "gs_usb", "sm2", "j2534"),
             expected_rom_sizes=expected_sizes,
             block_size=block_size,
             erase_blocks=erase_blocks,
@@ -263,65 +263,11 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             voltage_reader=voltage_reader,
         )
 
-    def _try_borrow_candlelight_isotp(
-        self, connection: object, hf: ModuleType
-    ) -> tuple[Any, Callable[[], float | None] | None] | None:
-        hf_mod: Any = hf
-        base_conn = getattr(connection, "connection", connection)
-        if getattr(getattr(base_conn, "config", None), "listen_only", False):
-            return None
-        bus = getattr(base_conn, "bus", None)
-        if bus is None:
-            return None
-        usb_dev = hf_mod.extract_gs_usb_device_from_python_can(bus)
-        if usb_dev is None:
-            return None
-        raw_ch = getattr(bus, "channel", 0)
-        bus_ch = raw_ch if isinstance(raw_ch, int) and raw_ch >= 0 else 0
-        info = hf_mod.probe_candlelight_isotp(usb_dev, channel=bus_ch)
-        if info is None:
-            return None
-        tx_id = int(getattr(connection, "tx_id", self.config.tx_id))
-        rx_id = int(getattr(connection, "rx_id", self.config.rx_id))
-        is_ext = bool(getattr(connection, "is_extended_id", False))
-        hw_transport = hf_mod.CandleLightIsoTpTransport(
-            usb_dev,
-            info=info,
-            channel=bus_ch,
-            tx_id=tx_id,
-            rx_id=rx_id,
-            is_extended_id=is_ext,
-            manage_bus=False,
-            clock=self._clock,
-        )
-        voltage_reader = _wrap_voltage_reader(getattr(base_conn, "read_battery_voltage", None))
-        return hw_transport, voltage_reader
-
     @contextmanager
     def _open_flasher(self, connection: object) -> Generator[tuple[Any, Any], None, None]:
         ensure_hitachi_flasher_log_bridge()
         hf = _import_hitachi_flasher()
         hf_mod: Any = hf
-        borrowed = self._try_borrow_candlelight_isotp(connection, hf)
-        if borrowed is not None:
-            hw_transport, voltage_reader = borrowed
-            flasher = hf_mod.HitachiCanFlasher(
-                hw_transport,
-                config=self._flasher_config(hf),
-                clock=self._clock,
-                sleep=self._sleep,
-                voltage_reader=voltage_reader,
-            )
-            self._active_flasher = flasher
-            try:
-                yield flasher, hf_mod
-            finally:
-                v = getattr(flasher, "last_battery_voltage_v", None)
-                if isinstance(v, (int, float)):
-                    self._last_battery_voltage = float(v)
-                self._active_flasher = None
-                hw_transport.close()
-            return
         flasher = self._build_flasher(connection, hf)
         self._active_flasher = flasher
         try:

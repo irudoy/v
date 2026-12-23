@@ -19,7 +19,6 @@ from tools.hitachi_flasher.eep_kernel_client import (
     run_eeprom_kernel_read,
     run_eeprom_kernel_write,
 )
-from tools.hitachi_flasher.eep_kernel_client import main as cli_main
 from tools.hitachi_flasher.isotp import IsoTpTransport
 from tools.hitachi_flasher.protocol import HitachiCanFlasher, HitachiFlasherConfig
 from tools.hitachi_flasher.simulator import EepKernelSimulator as _FakeEepKernelBus
@@ -197,69 +196,6 @@ def test_request_raises_nrc_even_when_kernel_reports_cmd_zero() -> None:
     assert exc.value.err_code == 0x02
 
 
-def test_cli_preflight_refuses_bad_inputs_before_opening_can(tmp_path, capsys, monkeypatch) -> None:
-    def _must_not_open(**_kwargs):
-        raise AssertionError("CAN transport must not be opened when preflight checks fail")
-
-    monkeypatch.setattr(
-        "tools.hitachi_flasher.eep_kernel_client.open_python_can_transport", _must_not_open
-    )
-
-    kernel_file = tmp_path / "k.bin"
-    kernel_file.write_bytes(b"unused")
-    inp_file = tmp_path / "in.bin"
-    inp_file.write_bytes(bytes(EEP_TOTAL_SIZE))
-    bkp_file = tmp_path / "bkp.bin"
-
-    # Missing --allow-write
-    assert (
-        cli_main(["--kernel", str(kernel_file), "write", str(inp_file), "--backup", str(bkp_file)])
-        == 2
-    )
-    assert "--allow-write" in capsys.readouterr().err
-
-    # Wrong input size
-    short_in = tmp_path / "short.bin"
-    short_in.write_bytes(bytes(128))
-    assert (
-        cli_main(
-            [
-                "--kernel",
-                str(kernel_file),
-                "write",
-                str(short_in),
-                "--backup",
-                str(bkp_file),
-                "--allow-write",
-            ]
-        )
-        == 2
-    )
-    assert "4096" in capsys.readouterr().err
-
-    # Existing backup destination
-    bkp_file.write_bytes(bytes(EEP_TOTAL_SIZE))
-    assert (
-        cli_main(
-            [
-                "--kernel",
-                str(kernel_file),
-                "write",
-                str(inp_file),
-                "--backup",
-                str(bkp_file),
-                "--allow-write",
-            ]
-        )
-        == 2
-    )
-    assert "existing backup" in capsys.readouterr().err
-
-    # Nonexistent explicit --kernel path fails preflight before CAN open
-    assert cli_main(["--kernel", str(tmp_path / "missing.bin"), "probe"]) == 2
-    assert "not found" in capsys.readouterr().err
-
-
 def test_builtin_payload_and_high_level_read_write_helpers(tmp_path) -> None:
     builtin = load_default_eep_kernel_image()
     assert len(builtin) > 0x420
@@ -376,18 +312,6 @@ def test_run_eeprom_kernel_write_enforces_vbat_cancel_and_bootloader_roundtrip(t
     assert saved == tmp_path / "boot_bkp.bin"
     assert bytes(ecu.eeprom) == bytes(new_eep)
     assert ecu.in_bootloader is True
-
-
-def test_cli_reboot_subcommand_works_without_kernel_arg(monkeypatch) -> None:
-    bus = _FakeEepKernelBus()
-    transport = IsoTpTransport(bus, clock=lambda: 0.0, sleep=lambda _s: None)
-    monkeypatch.setattr(
-        "tools.hitachi_flasher.eep_kernel_client.open_python_can_transport",
-        lambda **_kwargs: (transport, None),
-    )
-    rc = cli_main(["--no-verify-reboot", "reboot"])
-    assert rc == 0
-    assert bus.rebooted is True
 
 
 def test_eeprom_kernel_no_wdt_on_error_session_reuse_and_explicit_reboot(tmp_path) -> None:
