@@ -4,8 +4,6 @@ from __future__ import annotations
 
 import logging
 import struct
-import sys
-import types
 from collections import deque
 from typing import Any
 
@@ -22,7 +20,6 @@ from tools.hitachi_flasher.eep_kernel_client import run_eeprom_kernel_read
 from tools.hitachi_flasher.isotp import (
     CanFrame,
     IsoTpTransport,
-    open_python_can_transport,
 )
 from tools.hitachi_flasher.protocol import (
     SH7058_CANONICAL_MSCF_ADDRS,
@@ -520,43 +517,7 @@ def test_probe_cal_only_fails_closed_when_10fb_or_23_rejected() -> None:
     assert flasher.probe_cal_only_eligible(bytes(cal_tune), baseline_image=stock) is False
 
 
-def test_open_python_can_transport_includes_0x180_in_rx_filters(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    captured: dict[str, Any] = {}
-
-    class _FakeBus:
-        def __init__(self, **kwargs):
-            captured["init_kwargs"] = kwargs
-            self.filters = kwargs.get("can_filters")
-
-        def set_filters(self, filters):
-            captured["set_filters"] = filters
-            self.filters = filters
-
-        def send(self, msg):
-            del msg
-
-        def recv(self, timeout=0.0):
-            del timeout
-
-    fake_can = types.SimpleNamespace(Bus=_FakeBus)
-    monkeypatch.setitem(sys.modules, "can", fake_can)
-
-    tp, _adapter = open_python_can_transport(
-        interface="socketcan",
-        channel="can0",
-        tx_id=0x7E0,
-        rx_id=0x7E8,
-        auto_hw_isotp=False,
-    )
-    assert isinstance(tp, IsoTpTransport)
-    filters = captured["init_kwargs"]["can_filters"]
-    assert {"can_id": 0x7E8, "can_mask": 0x7FF, "extended": False} in filters
-    assert {"can_id": 0x180, "can_mask": 0x7FF, "extended": False} in filters
-
-
-def test_wire_logging_concise_info_and_candlelight_logger(
+def test_wire_logging_concise_info_and_logger_hierarchy(
     caplog: pytest.LogCaptureFixture,
 ) -> None:
     stock = build_synthetic_rom(rom_size=0x100000)
@@ -580,7 +541,8 @@ def test_wire_logging_concise_info_and_candlelight_logger(
     assert any("Starting flash transfer: 34 81" in m for m in info_msgs)
     assert any("ECU 31 82 dual-SUM16 verified" in m for m in info_msgs)
 
-    # candlelight_isotp logger must live under hitachi_flasher.* hierarchy!
-    from tools.hitachi_flasher import candlelight_isotp as cl_mod
+    # All flasher submodule loggers live under the hitachi_flasher.* hierarchy.
+    from tools.hitachi_flasher import eep_kernel_protocol, isotp
 
-    assert cl_mod.logger.name == "hitachi_flasher.candlelight_isotp"
+    assert isotp.log.name == "hitachi_flasher.isotp"
+    assert eep_kernel_protocol.log.name == "hitachi_flasher.eep_kernel"

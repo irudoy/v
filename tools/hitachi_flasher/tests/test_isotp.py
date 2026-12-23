@@ -226,28 +226,24 @@ def test_isotp_bs_boundary_does_not_sleep_before_next_fc() -> None:
     assert sleeps == []
 
 
-def test_open_python_can_transport_wraps_backend_init_errors(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Backend initialization errors must be wrapped in TransportError so CLI exits cleanly."""
-    import sys
-    import types
+def test_isotp_transport_flush_respects_supports_nonblocking_flush() -> None:
+    """``IsoTpTransport.flush()`` skips zero-timeout reads when bus disables nonblocking flush."""
 
-    from tools.hitachi_flasher.cli import main as cli_main
-    from tools.hitachi_flasher.isotp import open_python_can_transport
+    class _NoFlushBus:
+        supports_nonblocking_flush = False
 
-    class _FakeCanError(Exception):
-        pass
+        def __init__(self) -> None:
+            self.recv_calls = 0
 
-    fake_can = types.SimpleNamespace()
+        def send(self, frame: CanFrame) -> None:
+            del frame
 
-    def _boom(**_kwargs):
-        raise _FakeCanError("PCAN handle invalid")
+        def recv(self, timeout_s: float) -> CanFrame | None:
+            del timeout_s
+            self.recv_calls += 1
+            return None
 
-    fake_can.Bus = _boom
-    monkeypatch.setitem(sys.modules, "can", fake_can)
-
-    with pytest.raises(TransportError, match="failed to open CAN interface 'pcan'"):
-        open_python_can_transport(interface="pcan", channel="PCAN_USBBUS1")
-
-    assert cli_main(["ident"]) == 1
+    bus = _NoFlushBus()
+    tp = IsoTpTransport(bus, clock=_fast_clock(), sleep=lambda _s: None)
+    tp.flush()
+    assert bus.recv_calls == 0

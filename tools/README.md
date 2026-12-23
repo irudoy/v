@@ -27,7 +27,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh-elf-run/README.md`](sh-elf-run/README.md) |
 | Logs | Audit PEAK CAN traces and convert CONSULT-style CSV recordings to MegaLogViewer MLG | [`logs/README.md`](logs/README.md) |
 | nulz VQ plugin | External `nulz.vq` platform plugin for the standalone [`nulz`](https://github.com/nulz-org/studio) workbench | [`nulz_vq_plugin/README.md`](nulz_vq_plugin/README.md) |
-| Hitachi CAN flasher | Standalone SH7058/SH7059 native CAN flasher (`10 FB`/`0x23` read, `10 85`/`34 81-82` write & recovery) | [`hitachi_flasher/README.md`](hitachi_flasher/README.md) |
+| Hitachi CAN flasher | Transport-agnostic SH7058/SH7059 native CAN flashing library and ECU simulator (`10 FA`/`10 FB` read, `10 85`/`34 81-82` write & recovery) | [`hitachi_flasher/README.md`](hitachi_flasher/README.md) |
 | Pin tracer | Record reviewed ECM terminal-to-board-to-MCU continuity observations | [`pin-tracer/README.md`](pin-tracer/README.md) |
 | ROM atlas | Generate an interactive flash layout from reviewed evidence and patch manifests | [`romviz/README.md`](romviz/README.md) |
 | ROM homology | Measure exact ranges, fixed-address deltas, and relocated exact code windows across stock images | [`../rom-images/README.md#homology-baseline`](../rom-images/README.md#homology-baseline) |
@@ -52,7 +52,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `census_homology.py` | Pair the accessor census of two ROMs at table level from L0 and validate the tracked ledger |
 | `maps/build_tracker.py` | Emit the reviewable map ledger projection |
 | `diagnostics/*.py` | Source-preserving diagnostic import and read-only query layer |
-| `hitachi_flasher/` | Standalone Hitachi SH7058/SH7059 native CAN flashing library, CLI, silicon-faithful ECU simulator, and fault-recovery test suite |
+| `hitachi_flasher/` | Transport-agnostic Hitachi SH7058/SH7059 native CAN flashing library, silicon-faithful ECU simulator, and fault-recovery test suite |
 | `nulz_vq_plugin/` | External nulz Plugin API v1.0 package and archive builder for VQ HR telemetry, Hitachi/TCM flashing, Live Tuning, and VQ data packs |
 | `sh-elf-run/run.sh` | Repository-contained instruction execution gate |
 | `sh-elf-run/run-npkern.sh` | Optional exact-revision external npkern gate |

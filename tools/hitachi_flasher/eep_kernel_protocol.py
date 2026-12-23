@@ -152,11 +152,11 @@ def compute_commit_crc16(addr: int, data: bytes | bytearray) -> int:
 
 
 class EepKernelClient:
-    """Transport-agnostic ISO-TP Single-Frame client for the ST M95320 RAM-kernel.
+    """Transport-agnostic ISO-TP client for the ST M95320 / flash RAM-kernel.
 
-    Operates over any ``PduTransport``: patched ``candlelight-isotp`` hardware
-    ISO-TP, software ``IsoTpTransport`` (``pcan``, stock ``gs_usb``,
-    ``socketcan``), or ``J2534`` adapters.
+    Operates over any ``PduTransport`` provided by ``nulz studio`` (hardware
+    ISO-TP or software ISO-TP over host-managed adapters) or the in-memory
+    ``IsoTpTransport`` simulator.
     """
 
     def __init__(

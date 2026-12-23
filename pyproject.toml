@@ -8,7 +8,6 @@ requires-python = ">=3.11,<3.12"
 dependencies = [
     "kb",
     "neo4j>=5.28,<7",
-    "nulz-gsusb @ https://github.com/nulz-org/gs-usb/releases/download/v0.1.0/nulz_gsusb-0.1.0-py3-none-any.whl",
     "nulz-telemetry @ https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl",
 ]
 
@@ -155,8 +154,6 @@ ignore = [
 "tools/ci/*.py" = ["T201"]
 "tools/diagnostics/*.py" = ["T201"]
 "tools/ghidra/*.py" = ["T201"]
-"tools/hitachi_flasher/cli.py" = ["T201"]
-"tools/hitachi_flasher/eep_kernel_client.py" = ["T201"]
 "tools/kb/src/kb/cli.py" = ["T201"]
 "tools/kb/src/kb/_cli_write.py" = ["T201"]
 "tools/logs/*_audit.py" = ["T201"]
@@ -259,10 +256,10 @@ known_first_party = [
 ]
 
 [tool.deptry.per_rule_ignores]
-# Optional host/hardware backends provided outside the repository environment.
-DEP001 = ["nulz", "PySide6", "can"]
-# pyusb is a transitive runtime dependency of nulz-gsusb; tomlkit comes from workspace member kb.
-DEP003 = ["usb", "tomlkit"]
+# Optional host/GUI backends provided outside the repository environment.
+DEP001 = ["nulz", "PySide6"]
+# tomlkit comes from workspace member kb.
+DEP003 = ["tomlkit"]
 # Test-only dependencies imported inside subsystem tests/ directories.
 DEP004 = ["pytest", "yaml"]
 

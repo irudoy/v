@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.2.0"
+VQ_PLUGIN_VERSION = "1.2.1"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",

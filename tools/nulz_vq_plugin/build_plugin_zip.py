@@ -58,7 +58,6 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
 
 HITACHI_FLASHER_MODULES: tuple[str, ...] = (
     "__init__.py",
-    "candlelight_isotp.py",
     "crypto.py",
     "eep_kernel_client.py",
     "eep_kernel_ops.py",
