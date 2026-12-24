@@ -50,6 +50,7 @@ def test_every_test_directory_is_reachable():
 def test_every_mapped_module_selects_the_tests_that_import_it():
     graph, parse_errors = changed_tests.build_import_graph(PYTHON, root=ROOT)
     assert not parse_errors
+    selected: dict[str, changed_tests.Selection] = {}
     missing = []
     for test in sorted(path for path in PYTHON if "/tests/" in path):
         directory = _test_directory(test)
@@ -59,7 +60,10 @@ def test_every_mapped_module_selects_the_tests_that_import_it():
             if str(parent / "conftest.py") in PYTHON
         }
         for module in sorted(changed_tests.closure(roots, graph) - {test}):
-            selection = changed_tests.select([module], SUBSYSTEMS)
+            selection = selected.get(module)
+            if selection is None:
+                selection = changed_tests.select([module], SUBSYSTEMS)
+                selected[module] = selection
             if not selection.unmapped and directory not in selection.pytest:
                 missing.append(f"{module} -> {directory} (via {test})")
     assert not missing, "\n".join(missing)
@@ -277,3 +281,21 @@ def test_missing_base_is_refused(tmp_path):
     _repository(tmp_path)
     with pytest.raises(changed_tests.MapError, match="rev-parse"):
         changed_tests.changed_paths(base="refs/remotes/origin/absent", root=tmp_path)
+
+
+def test_import_graph_invalidates_file_cache_when_source_changes(tmp_path):
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg" / "a.py").write_text("VALUE = 1\n", encoding="utf-8")
+    (tmp_path / "pkg" / "b.py").write_text("VALUE = 2\n", encoding="utf-8")
+    consumer = tmp_path / "pkg" / "c.py"
+    consumer.write_text("from pkg import a\n", encoding="utf-8")
+    paths = ("pkg/a.py", "pkg/b.py", "pkg/c.py")
+
+    graph1, errors1 = changed_tests.build_import_graph(paths, root=tmp_path)
+    assert not errors1
+    assert graph1["pkg/c.py"] == {"pkg/a.py"}
+
+    consumer.write_text("from pkg import a, b\n# updated\n", encoding="utf-8")
+    graph2, errors2 = changed_tests.build_import_graph(paths, root=tmp_path)
+    assert not errors2
+    assert graph2["pkg/c.py"] == {"pkg/a.py", "pkg/b.py"}
