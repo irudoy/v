@@ -24,6 +24,7 @@ from nulz.sdk import (  # ty: ignore[import-not-found]
 
 from .checksums import HitachiSh705xChecksumProvider, NissanXmlChecksumProvider
 from .data_pack import VqDataPack, discover_default_data_pack
+from .demo import VqDemoSourceProvider
 from .diagnostics import VqDiagnosticsProvider
 from .events import VqEventRuleProvider
 from .flashers import HitachiCanFlashProvider, NissanTcmFlashProvider
@@ -48,7 +49,7 @@ if TYPE_CHECKING:
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.2.2"
+VQ_PLUGIN_VERSION = "1.3.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",
@@ -61,6 +62,7 @@ VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "diagnostics",
     "mcp_extension",
     "can_decoder",
+    "demo_source",
     "dynamic_watch",
 )
 
@@ -118,6 +120,10 @@ class VqPlatformPlugin:
             data_pack=self.data_pack,
             watch_provider=self.watch_provider,
         )
+        self.demo_source = VqDemoSourceProvider(
+            base_can_id_getter=lambda: self._base_can_id,
+            data_pack=self.data_pack,
+        )
         self.telemetry_protocol = VqTelemetryV3Protocol(
             data_pack=self.data_pack,
             watch_provider=self.watch_provider,
@@ -155,6 +161,7 @@ class VqPlatformPlugin:
             self.watch_provider.set_data_pack(resolved)
             self.ncs_watch_provider.set_data_pack(resolved)
             self.can_decoder.set_data_pack(resolved)
+            self.demo_source.set_data_pack(resolved)
             self.telemetry_protocol.set_data_pack(resolved)
             self.preset_provider.set_data_pack(resolved)
 
@@ -166,6 +173,8 @@ class VqPlatformPlugin:
         ctx.register_protocol(self.ncs_protocol)
         ctx.register_protocol(self.tcm_kline_protocol)
         ctx.register_can_decoder(self.can_decoder)
+        if hasattr(ctx, "register_demo_source"):
+            ctx.register_demo_source(self.demo_source)
         if hasattr(ctx, "register_dynamic_watch"):
             ctx.register_dynamic_watch(self.watch_provider)
             ctx.register_dynamic_watch(self.ncs_watch_provider)

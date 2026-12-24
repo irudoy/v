@@ -34,6 +34,8 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "plugin.toml",
     "plugin.py",
     "data_pack.py",
+    "demo.py",
+    "demo_model.py",
     "checksums.py",
     "diagnostics.py",
     "presets.py",
