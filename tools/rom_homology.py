@@ -10,6 +10,7 @@ import re
 import sys
 import tomllib
 from collections.abc import Mapping, Sequence
+from functools import lru_cache
 from pathlib import Path
 from typing import cast
 
@@ -144,6 +145,17 @@ def _row_stage(row: Mapping[str, str], *, has_stage: bool, path: Path) -> str:
     return stage
 
 
+@lru_cache(maxsize=512)
+def _read_image_bytes_and_sha256(
+    resolved_path: Path,
+    mtime_ns: int,
+    size: int,
+) -> tuple[bytes, str]:
+    del mtime_ns, size
+    data = resolved_path.read_bytes()
+    return data, hashlib.sha256(data).hexdigest()
+
+
 def _load_stock_image_row(
     row: Mapping[str, str],
     *,
@@ -171,10 +183,11 @@ def _load_stock_image_row(
         return None
     image_path = path.parent / registry_path
     try:
-        data = image_path.read_bytes()
+        resolved = image_path.resolve()
+        st = resolved.stat()
+        data, actual = _read_image_bytes_and_sha256(resolved, st.st_mtime_ns, st.st_size)
     except OSError as error:
         raise HomologyError(f"stock ROM not found: {image_path}") from error
-    actual = hashlib.sha256(data).hexdigest()
     expected = row.get("sha256", "")
     if actual != expected:
         raise HomologyError(f"{image_path}: SHA-256 is {actual}, expected {expected}")
