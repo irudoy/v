@@ -94,6 +94,24 @@ def _make_scenario_spec(
     )
 
 
+def _parse_wire_int(value: object, *, minimum: int, maximum: int) -> int | None:
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        parsed = value
+    elif isinstance(value, str):
+        text = value.strip()
+        if not text:
+            return None
+        try:
+            parsed = int(text, 0)
+        except ValueError:
+            return None
+    else:
+        return None
+    return parsed if minimum <= parsed <= maximum else None
+
+
 def _resolve_wire_identity(data_pack: VqDataPack) -> tuple[int, int]:
     raw_doc = data_pack.load_telemetry_def()
     if raw_doc is not None:
@@ -105,9 +123,9 @@ def _resolve_wire_identity(data_pack: VqDataPack) -> tuple[int, int]:
             )
     schema = data_pack.load_telemetry_schema()
     if isinstance(schema, dict):
-        ver = schema.get("protocol_version")
-        crc = schema.get("schema_crc16")
-        if isinstance(ver, int) and isinstance(crc, int):
+        ver = _parse_wire_int(schema.get("protocol_version"), minimum=0, maximum=0xFF)
+        crc = _parse_wire_int(schema.get("schema_crc16"), minimum=0, maximum=0xFFFF)
+        if ver is not None and crc is not None:
             return ver, crc
     return _DEFAULT_PROTOCOL_VERSION, _DEFAULT_SCHEMA_CRC16
 

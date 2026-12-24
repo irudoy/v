@@ -323,3 +323,35 @@ def test_vq_plugin_manifest_version_and_zip_include_demo_source(tmp_path: Path) 
         members = set(zf.namelist())
         assert "demo.py" in members
         assert "demo_model.py" in members
+
+
+def test_resolve_wire_identity_parses_schema_hex_and_rejects_booleans(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_nulz_stubs(monkeypatch)
+    from tools.nulz_vq_plugin import demo
+
+    class _SchemaOnlyPack:
+        def __init__(self, schema: dict[str, Any] | None) -> None:
+            self._schema = schema
+
+        def load_telemetry_def(self) -> dict[str, Any] | None:
+            return None
+
+        def load_telemetry_schema(self) -> dict[str, Any] | None:
+            return self._schema
+
+    def _resolve(schema: dict[str, Any] | None) -> tuple[int, int]:
+        pack: Any = _SchemaOnlyPack(schema)
+        return demo._resolve_wire_identity(pack)
+
+    assert _resolve({"protocol_version": 4, "schema_crc16": "0x12AB"}) == (4, 0x12AB)
+    assert _resolve({"protocol_version": "0x05", "schema_crc16": 0x34CD}) == (5, 0x34CD)
+    default_id = (demo._DEFAULT_PROTOCOL_VERSION, demo._DEFAULT_SCHEMA_CRC16)
+    for bad_schema in (
+        {"protocol_version": True, "schema_crc16": "0x12AB"},
+        {"protocol_version": 3, "schema_crc16": False},
+        {"protocol_version": 3, "schema_crc16": "not-hex"},
+        {"protocol_version": 3, "schema_crc16": "0x10000"},
+    ):
+        assert _resolve(bad_schema) == default_id
