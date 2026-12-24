@@ -17,6 +17,11 @@ _SURFACE_HIGH_OCTANE, _SURFACE_HIGH_DETONATION = 0x00, 0x40
 _FUEL_CUT_ALL, _FUEL_CUT_LAUNCH_ALT = 0x3F, 0x05
 
 _GEAR_RATIOS: dict[int, float] = {1: 3.841, 2: 2.352, 3: 1.529, 4: 1.000, 5: 0.839}
+_RPM_PER_KMH_4TH = 28.12
+
+
+def _rpm_for_gear(vss_kmh: float, gear: int) -> float:
+    return max(720.0, vss_kmh * _RPM_PER_KMH_4TH * _GEAR_RATIOS.get(gear, 1.0))
 
 
 @dataclass(frozen=True)
@@ -119,27 +124,62 @@ def _smoothstep(edge0: float, edge1: float, x: float) -> float:
     return t * t * (3.0 - 2.0 * t)
 
 
+def _trapezoid_ramp(edge0: float, edge1: float, x: float, *, blend: float = 0.2) -> float:
+    """C1-smooth 0..1 ramp with constant-slope middle plateau (peak slope = 1 / (1 - blend))."""
+    if edge1 <= edge0:
+        return 1.0 if x >= edge1 else 0.0
+    u = clamp((x - edge0) / (edge1 - edge0), 0.0, 1.0)
+    b = clamp(blend, 0.05, 0.45)
+    v_max = 1.0 / (1.0 - b)
+    if u < b:
+        return (v_max / (2.0 * b)) * u * u
+    if u <= 1.0 - b:
+        return 0.5 * v_max * b + v_max * (u - b)
+    rem = 1.0 - u
+    return 1.0 - (v_max / (2.0 * b)) * rem * rem
+
+
 def _ascd_and_map_state(c: float) -> tuple[int, int, int]:
-    active_map = 0 if (c < 2.6 or c >= 29.0) else 1
-    if 2.0 <= c < 2.6:
+    active_map = 0 if (c < 1.7 or c >= 29.6) else 1
+    if 1.2 <= c < 1.7:
         return active_map, _ASCD_MAIN, _DASH_ASCD_4
-    if 2.6 <= c < 3.2:
+    if 1.7 <= c < 2.2:
         return active_map, _ASCD_RES, _DASH_ASCD_5
     if 5.0 <= c < 6.2:
         return active_map, _ASCD_CANCEL, _DASH_STOCK
-    if 29.0 <= c < 29.6:
+    if 29.6 <= c < 30.2:
         return active_map, _ASCD_SET, _DASH_ASCD_6
     return active_map, _ASCD_RELEASE, _DASH_STOCK
 
 
-def _compute_wot_gearing(c: float) -> tuple[float, int, int, int, int]:
-    if c < 9.5:
-        return 4200.0 + 3050.0 * ((c - 7.0) / 2.5), 2, (3 if c > 9.2 else 2), 0, 0
+def _compute_wot_gearing(c: float) -> tuple[float, float, int, int, int, int]:
+    """Return ``(vss_kmh, rpm, gear, target_gear, shift_flag, shift_raw)`` during 7.0..16.2s WOT."""
+    if c < 9.6:
+        p = (c - 7.0) / 2.6
+        vss = 58.0 + 50.0 * p
+        rpm_g1 = _rpm_for_gear(58.0, 1)
+        rpm_g2 = _rpm_for_gear(vss, 2)
+        blend = _smoothstep(7.0, 7.12, c)
+        rpm = rpm_g1 + (rpm_g2 - rpm_g1) * blend
+        sf, sr = (1, 2) if c < 7.12 else (0, 0)
+        return vss, rpm, 2, (3 if c >= 9.35 else 2), sf, sr
     if c < 13.0:
+        p = (c - 9.6) / 3.4
+        vss = 108.0 + 54.0 * p
+        rpm_g2 = _rpm_for_gear(108.0, 2)
+        rpm_g3 = _rpm_for_gear(vss, 3)
+        blend = _smoothstep(9.6, 9.72, c)
+        rpm = rpm_g2 + (rpm_g3 - rpm_g2) * blend
         sf, sr = (1, 3) if c < 9.75 else (0, 0)
-        return 4750.0 + 2450.0 * ((c - 9.5) / 3.5), 3, (4 if c > 12.7 else 3), sf, sr
-    sf, sr = (1, 4) if c < 13.25 else (0, 0)
-    return 4850.0 + 1950.0 * ((c - 13.0) / 3.0), 4, 4, sf, sr
+        return vss, rpm, 3, (4 if c >= 12.75 else 3), sf, sr
+    p = (c - 13.0) / 3.2
+    vss = 162.0 + 44.0 * p
+    rpm_g3 = _rpm_for_gear(162.0, 3)
+    rpm_g4 = _rpm_for_gear(vss, 4)
+    blend = _smoothstep(13.0, 13.12, c)
+    rpm = rpm_g3 + (rpm_g4 - rpm_g3) * blend
+    sf, sr = (1, 4) if c < 13.15 else (0, 0)
+    return vss, rpm, 4, 4, sf, sr
 
 
 def _kinematics_launch_and_pull(
@@ -152,30 +192,33 @@ def _kinematics_launch_and_pull(
     shift_flag, shift_raw, fuel_cut = 0, 0, 0
     launch_phase, launch_reason = _LAUNCH_IDLE, _ABORT_PEDAL_LOW
     if c < 5.0:
-        p = _smoothstep(4.0, 5.0, c)
-        vss, rpm = 42.0 * p, 1050.0 + 2450.0 * p
-        app, tps = 28.0 + 14.0 * p, 14.0 + 18.0 * p
+        p = _smoothstep(2.2, 5.0, c)
+        vss = 36.0 * p
+        app = 18.0 + 46.0 * p
+        tps = 12.0 + 38.0 * p
+        tc_slip = 720.0 * math.sin(clamp(vss / 24.0, 0.0, 1.0) * math.pi)
+        rpm = _rpm_for_gear(vss, 1) + tc_slip
         gear, tgt_gear = 1, 1
     elif c < 6.2:
         p = (c - 5.0) / 1.2
-        vss, rpm = 42.0 + 2.5 * p, 3800.0 + 85.0 * math.sin(t * 14.0)
+        vss = 36.0 + 3.0 * p
+        rpm = _rpm_for_gear(vss, 1) + 60.0 * math.sin(t * 14.0)
         app, tps = 94.0, 66.0 + 3.0 * math.sin(t * 9.0)
-        gear, tgt_gear = 1, (2 if c > 5.95 else 1)
+        gear, tgt_gear = 1, 1
         launch_phase, launch_reason = _LAUNCH_ACTIVE, _ABORT_NONE
         fuel_cut = _FUEL_CUT_LAUNCH_ALT if int(c * 12.0) % 2 == 0 else 0
     elif c < 7.0:
         p = (c - 6.2) / 0.8
-        vss, rpm = 44.5 + 16.5 * p, 4300.0 + 2100.0 * p
-        app, tps = 98.0, 84.0 + 14.0 * p
-        gear, tgt_gear = (2 if c >= 6.45 else 1), 2
-        if 6.35 <= c < 6.55:
+        vss = 39.0 + 19.0 * p
+        rpm = _rpm_for_gear(vss, 1)
+        app, tps = 99.0, 86.0 + 11.0 * p
+        gear, tgt_gear = 1, (2 if c >= 6.80 else 1)
+        if c >= 6.85:
             shift_flag, shift_raw = 1, 2
         launch_phase, launch_reason = _LAUNCH_COOLDOWN, _ABORT_BUTTON_RELEASED
     else:
-        p = (c - 7.0) / 9.0
-        vss = 61.0 + 145.0 * (p**0.92)
+        vss, rpm, gear, tgt_gear, shift_flag, shift_raw = _compute_wot_gearing(c)
         app, tps = 99.0, 96.5 + 1.5 * math.sin(t * 3.0)
-        rpm, gear, tgt_gear, shift_flag, shift_raw = _compute_wot_gearing(c)
         launch_reason = _ABORT_NONE
 
     return _Kinematics(
@@ -201,6 +244,35 @@ def _kinematics_launch_and_pull(
     )
 
 
+def _downshift_gear(vss: float) -> tuple[int, int]:
+    for threshold, gear, tgt in ((86.0, 5, 4), (58.0, 4, 3), (32.0, 3, 2), (14.0, 2, 1)):
+        if vss > threshold:
+            return gear, tgt
+    return 1, 1
+
+
+def _decel_to_cruise_phase(
+    c: float,
+) -> tuple[float, float, float, float, int, int, int, int, int, int, int]:
+    """Evaluate 16.2..20.0s braking from 206 km/h down to 110 km/h cruise + 4->5 upshift."""
+    p = _trapezoid_ramp(16.2, 19.75, c, blend=0.15)
+    vss = 206.0 - 96.0 * p
+    if c < 19.75:
+        brake_sw = 1
+        brake_raw = clamp_int(
+            640.0 * math.sin(clamp((c - 16.2) / 3.55, 0.0, 1.0) * math.pi), 0, 900
+        )
+        vdc_raw = 0x03 if brake_raw > 480 else 0x01
+        app, tps = 0.0, 3.1
+        gear, tgt_gear = 4, (5 if c >= 19.6 else 4)
+        rpm = _rpm_for_gear(vss, 4)
+        return vss, rpm, app, tps, gear, tgt_gear, brake_sw, brake_raw, vdc_raw, 0, 0
+    q = _smoothstep(19.75, 20.0, c)
+    rpm = _rpm_for_gear(vss, 4) * (1.0 - q) + _rpm_for_gear(vss, 5) * q
+    sf, sr = (1, 5) if c < 19.95 else (0, 0)
+    return vss, rpm, 21.0 * q, 3.1 + 15.4 * q, 5, 5, 0, 0, 0x01, sf, sr
+
+
 def _kinematics_cruise_and_brake(
     c: float,
     t: float,
@@ -209,28 +281,39 @@ def _kinematics_cruise_and_brake(
     dash_state: int,
 ) -> _Kinematics:
     fuel_cut, brake_sw, brake_raw, vdc_raw = 0, 0, 0, 0x01
-    if c < 18.0:
-        p = _smoothstep(16.0, 18.0, c)
-        vss, rpm = 206.0 - 96.0 * p, 5400.0 - 2950.0 * p
-        app, tps = 20.0 * p, 4.0 + 16.0 * p
-        gear, tgt_gear = (4 if c < 17.0 else 5), 5
-    elif c < 22.0:
-        s = math.sin(((c - 18.0) / 4.0) * math.pi * 2.0)
-        vss, rpm = 110.0 + 4.0 * s, 2450.0 + 140.0 * s
-        app, tps = 21.0 + 4.5 * s, 18.5 + 3.0 * s
+    shift_flag, shift_raw = 0, 0
+    if c < 20.0:
+        (
+            vss,
+            rpm,
+            app,
+            tps,
+            gear,
+            tgt_gear,
+            brake_sw,
+            brake_raw,
+            vdc_raw,
+            shift_flag,
+            shift_raw,
+        ) = _decel_to_cruise_phase(c)
+    elif c < 23.2:
+        s = math.sin(((c - 20.0) / 3.2) * math.pi * 2.0)
+        vss = 110.0 + 2.5 * s
+        rpm = _rpm_for_gear(vss, 5)
+        app, tps = 21.0 + 3.5 * s, 18.5 + 2.5 * s
         gear, tgt_gear = 5, 5
     else:
-        p = _smoothstep(22.0, 27.5, c)
+        p = _trapezoid_ramp(23.2, 28.6, c, blend=0.15)
         vss = max(0.0, 110.0 * (1.0 - p))
         app, tps = 0.0, 3.1
-        brake_sw = 1 if c < 27.2 else 0
-        brake_raw = clamp_int(620.0 * math.sin(clamp((c - 22.0) / 5.2, 0.0, 1.0) * math.pi), 0, 900)
-        vdc_raw = 0x03 if brake_raw > 420 else 0x01
-        gear, tgt_gear = (
-            (4, 3) if vss > 78.0 else ((3, 2) if vss > 48.0 else ((2, 1) if vss > 20.0 else (1, 1)))
+        brake_sw = 1 if c < 28.55 else 0
+        brake_raw = clamp_int(
+            620.0 * math.sin(clamp((c - 23.2) / 5.35, 0.0, 1.0) * math.pi), 0, 900
         )
-        rpm = max(760.0, 760.0 + (vss / 110.0) * 2350.0)
-        if 22.4 <= c < 25.2 and rpm > 1350.0:
+        vdc_raw = 0x03 if brake_raw > 420 else 0x01
+        gear, tgt_gear = _downshift_gear(vss)
+        rpm = _rpm_for_gear(vss, gear)
+        if 23.5 <= c < 26.8 and rpm > 1350.0:
             fuel_cut = _FUEL_CUT_ALL
 
     del t
@@ -251,16 +334,16 @@ def _kinematics_cruise_and_brake(
         brake_switch=brake_sw,
         brake_pressure_raw=brake_raw,
         vdc_status_raw=vdc_raw,
-        tcm_shift_flag=0,
-        tcm_shift_raw=0,
+        tcm_shift_flag=shift_flag,
+        tcm_shift_raw=shift_raw,
         is_idle=False,
     )
 
 
 def _compute_kinematics(c: float, t: float) -> _Kinematics:
     active_map, ascd_btn, dash_state = _ascd_and_map_state(c)
-    if c < 4.0 or c >= 27.5:
-        selector = (_SEL_P if c < 1.5 else _SEL_D) if c < 4.0 else (_SEL_D if c < 28.5 else _SEL_P)
+    if c < 2.2 or c >= 28.6:
+        selector = (_SEL_P if c < 1.2 else _SEL_D) if c < 2.2 else (_SEL_D if c < 29.4 else _SEL_P)
         return _Kinematics(
             rpm=720.0 + 18.0 * math.sin(t * 2.4),
             vss_kmh=0.0,
@@ -276,13 +359,13 @@ def _compute_kinematics(c: float, t: float) -> _Kinematics:
             dashboard_state=dash_state,
             fuel_inhibit_mask=0,
             brake_switch=1,
-            brake_pressure_raw=180 if c < 4.0 else 160,
+            brake_pressure_raw=180 if c < 2.2 else 160,
             vdc_status_raw=0x01,
             tcm_shift_flag=0,
             tcm_shift_raw=0,
             is_idle=True,
         )
-    if c < 16.0:
+    if c < 16.2:
         return _kinematics_launch_and_pull(c, t, active_map, ascd_btn, dash_state)
     return _kinematics_cruise_and_brake(c, t, active_map, ascd_btn, dash_state)
 
@@ -391,10 +474,10 @@ def _compute_dynamics(
     *,
     is_wot_low_gear: bool,
 ) -> tuple[float, int, float, float, float, float, float, float]:
-    if 18.0 <= c < 22.0:
-        phase = (c - 18.0) / 4.0
+    if 20.0 <= c < 23.2:
+        phase = (c - 20.0) / 3.2
         angle = 44.0 * math.sin(phase * 2.0 * math.pi)
-        rate_deg_s = abs(44.0 * (2.0 * math.pi / 4.0) * math.cos(phase * 2.0 * math.pi))
+        rate_deg_s = abs(44.0 * (2.0 * math.pi / 3.2) * math.cos(phase * 2.0 * math.pi))
         steer_rate = clamp_int(rate_deg_s * 1.6, 0, 255)
         lat_g = 0.62 * math.sin(phase * 2.0 * math.pi)
         yaw = 17.5 * math.sin(phase * 2.0 * math.pi)
@@ -448,7 +531,7 @@ def build_drive_state(elapsed_s: float, *, initial_tick: bool) -> DriveState:
     tcm_turb = clamp_int(max(kin.rpm * 0.92, tcm_out * ratio), 400, 65000)
     torque_base = clamp_int(140.0 + 22.0 * load_pct, 100, 3800)
     angle, steer_rate, lat_g, yaw, ws_fl, ws_fr, ws_rl, ws_rr = _compute_dynamics(
-        c, kin.vss_kmh, is_wot_low_gear=(6.2 <= c < 9.5)
+        c, kin.vss_kmh, is_wot_low_gear=(6.2 <= c < 9.6)
     )
 
     return DriveState(

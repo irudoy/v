@@ -263,6 +263,49 @@ def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
     assert "Knock retard ends" in event_labels
 
 
+def test_vq_demo_kinematics_are_physically_continuous_and_bounded() -> None:
+    from tools.nulz_vq_plugin.demo_model import VQ_DEMO_CYCLE_SECONDS, build_drive_state
+
+    dt = 0.02
+    steps = int(VQ_DEMO_CYCLE_SECONDS / dt)
+    prev = build_drive_state(0.0, initial_tick=True)
+    max_accel_g = 0.0
+    max_decel_g = 0.0
+    for idx in range(1, steps + 1):
+        t = idx * dt
+        cur = build_drive_state(t, initial_tick=False)
+        dv_mps = (cur.kin.vss_kmh - prev.kin.vss_kmh) / 3.6
+        accel_g = (dv_mps / dt) / 9.80665
+        max_accel_g = max(max_accel_g, accel_g)
+        max_decel_g = min(max_decel_g, accel_g)
+
+        # Strong deceleration must come from active braking with closed throttle.
+        if accel_g < -0.25:
+            assert cur.kin.brake_switch == 1, f"decel {accel_g:.2f}g without brake at t={t:.2f}s"
+            assert cur.kin.tps_pct < 10.0, f"decel {accel_g:.2f}g with high TPS at t={t:.2f}s"
+
+        # Within the same gear while accelerating outside launch hold and shift transitions,
+        # engine RPM must not drop abruptly.
+        if (
+            cur.kin.tcm_gear == prev.kin.tcm_gear
+            and cur.kin.tcm_shift_flag == 0
+            and prev.kin.tcm_shift_flag == 0
+            and cur.kin.launch_phase == 0
+            and prev.kin.launch_phase == 0
+            and cur.kin.vss_kmh >= prev.kin.vss_kmh
+            and not cur.kin.is_idle
+            and not prev.kin.is_idle
+        ):
+            assert cur.kin.rpm >= prev.kin.rpm - 50.0, (
+                f"unphysical RPM drop {prev.kin.rpm:.0f} -> {cur.kin.rpm:.0f} "
+                f"in gear {cur.kin.tcm_gear} at t={t:.2f}s"
+            )
+        prev = cur
+
+    assert max_accel_g <= 1.0, f"unphysical acceleration peak {max_accel_g:.2f}g"
+    assert max_decel_g >= -1.0, f"unphysical deceleration peak {max_decel_g:.2f}g"
+
+
 def test_vq_plugin_manifest_version_and_zip_include_demo_source(tmp_path: Path) -> None:
     toml_doc = tomllib.loads((PLUGIN_DIR / "plugin.toml").read_text(encoding="utf-8"))
     plugin_meta = toml_doc["plugin"]
