@@ -660,10 +660,13 @@ def test_unsupported_runtime_target_rejects_without_loading_images(monkeypatch):
         runtime_targets.load_runtime_target("ZZ99Z")
 
 
-def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path):
+def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path, monkeypatch):
     import hashlib
 
     from tools import rom_homology
+
+    isolated_cache: dict[object, str] = {}
+    monkeypatch.setattr(rom_homology, "_SHA256_CACHE", isolated_cache)
 
     rom_dir = tmp_path / "rom"
     rom_dir.mkdir()
@@ -679,6 +682,7 @@ def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path):
 
     loaded = rom_homology.load_images(registry)
     assert loaded["ZZ99Z"].data == payload_a
+    assert list(isolated_cache.values()) == [sha_a]
 
     # Mutate file content/size on disk: cached hash must be invalidated and mismatch detected.
     payload_b = b"B" * 80
@@ -693,3 +697,4 @@ def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path):
     )
     reloaded = rom_homology.load_images(registry)
     assert reloaded["ZZ99Z"].data == payload_b
+    assert set(isolated_cache.values()) == {sha_a, sha_b}
