@@ -271,3 +271,35 @@ def test_cal_only_rejects_embedded_rom_id_change_even_when_code_region_matches()
     assert report.mode == "full"
     assert bytes(sim.flash[LOW_ROM_END:]) == bytes(v3_spliced[LOW_ROM_END:])
     assert bytes(sim.flash[:0x7000]) == bytes(v2[:0x7000])
+
+
+def test_last_identity_populated_by_read_rom_and_absent_on_koeo_abort() -> None:
+    from tools.hitachi_flasher.protocol_types import EngineRunningError
+
+    stock = build_synthetic_rom(
+        rom_size=0x180000, key32=0x04C9BD9F, part_tag=b"11ME3B00000", seed_pattern=0x22
+    )
+    sim = HitachiEcuSimulator(stock, part_number=b"11ME3B00000")
+    flasher = _make_flasher(sim, fast_read_ram_kernel=False)
+    assert flasher.last_identity is None
+
+    seen_in_progress: list[str] = []
+
+    def _on_progress(_done: int, _total: int, _msg: str) -> None:
+        if not seen_in_progress and flasher.last_identity is not None:
+            seen_in_progress.append(flasher.last_identity.rom_id)
+
+    dumped = flasher.read_rom(on_progress=_on_progress)
+    assert dumped == stock
+    assert seen_in_progress == ["1ME3B"]
+    assert flasher.last_identity is not None
+    assert flasher.last_identity.rom_id == "1ME3B"
+    assert flasher.last_identity.mcu == "SH7059"
+    assert flasher.last_identity.rom_size == 0x180000
+
+    # KOEO abort during identify must not leave a partial/stale last_identity.
+    sim_running = HitachiEcuSimulator(stock, part_number=b"11ME3B00000", engine_rpm=1200.0)
+    flasher_running = _make_flasher(sim_running, fast_read_ram_kernel=False)
+    with pytest.raises(EngineRunningError):
+        flasher_running.read_rom()
+    assert flasher_running.last_identity is None

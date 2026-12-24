@@ -201,6 +201,12 @@ class NissanTcmFlashProvider:
         self._read_baudrate = int(self._config.read_baudrate)
         self._clock = clock
         self._sleep = sleep
+        self._last_ecu_identity: FlashEcuIdentity | None = None
+
+    @property
+    def last_ecu_identity(self) -> FlashEcuIdentity | None:
+        """Return the most recent TCM identity observed by this provider without bus I/O."""
+        return self._last_ecu_identity
 
     @property
     def read_baudrate(self) -> int:
@@ -318,7 +324,7 @@ class NissanTcmFlashProvider:
             client.stop_communication()
         ecu_id = sw_id or cal_tag or "MPC555_TCM"
         rom_id = f"{sw_id}_{cal_suffix}" if (sw_id and cal_suffix) else ecu_id
-        return FlashEcuIdentity(
+        ident = FlashEcuIdentity(
             ecu_id=ecu_id,
             rom_id=rom_id,
             mcu="MPC555",
@@ -328,6 +334,8 @@ class NissanTcmFlashProvider:
             in_bootloader=False,
             extra=extra,
         )
+        self._last_ecu_identity = ident
+        return ident
 
     def _read_chunk_with_retries(
         self,

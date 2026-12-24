@@ -121,6 +121,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         self._voltage_reader = voltage_reader
         self._on_voltage = on_voltage
         self.last_battery_voltage_v: float | None = None
+        self.last_identity: EcuIdentity | None = None
         self._can_vbat_supported: bool = True
 
     @property
