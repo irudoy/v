@@ -10,7 +10,6 @@ import re
 import sys
 import tomllib
 from collections.abc import Mapping, Sequence
-from functools import lru_cache
 from pathlib import Path
 from typing import cast
 
@@ -145,15 +144,24 @@ def _row_stage(row: Mapping[str, str], *, has_stage: bool, path: Path) -> str:
     return stage
 
 
-@lru_cache(maxsize=512)
-def _read_image_bytes_and_sha256(
-    resolved_path: Path,
-    mtime_ns: int,
-    size: int,
-) -> tuple[bytes, str]:
-    del mtime_ns, size
-    data = resolved_path.read_bytes()
-    return data, hashlib.sha256(data).hexdigest()
+_SHA256_CACHE: dict[tuple[Path, int, int], str] = {}
+_SHA256_CACHE_MAX = 512
+
+
+def _read_image_and_sha256(image_path: Path) -> tuple[bytes, str]:
+    resolved = image_path.resolve()
+    st = resolved.stat()
+    data = resolved.read_bytes()
+    if len(data) != st.st_size:
+        return data, hashlib.sha256(data).hexdigest()
+    key = (resolved, st.st_mtime_ns, st.st_size)
+    actual = _SHA256_CACHE.get(key)
+    if actual is None:
+        actual = hashlib.sha256(data).hexdigest()
+        if len(_SHA256_CACHE) >= _SHA256_CACHE_MAX:
+            _SHA256_CACHE.clear()
+        _SHA256_CACHE[key] = actual
+    return data, actual
 
 
 def _load_stock_image_row(
@@ -183,9 +191,7 @@ def _load_stock_image_row(
         return None
     image_path = path.parent / registry_path
     try:
-        resolved = image_path.resolve()
-        st = resolved.stat()
-        data, actual = _read_image_bytes_and_sha256(resolved, st.st_mtime_ns, st.st_size)
+        data, actual = _read_image_and_sha256(image_path)
     except OSError as error:
         raise HomologyError(f"stock ROM not found: {image_path}") from error
     expected = row.get("sha256", "")
