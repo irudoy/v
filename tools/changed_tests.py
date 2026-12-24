@@ -21,6 +21,7 @@ import sys
 import tomllib
 from collections import defaultdict
 from dataclasses import dataclass
+from functools import cache, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -55,6 +56,7 @@ class Selection:
     unmapped: tuple[str, ...]
 
 
+@cache
 def glob_pattern(pattern: str) -> re.Pattern[str]:
     """Compile a path glob: `*` and `?` stay within a segment, `**` spans segments."""
     parts: list[str] = []
@@ -173,6 +175,30 @@ def _node_import_names(path: str, node: ast.AST) -> list[str]:
     return []
 
 
+@lru_cache(maxsize=2048)
+def _scan_file_tokens(
+    resolved_path: Path,
+    mtime_ns: int,
+    size: int,
+    rel_path: str,
+) -> tuple[frozenset[str], tuple[str, ...]]:
+    """Extract `.py` path literals and imported module names from one Python file."""
+    del mtime_ns, size
+    tree = ast.parse(resolved_path.read_text(encoding="utf-8"))
+    path_literals: set[str] = set()
+    import_names: list[str] = []
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Constant)
+            and isinstance(node.value, str)
+            and node.value.endswith(".py")
+        ):
+            path_literals.add(node.value)
+        else:
+            import_names.extend(_node_import_names(rel_path, node))
+    return frozenset(path_literals), tuple(import_names)
+
+
 def _file_imports(
     path: str,
     known_python: frozenset[str],
@@ -180,21 +206,15 @@ def _file_imports(
     root: Path = ROOT,
 ) -> set[str]:
     """Repository Python modules that a file imports or names by its repo path."""
-    tree = ast.parse((root / path).read_text(encoding="utf-8"))
-    found: set[str] = set()
-    for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Constant)
-            and isinstance(node.value, str)
-            and node.value in known_python
-        ):
-            found.add(node.value)
-            continue
-        for name in _node_import_names(path, node):
-            target = _resolve_import_target(path, name, known_python, by_stem)
-            if target is not None:
-                found.add(target)
-                found.update(_package_inits(target, known_python))
+    resolved = (root / path).resolve()
+    st = resolved.stat()
+    path_literals, import_names = _scan_file_tokens(resolved, st.st_mtime_ns, st.st_size, path)
+    found: set[str] = set(path_literals & known_python)
+    for name in import_names:
+        target = _resolve_import_target(path, name, known_python, by_stem)
+        if target is not None:
+            found.add(target)
+            found.update(_package_inits(target, known_python))
     found.discard(path)
     return found
 
