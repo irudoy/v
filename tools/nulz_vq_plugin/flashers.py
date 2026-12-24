@@ -149,6 +149,9 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         self._last_read: tuple[weakref.ReferenceType[Any], bytes] | None = None
         self._active_flasher: Any = None
         self._last_battery_voltage: float | None = None
+        self._last_raw_identity: Any = None
+        self._last_ecu_identity: FlashEcuIdentity | None = None
+        self._ignored_raw_identity: Any = None
 
     @property
     def last_battery_voltage(self) -> float | None:
@@ -159,6 +162,47 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             if isinstance(v, (int, float)):
                 self._last_battery_voltage = float(v)
         return self._last_battery_voltage
+
+    def _to_flash_identity(self, ident: object) -> FlashEcuIdentity:
+        raw: Any = ident
+        extra: dict[str, str] = {}
+        if raw.cal_id:
+            extra["cal_id"] = raw.cal_id
+        if raw.hw_id:
+            extra["hw_id"] = raw.hw_id
+        if raw.key32_5fe0 is not None:
+            extra["key32_5fe0"] = f"0x{raw.key32_5fe0:08X}"
+        if raw.sec27_c_ners is not None:
+            extra["sec27_c_ners"] = f"0x{raw.sec27_c_ners:04X}"
+        mode = self._mcu_mode()
+        fallback_mcu = "" if mode == "AUTO" else mode
+        return FlashEcuIdentity(
+            ecu_id=raw.part_number or raw.rom_id,
+            rom_id=raw.rom_id,
+            mcu=raw.mcu or fallback_mcu,
+            rom_size=raw.rom_size,
+            protocol="hitachi-can-native",
+            battery_voltage=raw.battery_voltage_v,
+            in_bootloader=raw.in_bootloader,
+            extra=extra,
+        )
+
+    def _sync_last_identity(
+        self, flasher: object, *, ignored_raw: object = None
+    ) -> FlashEcuIdentity | None:
+        raw = getattr(flasher, "last_identity", None)
+        if raw is not None and raw is not ignored_raw and raw is not self._last_raw_identity:
+            self._last_raw_identity = raw
+            self._last_ecu_identity = self._to_flash_identity(raw)
+        return self._last_ecu_identity
+
+    @property
+    def last_ecu_identity(self) -> FlashEcuIdentity | None:
+        """Return the most recent ECU identity observed by this provider without bus I/O."""
+        active = self._active_flasher
+        if active is not None:
+            return self._sync_last_identity(active, ignored_raw=self._ignored_raw_identity)
+        return self._last_ecu_identity
 
     def _mcu_mode(self) -> str:
         val = self.config.mcu.strip().upper()
@@ -269,14 +313,18 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         hf = _import_hitachi_flasher()
         hf_mod: Any = hf
         flasher = self._build_flasher(connection, hf)
+        prior_flasher_ident = getattr(flasher, "last_identity", None)
         self._active_flasher = flasher
+        self._ignored_raw_identity = prior_flasher_ident
         try:
             yield flasher, hf_mod
         finally:
             v = getattr(flasher, "last_battery_voltage_v", None)
             if isinstance(v, (int, float)):
                 self._last_battery_voltage = float(v)
+            self._sync_last_identity(flasher, ignored_raw=prior_flasher_ident)
             self._active_flasher = None
+            self._ignored_raw_identity = None
 
     @staticmethod
     def _wrap_progress(
@@ -313,27 +361,12 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
     def identify_ecu(self, connection: object) -> FlashEcuIdentity:
         with self._open_flasher(connection) as (flasher, _hf):
             ident = flasher.identify()
-        extra: dict[str, str] = {}
-        if ident.cal_id:
-            extra["cal_id"] = ident.cal_id
-        if ident.hw_id:
-            extra["hw_id"] = ident.hw_id
-        if ident.key32_5fe0 is not None:
-            extra["key32_5fe0"] = f"0x{ident.key32_5fe0:08X}"
-        if ident.sec27_c_ners is not None:
-            extra["sec27_c_ners"] = f"0x{ident.sec27_c_ners:04X}"
-        mode = self._mcu_mode()
-        fallback_mcu = "" if mode == "AUTO" else mode
-        return FlashEcuIdentity(
-            ecu_id=ident.part_number or ident.rom_id,
-            rom_id=ident.rom_id,
-            mcu=ident.mcu or fallback_mcu,
-            rom_size=ident.rom_size,
-            protocol="hitachi-can-native",
-            battery_voltage=ident.battery_voltage_v,
-            in_bootloader=ident.in_bootloader,
-            extra=extra,
-        )
+        if ident is self._last_raw_identity and self._last_ecu_identity is not None:
+            return self._last_ecu_identity
+        result = self._to_flash_identity(ident)
+        self._last_raw_identity = ident
+        self._last_ecu_identity = result
+        return result
 
     def preferred_transport_config(self, transport_id: str, channel: str) -> TransportConfig | None:
         tid = transport_id.strip().lower()

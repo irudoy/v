@@ -60,6 +60,17 @@ def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
         notes: str = ""
 
     @dataclass
+    class _FlashEcuIdentity:
+        ecu_id: str = ""
+        rom_id: str = ""
+        mcu: str = ""
+        rom_size: int = 0
+        protocol: str = ""
+        battery_voltage: float | None = None
+        in_bootloader: bool = False
+        extra: dict[str, str] | None = None
+
+    @dataclass
     class _FlashResult:
         ok: bool
         bytes_transferred: int = 0
@@ -91,7 +102,7 @@ def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
     sdk_mod.ChecksumDomainStatus = type("ChecksumDomainStatus", (object,), {})
     sdk_mod.ChecksumReport = type("ChecksumReport", (object,), {})
     sdk_mod.FlashCapabilities = _FlashCapabilities
-    sdk_mod.FlashEcuIdentity = type("FlashEcuIdentity", (object,), {})
+    sdk_mod.FlashEcuIdentity = _FlashEcuIdentity
     sdk_mod.FlashResult = _FlashResult
     sdk_mod.IsoTpRequestClient = _IsoTpRequestClient
     sdk_mod.NegativeResponseError = type("NegativeResponseError", (Exception,), {})
@@ -482,3 +493,136 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
         assert isinstance(opened_flasher.transport, _NulzIsoTpAdapter)
         assert opened_flasher._voltage_reader is not None
         assert opened_flasher._voltage_reader() == 12.6
+
+
+def test_hitachi_and_tcm_provider_last_ecu_identity_non_intrusive(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _install_nulz_stubs(monkeypatch)
+    from tools.hitachi_flasher.protocol_types import EngineRunningError
+    from tools.nulz_vq_plugin.flashers import (
+        HitachiCanFlashProvider,
+        HitachiCanPluginConfig,
+        NissanTcmFlashProvider,
+    )
+
+    stock = build_synthetic_rom(
+        rom_size=0x100000, key32=0xCA908466, part_tag=b"1JK08A00000", seed_pattern=0x11
+    )
+    sim = HitachiEcuSimulator(stock, part_number=b"1JK08A00000")
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.001
+        return t[0]
+
+    tp = IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None)
+    provider = HitachiCanFlashProvider(
+        HitachiCanPluginConfig(
+            mcu="auto",
+            flasher=HitachiFlasherConfig(
+                fast_read_ram_kernel=False,
+                erase_poll_interval_s=0.0,
+                verify_poll_interval_s=0.0,
+                post_reset_delay_s=0.0,
+            ),
+        ),
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+    assert provider.last_ecu_identity is None
+
+    # 1. read_rom populates last_ecu_identity live during progress callbacks without extra probe.
+    live_ids: list[Any] = []
+
+    def _on_progress(_done: int, _total: int) -> None:
+        if not live_ids:
+            live_ids.append(provider.last_ecu_identity)
+
+    dumped = provider.read_rom(tp, on_progress=_on_progress)
+    assert dumped == stock
+    assert len(live_ids) == 1
+    read_id = live_ids[0]
+    assert read_id is not None
+    assert read_id.rom_id == "JK08A"
+    assert read_id.mcu == "SH7058"
+    assert read_id.rom_size == 0x100000
+    assert read_id.protocol == "hitachi-can-native"
+    assert read_id.extra["key32_5fe0"] == "0xCA908466"
+    assert provider.last_ecu_identity is read_id
+
+    # 2. verify_rom updates last_ecu_identity with a fresh object distinct from prior_id.
+    res = provider.verify_rom(tp, stock)
+    assert res.ok is True
+    verify_id = provider.last_ecu_identity
+    assert verify_id is not None
+    assert verify_id == read_id
+    assert verify_id is not read_id
+
+    # 3. Pre-identify abort (KOEO) leaves prior_id object untouched (no stale leak on error).
+    sim.engine_rpm = 950.0
+    with pytest.raises(EngineRunningError):
+        provider.read_rom(tp)
+    assert provider.last_ecu_identity is verify_id
+    sim.engine_rpm = 0.0
+
+    # 4. Mid-read error after identify still exposes the newly captured FlashEcuIdentity.
+    def _boom(_done: int, _total: int) -> None:
+        raise RuntimeError("simulated mid-read interruption")
+
+    with pytest.raises(RuntimeError, match="simulated mid-read interruption"):
+        provider.read_rom(tp, on_progress=_boom)
+    mid_err_id = provider.last_ecu_identity
+    assert mid_err_id is not None
+    assert mid_err_id.rom_id == "JK08A"
+    assert mid_err_id is not verify_id
+
+    # 5. Reusing an external HitachiCanFlasher with pre-existing last_identity must not leak
+    #    that stale identity into a fresh provider on KOEO abort (nor mutate the flasher).
+    from tools.hitachi_flasher.protocol import HitachiCanFlasher
+
+    reused_flasher = HitachiCanFlasher(
+        tp,
+        config=HitachiFlasherConfig(fast_read_ram_kernel=False, post_reset_delay_s=0.0),
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+    pre_ident = reused_flasher.identify()
+    assert reused_flasher.last_identity is pre_ident
+    fresh_provider = HitachiCanFlashProvider(clock=_clk, sleep=lambda _s: None)
+    assert fresh_provider.last_ecu_identity is None
+    sim.engine_rpm = 1200.0
+    with pytest.raises(EngineRunningError):
+        fresh_provider.read_rom(reused_flasher)
+    assert fresh_provider.last_ecu_identity is None
+    assert reused_flasher.last_identity is pre_ident
+    sim.engine_rpm = 0.0
+    assert fresh_provider.read_rom(reused_flasher) == stock
+    assert fresh_provider.last_ecu_identity is not None
+    assert fresh_provider.last_ecu_identity.rom_id == "JK08A"
+
+    # 6. NissanTcmFlashProvider also tracks last_ecu_identity from identify_ecu().
+    tcm = NissanTcmFlashProvider(clock=_clk, sleep=lambda _s: None)
+    assert tcm.last_ecu_identity is None
+
+    class _FakeKwpClient:
+        def start_communication(self) -> tuple[int, int]:
+            return (0xEF, 0x8F)
+
+        def request(self, pdu: bytes, *, timeout_s: float = 0.8) -> bytes:
+            del timeout_s
+            if pdu == b"\x1a\x81":
+                return b"\x5a\x81AT_IK2"
+            if pdu == b"\x1a\x84":
+                return b"\x5a\x84SC005"
+            if pdu[0] == 0x23:
+                return b"\x63" + b"IK2CAL00" + b"\x00" * 8
+            raise AssertionError(f"unexpected KWP request: {pdu.hex()}")
+
+        def stop_communication(self) -> None:
+            pass
+
+    monkeypatch.setattr(tcm, "_make_client", lambda _conn: _FakeKwpClient())
+    tcm_id = tcm.identify_ecu(types.SimpleNamespace())
+    assert tcm_id.rom_id == "AT_IK2_SC005"
+    assert tcm.last_ecu_identity is tcm_id

@@ -83,6 +83,7 @@ class _HitachiProbeMixin:
         transport: PduTransport
         config: HitachiFlasherConfig
         last_battery_voltage_v: float | None
+        last_identity: EcuIdentity | None
         _can_vbat_supported: bool
         _clock: Callable[[], float]
         _sleep: Callable[[float], None]
@@ -531,6 +532,7 @@ class _HitachiProbeMixin:
             sec27_c_ners=c_ners,
             raw_21=raw_21,
         )
+        self.last_identity = ident
         log.info(
             "Identify: rom_id=%s mcu=%s size=0x%X in_bootloader=%s vbat=%s rpm=%s key32=%s",
             ident.rom_id or "?",
