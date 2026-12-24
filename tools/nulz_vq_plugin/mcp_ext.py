@@ -2,15 +2,14 @@
 
 Read-only repository proxy servers are mounted only when a local ``vq``
 checkout containing ``tools/kb`` and/or ``tools/consult_kb.py`` is configured
-(via plugin settings, ``agent_settings.repo_root``, or ``NULZ_VQ_REPO_ROOT``)
-or auto-discovered from the plugin's own repository tree. Standalone installs
-without a local checkout cleanly expose zero proxy servers while keeping the
-VQ HR system prompt context active.
+(via ``NULZ_VQ_REPO_ROOT`` or ``agent_settings.repo_root``) or auto-discovered
+from the plugin's own repository tree. Standalone installs without a local
+checkout cleanly expose zero proxy servers while keeping the VQ HR system
+prompt context active.
 """
 
 from __future__ import annotations
 
-import logging
 import os
 import shutil
 import subprocess
@@ -27,7 +26,6 @@ from nulz.mcp.protocol import (  # ty: ignore[import-not-found]
 )
 from nulz.sdk import McpExtensionProvider  # ty: ignore[import-not-found]
 
-_LOG = logging.getLogger(__name__)
 CommandRunner = Callable[[Sequence[str], Path, float], tuple[int, str, str]]
 _ToolHandler = Callable[[dict[str, Any]], dict[str, Any]]
 
@@ -93,13 +91,13 @@ def detect_vq_repo_root(
 ) -> Path | None:
     """Resolve a local ``vq`` repository root containing ``tools/kb`` or ``tools/consult_kb.py``."""
     candidates: list[Path] = []
+    env_root = os.environ.get(VQ_REPO_ROOT_ENV_VAR, "").strip()
+    if env_root:
+        candidates.append(Path(env_root).expanduser().resolve())
     for raw in configured_paths:
         text = str(raw or "").strip()
         if text:
             candidates.append(Path(text).expanduser().resolve())
-    env_root = os.environ.get(VQ_REPO_ROOT_ENV_VAR, "").strip()
-    if env_root:
-        candidates.append(Path(env_root).expanduser().resolve())
     if search_ancestors:
         here = Path(__file__).resolve()
         candidates.extend(here.parents)
@@ -435,21 +433,12 @@ class VqMcpExtensionProvider(McpExtensionProvider):
     def __init__(
         self,
         *,
-        settings_getter: Callable[[], Mapping[str, Any]] | None = None,
         runner: CommandRunner | None = None,
     ) -> None:
-        self._settings_getter = settings_getter
         self._runner = runner
 
-    def _configured_repo_root(self, agent_settings: object) -> str:
-        if callable(self._settings_getter):
-            try:
-                cfg = self._settings_getter() or {}
-                val = str(cfg.get("vq_repo_root") or cfg.get("repo_root") or "").strip()
-                if val:
-                    return val
-            except Exception as err:  # noqa: BLE001
-                _LOG.debug("Ignoring settings_getter error while resolving repo root: %s", err)
+    @staticmethod
+    def _configured_repo_root(agent_settings: object) -> str:
         return str(getattr(agent_settings, "repo_root", "") or "").strip()
 
     def build_readonly_servers(self, agent_settings: object) -> Mapping[str, Any]:

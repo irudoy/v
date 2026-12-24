@@ -25,6 +25,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from tools.mapkit import rom_defs_pack  # noqa: E402
+from tools.nulz_vq_plugin.data_pack import (  # noqa: E402
+    VQ_DATA_PACK_ID,
+    VQ_DATA_PACK_NAME,
+    VQ_ROM_DEFS_NAME,
+)
 
 MAX_ZIP_MEMBERS = 512
 MAX_ZIP_UNCOMPRESSED_BYTES = 32 * 1024 * 1024
@@ -140,25 +145,31 @@ def _rewrite_live_tuning_protocol(source_text: str) -> str:
     return text
 
 
-def _read_plugin_version(plugin_dir: Path) -> str:
+def _read_plugin_meta(plugin_dir: Path) -> tuple[str, str]:
     raw = tomllib.loads((plugin_dir / "plugin.toml").read_text(encoding="utf-8"))
-    ver = str(raw.get("plugin", {}).get("version") or "").strip()
+    plugin_tbl = raw.get("plugin", {})
+    plugin_id = str(plugin_tbl.get("id") or "").strip()
+    ver = str(plugin_tbl.get("version") or "").strip()
+    if not plugin_id:
+        raise ValueError("plugin.toml is missing [plugin].id")
     if not ver:
         raise ValueError("plugin.toml is missing [plugin].version")
-    return ver
+    return plugin_id, ver
 
 
-def _build_pack_toml(version: str) -> bytes:
-    text = (
-        "[pack]\n"
-        'id = "nulz.vq"\n'
-        f'version = "{version}"\n'
-        'telemetry_schema = "can-telemetry-schema.json"\n'
-        'telemetry_def = "vq-telemetry-def.json"\n'
-        'watch_catalog = "can-telemetry-watch-catalog.json"\n'
-        'rom_defs = "rom-defs"\n'
-    )
-    return text.encode("utf-8")
+def _build_pack_toml(version: str, *, pack_id: str = VQ_DATA_PACK_ID) -> bytes:
+    lines = [
+        "[pack]",
+        f"id = {json.dumps(pack_id)}",
+        f"name = {json.dumps(VQ_DATA_PACK_NAME)}",
+        f"rom_defs_name = {json.dumps(VQ_ROM_DEFS_NAME)}",
+        f"version = {json.dumps(version)}",
+        'telemetry_schema = "can-telemetry-schema.json"',
+        'telemetry_def = "vq-telemetry-def.json"',
+        'watch_catalog = "can-telemetry-watch-catalog.json"',
+        'rom_defs = "rom-defs"',
+    ]
+    return ("\n".join(lines) + "\n").encode("utf-8")
 
 
 def _load_rom_layout_map(repo_root: Path) -> dict[str, str]:
@@ -311,8 +322,18 @@ def _collect_hitachi_flasher_entries(repo_root: Path) -> list[tuple[str, bytes]]
     return entries
 
 
-def _collect_data_pack_entries(repo_root: Path, *, ver: str) -> list[tuple[str, bytes]]:
-    entries: list[tuple[str, bytes]] = [("data/pack.toml", _build_pack_toml(ver))]
+def _collect_data_pack_entries(
+    repo_root: Path,
+    *,
+    ver: str,
+    pack_id: str,
+) -> list[tuple[str, bytes]]:
+    entries: list[tuple[str, bytes]] = [
+        (
+            "data/pack.toml",
+            _build_pack_toml(ver, pack_id=pack_id),
+        )
+    ]
     for repo_rel, zip_rel in DATA_PACK_ASSETS:
         src = repo_root / repo_rel
         if src.is_symlink() or not src.is_file():
@@ -357,7 +378,8 @@ def build_plugin_archive(
     """Package ``nulz.vq`` into ``nulz-plugin-vq-v<version>.zip`` + ``SHA256SUMS.txt``."""
     pdir = Path(plugin_dir).resolve() if plugin_dir is not None else Path(__file__).resolve().parent
     rroot = Path(repo_root).resolve() if repo_root is not None else pdir.parents[1]
-    ver = (version or _read_plugin_version(pdir)).strip().lstrip("v")
+    plugin_id, toml_ver = _read_plugin_meta(pdir)
+    ver = (version or toml_ver).strip().lstrip("v")
     if not ver:
         raise ValueError("version cannot be empty")
 
@@ -380,7 +402,7 @@ def build_plugin_archive(
     )
     entries.extend(_collect_hitachi_flasher_entries(rroot))
     entries.append(("live_tuning_protocol.py", lt_proto_rewritten.encode("utf-8")))
-    entries.extend(_collect_data_pack_entries(rroot, ver=ver))
+    entries.extend(_collect_data_pack_entries(rroot, ver=ver, pack_id=plugin_id))
 
     total_uncompressed = _write_deterministic_zip(zip_path, entries)
     digest = _sha256_file(zip_path)

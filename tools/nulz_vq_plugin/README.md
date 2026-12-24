@@ -64,9 +64,19 @@ TCMs).
     RE5R05A 5AT TCM K-Line (`0x18`).
   - Nissan VQ HR / Hitachi / RE5R05A / chassis / body / CAN manufacturer DTC
     description catalog (`P1xxx`/`P2xxx`, `C11xx`, `B2xxx`, `U1000`+).
+- **Bundled Data Pack & ROM Definitions (`rom_definition_source`)**:
+  - `data/pack.toml` declares the bundled data-pack metadata (`id`, `name`,
+    `rom_defs_name`, `version`) and asset paths alongside the sharded
+    `data/rom-defs/` bundle.
+  - `nulz studio` resolves the sharded ROM definition source via
+    `register_rom_definition_source()` and `data/pack.toml` (`rom_defs`);
+    plugin identity (`id`, `name`, `version`) comes from `plugin.toml`
+    (`PluginRecord.manifest`), and **Protocol & Schema Info** renders the
+    active ROM definition pack name and version.
 - **MCP Extension (`mcp_extension`)**: VQ HR platform prompt context plus
   optional read-only `vq_kb` and `vq_consult` proxy servers (activated only
-  when a local `vq` repository checkout is configured or discovered).
+  when a local `vq` repository checkout is configured via `NULZ_VQ_REPO_ROOT`
+  or auto-discovered).
 
 ## Building the Release Archive
 
@@ -110,9 +120,17 @@ plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
    verifies `SHA256SUMS.txt` (fail-closed), runs `verify_plugin_contract()`,
    unpacks the plugin atomically, and loads it immediately without restarting.
 
-## Optional Local Overrides
+## Configuration and Developer Overrides
 
-- `NULZ_VQ_DATA_PACK` (or plugin setting `data_pack_path`): point to a custom
-  data-pack directory or `pack.toml` overriding the bundled `data/` files.
-- `NULZ_VQ_REPO_ROOT` (or plugin setting `vq_repo_root`): point to a local `vq`
-  checkout to activate the read-only `vq_kb` and `vq_consult` MCP proxy servers.
+The CAN Telemetry v3 / Live Tuning wire contract (`0x6F0..0x6F9`, response
+`0x6FE`, control `0x6FF`) is fixed by the firmware and shown read-only in
+**Protocol & Schema Info** alongside the active ROM definition pack and bundled
+asset status. The plugin does not register an editable end-user Settings tab.
+
+Developer-only local overrides are supported via environment variables (and
+repository auto-discovery):
+
+- `NULZ_VQ_DATA_PACK`: point to a custom data-pack directory or `pack.toml`
+  overriding the bundled `data/` files.
+- `NULZ_VQ_REPO_ROOT`: point to a local `vq` checkout to activate the read-only
+  `vq_kb` and `vq_consult` MCP proxy servers.
