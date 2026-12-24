@@ -649,3 +649,47 @@ def test_the_sources_test_the_ascd_main_bit_of_the_target(rom, mask):
     assert "tst MS_ASCD_MAIN_MASK,r0\n" in host
     expanded = map_switching_assembly.expand_includes(host)
     assert expanded.count(f"mov.b @r1,r0\ntst 0x{mask:X},r0\nbt host_call_menu\n") == 1
+
+
+def test_unsupported_runtime_target_rejects_without_loading_images(monkeypatch):
+    def _forbid_load_images(*_args, **_kwargs):
+        raise AssertionError("unsupported runtime target must not scan stock ROM images")
+
+    monkeypatch.setattr(runtime_targets.rom_homology, "load_images", _forbid_load_images)
+    with pytest.raises(runtime_targets.RuntimeTargetError, match="unsupported runtime target"):
+        runtime_targets.load_runtime_target("ZZ99Z")
+
+
+def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path):
+    import hashlib
+
+    from tools import rom_homology
+
+    rom_dir = tmp_path / "rom"
+    rom_dir.mkdir()
+    rom_file = rom_dir / "1ZZ99Z-stock.bin"
+    payload_a = b"A" * 64
+    sha_a = hashlib.sha256(payload_a).hexdigest()
+    rom_file.write_bytes(payload_a)
+    registry = tmp_path / "roms.csv"
+    registry.write_text(
+        f"path,rom,sha256,stage\nrom/1ZZ99Z-stock.bin,ZZ99Z,{sha_a},active\n",
+        encoding="utf-8",
+    )
+
+    loaded = rom_homology.load_images(registry)
+    assert loaded["ZZ99Z"].data == payload_a
+
+    # Mutate file content/size on disk: cached hash must be invalidated and mismatch detected.
+    payload_b = b"B" * 80
+    sha_b = hashlib.sha256(payload_b).hexdigest()
+    rom_file.write_bytes(payload_b)
+    with pytest.raises(rom_homology.HomologyError, match="SHA-256"):
+        rom_homology.load_images(registry)
+
+    registry.write_text(
+        f"path,rom,sha256,stage\nrom/1ZZ99Z-stock.bin,ZZ99Z,{sha_b},active\n",
+        encoding="utf-8",
+    )
+    reloaded = rom_homology.load_images(registry)
+    assert reloaded["ZZ99Z"].data == payload_b

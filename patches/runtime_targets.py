@@ -221,8 +221,8 @@ def project_relocated_target(rom: str, locks: PayloadLocks | None = None) -> Run
 @cache
 def load_runtime_target(rom: str, payload_path: Path | str = DEFAULT_PAYLOADS) -> RuntimeTarget:
     rom = str(rom).upper()
-    images = rom_homology.load_images()
     if rom in EXACT_ROMS:
+        images = rom_homology.load_images()
         map_layout = map_switching_layout.load_layout()
         rolling_layout = launch_control_layout.load_layout()
         telemetry_layout = can_telemetry_layout.load_layout()
