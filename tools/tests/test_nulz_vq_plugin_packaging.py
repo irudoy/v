@@ -68,11 +68,20 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
             tracked_doc.get("supersessions")
         )
         pack_toml = tomllib.loads(zf.read("data/pack.toml").decode("utf-8"))
+        assert pack_toml["pack"]["id"] == data_pack.VQ_DATA_PACK_ID
+        assert pack_toml["pack"]["name"] == data_pack.VQ_DATA_PACK_NAME
+        assert pack_toml["pack"]["rom_defs_name"] == data_pack.VQ_ROM_DEFS_NAME
+        assert "plugin_id" not in pack_toml["pack"]
+        assert "plugin_name" not in pack_toml["pack"]
+        assert pack_toml["pack"]["version"] == summary.version
         assert pack_toml["pack"]["rom_defs"] == "rom-defs"
 
     # 1. Load directly from the sharded .zip archive via VqDataPack.
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
     assert zip_pack.has_rom_defs is True
+    assert zip_pack.display_name == data_pack.VQ_DATA_PACK_NAME
+    assert zip_pack.rom_defs_display_name == data_pack.VQ_ROM_DEFS_NAME
+    assert zip_pack.rom_defs_source_path() == summary.zip_path.resolve()
     assert zip_pack.zip_rom_defs_member == ""
     assert zip_pack.zip_rom_defs_index_member == "data/rom-defs/index.json"
     assert len(zip_pack.zip_rom_defs_members) >= 20
@@ -85,6 +94,9 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         zf.extractall(extract_dir)
     dir_pack = data_pack.load_data_pack(extract_dir / "data")
     assert dir_pack.has_rom_defs is True
+    assert dir_pack.display_name == data_pack.VQ_DATA_PACK_NAME
+    assert dir_pack.rom_defs_display_name == data_pack.VQ_ROM_DEFS_NAME
+    assert dir_pack.rom_defs_source_path() == (extract_dir / "data" / "rom-defs").resolve()
     merged_from_dir = dir_pack.load_rom_defs()
     assert merged_from_dir == merged_from_zip
     raw_dir_bytes = dir_pack.load_rom_defs_bytes()
@@ -135,11 +147,24 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         )
     legacy_pack = data_pack.load_data_pack_from_zip(legacy_zip)
     assert legacy_pack.has_rom_defs is True
+    assert legacy_pack.rom_defs_source_path() is None
     assert legacy_pack.zip_rom_defs_member == "data/vq-rom-defs.json"
     assert legacy_pack.zip_rom_defs_members == ()
     legacy_loaded = legacy_pack.load_rom_defs()
     assert legacy_loaded is not None
     assert legacy_loaded["roms"][0]["rom_id"]["xmlid"] == "TEST"
+
+    # Studio-compatible single-file rom-defs.json inside a zip exposes its zip source path.
+    std_zip = tmp_path / "std-rom-defs.zip"
+    with zipfile.ZipFile(std_zip, "w") as zf:
+        zf.writestr("data/pack.toml", '[pack]\nid = "nulz.vq"\nrom_defs = "rom-defs.json"\n')
+        zf.writestr(
+            "data/rom-defs.json",
+            json.dumps({"schema_version": 1, "roms": [_minimal_rom_entry("STD1", tables=[])]}),
+        )
+    std_pack = data_pack.load_data_pack_from_zip(std_zip)
+    assert std_pack.has_rom_defs is True
+    assert std_pack.rom_defs_source_path() == std_zip.resolve()
 
 
 def test_data_pack_zip_handles_directory_entries_appledouble_and_path_traversal(tmp_path):

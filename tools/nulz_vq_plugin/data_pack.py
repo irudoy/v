@@ -3,9 +3,8 @@
 Resolves VQ HR telemetry wire schemas, Dynamic Watch RAM catalogs, and ROM
 definition bundles from:
 1. Environment variable override ``NULZ_VQ_DATA_PACK``.
-2. Per-plugin settings override ``data_pack_path``.
-3. Bundled ``data/`` directory (or ``data/`` inside a ``.zip`` plugin archive).
-4. Repository checkout auto-discovery (``patches/`` and ``defs/``).
+2. Bundled ``data/`` directory (or ``data/`` inside a ``.zip`` plugin archive).
+3. Repository checkout auto-discovery (``patches/`` and ``defs/``).
 """
 
 from __future__ import annotations
@@ -14,13 +13,18 @@ import json
 import os
 import tomllib
 import zipfile
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
 
 VQ_DATA_PACK_SCHEMA_VERSION = "1.0"
 VQ_DATA_PACK_ENV_VAR = "NULZ_VQ_DATA_PACK"
+VQ_DATA_PACK_ID = "nulz.vq"
+VQ_DATA_PACK_NAME = "Nissan VQ HR / Hitachi Data Pack"
+VQ_ROM_DEFS_NAME = "Nissan VQ HR ROM Definitions"
 
 _DEFAULT_SCHEMA_NAME = "can-telemetry-schema.json"
 _DEFAULT_TELEMETRY_DEF_NAME = "vq-telemetry-def.json"
@@ -244,37 +248,53 @@ class VqDataPack:
     metadata: Mapping[str, Any] = field(default_factory=dict)
 
     @property
-    def has_telemetry_schema(self) -> bool:
+    def display_name(self) -> str:
+        raw = str(self.metadata.get("name") or "").strip()
+        if raw:
+            return raw
+        return VQ_DATA_PACK_NAME if self.pack_id == VQ_DATA_PACK_ID else self.pack_id
+
+    @property
+    def rom_defs_display_name(self) -> str:
+        raw = str(self.metadata.get("rom_defs_name") or "").strip()
+        if raw:
+            return raw
+        return VQ_ROM_DEFS_NAME if self.pack_id == VQ_DATA_PACK_ID else self.display_name
+
+    def _has_studio_compatible_zip_rom_defs(self) -> bool:
+        if self.zip_archive is None or not self.zip_archive.is_file():
+            return False
+        if self.zip_rom_defs_index_member or self.zip_rom_defs_members:
+            return True
+        norm = self.zip_rom_defs_member.replace("\\", "/")
+        return norm == "rom-defs.json" or norm.endswith(("/rom-defs.json", _ROMDEF_SUFFIX))
+
+    def rom_defs_source_path(self) -> Path | None:
+        if not self.has_rom_defs:
+            return None
+        if self.rom_defs_path is not None and self.rom_defs_path.exists():
+            if self.rom_defs_path.is_dir() or self.rom_defs_path.suffix.lower() == ".json":
+                return self.rom_defs_path
+            return None
+        return self.zip_archive if self._has_studio_compatible_zip_rom_defs() else None
+
+    def _has_file_asset(self, disk_path: Path | None, zip_member: str) -> bool:
         return bool(
-            (self.schema_path is not None and self.schema_path.is_file())
-            or (
-                self.zip_archive is not None
-                and self.zip_archive.is_file()
-                and self.zip_schema_member
-            )
+            (disk_path is not None and disk_path.is_file())
+            or (self.zip_archive is not None and self.zip_archive.is_file() and zip_member)
         )
+
+    @property
+    def has_telemetry_schema(self) -> bool:
+        return self._has_file_asset(self.schema_path, self.zip_schema_member)
 
     @property
     def has_telemetry_def(self) -> bool:
-        return bool(
-            (self.telemetry_def_path is not None and self.telemetry_def_path.is_file())
-            or (
-                self.zip_archive is not None
-                and self.zip_archive.is_file()
-                and self.zip_telemetry_def_member
-            )
-        )
+        return self._has_file_asset(self.telemetry_def_path, self.zip_telemetry_def_member)
 
     @property
     def has_watch_catalog(self) -> bool:
-        return bool(
-            (self.watch_catalog_path is not None and self.watch_catalog_path.is_file())
-            or (
-                self.zip_archive is not None
-                and self.zip_archive.is_file()
-                and self.zip_watch_member
-            )
-        )
+        return self._has_file_asset(self.watch_catalog_path, self.zip_watch_member)
 
     @property
     def has_rom_defs(self) -> bool:
@@ -305,29 +325,24 @@ class VqDataPack:
                     return archive.read(zip_member)
         return None
 
-    def load_telemetry_schema(self) -> dict[str, Any] | None:
-        """Load and decode ``can-telemetry-schema.json``, or return None if absent."""
-        raw = self._read_bytes(self.schema_path, self.zip_schema_member)
+    def _load_json_dict(self, disk_path: Path | None, zip_member: str) -> dict[str, Any] | None:
+        raw = self._read_bytes(disk_path, zip_member)
         if raw is None:
             return None
         parsed = json.loads(raw.decode("utf-8"))
         return parsed if isinstance(parsed, dict) else None
+
+    def load_telemetry_schema(self) -> dict[str, Any] | None:
+        """Load and decode ``can-telemetry-schema.json``, or return None if absent."""
+        return self._load_json_dict(self.schema_path, self.zip_schema_member)
 
     def load_telemetry_def(self) -> dict[str, Any] | None:
         """Load and decode ``vq-telemetry-def.json`` (``nulz.telemetry.v1``), or return None."""
-        raw = self._read_bytes(self.telemetry_def_path, self.zip_telemetry_def_member)
-        if raw is None:
-            return None
-        parsed = json.loads(raw.decode("utf-8"))
-        return parsed if isinstance(parsed, dict) else None
+        return self._load_json_dict(self.telemetry_def_path, self.zip_telemetry_def_member)
 
     def load_watch_catalog(self) -> dict[str, Any] | None:
         """Load and decode ``can-telemetry-watch-catalog.json``, or return None if absent."""
-        raw = self._read_bytes(self.watch_catalog_path, self.zip_watch_member)
-        if raw is None:
-            return None
-        parsed = json.loads(raw.decode("utf-8"))
-        return parsed if isinstance(parsed, dict) else None
+        return self._load_json_dict(self.watch_catalog_path, self.zip_watch_member)
 
     def load_rom_defs_bytes(self) -> bytes | None:
         """Return UTF-8 JSON bytes for the ROM definition pack (single-file or merged split)."""
@@ -568,7 +583,7 @@ def load_data_pack_from_zip(zip_path: Path | str, *, subdir: str = "data") -> Vq
             tbl = raw.get("pack", raw)
             if isinstance(tbl, dict):
                 pack_tbl = dict(tbl)
-        pack_id = str(pack_tbl.get("id") or "nulz.vq").strip()
+        pack_id = str(pack_tbl.get("id") or VQ_DATA_PACK_ID).strip()
         version = str(pack_tbl.get("version") or VQ_DATA_PACK_SCHEMA_VERSION).strip()
         schema_member = _resolve_zip_member(
             prefix, pack_tbl.get("telemetry_schema"), names, _DEFAULT_SCHEMA_NAME
@@ -657,6 +672,14 @@ def _load_data_pack_from_dir(base_dir: Path) -> VqDataPack:
     if rom_defs_found is None:
         rom_defs_found = _first_existing(_DEFAULT_ROM_DEFS_NAME, _REPO_ROM_DEFS_REL)
 
+    meta: dict[str, Any] = (
+        {
+            "name": VQ_DATA_PACK_NAME,
+            "rom_defs_name": VQ_ROM_DEFS_NAME,
+        }
+        if _is_repo_checkout(base_dir)
+        else {}
+    )
     return VqDataPack(
         pack_id=base_dir.name,
         version="local",
@@ -665,6 +688,7 @@ def _load_data_pack_from_dir(base_dir: Path) -> VqDataPack:
         watch_catalog_path=_first_existing(_DEFAULT_WATCH_CATALOG_NAME, _REPO_WATCH_CATALOG_REL),
         rom_defs_path=rom_defs_found,
         source_dir=base_dir,
+        metadata=meta,
     )
 
 
@@ -703,41 +727,34 @@ def _detect_zip_archive() -> Path | None:
     return None
 
 
+def _is_repo_checkout(path: Path) -> bool:
+    return (
+        (path / _REPO_SCHEMA_REL).is_file()
+        or _dir_has_sharded_index(path / _REPO_ROM_DEFS_DIR_REL)
+        or (path / _REPO_ROM_DEFS_REL).is_file()
+    )
+
+
 def _discover_repo_root(start: Path) -> Path | None:
     for parent in (start, *start.parents):
-        if (
-            (parent / _REPO_SCHEMA_REL).is_file()
-            or _dir_has_sharded_index(parent / _REPO_ROM_DEFS_DIR_REL)
-            or (parent / _REPO_ROM_DEFS_REL).is_file()
-        ):
+        if _is_repo_checkout(parent):
             return parent
     return None
 
 
-def _explicit_override_candidates(
-    plugin_settings: Mapping[str, Any] | None,
-    repo_root: Path | str | None,
-) -> list[Path]:
+def _explicit_override_candidates(repo_root: Path | str | None) -> list[Path]:
     candidates: list[Path] = []
     env_override = os.environ.get(VQ_DATA_PACK_ENV_VAR, "").strip()
     if env_override:
         candidates.append(Path(env_override).expanduser())
-    if isinstance(plugin_settings, Mapping):
-        cfg_override = str(plugin_settings.get("data_pack_path") or "").strip()
-        if cfg_override:
-            candidates.append(Path(cfg_override).expanduser())
     if repo_root is not None:
         candidates.append(Path(repo_root).expanduser().resolve())
     return candidates
 
 
-def discover_default_data_pack(
-    *,
-    plugin_settings: Mapping[str, Any] | None = None,
-    repo_root: Path | str | None = None,
-) -> VqDataPack:
+def discover_default_data_pack(*, repo_root: Path | str | None = None) -> VqDataPack:
     """Locate the active VQ data pack without raising if optional files are absent."""
-    for cand in _explicit_override_candidates(plugin_settings, repo_root):
+    for cand in _explicit_override_candidates(repo_root):
         if cand.exists():
             return load_data_pack(cand)
 
@@ -759,7 +776,7 @@ def discover_default_data_pack(
         return load_data_pack(found_repo)
 
     return VqDataPack(
-        pack_id="nulz.vq",
+        pack_id=VQ_DATA_PACK_ID,
         version=VQ_DATA_PACK_SCHEMA_VERSION,
         source_dir=module_dir,
     )
@@ -767,7 +784,10 @@ def discover_default_data_pack(
 
 __all__ = [
     "VQ_DATA_PACK_ENV_VAR",
+    "VQ_DATA_PACK_ID",
+    "VQ_DATA_PACK_NAME",
     "VQ_DATA_PACK_SCHEMA_VERSION",
+    "VQ_ROM_DEFS_NAME",
     "VqDataPack",
     "discover_default_data_pack",
     "load_data_pack",
