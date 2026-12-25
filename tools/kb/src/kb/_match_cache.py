@@ -189,7 +189,7 @@ def code(layout_id: str, root: Path | str = repo.ROOT) -> Code:
     return _code(layout_id, Path(root))
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _code(layout_id: str, root: Path) -> Code:
     from kb import match  # noqa: PLC0415
 

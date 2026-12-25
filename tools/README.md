@@ -22,7 +22,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | Memgraph | Validate tracked sources, ingest ROM and diagnostic layers, audit provenance, query relationships, and back up graph state | [`memgraph/README.md`](memgraph/README.md) |
 | Knowledge model | Specify the per-layout symbols, meanings, links, and evidence, the `kb` entry point, and the transition from the current registries | [`kb/SPEC.md`](kb/SPEC.md), [`kb/README.md`](kb/README.md) |
 | Map analysis | Inputs, graph schema, current analysis stages, confidence, provenance, and reproducibility | [`map-analysis-pipeline.md`](map-analysis-pipeline.md) |
-| Definitions | Project reviewed facts into `defs/rom-defs/` and the map ledger | [`mapkit/README.md`](mapkit/README.md) |
+| Definitions | Project reviewed facts into `defs/rom-defs/` | [`mapkit/README.md`](mapkit/README.md) |
 | Diagnostics | Build, validate, ingest, and query factory and community diagnostic evidence | [`diagnostics/README.md`](diagnostics/README.md) |
 | SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh_elf_run/README.md`](sh_elf_run/README.md) |
 | Logs | Convert PEAK CAN traces to MegaLogViewer MLG, restamp/retime MLG files, validate telemetry acceptance, and build `vq-telemetry-def.json` | [`logs/README.md`](logs/README.md) |
@@ -42,21 +42,19 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `diagnostic_context.py` | Render reviewed diagnostic bindings for definition and ledger projections |
 | `ghidra/*.java` | Deterministic GhidraScript extraction, inspection, and p-code fixtures |
 | `ghidra/export-l0.sh` | Export, normalize, and compare the L0 of one layout |
-| `kb/src/kb/` | The `kb` entry point: the `l0` check, literal pairing, `site:` reproduction, and `kb code` |
-| `memgraph/ingest.py` | Complete preflight and ordered ingestion for one ROM |
+| `kb/src/kb/` | The `kb` compiler, native census and diagnostic graph builders, public read API (`kb.api`), checks, and projections |
 | `memgraph/ingest_diagnostics.py` | Validate and ingest the global diagnostic corpus |
+| `memgraph/load_vendor.py` | Load vendor dictionary entries and facts into Memgraph |
 | `mapkit/build_rom_defs.py` | Emit the `defs/rom-defs/` definition pack from target definition models |
-| `mapkit/definition_model.py` | Build validated format-agnostic target definition models from graph, DTC, and overrides |
+| `mapkit/definition_model.py` | Build validated format-agnostic target definition models from `kb.api`, DTC, and overrides |
 | `mapkit/definition_targets.py` | Bind target editor identity and stock ROM to canonical exact-code definition sources |
 | `mapkit/definition_projections.py` | Validate and apply SHA-bound relocated map and axis correspondences |
 | `census_homology.py` | Pair the accessor census of two ROMs at table level from L0 and validate the tracked ledger |
-| `maps/build_tracker.py` | Emit the reviewable map ledger projection |
 | `diagnostics/*.py` | Source-preserving diagnostic import and read-only query layer |
 | `hitachi_flasher/` | Transport-agnostic Hitachi SH7058/SH7059 native CAN flashing library, silicon-faithful ECU simulator, and fault-recovery test suite |
 | `nulz_vq_plugin/` | External nulz Plugin API v1.0 package and archive builder for VQ HR telemetry, Hitachi/TCM flashing, Live Tuning, and VQ data packs |
 | `sh_elf_run/run.sh` | Repository-contained instruction execution gate |
-| `romviz/build.py` | Self-contained interactive ROM address-space atlas generator |
-| `romviz/architecture.py` | Firmware architecture gate, model export, and block, impact, path, and chain queries |
+| `romviz/build.py` | Self-contained interactive ROM address-space atlas generator built from `kb.api` |
 | `romcore/src/romcore/` | Layer 0 stdlib ROM primitives: image resolution (`rom.py`), checksum algorithms (`rom_checksums.py`), ROM family homology (`rom_homology.py`), and packed definitions I/O (`rom_defs_pack.py`) |
 | `protocols/` | Layer 0 stdlib CAN wire protocols: CRC-16 (`crc16.py`), telemetry v3 schema/wire/decoder (`can_telemetry*.py`), and Live Tuning v1 codec (`live_tuning_protocol.py`) |
 | `check_architecture.py` | AST-based package-layer dependency, cycle, and plugin isolation gate |

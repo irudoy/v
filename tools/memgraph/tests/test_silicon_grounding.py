@@ -1,33 +1,12 @@
-import csv
 import tomllib
 import unittest
+from collections import defaultdict
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
-DEFS = ROOT / "defs" / "registries"
 HARDWARE = ROOT / "patches" / "hardware-results.toml"
-
-EVIDENCE_COLUMN = {
-    "confidence": "evidence",
-    "scale_conf": "scale_evidence",
-    "contract_conf": "contract_evidence",
-}
-HARDWARE_REF_PREFIX = "spec:hardware-results:"
-
-
-def silicon_claims():
-    """Yield (path, row id, property, evidence) for every silicon source claim."""
-    for path in sorted(DEFS.glob("*.csv")):
-        if path.name.endswith(".maps.csv"):
-            continue
-        with path.open(newline="", encoding="utf-8") as source:
-            reader = csv.DictReader(source)
-            assert reader.fieldnames is not None
-            key = reader.fieldnames[0]
-            for row in reader:
-                for prop, column in EVIDENCE_COLUMN.items():
-                    if row.get(prop) == "silicon":
-                        yield path.name, row[key], prop, row.get(column)
 
 
 class SiliconGroundingTest(unittest.TestCase):
@@ -47,18 +26,24 @@ class SiliconGroundingTest(unittest.TestCase):
         return node
 
     def test_every_silicon_claim_names_a_passing_hardware_result(self):
-        claims = list(silicon_claims())
+        claims = kb_api.silicon_claims()
         self.assertTrue(claims)
-        for name, row_id, prop, evidence in claims:
-            with self.subTest(file=name, row=row_id, prop=prop):
-                assert evidence is not None
-                keys = [
-                    token.removeprefix(HARDWARE_REF_PREFIX)
-                    for token in (item.strip() for item in evidence.split(";"))
-                    if token.startswith(HARDWARE_REF_PREFIX)
-                ]
+        by_group: dict[tuple[str, str, str], set[str]] = defaultdict(set)
+        for claim in claims:
+            group = (claim["meaning"], claim["claim"], claim["supports"])
+            keys = claim["hardware_keys"]
+            by_group[group].update(keys)
+            if claim["layout"] == "7mfk":
+                with self.subTest(subject=claim["subject"], prop=claim["claim"]):
+                    self.assertTrue(keys)
+            for key in keys:
+                with self.subTest(subject=claim["subject"], prop=claim["claim"], key=key):
+                    result = self.resolve(key)
+                    self.assertEqual(result.get("hardware_status"), "pass")
+        for (meaning, prop, supports), keys in sorted(by_group.items()):
+            with self.subTest(meaning=meaning, prop=prop, supports=supports):
                 self.assertTrue(keys)
-                for key in keys:
+                for key in sorted(keys):
                     result = self.resolve(key)
                     self.assertEqual(result.get("hardware_status"), "pass")
 

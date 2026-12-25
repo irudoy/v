@@ -2,12 +2,7 @@
 
 import pytest
 
-from tools.romviz import architecture, graph_atlas, model
-
-
-@pytest.fixture(scope="session")
-def tracked():
-    return architecture.load()
+from tools.romviz import graph_atlas, model
 
 
 @pytest.fixture(scope="session")

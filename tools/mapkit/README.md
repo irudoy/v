@@ -1,23 +1,19 @@
-# Definition and ledger projection
+# Definition projection
 
 `tools/mapkit/` renders reviewed firmware knowledge for tuning editors and
-provides small read-only inspection utilities. `tools/maps/build_tracker.py`
-renders the catalog ledger. These outputs are generated projections and must
-not be edited by hand.
+provides small read-only inspection utilities. These outputs are generated
+projections and must not be edited by hand.
 
 ## Inputs
 
 | Input | Responsibility |
 |---|---|
-| Memgraph ROM layer | Measured map geometry, accessors, axes, values, and projected reviewed claims |
-| `defs/registries/JK08A.findings.csv` | Generated map semantics and map-specific evidence from `kb/tbl/` |
-| `defs/registries/JK08A.axes.csv` | Generated axis semantics and scaling evidence from `kb/axis/` |
+| Native `kb` graph (`kb.api`) | Census map/axis geometry, ROM measurements, reviewed map/axis semantics, lookup operands, and diagnostic bindings |
 | `defs/registries/JK08A.interp.csv` | Registered interpolation families and resolver census contract |
 | `defs/registries/JK08A.dtc.csv` | Generated addressed DTC descriptor and attribute controls from `kb/dtc/` |
 | `defs/registries/<target>.dtc.csv` | Relocated DTC controls projected by `dtc_projection.py` |
 | `defs/JK08A.overrides.toml` | Editor names, categories, visibility, layout, scaling presentation, native switches, and telemetry axis channel bindings of lookup operands: the `kb` projection of `[editor]` and `[channel]` of the `7mfk` meanings and of `kb/feature/definitions.toml` |
 | `defs/calibrator-descriptions.toml` | Calibrator-oriented table, parameter, switch, and axis descriptions separated from KB reverse-engineering proof notes |
-| `defs/registries/JK08A.diagnostic-bindings.csv` | Generated diagnostic context from the `[[diagnostic]]` tables of meanings |
 | `rom-images/homology.toml` | Exact-code family membership, canonical source binding, and code-equality ranges |
 | `defs/definition-projections.toml` | Relocated target registry and exact image bindings |
 | `defs/registries/JK08A-*.definition-addresses.csv` | Reviewed target map and axis addresses |
@@ -66,7 +62,7 @@ labels when the stock reader selects a different grid.
 
 ## Generated editor definitions
 
-Generate the `defs/rom-defs/` pack and map ledger for every registered ROM:
+Generate the `defs/rom-defs/` pack for every registered ROM:
 
 ```bash
 make defs-generate
@@ -106,22 +102,6 @@ applicable Logger binding. The artifact tests compare the labels against each
 registered stock image. Other unsupported editor writes fail generation with
 their address and size.
 
-## Map ledger
-
-Render the canonical review ledger from the graph:
-
-```bash
-uv run python -m tools.maps.build_tracker JK08A
-```
-
-With no selector, the tracker regenerates one ledger for every unique canonical
-source derived from the registered targets. A single canonical ROM writes
-`defs/registries/<ROM>.maps.csv`. An inherited target such as JK03A requires an explicit
-temporary output path because no copied ledger is stored under `defs/`. The
-ledger contains measured values, structural relationships, reviewed semantics,
-provenance confidence, and diagnostic context; it does not own any of those
-facts.
-
 ## Projection verification
 
 Audit the canonical editor names, functional taxonomy, and explicit non-tuning
@@ -148,12 +128,11 @@ ROM:
 uv run python -m tools.mapkit.definition_projections --check
 ```
 
-Compare `defs/rom-defs/`, the canonical map ledger, and projected DTC
-registries with the production renderers without replacing existing outputs:
+Compare `defs/rom-defs/` and projected DTC registries with the production
+renderers without replacing existing outputs:
 
 ```bash
 uv run python -m tools.mapkit.build_rom_defs --check
-uv run python -m tools.maps.build_tracker all --check
 uv run python -m tools.mapkit.dtc_projection --check
 ```
 

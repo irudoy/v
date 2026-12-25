@@ -108,8 +108,8 @@ Some publishers admit family 0x13 indices that overlap the adjacent
 only in their declared family. A `conditional` response uses the listed
 byte source when the publisher's status check permits it and returns zero
 otherwise.
-Physical names and units are separate reviewed claims, such as the bindings
-in `defs/registries/JK08A.diagnostic-bindings.csv`.
+Physical names and units are separate reviewed claims, such as the
+`[[diagnostic]]` bindings on `kb` meanings.
 
 The tuning-coverage report cross-checks the reviewed signal catalog against the
 exact DID inventory and every tuning field in the current custom-CAN profile:
@@ -141,11 +141,11 @@ those bindings afterward. Commands and transaction behavior are documented in
 
 ## Reviewed firmware bindings
 
-`defs/registries/<source>.diagnostic-bindings.csv` joins one firmware `Func`, `Reg`, `Map`,
-or `Axis` to a diagnostic parameter, DTC code, or CAN signal and its exact
-source claim. The JK08A view is generated from the `diagnostic` tables of the
-owned `kb` meanings; other layouts retain their registry as the owner until
-their conversion stage.
+`[[diagnostic]]` tables on owned `kb` meanings join one firmware symbol (`fn`,
+`ram`, `reg`, `tbl`, or `axis`) to a diagnostic parameter, DTC code, or CAN
+signal and its exact source claim. `kb sync` materializes them directly as
+native `:Kb:DiagnosticBinding` nodes and validates every source claim against
+the diagnostic corpus.
 
 Each row keeps these decisions independent:
 

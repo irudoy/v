@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any
 
 from romcore import rom as romkit
 
-from kb import reader
+from kb import api as kb_api
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -183,69 +183,19 @@ def show_map(
         grid(cells, m["scale_expr"], labels(cols_ax, m["height"]), labels(rows_ax, m["width"]))
 
 
-def _query_map(s: reader.ReadTransaction, rom: str, addr: str) -> dict[str, Any] | None:
-    row = s.run(
-        """
-        MATCH (m:Map {rom:$rom, addr:$a})
-        OPTIONAL MATCH (m)-[:AXIS_X]->(x:Axis) OPTIONAL MATCH (m)-[:AXIS_Y]->(y:Axis)
-        OPTIONAL MATCH (m)-[:VIA]->(w:Interp)
-        RETURN m AS m, collect(DISTINCT x.addr) AS axis_x,
-               collect(DISTINCT y.addr) AS axis_y,
-               [s IN collect(DISTINCT w.step) WHERE s IS NOT NULL] AS steps
-        """,
-        rom=rom,
-        a=addr,
-    ).single()
-    return dict(row) if row is not None else None
-
-
-def _query_axis(s: reader.ReadTransaction, rom: str, addr: str) -> dict[str, Any] | None:
-    row = s.run("MATCH (x:Axis {rom:$rom, addr:$a}) RETURN x", rom=rom, a=addr).single()
-    return dict(row) if row is not None else None
-
-
-def fetch(
-    s: reader.ReadTransaction,
-    rom: str,
-    addr: str,
-) -> tuple[dict[str, Any] | None, dict[str, Any] | None, str]:
-    row = s.run(
-        "OPTIONAL MATCH (:Rom {id:$rom})-[:CODE_FROM]->(c:Rom) "
-        "RETURN coalesce(c.id, $rom) AS code_rom",
-        rom=rom,
-    ).single()
-    code_rom = str(row["code_rom"]) if row is not None else rom
-    map_rom = rom
-    m = _query_map(s, rom, addr)
-    if m is None and code_rom != rom:
-        m = _query_map(s, code_rom, addr)
-        if m is not None:
-            map_rom = code_rom
-    x = _query_axis(s, rom, addr)
-    if x is None and code_rom != rom:
-        x = _query_axis(s, code_rom, addr)
-    return m, x, map_rom
-
-
-def _show_address(s: reader.ReadTransaction, rom: str, raw_addr: str, img: romkit.Image) -> None:
+def _show_address(s: kb_api.ReadSession, rom: str, raw_addr: str, img: romkit.Image) -> None:
     addr = f"{int(raw_addr, 16):08x}"
-    m, x, map_rom = fetch(s, rom, addr)
+    m, x, axes = kb_api.show_calibration(rom, addr, session=s)
     if m is None and x is None:
         print(f"{hexa(addr)}: address not found in the {rom} graph")
         return
     if m is not None:
-        d = dict(m["m"], axis_x=m["axis_x"], axis_y=m["axis_y"], steps=m["steps"])
-        axes: dict[str, dict[str, Any]] = {}
-        for a2 in d["axis_x"] + d["axis_y"]:
-            ax_row = _query_axis(s, map_rom, a2)
-            if ax_row is not None:
-                axes[a2] = dict(ax_row["x"])
-        show_map(d, axes, img)
+        show_map(m, axes, img)
     if x is not None:
         # The same address can be another map's axis; use sites define roles.
         if m is not None:
             print("  also an axis for other maps:")
-        show_axis(dict(x["x"]), img)
+        show_axis(x, img)
     print()
 
 
@@ -266,7 +216,7 @@ def main() -> None:
         img = romkit.load(rom)
     except ValueError as e:
         sys.exit(str(e))
-    with reader.session() as s:
+    with kb_api.read_session() as s:
         for a in args:
             _show_address(s, rom, a, img)
 

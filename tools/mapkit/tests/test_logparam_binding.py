@@ -1,5 +1,4 @@
 import ast
-import csv
 import operator
 import tomllib
 import unittest
@@ -8,6 +7,7 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
+from kb import api as kb_api
 from patches import rom_address_profiles
 from tools.mapkit import build_rom_defs, definition_model, definition_projections
 from tools.protocols import can_telemetry
@@ -102,9 +102,32 @@ def tracked_overrides():
         return tomllib.load(stream)
 
 
+def _axis_lookup_operands(symbol):
+    return sorted(
+        link["other_addr"]
+        for link in symbol["links"]
+        if link["direction"] == "out"
+        and link["offset"] is None
+        and link["other_addr"] is not None
+        and (
+            link["type"] == "index" or (link["type"] == "depends" and "indexed_by" in link["roles"])
+        )
+    )
+
+
 def tracked_axes():
-    with (ROOT / "defs" / "registries" / f"{SOURCE_ROM}.axes.csv").open(newline="") as stream:
-        return {row["addr"]: row for row in csv.DictReader(stream)}
+    return {
+        addr: {
+            "addr": addr,
+            "kind": row["quantity"],
+            "units": row["unit"],
+            "scale_expr": row["scale"],
+            "to_byte": row["to_raw"],
+            "scale_conf": row["scale_level"],
+            "lookup_operands": _axis_lookup_operands(row),
+        }
+        for addr, row in kb_api.layout_symbols("7mfk", "axis").items()
+    }
 
 
 def stream_fields():
@@ -272,13 +295,7 @@ class ChannelDeclarationTest(unittest.TestCase):
             channel_key = definition_model.axis_channel(row, overrides)
             if channel_key is None or not channel_key:
                 continue
-            (operand,) = [
-                token.target_addr
-                for token in definition_model.provenance.parse_evidence(
-                    row["scale_evidence"], "scale_conf"
-                )
-                if token.role == "indexed_by"
-            ]
+            (operand,) = row["lookup_operands"]
             assert operand is not None
             field = fields.get(int(operand, 16))
             if field is None:
@@ -321,13 +338,7 @@ class ChannelDeclarationTest(unittest.TestCase):
         used = set()
         for row in tracked_axes().values():
             if definition_model.axis_channel(row, overrides) is not None:
-                used.update(
-                    token.target_addr
-                    for token in definition_model.provenance.parse_evidence(
-                        row["scale_evidence"], "scale_conf"
-                    )
-                    if token.role == "indexed_by"
-                )
+                used.update(row["lookup_operands"])
         for table in overrides["table"].values():
             operand = table.get("static_axis_operand")
             if operand:

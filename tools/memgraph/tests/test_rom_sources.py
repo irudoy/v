@@ -157,12 +157,12 @@ class RomSourcesTest(unittest.TestCase):
         self.assertEqual(rows[0]["semantics"], "JK08A branch")
 
     def test_project_registry_is_bound_to_all_exact_family_images(self):
+        self.assertTrue((ROOT / "defs" / "registries" / "JK08A.interp.csv").is_file())
+        self.assertTrue((ROOT / "defs" / "registries" / "JK08A.dtc.csv").is_file())
         for rom in ("JK00A", "JK03A", "JK03B"):
             with self.subTest(rom=rom):
                 model = rom_sources.resolve(rom)
                 rom_sources.verify_image_binding(model)
-                paths = rom_sources.definition_paths(model)
-                self.assertTrue(all(path.is_file() for path in paths.values()))
                 for suffix in (
                     "axes.csv",
                     "diagnostic-bindings.csv",

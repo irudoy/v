@@ -7,7 +7,6 @@ ROM builder.
 
 from __future__ import annotations
 
-import csv
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -19,6 +18,7 @@ import pytest
 from romcore import rom as romkit
 from romcore import rom_checksums
 
+from kb import api as kb_api
 from kb import match
 from patches import apply_calibration, build_rom, extract_calibration
 from tools.mapkit.sh2_interpreter import sext, u16
@@ -26,7 +26,6 @@ from tools.mapkit.sh2_interpreter import sext, u16
 ROOT = Path(__file__).resolve().parents[3]
 HOMOLOGY_PATH = ROOT / "rom-images/homology.toml"
 OVERRIDES_PATH = ROOT / "defs/JK08A.overrides.toml"
-BINDINGS_PATH = ROOT / "defs/registries/JK08A.diagnostic-bindings.csv"
 NAME = "Cruise Control Switch"
 NOT_INSTALLED = "Not Installed"
 ICC = "ICC Switch (5 Buttons)"
@@ -245,9 +244,10 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
         data = romkit.load(image).data
         start, _, end = MONITORS[layout]
         assert [_shape(u16(data, pc)) for pc in range(start, end + 6, 2)] == shapes, layout
-    with BINDINGS_PATH.open(encoding="utf-8", newline="") as source_file:
-        rows = [row for row in csv.reader(source_file) if f"{entry:08x}" in row]
-    assert any("P1564" in row for row in rows)
+    rows = [
+        row for row in kb_api.diagnostic_bindings("7mfk") if row["firmware_addr"] == f"{entry:08x}"
+    ]
+    assert any(row["diagnostic_key"] == "P1564" for row in rows)
 
 
 def _json_switches(

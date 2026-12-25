@@ -1,12 +1,11 @@
-import csv
 import struct
 import tomllib
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM_PATH = ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin"
-FINDINGS_PATH = ROOT / "defs/registries/JK08A.findings.csv"
-MAPS_PATH = ROOT / "defs/registries/JK08A.maps.csv"
 OVERRIDES_PATH = ROOT / "defs/JK08A.overrides.toml"
 
 UNREFERENCED_BANK = 0x10F8E
@@ -14,11 +13,6 @@ ACTIVE_BANK = 0x1108E
 ACTIVE_POINTER_LITERAL = 0x4A204
 ROW_WORDS = 16
 ROW_COUNT = 6
-
-
-def _rows_by_addr(path: Path, key: str) -> dict[str, dict[str, str]]:
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row[key].lower(): row for row in csv.DictReader(source)}
 
 
 def _bank(rom: bytes, address: int) -> tuple[tuple[int, ...], ...]:
@@ -65,15 +59,13 @@ def test_stock_disabled_rows_are_explicit() -> None:
 
 
 def test_catalog_and_presentation_keep_unreferenced_bank_inactive() -> None:
-    findings = _rows_by_addr(FINDINGS_PATH, "addr")
-    maps = _rows_by_addr(MAPS_PATH, "table")
+    tbls = kb_api.layout_symbols("7mfk", "tbl")
     overrides = tomllib.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
 
-    for rows in (findings, maps):
-        assert rows["00010f8e"]["confidence"] == "code"
-        assert rows["00010f8e"]["role"] == "dead"
-        assert rows["0001108e"]["confidence"] == "code"
-        assert rows["0001108e"]["role"] == "table"
+    assert tbls["00010f8e"]["level"] == "code"
+    assert tbls["00010f8e"]["role"] == "dead"
+    assert tbls["0001108e"]["level"] == "code"
+    assert tbls["0001108e"]["role"] == "table"
 
     assert overrides["table"]["00010f8e"]["emit"] is False
     assert overrides["table"]["0001108e"]["emit"] is True

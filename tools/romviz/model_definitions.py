@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol
 
 from romcore import rom_checksums, rom_defs_pack
 
@@ -401,10 +401,32 @@ def _definition_pack_objects(
     return map_objects, _definition_axis_objects(ctx.source_name, axes), switch_objects
 
 
-def _diagnostic_objects(manifest: Mapping[str, Any], rom_size: int) -> list[dict[str, Any]]:
-    path = _repo_path(manifest["diagnostic_bindings"])
-    by_address: dict[int, list[dict[str, Any]]] = defaultdict(list)
-    for row in _read_csv(path):
+class _DiagnosticBindingProvider(Protocol):
+    @property
+    def diagnostic_bindings(self) -> Mapping[str, Sequence[Mapping[str, Any]]]: ...
+
+
+def _format_binding_sources(
+    group: Sequence[Mapping[str, Any]],
+    source_fn: Callable[[Mapping[str, Any]], object],
+) -> str:
+    items: list[str] = []
+    for row in group:
+        raw = source_fn(row)
+        if isinstance(raw, list | tuple):
+            items.extend(str(part) for part in raw if part)
+        elif raw:
+            items.append(str(raw))
+    return "; ".join(dict.fromkeys(items))
+
+
+def _build_diagnostic_binding_objects(
+    rows: Sequence[Mapping[str, Any]],
+    rom_size: int,
+    source_fn: Callable[[Mapping[str, Any]], object],
+) -> list[dict[str, Any]]:
+    by_address: dict[int, list[Mapping[str, Any]]] = defaultdict(list)
+    for row in rows:
         try:
             address = _parse_address(row["firmware_addr"])
         except ModelError:
@@ -412,9 +434,13 @@ def _diagnostic_objects(manifest: Mapping[str, Any], rom_size: int) -> list[dict
         if address < rom_size:
             by_address[address].append(row)
     objects: list[dict[str, Any]] = []
-    for address, rows in sorted(by_address.items()):
-        labels = sorted({row["diagnostic_label"] for row in rows if row["diagnostic_label"]})
-        ids = sorted({row["id"] for row in rows})
+    for address, group in sorted(by_address.items()):
+        labels = sorted(
+            {str(row["diagnostic_label"]) for row in group if row.get("diagnostic_label")}
+        )
+        ids = sorted({str(row["id"]) for row in group if row.get("id")})
+        kinds = sorted({str(row["kind"]) for row in group if row.get("kind")})
+        confidences = sorted({str(row["confidence"]) for row in group if row.get("confidence")})
         objects.append(
             _object(
                 _ObjectSpec(
@@ -423,19 +449,46 @@ def _diagnostic_objects(manifest: Mapping[str, Any], rom_size: int) -> list[dict
                     kind="diagnostic-binding",
                     start=address,
                     end=address + 1,
-                    label=labels[0] if len(labels) == 1 else f"{len(rows)} diagnostic bindings",
-                    source="; ".join(f"{_display_path(path)}:{row['_line']}" for row in rows),
+                    label=labels[0] if len(labels) == 1 else f"{len(group)} diagnostic bindings",
+                    source=_format_binding_sources(group, source_fn),
                     description="; ".join(labels),
-                    note="\n\n".join(row["note"] for row in rows if row["note"]),
-                    confidence=", ".join(sorted({row["confidence"] for row in rows})),
-                    role=", ".join(sorted({row["kind"] for row in rows})),
+                    note="\n\n".join(str(row["note"]) for row in group if row.get("note")),
+                    confidence=", ".join(confidences),
+                    role=", ".join(kinds),
                     exact_extent=False,
-                    tags=("diagnostic", *(row["kind"] for row in rows)),
-                    meta=_meta(bindings=len(rows), ids=", ".join(ids[:8])),
+                    tags=("diagnostic", *kinds),
+                    meta=_meta(bindings=len(group), ids=", ".join(ids[:8])),
                 )
             )
         )
     return objects
+
+
+def _diagnostic_objects(manifest: Mapping[str, Any], rom_size: int) -> list[dict[str, Any]]:
+    path = _repo_path(manifest["diagnostic_bindings"])
+    display = _display_path(path)
+    return _build_diagnostic_binding_objects(
+        _read_csv(path), rom_size, lambda row: f"{display}:{row['_line']}"
+    )
+
+
+def _kb_diagnostic_objects(
+    knowledge: _DiagnosticBindingProvider, rom: str, rom_size: int
+) -> list[dict[str, Any]]:
+    raw_rows = knowledge.diagnostic_bindings.get(rom, ())
+    if not raw_rows:
+        return []
+    ordered = sorted(
+        raw_rows,
+        key=lambda row: (
+            str(row.get("id") or ""),
+            str(row.get("firmware_addr") or ""),
+            str(row.get("diagnostic_label") or ""),
+        ),
+    )
+    return _build_diagnostic_binding_objects(
+        ordered, rom_size, lambda row: row.get("src") or "kb graph"
+    )
 
 
 def _dtc_objects(manifest: Mapping[str, Any], rom_size: int) -> list[dict[str, Any]]:

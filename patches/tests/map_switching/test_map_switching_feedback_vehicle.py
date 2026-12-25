@@ -1,4 +1,3 @@
-import csv
 import hashlib
 import tomllib
 import unittest
@@ -8,13 +7,13 @@ from pathlib import Path
 
 import pytest
 
+from kb import api as kb_api
 from kb import targets as kb_targets
 from patches.launch_control import launch_control as rolling_launch
 from patches.map_switching import map_switching_layout as layout_model
 
 ROOT = Path(__file__).resolve().parents[3]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
 STOCK_IMAGE = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
 KEY = "map_switching.feedback_vehicle_2026_09_21"
 KEY_2026_09_22 = "map_switching.feedback_vehicle_2026_09_22"
@@ -614,14 +613,15 @@ class AscdMainVehicleTest(unittest.TestCase):
         self.assertEqual(rolling_launch.Flag(1 << 4).name, "MAIN_RELEASED")
 
     def test_button_state_row_stays_code_derived(self):
-        with VARS.open(encoding="utf-8", newline="") as source:
-            variables = {row["addr"]: row for row in csv.DictReader(source)}
+        variables = kb_api.layout_symbols("7mfk", ("ram", "reg"))
         stable = variables[f"{self.symbols['button_state']:08x}"]
-        self.assertNotIn(
-            f"spec:hardware-results:{KEY_MAIN}",
-            [token.strip() for token in stable["evidence"].split(";")],
+        self.assertFalse(
+            any(
+                item.get("kind") == "hardware" and item.get("key") == KEY_MAIN
+                for item in stable["evidence"]
+            )
         )
-        self.assertEqual(stable["confidence"], "code")
+        self.assertEqual(stable["level"], "code")
 
     @pytest.mark.hardware_record
     @unittest.skipUnless(LOGS_2026_09_21.is_dir(), "road captures are local and untracked")

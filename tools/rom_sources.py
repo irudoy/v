@@ -300,18 +300,6 @@ def function_name(names: Mapping[str, str], addr: str) -> str:
     return names.get(addr, f"FUN_{addr}")
 
 
-def definition_paths(model: SourceModel, root: Path = ROOT) -> dict[str, Path]:
-    defs = root / "defs" / "registries"
-    return {
-        "Func": defs / f"{model.source}.funcs.csv",
-        "Reg": defs / f"{model.source}.vars.csv",
-        "Map": defs / f"{model.source}.findings.csv",
-        "Axis": defs / f"{model.source}.axes.csv",
-        "Interp": defs / f"{model.source}.interp.csv",
-        "DiagnosticBinding": defs / f"{model.source}.diagnostic-bindings.csv",
-    }
-
-
 def materialize_rows(
     model: SourceModel,
     label: str,

@@ -10,7 +10,7 @@ import textwrap
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-from kb import instance, reader, repo
+from kb import api as kb_api
 from tools.diagnostics._query_cypher import (
     CAN_QUERY,
     CONFLICT_QUERY,
@@ -103,8 +103,8 @@ __all__ = [
     "evidence_sort_key",
     "filter_can_evidence",
     "formula_interpretation",
-    "instance",
     "interpretation_key",
+    "kb_api",
     "main",
     "nonnegative_int",
     "normalized_search_phrase",
@@ -115,11 +115,9 @@ __all__ = [
     "print_scalar",
     "print_table",
     "query_dtc",
-    "reader",
     "record_dicts",
     "render_dbc",
     "render_value",
-    "repo",
     "row_headers",
     "safe_name",
     "semantic_search_aliases",
@@ -506,7 +504,7 @@ def _run_misc_command(
 
 
 def _validate_bolt(bolt: str | None) -> None:
-    if bolt is not None and bolt != instance.uri():
+    if bolt is not None and bolt != kb_api.instance_uri():
         raise ValueError("--bolt must match the configured working-tree kb instance")
 
 
@@ -523,9 +521,9 @@ def main() -> int:
 
     try:
         _validate_bolt(args.bolt)
-        with reader.session() as session:
+        with kb_api.read_session() as session:
             rows = _run_query_command(session, args)
-    except (DriverError, Neo4jError, OSError, ValueError, repo.KbError) as error:
+    except (DriverError, Neo4jError, OSError, ValueError, kb_api.KbError) as error:
         print(error, file=sys.stderr)
         return 1
 

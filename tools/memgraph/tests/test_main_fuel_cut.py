@@ -1,11 +1,11 @@
-import csv
 import tomllib
 import unittest
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-FINDINGS = ROOT / "defs" / "registries" / "JK08A.findings.csv"
 LAYOUT = ROOT / "patches" / "map_switching" / "map-switching-layout.toml"
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
 
@@ -18,8 +18,7 @@ class MainFuelCutVehicleSessionTest(unittest.TestCase):
             int.from_bytes(rom[0x934E + 2 * index : 0x934E + 2 * index + 2], "big")
             for index in range(4)
         ]
-        with FINDINGS.open(newline="", encoding="utf-8") as source:
-            cls.row = {row["addr"]: row for row in csv.DictReader(source)}["0000934e"]
+        cls.row = kb_api.layout_symbols("7mfk", "tbl")["0000934e"]
         with LAYOUT.open("rb") as source:
             cls.family = next(
                 family
@@ -30,13 +29,17 @@ class MainFuelCutVehicleSessionTest(unittest.TestCase):
             cls.result = tomllib.load(source)["main_fuel_cut"]["vehicle_2026_09_21"]
 
     def test_scale_rests_on_the_vehicle_session(self):
-        self.assertEqual(self.row["scale_conf"], "silicon")
+        self.assertEqual(self.row["scale_level"], "silicon")
         self.assertIn(
-            "spec:hardware-results:main_fuel_cut.vehicle_2026_09_21",
-            [token.strip() for token in self.row["scale_evidence"].split(";")],
+            {
+                "kind": "hardware",
+                "supports": "scale",
+                "key": "main_fuel_cut.vehicle_2026_09_21",
+            },
+            self.row["evidence"],
         )
         self.assertEqual(self.result["hardware_status"], "pass")
-        self.assertEqual(self.result["scale_expr"], self.row["scale_expr"])
+        self.assertEqual(self.result["scale_expr"], self.row["scale"])
         self.assertEqual(self.result["fuel_cut_mask"], 0x3F)
 
     def test_session_ran_a_slot_copy_of_the_stock_table(self):

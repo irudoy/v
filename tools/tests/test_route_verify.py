@@ -133,7 +133,6 @@ def test_transitive_import_closures_are_covered_by_each_job():
                 for rel in (
                     "tools/tests",
                     "tools/mapkit/tests",
-                    "tools/maps/tests",
                     "tools/memgraph/tests",
                     "tools/diagnostics/tests",
                     "tools/logs/tests",
@@ -152,14 +151,13 @@ def test_transitive_import_closures_are_covered_by_each_job():
             [
                 "tools/run_checks.py",
                 "tools/romviz/build.py",
-                "tools/romviz/architecture.py",
                 "tools/diagnostic_context.py",
                 "tools/projection_check.py",
-                "tools/memgraph/load_code.py",
-                "tools/memgraph/load_maps.py",
-                "tools/memgraph/load_diagnostic_bindings.py",
                 "tools/memgraph/load_vendor.py",
                 "tools/memgraph/ingest_diagnostics.py",
+                "tools/kb/src/kb/api.py",
+                "tools/kb/src/kb/census_graph.py",
+                "tools/kb/src/kb/_graph_external.py",
                 "tools/kb/src/kb/cli.py",
             ],
             lambda d: d.graph,
@@ -181,6 +179,12 @@ def test_non_python_dependencies_and_docs_routing():
     ).patches_tests
     assert route_verify.route_paths(["patches/hardware-results.toml"]).tools_tests
     assert route_verify.route_paths(["tools/protocols/can_telemetry_wire.py"]).graph
+    for kb_source in ("kb/ram/bfs.toml", "l0/7mfk/funcs.csv"):
+        kb_decision = route_verify.route_paths([kb_source])
+        assert kb_decision.graph, kb_source
+        assert kb_decision.kb_tests, kb_source
+        assert kb_decision.patches_tests, kb_source
+        assert kb_decision.tools_tests, kb_source
     for layer0_path in (
         "tools/romcore/src/romcore/rom.py",
         "tools/protocols/live_tuning_protocol.py",

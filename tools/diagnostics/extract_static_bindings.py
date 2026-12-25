@@ -7,7 +7,7 @@ The extractor joins three exact artifacts:
   the machine-local export directory of the ROM;
 * function-to-RAM references from xrefs.csv of the L0 of the ROM's layout.
 
-The output never feeds load_diagnostic_bindings.py directly. A DID literal can
+The output never feeds kb diagnostic bindings directly. A DID literal can
 be unrelated data, and every RAM address in the same function is only a hint
 until a dispatcher-to-response data-flow trace establishes the path.
 """
@@ -22,8 +22,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from kb import diagnostics_corpus, diagnostics_projection
 from tools import rom_sources
-from tools.memgraph.ingest_diagnostics import collect_projection, load_catalog
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -78,7 +78,7 @@ def request_did(value: object) -> tuple[str, str] | None:
 
 def diagnostic_dids() -> dict[str, list[dict[str, Any]]]:
     """Return source-specific parameter definitions keyed by exact 16-bit DID."""
-    projection = collect_projection(load_catalog())
+    projection = diagnostics_projection.collect_projection(diagnostics_corpus.load_catalog())
     parameter_nodes = {row["id"]: row for row in projection["DiagnosticParameter"]}
     definitions_by_parameter: dict[str, list[dict[str, Any]]] = defaultdict(list)
     claim_by_id = {row["id"]: row for row in projection["ParameterDefinition"]}

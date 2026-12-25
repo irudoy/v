@@ -325,7 +325,7 @@ def _compute_pairs(layout_id: str, root: Path, digest: str) -> tuple[Pair, ...]:
     return tuple(sorted(pairs))
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _literal_pairs(layout_id: str, root: Path, digest: str) -> tuple[Pair, ...]:
     """Every literal pair of a layout, sorted."""
     disk = globals().get("function_pairs") is _DEFAULT_FUNCTION_PAIRS

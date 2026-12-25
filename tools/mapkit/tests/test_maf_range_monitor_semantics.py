@@ -1,25 +1,17 @@
-import csv
 import struct
 import tomllib
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM_PATH = ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin"
-FINDINGS_PATH = ROOT / "defs/registries/JK08A.findings.csv"
-MAPS_PATH = ROOT / "defs/registries/JK08A.maps.csv"
-AXES_PATH = ROOT / "defs/registries/JK08A.axes.csv"
 OVERRIDES_PATH = ROOT / "defs/JK08A.overrides.toml"
-BINDINGS_PATH = ROOT / "defs/registries/JK08A.diagnostic-bindings.csv"
 
 RPM_FACTOR = 0x1236A
 RPM_AXIS = 0x1238A
 FACTOR_A = 0x12AC2
 FACTOR_B = 0x12868
-
-
-def _rows_by_addr(path: Path, key: str) -> dict[str, dict[str, str]]:
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row[key].lower(): row for row in csv.DictReader(source)}
 
 
 def _composite_threshold(
@@ -104,24 +96,22 @@ def test_composite_threshold_model_preserves_bank_weighting() -> None:
 
 
 def test_catalog_and_presentation_reject_fuel_enrichment_semantics() -> None:
-    findings = _rows_by_addr(FINDINGS_PATH, "addr")
-    maps = _rows_by_addr(MAPS_PATH, "table")
-    axes = _rows_by_addr(AXES_PATH, "addr")
+    tbls = kb_api.layout_symbols("7mfk", "tbl")
+    axes = kb_api.layout_symbols("7mfk", "axis")
     overrides = tomllib.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
 
-    for rows in (findings, maps):
-        row = rows["0001236a"]
-        assert row["confidence"] == "code"
-        assert row["role"] == "table"
-        assert "P0101/P010B" in row["semantics"]
-        assert "fuel enrichment" not in row["semantics"].lower()
+    row = tbls["0001236a"]
+    assert row["level"] == "code"
+    assert row["role"] == "table"
+    assert "P0101/P010B" in row["summary"]
+    assert "fuel enrichment" not in row["summary"].lower()
 
     for address in ("00012868", "00012ac2"):
-        assert "P0101/P010B" in findings[address]["semantics"]
+        assert "P0101/P010B" in tbls[address]["summary"]
 
     axis = axes["0001238a"]
-    assert axis["scale_conf"] == "code"
-    assert axis["scale_expr"] == "x*50"
+    assert axis["scale_level"] == "code"
+    assert axis["scale"] == "x*50"
 
     table = overrides["table"]["0001236a"]
     assert table["emit"] is False
@@ -130,8 +120,7 @@ def test_catalog_and_presentation_reject_fuel_enrichment_semantics() -> None:
 
 
 def test_diagnostic_bindings_cover_both_banks_and_all_factors() -> None:
-    with BINDINGS_PATH.open(newline="", encoding="utf-8") as source:
-        rows = {row["id"]: row for row in csv.DictReader(source)}
+    rows = {row["id"]: row for row in kb_api.diagnostic_bindings("7mfk")}
 
     expected = {
         "maf-range-monitor-bank1-p0101": ("0008152a", "P0101"),

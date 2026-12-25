@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter, defaultdict
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from kb import match, names, retirement, store, vocab
 from kb.model import Issue
@@ -18,6 +19,21 @@ VOCABULARY = {
     "access": vocab.TBL_ACCESS,
     "storage": vocab.STORAGE,
 }
+STATIC_DIAGNOSTIC_LEVELS = frozenset({"pattern", "candidate", "code"})
+DIAGNOSTIC_SCOPES = frozenset({"exact-code", "exact-rom"})
+DIAGNOSTIC_KINDS = frozenset(
+    {"runtime_value", "monitor", "monitor_calibration", "calibration_context"}
+)
+DIAGNOSTIC_APPLICABILITIES = frozenset(
+    {
+        "exact_rom",
+        "exact_code",
+        "homologous_community",
+        "homologous_vq35hr",
+        "nissan_family_candidate",
+    }
+)
+DTC_CODE_RE = re.compile(r"^[PBCU][0-9A-F]{4}$")
 
 
 def sources(meaning: Meaning) -> str:
@@ -214,6 +230,54 @@ def _schema_meaning_issues(meaning: Meaning, quantities: tuple[str, ...]) -> lis
     return issues
 
 
+def _diagnostic_binding_issues(
+    binding: Mapping[str, Any],
+    path: str,
+    target_subject: str,
+) -> list[Issue]:
+    issues: list[Issue] = []
+    bid = binding["id"]
+    level = binding.get("level")
+    if level not in STATIC_DIAGNOSTIC_LEVELS:
+        issues.append(Issue("schema", path, target_subject, f"diagnostic {bid} level {level!r}"))
+    scope = binding.get("scope")
+    if scope not in DIAGNOSTIC_SCOPES:
+        issues.append(Issue("schema", path, target_subject, f"diagnostic {bid} scope {scope!r}"))
+    kind = binding.get("kind")
+    if kind not in DIAGNOSTIC_KINDS:
+        issues.append(Issue("schema", path, target_subject, f"diagnostic {bid} kind {kind!r}"))
+    applicability = binding.get("applicability")
+    if applicability not in DIAGNOSTIC_APPLICABILITIES:
+        issues.append(
+            Issue(
+                "schema",
+                path,
+                target_subject,
+                f"diagnostic {bid} applicability {applicability!r}",
+            )
+        )
+    priority = binding.get("priority")
+    if isinstance(priority, bool) or not isinstance(priority, int) or not (0 <= priority <= 100):
+        issues.append(
+            Issue("schema", path, target_subject, f"diagnostic {bid} priority {priority!r}")
+        )
+    if binding.get("label") == "DtcCode":
+        dtc_key = binding.get("key")
+        if not isinstance(dtc_key, str) or not DTC_CODE_RE.fullmatch(dtc_key):
+            issues.append(
+                Issue("schema", path, target_subject, f"diagnostic {bid} DtcCode key {dtc_key!r}")
+            )
+    issues.extend(
+        _evidence_issues(
+            binding.get("evidence", ()),
+            path,
+            f"{target_subject} diagnostic {bid}",
+            check_required=True,
+        )
+    )
+    return issues
+
+
 def _schema_diagnostics_and_links(
     meaning: Meaning,
     path: str,
@@ -221,23 +285,7 @@ def _schema_diagnostics_and_links(
 ) -> list[Issue]:
     issues: list[Issue] = []
     for binding in meaning.tables.get("diagnostic", ()):
-        if binding.get("level") not in (None, *vocab.LEVELS):
-            issues.append(
-                Issue(
-                    "schema",
-                    path,
-                    target_subject,
-                    f"diagnostic {binding['id']} level {binding['level']!r}",
-                )
-            )
-        issues.extend(
-            _evidence_issues(
-                binding.get("evidence", ()),
-                path,
-                f"{target_subject} diagnostic {binding['id']}",
-                check_required=True,
-            )
-        )
+        issues.extend(_diagnostic_binding_issues(binding, path, target_subject))
     for link in meaning.links:
         if link.type not in vocab.LINK_TYPES:
             issues.append(Issue("schema", path, target_subject, f"link type {link.type!r}"))

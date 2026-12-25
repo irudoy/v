@@ -242,7 +242,7 @@ def _build_access_sites(layout: repo.Layout, spaces: Spaces, root: Path) -> Acce
     return _pack_access_sites(by_loc)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _load_access_sites(layout_id: str, root: Path, key: str) -> AccessSitesMap:
     path = root / CACHE / f"{layout_id}.access-sites.pickle"
     cached = repo.load_cache(path, key)

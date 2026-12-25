@@ -6,7 +6,6 @@ from collections import defaultdict
 from typing import TYPE_CHECKING, Any, Protocol
 
 from tools import rom_sources
-from tools.mapkit import definition_projections
 from tools.romviz import graph_atlas, patch_layer
 from tools.romviz.model_address_profiles import _address_profile_objects
 from tools.romviz.model_calibrations import (
@@ -30,6 +29,7 @@ from tools.romviz.model_definitions import (
     _definition_rom,
     _diagnostic_objects,
     _dtc_objects,
+    _kb_diagnostic_objects,
     _published_tables,
     _switch_hex_len,
     _switch_objects,
@@ -119,6 +119,7 @@ __all__ = [
     "_interp_index",
     "_kb_annotations",
     "_kb_calibration_objects",
+    "_kb_diagnostic_objects",
     "_kb_geometry",
     "_kb_meta",
     "_kb_text",
@@ -144,7 +145,6 @@ __all__ = [
     "_validate_objects",
     "build_atlas",
     "build_rom_model",
-    "definition_projections",
     "expand_manifest_values",
     "registered_manifests",
     "registered_roms",
@@ -180,7 +180,7 @@ def _architecture_binding(manifest: Mapping[str, Any], cache: dict[str, Any]) ->
     else:
         try:
             knowledge = graph_atlas.snapshot(ROOT)
-        except graph_atlas.repo.KbError as error:
+        except graph_atlas.KbError as error:
             raise ModelError(f"{context}: {error}") from error
         cache["_knowledge"] = knowledge
     layout = manifest["architecture"]["layout"]
@@ -261,14 +261,21 @@ def _collect_map_layer_objects(
 
 def _collect_auxiliary_objects(
     manifest: Mapping[str, Any],
-    overrides_path: Path | None,
-    overrides: Mapping[str, Any],
+    overrides_bundle: tuple[Path | None, Mapping[str, Any]],
     rom_size: int,
     warnings: list[str],
+    knowledge: graph_atlas.Knowledge | None = None,
 ) -> list[dict[str, Any]]:
+    overrides_path, overrides = overrides_bundle
     objects: list[dict[str, Any]] = []
     if "diagnostic_bindings" in manifest:
         objects.extend(_diagnostic_objects(manifest, rom_size))
+    elif knowledge is not None:
+        kb_diags = _kb_diagnostic_objects(knowledge, manifest["rom"], rom_size)
+        if kb_diags:
+            objects.extend(kb_diags)
+        else:
+            warnings.append("Diagnostic bindings are not declared for this ROM.")
     else:
         warnings.append("Diagnostic bindings are not declared for this ROM.")
     if "dtc" in manifest:
@@ -339,7 +346,9 @@ def build_rom_model(
         objects.extend(calibrations)
 
     objects.extend(
-        _collect_auxiliary_objects(manifest, overrides_path, overrides, rom_size, warnings)
+        _collect_auxiliary_objects(
+            manifest, (overrides_path, overrides), rom_size, warnings, knowledge
+        )
     )
     family = _family(manifest["rom"])
     objects.extend(_patch_objects(manifest, rom_size, warnings, family))

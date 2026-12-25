@@ -1,12 +1,10 @@
-import csv
 import unittest
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-FUNCS = ROOT / "defs" / "registries" / "JK08A.funcs.csv"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
-BINDINGS = ROOT / "defs" / "registries" / "JK08A.diagnostic-bindings.csv"
 
 HANDLER = 0x34194
 LID_BITMAP_POINTER = 0x22E30
@@ -149,16 +147,20 @@ def gbr_byte(opcode, base):
     return base + (opcode & 0xFF)
 
 
+def has_evidence(symbol, kind, **expected):
+    return any(
+        item.get("kind") == kind and all(item.get(k) == v for k, v in expected.items())
+        for item in symbol["evidence"]
+    )
+
+
 class WorkSupportAdjustmentTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        with FUNCS.open(newline="", encoding="utf-8") as source:
-            cls.funcs = {row["addr"]: row for row in csv.DictReader(source)}
-        with VARS.open(newline="", encoding="utf-8") as source:
-            cls.vars = {row["addr"]: row for row in csv.DictReader(source)}
-        with BINDINGS.open(newline="", encoding="utf-8") as source:
-            cls.bindings = {row["id"]: row for row in csv.DictReader(source)}
+        cls.funcs = kb_api.layout_symbols("7mfk", "fn")
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
+        cls.bindings = {row["id"]: row for row in kb_api.diagnostic_bindings("7mfk")}
 
     def assert_ops(self, expected):
         for address, opcode in expected:
@@ -922,8 +924,8 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         timing = self.bindings["ignition-timing-adjustment-did-112d"]
         idle = self.bindings["idle-speed-adjustment-did-112e"]
         self.assertEqual((timing["firmware_addr"], idle["firmware_addr"]), ("ffff564c", "ffff5690"))
-        self.assertIn("rom_const:00022760=ffff564c", timing["evidence"])
-        self.assertIn("rom_const:00022764=ffff5690", idle["evidence"])
+        self.assertTrue(has_evidence(timing, "rom-bytes", at="7mfk:00022760", value="ffff564c"))
+        self.assertTrue(has_evidence(idle, "rom-bytes", at="7mfk:00022764", value="ffff5690"))
         self.assertEqual(
             timing["source_claim_id"], "ecudocs-p32m-997c5a9:data:cid-112dh-crrctd-ign-tim-f2c3d2db"
         )
@@ -939,20 +941,24 @@ class WorkSupportAdjustmentTest(unittest.TestCase):
         for addr, role in NEW_FUNCTIONS.items():
             with self.subTest(addr=addr):
                 self.assertEqual(self.funcs[addr]["role"], role)
-                self.assertEqual(self.funcs[addr]["confidence"], "code")
+                self.assertEqual(self.funcs[addr]["level"], "code")
         for addr in NEW_REGISTERS:
             with self.subTest(addr=addr):
-                self.assertEqual(self.vars[addr]["confidence"], "code")
-        self.assertIn("TARGET IGN TIM ADJ", self.funcs["0004aad0"]["semantics"])
-        self.assertIn("TARGET IGN TIM ADJ", self.vars["ffff564c"]["semantics"])
-        self.assertIn("TARGET IDLE RPM ADJ", self.vars["ffff56f6"]["semantics"])
-        self.assertIn("DID 0x112d", self.vars["ffff564c"]["semantics"])
-        self.assertIn("DID 0x112e", self.vars["ffff5690"]["semantics"])
-        self.assertIn("rom_const:00022760=ffff564c", self.vars["ffff564c"]["evidence"])
-        self.assertIn("rom_const:00022764=ffff5690", self.vars["ffff5690"]["evidence"])
+                self.assertEqual(self.vars[addr]["level"], "code")
+        self.assertIn("TARGET IGN TIM ADJ", self.funcs["0004aad0"]["summary"])
+        self.assertIn("TARGET IGN TIM ADJ", self.vars["ffff564c"]["summary"])
+        self.assertIn("TARGET IDLE RPM ADJ", self.vars["ffff56f6"]["summary"])
+        self.assertIn("DID 0x112d", self.vars["ffff564c"]["summary"])
+        self.assertIn("DID 0x112e", self.vars["ffff5690"]["summary"])
+        self.assertTrue(
+            has_evidence(self.vars["ffff564c"], "rom-bytes", at="7mfk:00022760", value="ffff564c")
+        )
+        self.assertTrue(
+            has_evidence(self.vars["ffff5690"], "rom-bytes", at="7mfk:00022764", value="ffff5690")
+        )
         self.assertIn(
             "SID 0x3b selects FUN_00034194 through entry 0x2fb0c",
-            self.funcs["0002f928"]["semantics"],
+            self.funcs["0002f928"]["summary"],
         )
 
     def test_published_lid_table(self):

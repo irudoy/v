@@ -42,7 +42,6 @@ consumers = [
     "tools/census_homology.py",
     "tools/rom_correspondence.py",
     "tools/rom_sources.py",
-    "tools/memgraph/load_maps.py",
     "tools/romviz/model.py",
     "tools/kb/src/kb/l0.py",
     "tools/kb/src/kb/match.py",
@@ -51,13 +50,6 @@ consumers = [
     "tools/memgraph/tests/",
     "tools/tests/test_rom_correspondence.py",
 ]
-read = "guarded"
-
-[[projection]]
-path = "defs/registries/JK08A-*.interp-correspondence.csv"
-generator = "kb.adapters.interp:correspondences"
-inputs = ["kb/fn/", "tools/kb/src/kb/adapters/interp.py"]
-consumers = ["tools/rom_correspondence.py", "tools/tests/test_rom_correspondence.py"]
 read = "guarded"
 
 [[projection]]
@@ -124,7 +116,6 @@ consumers = [
     "tools/mapkit/definition_targets.py",
     "tools/mapkit/definition_model.py",
     "tools/mapkit/validate_map_switching.py",
-    "tools/maps/build_tracker.py",
     "tools/romviz/model.py",
     "tools/census_homology.py",
     "tools/mapkit/tests/",
@@ -144,7 +135,6 @@ consumers = [
     "tools/mapkit/definition_targets.py",
     "tools/mapkit/definition_model.py",
     "tools/mapkit/validate_map_switching.py",
-    "tools/maps/build_tracker.py",
     "tools/romviz/model.py",
     "tools/mapkit/tests/",
 ]
@@ -297,18 +287,22 @@ consumers = ["GitHub"]
 read = "open"
 
 [[projection]]
-path = "defs/registries/JK08A.{funcs,vars,findings,axes,dtc,diagnostic-bindings}.csv"
-generator = "kb.ledger_projection:registries"
+path = "defs/registries/JK08A.dtc.csv"
+generator = "kb.ledger_projection:dtc"
 inputs = [
-    "kb/fn/", "kb/ram/", "kb/reg/", "kb/tbl/", "kb/axis/", "kb/dtc/", "kb/const/",
-    "kb/names.csv", "l0/7mfk/", "rom-images/roms.csv", "rom-images/homology.toml",
-    "tools/kb/src/kb/ledger_projection.py", "tools/kb/src/kb/adapters/ledgers.py",
-    "tools/kb/src/kb/store.py", "tools/kb/src/kb/match.py",
-    "tools/kb/src/kb/l0_store.py", "tools/kb/src/kb/sh2.py",
+    "kb/dtc/",
+    "l0/7mfk/",
+    "rom-images/roms.csv",
+    "rom-images/homology.toml",
+    "tools/kb/src/kb/ledger_projection.py",
+    "tools/kb/src/kb/adapters/ledgers.py",
+    "tools/kb/src/kb/store.py",
 ]
 consumers = [
-    "tools/mapkit/", "tools/maps/build_tracker.py", "tools/romviz/", "tools/memgraph/",
-    "tools/diagnostics/", "tools/kb/tests/",
+    "tools/mapkit/",
+    "tools/romviz/",
+    "tools/single_source.py",
+    "tools/kb/tests/",
 ]
 read = "guarded"
 
@@ -319,25 +313,14 @@ inputs = [
     "kb/fn/", "kb/names.csv", "tools/kb/src/kb/ledger_projection.py",
     "tools/kb/src/kb/adapters/curated.py",
 ]
-consumers = ["tools/ghidra/RenameFuncs.java", "tools/rom_sources.py", "tools/memgraph/", "tools/romviz/"]
+consumers = ["tools/ghidra/RenameFuncs.java", "tools/rom_sources.py", "tools/romviz/"]
 read = "guarded"
 
 [[projection]]
 path = "tools/ghidra/symbols/1nd.csv"
 generator = "kb.adapters.curated:registry"
 inputs = ["kb/fn/", "tools/kb/src/kb/adapters/curated.py", "tools/kb/src/kb/store.py"]
-consumers = ["tools/ghidra/RenameFuncs.java", "tools/rom_sources.py", "tools/memgraph/", "tools/romviz/"]
-read = "guarded"
-
-[[projection]]
-path = "defs/registries/JK08A.architecture.toml"
-generator = "kb.architecture_projection:registry"
-inputs = [
-    "kb/stage/", "kb/block/", "kb/endpoint/", "kb/chain/",
-    "kb/fn/", "kb/ram/", "kb/reg/", "kb/tbl/", "kb/axis/", "kb/const/",
-    "tools/kb/src/kb/architecture_projection.py", "tools/kb/src/kb/adapters/architecture.py",
-]
-consumers = ["tools/romviz/", "tools/kb/tests/"]
+consumers = ["tools/ghidra/RenameFuncs.java", "tools/rom_sources.py", "tools/romviz/"]
 read = "guarded"
 
 [[projection]]
@@ -351,26 +334,6 @@ consumers = [
     "tools/single_source.py",
     "tools/mapkit/tests/test_dtc_projection.py",
 ]
-read = "open"
-
-[[projection]]
-path = "defs/registries/JK08A.maps.csv"
-generator = "uv run python -m tools.maps.build_tracker all"
-check = ["uv", "run", "python", "-m", "tools.maps.build_tracker", "all", "--check"]
-inputs = [
-    "kb/",
-    "l0/",
-    "tools/memgraph/",
-    "tools/kb/src/kb/",
-    "tools/diagnostic_context.py",
-    "tools/projection_check.py",
-    "rom-images/",
-    "defs/registries/JK08A.{findings,axes,interp,funcs,diagnostic-bindings}.csv",
-    "defs/rom-identities.toml",
-    "defs/definition-projections.toml",
-    "tools/maps/build_tracker.py",
-]
-consumers = ["tools/romviz/model.py", "tools/mapkit/tests/"]
 read = "open"
 
 [[projection]]
@@ -435,7 +398,7 @@ path = "refs/vendor/catalog.csv"
 generator = "uv run python -m tools.vendor.build_catalog"
 check = ["uv", "run", "python", "-m", "tools.vendor.build_catalog", "--check"]
 inputs = ["refs/vendor/{proecu,uprev}-maps.csv", "tools/vendor/build_catalog.py"]
-consumers = ["tools/memgraph/load_vendor.py"]
+consumers = ["tools/kb/src/kb/vendor_graph.py", "tools/memgraph/load_vendor.py"]
 read = "open"
 
 [[projection]]
@@ -626,8 +589,9 @@ inputs = [
     "refs/diagnostics/nissan-esm-2007-g35-sedan/source_pack.toml",
     "tools/diagnostics/extract_esm.py",
     "tools/diagnostics/catalog.py",
+    "tools/kb/src/kb/diagnostics_io.py",
 ]
-consumers = ["tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
+consumers = ["tools/kb/src/kb/diagnostics_graph.py", "tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
 read = "open"
 
 [[projection]]
@@ -639,8 +603,9 @@ inputs = [
     "refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml",
     "tools/diagnostics/extract_esm.py",
     "tools/diagnostics/catalog.py",
+    "tools/kb/src/kb/diagnostics_io.py",
 ]
-consumers = ["tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
+consumers = ["tools/kb/src/kb/diagnostics_graph.py", "tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
 read = "open"
 
 [[projection]]
@@ -652,10 +617,11 @@ inputs = [
     "rom-images/",
     "tools/diagnostics/extract_rom_dtc.py",
     "tools/diagnostics/catalog.py",
+    "tools/kb/src/kb/diagnostics_io.py",
     "tools/diagnostics/check_projection.py",
     "tools/projection_check.py",
 ]
-consumers = ["tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
+consumers = ["tools/kb/src/kb/diagnostics_graph.py", "tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
 read = "open"
 
 [[projection]]
@@ -667,10 +633,11 @@ inputs = [
     "refs/diagnostics/public/370z-can-logger/source_pack.toml",
     "tools/diagnostics/import_370z_logger.py",
     "tools/diagnostics/catalog.py",
+    "tools/kb/src/kb/diagnostics_io.py",
     "tools/diagnostics/check_projection.py",
     "tools/projection_check.py",
 ]
-consumers = ["tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
+consumers = ["tools/kb/src/kb/diagnostics_graph.py", "tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
 read = "open"
 
 [[projection]]
@@ -681,10 +648,11 @@ inputs = [
     "refs/diagnostics/public/obd2tools/source_pack.toml",
     "tools/diagnostics/import_obd2tools.py",
     "tools/diagnostics/catalog.py",
+    "tools/kb/src/kb/diagnostics_io.py",
     "tools/diagnostics/check_projection.py",
     "tools/projection_check.py",
 ]
-consumers = ["tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
+consumers = ["tools/kb/src/kb/diagnostics_graph.py", "tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
 read = "open"
 
 [[projection]]
@@ -696,10 +664,11 @@ inputs = [
     "refs/diagnostics/public/ecudocs-p32m/source_pack.toml",
     "tools/diagnostics/import_ecudocs.py",
     "tools/diagnostics/catalog.py",
+    "tools/kb/src/kb/diagnostics_io.py",
     "tools/diagnostics/check_projection.py",
     "tools/projection_check.py",
 ]
-consumers = ["tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
+consumers = ["tools/kb/src/kb/diagnostics_graph.py", "tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
 read = "open"
 
 [[projection]]
@@ -711,10 +680,11 @@ inputs = [
     "refs/diagnostics/public/nissan-datatable/source_pack.toml",
     "tools/diagnostics/import_nissan_datatable.py",
     "tools/diagnostics/catalog.py",
+    "tools/kb/src/kb/diagnostics_io.py",
     "tools/diagnostics/check_projection.py",
     "tools/projection_check.py",
 ]
-consumers = ["tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
+consumers = ["tools/kb/src/kb/diagnostics_graph.py", "tools/memgraph/ingest_diagnostics.py", "tools/diagnostics/tests/"]
 read = "open"
 
 [[projection]]
@@ -749,7 +719,7 @@ inputs = [
     "defs/registries/*.dtc.csv",
     "defs/registries/vq37-native-tables.toml",
     "defs/registries/vq37-native-fuel-cut.toml",
-    "defs/registries/JK08A.{findings,axes,funcs,vars,interp,diagnostic-bindings}.csv",
+    "defs/registries/JK08A.interp.csv",
     "patches/map_switching/map-switching-layout.toml",
     "patches/launch_control/launch-control-layout.toml",
     "patches/rotational_idle/rotational-idle-layout.toml",

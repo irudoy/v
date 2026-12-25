@@ -424,7 +424,7 @@ def _build_bundle(layout_id: str, root: Path) -> _Bundle:
     return _compact_sets(refs_all), _compact_sets(refs_eff), tuple(sorted(link_set))
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _bundle(layout_id: str, root: Path | str = repo.ROOT) -> _Bundle:
     root_path = Path(root)
     layout = repo.layout(layout_id, root_path)
@@ -454,7 +454,7 @@ def _bundle(layout_id: str, root: Path | str = repo.ROOT) -> _Bundle:
         return found
 
 
-@lru_cache(maxsize=32)
+@lru_cache(maxsize=12)
 def _references(layout_id: str, root: Path | str, effective: bool) -> _IntSetMap:  # noqa: FBT001
     refs_all, refs_eff, _ = _bundle(layout_id, root)
     return _IntSetMap(refs_eff if effective else refs_all)
@@ -486,7 +486,7 @@ def _clear_references() -> None:
 references = _BundleCache(_references_fn, _clear_references, _references.cache_info)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _referenced(layout_id: str, root: Path | str) -> frozenset[int]:
     return frozenset(address for found in references(layout_id, root).values() for address in found)
 
@@ -504,7 +504,7 @@ def _clear_referenced() -> None:
 referenced = _BundleCache(_referenced_fn, _clear_referenced, _referenced.cache_info)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _bodies(layout_id: str, root: Path | str) -> dict[int, tuple[int, ...]]:
     root_path = Path(root)
     if not repo.has_l0(repo.layout(layout_id, root_path)):
@@ -548,7 +548,7 @@ def _clear_bodies() -> None:
 bodies = _BundleCache(_bodies_fn, _clear_bodies, _bodies.cache_info)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _owners(layout_id: str, root: Path | str) -> _IntSetMap:
     found: dict[int, int | tuple[int, ...]] = {}
     for func, addresses in bodies(layout_id, root).items():
@@ -577,7 +577,7 @@ def _clear_owners() -> None:
 owners = _BundleCache(_owners_fn, _clear_owners, _owners.cache_info)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _linkers(layout_id: str, root: Path | str) -> tuple[tuple[int, int], ...]:
     _, _, found = _bundle(layout_id, root)
     return found

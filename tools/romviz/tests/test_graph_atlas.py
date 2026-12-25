@@ -926,3 +926,73 @@ def test_sibling_image_inherits_layout_census_while_preserving_own_entries():
     assert knowledge.census_related("JK08A", "tbl", 0x5800) == frozenset()
     assert knowledge.census_entry("UNKNOWN", "tbl", 0x5000) is None
     assert knowledge.census_related("UNKNOWN", "tbl", 0x5800) == frozenset()
+
+
+def test_kb_diagnostic_objects_build_from_knowledge_snapshot():
+    rows = fixture_rows()
+    rows["diagnostic_bindings"] = [
+        {
+            "rom": "JK08A",
+            "id": "b-2",
+            "firmware_addr": "ffff11f4",
+            "diagnostic_label": "DID 0x1201",
+            "kind": "runtime_value",
+            "confidence": "code",
+            "note": "RPM word.",
+            "src": ["kb/ram/rpm.toml"],
+        },
+        {
+            "rom": "JK08A",
+            "id": "b-1",
+            "firmware_addr": "ffff11f4",
+            "diagnostic_label": "Engine Speed",
+            "kind": "runtime_value",
+            "confidence": "silicon",
+            "note": "",
+            "src": ["kb/ram/rpm.toml", "kb/ram/rpm_extra.toml"],
+        },
+        {
+            "rom": "JK08A",
+            "id": "b-0",
+            "firmware_addr": "ffff11f4",
+            "diagnostic_label": "Engine Speed",
+            "kind": "runtime_value",
+            "confidence": "code",
+            "note": "",
+            "src": [],
+        },
+        {
+            "rom": "JK00A",
+            "id": "other",
+            "firmware_addr": "ffff11f4",
+            "diagnostic_label": "Other",
+            "kind": "runtime_value",
+            "confidence": "code",
+            "note": "",
+            "src": "kb/ram/other.toml",
+        },
+        {
+            "rom": "JK08A",
+            "id": "oob",
+            "firmware_addr": "ffffffff",
+            "diagnostic_label": "Out of ROM",
+            "kind": "runtime_value",
+            "confidence": "code",
+            "note": "",
+            "src": "kb/ram/oob.toml",
+        },
+    ]
+    knowledge = graph_atlas.Knowledge(rows)
+    found = model._kb_diagnostic_objects(knowledge, "JK08A", 0xFFFF8000)
+    assert len(found) == 1
+    obj = found[0]
+    assert obj["id"] == "diagnostic-binding:ffff11f4"
+    assert obj["layer"] == "diagnostics"
+    assert obj["kind"] == "diagnostic-binding"
+    assert obj["label"] == "3 diagnostic bindings"
+    assert obj["description"] == "DID 0x1201; Engine Speed"
+    assert obj["confidence"] == "code, silicon"
+    assert obj["note"] == "RPM word."
+    assert obj["source"] == "kb graph; kb/ram/rpm.toml; kb/ram/rpm_extra.toml"
+    assert obj["exactExtent"] is False
+    assert model._kb_diagnostic_objects(knowledge, "UNKNOWN", 0xFFFF8000) == []

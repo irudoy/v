@@ -3,7 +3,7 @@
 Memgraph is a reproducible query index over tracked firmware, annotation, and
 diagnostic evidence. It is not a handwritten authority. A complete ingest may
 replace graph-owned nodes and relationships; durable claims must therefore live
-in the source CSV, TOML, assembly, or specifications referenced by the loaders.
+in `kb/` entity files, tracked registries, assembly, or narrow specifications.
 
 ## Service
 
@@ -36,17 +36,16 @@ bind mount. Do not edit or replace this directory during normal ingestion.
 
 | Layer | Tracked inputs | Loader owner |
 |---|---|---|
-| Firmware structure | `funcs.csv`, `calls.csv`, and `xrefs.csv` of `l0/<layout>/`, and curated function names in `tools/ghidra/symbols/<layout>.csv` | `kb` compiler (`kb sync`) |
-| Map structure and measured values | Resolver censuses of the L0, ROM registry, interpolation registry, findings, and axis facts | `load_maps.py` |
-| Reviewed firmware claims | `defs/registries/<source>.funcs.csv`, `vars.csv`, `findings.csv`, `axes.csv`, and inheritance model | `load_code.py` |
-| Diagnostic bindings | `defs/registries/<source>.diagnostic-bindings.csv` | `load_diagnostic_bindings.py` |
-| Global diagnostic corpus | `refs/diagnostics/` projections and source manifests | `ingest_diagnostics.py` |
-| Vendor vocabulary | `refs/vendor/` projections | `load_vendor.py` |
+| Firmware structure (L0) | `l0/<layout>/` normalized exports (`funcs.csv`, `calls.csv`, `xrefs.csv`, `function_ranges.csv`) | `kb` compiler (`kb sync`) |
+| Census maps, axes, and interpolators | `kb/` `[interp]` / manual `tbl` entries, `l0/<layout>/accessors.<kernel>.csv`, and stock ROM images | `kb.census_graph` (`kb sync`) |
+| Meanings, symbols, links, architecture | `kb/` entity files, `rom-images/homology.toml`, `rom-images/roms.csv` | `kb` compiler (`kb sync`) |
+| Native diagnostic bindings | `[[diagnostic]]` tables on `kb/` meanings | `kb._graph_external` (`kb sync`) |
+| Global diagnostic corpus | `refs/diagnostics/` projections and source manifests | `kb.diagnostics_graph` (`kb sync`; CLI wrapper `ingest_diagnostics.py`) |
+| Vendor vocabulary | `refs/vendor/` projections | `kb.vendor_graph` (`kb sync`; CLI wrapper `load_vendor.py`) |
 
-`tools/rom_sources.py` resolves the target ROM, canonical annotation source,
-exact image hashes, code-equality ranges, the layout whose L0 holds the ROM's
-code, and the curated function names of that layout. A function without a
-curated name is `FUN_<addr>` in the graph.
+`tools/rom_sources.py` resolves exact-code ROM inheritance, image hashes,
+code-equality ranges, the layout whose L0 holds a ROM's code, and curated
+function names.
 
 ## Diagnostic corpus
 
@@ -56,86 +55,22 @@ Validate all tracked diagnostic source packs without changing the graph:
 uv run python -m tools.memgraph.ingest_diagnostics --dry-run
 ```
 
-`uv run kb sync` replaces and audits the diagnostic scope before rebuilding
-dependent firmware bindings. The source-preserving extraction and query contract is
-in `../diagnostics/README.md`.
-
-## ROM ingestion
-
-Preflight one ROM without graph writes:
-
-```bash
-uv run python -m tools.memgraph.ingest JK08A --strict --dry-run
-```
-
-`uv run kb sync` builds the diagnostic corpus, then each catalog ROM in the fixed
-owner order, followed by the vendor vocabulary:
-
-```text
-kb L0 & native compiler
-  -> load_maps.py
-  -> load_code.py
-  -> load_diagnostic_bindings.py
-  -> provenance_report.py audit
-```
-
-The read-only ROM preflight validates headers, foreign keys, addresses, ROM identity, inherited
-code ranges, map geometry, diagnostic bindings, and claim dependencies before
-the first graph write. Preflight first holds the L0 of the ROM's layout to its
-manifest, the Ghidra pin, and the image catalog. `--l0-dir` reads another
-directory in the L0 format, such as a staged export, without that check.
-
-The compiler supplies one driver under the primary writer lock to every retained
-layer algorithm. Owned annotation and interpolation CSVs are private temporary
-views of its current model; the generated working-tree copies are not inputs.
-An absent manual catalog contributes no reviewed claims. Firmware structure and
-measurements still come from the declared L0 and exact image. The fingerprint
-covers the layer code, diagnostic corpus, external vocabularies, inheritance
-registry, and their owned knowledge sources. The compiler
-publishes Meta after all layers pass and the input fingerprint still matches.
-A failed layer leaves Meta absent, so isolated readers refuse the partial graph.
-Exact-input `CompatibilityState` records retain completed independent groups
-across a failed sync or a change to the common compiler fingerprint. Each ROM's
-coupled layer sequence reloads as a unit. Corpus replacement invalidates all dependent ROM records before its
-builder removes diagnostic bindings. A record is written only after the whole
-group passes a second input check. Builders consume private, read-only copies
-of captured bytes; restoration of a temporarily modified working file cannot
-change those inputs. The complete census filename inventory is captured so
-unexpected files retain the map builder's refusal. `kb sync --full`
-reconstructs every group.
-Separate loader commands refuse writes and direct callers to `kb sync`.
-Exact-code siblings within an L0 layout (such as `JK00A`, `JK03A`, `JK03B` under
-`7mfk` -> `JK08A`, `1ND3B` and `JU66B` under `1nd` -> `1ND0A`, and `1NH1C` and
-`1UV1B` under `1nh0c` -> `1NH0C`) share the canonical layout image's `:Func` and
-`:Reg` code graph via `(:Rom)-[:CODE_FROM]->(:Rom)` instead of duplicating call
-and register graphs, while retaining their own ROM-measured `:Map`, `:Axis`,
-`:Interp`, and `:DiagnosticBinding` layers. When a canonical ROM's cohort
-reloads, its exact-code siblings automatically reload their dependent layers.
-
-## Provenance audit
-
-The tracked source columns declare claim-specific evidence. Effective
-confidence is computed from these claims and their `RESTS_ON` dependencies; it
-is not written back as a second authority.
-
-```bash
-uv run python -m tools.memgraph.provenance_report audit JK08A --strict
-uv run python -m tools.memgraph.provenance_report weakest JK08A Func 00021ce0 confidence
-uv run python -m tools.memgraph.provenance_report impact JK08A Map 0001495a structural
-```
-
-The first command checks the complete stored projection against tracked
-sources. The other commands explain one weakest dependency path or reverse
-impact set. The schema and confidence rules are specified in
-`../map-analysis-pipeline.md`.
+`uv run kb sync` refreshes the diagnostic corpus, native `:Kb:DiagnosticBinding`
+nodes, and vendor vocabulary under the primary writer lock, tracking exact input
+digests on `:Kb:LayerState` so unchanged external layers skip reload during
+incremental syncs. `uv run kb sync --full` reconstructs every layer from scratch.
+The source-preserving extraction and query contract is in
+`../diagnostics/README.md`.
 
 ## Read-only agent access
 
-The `kb` MCP server checks freshness before answering queries. Tracked definition,
-diagnostic, map-tracker, and provenance readers use `kb.reader.session`, which
-holds the primary lock, checks the fingerprint, rejects mutation clauses and
-write procedures, and rolls back its read transaction. Schema discovery requires the compose option
-`--schema-info-enabled=true`, which is already set.
+The `kb` MCP server checks freshness before answering queries. Downstream
+consumers (`tools/mapkit/`, `tools/romviz/`, `tools/diagnostics/`,
+`tools/diagnostic_context.py`) read the graph through `kb.api` (`kb.api.read_session`,
+`kb.api.calibration_facts`, `kb.api.atlas_snapshot`, `kb.api.map_diagnostic_bindings`),
+which holds the primary lock, checks the fingerprint, rejects mutation clauses
+and write procedures, and rolls back its read transaction. Schema discovery
+requires the compose option `--schema-info-enabled=true`, which is already set.
 
 Queries intended for repeatable review belong in `queries.cypher` or
 `diagnostics_queries.cypher`. Ad hoc read-only queries may inspect the same
@@ -177,11 +112,8 @@ stable container restart count before running any loader.
 
 ## Tests
 
-Memgraph unit tests do not require a running database:
+Memgraph domain and loader tests do not require a running database:
 
 ```bash
 uv run pytest -q tools/memgraph/tests
 ```
-
-Graph-dependent verification is the dry-run preflight plus the strict
-provenance audit against the currently running projection.

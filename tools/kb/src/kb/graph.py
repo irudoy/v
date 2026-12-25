@@ -1,12 +1,17 @@
 """The graph of the model (tools/kb/SPEC.md, sections 9 and 10).
 
 `sync` compiles the inputs and loads the instance of the working tree. Every
-node the compiler writes carries the label `Kb`, and the loader deletes and
-replaces only `Kb` elements, so the graph of the legacy loaders stays intact.
+node the compiler writes carries the label `Kb`, including native L0 structure,
+census map/axis/interpolator characterization, compiled claims, and diagnostic
+bindings. The diagnostic corpus and vendor vocabulary are refreshed directly by
+their tracked loaders under the same writer lock.
 
 - The L0 part of a layout, its functions, calls, locations, and accesses,
   reloads when its L0 files, its images, the address spaces of its MCU, or the
   modules that build its rows change.
+- The census part of a layout (`:Kb:CensusInterp`, `:Kb:CensusMap`,
+  `:Kb:CensusAxis`) reloads when its accessor censuses, characterized images,
+  or interpolation/manual table declarations change.
 - The claim part, the meanings and symbols with their links, statuses, and
   citations, reloads as a whole when the fingerprint changes.
 - `AT` joins symbols to the L0 nodes at their addresses, and the loader
@@ -19,6 +24,7 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Mapping
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Self, cast
 
@@ -27,8 +33,8 @@ from neo4j.exceptions import DriverError
 
 import kb
 from kb import (
-    compatibility,
-    compatibility_state,
+    _graph_external,
+    census_graph,
     compile,  # noqa: A004
     fingerprint,
     instance,
@@ -81,12 +87,6 @@ if TYPE_CHECKING:
     class _MetaGraph(Protocol):
         def run(self, query: str, /) -> Sequence[object]: ...
 
-    class _CompatGraphLike(Protocol):
-        driver: object
-
-        def run(self, query: str, **params: object) -> list[dict[str, object]]: ...
-        def drain(self, match: str) -> int: ...
-
 
 BATCH = 5000
 LABELS = (
@@ -102,7 +102,11 @@ LABELS = (
     "Function",
     "Location",
     "Candidate",
-    compatibility_state.LABEL,
+    "CensusInterp",
+    "CensusMap",
+    "CensusAxis",
+    "DiagnosticBinding",
+    _graph_external.STATE_LABEL,
 )
 INDEXES = (
     ("Symbol", ("layout", "address")),
@@ -112,6 +116,15 @@ INDEXES = (
     ("Function", ("layout", "address")),
     ("Function", ("layout",)),
     ("Location", ("layout",)),
+    ("CensusInterp", ("layout",)),
+    ("CensusMap", ("rom", "addr")),
+    ("CensusMap", ("rom",)),
+    ("CensusMap", ("layout",)),
+    ("CensusAxis", ("rom", "addr")),
+    ("CensusAxis", ("rom",)),
+    ("CensusAxis", ("layout",)),
+    ("DiagnosticBinding", ("rom",)),
+    ("DiagnosticBinding", ("layout",)),
 )
 CLAIM_LABELS = ("Meaning", "Symbol", "Entity", "Step", "Retired")
 # Modules whose change reloads the L0 part of every layout.
@@ -283,14 +296,21 @@ def l0_part(
     return fingerprint.digest([("files", files), ("spaces", bounds)])
 
 
-def _load_structure(graph: Graph, model: Model, root: Path) -> dict[str, object]:
+def _load_structure(
+    graph: Graph, model: Model, root: Path
+) -> tuple[dict[str, object], dict[str, object]]:
     nodes, structure_links = structure_rows(model, root)
-    loaded = {
-        str(row["key"]): row["loaded"]
-        for row in graph.run("MATCH (l:Kb:Layout) RETURN l.key AS key, l.loaded AS loaded")
-    }
+    state_rows = graph.run(
+        "MATCH (l:Kb:Layout) RETURN l.key AS key, l.loaded AS loaded, "
+        "l.census_loaded AS census_loaded"
+    )
+    loaded = {str(row["key"]): row["loaded"] for row in state_rows}
+    census_loaded = {str(row["key"]): row.get("census_loaded") for row in state_rows}
     for layout in sorted(set(loaded) - set(model.layouts)):
-        graph.drain(f"MATCH (n:Kb) WHERE (n:Function OR n:Location) AND n.layout = '{layout}'")
+        graph.drain(
+            "MATCH (n:Kb) WHERE (n:Function OR n:Location OR n:CensusInterp "
+            f"OR n:CensusMap OR n:CensusAxis) AND n.layout = '{layout}'"
+        )
     for label in ("Family", "Image", "Layout"):
         graph.run(
             f"MATCH (n:Kb:{label}) WHERE NOT n.key IN $keys DETACH DELETE n",
@@ -309,7 +329,7 @@ def _load_structure(graph: Graph, model: Model, root: Path) -> dict[str, object]
             if (kind_a, kind_b) == (left, right)
         ]
         _create_links(graph, "IN", left, right, rows)
-    return loaded
+    return loaded, census_loaded
 
 
 def _mapping_rows(value: object) -> list[dict[str, object]]:
@@ -324,6 +344,78 @@ def _outside_counts(value: object) -> dict[str, int]:
     return {str(k): v for k, v in value.items() if isinstance(v, int) and not isinstance(v, bool)}
 
 
+def _clear_layout_census(graph: Graph, layout_id: str) -> None:
+    graph.run("MATCH (l:Kb:Layout {key: $key}) SET l.census_loaded = null", key=layout_id)
+    for label in ("CensusMap", "CensusAxis", "CensusInterp"):
+        graph.drain(f"MATCH (n:Kb:{label}) WHERE n.layout = '{layout_id}'")
+
+
+@dataclass(frozen=True)
+class _CensusSync:
+    model: Model
+    fp: Fingerprint
+    root: Path
+    full: bool
+    reloaded_l0: set[str]
+    advance: Callable[[str], None]
+
+
+def _load_census_layouts(
+    graph: Graph,
+    sync: _CensusSync,
+    census_loaded: Mapping[str, object],
+    summary: Summary,
+) -> bool:
+    changed = False
+    for layout in sync.model.layouts.values():
+        if not repo.has_l0(layout):
+            if census_loaded.get(layout.id) is not None:
+                _clear_layout_census(graph, layout.id)
+                changed = True
+            continue
+        digest = census_graph.census_digest(sync.fp, sync.model, layout, sync.root)
+        if digest is None:
+            if census_loaded.get(layout.id) is not None:
+                _clear_layout_census(graph, layout.id)
+                changed = True
+            continue
+        if (
+            not sync.full
+            and layout.id not in sync.reloaded_l0
+            and census_loaded.get(layout.id) == digest
+        ):
+            continue
+        sync.advance(f"census {layout.id}")
+        started = time.monotonic()
+        _clear_layout_census(graph, layout.id)
+        rows = census_graph.build_layout_rows(sync.model, layout, sync.root)
+        if rows is None:
+            continue
+        counts = {
+            "interps": _create_nodes(graph, "CensusInterp", rows.interps),
+            "kernels": _create_links(
+                graph, "CENSUS_KERNEL", "CensusInterp", "CensusInterp", rows.kernels
+            ),
+            "maps": _create_nodes(graph, "CensusMap", rows.maps),
+            "axes": _create_nodes(graph, "CensusAxis", rows.axes),
+            "via": _create_links(graph, "CENSUS_VIA", "CensusMap", "CensusInterp", rows.via),
+            "axis_x": _create_links(graph, "CENSUS_AXIS_X", "CensusMap", "CensusAxis", rows.axis_x),
+            "axis_y": _create_links(graph, "CENSUS_AXIS_Y", "CensusMap", "CensusAxis", rows.axis_y),
+            "accesses": _create_links(
+                graph, "CENSUS_ACCESS", "Function", "CensusMap", rows.accesses
+            ),
+        }
+        graph.run(
+            "MATCH (l:Kb:Layout {key: $key}) SET l.census_loaded = $digest",
+            key=layout.id,
+            digest=digest,
+        )
+        summary[f"census {layout.id}"] = (counts, time.monotonic() - started, {})
+        sync.advance(f"census {layout.id} complete")
+        changed = True
+    return changed
+
+
 def _load_l0_layouts(  # noqa: PLR0913
     graph: Graph,
     model: Model,
@@ -334,9 +426,10 @@ def _load_l0_layouts(  # noqa: PLR0913
     full: bool,
     advance: Callable[[str], None],
     summary: Summary,
-) -> bool:
+) -> tuple[bool, set[str]]:
     catalog = repo.images(root)
     changed = False
+    reloaded: set[str] = set()
     for layout in model.layouts.values():
         if not repo.has_l0(layout):
             if loaded.get(layout.id) is not None:
@@ -382,7 +475,8 @@ def _load_l0_layouts(  # noqa: PLR0913
         )
         advance(f"L0 {layout.id} complete")
         changed = True
-    return changed
+        reloaded.add(layout.id)
+    return changed, reloaded
 
 
 def _load_claims(graph: Graph, model: Model) -> SummaryEntry:
@@ -452,16 +546,28 @@ def load(  # noqa: PLR0913, PLR0917
     advance = progress or _noop_progress
     advance("graph structure")
     ensure_schema(graph)
+    _graph_external.drain_legacy_graph(graph)
     previous = meta(graph)
     graph.run("MATCH (m:Kb:Meta) DELETE m")
     if full:
         graph.drain("MATCH (n:Kb)")
-    loaded = _load_structure(graph, model, root)
+    loaded, census_loaded = _load_structure(graph, model, root)
     summary: Summary = {}
-    changed = _load_l0_layouts(
+    changed, reloaded_l0 = _load_l0_layouts(
         graph, model, fp, root, loaded, full=full, advance=advance, summary=summary
     )
-    claims_changed = full or previous is None or previous.get("fingerprint") != fp.value
+    census_changed = _load_census_layouts(
+        graph,
+        _CensusSync(model, fp, root, full, reloaded_l0, advance),
+        census_loaded,
+        summary,
+    )
+    claims_changed = (
+        full
+        or previous is None
+        or previous.get("fingerprint") != fp.value
+        or previous.get("schema") != compile.SCHEMA
+    )
     if claims_changed:
         advance("claims")
         summary["claims"] = _load_claims(graph, model)
@@ -469,24 +575,17 @@ def load(  # noqa: PLR0913, PLR0917
     if changed:
         advance("symbol bindings")
         summary["at"] = _load_symbol_bindings(graph, model)
-    return publish(graph, model, fp, root, summary, claims_changed, log, progress=progress)
-
-
-def _merge_compat_summary(
-    summary: Summary,
-    compat: Mapping[str, tuple[object, float, Mapping[str, object]]],
-) -> None:
-    for part, (raw_counts, seconds, raw_outside) in compat.items():
-        counts = (
-            {
-                str(k): v
-                for k, v in raw_counts.items()
-                if isinstance(v, int) and not isinstance(v, bool)
-            }
-            if isinstance(raw_counts, Mapping)
-            else {}
-        )
-        summary[part] = (counts, seconds, _outside_counts(raw_outside))
+    return publish(
+        graph,
+        model,
+        fp,
+        root,
+        summary,
+        claims_changed or census_changed,
+        log,
+        full=full,
+        progress=progress,
+    )
 
 
 def publish(  # noqa: PLR0913, PLR0917
@@ -497,18 +596,29 @@ def publish(  # noqa: PLR0913, PLR0917
     summary: Summary,
     changed: bool,  # noqa: FBT001
     log: Callable[[str], object] = print,
+    *,
+    full: bool = False,
     progress: Callable[[str], None] | None = None,
 ) -> Summary:
-    """Publish freshness only after every retained layer and source check passes."""
-    if changed:
-        compat_graph = cast("_CompatGraphLike", graph)
-        if progress is not None:
-            compat_summary = compatibility.load(compat_graph, model, root, log, progress=progress)
-        else:
-            compat_summary = compatibility.load(compat_graph, model, root, log)
-        _merge_compat_summary(summary, compat_summary)
-    if progress is not None:
-        progress("validating source fingerprint")
+    """Refresh direct external layers, bind diagnostics, and publish freshness."""
+    _ = log
+    advance = progress or _noop_progress
+    corpus_changed, corpus_entry = _graph_external.sync_diagnostic_corpus(
+        graph, root, full=full, advance=advance
+    )
+    if corpus_entry is not None:
+        summary["diagnostic corpus"] = corpus_entry
+    bindings_missing = not graph.run("MATCH (b:Kb:DiagnosticBinding) RETURN 1 LIMIT 1") and any(
+        meaning.tables.get("diagnostic") for meaning in model.meanings
+    )
+    if changed or corpus_changed or full or bindings_missing:
+        summary["diagnostic bindings"] = _graph_external.load_diagnostic_bindings(
+            graph, model, advance
+        )
+    vendor_entry = _graph_external.sync_vendor_vocabulary(graph, root, full=full, advance=advance)
+    if vendor_entry is not None:
+        summary["vendor vocabulary"] = vendor_entry
+    advance("validating source fingerprint")
     after = fingerprint.compute(root)
     if after.value != fp.value:
         raise repo.KbError(

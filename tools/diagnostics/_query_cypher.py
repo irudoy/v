@@ -3,15 +3,15 @@
 from __future__ import annotations
 
 STATIC_BINDING_QUERY = """
-MATCH (binding:DiagnosticBinding)-[:BINDS_DIAGNOSTIC]->(diagnostic)
-MATCH (binding)-[:BINDS_FIRMWARE]->(firmware)
+MATCH (binding:Kb:DiagnosticBinding)-[:BINDS_DIAGNOSTIC]->(diagnostic)
+MATCH (binding)-[:BINDS_SYMBOL]->(firmware:Kb:Symbol)
 WITH binding, diagnostic, firmware,
      toLower(
        coalesce(binding.diagnostic_name, '') + ' ' +
        coalesce(binding.diagnostic_key, '') + ' ' +
        coalesce(binding.kind, '') + ' ' +
        coalesce(binding.note, '') + ' ' +
-       coalesce(firmware.addr, '')
+       coalesce(binding.firmware_addr, '')
      ) AS search_text
 WHERE ($rom = '' OR binding.rom = $rom)
   AND (
@@ -20,15 +20,15 @@ WHERE ($rom = '' OR binding.rom = $rom)
       $is_identifier
       AND (
         toLower(binding.diagnostic_key) = $identifier
-        OR toLower(firmware.addr) = $identifier
+        OR toLower(binding.firmware_addr) = $identifier
       )
     )
     OR (NOT $is_identifier AND search_text CONTAINS toLower($term))
   )
 RETURN binding.rom AS rom,
        binding.kind AS kind,
-       labels(firmware) AS firmware_labels,
-       firmware.addr AS firmware_addr,
+       [binding.firmware_label] AS firmware_labels,
+       binding.firmware_addr AS firmware_addr,
        binding.diagnostic_label AS diagnostic_label,
        binding.diagnostic_key AS diagnostic_key,
        binding.diagnostic_name AS diagnostic_name,

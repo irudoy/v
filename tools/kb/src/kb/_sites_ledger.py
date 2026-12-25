@@ -9,10 +9,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from kb import derive, l0_store, repo, sh2
+from kb import derive, l0_store, repo, sh2, store
+from kb.model import SymbolKey
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+
+    from kb.model import Meaning, Model, Symbol
 
 # Ledger file suffix, subject column, and prose columns of each JK08A ledger.
 LEDGERS: dict[str, tuple[str, tuple[str, ...]]] = {
@@ -93,8 +96,80 @@ def classify(  # noqa: PLR0913, PLR0917
     return None
 
 
+@dataclass(frozen=True)
+class _SiteIndex:
+    found: Mapping[int, set[int]]
+    owned: Mapping[int, set[int]]
+    data: bytes
+    links: Sequence[tuple[int, int]]
+
+
+def _evidence_sites_and_named(
+    symbol: Symbol,
+    layout_id: str,
+) -> tuple[set[int], set[int]]:
+    ev_sites: set[int] = set()
+    named: set[int] = set()
+    for item in symbol.evidence:
+        kind = item.get("kind")
+        if kind in ("l0", "l0-context", "unverified-site") and isinstance(item.get("at"), str):
+            ev_sites.add(int(item["at"].split(":")[1], 16))
+            if kind == "l0-context" and isinstance(item.get("value"), dict):
+                named.update(
+                    int(raw_addr, 16)
+                    for raw_addr in item["value"].get("named", ())
+                    if isinstance(raw_addr, str)
+                )
+        elif isinstance(item.get("at"), str) and ":" in item["at"]:
+            named.add(int(item["at"].split(":")[1], 16))
+        to = item.get("to")
+        if isinstance(to, SymbolKey) and to.layout == layout_id:
+            named.add(to.address)
+    return ev_sites, named
+
+
+def _native_symbol_sites(layout_id: str, root_path: Path, index: _SiteIndex) -> list[Site]:
+    from kb import compile as kb_compile  # noqa: PLC0415
+    from kb import sites  # noqa: PLC0415
+
+    model = kb_compile.cached(root_path)
+    collected: list[Site] = []
+    ordered = sorted(model.symbols.items(), key=lambda pair: (pair[0].kind, pair[0].address))
+    for key, symbol in ordered:
+        if key.layout != layout_id or symbol.meaning is None:
+            continue
+        span = 1
+        if key.kind == "tbl":
+            cols = symbol.value("cols")
+            rows = symbol.value("rows") or 1
+            storage = str(symbol.value("storage") or "")
+            elem = sites.STORAGE_BYTES.get("float" if storage == "float32" else storage, 1)
+            if isinstance(cols, int) and cols > 0:
+                span = cols * (rows if isinstance(rows, int) and rows > 0 else 1) * elem
+        ev_sites, named = _evidence_sites_and_named(symbol, layout_id)
+        collected.extend(
+            Site(
+                key.kind,
+                key.address,
+                site,
+                classify(
+                    site,
+                    key.address,
+                    span,
+                    named,
+                    index.found,
+                    index.owned,
+                    index.data,
+                    index.links,
+                ),
+            )
+            for site in sorted(ev_sites)
+        )
+    return collected
+
+
 def ledger_sites(layout_id: str, rom: str, root: Path | str = repo.ROOT) -> list[Site]:
-    """Every site token of the ledgers of `rom`, with its reproduction kind."""
+    """Every site token of `rom`, preferring tracked CSVs when present or native KB otherwise."""
     from kb import sites  # noqa: PLC0415
 
     root_path = Path(root)
@@ -104,10 +179,12 @@ def ledger_sites(layout_id: str, rom: str, root: Path | str = repo.ROOT) -> list
     owned = sites.owners(layout_id, root_path)
     links = sites.linkers(layout_id, root_path)
     collected: list[Site] = []
+    any_csv = False
     for ledger, (subject_column, prose) in LEDGERS.items():
         path = root_path / "defs" / "registries" / f"{rom}.{ledger}.csv"
         if not path.exists():
             continue
+        any_csv = True
         for row in sites._rows(path):  # noqa: SLF001
             subject = int(row[subject_column], 16)
             named, span = row_footprint(ledger, row)
@@ -126,6 +203,8 @@ def ledger_sites(layout_id: str, rom: str, root: Path | str = repo.ROOT) -> list
                 )
                 for site in sorted(listed)
             )
+    if not any_csv:
+        return _native_symbol_sites(layout_id, root_path, _SiteIndex(found, owned, data, links))
     return collected
 
 
@@ -140,7 +219,7 @@ def row_footprint(ledger: str, row: Mapping[str, str]) -> tuple[set[int], int]:
     return named, extent(ledger, row)
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def calls(layout_id: str, root: Path | str = repo.ROOT) -> dict[int, set[int]]:
     """{function entry: the entries it calls and the entries that call it}, by
     the call instructions of the L0 references."""
@@ -159,7 +238,7 @@ def calls(layout_id: str, root: Path | str = repo.ROOT) -> dict[int, set[int]]:
     return found
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def runs_into(layout_id: str, root: Path | str = repo.ROOT) -> dict[int, set[int]]:
     """{function entry: the entries its body continues into in sequence}: an
     instruction of the body that is no unconditional transfer or the delay
@@ -203,15 +282,17 @@ def related(layout_id: str, func: int, root: Path | str = repo.ROOT) -> set[int]
 
 
 def inputs(root: Path | str = repo.ROOT) -> list[str]:
-    """The files that the `sites` check reads: the layouts, the image catalog,
-    and the function ledger, the L0, and the image of each layout."""
+    """The files that the `sites` check reads: layouts, images, L0, and KB entity files."""
     root_path = Path(root)
     found = {repo.HOMOLOGY.as_posix(), repo.CATALOG.as_posix()}
+    found.update(path.as_posix() for _, _, path in store.files(root_path))
     images = repo.images(root_path)
     for layout in repo.layouts(root_path).values():
         if not repo.has_l0(layout):
             continue
-        found.add(f"defs/registries/{layout.image}.funcs.csv")
+        csv_path = root_path / "defs" / "registries" / f"{layout.image}.funcs.csv"
+        if csv_path.exists():
+            found.add(csv_path.relative_to(root_path).as_posix())
         found.add(images[layout.image].path.relative_to(root_path).as_posix())
         found.update(
             path.relative_to(root_path).as_posix()
@@ -258,19 +339,70 @@ def _check_layout_funcs(
     return failures
 
 
+def _check_native_layout_funcs(
+    layout: repo.Layout,
+    root_path: Path,
+    model: Model,
+    links_by_meaning: Mapping[str, list[Meaning]],
+) -> list[str]:
+    from kb import sites  # noqa: PLC0415
+
+    pending: list[tuple[SymbolKey, Symbol, Meaning, set[int], set[int]]] = []
+    for key, symbol in sorted(model.symbols.items(), key=lambda pair: pair[0].address):
+        if key.layout != layout.id or key.kind != "fn" or symbol.meaning is None:
+            continue
+        ev_sites, named = _evidence_sites_and_named(symbol, layout.id)
+        if ev_sites:
+            pending.append((key, symbol, symbol.meaning, ev_sites, named))
+    if not pending:
+        return []
+    found = sites.references(layout.id, root_path)
+    owned = sites.owners(layout.id, root_path)
+    failures: list[str] = []
+    for key, symbol, meaning, ev_sites, named in pending:
+        for other in links_by_meaning.get(meaning.key, ()):
+            if layout.id in other.symbols:
+                named.add(other.symbols[layout.id].address)
+        allowed = named | related(layout.id, key.address, root_path)
+        src = ";".join(sorted(symbol.sources | meaning.sources)) or meaning.key
+        for site in sorted(ev_sites):
+            functions = owned.get(site, set())
+            if not functions or (functions & allowed) or key.address in found.get(site, set()):
+                continue
+            holders = ", ".join(f"{func:08x}" for func in sorted(functions))
+            failures.append(
+                f"{src}: {key.address:08x}: site:{site:08x} lies in the body of {holders}, "
+                "which the function neither names nor reaches by a call or in sequence "
+                "(cite the site under its own function, name that function, or repair "
+                f"the bodies with MergeFuncs.java and tools/ghidra/export-l0.sh {layout.id})"
+            )
+    return failures
+
+
 def check(root: Path | str = repo.ROOT) -> list[str]:
-    """The `sites` check over the function ledger `defs/registries/<image>.funcs.csv` of
-    the L0 image of each layout: every `site:` token that is an instruction of
-    an L0 function lies in the body of the row's function, of a function the
-    row names, or of a function related to the row's function, or its
-    instruction references the row's function."""
+    """The `sites` check over tracked function ledgers when present, or native KB `fn` symbols."""
     root_path = Path(root)
     subject_column, prose = LEDGERS["funcs"]
     failures: list[str] = []
-    for layout in repo.layouts(root_path).values():
-        if not repo.has_l0(layout):
-            continue
-        failures.extend(_check_layout_funcs(layout, root_path, subject_column, prose))
+    l0_layouts = [layout for layout in repo.layouts(root_path).values() if repo.has_l0(layout)]
+    csv_layouts = [
+        layout
+        for layout in l0_layouts
+        if (root_path / "defs" / "registries" / f"{layout.image}.funcs.csv").exists()
+    ]
+    if csv_layouts:
+        for layout in csv_layouts:
+            failures.extend(_check_layout_funcs(layout, root_path, subject_column, prose))
+        return failures
+    from kb import compile as kb_compile  # noqa: PLC0415
+
+    model = kb_compile.cached(root_path)
+    links_by_meaning: dict[str, list[Meaning]] = collections.defaultdict(list)
+    for link in model.links:
+        links_by_meaning[link.owner.key].append(link.to)
+        links_by_meaning[link.to.key].append(link.owner)
+    for layout in l0_layouts:
+        failures.extend(_check_native_layout_funcs(layout, root_path, model, links_by_meaning))
     return failures
 
 

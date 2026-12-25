@@ -1,11 +1,11 @@
-import csv
 import tomllib
 import unittest
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
 PROFILE = ROOT / "patches" / "can_telemetry" / "can-telemetry-profile.toml"
 HARDWARE = ROOT / "patches" / "hardware-results.toml"
 
@@ -29,12 +29,19 @@ def mov_l_literal(data, address):
     return u32(data, ((address + 4) & ~3) + (opcode & 0xFF) * 4)
 
 
+def writer_addrs(symbol):
+    return {
+        link["other_addr"]
+        for link in symbol["links"]
+        if link["type"] == "writer" and link["direction"] == "out"
+    }
+
+
 class IntakeDutyLatchTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        with VARS.open(newline="", encoding="utf-8") as source:
-            cls.vars = {row["addr"]: row for row in csv.DictReader(source)}
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
         with PROFILE.open("rb") as source:
             fields = tomllib.load(source)["field"]
         cls.fields = {field["name"]: dict(field) for field in fields}
@@ -62,10 +69,10 @@ class IntakeDutyLatchTest(unittest.TestCase):
             with self.subTest(channel=channel):
                 self.assertEqual(int(live, 16), LIVE_BASE + PAIR_OFFSET + channel)
                 self.assertEqual(int(latch, 16), LATCH_BASE + PAIR_OFFSET + channel)
-                self.assertIn("scheduler latch", self.vars[latch]["semantics"])
-                self.assertIn("writes:00020dfe@structural", self.vars[latch]["evidence"])
-                self.assertIn("writes:000be814@structural", self.vars[live]["evidence"])
-                self.assertEqual(self.vars[live]["units"], self.vars[latch]["units"])
+                self.assertIn("scheduler latch", self.vars[latch]["summary"])
+                self.assertIn("00020dfe", writer_addrs(self.vars[latch]))
+                self.assertIn("000be814", writer_addrs(self.vars[live]))
+                self.assertEqual(self.vars[live]["unit"], self.vars[latch]["unit"])
 
     def test_profile_keeps_the_live_pair_without_scheduler_copies(self):
         pairs = (

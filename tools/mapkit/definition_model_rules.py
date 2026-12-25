@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from kb import api as kb_api
 from tools.mapkit import calibrator_descriptions, definition_targets, presentation
 from tools.mapkit.definition_model_switches import (
     BITWISE_SWITCH_FIELDS,
@@ -26,7 +27,6 @@ from tools.mapkit.definition_model_switches import (
     stock_state_first,
     validate_switch,
 )
-from tools.memgraph import provenance
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -176,19 +176,23 @@ def channel_bindings(ovr: Mapping[str, Any]) -> dict[str, ChannelBinding]:
     }
 
 
-def map_lookup_operands(m: Mapping[str, Any]) -> set[str]:
-    """Return the runtime operands the map evidence records as lookup inputs."""
+def _evidence_lookup_operands(text: str, context: str) -> list[str]:
     try:
-        tokens = provenance.parse_evidence(
-            m.get("evidence") or "", "confidence", f"Map {m['addr']}"
-        )
-    except provenance.ProvenanceError as error:
-        sys.exit(str(error))
-    return {
-        str(token.target_addr)
-        for token in tokens
-        if token.role == "indexed_by" and token.value == token.target_addr
-    }
+        parsed = kb_api.parse_tokens(text)
+    except kb_api.TokenError as error:
+        sys.exit(f"{context}: {error}")
+    return [
+        f"{token.address:08x}"
+        for token in parsed
+        if token.role == "indexed_by" and token.address is not None and token.offset is None
+    ]
+
+
+def map_lookup_operands(m: Mapping[str, Any]) -> set[str]:
+    """Return the runtime operands the map records as lookup inputs."""
+    if "lookup_operands" in m:
+        return {str(operand) for operand in m["lookup_operands"]}
+    return set(_evidence_lookup_operands(m.get("evidence") or "", f"Map {m['addr']}"))
 
 
 def static_axis_channel(
@@ -242,16 +246,13 @@ def axis_channel(x: Mapping[str, Any], ovr: Mapping[str, Any]) -> str | None:
     bindings = channel_bindings(ovr)
     if not bindings:
         return None
-    try:
-        tokens = provenance.parse_evidence(
-            x.get("scale_evidence") or "", "scale_conf", f"Axis {x['addr']}"
-        )
-    except provenance.ProvenanceError as error:
-        sys.exit(str(error))
-    operands = [token for token in tokens if token.role == "indexed_by"]
-    if len(operands) != 1 or operands[0].value != operands[0].target_addr:
+    if "lookup_operands" in x:
+        operands = [str(operand) for operand in x["lookup_operands"]]
+    else:
+        operands = _evidence_lookup_operands(x.get("scale_evidence") or "", f"Axis {x['addr']}")
+    if len(operands) != 1:
         return None
-    binding = bindings.get(operands[0].target_addr)
+    binding = bindings.get(operands[0])
     if binding is None or binding.units != x["units"]:
         return None
     if binding.scale is not None:
