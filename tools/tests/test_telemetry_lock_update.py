@@ -101,9 +101,9 @@ def test_the_update_writes_the_layout_and_the_manifest(tmp_path, monkeypatch, ca
     manifest_path = tmp_path / "can-telemetry-payloads.toml"
     layout_path.write_text("old layout\n", encoding="utf-8")
     manifest_path.write_text("old manifest\n", encoding="utf-8")
-    monkeypatch.setattr(generator.can_telemetry_layout, "DEFAULT_MANIFEST", layout_path)
-    monkeypatch.setattr(generator.can_telemetry_assembly, "DEFAULT_PAYLOADS", manifest_path)
-    monkeypatch.setattr(generator.can_telemetry_layout, "load_layout", lambda path: path)
+    monkeypatch.setattr(generator.can_telemetry, "DEFAULT_MANIFEST", layout_path)
+    monkeypatch.setattr(generator.can_telemetry, "DEFAULT_PAYLOADS", manifest_path)
+    monkeypatch.setattr(generator.can_telemetry, "load_layout", lambda path: path)
 
     def update(layout, text):
         assert layout == layout_path and text == "old layout\n"

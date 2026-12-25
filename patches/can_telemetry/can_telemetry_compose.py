@@ -18,15 +18,14 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from patches import byte_diff  # noqa: E402
+from patches import byte_diff, launch_control  # noqa: E402
 from patches.can_telemetry import (  # noqa: E402
     can_telemetry,
     can_telemetry_assembly,
     can_telemetry_layout,
     can_telemetry_profile,
 )
-from patches.launch_control import launch_control_compose  # noqa: E402
-from patches.map_switching import map_switching_layout as common  # noqa: E402
+from patches.core import layout as common  # noqa: E402
 
 _SH7058_ROMS = frozenset({"JK08A", "JK00C", "JK00D", "JK78C"})
 _SH7059_ROMS = frozenset({"1EK7A", "1ND0A", "1ND3B", "1ME3B", "JU66B"})
@@ -64,7 +63,7 @@ def _byte_order(value: str) -> Literal["big", "little"]:
 
 
 def build_base_composition() -> bytes:
-    return launch_control_compose.compose().data
+    return launch_control.compose().data
 
 
 def composition_write_ranges(

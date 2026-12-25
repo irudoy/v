@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import sys
-import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -20,8 +19,8 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
 from patches import target_symbols  # noqa: E402
 from patches.can_telemetry import can_telemetry, can_telemetry_profile  # noqa: E402
 from patches.can_telemetry import can_telemetry_layout as layout_model  # noqa: E402
-from patches.map_switching import map_switching_assembly as common  # noqa: E402
-from patches.map_switching import map_switching_layout  # noqa: E402
+from patches.core import assembly as common  # noqa: E402
+from patches.core import layout as core_layout  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("can-telemetry-payloads.toml")
 SOURCE_LABELS = {
@@ -67,25 +66,12 @@ def render_payloads(
     layout: layout_model.Layout,
     blobs: Mapping[str, bytes | bytearray | memoryview],
 ) -> str:
-    expected = set(layout.assembly_unit_by_key)
-    if set(blobs) != expected:
-        raise ValueError(
-            f"payload set differs; missing={sorted(expected - set(blobs))}; "
-            f"extra={sorted(set(blobs) - expected)}"
-        )
-    lines = [
-        "# SHA-locked GNU SH-2E payloads for exact JK08A CAN Telemetry v3.",
-        f"schema_version = {layout.schema_version}",
-        "",
-        "[units]",
-    ]
-    for unit in layout.assembly_units:
-        blob = layout_model.validate_assembled_blob(unit, blobs[unit.key])
-        encoded = blob.hex()
-        lines.extend((f'{unit.key} = """',))
-        lines.extend(encoded[index : index + 64] for index in range(0, len(encoded), 64))
-        lines.append('"""')
-    return "\n".join(lines) + "\n"
+    return core_layout.render_toml_payloads(
+        layout,
+        blobs,
+        header_lines=("# SHA-locked GNU SH-2E payloads for exact JK08A CAN Telemetry v3.",),
+        policy=core_layout.PayloadPolicy(schema_version=layout.schema_version),
+    )
 
 
 def load_payloads(
@@ -93,29 +79,9 @@ def load_payloads(
     path: Path | str = DEFAULT_PAYLOADS,
 ) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
-    path = Path(path)
-    with path.open("rb") as source:
-        raw = tomllib.load(source)
-    if raw.get("schema_version") != 3 or not isinstance(raw.get("units"), dict):
-        raise ValueError(f"{path}: unsupported payload table")
-    expected = set(layout.assembly_unit_by_key)
-    units = raw["units"]
-    if set(units) != expected:
-        raise ValueError(
-            f"{path}: payload set differs; missing={sorted(expected - set(units))}; "
-            f"extra={sorted(set(units) - expected)}"
-        )
-    result: dict[str, bytes] = {}
-    for unit in layout.assembly_units:
-        value = units[unit.key]
-        if not isinstance(value, str):
-            raise ValueError(f"{path}: {unit.key} payload is not text")  # noqa: TRY004
-        try:
-            blob = bytes.fromhex("".join(value.split()))
-        except ValueError as error:
-            raise ValueError(f"{path}: {unit.key} payload is not hexadecimal") from error
-        result[unit.key] = layout_model.validate_assembled_blob(unit, blob)
-    return result
+    return core_layout.load_toml_payloads(
+        layout, path, policy=core_layout.PayloadPolicy(schema_version=3)
+    )
 
 
 def _instructions(parsed: common.ParsedSource) -> list[common.SourceStatement]:
@@ -484,7 +450,7 @@ def _validate_unit_semantics(
 
 
 def _validate_unit(
-    unit: map_switching_layout.AssemblyUnit,
+    unit: core_layout.AssemblyUnit,
     ctx: _ValidationContext,
 ) -> common.ParsedSource:
     source_path = ctx.source_dir / unit.source

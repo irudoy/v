@@ -35,9 +35,9 @@ if TYPE_CHECKING:
 
     from romcore import rom as romkit
 
-    from patches.launch_control import launch_control_layout
-    from patches.map_switching import map_switching_layout
-    from patches.rotational_idle import rotational_idle_layout
+    from patches import launch_control as launch_control_patch
+    from patches import map_switching as map_switching_patch
+    from patches import rotational_idle as rotational_idle_patch
     from tools.mapkit.launch_control import DefinitionProjection as LaunchControlProjection
     from tools.mapkit.map_switching import DefinitionProjection as MapSwitchingProjection
     from tools.mapkit.rotational_idle import DefinitionProjection as RotationalIdleProjection
@@ -283,9 +283,9 @@ def apply_definition_projections(  # noqa: PLR0913
     overrides: dict[str, Any],
     *,
     layout_rom: str | None = None,
-    map_layout: map_switching_layout.Layout | None = None,
-    launch_layout: launch_control_layout.Layout | None = None,
-    ri_layout: rotational_idle_layout.Layout | None = None,
+    map_layout: map_switching_patch.Layout | None = None,
+    launch_layout: launch_control_patch.Layout | None = None,
+    ri_layout: rotational_idle_patch.Layout | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], AppliedDefinitionProjections | None]:
     """Apply optional derived layouts inside the common ROM definition."""
     resolved_layout_rom = layout_rom or rom
@@ -432,8 +432,8 @@ def _apply_relocated_projection(
     dict[str, Any],
     dict[str, Any],
     definition_projections.AppliedAddressProjection,
-    map_switching_layout.Layout | None,
-    launch_control_layout.Layout | None,
+    map_switching_patch.Layout | None,
+    launch_control_patch.Layout | None,
 ]:
     projection = target.definition_projection
     if projection is None:
@@ -596,8 +596,8 @@ def build_target_model(
         axes = dict(zip(axes, axis_rows, strict=True))
 
     address_projection: definition_projections.AppliedAddressProjection | None = None
-    map_layout: map_switching_layout.Layout | None = None
-    launch_layout: launch_control_layout.Layout | None = None
+    map_layout: map_switching_patch.Layout | None = None
+    launch_layout: launch_control_patch.Layout | None = None
     layout_rom = source_rom
     if target.definition_projection is not None:
         (

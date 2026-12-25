@@ -14,7 +14,6 @@ from typing import TYPE_CHECKING
 
 from patches import rom_address_profiles, runtime_targets
 from tools.romviz.patch_layer_common import (
-    LAYOUT_RAM_FIELDS,
     PATCH_LABELS,
     PROFILE_LABELS,
     PROFILE_ORDER,
@@ -49,7 +48,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
 __all__ = [
-    "LAYOUT_RAM_FIELDS",
     "PATCH_LABELS",
     "PROFILE_LABELS",
     "PROFILE_ORDER",

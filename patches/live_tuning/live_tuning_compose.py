@@ -14,13 +14,17 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from patches import byte_diff, runtime_targets  # noqa: E402
-from patches.can_telemetry import can_telemetry, can_telemetry_compose  # noqa: E402
+from patches import (  # noqa: E402
+    byte_diff,
+    can_telemetry,
+    map_switching,
+    rotational_idle,
+    runtime_targets,
+    target_symbols,
+)
+from patches.core import assembly as assembly_common  # noqa: E402
+from patches.core import layout as common  # noqa: E402
 from patches.live_tuning import live_tuning, live_tuning_assembly, live_tuning_layout  # noqa: E402
-from patches.map_switching import map_switching_assembly as assembly_common  # noqa: E402
-from patches.map_switching import map_switching_compose  # noqa: E402
-from patches.map_switching import map_switching_layout as common  # noqa: E402
-from patches.rotational_idle import rotational_idle_compose  # noqa: E402
 from tools.protocols import live_tuning_protocol  # noqa: E402
 
 TELEMETRY_BASE_ID_ADDRESS = 0x000D4E08
@@ -53,9 +57,9 @@ class Composition:
 def build_base_composition(rom: str = "JK08A") -> bytes:
     canonical = live_tuning_layout.normalize_rom(rom)
     if canonical == "JK08A":
-        return rotational_idle_compose.compose(base=can_telemetry_compose.compose().data).data
+        return rotational_idle.compose(base=can_telemetry.compose().data).data
     target = runtime_targets.load_runtime_target(canonical)
-    composed = map_switching_compose.compose(
+    composed = map_switching.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=target.map_payloads,
@@ -377,6 +381,7 @@ def compose(
             Path(__file__).resolve().parent / wrappers_unit.source,
             wrappers_unit.span.start,
             wrappers_unit.span.end,
+            symbols=target_symbols.symbols_for_rom(layout.rom),
         )
         live_tuning_assembly.validate_standalone_can_literals(
             layout, parsed_wrappers, validated_blobs["wrappers"]

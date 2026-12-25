@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import re
 import sys
+import tomllib
 from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
@@ -53,6 +54,32 @@ BUNDLED_PROTOCOL_FILES: tuple[str, ...] = (
 
 _PATCHES_PATH_RE = re.compile(r"(?:^|[\"'`(\s])patches/")
 _PLUGIN_PATH_LITERAL_RE = re.compile(r'Path\(["\']patches["\']\)')
+
+PATCH_FEATURE_PACKAGES: tuple[str, ...] = (
+    "map_switching",
+    "launch_control",
+    "can_telemetry",
+    "rotational_idle",
+    "live_tuning",
+)
+PATCH_FACADE_CONSUMER_DIRS: tuple[str, ...] = (
+    "tools/sh-elf-run",
+    "tools/mapkit",
+    "tools/romviz",
+)
+_PATCHES_CORE_FORBIDDEN_MODULES: frozenset[str] = frozenset(
+    {
+        "target_symbols",
+        "registry",
+        "_registry_romviz",
+        "runtime_targets",
+        "build_rom",
+    }
+)
+_PATCHES_CORE_FORBIDDEN_PREFIXES: tuple[str, ...] = (
+    "_runtime_targets_",
+    "_build_rom_",
+)
 
 
 @dataclass(frozen=True)
@@ -308,6 +335,190 @@ def _check_plugin_no_patches_paths(root: Path) -> list[Violation]:
     return violations
 
 
+def _load_patch_feature_packages(root: Path) -> tuple[str, ...]:
+    registry_path = root / "patches" / "features.toml"
+    if not registry_path.is_file():
+        return PATCH_FEATURE_PACKAGES
+    raw = tomllib.loads(registry_path.read_text(encoding="utf-8"))
+    entries = raw.get("feature", ())
+    if not isinstance(entries, list):
+        return PATCH_FEATURE_PACKAGES
+    found = tuple(
+        Path(str(row["directory"])).name
+        for row in entries
+        if isinstance(row, dict) and "directory" in row
+    )
+    return found or PATCH_FEATURE_PACKAGES
+
+
+def _feature_internal_modules(
+    root: Path,
+    feature_packages: Sequence[str],
+) -> dict[str, frozenset[str]]:
+    """Map each patch feature package to the stems of its internal ``.py`` submodules."""
+    result: dict[str, frozenset[str]] = {}
+    for feature in feature_packages:
+        feature_dir = root / "patches" / feature
+        if not feature_dir.is_dir():
+            result[feature] = frozenset()
+            continue
+        result[feature] = frozenset(
+            path.stem for path in feature_dir.glob("*.py") if path.stem != "__init__"
+        )
+    return result
+
+
+def _is_internal_feature_import(
+    mod: str,
+    internal_by_feature: Mapping[str, frozenset[str]],
+    *,
+    features: Iterable[str],
+) -> tuple[str, str] | None:
+    parts = mod.split(".")
+    if len(parts) < 3 or parts[0] != "patches":
+        return None
+    feature, sub = parts[1], parts[2]
+    if feature not in features:
+        return None
+    if sub in internal_by_feature.get(feature, ()):
+        return feature, sub
+    return None
+
+
+def _check_retired_apply_clis(root: Path, feature_packages: Sequence[str]) -> list[Violation]:
+    patches_dir = root / "patches"
+    if not patches_dir.is_dir():
+        return []
+    violations: list[Violation] = []
+    for feature in feature_packages:
+        feature_dir = patches_dir / feature
+        if not feature_dir.is_dir():
+            continue
+        violations.extend(
+            Violation(
+                apply_file.relative_to(root).as_posix(),
+                0,
+                "patches-apply-cli-retired",
+                "standalone patches/*/apply_*.py CLIs are retired; use patches/build_rom.py",
+            )
+            for apply_file in sorted(feature_dir.glob("apply_*.py"))
+        )
+    return violations
+
+
+def _is_forbidden_core_import(mod: str, feature_packages: Sequence[str]) -> str | None:
+    parts = mod.split(".")
+    if len(parts) < 2 or parts[0] != "patches":
+        return None
+    sub = parts[1]
+    if sub in feature_packages or sub in _PATCHES_CORE_FORBIDDEN_MODULES:
+        return f"patches.{sub}"
+    if any(sub.startswith(prefix) for prefix in _PATCHES_CORE_FORBIDDEN_PREFIXES):
+        return f"patches.{sub}"
+    return None
+
+
+def _check_patches_core_isolation(
+    root: Path,
+    feature_packages: Sequence[str],
+) -> list[Violation]:
+    """Forbid ``patches/core/`` from importing feature packages or higher-level orchestrators."""
+    violations: list[Violation] = []
+    rel_dir = "patches/core"
+    for path in _iter_scoped_python_files(root, rel_dir):
+        rel_path = path.relative_to(root).as_posix()
+        pkg_parts = _file_package_parts(root, rel_dir, "patches.core", path)
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel_path)
+        seen: set[tuple[int, str]] = set()
+        for lineno, mod in _iter_imports(tree, pkg_parts):
+            target = _is_forbidden_core_import(mod, feature_packages)
+            if target is not None and (lineno, target) not in seen:
+                seen.add((lineno, target))
+                violations.append(
+                    Violation(
+                        rel_path,
+                        lineno,
+                        "patches-core-isolation",
+                        f"patches.core must not import {target} (via {mod})",
+                    )
+                )
+    return violations
+
+
+def _check_patches_core_boundary(
+    root: Path,
+    feature_packages: Sequence[str],
+    internal_by_feature: Mapping[str, frozenset[str]],
+) -> list[Violation]:
+    """Forbid any feature package from importing internal submodules of another feature."""
+    violations: list[Violation] = []
+    for feature in feature_packages:
+        other_features = tuple(name for name in feature_packages if name != feature)
+        rel_dir = f"patches/{feature}"
+        for path in _iter_scoped_python_files(root, rel_dir):
+            rel_path = path.relative_to(root).as_posix()
+            pkg_parts = _file_package_parts(root, rel_dir, f"patches.{feature}", path)
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel_path)
+            seen: set[tuple[int, str, str]] = set()
+            for lineno, mod in _iter_imports(tree, pkg_parts):
+                hit = _is_internal_feature_import(mod, internal_by_feature, features=other_features)
+                if hit is not None and (lineno, hit[0], hit[1]) not in seen:
+                    seen.add((lineno, hit[0], hit[1]))
+                    violations.append(
+                        Violation(
+                            rel_path,
+                            lineno,
+                            "patches-core-boundary",
+                            f"patches.{feature} must not import patches.{hit[0]}.{hit[1]}; "
+                            f"use patches.core or the public patches.{hit[0]} facade",
+                        )
+                    )
+    return violations
+
+
+def _check_patches_public_facades(
+    root: Path,
+    feature_packages: Sequence[str],
+    internal_by_feature: Mapping[str, frozenset[str]],
+) -> list[Violation]:
+    """Require external tool consumers to import public patches facades, not internals."""
+    violations: list[Violation] = []
+    for rel_dir in PATCH_FACADE_CONSUMER_DIRS:
+        for path in _iter_scoped_python_files(root, rel_dir):
+            rel_path = path.relative_to(root).as_posix()
+            pkg_parts = _file_package_parts(root, rel_dir, rel_dir.replace("/", "."), path)
+            tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel_path)
+            seen: set[tuple[int, str, str]] = set()
+            for lineno, mod in _iter_imports(tree, pkg_parts):
+                hit = _is_internal_feature_import(
+                    mod, internal_by_feature, features=feature_packages
+                )
+                if hit is not None and (lineno, hit[0], hit[1]) not in seen:
+                    seen.add((lineno, hit[0], hit[1]))
+                    violations.append(
+                        Violation(
+                            rel_path,
+                            lineno,
+                            "patches-public-facade",
+                            f"{rel_dir} must import public patches.{hit[0]} or patches.core "
+                            f"instead of internal module patches.{hit[0]}.{hit[1]}",
+                        )
+                    )
+    return violations
+
+
+def _check_patches_internal_boundaries(root: Path) -> list[Violation]:
+    """Enforce #310 boundaries: no apply_* CLIs, core isolation, and public feature facades."""
+    feature_packages = _load_patch_feature_packages(root)
+    internal_by_feature = _feature_internal_modules(root, feature_packages)
+    return [
+        *_check_retired_apply_clis(root, feature_packages),
+        *_check_patches_core_isolation(root, feature_packages),
+        *_check_patches_core_boundary(root, feature_packages, internal_by_feature),
+        *_check_patches_public_facades(root, feature_packages, internal_by_feature),
+    ]
+
+
 def check_repository(root: Path = ROOT) -> list[Violation]:
     """Check all layer boundaries, acyclicity, and isolation invariants under ``root``."""
     violations: list[Violation] = []
@@ -366,6 +577,7 @@ def check_repository(root: Path = ROOT) -> list[Violation]:
 
     violations.extend(_check_bundled_self_containment(root))
     violations.extend(_check_plugin_no_patches_paths(root))
+    violations.extend(_check_patches_internal_boundaries(root))
     return violations
 
 

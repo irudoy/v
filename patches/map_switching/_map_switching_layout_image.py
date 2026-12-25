@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import hashlib
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from romcore import rom as romkit
 
+from patches.core.layout import validate_assembled_blob
 from patches.map_switching import map_switching_cruise_free as cruise_free_model
 from patches.map_switching import map_switching_eeprom as eeprom_model
 from patches.map_switching._map_switching_layout_types import (
@@ -18,7 +18,6 @@ from patches.map_switching._map_switching_layout_types import (
     IGNITION_STATE_VARIANTS,
     VQ37_VARIANTS,
     AddressRange,
-    AssemblyUnit,
     CodeRegion,
     Layout,
     compatible_protected_ranges,
@@ -477,15 +476,12 @@ def materialize_calibration_copies(
     return bytes(data)
 
 
-def validate_assembled_blob(
-    unit: AssemblyUnit,
-    blob: bytes | bytearray | memoryview | str | Path,
-) -> bytes:
-    """Validate one raw Ghidra assembly output against its manifest lock."""
-    raw = Path(blob).read_bytes() if isinstance(blob, (str, Path)) else bytes(blob)
-    if len(raw) != unit.span.size:
-        raise ValueError(f"{unit.key}: blob has {len(raw)} bytes, expected {unit.span.size}")
-    digest = hashlib.sha256(raw).hexdigest()
-    if digest != unit.expected_sha256:
-        raise ValueError(f"{unit.key}: blob SHA-256 is {digest}, expected {unit.expected_sha256}")
-    return raw
+__all__ = [
+    "_validate_extensions_and_regions",
+    "_validate_source_image",
+    "erased_rom",
+    "materialize_calibration_copies",
+    "validate_assembled_blob",
+    "validate_compatible_image",
+    "validate_image",
+]

@@ -1,11 +1,13 @@
 """The canonical feature layouts (tools/kb/SPEC.md, section 7.9),
 which own the patch design of `7mfk`.
 
-- The `[[hook]]` entries of `patches/map_switching/map-switching-layout.toml`,
-  `patches/launch_control/launch-control-layout.toml`, and
-  `patches/can_telemetry/can-telemetry-layout.toml`
-  give the `7mfk` hook words and, under the canonical keys of their features,
-  their replacements in the `7mfk` targets. The features apply in that order:
+Feature metadata is loaded declaratively from `patches/features.toml` so Layer 1
+(`kb`) consumes the unified patch feature registry without importing Layer 2
+(`patches`) Python modules.
+
+- The `[[hook]]` entries of each registered `7mfk` feature layout give the
+  `7mfk` hook words and, under the canonical keys of their features, their
+  replacements in the `7mfk` targets. The features apply in build order:
   a later feature redirects the replacement of an earlier one, the stock of the
   first feature is the stock word, and its key names the word.
 - The `[[family]]` entries of the map layout give the `7mfk` tables of the map
@@ -14,16 +16,16 @@ which own the patch design of `7mfk`.
 - The payload offset of the `[feedback]` record of the map layout is
   `feedback_payload_offset` of the `7mfk` target of `can_telemetry`, as the
   address profiles state it on the other layouts.
-- The `[[diagnostic]]` entries of the rolling layout give the `7mfk` DID slots
-  with `number` and the allocations of the `rolling_launch` target.
+- The `[[diagnostic]]` entries of each layout give the `7mfk` DID slots with
+  `number` and the allocations of its feature target.
 - A hook word links to the meaning at its stock value with `target`.
 - The `[[active_ram]]` entries of `patches/jk08a-runtime-reservations.toml`
   give the RAM that each feature allocates on `7mfk` (`feature_ram` of the
   stash), whose addresses name allocations and no meanings.
 - The state and configuration records of the telemetry layout and the active
-  RAM of `map_switching` and `rolling_launch` are the regions where the source
-  of a telemetry field of each origin other than `ecu_ram` lies
-  (`origin_regions` of the stash), which the `fields` check reads.
+  RAM of runtime-state owning features are the regions where the source of a
+  telemetry field of each origin other than `ecu_ram` lies (`origin_regions` of
+  the stash), which the `fields` check reads.
 
 The address profiles state the same facts of the other layouts with the
 helpers of this module.
@@ -31,11 +33,13 @@ helpers of this module.
 
 from __future__ import annotations
 
+import functools
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from kb import repo
 from kb.values import hexed
 
 if TYPE_CHECKING:
@@ -47,19 +51,101 @@ if TYPE_CHECKING:
     _TargetProps: TypeAlias = dict[str, dict[str, object]]
     _DidEntry: TypeAlias = tuple[str, str, int, int, int, int, str]
 
-LAYOUTS = {
-    "map_switching": Path("patches/map_switching/map-switching-layout.toml"),
-    "rolling_launch": Path("patches/launch_control/launch-control-layout.toml"),
-    "can_telemetry": Path("patches/can_telemetry/can-telemetry-layout.toml"),
-}
+REGISTRY = Path("patches/features.toml")
 RESERVATIONS = Path("patches/jk08a-runtime-reservations.toml")
 CANONICAL = "7mfk"
-# Features in build order: a later feature redirects the replacement of an
-# earlier one, and the first feature's key names a word without canonical key.
-FEATURES = tuple(LAYOUTS)
 HOOK_WIDTH = 32
-# The features whose active RAM holds the sources of `runtime_state` fields.
-RUNTIME_OWNERS = ("map_switching", "rolling_launch")
+
+
+@dataclass(frozen=True)
+class _FeatureSpec:
+    key: str
+    kb_feature: str
+    label: str
+    kb_profile: bool
+    runtime_state_owner: bool
+    manifest: Path
+    specs: tuple[str, ...]
+    summary: str
+    manifests_by_rom: tuple[tuple[str, Path], ...] = ()
+
+
+@dataclass(frozen=True)
+class _FeatureRegistry:
+    specs: tuple[_FeatureSpec, ...]
+    layouts: dict[str, Path]
+    features: tuple[str, ...]
+    profile_features: tuple[str, ...]
+    runtime_owners: tuple[str, ...]
+    owner_to_kb: dict[str, str]
+    by_kb: dict[str, _FeatureSpec]
+
+
+def _parse_manifests_by_rom(raw_value: object) -> tuple[tuple[str, Path], ...]:
+    if not isinstance(raw_value, dict):
+        return ()
+    return tuple((str(rom).upper(), Path(str(path))) for rom, path in sorted(raw_value.items()))
+
+
+@functools.lru_cache(maxsize=8)
+def _read_registry(path: Path, mtime_ns: int, size: int) -> _FeatureRegistry:
+    _ = (mtime_ns, size)
+    raw = tomllib.loads(path.read_text(encoding="utf-8"))
+    if raw.get("schema_version") != 1 or not isinstance(raw.get("feature"), list):
+        raise ValueError(f"{REGISTRY}: unsupported feature registry")
+    specs = tuple(
+        _FeatureSpec(
+            key=str(row["key"]),
+            kb_feature=str(row["kb_feature"]),
+            label=str(row["label"]),
+            kb_profile=bool(row["kb_profile"]),
+            runtime_state_owner=bool(row["runtime_state_owner"]),
+            manifest=Path(str(row["manifest"])),
+            specs=tuple(str(item) for item in row.get("specs", ())),
+            summary=str(row.get("summary", "")),
+            manifests_by_rom=_parse_manifests_by_rom(row.get("manifests_by_rom")),
+        )
+        for row in raw["feature"]
+    )
+    return _FeatureRegistry(
+        specs=specs,
+        layouts={spec.kb_feature: spec.manifest for spec in specs},
+        features=tuple(spec.kb_feature for spec in specs),
+        profile_features=tuple(spec.kb_feature for spec in specs if spec.kb_profile),
+        runtime_owners=tuple(spec.kb_feature for spec in specs if spec.runtime_state_owner),
+        owner_to_kb={
+            **{spec.key: spec.kb_feature for spec in specs},
+            **{spec.kb_feature: spec.kb_feature for spec in specs},
+        },
+        by_kb={spec.kb_feature: spec for spec in specs},
+    )
+
+
+def _registry(root: Path = repo.ROOT) -> _FeatureRegistry:
+    path = (root / REGISTRY).resolve()
+    stat = path.stat()
+    return _read_registry(path, stat.st_mtime_ns, stat.st_size)
+
+
+def features(root: Path = repo.ROOT) -> tuple[str, ...]:
+    """Registered KB feature slugs in build order, or empty when absent."""
+    if not (root / REGISTRY).is_file():
+        return ()
+    return _registry(root).features
+
+
+def profile_features(root: Path = repo.ROOT) -> tuple[str, ...]:
+    """Subset of features projected into relocated `patches/rom-address-profiles.toml`."""
+    if not (root / REGISTRY).is_file():
+        return ()
+    return _registry(root).profile_features
+
+
+def canonical_owner(owner: str, root: Path = repo.ROOT) -> str:
+    """Map a patches reservation owner key (e.g. ``launch_control``) to its KB feature slug."""
+    if not (root / REGISTRY).is_file():
+        return owner
+    return _registry(root).owner_to_kb.get(owner, owner)
 
 
 @dataclass
@@ -106,26 +192,41 @@ def _as_entries(value: object) -> Sequence[dict[str, object]]:
 
 
 def inputs(root: Path) -> list[str]:
-    _ = root
-    return [path.as_posix() for path in (*LAYOUTS.values(), RESERVATIONS)]
+    if not (root / REGISTRY).is_file():
+        return [REGISTRY.as_posix(), RESERVATIONS.as_posix()]
+    reg = _registry(root)
+    paths: list[str] = [REGISTRY.as_posix()]
+    seen: set[str] = {REGISTRY.as_posix()}
+    for spec in reg.specs:
+        for candidate in (spec.manifest, *(path for _rom, path in spec.manifests_by_rom)):
+            text = candidate.as_posix()
+            if text not in seen:
+                seen.add(text)
+                paths.append(text)
+    if RESERVATIONS.as_posix() not in seen:
+        paths.append(RESERVATIONS.as_posix())
+    return paths
 
 
 def documents(root: Path) -> dict[str, dict[str, object]]:
     """{feature: document} of the canonical feature layouts."""
+    reg = _registry(root)
     return {
         feature: dict(tomllib.loads((root / path).read_text(encoding="utf-8")))
-        for feature, path in LAYOUTS.items()
+        for feature, path in reg.layouts.items()
     }
 
 
 def origin_regions(
     telemetry: Mapping[str, object],
     active: Sequence[tuple[int, int, str]],
+    root: Path = repo.ROOT,
 ) -> dict[str, list[tuple[int, int, str]]]:
     """{origin: [(start, end, feature)]}: the addresses where the source of a
     telemetry field of each origin other than `ecu_ram` lies, and the feature
     that owns them, from the telemetry layout document and the active RAM
     [(start, end, owner)] of the reservation ledger."""
+    reg = _registry(root)
     ram = _as_mapping(telemetry["ram"])
     configuration = _as_int(telemetry["configuration_address"])
     # The state record and the Dynamic Watch header hold the telemetry state
@@ -148,21 +249,35 @@ def origin_regions(
                 "can_telemetry",
             )
         ],
-        "runtime_state": [span for span in active if span[2] in RUNTIME_OWNERS],
+        "runtime_state": [
+            (start, end, canonical_owner(owner, root))
+            for start, end, owner in active
+            if canonical_owner(owner, root) in reg.runtime_owners
+        ],
     }
 
 
-def canonical_hooks(found: Mapping[str, Mapping[str, object]]) -> list[Hook]:
-    """The `7mfk` hooks of the layout documents `found`: the first feature
-    states the stock word, and its key is the canonical key of the word."""
+def canonical_hooks(
+    found: Mapping[str, Mapping[str, object]],
+    root: Path = repo.ROOT,
+) -> list[Hook]:
+    """The `7mfk` stock-ROM hooks of the layout documents `found`: the first
+    feature states the stock word, and its key is the canonical key of the
+    word. Entries patching injected flash inside `free_rom` (such as Live
+    Tuning redirecting a Map Switching adapter literal) are excluded because
+    KB `hook` symbols represent stock ROM words verified by `image-bytes`."""
+    reg = _registry(root)
+    map_doc = found["map_switching"]
+    free_start = _as_int(map_doc["free_rom_start"])
+    free_end = _as_int(map_doc["free_rom_end"])
     hooks: list[Hook] = []
     for feature, document in found.items():
-        src = LAYOUTS[feature].as_posix()
-        first = feature == FEATURES[0]
+        src = reg.layouts[feature].as_posix()
+        first = feature == reg.features[0]
         hooks.extend(
             Hook(
                 CANONICAL,
-                _as_int(entry["address"]),
+                address,
                 feature,
                 _as_str(entry["key"]),
                 _as_str(entry["key"]) if first else None,
@@ -172,6 +287,7 @@ def canonical_hooks(found: Mapping[str, Mapping[str, object]]) -> list[Hook]:
                 src,
             )
             for entry in _as_entries(document.get("hook"))
+            if not (free_start <= (address := _as_int(entry["address"])) < free_end)
         )
     return hooks
 
@@ -181,13 +297,17 @@ def canonical_keys(found: Mapping[str, Mapping[str, object]]) -> set[str]:
     return {_as_str(entry["key"]) for entry in _as_entries(found["map_switching"].get("hook"))}
 
 
-def words(hooks: Sequence[Hook]) -> dict[tuple[str, int], list[Hook]]:
+def words(
+    hooks: Sequence[Hook],
+    root: Path = repo.ROOT,
+) -> dict[tuple[str, int], list[Hook]]:
     """{(layout, address): hooks} in build order."""
+    reg = _registry(root)
     found: dict[tuple[str, int], list[Hook]] = {}
     for hook in hooks:
         found.setdefault((hook.layout, hook.address), []).append(hook)
     for chain in found.values():
-        chain.sort(key=lambda hook: FEATURES.index(hook.feature))
+        chain.sort(key=lambda hook: reg.features.index(hook.feature))
     return found
 
 
@@ -196,11 +316,13 @@ def declare_words(
     found: Mapping[tuple[str, int], Sequence[Hook]],
     targets: dict[tuple[str, str], _TargetProps],
     canonical: set[str] | frozenset[str],
+    root: Path = repo.ROOT,
 ) -> None:
     """The `hook` symbols of the words `found` in the groups of their keys,
     and their keys and replacements in `targets[(feature, layout)]["hooks"]`.
     `canonical` holds the canonical keys of the map hooks: a per-layout key
     that equals the canonical key of another word gives no name."""
+    reg = _registry(root)
     for (layout, address), hooks in sorted(found.items()):
         if not hooks:
             continue
@@ -225,7 +347,7 @@ def declare_words(
                     f"{hook.feature} redirects it",
                 )
             before = hook.replacement
-            if hook.feature == FEATURES[0]:
+            if hook.feature == reg.features[0]:
                 group: tuple[str, ...] = (
                     ("hook", hook.feature, hook.canonical)
                     if hook.canonical is not None and hook.canonical != ""
@@ -244,26 +366,29 @@ def declare_words(
         if key is None:
             continue
         if first.canonical is not None and first.canonical != "":
-            b.name(key, first.canonical, "hook", first.src, rank=FEATURES.index(first.feature))
+            b.name(key, first.canonical, "hook", first.src, rank=reg.features.index(first.feature))
         elif first.key not in canonical:
-            b.name(key, first.key, "hook", first.src, rank=FEATURES.index(first.feature))
+            b.name(key, first.key, "hook", first.src, rank=reg.features.index(first.feature))
 
 
 def declare_dids(
     b: Builder,
     entries: Sequence[_DidEntry],
     targets: dict[tuple[str, str], _TargetProps],
+    *,
+    feature: str = "rolling_launch",
+    name_from_layout: bool = False,
 ) -> None:
     """The `did` symbols of `entries` [(layout, name, did, pointer, target,
     width, src)] in the groups of their numbers, and their allocations in the
-    `rolling_launch` targets."""
+    owning feature targets."""
     for layout, name, did, pointer, target, width, src in entries:
         group = ("did", "number", did)
         key = b.symbol(layout, "did", pointer, src, group=group)
         b.props(group, {"number": did}, src)
-        allocations = targets.setdefault(("rolling_launch", layout), {}).setdefault(
-            "allocations", {}
-        )
+        if name_from_layout:
+            b.name(group, name, "symbol_key", src)
+        allocations = targets.setdefault((feature, layout), {}).setdefault("allocations", {})
         allocations[name] = {"address": hexed(target), "width": width, "did": key}
 
 
@@ -285,36 +410,47 @@ def link_words(b: Builder, found: Mapping[tuple[str, int], Sequence[Hook]]) -> N
 
 
 def declare(b: Builder, root: Path) -> None:
+    reg = _registry(root)
     found = documents(root)
     ledger = tomllib.loads((root / RESERVATIONS).read_text(encoding="utf-8"))
     feature_ram = [
-        (_as_int(row["start"]), _as_int(row["end"]), _as_str(row["owner"]))
+        (
+            _as_int(row["start"]),
+            _as_int(row["end"]),
+            canonical_owner(_as_str(row["owner"]), root),
+        )
         for row in _as_entries(ledger.get("active_ram"))
     ]
     b.stash["feature_ram"] = feature_ram
-    b.stash["origin_regions"] = origin_regions(found["can_telemetry"], feature_ram)
-    chains = words(canonical_hooks(found))
+    b.stash["origin_regions"] = origin_regions(found["can_telemetry"], feature_ram, root)
+    chains = words(canonical_hooks(found, root), root)
     b.stash[__name__] = chains
     targets: dict[tuple[str, str], _TargetProps] = {}
-    declare_words(b, chains, targets, canonical_keys(found))
-    src = LAYOUTS["rolling_launch"].as_posix()
-    declare_dids(
-        b,
-        [
-            (
-                CANONICAL,
-                _as_str(entry["name"]),
-                _as_int(entry["did"]),
-                _as_int(entry["pointer_address"]),
-                _as_int(entry["target"]),
-                _as_int(entry["width"]),
-                src,
-            )
-            for entry in _as_entries(found["rolling_launch"].get("diagnostic"))
-        ],
-        targets,
-    )
-    src = LAYOUTS["map_switching"].as_posix()
+    declare_words(b, chains, targets, canonical_keys(found), root)
+    for feature, doc in found.items():
+        diags = _as_entries(doc.get("diagnostic"))
+        if not diags:
+            continue
+        src = reg.layouts[feature].as_posix()
+        declare_dids(
+            b,
+            [
+                (
+                    CANONICAL,
+                    _as_str(entry["name"]),
+                    _as_int(entry["did"]),
+                    _as_int(entry["pointer_address"]),
+                    _as_int(entry["target"]),
+                    _as_int(entry["width"]),
+                    src,
+                )
+                for entry in diags
+            ],
+            targets,
+            feature=feature,
+            name_from_layout=not reg.by_kb[feature].kb_profile,
+        )
+    src = reg.layouts["map_switching"].as_posix()
     families = targets.setdefault(("map_switching", CANONICAL), {}).setdefault("families", {})
     for family in _as_entries(found["map_switching"].get("family")):
         family_key = _as_str(family["key"])
@@ -323,10 +459,28 @@ def declare(b: Builder, root: Path) -> None:
             CANONICAL, "tbl", _as_int(family["canonical_address"]), src, group=group
         )
         b.name(group, family_key, "symbol_key", src)
-    for feature in FEATURES:
-        b.entity("feature", feature, LAYOUTS[feature].as_posix())
+    by_image = {
+        image.upper(): layout.id for layout in b.layouts.values() for image in layout.images
+    }
+    for feature in reg.features:
+        feature_src = reg.layouts[feature].as_posix()
+        spec = reg.by_kb[feature]
+        entity_props = (
+            None
+            if spec.kb_profile
+            else {
+                "title": spec.label,
+                "summary": spec.summary,
+                "specs": list(spec.specs),
+            }
+        )
+        b.entity("feature", feature, feature_src, props=entity_props)
         props = targets.get((feature, CANONICAL), {})
-        b.target(feature, CANONICAL, LAYOUTS[feature].as_posix(), status="supported", props=props)
+        b.target(feature, CANONICAL, feature_src, status="supported", props=props)
+        for rom, manifest_path in spec.manifests_by_rom:
+            layout_id = by_image.get(rom)
+            if layout_id is not None and layout_id != CANONICAL:
+                b.target(feature, layout_id, manifest_path.as_posix(), status="supported")
     raw_feedback = found["map_switching"].get("feedback")
     feedback = _as_mapping(raw_feedback) if raw_feedback is not None else {}
     if "payload_offset" in feedback:

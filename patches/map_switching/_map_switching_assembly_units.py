@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from typing import TYPE_CHECKING
 
-from patches.map_switching._map_switching_assembly_parse import (
+from patches.core._assembly_parse import (
     ALLOWED_REGISTERS,
     CONTROL_RE,
     REGISTER_RE,

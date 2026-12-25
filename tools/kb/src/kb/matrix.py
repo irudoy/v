@@ -48,7 +48,7 @@ def features(root: Path = repo.ROOT) -> str:
     return render(kb_compile.cached(root), root)
 
 
-def order(model: Model) -> list[str]:
+def order(model: Model, root: Path = repo.ROOT) -> list[str]:
     """The feature slugs of the model in the order of the build."""
     slugs = sorted(
         {feature for feature, _ in model.targets}
@@ -62,12 +62,13 @@ def order(model: Model) -> list[str]:
             and model.entities["feature", slug].props.get("catalog")
         )
     ]
-    first = (RUNTIME, *build.FEATURES)
+    ordered = build.features(root) or build.features(repo.ROOT)
+    first = (RUNTIME, *ordered)
     return [slug for slug in first if slug in slugs] + [slug for slug in slugs if slug not in first]
 
 
 def render(model: Model, root: Path = repo.ROOT) -> str:
-    slugs = order(model)
+    slugs = order(model, root)
     entities = {slug: model.entities.get(("feature", slug)) for slug in slugs}
     props = {slug: entity.props if entity is not None else {} for slug, entity in entities.items()}
     titles = [props[slug].get("title") or slug for slug in slugs]

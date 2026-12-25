@@ -22,6 +22,7 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
 
 from romcore import rom as romkit  # noqa: E402
 
+from patches.core import romviz_export as rv  # noqa: E402
 from patches.map_switching import map_switching_cruise_free as cruise_free_model  # noqa: E402
 from patches.map_switching import map_switching_eeprom as eeprom_model  # noqa: E402
 from patches.map_switching._map_switching_layout_image import (  # noqa: E402
@@ -591,6 +592,137 @@ def main() -> None:
         f"assembly: {len(layout.assembly_units)} units, "
         f"{layout.assembled_instruction_count} instructions, "
         f"{layout.assembled_data_bytes} data bytes; {assembly_status}"
+    )
+
+
+def export_romviz(layout: Layout, label: str = "Map switching") -> rv.RomvizPatchExport:
+    """Project this Map Switching layout into a read-only ``romviz`` export DTO."""
+    code_regions, data_units = rv.export_code_and_data(layout)
+    claimed = (
+        rv.RomvizSpan(layout.claimed_rom.start, layout.claimed_rom.end, "primary"),
+        *(
+            rv.RomvizSpan(span.start, span.end, f"extension-{index}")
+            for index, span in enumerate(layout.claimed_rom_extensions, 1)
+        ),
+    )
+    flash_blocks: list[rv.RomvizFlashBlock] = [
+        rv.RomvizFlashBlock(
+            node_id_suffix="patch-data:feedback-phase-counts",
+            label=f"{label} feedback timing",
+            full_label=f"{label} feedback timing",
+            start=layout.feedback.phase_counts_address,
+            end=layout.feedback.phase_counts_address + 2,
+            description="Cruise lamp feedback on/off frame counts.",
+            is_container=False,
+        )
+    ]
+    ram_blocks: list[rv.RomvizRamBlock] = [
+        rv.RomvizRamBlock(
+            key="selector",
+            label="Selector state",
+            start=layout.ram.selector.start,
+            end=layout.ram.selector.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+        rv.RomvizRamBlock(
+            key="fuel_cut_shadow",
+            label="Fuel-cut shadow",
+            start=layout.ram.fuel_cut_shadow.start,
+            end=layout.ram.fuel_cut_shadow.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+        rv.RomvizRamBlock(
+            key="throttle_shadow",
+            label="Throttle-limit shadow",
+            start=layout.ram.throttle_shadow.start,
+            end=layout.ram.throttle_shadow.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+    ]
+    if layout.ram.extension is not None:
+        ram_blocks.append(
+            rv.RomvizRamBlock(
+                key="extension",
+                label="Runtime extension",
+                start=layout.ram.extension.start,
+                end=layout.ram.extension.end,
+                description=f"Dedicated runtime RAM allocation for {label}.",
+            )
+        )
+    for sub_key, sub_label, ram_label, sub_obj in (
+        ("cruise_free", "Cruise-free configuration", "Cruise free RAM", layout.cruise_free),
+        (
+            "eeprom_persistence",
+            "EEPROM persistence configuration",
+            "Eeprom persistence RAM",
+            layout.eeprom_persistence,
+        ),
+    ):
+        if sub_obj is None:
+            continue
+        flash_blocks.append(
+            rv.RomvizFlashBlock(
+                node_id_suffix=f"patch-configuration:{sub_key}",
+                label=f"{label}: {sub_label}",
+                full_label=f"{label}: {sub_label}",
+                start=sub_obj.config.start,
+                end=sub_obj.config.end,
+                description=f"Flash configuration block for {sub_label.lower()}.",
+                is_container=True,
+            )
+        )
+        ram_blocks.append(
+            rv.RomvizRamBlock(
+                key=sub_key,
+                label=ram_label,
+                start=sub_obj.ram.start,
+                end=sub_obj.ram.end,
+                description=f"Dedicated RAM workspace for {sub_key.replace('_', ' ')}.",
+            )
+        )
+    site_hooks = (
+        rv.RomvizSiteHook(
+            key="feedback-config-record",
+            label="CAN mailbox record",
+            full_label=f"{label} CAN mailbox record",
+            start=layout.feedback.config_record_address,
+            end=layout.feedback.config_record_address + 4,
+            description="Patched CAN mailbox configuration record.",
+            meta={},
+        ),
+    )
+    families = tuple(
+        rv.RomvizMapFamily(
+            key=fam.key,
+            name=fam.name,
+            group=fam.group,
+            canonical_address=fam.canonical_address,
+            width=fam.width,
+            height=fam.height,
+            storage_type=fam.storage_type,
+            byte_length=fam.byte_length,
+            pointer_table=fam.pointer_table,
+            copies=tuple(fam.copies),
+            adapter=fam.adapter,
+            shadow_start=fam.shadow_start,
+            runtime_shadow_address=fam.runtime_shadow_address,
+        )
+        for fam in layout.families
+    )
+    return rv.RomvizPatchExport(
+        feature_key="map_switching",
+        slot_count=layout.slot_count,
+        claimed_ranges=claimed,
+        code_regions=code_regions,
+        data_units=data_units,
+        flash_blocks=tuple(flash_blocks),
+        ram_blocks=tuple(ram_blocks),
+        site_hooks=site_hooks,
+        families=families,
+        hooks=rv.export_hooks(layout),
+        diagnostics=(),
+        free_rom=rv.RomvizSpan(layout.free_rom.start, layout.free_rom.end),
+        anchors=rv.export_anchors(layout),
     )
 
 

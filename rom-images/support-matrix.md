@@ -29,42 +29,42 @@ telemetry mailbox and the fields whose source the layout lacks, and the other
 required meanings without a symbol there, each by the state of its status.
 `uv run kb gaps --feature <feature> --layout <layout>` lists the meanings.
 
-| Layout | Images | Runtime allocation | Map Switching | Rolling Launch | CAN telemetry | Editor definitions |
-| --- | --- | --- | --- | --- | --- | --- |
-| `1ba0a` | 1BA0A | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1bf0a` | 1BF0A, 1BF2A | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1bu4a` | 1BU4A, 1BU5A, 1WW2A, 1WW3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1ca4a` | 1CA4A, 1CA5A, 1CJ0A, 1CJ1A, 1CL0A | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1cj0c` | 1CJ0C | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1cj1b` | 1CJ1B | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1ek7a` | 1EK7A | supported; ROM `0x162108..0x166000`, RAM `0xFFFF5600..0xFFFF5900` | supported; 18 switched families | planned | planned; mailbox 26; 4 fields unavailable (4 absent) | supported; 16 meanings without a symbol (16 absent) |
-| `1mb6a` | 1MB6A | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
-| `1me3b` | 1ME3B | supported; ROM `0x13B108..0x13F000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | planned; mailbox 26; 4 fields unavailable (4 absent) | supported; 16 meanings without a symbol (16 absent) |
-| `1mh2a` | 1MH2A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1my2a` | 1MY2A, 1MY3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1nb0a` | 1NB0A, 1NB0B | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
-| `1nd` | 1ND0A, 1ND3B, JU66B | supported; ROM `0x132108..0x136000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | planned; mailbox 26; 3 fields unavailable (3 absent) | supported; 13 meanings without a symbol (13 absent) |
-| `1nf2d` | 1NF2D | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
-| `1nh0c` | 1NH0C, 1NH1C, 1UV1B | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
-| `1nh0d` | 1NH0D | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
-| `1nk6a` | 1NK6A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1pn5a` | 1A45B, 1A46C, 1A46D, 1A47B, 1PN5A, 1PN5B, 1PP9A, 3GY0D, 3GY1D, 3GY2D, 3GY3D, 3LW0C, 3LW1C, 3LW2C, 3LW3C, 3LW4C, 3LW5C, 3LW6C, CT60C, CT61C, CT62C, CT63C, CT64C, JK35C, JK36C, JK37C, JK38C, JK39C, JK50C, JK51C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `3wj0c` | 1A45C, 1A46E, 1A47A, 1A47C, 3GM0C, 3GM1C, 3GM2C, 3GM3C, 3WJ0C, 3WJ1C, 3WJ2C, 3WJ3C, 3WJ4C, 3WJ5C, 3WJ6C, 3WK0C, 3WK1C, 3WK2C, 3WK3C, 3WK4C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `6ga0b` | 6GA0B, 6GA1B, 6GA2B, 6GA3B, 6GA4B, 6GA5B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `6gc0b` | 6GC0B, 6GC1B, 6GC2A, 6GC3A, 6GC4A, 6GC5B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `6ge0c` | 6GE0C, 6GE1C, 6GE2C, 6GE3C, 6GE4C, 6GE5C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `6gg0c` | 6GG0C, 6GG1C, 6GG2C, 6GG3C, 6GG4C, 6GG5C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `6wa0b` | 1A47D, 6WA0B, 6WA1B, 6WA2B, 6WA3B, 6WA4B, 6WA5B, 6WA6B, 6WJ0B, 6WJ1B, KK00B, KK01B, KK02B, KK03B, KK04B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `7mfk` | JK00A, JK03A, JK03B, JK08A | supported; ROM `0xD2108..0xD6000`, RAM `0xFFFF5D00..0xFFFF6000` | supported; 12 switched families | supported | supported; mailbox 26; every field available | supported |
-| `ey00e` | 1A45A, 1A46A, 1A46B, 1EH0D, 1EH1D, 1JT0E, 1JT1E, 1JT2E, 1JT3E, 1JT4E, 1JT5E, 1JT6E, 1TH0D, 1TH1D, 1VZ4E, EY00E, EY01E, EY02E, EY03E, EY04E, EY05E, EY06E, JJ78A, JJ78B, JJ79A, JJ79B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `jk00c` | JK00C | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | supported; 2 meanings without a symbol (2 absent) |
-| `jk00d` | JK00D | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | supported; 2 meanings without a symbol (2 absent) |
-| `jk71b` | JK71B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `jk75c` | JK75C | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
-| `jk78c` | JK78C | supported; ROM `0x1CB08..0x20000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 14 switched families, 4 unsupported | planned | planned; mailbox 26; 3 fields unavailable (3 absent) | supported; 13 meanings without a symbol (13 absent) |
-| `jl20a` | JL20A | no target | no target | no target | no target | supported |
-| `jl26b` | 1A44H, 1A45D, 1A45E, 1EW0E, 1NY4E, 1NY5E, 1TG0E, 1TG1E, 1TG2E, 1VU4E, 1VU5E, 3WN6C, 3WN7C, 3WN8C, 3WP4C, 3WP5C, 3WP6C, 3WP7E, JL26B, JL27B, JL28B, JL29B, JL36B, JL37B, JL38B, JL39B, JL48B, JL49B | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| Layout | Images | Runtime allocation | Map Switching | Rolling Launch | CAN telemetry | Rotational Idle | Live Tuning | Editor definitions |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `1ba0a` | 1BA0A | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1bf0a` | 1BF0A, 1BF2A | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1bu4a` | 1BU4A, 1BU5A, 1WW2A, 1WW3A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1ca4a` | 1CA4A, 1CA5A, 1CJ0A, 1CJ1A, 1CL0A | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1cj0c` | 1CJ0C | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1cj1b` | 1CJ1B | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1ek7a` | 1EK7A | supported; ROM `0x162108..0x166000`, RAM `0xFFFF5600..0xFFFF5900` | supported; 18 switched families | planned | planned; mailbox 26; 4 fields unavailable (4 absent) | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1mb6a` | 1MB6A | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1me3b` | 1ME3B | supported; ROM `0x13B108..0x13F000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | planned; mailbox 26; 4 fields unavailable (4 absent) | no target | supported | supported; 16 meanings without a symbol (16 absent) |
+| `1mh2a` | 1MH2A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1my2a` | 1MY2A, 1MY3A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1nb0a` | 1NB0A, 1NB0B | no target | no target | no target | no target | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `1nd` | 1ND0A, 1ND3B, JU66B | supported; ROM `0x132108..0x136000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 18 switched families, 4 unsupported | planned | planned; mailbox 26; 3 fields unavailable (3 absent) | no target | no target | supported; 13 meanings without a symbol (13 absent) |
+| `1nf2d` | 1NF2D | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nh0c` | 1NH0C, 1NH1C, 1UV1B | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nh0d` | 1NH0D | no target | no target | no target | no target | no target | no target | supported; 4 meanings without a symbol (4 absent) |
+| `1nk6a` | 1NK6A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1pn5a` | 1A45B, 1A46C, 1A46D, 1A47B, 1PN5A, 1PN5B, 1PP9A, 3GY0D, 3GY1D, 3GY2D, 3GY3D, 3LW0C, 3LW1C, 3LW2C, 3LW3C, 3LW4C, 3LW5C, 3LW6C, CT60C, CT61C, CT62C, CT63C, CT64C, JK35C, JK36C, JK37C, JK38C, JK39C, JK50C, JK51C | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `1ww3b` | 1WW3B, 3EV2A, 3EV3A | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `3wj0c` | 1A45C, 1A46E, 1A47A, 1A47C, 3GM0C, 3GM1C, 3GM2C, 3GM3C, 3WJ0C, 3WJ1C, 3WJ2C, 3WJ3C, 3WJ4C, 3WJ5C, 3WJ6C, 3WK0C, 3WK1C, 3WK2C, 3WK3C, 3WK4C | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6ga0b` | 6GA0B, 6GA1B, 6GA2B, 6GA3B, 6GA4B, 6GA5B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6gc0b` | 6GC0B, 6GC1B, 6GC2A, 6GC3A, 6GC4A, 6GC5B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6ge0c` | 6GE0C, 6GE1C, 6GE2C, 6GE3C, 6GE4C, 6GE5C | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6gg0c` | 6GG0C, 6GG1C, 6GG2C, 6GG3C, 6GG4C, 6GG5C | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `6wa0b` | 1A47D, 6WA0B, 6WA1B, 6WA2B, 6WA3B, 6WA4B, 6WA5B, 6WA6B, 6WJ0B, 6WJ1B, KK00B, KK01B, KK02B, KK03B, KK04B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `7mfk` | JK00A, JK03A, JK03B, JK08A | supported; ROM `0xD2108..0xD6000`, RAM `0xFFFF5D00..0xFFFF6000` | supported; 12 switched families | supported | supported; mailbox 26; every field available | supported | supported | supported |
+| `ey00e` | 1A45A, 1A46A, 1A46B, 1EH0D, 1EH1D, 1JT0E, 1JT1E, 1JT2E, 1JT3E, 1JT4E, 1JT5E, 1JT6E, 1TH0D, 1TH1D, 1VZ4E, EY00E, EY01E, EY02E, EY03E, EY04E, EY05E, EY06E, JJ78A, JJ78B, JJ79A, JJ79B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `jk00c` | JK00C | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `jk00d` | JK00D | supported; ROM `0xDE808..0xE2700`, RAM `0xFFFF6000..0xFFFF6300` | supported; 13 switched families | planned | planned; mailbox 26; every field available | no target | no target | supported; 2 meanings without a symbol (2 absent) |
+| `jk71b` | JK71B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `jk75c` | JK75C | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
+| `jk78c` | JK78C | supported; ROM `0x1CB08..0x20000`, RAM `0xFFFF0C00..0xFFFF0F00` | supported; 14 switched families, 4 unsupported | planned | planned; mailbox 26; 3 fields unavailable (3 absent) | no target | no target | supported; 13 meanings without a symbol (13 absent) |
+| `jl20a` | JL20A | no target | no target | no target | no target | no target | no target | supported |
+| `jl26b` | 1A44H, 1A45D, 1A45E, 1EW0E, 1NY4E, 1NY5E, 1TG0E, 1TG1E, 1TG2E, 1VU4E, 1VU5E, 3WN6C, 3WN7C, 3WN8C, 3WP4C, 3WP5C, 3WP6C, 3WP7E, JL26B, JL27B, JL28B, JL29B, JL36B, JL37B, JL38B, JL39B, JL48B, JL49B | no target | no target | no target | no target | no target | no target | supported; 16 meanings without a symbol (16 absent) |
 
 | Feature | Summary | Specifications |
 | --- | --- | --- |
@@ -72,6 +72,8 @@ required meanings without a symbol there, each by the state of its status.
 | Map Switching (`map_switching`) | Five calibration slots selectable via steering-wheel (ASCD) switches or the stationary brake/APP cruise-free cycle, with optional two-copy external EEPROM slot persistence: Map 1 occupies stock storage, Maps 2 through 5 occupy layout-owned ROM, a commit publishes limiter clusters atomically, and configurable CRUISE/SET, MIL, or stationary tachometer feedback confirms the selection. | [`patches/map_switching/map-switching-selector.md`](../patches/map_switching/map-switching-selector.md), [`patches/map_switching/map-switching-cruise-free.md`](../patches/map_switching/map-switching-cruise-free.md) |
 | Rolling Launch (`rolling_launch`) | Dual-branch Launch Control runtime (LCCF v1) on Map Switching of the 7mfk layout: Stationary Launch (brake + pedal at standstill with approach-band retard and live RAM RPM adjustment with tachometer display) and Rolling Launch (CANCEL speed-capture PI hold with non-positive integrator I <= 0), using ignition retard and dwell-arming spark cut with no fuel-cut request. | [`patches/launch_control/launch-control.md`](../patches/launch_control/launch-control.md) |
 | CAN telemetry (`can_telemetry`) | Custom CAN Telemetry v3 on JK08A, disabled by default: Multi-ID staggered frames on base_can_id + 0..8 (97.66 / 48.83 / 12.21 Hz) over one TX mailbox, optional on-the-fly Dynamic Watch on base_can_id + 9 (up to 4 groups x 7 bytes), and unified CRC-protected control on base_can_id + 0x0F. | [`patches/can_telemetry/can-telemetry.md`](../patches/can_telemetry/can-telemetry.md) |
+| Rotational Idle (`rotational_idle`) | Selectable 6-cylinder rotating fuel-cut and ignition-retard idle runtime (RICF v2) layered on top of CAN Telemetry. | [`patches/rotational_idle/rotational-idle.md`](../patches/rotational_idle/rotational-idle.md) |
+| Live Tuning (`live_tuning`) | Dynamic RamTune runtime (LTCF v1) redirecting live map, axis, and scalar reads into RAM over CRC-protected CAN commands. | [`patches/live_tuning/live-tuning.md`](../patches/live_tuning/live-tuning.md) |
 | Editor definitions (`definitions`) | The editor definitions of each image: the tables and axes that the definition of a layout relocates from the canonical JK08A model, with the editor presentation and the switches of each image. | [`defs/README.md`](../defs/README.md), [`defs/analysis/calibration/JK08A.definition-presentation.md`](../defs/analysis/calibration/JK08A.definition-presentation.md) |
 
 <!-- features:end -->

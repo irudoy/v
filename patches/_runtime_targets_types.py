@@ -143,15 +143,33 @@ class RuntimeTarget:
     stock_image: romkit.Image
     checksum_layout: rom_checksums.ChecksumLayout
     map_layout: map_switching_layout.Layout
-    rolling_layout: launch_control_layout.Layout | None
+    launch_control_layout: launch_control_layout.Layout | None
     telemetry_layout: can_telemetry_layout.Layout | None
     map_payloads: dict[str, bytes]
-    rolling_payloads: dict[str, bytes]
+    launch_control_payloads: dict[str, bytes]
     telemetry_payloads: dict[str, bytes]
     rotational_idle_layout: RotationalIdleLayout | None = None
     rotational_idle_payloads: dict[str, bytes] = field(default_factory=dict)
     live_tuning_layout: LiveTuningLayout | None = None
     live_tuning_payloads: dict[str, bytes] | None = None
+
+    def layout_for(self, feature_key: str) -> object | None:
+        return {
+            "map_switching": self.map_layout,
+            "launch_control": self.launch_control_layout,
+            "can_telemetry": self.telemetry_layout,
+            "rotational_idle": self.rotational_idle_layout,
+            "live_tuning": self.live_tuning_layout,
+        }[feature_key]
+
+    def payloads_for(self, feature_key: str) -> dict[str, bytes] | None:
+        return {
+            "map_switching": self.map_payloads,
+            "launch_control": self.launch_control_payloads,
+            "can_telemetry": self.telemetry_payloads,
+            "rotational_idle": self.rotational_idle_payloads,
+            "live_tuning": self.live_tuning_payloads,
+        }[feature_key]
 
 
 @dataclass(frozen=True)

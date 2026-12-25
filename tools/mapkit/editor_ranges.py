@@ -80,8 +80,8 @@ def writable_ranges(rom: str) -> tuple[tuple[int, int], ...]:
         )
     target = runtime_targets.load_runtime_target(rom)
     records = []
-    if target.rolling_layout is not None:
-        records.append(target.rolling_layout.configuration)
+    if target.launch_control_layout is not None:
+        records.append(target.launch_control_layout.configuration)
     if target.rotational_idle_layout is not None:
         records.append(target.rotational_idle_layout.configuration)
     return tuple(

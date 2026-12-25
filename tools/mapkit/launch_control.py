@@ -15,8 +15,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from patches.launch_control import launch_control as contract
-from patches.launch_control import launch_control_layout
+from patches import launch_control as contract
 
 STATIONARY_ENABLE_MASK_OFFSET = 0x05
 ROLLING_ENABLE_MASK_OFFSET = 0x06
@@ -635,8 +634,8 @@ def address_key(address: int) -> str:
     return f"{address:08x}"
 
 
-def load_layout() -> launch_control_layout.Layout:
-    return launch_control_layout.load_layout()
+def load_layout() -> contract.Layout:
+    return contract.load_layout()
 
 
 def _override_entries(overrides: dict[str, Any], key: str) -> list[dict[str, Any]]:
@@ -722,7 +721,7 @@ def _configuration_tables(
 def project_definition_model(
     maps: dict[str, dict[str, Any]],
     overrides: dict[str, Any],
-    layout: launch_control_layout.Layout | None = None,
+    layout: contract.Layout | None = None,
     target_rom: str | None = None,
 ) -> DefinitionProjection:
     """Add validated Launch Control LCCF v1 controls to a definition model."""

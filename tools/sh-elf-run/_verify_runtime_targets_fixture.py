@@ -11,15 +11,13 @@ from typing import TYPE_CHECKING, Protocol, TypedDict
 import verify_can_telemetry as can_verifier
 import verify_map_switching as base_verifier
 
-from patches import runtime_targets
-from patches.can_telemetry import can_telemetry_compose
-from patches.map_switching import map_switching_compose
+from patches import can_telemetry, map_switching, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches.map_switching import map_switching_assembly, map_switching_layout
+    from patches.core import assembly as core_assembly
 
 TOOL_DIR = Path(__file__).resolve().parent
 
@@ -81,7 +79,7 @@ class _StageLayoutLike(Protocol):
 class StageAssembleRequest:
     label: str
     layout: _StageLayoutLike
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource]
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource]
     tracked: Mapping[str, bytes]
     build_dir: Path
     verbose: bool = False
@@ -126,7 +124,7 @@ def _simulator_env(  # noqa: PLR0913
     trace_ranges: str | None = None,
     dual_bank_mmio: bool = False,
     sim_layout: str | None = None,
-    eeprom_layout: map_switching_layout.EepromPersistenceLayout | None = None,
+    eeprom_layout: map_switching.EepromPersistenceLayout | None = None,
 ) -> dict[str, str]:
     """Build a clean simulator environment with all host memory/EEPROM vars scrubbed or pinned."""
     env = dict(base_env)
@@ -218,22 +216,22 @@ def _compose_and_lock(
     map_blobs: Mapping[str, bytes],
     can_blobs: Mapping[str, bytes],
 ) -> tuple[
-    map_switching_compose.Composition,
-    map_switching_compose.Composition | can_telemetry_compose.Composition,
+    map_switching.Composition,
+    map_switching.Composition | can_telemetry.Composition,
 ]:
     """Compose the exact target stages from independently assembled bytes.
 
     A relocated target carries no Rolling Launch stage, so its lock repeats
     the map stage digest and telemetry composes on the map stage.
     """
-    map_result = map_switching_compose.compose(
+    map_result = map_switching.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=map_blobs,
     )
-    can_result: map_switching_compose.Composition | can_telemetry_compose.Composition
+    can_result: map_switching.Composition | can_telemetry.Composition
     if target.telemetry_layout is not None:
-        can_result = can_telemetry_compose.compose(
+        can_result = can_telemetry.compose(
             layout=target.telemetry_layout,
             base=map_result.data,
             blobs=can_blobs,
@@ -354,7 +352,7 @@ def _install_stock_stubs(
 
 def _build_p3_map_fixture(
     target: runtime_targets.RuntimeTarget,
-    composition: map_switching_compose.Composition | can_telemetry_compose.Composition,
+    composition: map_switching.Composition | can_telemetry.Composition,
 ) -> tuple[bytes, int, int]:
     """Build a dual-bank MMIO map-switching fixture with zero RAM literal rewrites."""
     fixture = bytearray(composition.data)
@@ -379,9 +377,9 @@ def _marker_cases(output: str) -> int:
 
 def _build_dynamic_fixture(
     target: runtime_targets.RuntimeTarget,
-    composition: map_switching_compose.Composition | can_telemetry_compose.Composition,
-    map_parsed: Mapping[str, map_switching_assembly.ParsedSource],
-    can_parsed: Mapping[str, map_switching_assembly.ParsedSource] | None,
+    composition: map_switching.Composition | can_telemetry.Composition,
+    map_parsed: Mapping[str, core_assembly.ParsedSource],
+    can_parsed: Mapping[str, core_assembly.ParsedSource] | None,
 ) -> tuple[bytes, int, int, int, int]:
     """Apply simulator-only transforms after exact target identity passes."""
     fixture = bytearray(composition.data)

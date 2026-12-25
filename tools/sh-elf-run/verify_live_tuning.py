@@ -54,12 +54,11 @@ from _verify_live_tuning_fixture import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout  # noqa: E402
+from patches import live_tuning  # noqa: E402
+from patches.core import assembly as core_assembly  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
-
-    from patches.map_switching import map_switching_assembly
 
 __all__ = [
     "HARNESS_SOURCE",
@@ -119,13 +118,13 @@ STARTUP_CHAIN_ENTRIES = {
 
 
 def assemble_all_units(
-    layout: live_tuning_layout.Layout,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: live_tuning.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     build_dir: Path,
     *,
     verbose: bool = False,
 ) -> dict[str, bytes]:
-    tracked = live_tuning_assembly.load_payloads(layout)
+    tracked = live_tuning.load_payloads(layout)
     assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
@@ -223,7 +222,7 @@ def _build_live_tuning_elves(fixture_bytes: bytes, build_dir: Path) -> tuple[Pat
 
 def _run_live_tuning_harness(
     elf_path: Path,
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
     build_dir: Path,
     *,
     verbose: bool,
@@ -286,9 +285,9 @@ def _run_live_tuning_harness(
 def _validate_trace_record_address(
     pc: int,
     opcode: int,
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
     composition_data: bytes,
-    insn_by_pc: dict[int, tuple[str, map_switching_assembly.SourceStatement]],
+    insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]],
 ) -> None:
     if 0 <= pc < len(composition_data) - 1:
         expected_op = int.from_bytes(composition_data[pc : pc + 2], "big")
@@ -308,9 +307,9 @@ def _validate_trace_record_address(
 
 def _walk_live_tuning_trace(
     trace_records: list[tuple[int, int, int]],
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
     composition_data: bytes,
-    insn_by_pc: dict[int, tuple[str, map_switching_assembly.SourceStatement]],
+    insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]],
     delayed_transfers: set[int],
 ) -> set[int]:
     delay_slot_pcs = {pc + 2 for pc in delayed_transfers}
@@ -353,8 +352,8 @@ def _walk_live_tuning_trace(
 
 
 def _check_live_tuning_coverage(
-    layout: live_tuning_layout.Layout,
-    insn_by_pc: dict[int, tuple[str, map_switching_assembly.SourceStatement]],
+    layout: live_tuning.Layout,
+    insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]],
     executed_pcs: set[int],
     *,
     cases: int,
@@ -424,16 +423,16 @@ def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, 
     if check_toolchain:
         base_verifier.require_toolchain_version()
 
-    layout = live_tuning_layout.load_layout()
-    parsed = live_tuning_assembly.validate_assembly_sources(layout)
+    layout = live_tuning.load_layout()
+    parsed = live_tuning.validate_assembly_sources(layout)
     verify_can_telemetry.require_no_hcan_mailbox_movl(parsed)
 
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-lt-") as tmp:
         build_dir = Path(tmp)
         assembled = assemble_all_units(layout, parsed, build_dir, verbose=verbose)
-        live_tuning_assembly.validate_instruction_semantics(layout, parsed, assembled)
+        live_tuning.validate_instruction_semantics(layout, parsed, assembled)
 
-        composition = live_tuning_compose.compose(layout=layout, blobs=assembled)
+        composition = live_tuning.compose(layout=layout, blobs=assembled)
         if composition.sha256 != layout.expected_composition_sha256:
             raise VerificationError(
                 f"composition SHA-256 {composition.sha256} != {layout.expected_composition_sha256}"
@@ -453,14 +452,13 @@ def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, 
             elf_path, layout, build_dir, verbose=verbose
         )
 
-        common = live_tuning_assembly.common
-        insn_by_pc: dict[int, tuple[str, map_switching_assembly.SourceStatement]] = {}
+        insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]] = {}
         delayed_transfers: set[int] = set()
         for unit in layout.assembly_units:
             for st in parsed[unit.key].statements:
                 if st.kind == "instruction":
                     insn_by_pc[st.address] = (unit.key, st)
-                    if common._mnemonic(st) in common.DELAYED_CONTROL_MNEMONICS:  # noqa: SLF001
+                    if core_assembly.mnemonic(st) in core_assembly.DELAYED_CONTROL_MNEMONICS:
                         delayed_transfers.add(st.address)
 
         trace_records = base_verifier.read_pc_trace(trace_path)

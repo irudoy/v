@@ -16,16 +16,15 @@ if TYPE_CHECKING:
 
     from _verify_map_switching_consumers import _RunCommandFn
 
-    from patches.map_switching import map_switching_assembly as assembly_model
-    from patches.map_switching import map_switching_compose as composer
-    from patches.map_switching import map_switching_layout as layout_model
+    from patches import map_switching
+    from patches.core import assembly as core_assembly
 
 
 @dataclass(frozen=True)
 class NativeFixtureSummary:
-    layout: layout_model.Layout
-    audit: assembly_model.InstructionAudit
-    composition: composer.Composition
+    layout: map_switching.Layout
+    audit: core_assembly.InstructionAudit
+    composition: map_switching.Composition
     relocated: int
     differentiated: int
     stubs: int
@@ -44,8 +43,8 @@ class NativeStageResults:
 class NegativeOmissionContext:
     fixture: bytes | bytearray
     composed_image: bytes | bytearray
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource]
-    layout: layout_model.Layout
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource]
+    layout: map_switching.Layout
     build_dir: Path
     marker: str
     storage_regions: Sequence[tuple[int, int]]
@@ -147,8 +146,8 @@ def require_map_harness_markers(stdout: str, marker: str) -> None:
 
 
 def map_harness_omissions(
-    layout: layout_model.Layout,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    layout: map_switching.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
 ) -> tuple[tuple[str, str, str, str], ...]:
     adapter_entry = layout.code_region_by_key["adapter_select_helper"].entry
     selector_entry = parsed_by_unit["selector_host"].labels["selector_host"]

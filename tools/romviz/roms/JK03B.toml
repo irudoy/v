@@ -26,7 +26,7 @@ source_rom = "JK08A"
 path = "patches/map_switching/map-switching-layout.toml"
 
 [[patch]]
-id = "rolling-launch"
+id = "launch-control"
 label = "Launch Control"
 kind = "layout"
 status = "composed"

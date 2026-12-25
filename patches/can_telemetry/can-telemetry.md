@@ -281,7 +281,7 @@ Core Multi-ID frames (`base_can_id + 0..8`, 72 data bytes, 0 padding):
 | 2 | `0x6F2` | 97.66 Hz | 0 | 2..3 | `injection_1_raw` | u16 | ECU RAM `0xFFFF23CA` | raw / 100 ms |
 | 2 | `0x6F2` | 97.66 Hz | 0 | 4..5 | `request_flow_raw` | u16 | ECU RAM `0xFFFF1980` | raw count |
 | 2 | `0x6F2` | 97.66 Hz | 0 | 6 | `knock_surface_state` | u8 | ECU RAM `0xFFFF2466` | bits: 6 HIGH_DETONATION |
-| 2 | `0x6F2` | 97.66 Hz | 0 | 7 | `rolling_launch_phase` | u8 | `rolling_launch` RAM `0xFFFF5D40` | enumeration: 0 IDLE, 1 ACTIVE, 2 COOLDOWN |
+| 2 | `0x6F2` | 97.66 Hz | 0 | 7 | `rolling_launch_phase` | u8 | `launch_control` RAM `0xFFFF5D40` | enumeration: 0 IDLE, 1 ACTIVE, 2 COOLDOWN |
 | 3 | `0x6F3` | 48.83 Hz | 0 | 0..1 | `measured_afr_b1_raw` | u16 | ECU RAM `0xFFFF29E2` | raw * 0.002 AFR |
 | 3 | `0x6F3` | 48.83 Hz | 0 | 2..3 | `measured_afr_b2_raw` | u16 | ECU RAM `0xFFFF29E4` | raw * 0.002 AFR |
 | 3 | `0x6F3` | 48.83 Hz | 0 | 4..5 | `af_state_factor_raw` | u16 | ECU RAM `0xFFFF22E8` | raw / 16384 ratio |
@@ -306,7 +306,7 @@ Core Multi-ID frames (`base_can_id + 0..8`, 72 data bytes, 0 padding):
 | 7 | `0x6F7` | 12.21 Hz | 3 | 0 | `iat_raw` | u8 | ECU RAM `0xFFFF2837` | raw - 50 degC |
 | 7 | `0x6F7` | 12.21 Hz | 3 | 1 | `oil_temperature_did_source_raw` | u8 | ECU RAM `0xFFFF2876` | raw - 50 degC |
 | 7 | `0x6F7` | 12.21 Hz | 3 | 2 | `battery_voltage_raw` | u8 | ECU RAM `0xFFFF1188` | raw * 0.08 V |
-| 7 | `0x6F7` | 12.21 Hz | 3 | 3 | `rolling_launch_abort_reason` | u8 | `rolling_launch` RAM `0xFFFF5D41` | enumeration: 0 NONE, 1 CONFIG_INVALID, 2 MAP_INDEX_INVALID, 3 MAP_DISABLED, 4 SELECTOR_BUSY, 5 FEEDBACK_BUSY, 6 MAIN_PRESSED, 7 BUTTON_RELEASED, 8 BUTTON_INVALID, 9 SPEED_LOW, 10 RPM_LOW, 11 PEDAL_LOW, 12 COOLANT_OUTSIDE, 13 SPEED_FRAME_STALE, 14 TIMEOUT, 15 MAP_REQUEST, 16 STATE_CORRUPT, 17 MAP_CHANGED, 18 BRAKE_RELEASED, 19 SPEED_HIGH, 20 SPEED_ABOVE_WINDOW, 21 SPEED_BELOW_WINDOW, 22 SPEED_VALUE_INVALID, 23 SPEED_SOURCE_NOT_READY, 24 RPM_INPUT_INVALID, 25 CANCEL_CAPTURE_INVALID, 26 MENU_OPEN |
+| 7 | `0x6F7` | 12.21 Hz | 3 | 3 | `rolling_launch_abort_reason` | u8 | `launch_control` RAM `0xFFFF5D41` | enumeration: 0 NONE, 1 CONFIG_INVALID, 2 MAP_INDEX_INVALID, 3 MAP_DISABLED, 4 SELECTOR_BUSY, 5 FEEDBACK_BUSY, 6 MAIN_PRESSED, 7 BUTTON_RELEASED, 8 BUTTON_INVALID, 9 SPEED_LOW, 10 RPM_LOW, 11 PEDAL_LOW, 12 COOLANT_OUTSIDE, 13 SPEED_FRAME_STALE, 14 TIMEOUT, 15 MAP_REQUEST, 16 STATE_CORRUPT, 17 MAP_CHANGED, 18 BRAKE_RELEASED, 19 SPEED_HIGH, 20 SPEED_ABOVE_WINDOW, 21 SPEED_BELOW_WINDOW, 22 SPEED_VALUE_INVALID, 23 SPEED_SOURCE_NOT_READY, 24 RPM_INPUT_INVALID, 25 CANCEL_CAPTURE_INVALID, 26 MENU_OPEN |
 | 7 | `0x6F7` | 12.21 Hz | 3 | 4..5 | `ltft_b1_raw` | s16 | ECU RAM `0xFFFF2302` | raw / 256 - 100 percent |
 | 7 | `0x6F7` | 12.21 Hz | 3 | 6..7 | `ltft_b2_raw` | s16 | ECU RAM `0xFFFF2304` | raw / 256 - 100 percent |
 | 8 | `0x6F8` | 12.21 Hz | 7 | 0 | `protocol_version` | u8 | ROM configuration `0x000D4E02` | identity |
@@ -429,7 +429,7 @@ make verify-firmware
 | `can_telemetry_locks.py` | unit and composition locks of the layout, derived from the assembled bytes |
 | `can_telemetry.py` | fail-closed configuration and mailbox encoding |
 | `can_telemetry_compose.py` | deterministic non-flashable composition |
-| `apply_can_telemetry.py` | checksum-closing application stage |
+| `can_telemetry_stage.py` | checksum-closing application stage |
 | `../build_rom.py` | complete three-runtime image composition |
 | `../../tools/protocols/can_telemetry.py` | strict v3 Multi-ID and Dynamic Watch decoder |
 | `../../tools/logs/trc_to_mlg.py` | PEAK TRC to MLVLG converter (with `.watch.json` sidecar support) |

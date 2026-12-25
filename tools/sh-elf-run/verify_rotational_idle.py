@@ -31,17 +31,12 @@ import verify_can_telemetry as ct_verifier  # noqa: E402
 import verify_map_switching as base_verifier  # noqa: E402
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches.can_telemetry import can_telemetry_assembly, can_telemetry_layout  # noqa: E402
-from patches.launch_control import launch_control_assembly, launch_control_layout  # noqa: E402
-from patches.map_switching import map_switching_assembly, map_switching_layout  # noqa: E402
-from patches.rotational_idle import (  # noqa: E402
-    rotational_idle_assembly,
-    rotational_idle_compose,
-    rotational_idle_layout,
-)
+from patches import can_telemetry, launch_control, map_switching, rotational_idle  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+    from patches.core import assembly as core_assembly
 
 HARNESS_SOURCE = TOOL_DIR / "rotational_idle_harness.c"
 COMPOSED_STARTUP_HARNESS_SOURCE = TOOL_DIR / "composed_startup_harness.c"
@@ -289,13 +284,13 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
 
 
 def assemble_all_units(
-    layout: rotational_idle_layout.Layout,
-    parsed_by_unit: dict[str, map_switching_assembly.ParsedSource],
+    layout: rotational_idle.Layout,
+    parsed_by_unit: dict[str, core_assembly.ParsedSource],
     build_dir: Path,
     *,
     verbose: bool = False,
 ) -> dict[str, bytes]:
-    tracked = rotational_idle_assembly.load_payloads(layout)
+    tracked = rotational_idle.load_payloads(layout)
     assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
@@ -314,8 +309,8 @@ def assemble_all_units(
 
 def verify_composed_startup_chain(
     composition_data: bytes,
-    ms_parsed: dict[str, map_switching_assembly.ParsedSource],
-    ri_parsed: dict[str, map_switching_assembly.ParsedSource],
+    ms_parsed: dict[str, core_assembly.ParsedSource],
+    ri_parsed: dict[str, core_assembly.ParsedSource],
     build_dir: Path,
     *,
     verbose: bool = False,
@@ -323,10 +318,8 @@ def verify_composed_startup_chain(
     """Execute the full 4-layer JK08A startup chain (RI -> CT -> LC -> MS ->
     eeprom_warm_sync) from real stock 0x00027C42 and verify warm reinit and
     cold boot with zero stubs between the four startup wrappers."""
-    lc_parsed = launch_control_assembly.validate_assembly_sources(
-        launch_control_layout.load_layout()
-    )
-    ct_parsed = can_telemetry_assembly.validate_assembly_sources(can_telemetry_layout.load_layout())
+    lc_parsed = launch_control.validate_assembly_sources(launch_control.load_layout())
+    ct_parsed = can_telemetry.validate_assembly_sources(can_telemetry.load_layout())
 
     fixture = bytearray(composition_data)
     base_verifier.relocate_assembly_ram_literals(fixture, ms_parsed, keep_mmio=True)
@@ -469,8 +462,8 @@ def verify_composed_startup_chain(
 
 def _verify_rotational_idle_trace(
     trace_path: Path,
-    layout: rotational_idle_layout.Layout,
-    parsed: dict[str, map_switching_assembly.ParsedSource],
+    layout: rotational_idle.Layout,
+    parsed: dict[str, core_assembly.ParsedSource],
     composition_data: bytes,
     *,
     verbose: bool,
@@ -516,15 +509,15 @@ def _verify_rotational_idle_trace(
 def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, object]:
     if check_toolchain:
         base_verifier.require_toolchain_version()
-    layout = rotational_idle_layout.load_layout()
-    parsed = rotational_idle_assembly.validate_assembly_sources(layout)
-    ms_layout = map_switching_layout.load_layout()
-    ms_parsed = map_switching_assembly.validate_assembly_sources(ms_layout)
+    layout = rotational_idle.load_layout()
+    parsed = rotational_idle.validate_assembly_sources(layout)
+    ms_layout = map_switching.load_layout()
+    ms_parsed = map_switching.validate_assembly_sources(ms_layout)
 
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-ri-") as tmp:
         build_dir = Path(tmp)
         assembled = assemble_all_units(layout, parsed, build_dir, verbose=verbose)
-        composition = rotational_idle_compose.compose(layout=layout, blobs=assembled)
+        composition = rotational_idle.compose(layout=layout, blobs=assembled)
         if composition.sha256 != layout.expected_composition_sha256:
             raise VerificationError(
                 f"composition SHA-256 {composition.sha256} != {layout.expected_composition_sha256}"

@@ -552,18 +552,24 @@ def _project_map(
     unit_prototypes = _project_unit_prototypes(profile, base)
     equ_header = target_symbols.render_equ_header(profile.rom)
     source_texts = {
-        unit.key: _bind_target_source(profile.rom, unit.source, equ_header=equ_header)
+        unit.key: _bind_target_source(
+            profile.rom, unit.source, feature_key="map_switching", equ_header=equ_header
+        )
         for unit in unit_prototypes
     }
     if profile.map_variant == "dual-cvtc":
         source_texts["secondary_cvtc_adapter"] = _bind_target_source(
             profile.rom,
             "map-switching-secondary-cvtc-adapter.s",
+            feature_key="map_switching",
             equ_header=equ_header,
         )
     if profile.ignition_state_storage is not None:
         source_texts["ignition_state_adapter"] = _bind_target_source(
-            profile.rom, IGNITION_STATE_ADAPTER_SOURCE, equ_header=equ_header
+            profile.rom,
+            IGNITION_STATE_ADAPTER_SOURCE,
+            feature_key="map_switching",
+            equ_header=equ_header,
         )
 
     code_regions = _project_code_regions(profile, base, cf_prof, ee_prof)

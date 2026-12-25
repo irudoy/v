@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import re
-import tomllib
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -13,7 +12,7 @@ from typing import TYPE_CHECKING, Protocol, TypedDict
 
 from romcore import rom_defs_pack
 
-from patches import rom_address_profiles, runtime_targets
+from patches import registry, rom_address_profiles, runtime_targets
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -207,14 +206,7 @@ PROFILE_LABELS: dict[str, str] = {
     "candidate": "Candidate",
     "available": "Available",
 }
-PATCH_LABELS: dict[str, str] = {
-    "map-switching": "Map switching",
-    "rolling-launch": "Launch Control",
-    "launch-control": "Launch Control",
-    "can-telemetry": "CAN telemetry",
-    "rotational-idle": "Rotational Idle",
-    "live-tuning": "Live Tuning",
-}
+PATCH_LABELS: dict[str, str] = {desc.slug: desc.label for desc in registry.FEATURES}
 STOCK_KIND_PRIORITY: dict[str, int] = {
     "function": 0,
     "map": 1,
@@ -226,20 +218,6 @@ STOCK_KIND_PRIORITY: dict[str, int] = {
     "io": 7,
     "other": 8,
 }
-# Named RAM sub-allocations declared in layout TOMLs: (key, start_field, size_field, label).
-LAYOUT_RAM_FIELDS: tuple[tuple[str, str, str, str], ...] = (
-    ("selector", "selector_start", "selector_size", "Selector state"),
-    ("fuel_cut_shadow", "fuel_cut_shadow_start", "fuel_cut_shadow_size", "Fuel-cut shadow"),
-    ("throttle_shadow", "throttle_shadow_start", "throttle_shadow_size", "Throttle-limit shadow"),
-    ("state", "state_start", "state_size", "Runtime state"),
-    ("extension", "extension_start", "extension_size", "Runtime extension"),
-    ("live_adjust", "live_adjust_start", "live_adjust_size", "Live RPM adjustment"),
-    ("bank_a", "bank_a_start", "bank_size", "Telemetry bank A"),
-    ("bank_b", "bank_b_start", "bank_size", "Telemetry bank B"),
-    ("event", "event_start", "event_size", "Telemetry event buffer"),
-    ("active_reserved", "active_reserved_start", "active_reserved_size", "Active reserved RAM"),
-    ("dynamic", "dynamic_start", "dynamic_size", "Dynamic telemetry slots"),
-)
 
 
 def _as_int(value: object) -> int:
@@ -507,47 +485,34 @@ def _published_definition_entries(
 
 
 def _discover_layout_specs(
-    patches_dir: Path,
+    root: Path,
     rom: str,
     family: Mapping[str, object] | None,
     display_path: Callable[[Path], str],
 ) -> list[tuple[Path, dict[str, object]]]:
+    patches_dir = root / "patches"
     if not patches_dir.is_dir():
         return []
     fields = _as_mapping(family.get("fields")) if family is not None else {}
     same_address = bool(fields.get("same_address_inheritance"))
-    canonical = fields.get("canonical") if same_address else None
+    canonical = _as_str(fields.get("canonical")) if same_address else None
     raw_members = fields.get("members") if same_address else ()
-    members = set(raw_members) if isinstance(raw_members, (list, tuple)) else set()
+    members = [str(item) for item in raw_members] if isinstance(raw_members, (list, tuple)) else []
     status = "composed" if rom in runtime_targets.SUPPORTED_ROMS else "candidate"
 
     discovered: list[tuple[Path, dict[str, object]]] = []
-    for layout_path in sorted(patches_dir.rglob("*-layout.toml")):
-        if "tests" in layout_path.relative_to(patches_dir).parts:
-            continue
-        try:
-            with layout_path.open("rb") as handle:
-                raw = tomllib.load(handle)
-        except (OSError, tomllib.TOMLDecodeError):
-            continue
-        source_rom = raw.get("rom")
-        if not isinstance(source_rom, str) or not source_rom:
-            continue
-        matches_rom = source_rom == rom or (
-            same_address and source_rom == canonical and rom in members
-        )
-        if not matches_rom:
-            continue
-        patch_id = layout_path.stem.removesuffix("-layout")
+    for item in registry.romviz_specs_for_rom(
+        rom, canonical_rom=canonical, members=members, root=root
+    ):
         spec: dict[str, object] = {
-            "id": patch_id,
-            "label": PATCH_LABELS.get(patch_id, _humanize(patch_id)),
+            "id": item.patch_id,
+            "label": item.label,
             "kind": "layout",
             "status": status,
-            "source_rom": source_rom,
-            "path": display_path(layout_path),
+            "source_rom": item.source_rom,
+            "path": display_path(item.manifest_path),
         }
-        discovered.append((layout_path.resolve(), spec))
+        discovered.append((item.manifest_path.resolve(), spec))
     return discovered
 
 
@@ -600,7 +565,7 @@ def discover_patch_specs(
             resolved = raw_path.resolve() if raw_path.is_absolute() else (root / raw_path).resolve()
             declared_paths.add(resolved)
 
-    for resolved, spec in _discover_layout_specs(Path(root) / "patches", rom, family, display_path):
+    for resolved, spec in _discover_layout_specs(Path(root), rom, family, display_path):
         patch_id = _as_str(spec.get("id"))
         if resolved in declared_paths or patch_id in declared_ids:
             continue

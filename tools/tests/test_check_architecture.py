@@ -110,3 +110,54 @@ def test_detects_relative_escapes_and_unclassified_tools_in_layer0(tmp_path: Pat
     assert ("tools/hitachi_flasher/__init__.py", "layer-violation") in by_path
     assert ("tools/hitachi_flasher/__init__.py", "bundle-self-contained") in by_path
     assert ("tools/romcore/src/romcore/bad.py", "layer-violation") in by_path
+
+
+def test_detects_retired_apply_cli_core_boundary_and_private_facade_imports(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "patches/map_switching/map_switching_layout.py", "X = 1\n")
+    _write(tmp_path, "patches/map_switching/apply_map_switching.py", "X = 1\n")
+    _write(tmp_path, "patches/can_telemetry/can_telemetry_layout.py", "Y = 1\n")
+    _write(tmp_path, "patches/can_telemetry/can_telemetry_compose.py", "Z = 1\n")
+    _write(
+        tmp_path,
+        "patches/core/bad_core.py",
+        "from patches import target_symbols\nfrom patches import map_switching\n",
+    )
+    _write(
+        tmp_path,
+        "patches/launch_control/launch_control_layout.py",
+        "from patches.map_switching import map_switching_layout\n",
+    )
+    _write(
+        tmp_path,
+        "patches/rotational_idle/rotational_idle_compose.py",
+        "from patches.can_telemetry import can_telemetry_compose\n",
+    )
+    _write(
+        tmp_path,
+        "tools/sh-elf-run/verify_bad.py",
+        "from patches.can_telemetry import can_telemetry_layout\n",
+    )
+    _write(
+        tmp_path,
+        "tools/mapkit/bad_consumer.py",
+        "from patches.map_switching.map_switching_layout import X\n",
+    )
+    _write(
+        tmp_path,
+        "tools/romviz/good_consumer.py",
+        "from patches import map_switching\nfrom patches.core import assembly\n",
+    )
+    violations = check_architecture.check_repository(tmp_path)
+    by_path = {(v.path, v.kind) for v in violations}
+    assert ("patches/map_switching/apply_map_switching.py", "patches-apply-cli-retired") in by_path
+    assert ("patches/core/bad_core.py", "patches-core-isolation") in by_path
+    assert ("patches/launch_control/launch_control_layout.py", "patches-core-boundary") in by_path
+    assert (
+        "patches/rotational_idle/rotational_idle_compose.py",
+        "patches-core-boundary",
+    ) in by_path
+    assert ("tools/sh-elf-run/verify_bad.py", "patches-public-facade") in by_path
+    assert ("tools/mapkit/bad_consumer.py", "patches-public-facade") in by_path
+    assert all(v.path != "tools/romviz/good_consumer.py" for v in violations)

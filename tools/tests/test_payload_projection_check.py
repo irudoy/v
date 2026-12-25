@@ -19,7 +19,7 @@ def manifest(request, tmp_path, monkeypatch):
     path = tmp_path / "payloads.toml"
     calls = []
     if request.param == "telemetry":
-        monkeypatch.setattr(generator.can_telemetry_assembly, "DEFAULT_PAYLOADS", path)
+        monkeypatch.setattr(generator.can_telemetry, "DEFAULT_PAYLOADS", path)
         monkeypatch.setattr(
             generator, "build_telemetry", lambda: calls.append("telemetry") or CONTENT
         )
@@ -29,7 +29,7 @@ def manifest(request, tmp_path, monkeypatch):
         )
         flags = ["--telemetry"]
     elif request.param == "rolling":
-        monkeypatch.setattr(generator.launch_control_assembly, "DEFAULT_PAYLOADS", path)
+        monkeypatch.setattr(generator.launch_control, "DEFAULT_PAYLOADS", path)
         monkeypatch.setattr(generator, "build_rolling", lambda: calls.append("rolling") or CONTENT)
         monkeypatch.setattr(
             generator, "build_telemetry", lambda: pytest.fail("wrong payload family")
@@ -209,16 +209,16 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
             raise ValueError(f"{name} lock fails")
         return value
 
-    monkeypatch.setattr(generator.can_telemetry_layout, "load_layout", lambda: layout)
+    monkeypatch.setattr(generator.can_telemetry, "load_layout", lambda: layout)
     monkeypatch.setattr(
-        generator.can_telemetry_layout,
+        generator.can_telemetry,
         "validate_structure",
         lambda actual: (
             step("structure", None) if actual is layout else pytest.fail("unexpected layout")
         ),
     )
     monkeypatch.setattr(
-        generator.can_telemetry_assembly,
+        generator.can_telemetry,
         "validate_assembly_sources",
         lambda actual: (
             step("source", parsed) if actual is layout else pytest.fail("unexpected layout")
@@ -234,13 +234,13 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
 
     monkeypatch.setattr(generator, "_assemble", assemble)
     monkeypatch.setattr(
-        generator.can_telemetry_locks,
-        "counted",
+        generator.can_telemetry,
+        "counted_locks",
         lambda actual: actual if actual is layout else pytest.fail("unexpected layout"),
     )
     monkeypatch.setattr(
-        generator.can_telemetry_locks,
-        "derive",
+        generator.can_telemetry,
+        "derive_locks",
         lambda actual, instructions, data: (
             step("locks", locks)
             if (actual is layout and instructions is parsed and data is blobs)
@@ -253,9 +253,9 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
         step("stale", None)
         return ()
 
-    monkeypatch.setattr(generator.can_telemetry_locks, "changes", changes)
+    monkeypatch.setattr(generator.can_telemetry, "lock_changes", changes)
     monkeypatch.setattr(
-        generator.can_telemetry_assembly,
+        generator.can_telemetry,
         "validate_instruction_semantics",
         lambda actual, instructions, data: (
             step("instructions", None)
@@ -264,7 +264,7 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
         ),
     )
     monkeypatch.setattr(
-        generator.can_telemetry_compose,
+        generator.can_telemetry,
         "compose",
         lambda **values: (
             step("composition", None)
@@ -273,7 +273,7 @@ def test_telemetry_locks_precede_manifest_publication(refuse, monkeypatch):
         ),
     )
     monkeypatch.setattr(
-        generator.can_telemetry_assembly,
+        generator.can_telemetry,
         "render_payloads",
         lambda actual, data: (
             step("render", CONTENT)
@@ -317,16 +317,16 @@ def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
             raise ValueError(f"{name} lock fails")
         return value
 
-    monkeypatch.setattr(generator.launch_control_layout, "load_layout", lambda: layout)
+    monkeypatch.setattr(generator.launch_control, "load_layout", lambda: layout)
     monkeypatch.setattr(
-        generator.launch_control_layout,
+        generator.launch_control,
         "validate_structure",
         lambda actual: (
             step("structure", None) if actual is layout else pytest.fail("unexpected layout")
         ),
     )
     monkeypatch.setattr(
-        generator.launch_control_assembly,
+        generator.launch_control,
         "validate_assembly_sources",
         lambda actual: (
             step("source", parsed) if actual is layout else pytest.fail("unexpected layout")
@@ -342,7 +342,7 @@ def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
 
     monkeypatch.setattr(generator, "_assemble", assemble)
     monkeypatch.setattr(
-        generator.launch_control_compose,
+        generator.launch_control,
         "compose",
         lambda **values: (
             step("composition", None)
@@ -351,7 +351,7 @@ def test_rolling_locks_precede_manifest_publication(refuse, monkeypatch):
         ),
     )
     monkeypatch.setattr(
-        generator.launch_control_assembly,
+        generator.launch_control,
         "render_payloads",
         lambda actual, data: (
             step("render", CONTENT)
@@ -387,13 +387,11 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     }
     for path in paths.values():
         path.write_bytes(CONTENT.encode())
-    monkeypatch.setattr(generator.launch_control_assembly, "DEFAULT_PAYLOADS", paths["rolling"])
-    monkeypatch.setattr(generator.can_telemetry_assembly, "DEFAULT_PAYLOADS", paths["telemetry"])
-    monkeypatch.setattr(
-        generator.rotational_idle_assembly, "DEFAULT_PAYLOADS", paths["rotational_idle"]
-    )
-    monkeypatch.setattr(generator.live_tuning_assembly, "DEFAULT_PAYLOADS", paths["live_tuning"])
-    monkeypatch.setattr(generator.live_tuning_assembly, "ME3B_PAYLOADS", paths["live_tuning_1me3b"])
+    monkeypatch.setattr(generator.launch_control, "DEFAULT_PAYLOADS", paths["rolling"])
+    monkeypatch.setattr(generator.can_telemetry, "DEFAULT_PAYLOADS", paths["telemetry"])
+    monkeypatch.setattr(generator.rotational_idle, "DEFAULT_PAYLOADS", paths["rotational_idle"])
+    monkeypatch.setattr(generator.live_tuning, "DEFAULT_PAYLOADS", paths["live_tuning"])
+    monkeypatch.setattr(generator.live_tuning, "ME3B_PAYLOADS", paths["live_tuning_1me3b"])
     monkeypatch.setattr(generator.runtime_targets, "DEFAULT_PAYLOADS", paths["relocated"])
     monkeypatch.setattr(generator.runtime_targets, "RELOCATED_ROMS", ("FIRST", "SECOND"))
     monkeypatch.setattr(generator, "build_rolling", lambda: CONTENT)
@@ -411,7 +409,7 @@ def test_all_mode_checks_every_payload_family_in_one_run(tmp_path, monkeypatch, 
     assert "family=telemetry" in out
     assert "family=rotational_idle" in out
     assert "family=live_tuning" in out
-    if generator.live_tuning_layout.load_layout("1ME3B").payloads_ready:
+    if generator.live_tuning.load_layout("1ME3B").payloads_ready:
         assert "family=live_tuning_1me3b" in out
     assert "targets=2" in out
     with pytest.raises(SystemExit) as error:
@@ -426,8 +424,8 @@ def test_live_tuning_mode_checks_both_jk08a_and_1me3b(tmp_path, monkeypatch, cap
     jk08a = tmp_path / "jk08a.toml"
     me3b = tmp_path / "1me3b.toml"
     calls = []
-    monkeypatch.setattr(generator.live_tuning_assembly, "DEFAULT_PAYLOADS", jk08a)
-    monkeypatch.setattr(generator.live_tuning_assembly, "ME3B_PAYLOADS", me3b)
+    monkeypatch.setattr(generator.live_tuning, "DEFAULT_PAYLOADS", jk08a)
+    monkeypatch.setattr(generator.live_tuning, "ME3B_PAYLOADS", me3b)
     monkeypatch.setattr(generator, "build_live_tuning", lambda: calls.append("JK08A") or CONTENT)
     monkeypatch.setattr(
         generator, "build_live_tuning_1me3b", lambda: calls.append("1ME3B") or CONTENT

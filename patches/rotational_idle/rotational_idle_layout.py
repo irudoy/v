@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import sys
 import tomllib
 from dataclasses import dataclass
@@ -19,7 +18,8 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from patches.map_switching import map_switching_layout as common  # noqa: E402
+from patches.core import layout as common  # noqa: E402
+from patches.core import romviz_export as rv  # noqa: E402
 from patches.rotational_idle import rotational_idle  # noqa: E402
 
 DEFAULT_MANIFEST = Path(__file__).with_name("rotational-idle-layout.toml")
@@ -351,14 +351,45 @@ def validate_structure(layout: Layout) -> None:
 
 
 def validate_assembled_blob(unit: common.AssemblyUnit, blob: bytes) -> bytes:
-    blob = bytes(blob)
-    if len(blob) != unit.span.size:
-        raise ValueError(
-            f"{unit.key}: assembled blob is {len(blob)} bytes, expected {unit.span.size}"
-        )
-    digest = hashlib.sha256(blob).hexdigest()
-    if unit.expected_sha256 not in ("0" * 64, digest):
-        raise ValueError(
-            f"{unit.key}: SHA-256 mismatch; expected {unit.expected_sha256}, got {digest}"
-        )
-    return blob
+    return common.validate_assembled_blob(unit, blob, allow_placeholder=True)
+
+
+def export_romviz(layout: Layout, label: str = "Rotational Idle") -> rv.RomvizPatchExport:
+    """Project this Rotational Idle layout into a read-only ``romviz`` export DTO."""
+    code_regions, data_units = rv.export_code_and_data(layout)
+    claimed = (rv.RomvizSpan(layout.owned_rom.start, layout.owned_rom.end, "owned"),)
+    flash_blocks = (
+        rv.RomvizFlashBlock(
+            node_id_suffix="patch-configuration:configuration",
+            label=f"{label} configuration",
+            full_label=f"{label} configuration",
+            start=layout.configuration.start,
+            end=layout.configuration.end,
+            description=f"Flash configuration record for {label}.",
+            is_container=True,
+        ),
+    )
+    ram_blocks = (
+        rv.RomvizRamBlock(
+            key="active",
+            label="Active RAM",
+            start=layout.ram.active.start,
+            end=layout.ram.active.end,
+            description=f"Dedicated active runtime RAM allocation for {label}.",
+        ),
+    )
+    return rv.RomvizPatchExport(
+        feature_key="rotational_idle",
+        slot_count=5,
+        claimed_ranges=claimed,
+        code_regions=code_regions,
+        data_units=data_units,
+        flash_blocks=flash_blocks,
+        ram_blocks=ram_blocks,
+        site_hooks=(),
+        families=(),
+        hooks=rv.export_hooks(layout),
+        diagnostics=rv.export_diagnostics(layout),
+        free_rom=rv.RomvizSpan(layout.free_rom.start, layout.free_rom.end),
+        reserved_rom=rv.RomvizSpan(layout.reserved_rom.start, layout.reserved_rom.end),
+    )

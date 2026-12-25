@@ -8,15 +8,13 @@ from typing import TYPE_CHECKING
 
 import verify_map_switching as base_verifier
 
-from patches.launch_control import launch_control_layout
-from patches.map_switching import map_switching_assembly, map_switching_layout
+from patches import can_telemetry, launch_control, map_switching
+from patches.core import assembly as core_assembly
 from tools.protocols import can_telemetry as host_decoder
 from tools.protocols import can_telemetry_schema
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
-
-    from patches.can_telemetry import can_telemetry_layout
 
 CAN_COVERAGE_UNITS = ("wrappers", "control", "ecu_control", "capture", "completion")
 CAPTURE_MEASURED_REGIONS = (
@@ -48,8 +46,8 @@ class _WrapperModel:
     request_entry: int
     build_entry: int
     isr_entry: int
-    isr_span: map_switching_layout.AddressRange
-    startup_span: map_switching_layout.AddressRange | None
+    isr_span: map_switching.AddressRange
+    startup_span: map_switching.AddressRange | None
     startup_chain: int | None
     completion_entry: int
     capture_callees: set[int]
@@ -89,7 +87,7 @@ def knock_evaluator_stub(address: int) -> bytes:
 
 
 def _bounded_capture_callers(
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
 ) -> tuple[tuple[int, int | None], ...]:
     """Return call sites into measured capture leaves without qualifying their bodies."""
     found: list[tuple[int, int | None]] = []
@@ -120,7 +118,7 @@ def _bounded_capture_callers(
     return tuple(found)
 
 
-def _in_measured_region(address: int, layout: can_telemetry_layout.Layout) -> bool:
+def _in_measured_region(address: int, layout: can_telemetry.Layout) -> bool:
     for key in ("capture", "completion"):
         regions = _measured_regions(key)
         if regions is None:
@@ -142,9 +140,9 @@ def _measured_regions(key: str) -> tuple[str, ...] | None:
 
 def _measured_statements(
     key: str,
-    parsed: map_switching_assembly.ParsedSource,
-    layout: can_telemetry_layout.Layout,
-) -> tuple[map_switching_assembly.SourceStatement, ...]:
+    parsed: core_assembly.ParsedSource,
+    layout: can_telemetry.Layout,
+) -> tuple[core_assembly.SourceStatement, ...]:
     """Select fixed regions without qualifying the other entries of a unit."""
     if not parsed.statements:
         return parsed.statements
@@ -161,7 +159,7 @@ def _measured_statements(
 
 def _check_unit_hcan_mailbox_movl(
     unit_key: str,
-    parsed: map_switching_assembly.ParsedSource,
+    parsed: core_assembly.ParsedSource,
     mb_labels: set[str],
 ) -> None:
     mb_regs: set[str] = set()
@@ -192,7 +190,7 @@ def _check_unit_hcan_mailbox_movl(
 
 
 def require_no_hcan_mailbox_movl(
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
 ) -> None:
     """Reject prohibited 32-bit mov.l accesses to 16-bit HCAN-II mailbox registers (#288)."""
     hcan_mb_start, hcan_mb_end = 0xFFFFD900, 0xFFFFDE00
@@ -201,7 +199,7 @@ def require_no_hcan_mailbox_movl(
             continue
         mb_labels = {
             label
-            for label, value in map_switching_assembly._long_literals(parsed).items()  # noqa: SLF001
+            for label, value in core_assembly.long_literals(parsed).items()
             if hcan_mb_start <= value < hcan_mb_end
         }
         if mb_labels:
@@ -209,14 +207,14 @@ def require_no_hcan_mailbox_movl(
 
 
 def _require_jsr_literal_unchanged(
-    row: map_switching_assembly.SourceStatement,
-    parsed: map_switching_assembly.ParsedSource,
+    row: core_assembly.SourceStatement,
+    parsed: core_assembly.ParsedSource,
     fixture: bytes | bytearray,
     composed: bytes | bytearray,
 ) -> None:
     previous = parsed.statement_by_address.get(row.address - 2)
     literal = (
-        map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text)
+        core_assembly.PC_RELATIVE_RE.fullmatch(previous.text)
         if previous and previous.kind == "instruction"
         else None
     )
@@ -238,8 +236,8 @@ def _require_jsr_literal_unchanged(
 def require_wrapper_instruction_bytes(
     fixture: bytes | bytearray,
     composed: bytes | bytearray,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
-    layout: can_telemetry_layout.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
+    layout: can_telemetry.Layout,
 ) -> None:
     """Bind wrapper instruction words and ROM call operands after all stubs."""
     for key in CAN_COVERAGE_UNITS:
@@ -251,7 +249,7 @@ def require_wrapper_instruction_bytes(
                 raise VerificationError(
                     f"simulator changes CAN wrapper instruction at {row.address:#010x}"
                 )
-            if map_switching_assembly._mnemonic(row) == "jsr":  # noqa: SLF001
+            if core_assembly.mnemonic(row) == "jsr":
                 _require_jsr_literal_unchanged(row, parsed, fixture, composed)
     for address, pool in _bounded_capture_callers(parsed_by_unit):
         if fixture[address : address + 4] != composed[address : address + 4]:
@@ -262,8 +260,8 @@ def require_wrapper_instruction_bytes(
 
 def _record_jmp_target(
     model: _WrapperModel,
-    parsed: map_switching_assembly.ParsedSource,
-    row: map_switching_assembly.SourceStatement,
+    parsed: core_assembly.ParsedSource,
+    row: core_assembly.SourceStatement,
     fixture: bytes | bytearray,
 ) -> None:
     pc = row.address
@@ -276,7 +274,7 @@ def _record_jmp_target(
     if not ((in_isr or in_startup) and row.text == "jmp @r0"):
         raise VerificationError(f"unsupported CAN wrapper transfer at {pc:#010x}")
     previous = parsed.statement_by_address.get(pc - 2)
-    literal = map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
+    literal = core_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
     if literal is None or literal.group("width") != "l" or literal.group("register") != "r0":
         raise VerificationError(f"unbound CAN wrapper call at {pc:#010x}")
     pool = parsed.labels[literal.group("label")]
@@ -293,15 +291,13 @@ def _record_jmp_target(
 
 def _record_direct_branch(
     model: _WrapperModel,
-    parsed: map_switching_assembly.ParsedSource,
-    row: map_switching_assembly.SourceStatement,
+    parsed: core_assembly.ParsedSource,
+    row: core_assembly.SourceStatement,
     mnemonic: str,
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
 ) -> None:
     pc = row.address
-    target = map_switching_assembly._validate_direct_branch_encoding(  # noqa: SLF001
-        parsed, row, model.instructions[pc]
-    )
+    target = core_assembly.validate_direct_branch_encoding(parsed, row, model.instructions[pc])
     if mnemonic in {"bt", "bf"}:
         model.outcomes.update(((pc, target), (pc, pc + 2)))
     elif mnemonic == "bra":
@@ -321,13 +317,13 @@ def _record_direct_branch(
 
 def _record_jsr_target(
     model: _WrapperModel,
-    parsed: map_switching_assembly.ParsedSource,
-    row: map_switching_assembly.SourceStatement,
+    parsed: core_assembly.ParsedSource,
+    row: core_assembly.SourceStatement,
     fixture: bytes | bytearray,
 ) -> None:
     pc = row.address
     previous = parsed.statement_by_address.get(pc - 2)
-    literal = map_switching_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
+    literal = core_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
     if (
         row.text != "jsr @r0"
         or literal is None
@@ -344,22 +340,21 @@ def _record_jsr_target(
 
 def _record_measured_instruction(
     model: _WrapperModel,
-    parsed: map_switching_assembly.ParsedSource,
-    row: map_switching_assembly.SourceStatement,
+    parsed: core_assembly.ParsedSource,
+    row: core_assembly.SourceStatement,
     fixture: bytes | bytearray,
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
 ) -> None:
     pc = row.address
     model.instructions[pc] = int.from_bytes(fixture[pc : pc + 2], "big")
-    mnemonic = map_switching_assembly._mnemonic(row)  # noqa: SLF001
+    mnemonic = core_assembly.mnemonic(row)
     if mnemonic == "jmp":
         _record_jmp_target(model, parsed, row, fixture)
         return
     if mnemonic == "rte" and not (model.isr_span.start <= pc < model.isr_span.end):
         raise VerificationError(f"unsupported CAN wrapper transfer at {pc:#010x}")
     unsupported = (
-        map_switching_assembly.DIRECT_BRANCH_MNEMONICS
-        | map_switching_assembly.INDIRECT_CONTROL_MNEMONICS
+        core_assembly.DIRECT_BRANCH_MNEMONICS | core_assembly.INDIRECT_CONTROL_MNEMONICS
     ) - _SUPPORTED_TRANSFERS
     if mnemonic in unsupported:
         raise VerificationError(f"unsupported CAN wrapper transfer at {pc:#010x}")
@@ -373,8 +368,8 @@ def _record_measured_instruction(
 
 def _build_wrapper_model(
     fixture: bytes | bytearray,
-    layout: can_telemetry_layout.Layout,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: can_telemetry.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
 ) -> _WrapperModel:
     evaluator = layout.hook_by_key["knock_margin_latch"].stock
     stub = knock_evaluator_stub(evaluator)
@@ -388,7 +383,7 @@ def _build_wrapper_model(
         for row in capture_parsed.statements
         if row.kind == "instruction"
         and config_entry <= row.address < config_end
-        and map_switching_assembly._mnemonic(row) == "rts"  # noqa: SLF001
+        and core_assembly.mnemonic(row) == "rts"
     }
     request_entry = layout.code_region_by_key["request_frame"].entry
     build_entry = layout.code_region_by_key["build_bank"].entry
@@ -415,10 +410,10 @@ def _build_wrapper_model(
     if (
         model.startup_chain is not None
         and model.startup_chain
-        == launch_control_layout.load_layout().code_region_by_key["startup_wrapper"].entry
+        == launch_control.load_layout().code_region_by_key["startup_wrapper"].entry
     ):
-        lc_span = launch_control_layout.load_layout().code_region_by_key["startup_wrapper"].span
-        ms_startup = map_switching_layout.load_layout().code_region_by_key["startup_wrapper"].entry
+        lc_span = launch_control.load_layout().code_region_by_key["startup_wrapper"].span
+        ms_startup = map_switching.load_layout().code_region_by_key["startup_wrapper"].entry
         for pc in range(lc_span.start, lc_span.end, 2):
             if pc + 2 <= len(fixture) and int.from_bytes(fixture[pc : pc + 2], "big") == 0x402B:
                 model.tail_targets[pc] = ms_startup
@@ -625,8 +620,8 @@ def _assert_wrapper_coverage_complete(
 def require_wrapper_coverage(
     records: Sequence[tuple[int, int, int]],
     fixture: bytes | bytearray,
-    layout: can_telemetry_layout.Layout,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: can_telemetry.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     invoke_words: Mapping[int, int],
 ) -> dict[str, int]:
     """Measure only canonical CAN wrapper entries, loops and call/return paths."""

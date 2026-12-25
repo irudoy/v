@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches.map_switching import map_switching_layout  # noqa: E402
+from patches import map_switching  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -153,7 +153,7 @@ def _audit_non_tuning_and_pairs(
 
 
 def _audit_switchable_families(tables: Mapping[str, Any]) -> int:
-    layout = map_switching_layout.load_layout()
+    layout = map_switching.load_layout()
     for family in layout.families:
         address = f"{family.canonical_address:08x}"
         presentation = tables.get(address)

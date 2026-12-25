@@ -431,7 +431,7 @@ On the seven relocated targets (`JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`,
 cruise-free ROM extension starting at `C` and an EEPROM persistence ROM
 extension starting at `E`, together with adjacent 32-byte cruise-free and
 64-byte EEPROM RAM blocks (exact addresses and sizes are projected by
-`runtime_targets.py` and verified by `patches/tests/test_package3_relocated.py`):
+`runtime_targets.py` and verified by `patches/tests/core/test_package3_relocated.py`):
 
 - **`MSCF` v2 configuration:** `[C, C+0x20)`.
 - **Cruise-free selector, stationary RX, feedback extension, and tach wrappers:**

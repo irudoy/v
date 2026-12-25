@@ -20,7 +20,8 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
         sys.path.insert(0, str(_path))
 
 from patches.can_telemetry import can_telemetry, can_telemetry_profile  # noqa: E402
-from patches.map_switching import map_switching_layout as common  # noqa: E402
+from patches.core import layout as common  # noqa: E402
+from patches.core import romviz_export as rv  # noqa: E402
 
 DEFAULT_MANIFEST = Path(__file__).with_name("can-telemetry-layout.toml")
 _T = TypeVar("_T")
@@ -565,6 +566,79 @@ def validate_assembled_blob(
     unit: common.AssemblyUnit, blob: bytes | bytearray | memoryview
 ) -> bytes:
     return common.validate_assembled_blob(unit, blob)
+
+
+def export_romviz(layout: Layout, label: str = "CAN telemetry") -> rv.RomvizPatchExport:
+    """Project this CAN Telemetry layout into a read-only ``romviz`` export DTO."""
+    code_regions, data_units = rv.export_code_and_data(layout)
+    claimed = (rv.RomvizSpan(layout.owned_rom.start, layout.owned_rom.end, "owned"),)
+    flash_blocks = (
+        rv.RomvizFlashBlock(
+            node_id_suffix="patch-configuration:configuration",
+            label=f"{label} configuration",
+            full_label=f"{label} configuration",
+            start=layout.configuration.start,
+            end=layout.configuration.end,
+            description=f"Flash configuration record for {label}.",
+            is_container=True,
+        ),
+    )
+    ram_blocks = (
+        rv.RomvizRamBlock(
+            key="state",
+            label="Runtime state",
+            start=layout.ram.state.start,
+            end=layout.ram.state.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+        rv.RomvizRamBlock(
+            key="bank_a",
+            label="Telemetry bank A",
+            start=layout.ram.bank_a.start,
+            end=layout.ram.bank_a.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+        rv.RomvizRamBlock(
+            key="bank_b",
+            label="Telemetry bank B",
+            start=layout.ram.bank_b.start,
+            end=layout.ram.bank_b.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+        rv.RomvizRamBlock(
+            key="watch",
+            label="Telemetry watch slots",
+            start=layout.ram.watch.start,
+            end=layout.ram.watch.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+    )
+    site_hooks = (
+        rv.RomvizSiteHook(
+            key="mailbox-record",
+            label="Mailbox record",
+            full_label=f"{label} mailbox record",
+            start=layout.mailbox_record_address,
+            end=layout.mailbox_record_address + 4,
+            description="Patched HCAN1 mailbox configuration record.",
+            meta={"stock": f"0x{layout.mailbox_record_stock:08X}"},
+        ),
+    )
+    return rv.RomvizPatchExport(
+        feature_key="can_telemetry",
+        slot_count=5,
+        claimed_ranges=claimed,
+        code_regions=code_regions,
+        data_units=data_units,
+        flash_blocks=flash_blocks,
+        ram_blocks=ram_blocks,
+        site_hooks=site_hooks,
+        families=(),
+        hooks=rv.export_hooks(layout),
+        diagnostics=(),
+        free_rom=rv.RomvizSpan(layout.free_rom.start, layout.free_rom.end),
+        reserved_rom=rv.RomvizSpan(layout.reserved_rom.start, layout.reserved_rom.end),
+    )
 
 
 if __name__ == "__main__":

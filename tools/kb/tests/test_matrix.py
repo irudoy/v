@@ -170,6 +170,21 @@ class SectionTest(unittest.TestCase):
             (3, "zeta/feature: specs names no file patches/zeta.md"),
         )
 
+    def test_layouts_adapter_handles_missing_registry_and_tracks_rom_manifests(self):
+        from kb.adapters import layouts as layout_adapter
+
+        with tempfile.TemporaryDirectory() as directory:
+            empty = Path(directory)
+            self.assertEqual(layout_adapter.features(empty), ())
+            self.assertEqual(layout_adapter.profile_features(empty), ())
+            self.assertEqual(
+                layout_adapter.canonical_owner("launch_control", empty), "launch_control"
+            )
+        self.assertIn(
+            "patches/live_tuning/live-tuning-1me3b-layout.toml",
+            layout_adapter.inputs(repo.ROOT),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

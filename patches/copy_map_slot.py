@@ -36,7 +36,7 @@ from patches import (  # noqa: E402
     preflash,
     runtime_targets,
 )
-from patches.map_switching import apply_map_switching  # noqa: E402
+from patches.core import publish  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
@@ -230,12 +230,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             Path(str(output) + ".md5"): f"{md5_digest} *{output.name}\n".encode(),
             Path(str(output) + ".manifest.json"): (json.dumps(manifest, indent=2) + "\n").encode(),
         }
-        apply_map_switching.publish_artifacts(artifacts, output)
+        publish.publish_artifacts(artifacts, output)
     except (
         OSError,
         CopyError,
         calibration_file.CalibrationFileError,
-        apply_map_switching.PatchError,
+        publish.PatchError,
     ) as error:
         parser.error(str(error))
     print(

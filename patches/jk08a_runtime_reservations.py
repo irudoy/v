@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from functools import cache
 from itertools import chain, pairwise
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[1]
 for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
@@ -16,31 +16,23 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
         sys.path.insert(0, str(_path))
 
 from patches import jk08a_checksums as checksums  # noqa: E402
-from patches.can_telemetry import can_telemetry_compose, can_telemetry_layout  # noqa: E402
-from patches.launch_control import launch_control_compose, launch_control_layout  # noqa: E402
-from patches.live_tuning import live_tuning_compose, live_tuning_layout  # noqa: E402
-from patches.map_switching import map_switching_compose, map_switching_layout  # noqa: E402
-from patches.rotational_idle import rotational_idle_compose, rotational_idle_layout  # noqa: E402
+from patches import registry  # noqa: E402
+from patches.can_telemetry import can_telemetry_compose, can_telemetry_profile  # noqa: E402
+from patches.core.layout import AddressRange, require_exact_keys  # noqa: E402
+from patches.live_tuning import live_tuning_compose  # noqa: E402
+from patches.rotational_idle import rotational_idle_compose  # noqa: E402
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Mapping, Sequence
 
 DEFAULT_MANIFEST = Path(__file__).with_name("jk08a-runtime-reservations.toml")
-OWNERS = frozenset(
-    (
-        "map_switching",
-        "rolling_launch",
-        "can_telemetry",
-        "rotational_idle",
-        "live_tuning",
-    )
-)
+OWNERS = registry.FEATURE_KEYS
 
 
 @dataclass(frozen=True)
 class Reservation:
     owner: str
-    span: map_switching_layout.AddressRange
+    span: AddressRange
     purpose: str
 
 
@@ -48,36 +40,10 @@ class Reservation:
 class Ledger:
     schema_version: int
     rom: str
-    ram_proven_free: map_switching_layout.AddressRange
+    ram_proven_free: AddressRange
     active_ram: tuple[Reservation, ...]
     future_rom: tuple[Reservation, ...]
     future_ram: tuple[Reservation, ...]
-
-
-@dataclass(frozen=True)
-class _Layouts:
-    map_layout: map_switching_layout.Layout
-    launch_layout: launch_control_layout.Layout
-    telemetry_layout: can_telemetry_layout.Layout
-    ri_layout: rotational_idle_layout.Layout
-    live_layout: live_tuning_layout.Layout
-
-
-def _require_exact_keys(table: object, expected: Iterable[str], context: str) -> dict[str, object]:
-    expected_set = set(expected)
-    if not isinstance(table, dict) or set(table) != expected_set:
-        actual = set(table) if isinstance(table, dict) else set()
-        raise ValueError(
-            f"{context}: fields differ; "
-            f"missing={sorted(expected_set - actual)}; "
-            f"extra={sorted(actual - expected_set)}"
-        )
-    result: dict[str, object] = {}
-    for key, value in table.items():
-        if not isinstance(key, str):
-            raise TypeError(f"{context}: expected string keys")
-        result[key] = value
-    return result
 
 
 def _reservations(rows: object, kind: str) -> tuple[Reservation, ...]:
@@ -86,7 +52,7 @@ def _reservations(rows: object, kind: str) -> tuple[Reservation, ...]:
     result: list[Reservation] = []
     for index, raw_row in enumerate(rows):
         context = f"{kind}[{index}]"
-        row = _require_exact_keys(raw_row, ("owner", "start", "end", "purpose"), context)
+        row = require_exact_keys(raw_row, ("owner", "start", "end", "purpose"), context)
         owner = row["owner"]
         if not isinstance(owner, str) or owner not in OWNERS:
             raise ValueError(f"{context}: unknown owner {owner!r}")
@@ -100,7 +66,7 @@ def _reservations(rows: object, kind: str) -> tuple[Reservation, ...]:
         result.append(
             Reservation(
                 owner=owner,
-                span=map_switching_layout.AddressRange(start, end, f"{kind}.{owner}"),
+                span=AddressRange(start, end, f"{kind}.{owner}"),
                 purpose=purpose.strip(),
             )
         )
@@ -111,12 +77,9 @@ def load_ledger(path: Path | str = DEFAULT_MANIFEST) -> Ledger:
     path = Path(path)
     deps = (
         path,
-        map_switching_layout.DEFAULT_MANIFEST,
-        launch_control_layout.DEFAULT_MANIFEST,
-        can_telemetry_layout.DEFAULT_MANIFEST,
-        rotational_idle_layout.DEFAULT_MANIFEST,
-        live_tuning_layout.DEFAULT_MANIFEST,
-        can_telemetry_layout.can_telemetry_profile.DEFAULT_SOURCE,
+        registry.DEFAULT_REGISTRY,
+        *(desc.manifest_path() for desc in registry.FEATURES),
+        can_telemetry_profile.DEFAULT_SOURCE,
     )
     key = tuple((p.resolve(), p.stat().st_mtime_ns, p.stat().st_size) for p in deps)
     return _load_ledger_cached(path.resolve(), key)
@@ -129,7 +92,7 @@ def _load_ledger_cached(
 ) -> Ledger:
     with path.open("rb") as source:
         loaded = tomllib.load(source)
-    raw = _require_exact_keys(
+    raw = require_exact_keys(
         loaded,
         (
             "schema_version",
@@ -156,7 +119,7 @@ def _load_ledger_cached(
     ledger = Ledger(
         schema_version=schema_version,
         rom=rom,
-        ram_proven_free=map_switching_layout.AddressRange(ram_start, ram_end, "ram_proven_free"),
+        ram_proven_free=AddressRange(ram_start, ram_end, "ram_proven_free"),
         active_ram=_reservations(raw["active_ram"], "active_ram"),
         future_rom=_reservations(raw["future_rom"], "future_rom"),
         future_ram=_reservations(raw["future_ram"], "future_ram"),
@@ -181,57 +144,46 @@ def _require_disjoint(items: Sequence[Reservation], context: str) -> None:
             raise ValueError(f"{context}: {left.owner} overlaps {right.owner}")
 
 
-def _rom_write_ranges(layouts: _Layouts) -> tuple[map_switching_layout.AddressRange, ...]:
+def _load_feature_layouts() -> dict[str, Any]:
+    return {desc.key: desc.load_layout() for desc in registry.FEATURES}
+
+
+def _rom_write_ranges(layouts: Mapping[str, Any]) -> tuple[AddressRange, ...]:
     return tuple(
-        chain(
-            map_switching_compose.composition_write_ranges(layouts.map_layout),
-            launch_control_compose.composition_write_ranges(layouts.launch_layout),
-            can_telemetry_compose.composition_write_ranges(layouts.telemetry_layout),
-            rotational_idle_compose.composition_write_ranges(layouts.ri_layout),
-            live_tuning_compose.composition_write_ranges(layouts.live_layout),
+        chain.from_iterable(
+            desc.composition_write_ranges(layouts[desc.key]) for desc in registry.FEATURES
         )
     )
 
 
-def _validate_ram_reservations(ledger: Ledger, layouts: _Layouts) -> None:
-    expected_active = {
-        "map_switching": layouts.map_layout.ram.active_spans,
-        "rolling_launch": layouts.launch_layout.ram.active_spans,
-        "can_telemetry": (layouts.telemetry_layout.ram.active,),
-        "rotational_idle": (layouts.ri_layout.ram.active,),
-        "live_tuning": (layouts.live_layout.ram.active,),
-    }
-    for owner, spans in expected_active.items():
-        expected = sorted((span.start, span.end) for span in spans)
-        if _owner_spans(ledger.active_ram, owner) != expected:
-            raise ValueError(f"{owner}: active RAM differs from its layout")
+def _validate_ram_reservations(ledger: Ledger, layouts: Mapping[str, Any]) -> None:
+    for desc in registry.FEATURES:
+        expected = sorted(
+            (span.start, span.end) for span in desc.active_ram_spans(layouts[desc.key])
+        )
+        if _owner_spans(ledger.active_ram, desc.key) != expected:
+            raise ValueError(f"{desc.key}: active RAM differs from its layout")
     if ledger.ram_proven_free.start != 0xFFFF5D00 or ledger.ram_proven_free.end != 0xFFFF7000:
         raise ValueError("shared proven-free RAM boundary differs")
     for item in ledger.active_ram + ledger.future_ram:
         if not ledger.ram_proven_free.contains(item.span):
             raise ValueError(f"{item.owner}: RAM lies outside the free range")
-    if _owner_spans(ledger.future_ram, "live_tuning") != [
-        (layouts.live_layout.ram.future.start, layouts.live_layout.ram.future.end)
-    ]:
-        raise ValueError("Live Tuning RAM reserve differs from its layout")
+    for desc in registry.FEATURES:
+        future = desc.future_ram_span(layouts[desc.key])
+        if future is not None and _owner_spans(ledger.future_ram, desc.key) != [
+            (future.start, future.end)
+        ]:
+            raise ValueError(f"{desc.label} RAM reserve differs from its layout")
 
 
-def _validate_future_rom_reservations(ledger: Ledger, layouts: _Layouts) -> None:
-    expected_reserves = (
-        ("can_telemetry", layouts.telemetry_layout.reserved_rom, "CAN telemetry"),
-        ("rotational_idle", layouts.ri_layout.reserved_rom, "Rotational Idle"),
-        ("live_tuning", layouts.live_layout.reserved_rom, "Live Tuning"),
-    )
-    for owner, reserved_rom, label in expected_reserves:
-        if _owner_spans(ledger.future_rom, owner) != [(reserved_rom.start, reserved_rom.end)]:
-            raise ValueError(f"{label} ROM reserve differs from its layout")
-    free_by_owner = {
-        "map_switching": layouts.map_layout.free_rom,
-        "rolling_launch": layouts.launch_layout.free_rom,
-        "can_telemetry": layouts.telemetry_layout.free_rom,
-        "rotational_idle": layouts.ri_layout.free_rom,
-        "live_tuning": layouts.live_layout.free_rom,
-    }
+def _validate_future_rom_reservations(ledger: Ledger, layouts: Mapping[str, Any]) -> None:
+    for desc in registry.FEATURES:
+        reserved = desc.future_rom_span(layouts[desc.key])
+        if reserved is not None and _owner_spans(ledger.future_rom, desc.key) != [
+            (reserved.start, reserved.end)
+        ]:
+            raise ValueError(f"{desc.label} ROM reserve differs from its layout")
+    free_by_owner = {desc.key: desc.free_rom_span(layouts[desc.key]) for desc in registry.FEATURES}
     writes = _rom_write_ranges(layouts)
     checksum_offsets = set(checksums.checksum_byte_offsets())
     for item in ledger.future_rom:
@@ -244,25 +196,24 @@ def _validate_future_rom_reservations(ledger: Ledger, layouts: _Layouts) -> None
             raise ValueError(f"{item.owner}: ROM reserve overlaps a checksum")
 
 
-def _validate_erased_reserves(ledger: Ledger, layouts: _Layouts) -> None:
-    if not layouts.launch_layout.payloads_ready:
+def _validate_erased_reserves(ledger: Ledger, layouts: Mapping[str, Any]) -> None:
+    launch_layout = layouts["launch_control"]
+    live_layout = layouts["live_tuning"]
+    if not launch_layout.payloads_ready:
         return
     base4 = rotational_idle_compose.compose(base=can_telemetry_compose.compose().data).data
-    if layouts.live_layout.payloads_ready:
+    if live_layout.payloads_ready:
         composition = live_tuning_compose.compose(base=base4).data
         for item in ledger.future_rom:
             actual = composition[item.span.start : item.span.end]
             if actual != bytes([0xFF]) * item.span.size:
                 raise ValueError(f"{item.owner}: ROM reserve is not erased")
         return
-    # While live_layout.payloads_ready is False, validate erased reserves
-    # and claimed Live Tuning ROM spans against the 4-layer Rotational Idle
-    # composition.
     for item in ledger.future_rom:
         actual = base4[item.span.start : item.span.end]
         if actual != bytes([0xFF]) * item.span.size:
             raise ValueError(f"{item.owner}: ROM reserve is not erased")
-    for span in layouts.live_layout.claimed_rom_ranges:
+    for span in live_layout.claimed_rom_ranges:
         actual = base4[span.start : span.end]
         if actual != bytes([0xFF]) * span.size:
             raise ValueError(f"live_tuning: claimed ROM span {span.key} is not erased")
@@ -279,13 +230,7 @@ def validate_ledger(ledger: Ledger) -> None:
     _require_disjoint(ledger.future_ram, "future RAM")
     _require_disjoint(ledger.active_ram + ledger.future_ram, "all RAM")
 
-    layouts = _Layouts(
-        map_layout=map_switching_layout.load_layout(),
-        launch_layout=launch_control_layout.load_layout(),
-        telemetry_layout=can_telemetry_layout.load_layout(),
-        ri_layout=rotational_idle_layout.load_layout(),
-        live_layout=live_tuning_layout.load_layout(),
-    )
+    layouts = _load_feature_layouts()
     _validate_ram_reservations(ledger, layouts)
     _validate_future_rom_reservations(ledger, layouts)
     _validate_erased_reserves(ledger, layouts)

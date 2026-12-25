@@ -9,8 +9,7 @@ from _verify_runtime_targets_fixture import POP_PR_RETURN_STUB, VerificationErro
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from patches import runtime_targets
-    from patches.map_switching import map_switching_layout
+    from patches import map_switching, runtime_targets
 
 TraceRecord = tuple[int, int, int]
 
@@ -19,7 +18,7 @@ def _verify_shared_warm_pointer(
     target: runtime_targets.RuntimeTarget,
     composed_image: bytes | bytearray,
     map_image: bytes | bytearray | None,
-    hook: map_switching_layout.Hook,
+    hook: map_switching.Hook,
     wrappers: tuple[int, int],
 ) -> None:
     stock = target.stock_image.data
@@ -43,7 +42,7 @@ def _shared_warm_binding(
     target: runtime_targets.RuntimeTarget,
     composed_image: bytes | bytearray,
     map_image: bytes | bytearray | None,
-    hook: map_switching_layout.Hook,
+    hook: map_switching.Hook,
     addrs: tuple[int, int, int],
 ) -> WarmBinding:
     stock = target.stock_image.data
@@ -96,7 +95,7 @@ def _separate_warm_binding(
     target: runtime_targets.RuntimeTarget,
     composed_image: bytes | bytearray,
     map_image: bytes | bytearray | None,
-    hook: map_switching_layout.Hook,
+    hook: map_switching.Hook,
     addrs: tuple[int, int, int],
 ) -> WarmBinding:
     stock = target.stock_image.data

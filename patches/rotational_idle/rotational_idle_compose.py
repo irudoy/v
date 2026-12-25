@@ -18,9 +18,8 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from patches import byte_diff  # noqa: E402
-from patches.can_telemetry import can_telemetry_compose  # noqa: E402
-from patches.map_switching import map_switching_layout as common  # noqa: E402
+from patches import byte_diff, can_telemetry  # noqa: E402
+from patches.core import layout as common  # noqa: E402
 from patches.rotational_idle import (  # noqa: E402
     rotational_idle,
     rotational_idle_assembly,
@@ -43,7 +42,7 @@ class Composition:
 
 
 def build_base_composition() -> bytes:
-    return bytes(can_telemetry_compose.compose().data)
+    return bytes(can_telemetry.compose().data)
 
 
 def composition_write_ranges(

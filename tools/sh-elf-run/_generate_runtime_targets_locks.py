@@ -12,28 +12,12 @@ from typing import TYPE_CHECKING, Protocol, cast
 
 import verify_map_switching
 
-from patches.can_telemetry import (
-    can_telemetry_assembly,
-    can_telemetry_compose,
-    can_telemetry_layout,
-    can_telemetry_locks,
-)
-from patches.launch_control import (
-    launch_control_assembly,
-    launch_control_compose,
-    launch_control_layout,
-)
-from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout
-from patches.rotational_idle import (
-    rotational_idle_assembly,
-    rotational_idle_compose,
-    rotational_idle_layout,
-)
+from patches import can_telemetry, launch_control, live_tuning, rotational_idle
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches.map_switching.map_switching_assembly import ParsedSource
+    from patches.core.assembly import ParsedSource
     from patches.runtime_targets import PayloadLocks
 
 TELEMETRY_UPDATE_COMMAND = "tools/sh-elf-run/generate-targets.sh --telemetry --update"
@@ -107,13 +91,13 @@ def _assemble(
 
 
 def update_rotational_idle(
-    layout: rotational_idle_layout.Layout,
+    layout: rotational_idle.Layout,
     layout_text: str,
     assemble: _AssembleFn | None = None,
 ) -> tuple[str, str, list[tuple[str, str, str]]]:
     """Derive Rotational Idle SHA/count locks from assembled units."""
     assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
-    rotational_idle_layout.validate_structure(layout)
+    rotational_idle.validate_structure(layout)
     unlocked = replace(
         layout,
         assembly_units=tuple(
@@ -121,7 +105,7 @@ def update_rotational_idle(
             for u in layout.assembly_units
         ),
     )
-    parsed = rotational_idle_assembly.validate_assembly_sources(unlocked)
+    parsed = rotational_idle.validate_assembly_sources(unlocked)
     with tempfile.TemporaryDirectory(prefix="vq-ri-payloads-") as directory:
         blobs = assemble_fn(unlocked, parsed, Path(directory), canonical=True)
     units = []
@@ -143,9 +127,9 @@ def update_rotational_idle(
         assembly_units=tuple(units),
         expected_composition_sha256="0" * 64,
     )
-    composition = rotational_idle_compose.compose(layout=updated, blobs=blobs)
+    composition = rotational_idle.compose(layout=updated, blobs=blobs)
     updated = replace(updated, expected_composition_sha256=composition.sha256)
-    rotational_idle_compose.compose(layout=updated, blobs=blobs)
+    rotational_idle.compose(layout=updated, blobs=blobs)
     blocks = layout_text.split("[[assembly_unit]]")
     changed: list[tuple[str, str, str]] = []
     for index, raw_block in enumerate(blocks[1:], 1):
@@ -189,17 +173,17 @@ def update_rotational_idle(
                 composition.sha256,
             )
         )
-    return rendered, rotational_idle_assembly.render_payloads(updated, blobs), changed
+    return rendered, rotational_idle.render_payloads(updated, blobs), changed
 
 
 def update_live_tuning(
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
     layout_text: str,
     assemble: _AssembleFn | None = None,
 ) -> tuple[str, str, list[tuple[str, str | int | bool, str | int | bool]]]:
     """Derive Live Tuning SHA/count locks from assembled units."""
     assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
-    live_tuning_layout.validate_structure(layout)
+    live_tuning.validate_structure(layout)
     unlocked = replace(
         layout,
         payloads_ready=False,
@@ -209,7 +193,7 @@ def update_live_tuning(
             for u in layout.assembly_units
         ),
     )
-    parsed = live_tuning_assembly.validate_assembly_sources(unlocked)
+    parsed = live_tuning.validate_assembly_sources(unlocked)
     with tempfile.TemporaryDirectory(prefix="vq-lt-payloads-") as directory:
         blobs = assemble_fn(unlocked, parsed, Path(directory), canonical=True)
     units = []
@@ -232,15 +216,15 @@ def update_live_tuning(
         assembly_units=tuple(units),
         expected_composition_sha256="0" * 64,
     )
-    composition = live_tuning_compose.compose(layout=provisional, blobs=blobs)
+    composition = live_tuning.compose(layout=provisional, blobs=blobs)
     updated = replace(
         provisional,
         payloads_ready=True,
         expected_composition_sha256=composition.sha256,
     )
-    live_tuning_layout.validate_structure(updated)
-    live_tuning_assembly.validate_instruction_semantics(updated, parsed, blobs)
-    live_tuning_compose.compose(layout=updated, blobs=blobs)
+    live_tuning.validate_structure(updated)
+    live_tuning.validate_instruction_semantics(updated, parsed, blobs)
+    live_tuning.compose(layout=updated, blobs=blobs)
     blocks = layout_text.split("[[assembly_unit]]")
     changed: list[tuple[str, str | int | bool, str | int | bool]] = []
     for index, raw_block in enumerate(blocks[1:], 1):
@@ -296,18 +280,18 @@ def update_live_tuning(
                 composition.sha256,
             )
         )
-    return rendered, live_tuning_assembly.render_payloads(updated, blobs), changed
+    return rendered, live_tuning.render_payloads(updated, blobs), changed
 
 
 def update_rolling(
-    layout: launch_control_layout.Layout,
+    layout: launch_control.Layout,
     layout_text: str,
     assemble: _AssembleFn | None = None,
 ) -> tuple[str, str, list[tuple[str, str, str]]]:
     """Derive Launch Control locks and require a strict composed-image check."""
     assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
-    launch_control_layout.validate_structure(layout)
-    parsed = launch_control_assembly.validate_assembly_sources(layout)
+    launch_control.validate_structure(layout)
+    parsed = launch_control.validate_assembly_sources(layout)
     with tempfile.TemporaryDirectory(prefix="vq-launch-payloads-") as directory:
         blobs = assemble_fn(layout, parsed, Path(directory), canonical=True)
     units = tuple(
@@ -315,11 +299,9 @@ def update_rolling(
         for unit in layout.assembly_units
     )
     updated = replace(layout, assembly_units=units, expected_composition_sha256="0" * 64)
-    composition = launch_control_compose.compose(
-        layout=updated, blobs=blobs, require_expected_sha256=False
-    )
+    composition = launch_control.compose(layout=updated, blobs=blobs, require_expected_sha256=False)
     updated = replace(updated, expected_composition_sha256=composition.sha256)
-    launch_control_compose.compose(layout=updated, blobs=blobs)
+    launch_control.compose(layout=updated, blobs=blobs)
     blocks = layout_text.split("[[assembly_unit]]")
     changed: list[tuple[str, str, str]] = []
     for index, block in enumerate(blocks[1:], 1):
@@ -342,45 +324,45 @@ def update_rolling(
         changed.append(
             ("composition.sha256", layout.expected_composition_sha256, composition.sha256)
         )
-    return rendered, launch_control_assembly.render_payloads(updated, blobs), changed
+    return rendered, launch_control.render_payloads(updated, blobs), changed
 
 
 def _derive_telemetry(
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
     assemble: _AssembleFn,
-) -> tuple[dict[str, ParsedSource], dict[str, bytes], can_telemetry_locks.Locks]:
+) -> tuple[dict[str, ParsedSource], dict[str, bytes], can_telemetry.Locks]:
     """Assemble the telemetry units and derive their locks.
 
     The unit counts come from the sources, so the full source validation runs
     before the assembled bytes are compared with any lock.
     """
-    working = can_telemetry_locks.counted(layout)
-    parsed = can_telemetry_assembly.validate_assembly_sources(working)
+    working = can_telemetry.counted_locks(layout)
+    parsed = can_telemetry.validate_assembly_sources(working)
     with tempfile.TemporaryDirectory(prefix="vq-telemetry-payloads-") as directory:
         blobs = assemble(working, parsed, Path(directory), canonical=True)
-    return parsed, blobs, can_telemetry_locks.derive(working, parsed, blobs)
+    return parsed, blobs, can_telemetry.derive_locks(working, parsed, blobs)
 
 
 def _checked_telemetry(
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
     assemble: _AssembleFn,
 ) -> str:
     """Return the manifest of ``layout`` when the assembled bytes keep its locks."""
     parsed, blobs, locks = _derive_telemetry(layout, assemble)
-    stale = can_telemetry_locks.changes(layout, locks)
+    stale = can_telemetry.lock_changes(layout, locks)
     if stale:
-        raise can_telemetry_locks.LockError(
+        raise can_telemetry.LockError(
             "telemetry locks differ from the assembled payloads: "
             + ", ".join(field for field, _declared, _derived in stale)
             + f"; after an intentional change run {TELEMETRY_UPDATE_COMMAND}"
         )
-    can_telemetry_assembly.validate_instruction_semantics(layout, parsed, blobs)
-    can_telemetry_compose.compose(layout=layout, blobs=blobs)
-    return str(can_telemetry_assembly.render_payloads(layout, blobs))
+    can_telemetry.validate_instruction_semantics(layout, parsed, blobs)
+    can_telemetry.compose(layout=layout, blobs=blobs)
+    return str(can_telemetry.render_payloads(layout, blobs))
 
 
 def update_telemetry(
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
     layout_text: str,
     assemble: _AssembleFn | None = None,
 ) -> tuple[str, str, tuple[tuple[str, object, object], ...]]:
@@ -391,18 +373,16 @@ def update_telemetry(
     that ``--check`` runs.
     """
     assemble_fn: _AssembleFn = _assemble if assemble is None else assemble
-    can_telemetry_layout.validate_structure(layout)
+    can_telemetry.validate_structure(layout)
     _parsed, _blobs, locks = _derive_telemetry(layout, assemble_fn)
-    rendered = can_telemetry_locks.render(
-        layout_text, locks, can_telemetry_layout.DEFAULT_MANIFEST.name
-    )
-    updated = replace(can_telemetry_locks.load_text(rendered), source_texts=layout.source_texts)
-    can_telemetry_layout.validate_structure(updated)
+    rendered = can_telemetry.render_locks(layout_text, locks, can_telemetry.DEFAULT_MANIFEST.name)
+    updated = replace(can_telemetry.load_layout_text(rendered), source_texts=layout.source_texts)
+    can_telemetry.validate_structure(updated)
     manifest = _checked_telemetry(updated, assemble_fn)
     return (
         str(rendered),
         manifest,
-        cast("tuple[tuple[str, object, object], ...]", can_telemetry_locks.changes(layout, locks)),
+        cast("tuple[tuple[str, object, object], ...]", can_telemetry.lock_changes(layout, locks)),
     )
 
 
