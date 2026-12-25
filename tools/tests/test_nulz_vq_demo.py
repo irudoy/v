@@ -3,119 +3,15 @@
 from __future__ import annotations
 
 import struct
-import sys
 import tomllib
-import types
 import zipfile
-from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import Any
 
-from tools.nulz_vq_plugin import build_plugin_zip
-
-if TYPE_CHECKING:
-    import pytest
+from tools.nulz_vq_plugin import build_plugin_zip, demo, events, protocols
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = ROOT / "tools" / "nulz_vq_plugin"
-
-
-@dataclass(frozen=True)
-class _StubFrameRecord:
-    arbitration_id: int
-    data: bytes
-    timestamp: float | None = None
-    received_monotonic: float | None = None
-    is_extended_id: bool = False
-    is_remote_frame: bool = False
-    is_error_frame: bool = False
-    dlc: int | None = None
-
-
-@dataclass(frozen=True)
-class _StubDemoScenarioSpec:
-    scenario_id: str
-    label: str
-    description: str = ""
-    duration_seconds: float | None = None
-
-
-@dataclass(frozen=True)
-class _StubEventRecord:
-    time: float
-    kind: str
-    label: str
-    source: str = "auto"
-
-
-class _StubModule(types.ModuleType):
-    def __getattr__(self, name: str) -> Any:
-        raise AttributeError(name)
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        super().__setattr__(name, value)
-
-
-def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
-    if "nulz" in sys.modules:
-        return
-    nulz_pkg = _StubModule("nulz")
-    nulz_pkg.__path__ = []
-    proto_pkg = _StubModule("nulz.protocols")
-    proto_pkg.__path__ = []
-    uds_mod = _StubModule("nulz.protocols.uds")
-    sdk_mod = _StubModule("nulz.sdk")
-    tr_pkg = _StubModule("nulz.transport")
-    tr_pkg.__path__ = []
-    isotp_mod = _StubModule("nulz.transport.isotp")
-    isotp_mod.IsoTpTimeoutError = type("IsoTpTimeoutError", (Exception,), {})
-    for attr in ("UDS_DDDI_DEFAULT_ID", "UDS_DEFAULT_RX_ID", "UDS_DEFAULT_TX_ID"):
-        setattr(uds_mod, attr, 0)
-    uds_mod.UDS_STANDARD_INFO_DIDS = ()
-    _stub_base = type("_Stub", (), {"__init__": lambda self, *a, **kw: None})
-    for cls_name in ("UdsDidSpec", "UdsProtocol", "UdsSession"):
-        setattr(uds_mod, cls_name, type(cls_name, (_stub_base,), {}))
-    for cls_name in (
-        "DtcEntry",
-        "EcuInfo",
-        "EventRule",
-        "EventRuleProvider",
-        "IsoTpRequestClient",
-        "NegativeResponseError",
-        "ProtocolCapabilities",
-        "ProtocolError",
-        "ProtocolParameter",
-        "ProtocolProvider",
-        "ProtocolSample",
-        "ProtocolSession",
-        "TransportConnection",
-        "TransportError",
-    ):
-        setattr(sdk_mod, cls_name, type(cls_name, (_stub_base,), {}))
-    sdk_mod.FrameRecord = _StubFrameRecord
-    sdk_mod.DemoScenarioSpec = _StubDemoScenarioSpec
-    sdk_mod.EventRecord = _StubEventRecord
-    sdk_mod.decode_j2012_dtc = lambda *a, **kw: ""
-    nulz_pkg.protocols = proto_pkg
-    nulz_pkg.sdk = sdk_mod
-    nulz_pkg.transport = tr_pkg
-    proto_pkg.uds = uds_mod
-    tr_pkg.isotp = isotp_mod
-    for mod_name, mod in (
-        ("nulz", nulz_pkg),
-        ("nulz.protocols", proto_pkg),
-        ("nulz.protocols.uds", uds_mod),
-        ("nulz.sdk", sdk_mod),
-        ("nulz.transport", tr_pkg),
-        ("nulz.transport.isotp", isotp_mod),
-    ):
-        monkeypatch.setitem(sys.modules, mod_name, mod)
-    for mod_name in (
-        "tools.nulz_vq_plugin.demo",
-        "tools.nulz_vq_plugin.events",
-        "tools.nulz_vq_plugin.protocols",
-    ):
-        monkeypatch.delitem(sys.modules, mod_name, raising=False)
 
 
 class _SimpleModel:
@@ -126,25 +22,19 @@ class _SimpleModel:
         return self.values.get(key)
 
 
-def test_vq_demo_initial_tick_verifies_schema_and_emits_all_ecu_and_stock_frames(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _install_nulz_stubs(monkeypatch)
-    from tools.nulz_vq_plugin.demo import VQ_DEMO_SOURCE_ID, VqDemoSourceProvider
-    from tools.nulz_vq_plugin.protocols import VQ_STOCK_CAN_IDS, VqCanFrameDecoder
-
-    provider = VqDemoSourceProvider()
-    assert provider.source_id == VQ_DEMO_SOURCE_ID
+def test_vq_demo_initial_tick_verifies_schema_and_emits_all_ecu_and_stock_frames() -> None:
+    provider = demo.VqDemoSourceProvider()
+    assert provider.source_id == demo.VQ_DEMO_SOURCE_ID
     assert provider.mode == "frames"
     assert len(provider.scenarios()) == 1
 
-    decoder = VqCanFrameDecoder()
+    decoder = protocols.VqCanFrameDecoder()
     provider.reset()
     frames = provider.step(0.0, 0.0)
     emitted_ids = {f.arbitration_id for f in frames}
     expected_ecu_ids = {0x6F0 + off for off in range(9)}
     assert expected_ecu_ids.issubset(emitted_ids)
-    assert set(VQ_STOCK_CAN_IDS).issubset(emitted_ids)
+    assert set(protocols.VQ_STOCK_CAN_IDS).issubset(emitted_ids)
     assert frames[0].arbitration_id == 0x6F8
 
     decoded_all: dict[str, Any] = {}
@@ -163,8 +53,8 @@ def test_vq_demo_initial_tick_verifies_schema_and_emits_all_ecu_and_stock_frames
     assert decoded_all["knock_margin_min_ch6"] is not None
 
     # Custom base_can_id remaps 0x6F0..0x6F8 cleanly.
-    custom_provider = VqDemoSourceProvider(base_can_id_getter=lambda: 0x6A0)
-    custom_decoder = VqCanFrameDecoder(base_can_id=0x6A0)
+    custom_provider = demo.VqDemoSourceProvider(base_can_id_getter=lambda: 0x6A0)
+    custom_decoder = protocols.VqCanFrameDecoder(base_can_id=0x6A0)
     custom_provider.reset()
     custom_frames = custom_provider.step(0.0, 0.0)
     assert custom_frames[0].arbitration_id == 0x6A8
@@ -173,24 +63,17 @@ def test_vq_demo_initial_tick_verifies_schema_and_emits_all_ecu_and_stock_frames
     assert custom_decoder.schema_verified is True
 
 
-def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _install_nulz_stubs(monkeypatch)
-    from tools.nulz_vq_plugin.demo import VQ_DEMO_CYCLE_SECONDS, VqDemoSourceProvider
-    from tools.nulz_vq_plugin.events import VqEventRuleProvider
-    from tools.nulz_vq_plugin.protocols import VqCanFrameDecoder
-
-    provider = VqDemoSourceProvider()
-    decoder = VqCanFrameDecoder()
-    rules = VqEventRuleProvider().create_rules()
+def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins() -> None:
+    provider = demo.VqDemoSourceProvider()
+    decoder = protocols.VqCanFrameDecoder()
+    rules = events.VqEventRuleProvider().create_rules()
     for rule in rules:
         rule.reset()
 
     provider.reset()
     model = _SimpleModel()
     seen_non_none: set[str] = set()
-    events: list[tuple[str, str]] = []
+    recorded_events: list[tuple[str, str]] = []
     saw_idle_margin_sentinel = False
     saw_high_detonation = False
     saw_low_knock_margin = False
@@ -200,7 +83,7 @@ def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
     max_lat_g = 0.0
 
     # Step across one full 32s cycle at 50 Hz (1600 ticks).
-    steps = int(VQ_DEMO_CYCLE_SECONDS / 0.02)
+    steps = int(demo.VQ_DEMO_CYCLE_SECONDS / 0.02)
     for idx in range(steps):
         t = idx * 0.02
         frames = provider.step(t, 0.02 if idx > 0 else 0.0)
@@ -219,7 +102,7 @@ def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
                 if val is not None:
                     seen_non_none.add(key)
         for rule in rules:
-            events.extend((ev.kind, ev.label) for ev in rule.observe(t, model))
+            recorded_events.extend((ev.kind, ev.label) for ev in rule.observe(t, model))
 
         if model.value("knock_surface_state") == "HIGH_DETONATION":
             saw_high_detonation = True
@@ -253,7 +136,7 @@ def test_vq_demo_full_cycle_populates_all_channels_events_and_hold_last_margins(
     assert max_lat_g > 0.4
 
     # All three VqEventRuleProvider rule families trigger cleanly over one cycle.
-    event_labels = {label for _kind, label in events}
+    event_labels = {label for _kind, label in recorded_events}
     assert "MAP 1 to MAP 2" in event_labels
     assert "MAP 2 to MAP 1" in event_labels
     assert "Launch Control active" in event_labels
@@ -325,11 +208,7 @@ def test_vq_plugin_manifest_version_and_zip_include_demo_source(tmp_path: Path) 
         assert "demo_model.py" in members
 
 
-def test_resolve_wire_identity_parses_schema_hex_and_rejects_booleans(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _install_nulz_stubs(monkeypatch)
-    from tools.nulz_vq_plugin import demo
+def test_resolve_wire_identity_parses_schema_hex_and_rejects_booleans() -> None:
 
     class _SchemaOnlyPack:
         def __init__(self, schema: dict[str, Any] | None) -> None:

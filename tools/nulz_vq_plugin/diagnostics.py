@@ -2,14 +2,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from nulz.sdk import DiagnosticsExtensionProvider  # ty: ignore[import-not-found]
-
-try:
-    from nulz.sdk import DiagnosticTargetSpec  # ty: ignore[import-not-found]
-except ImportError:  # pragma: no cover - backward compatibility with older nulz.sdk
-    DiagnosticTargetSpec = None  # type: ignore[assignment,misc]
+from nulz_studio_sdk import DiagnosticsExtensionProvider, DiagnosticTargetSpec
 
 from .protocols import NISSAN_NCS_PROTOCOL_ID, NISSAN_TCM_KLINE_PROTOCOL_ID
 
@@ -190,9 +185,7 @@ NISSAN_VQ_DTC_DESCRIPTIONS: Mapping[str, str] = {
 }
 
 
-def _build_vq_diagnostic_targets() -> tuple[Any, ...]:
-    if DiagnosticTargetSpec is None:
-        return ()
+def _build_vq_diagnostic_targets() -> tuple[DiagnosticTargetSpec, ...]:
     return (
         DiagnosticTargetSpec(
             target_id="nissan.vq.ecm",
@@ -274,7 +267,7 @@ def _build_vq_diagnostic_targets() -> tuple[Any, ...]:
     )
 
 
-NISSAN_VQ_DIAGNOSTIC_TARGETS: tuple[Any, ...] = _build_vq_diagnostic_targets()
+NISSAN_VQ_DIAGNOSTIC_TARGETS: tuple[DiagnosticTargetSpec, ...] = _build_vq_diagnostic_targets()
 
 
 class VqDiagnosticsProvider(DiagnosticsExtensionProvider):
@@ -286,7 +279,7 @@ class VqDiagnosticsProvider(DiagnosticsExtensionProvider):
     def dtc_descriptions(self) -> Mapping[str, str]:
         return NISSAN_VQ_DTC_DESCRIPTIONS
 
-    def diagnostic_targets(self) -> Sequence[Any]:
+    def diagnostic_targets(self) -> Sequence[DiagnosticTargetSpec]:
         return NISSAN_VQ_DIAGNOSTIC_TARGETS
 
 

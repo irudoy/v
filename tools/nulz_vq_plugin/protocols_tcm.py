@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import contextlib
-import sys
 import threading
 import time
 from typing import TYPE_CHECKING
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     DtcEntry,
     EcuInfo,
     NegativeResponseError,
@@ -41,12 +40,6 @@ def _opt_float(options: Mapping[str, object], key: str, default: float) -> float
         return float(val)
     return float(default)
 
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-)
 
 NISSAN_TCM_KLINE_PROTOCOL_ID = "nissan-tcm-kline"
 

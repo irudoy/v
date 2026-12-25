@@ -13,7 +13,7 @@ if __package__ is None or not __package__:
     __path__ = [str(Path(__file__).resolve().parent)]  # type: ignore[name-defined]
     __package__ = __name__
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     PLUGIN_API_VERSION,
     PluginContext,
     PluginManifest,
@@ -44,7 +44,7 @@ from .watch import NissanNcsDynamicWatchProvider, VqDynamicWatchProvider
 
 VQ_PLUGIN_ID = "nulz.vq"
 VQ_PLUGIN_NAME = "Nissan VQ HR / Hitachi Platform"
-VQ_PLUGIN_VERSION = "1.3.3"
+VQ_PLUGIN_VERSION = "1.4.0"
 
 VQ_PLUGIN_CAPABILITIES: tuple[str, ...] = (
     "protocol",

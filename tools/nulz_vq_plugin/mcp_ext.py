@@ -18,13 +18,14 @@ from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from nulz.mcp.errors import McpToolError, ValidationError  # ty: ignore[import-not-found]
-from nulz.mcp.protocol import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
+    McpExtensionProvider,
     McpProtocolHandler,
+    McpToolError,
     ToolRegistry,
     ToolSpec,
+    ValidationError,
 )
-from nulz.sdk import McpExtensionProvider  # ty: ignore[import-not-found]
 
 CommandRunner = Callable[[Sequence[str], Path, float], tuple[int, str, str]]
 _ToolHandler = Callable[[dict[str, Any]], dict[str, Any]]

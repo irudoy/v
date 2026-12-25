@@ -1,4 +1,4 @@
-"""Hitachi SH705x and Nissan XML ROM checksum providers built on ``nulz.sdk``."""
+"""Hitachi SH705x and Nissan XML ROM checksum providers built on ``nulz_studio_sdk``."""
 
 from __future__ import annotations
 
@@ -9,7 +9,7 @@ from hashlib import sha256
 from operator import xor
 from typing import TYPE_CHECKING, Protocol
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     ChecksumDomainStatus,
     ChecksumError,
     ChecksumReport,

@@ -2,19 +2,18 @@
 
 from __future__ import annotations
 
-import importlib
 import struct
-import sys
 import types
-from dataclasses import dataclass, field
-from enum import Enum
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import nulz_studio_sdk as sdk
 import pytest
 from romcore import rom_defs_pack
 
 from patches.live_tuning import live_tuning as lt_patch
+from tools.nulz_vq_plugin import live_tuning as plugin_lt
 from tools.protocols import live_tuning_protocol as ltp
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -22,111 +21,8 @@ ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"
 
 
 # ---------------------------------------------------------------------------
-# Lightweight nulz.sdk + RomSession test harness (no external studio dep)
+# Lightweight RomSession test harness
 # ---------------------------------------------------------------------------
-
-
-class _StubModule(types.ModuleType):
-    def __getattr__(self, name: str) -> Any:
-        raise AttributeError(name)
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        super().__setattr__(name, value)
-
-
-def _ensure_nulz_sdk(monkeypatch: pytest.MonkeyPatch):
-    """Import nulz.sdk if installed, else register a faithful in-memory stub."""
-    try:
-        return importlib.import_module("nulz.sdk")
-    except ModuleNotFoundError:
-        pass
-
-    class LiveSyncState(Enum):
-        IDLE = "idle"
-        PENDING = "pending"
-        SYNCED = "synced"
-        FAILED = "failed"
-
-    class LiveTuningError(RuntimeError):
-        def __init__(self, message: str, *, status=None) -> None:
-            super().__init__(message)
-            self.status = status
-
-    @dataclass(frozen=True)
-    class LiveResourceUsage:
-        label: str
-        used: int
-        total: int
-        unit: str = ""
-
-    @dataclass(frozen=True)
-    class LiveAllocationItem:
-        item_id: str
-        table_name: str
-        rom_addr: int
-        length: int
-        state: str = "active"
-        detail: str = ""
-        protocol_meta: dict[str, Any] = field(default_factory=dict)
-
-    @dataclass(frozen=True)
-    class LiveTuningRomMeta:
-        protocol: str = ""
-        allowed_windows: tuple[tuple[int, int], ...] = ()
-        capabilities: tuple[str, ...] = ()
-        bus_coexistence: str = "shared"
-        safety_semantics: str = "volatile_ram_overlay"
-        protocol_meta: dict[str, Any] = field(default_factory=dict)
-
-        def contains_rom_range(self, addr: int, length: int) -> bool:
-            return length > 0 and any(
-                start <= addr and addr + length <= end for start, end in self.allowed_windows
-            )
-
-    @dataclass(frozen=True)
-    class LiveTuningTableMeta:
-        live_tunable: bool = False
-        mode: str = "flash_only"
-        axis_mono: str | None = None
-        context_selector: dict[str, Any] = field(default_factory=dict)
-        protocol_meta: dict[str, Any] = field(default_factory=dict)
-
-        @property
-        def is_live_tunable(self) -> bool:
-            return bool(self.live_tunable) and self.mode != "flash_only"
-
-    @dataclass(frozen=True)
-    class LiveTuningStatus:
-        armed: bool = False
-        locked_keep_ram: bool = False
-        connected: bool = False
-        ram_diverged: bool = False
-        allocations: tuple[LiveAllocationItem, ...] = ()
-        resources: tuple[LiveResourceUsage, ...] = ()
-        last_error: str = ""
-        fingerprint_hex: str = ""
-
-        @property
-        def active_allocation_count(self) -> int:
-            return len(self.allocations)
-
-    nulz_pkg = _StubModule("nulz")
-    sdk_mod = _StubModule("nulz.sdk")
-    sdk_mod.LiveAllocationItem = LiveAllocationItem
-    sdk_mod.LiveResourceUsage = LiveResourceUsage
-    sdk_mod.LiveSyncState = LiveSyncState
-    sdk_mod.LiveTuningError = LiveTuningError
-    sdk_mod.LiveTuningRomMeta = LiveTuningRomMeta
-    sdk_mod.LiveTuningStateListener = object
-    sdk_mod.LiveTuningStatus = LiveTuningStatus
-    sdk_mod.LiveTuningTableMeta = LiveTuningTableMeta
-    nulz_pkg.sdk = sdk_mod
-    monkeypatch.setitem(sys.modules, "nulz", nulz_pkg)
-    monkeypatch.setitem(sys.modules, "nulz.sdk", sdk_mod)
-    protocols_stub = _StubModule("tools.nulz_vq_plugin.protocols")
-    protocols_stub.VQ_DEFAULT_CAN_ID = 0x6F0
-    monkeypatch.setitem(sys.modules, "tools.nulz_vq_plugin.protocols", protocols_stub)
-    return sdk_mod
 
 
 @dataclass(frozen=True)
@@ -562,10 +458,7 @@ def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
 # ---------------------------------------------------------------------------
 
 
-def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch):
-    sdk = _ensure_nulz_sdk(monkeypatch)
-    sys.modules.pop("tools.nulz_vq_plugin.live_tuning", None)
-    plugin_lt = importlib.import_module("tools.nulz_vq_plugin.live_tuning")
+def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters():
 
     assert "1ME3B" in plugin_lt.VQ_LIVE_TUNING_SUPPORTED_ECUS
     assert "ME3B_LTCF_CONFIG_ADDR" in plugin_lt.__all__
@@ -594,7 +487,9 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     rom_meta = sdk.LiveTuningRomMeta(
         protocol="vq_ramtune_v1",
         allowed_windows=cfg.allowed_windows,
-        capabilities=("table_overlay", "axis_overlay", "direct_scalar", "context_scalar"),
+        capabilities=frozenset(
+            {"table_overlay", "axis_overlay", "direct_scalar", "context_scalar"}
+        ),
         protocol_meta={
             "config_addr": lt_patch.ME3B_CONFIG_ADDR,
             "pool_size": cfg.pool_size,
@@ -727,7 +622,7 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
         ms_throttle_values=(0x1C00,) * 5,
     )
     transport = _ModelTransport(model)
-    session = _FakeRomSession(rom_def, bytes(image))
+    session: Any = _FakeRomSession(rom_def, bytes(image))
     mgr = plugin_lt.VqLiveTuningManager(session, transport, initial_active_map_slot=0)
 
     # Arm extracts 1ME3B fingerprint from 0x00142300 and binds 16 KiB pool.
@@ -819,7 +714,8 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
         live_tuning=synth_meta,
         tables=[],
     )
-    synth_mgr = plugin_lt.VqLiveTuningManager(_FakeRomSession(synth_def, bytes(image)), transport)
+    synth_session: Any = _FakeRomSession(synth_def, bytes(image))
+    synth_mgr = plugin_lt.VqLiveTuningManager(synth_session, transport)
     assert synth_mgr._pool_base == lt_patch.ME3B_POOL_BASE == 0xFFFF1180
     assert synth_mgr._config_addr() == lt_patch.ME3B_CONFIG_ADDR == 0x00142300
     assert len(synth_mgr._all_scalar_specs()) == 10
@@ -828,10 +724,7 @@ def test_nulz_vq_plugin_1me3b_config_addr_dual_maf_and_vq37_limiters(monkeypatch
     assert synth_mgr._scalar_spec(9).shadow_off == 0x04
 
 
-def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatch):
-    sdk = _ensure_nulz_sdk(monkeypatch)
-    sys.modules.pop("tools.nulz_vq_plugin.live_tuning", None)
-    plugin_lt = importlib.import_module("tools.nulz_vq_plugin.live_tuning")
+def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections():
 
     cfg = lt_patch.default_1me3b_config()
     image = bytearray(0x180000)
@@ -848,7 +741,9 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
     rom_meta = sdk.LiveTuningRomMeta(
         protocol="vq_ramtune_v1",
         allowed_windows=cfg.allowed_windows,
-        capabilities=("table_overlay", "axis_overlay", "direct_scalar", "context_scalar"),
+        capabilities=frozenset(
+            {"table_overlay", "axis_overlay", "direct_scalar", "context_scalar"}
+        ),
         protocol_meta={
             "config_addr": lt_patch.ME3B_CONFIG_ADDR,
             "pool_size": cfg.pool_size,
@@ -979,7 +874,7 @@ def test_live_tuning_calm_flash_only_vs_strict_fail_closed_rejections(monkeypatc
             ms_throttle_values=(0x1C00,) * 5,
         )
         tp = _ModelTransport(model)
-        sess = _FakeRomSession(rom_def, bytes(image))
+        sess: Any = _FakeRomSession(rom_def, bytes(image))
         mgr = plugin_lt.VqLiveTuningManager(sess, tp, initial_active_map_slot=0)
         mgr.arm()
         return sess, tp, mgr

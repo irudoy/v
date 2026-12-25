@@ -3,9 +3,7 @@
 from __future__ import annotations
 
 import ast
-import importlib
 import json
-import sys
 import tomllib
 import types
 import zipfile
@@ -14,170 +12,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from tools.nulz_vq_plugin import data_pack
-from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs, _StubModule
-from tools.tests.test_nulz_vq_telemetry_v1 import _install_presets_and_events_stubs
+from tools.nulz_vq_plugin import mcp_ext as mcp_ext_mod
+from tools.nulz_vq_plugin import plugin as plugin_mod
 
 if TYPE_CHECKING:
     import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 PLUGIN_DIR = ROOT / "tools" / "nulz_vq_plugin"
-
-_PLUGIN_SUBMODULES: tuple[str, ...] = (
-    "tools.nulz_vq_plugin.checksums",
-    "tools.nulz_vq_plugin.demo",
-    "tools.nulz_vq_plugin.diagnostics",
-    "tools.nulz_vq_plugin.events",
-    "tools.nulz_vq_plugin.flashers",
-    "tools.nulz_vq_plugin.flashers_hitachi_support",
-    "tools.nulz_vq_plugin.flashers_tcm",
-    "tools.nulz_vq_plugin.live_tuning",
-    "tools.nulz_vq_plugin.live_tuning_lifecycle",
-    "tools.nulz_vq_plugin.live_tuning_pool",
-    "tools.nulz_vq_plugin.live_tuning_transport",
-    "tools.nulz_vq_plugin.live_tuning_tx",
-    "tools.nulz_vq_plugin.live_tuning_types",
-    "tools.nulz_vq_plugin.mcp_ext",
-    "tools.nulz_vq_plugin.plugin",
-    "tools.nulz_vq_plugin.presets",
-    "tools.nulz_vq_plugin.protocols",
-    "tools.nulz_vq_plugin.watch",
-)
-
-
-def _install_full_nulz_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
-    _install_nulz_diag_stubs(monkeypatch)
-    _install_presets_and_events_stubs(monkeypatch)
-
-    sdk_mod = sys.modules["nulz.sdk"]
-
-    @dataclass(frozen=True)
-    class PluginManifest:
-        plugin_id: str
-        name: str
-        version: str
-        api_version: str = "1.0"
-        description: str = ""
-        author: str = ""
-        capabilities: tuple[str, ...] = ()
-        builtin: bool = False
-        source: str = "external"
-        default_enabled: bool = True
-        requires_restart_on_toggle: bool = False
-        homepage: str = ""
-        tags: tuple[str, ...] = ()
-
-    @dataclass(frozen=True)
-    class FrameRecord:
-        arbitration_id: int
-        data: bytes
-        timestamp: float | None = None
-        received_monotonic: float | None = None
-        is_extended_id: bool = False
-        is_remote_frame: bool = False
-        is_error_frame: bool = False
-        dlc: int | None = None
-
-    @dataclass(frozen=True)
-    class DemoScenarioSpec:
-        scenario_id: str
-        label: str
-        description: str = ""
-        duration_seconds: float | None = None
-
-    @dataclass(frozen=True)
-    class ChecksumResult:
-        ok: bool = True
-        message: str = ""
-
-    class _BaseProvider:
-        def __init__(self, *args: Any, **kwargs: Any) -> None:
-            del args, kwargs
-
-    for name, obj in (
-        ("PLUGIN_API_VERSION", "1.0"),
-        ("PluginManifest", PluginManifest),
-        ("PluginContext", object),
-        ("UiPluginContext", object),
-        ("FrameRecord", FrameRecord),
-        ("DemoScenarioSpec", DemoScenarioSpec),
-        ("ChecksumDomainStatus", _BaseProvider),
-        ("ChecksumError", RuntimeError),
-        ("ChecksumProvider", _BaseProvider),
-        ("ChecksumReport", _BaseProvider),
-        ("ChecksumResult", ChecksumResult),
-        ("ChecksumUpdateResult", ChecksumResult),
-        ("FlashCapabilities", _BaseProvider),
-        ("FlashEcuIdentity", _BaseProvider),
-        ("FlashError", RuntimeError),
-        ("FlashOptions", _BaseProvider),
-        ("FlashProgress", _BaseProvider),
-        ("FlashProvider", _BaseProvider),
-        ("FlashReadResult", _BaseProvider),
-        ("FlashResult", _BaseProvider),
-        ("FlashTargetSpec", _BaseProvider),
-        ("FlashWriteResult", _BaseProvider),
-        ("LiveAllocationItem", _BaseProvider),
-        ("LiveResourceUsage", _BaseProvider),
-        ("LiveSyncState", _BaseProvider),
-        ("LiveTuningError", RuntimeError),
-        ("LiveTuningProvider", _BaseProvider),
-        ("LiveTuningRomMeta", _BaseProvider),
-        ("LiveTuningStateListener", _BaseProvider),
-        ("LiveTuningStatus", _BaseProvider),
-        ("LiveTuningTableMeta", _BaseProvider),
-        ("LiveTuningTransportProvider", _BaseProvider),
-        ("McpExtensionProvider", _BaseProvider),
-        ("TransportConfig", _BaseProvider),
-        ("TransportError", RuntimeError),
-    ):
-        setattr(sdk_mod, name, obj)
-
-    isotp_mod: Any = sys.modules["nulz.transport.isotp"]
-    isotp_mod.IsoTpError = RuntimeError
-
-    mcp_pkg = _StubModule("nulz.mcp")
-    mcp_errors = _StubModule("nulz.mcp.errors")
-    mcp_protocol = _StubModule("nulz.mcp.protocol")
-
-    class McpToolError(RuntimeError):
-        pass
-
-    class ValidationError(ValueError):
-        pass
-
-    @dataclass(frozen=True)
-    class ToolSpec:
-        name: str
-        description: str
-        input_schema: dict[str, Any]
-        handler: Any
-        read_only: bool = True
-
-    class ToolRegistry:
-        def __init__(self) -> None:
-            self.tools: list[ToolSpec] = []
-
-        def register(self, spec: ToolSpec) -> None:
-            self.tools.append(spec)
-
-    class McpProtocolHandler:
-        def __init__(self, registry: ToolRegistry, *, server_name: str, instructions: str) -> None:
-            self.registry = registry
-            self.server_name = server_name
-            self.instructions = instructions
-
-    mcp_errors.McpToolError = McpToolError
-    mcp_errors.ValidationError = ValidationError
-    mcp_protocol.ToolSpec = ToolSpec
-    mcp_protocol.ToolRegistry = ToolRegistry
-    mcp_protocol.McpProtocolHandler = McpProtocolHandler
-    monkeypatch.setitem(sys.modules, "nulz.mcp", mcp_pkg)
-    monkeypatch.setitem(sys.modules, "nulz.mcp.errors", mcp_errors)
-    monkeypatch.setitem(sys.modules, "nulz.mcp.protocol", mcp_protocol)
-
-    for mod_name in _PLUGIN_SUBMODULES:
-        monkeypatch.delitem(sys.modules, mod_name, raising=False)
 
 
 @dataclass
@@ -262,14 +104,12 @@ class _RecordingContext:
 def test_plugin_omits_settings_tab_ignores_legacy_settings_and_keeps_protocol_info(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _install_full_nulz_stubs(monkeypatch)
     monkeypatch.delenv(data_pack.VQ_DATA_PACK_ENV_VAR, raising=False)
 
-    plugin_mod = importlib.import_module("tools.nulz_vq_plugin.plugin")
     plugin = plugin_mod.create_plugin()
 
     # Legacy persisted plugin_settings must be ignored so stale values never break 0x6F0.
-    ctx = _RecordingContext(
+    ctx: Any = _RecordingContext(
         plugin_settings={
             "base_can_id": "0x6A0",
             "data_pack_path": "/nonexistent/legacy-override",
@@ -353,10 +193,6 @@ def test_env_var_overrides_data_pack_and_repo_root(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    _install_full_nulz_stubs(monkeypatch)
-    plugin_mod = importlib.import_module("tools.nulz_vq_plugin.plugin")
-    mcp_ext_mod = importlib.import_module("tools.nulz_vq_plugin.mcp_ext")
-
     # 1. NULZ_VQ_DATA_PACK overrides bundled/repo data pack and ROM definition metadata.
     custom_pack_dir = tmp_path / "custom-vq-pack"
     (custom_pack_dir / "rom-defs").mkdir(parents=True)
@@ -391,7 +227,7 @@ def test_env_var_overrides_data_pack_and_repo_root(
     monkeypatch.setenv(data_pack.VQ_DATA_PACK_ENV_VAR, str(custom_pack_dir))
 
     plugin = plugin_mod.create_plugin()
-    ctx = _RecordingContext()
+    ctx: Any = _RecordingContext()
     plugin.register_core(ctx)
     plugin.register_ui(ctx)
 
@@ -436,12 +272,8 @@ def test_env_var_overrides_data_pack_and_repo_root(
 
 
 def test_plugin_without_studio_rom_defs_skips_rom_source_registration(
-    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
-    _install_full_nulz_stubs(monkeypatch)
-    plugin_mod = importlib.import_module("tools.nulz_vq_plugin.plugin")
-
     # 1. Partial data pack without rom-defs skips explicit registration so studio falls back
     #    to the installed plugin's bundled data/rom-defs instead of overriding with nothing.
     empty_dir = tmp_path / "empty-rom-defs"
@@ -456,7 +288,7 @@ def test_plugin_without_studio_rom_defs_skips_rom_source_registration(
     assert empty_pack.rom_defs_source_path() is None
 
     plugin = plugin_mod.create_plugin(data_pack=empty_pack)
-    ctx = _RecordingContext()
+    ctx: Any = _RecordingContext()
     plugin.register_core(ctx)
     plugin.register_ui(ctx)
 
@@ -495,7 +327,7 @@ def test_plugin_without_studio_rom_defs_skips_rom_source_registration(
     assert legacy_pack.rom_defs_source_path() is None
 
     legacy_plugin = plugin_mod.create_plugin(data_pack=legacy_pack)
-    legacy_ctx = _RecordingContext()
+    legacy_ctx: Any = _RecordingContext()
     legacy_plugin.register_core(legacy_ctx)
     legacy_plugin.register_ui(legacy_ctx)
     assert legacy_ctx.rom_definition_sources == []

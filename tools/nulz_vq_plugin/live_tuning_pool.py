@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import sys
 from typing import TYPE_CHECKING
 
-from nulz.sdk import LiveSyncState, LiveTuningError  # ty: ignore[import-not-found]
+from nulz_studio_sdk import LiveSyncState, LiveTuningError
 
 from .live_tuning_types import (
     _POOL_CAPABILITIES,
@@ -17,22 +16,13 @@ from .live_tuning_types import (
 )
 
 if TYPE_CHECKING:
-    from nulz.rom.engine import RomSession  # ty: ignore[import-not-found]
+    from nulz_studio_sdk import RomSessionProtocol as RomSession
 
     from .live_tuning_types import (
         LiveTuningTransportProvider,
         VqDirectScalarMeta,
         _LtpModule,
     )
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-    sys.modules.get(
-        f"{__package__}.protocols" if (__package__ is not None and __package__) else "protocols"
-    ),
-)
 
 
 class _VqLiveTuningPoolMixin:

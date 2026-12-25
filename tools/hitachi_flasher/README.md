@@ -18,8 +18,8 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
   [`nulz studio`](https://github.com/nulz-org/studio).
 - **Plugin bridge (`nulz.vq`):** `tools/nulz_vq_plugin/flashers.py` bundles
   this package into the `nulz.vq` plugin archive and connects
-  `HitachiCanFlasher` strictly through `nulz.sdk.TransportConnection` and
-  `nulz.sdk.IsoTpRequestClient`.
+  `HitachiCanFlasher` strictly through `nulz_studio_sdk.TransportConnection` and
+  `nulz_studio_sdk.IsoTpRequestClient`.
 
 ## Capabilities
 

@@ -1,6 +1,6 @@
 """VQ HR CAN Telemetry v3, stock Nissan CAN decoder, and Nissan NCS/KWP2000 protocols.
 
-Built strictly on ``nulz.sdk`` and ``nulz.protocols.uds`` with zero dependencies
+Built strictly on ``nulz_studio_sdk`` and ``nulz_telemetry`` with zero dependencies
 on repository-internal packages.
 """
 
@@ -8,17 +8,14 @@ from __future__ import annotations
 
 import contextlib
 import math
-import sys
 import threading
 import time
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from nulz.protocols.uds import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     UDS_DEFAULT_RX_ID,
     UDS_DEFAULT_TX_ID,
-)
-from nulz.sdk import (  # ty: ignore[import-not-found]
     EcuInfo,
     IsoTpRequestClient,
     ProtocolCapabilities,
@@ -36,22 +33,7 @@ from nulz_telemetry import (
 )
 
 from .data_pack import VqDataPack, discover_default_data_pack
-
-if TYPE_CHECKING:
-    from .watch import VqDynamicWatchProvider
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-)
-for _sub in ("kwp2000_kline", "protocols_ncs", "protocols_tcm"):
-    _full = f"{__package__}.{_sub}" if (__package__ is not None and __package__) else _sub
-    _mod = sys.modules.get(_full)
-    if _mod is not None and getattr(_mod, "_NULZ_ENV_REFS", _NULZ_ENV_REFS) != _NULZ_ENV_REFS:
-        sys.modules.pop(_full, None)
-
-from .protocols_ncs import (  # noqa: E402
+from .protocols_ncs import (
     NISSAN_DYNAMIC_LID,
     NISSAN_DYNAMIC_LID_MAX_BYTES,
     NISSAN_DYNAMIC_TXM_CONTINUOUS,
@@ -69,11 +51,14 @@ from .protocols_ncs import (  # noqa: E402
     _clean_ascii,
     _decode_kwp_dtc_status_label,  # noqa: F401
 )
-from .protocols_tcm import (  # noqa: E402
+from .protocols_tcm import (
     NISSAN_TCM_KLINE_PROTOCOL_ID,
     NissanTcmKlineProtocol,
     NissanTcmKlineSession,
 )
+
+if TYPE_CHECKING:
+    from .watch import VqDynamicWatchProvider
 
 VQ_TELEMETRY_V3_PROTOCOL_ID = "vq-telemetry-v3"
 VQ_CAN_DECODER_ID = "nulz.vq.can_v3"

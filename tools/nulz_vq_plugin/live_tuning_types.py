@@ -5,12 +5,11 @@ from __future__ import annotations
 import hashlib
 import importlib
 import struct
-import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol, cast, runtime_checkable
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     LiveAllocationItem,
     LiveTuningRomMeta,
     LiveTuningTableMeta,
@@ -101,15 +100,6 @@ if TYPE_CHECKING:
             command: str = ...,
         ) -> object: ...
 
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-    sys.modules.get(
-        f"{__package__}.protocols" if (__package__ is not None and __package__) else "protocols"
-    ),
-)
 
 VQ_LIVE_TUNING_PROVIDER_ID = "vq.ramtune_v1"
 VQ_LIVE_TUNING_PROTOCOL = "vq_ramtune_v1"

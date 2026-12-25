@@ -3,28 +3,23 @@
 from __future__ import annotations
 
 import json
+import struct
+import sys
 import tomllib
-import types
 import zipfile
 from pathlib import Path
 from typing import Any
 
 import pytest
+from nulz_studio_sdk import verify_plugin_contract
 from romcore import rom_defs_pack
 
 from tools.mapkit import build_rom_defs
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack
+from tools.nulz_vq_plugin.protocols import VqCanFrameDecoder
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = ROOT / "defs"
-
-
-class _StubModule(types.ModuleType):
-    def __getattr__(self, name: str) -> Any:
-        raise AttributeError(name)
-
-    def __setattr__(self, name: str, value: Any) -> None:
-        super().__setattr__(name, value)
 
 
 def _minimal_rom_entry(xmlid: str, tables=None, *, inherits: str | None = None) -> dict[str, Any]:
@@ -317,64 +312,22 @@ def test_data_pack_directory_skips_symlinks_and_appledouble_and_fails_closed_on_
     assert [r["rom_id"]["xmlid"] for r in loaded_zu["roms"]] == ["U2"]
 
 
-def test_vq_can_frame_decoder_total_fuel_trim_zero_centered(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_plugin_zip_passes_sdk_verify_plugin_contract(tmp_path: Path) -> None:
+    """Built nulz-plugin-vq archive must pass nulz-studio-sdk contract verification cleanly."""
+    summary = build_plugin_zip.build_plugin_archive(
+        output_dir=tmp_path / "dist",
+        repo_root=ROOT,
+    )
+    report = verify_plugin_contract(summary.zip_path)
+    assert report.passed is True, f"verify_plugin_contract failed: {report.issues}"
+    assert report.plugin_id == "nulz.vq"
+    assert report.errors == ()
+    assert report.warnings == ()
+    assert not any(k == "PySide6" or k.startswith("PySide6.") for k in sys.modules)
+
+
+def test_vq_can_frame_decoder_total_fuel_trim_zero_centered() -> None:
     """Nominal 0x6400 STFT/LTFT wire words must decode to 0.0% total_fuel_trim."""
-    import struct
-    import sys
-
-    if "nulz" not in sys.modules:
-        nulz_pkg = _StubModule("nulz")
-        nulz_pkg.__path__ = []
-        proto_pkg = _StubModule("nulz.protocols")
-        proto_pkg.__path__ = []
-        uds_mod = _StubModule("nulz.protocols.uds")
-        sdk_mod = _StubModule("nulz.sdk")
-        tr_pkg = _StubModule("nulz.transport")
-        tr_pkg.__path__ = []
-        isotp_mod = _StubModule("nulz.transport.isotp")
-        isotp_mod.IsoTpTimeoutError = type("IsoTpTimeoutError", (Exception,), {})
-        for attr in ("UDS_DDDI_DEFAULT_ID", "UDS_DEFAULT_RX_ID", "UDS_DEFAULT_TX_ID"):
-            setattr(uds_mod, attr, 0)
-        uds_mod.UDS_STANDARD_INFO_DIDS = ()
-        _stub_base = type("_Stub", (), {"__init__": lambda self, *a, **kw: None})
-        for cls_name in ("UdsDidSpec", "UdsProtocol", "UdsSession"):
-            setattr(uds_mod, cls_name, type(cls_name, (_stub_base,), {}))
-        for cls_name in (
-            "DtcEntry",
-            "EcuInfo",
-            "IsoTpRequestClient",
-            "NegativeResponseError",
-            "ProtocolCapabilities",
-            "ProtocolError",
-            "ProtocolParameter",
-            "ProtocolProvider",
-            "ProtocolSample",
-            "ProtocolSession",
-            "TransportConnection",
-            "TransportError",
-        ):
-            setattr(sdk_mod, cls_name, type(cls_name, (_stub_base,), {}))
-        sdk_mod.decode_j2012_dtc = lambda *a, **kw: ""
-        nulz_pkg.protocols = proto_pkg
-        nulz_pkg.sdk = sdk_mod
-        nulz_pkg.transport = tr_pkg
-        proto_pkg.uds = uds_mod
-        tr_pkg.isotp = isotp_mod
-        for mod_name, mod in (
-            ("nulz", nulz_pkg),
-            ("nulz.protocols", proto_pkg),
-            ("nulz.protocols.uds", uds_mod),
-            ("nulz.sdk", sdk_mod),
-            ("nulz.transport", tr_pkg),
-            ("nulz.transport.isotp", isotp_mod),
-        ):
-            monkeypatch.setitem(sys.modules, mod_name, mod)
-        monkeypatch.delitem(sys.modules, "tools.nulz_vq_plugin.protocols", raising=False)
-
-    from tools.nulz_vq_plugin.protocols import VqCanFrameDecoder
-
     decoder = VqCanFrameDecoder()
     # Frame 6 (0x6F6): maf_b1, maf_b2, stft_b1_raw, stft_b2_raw
     # Frame 7 (0x6F7): iat, oil, batt, rl_reason, ltft_b1_raw, ltft_b2_raw
