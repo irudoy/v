@@ -4,8 +4,8 @@
 
 # nulz vq
 
-**Open-source reverse-engineering platform, custom firmware patches, telemetry, and calibration tooling for Nissan/Infiniti Hitachi CAN ECUs (VQ25HR, VQ35HR, VQ37VHR).**
-Explore SH-2E firmware with an agent-first workflow backed by a structured knowledge base, build checksum-verified patched ROMs with Map Switching, Launch Control, Live Tuning, and custom CAN telemetry, and connect directly to <a href="https://github.com/nulz-org/studio">nulz studio</a>.
+**Open-source ECU tuning, custom firmware patches, high-speed telemetry, and reverse-engineering platform for Nissan/Infiniti Hitachi CAN ECUs (VQ25HR, VQ35HR, VQ37VHR).**
+Calibrate factory maps, switch maps in-vehicle, tune live in RAM, log high-rate engine data, build custom patched ROMs, and flash or clone ECUs directly through <a href="https://github.com/nulz-org/studio">nulz studio</a>.
 
 <p>
   <a href="https://nulz-org.github.io/vq/">
@@ -21,35 +21,34 @@ Explore SH-2E firmware with an agent-first workflow backed by a structured knowl
 > the engine, or make the car unsafe to drive. Have all calibration work performed
 > by a qualified tuner. Validate the exact image and ECU on a bench before road use.
 
-**Contents:** [At a glance](#at-a-glance) · [Features](#features) · [ECU and vehicle support](#ecu-and-vehicle-support) · [Quick start](#quick-start) · [Build and verify](#build-and-verify) · [Continuous verification](#continuous-verification) · [Release artifacts](#release-artifacts) · [Repository map](#repository-map) · [Contributing](#contributing) · [License](#license)
-
-## At a glance
-
-```text
-Problem  Stock Hitachi SH7058/SH7059 HR-series ECUs lack open, reproducible ROM definitions,
-         high-rate custom CAN telemetry, native multi-map switching, and a clean way to add
-         new ECU functionality via patches.
-
-nulz     Provides an agent-first firmware analysis workflow, SH-2E patches, generated editor
-         definitions, a `nulz.vq` plugin for `nulz studio`, a structured knowledge base
-         with Memgraph indexing, and an interactive ROM atlas.
-
-Setup    Open the repository in a coding agent, or run `make setup && uv run kb brief` for
-         the analysis workspace and `make rom-build` / `make preflash` to build a ROM.
-```
+**Contents:** [Features](#features) · [ECU and vehicle support](#ecu-and-vehicle-support) · [Engineering platform](#engineering-platform) · [Quick start](#quick-start) · [Build and verify](#build-and-verify) · [Continuous verification](#continuous-verification) · [Release artifacts](#release-artifacts) · [Repository map](#repository-map) · [Contributing](#contributing) · [License](#license)
 
 ## Features
 
-| | |
-| --- | --- |
-| **Agent-first firmware analysis** | Structured [knowledge base](tools/kb/README.md) (`kb` CLI and MCP), Memgraph index, cross-ROM anchor homology, and interactive [ROM atlas](https://nulz-org.github.io/vq/) designed to be driven directly by coding agents via [`AGENTS.md`](AGENTS.md) |
-| **Editor definitions** | Generated project-native JSON pack in [`defs/vq-rom-defs.json`](defs/README.md) for [`nulz studio`](https://github.com/nulz-org/studio) via the [`nulz.vq`](tools/nulz_vq_plugin/README.md) plugin, covering calibration tables, axes, and supported switches per registered ROM |
-| **ROM builder & custom patches** | Deterministic [ROM builder](patches/rom-builder.md) with SH-2E patch composition, calibration extraction/transfer, checksum verification, runtime profiles, and reproducible build manifests |
-| **Map Switching** | Native [Map Switching](patches/map_switching/map-switching-selector.md) for selecting between multiple calibration slots in-vehicle |
-| **Live Tuning (real-time RAM tuning)** | Dynamic [RamTune](patches/live_tuning/live-tuning.md) runtime for editing calibration tables and scalars in ECU RAM over CAN while the engine is running, integrated directly with [`nulz studio`](https://github.com/nulz-org/studio) |
-| **Launch Control & Rotational Idle** | Spark-only [Launch Control](patches/launch_control/launch-control.md) (Stationary and Rolling modes) and [Rotational Idle](patches/rotational_idle/rotational-idle.md) layered cleanly on top of Map Switching |
-| **Custom CAN telemetry** | High-rate [custom CAN telemetry](patches/can_telemetry/can-telemetry.md) integrated with the [`nulz.vq` platform plugin](tools/nulz_vq_plugin/README.md) for [`nulz studio`](https://github.com/nulz-org/studio) (Windows and macOS) and [`nulz-org/08it`](https://github.com/nulz-org/08it) MFD |
-| **GNU SH-2E firmware simulator** | Instruction-level [GNU SH-2E simulator](tools/sh_elf_run/README.md) binding exact ROM patch bytes to independently assembled fixtures across branch outcomes, delay slots, and call/return paths |
+Platform capabilities for Nissan and Infiniti VQ25HR, VQ35HR, and VQ37VHR Hitachi CAN ECUs. Status: ✅ Implemented · 🛠️ In development · ⏳ Planned. Plans may change; see [ECU and vehicle support](#ecu-and-vehicle-support) and the [full support matrix](rom-images/support-matrix.md#feature-targets) for per-ROM coverage.
+
+| Feature | Status | What you can do |
+| --- | :---: | --- |
+| [**Map Switching**](patches/map_switching/map-switching-selector.md) | ✅ | Switch between 5 calibration slots using steering wheel buttons or pedals, with dashboard feedback and optional persistence across ignition cycles. |
+| [**ECU Maps & Parameters**](defs/README.md) | ✅ | Edit factory engine maps, calibration parameters, configuration switches, and individual DTC controls. |
+| [**Live Tuning**](patches/live_tuning/live-tuning.md) | ✅ | Edit maps and parameters in ECU RAM while the engine is running, without reflashing. |
+| [**High-Speed Telemetry**](patches/can_telemetry/can-telemetry.md) | ✅ | Monitor and log high-rate engine data and custom memory watches in real time as you tune. |
+| [**Launch Control**](patches/launch_control/launch-control.md) | ✅ | Set stationary two-step RPM from the steering wheel with tachometer feedback, or hold a target speed for a rolling launch. |
+| [**Rotational Idle**](patches/rotational_idle/rotational-idle.md) | ✅ | Enable rotating cylinder fuel-cut idle per map with configurable target RPM, idle airflow addition, and fixed ignition timing. |
+| [**ECU Flashing, Cloning & Immobilizer**](tools/hitachi_flasher/README.md) | ✅ | Read, write, and recover full ECU ROMs and 4 KiB Serial EEPROM over CAN for ECU cloning, plus toggle the factory [Developer Immobilizer](patches/immo-off-developer-flag.md) flag. |
+| [**nulz studio integration**](tools/nulz_vq_plugin/README.md) | ✅ | Edit maps, tune live, log telemetry, diagnose faults across vehicle modules, and flash the ECU in one app via [`nulz studio`](https://github.com/nulz-org/studio). |
+| [**5AT TCM Read**](tools/nulz_vq_plugin/README.md) | 🛠️ | Read RE5R05A Bosch MPC555 5AT transmission control module flash and diagnostics over K-Line. |
+| **ECU Logic Builder** | ⏳ | Build custom ECU functions by connecting available signals, conditions, maps, and actions. |
+| **Custom ROM Builder** | ⏳ | Choose firmware features and build a custom ROM directly in `nulz studio`. |
+| **Configurable ECU I/O** | ⏳ | Assign spare ECU pins or repurpose existing inputs and outputs for external sensors and actuators. |
+| **Boost & Shift Torque Control** | ⏳ | Control turbocharger boost pressure through the factory ECU and adjust torque and boost during gear changes. |
+| **Per-Gear Rev and Boost Limits** | ⏳ | Configure separate rev limits and boost limits for each gear. |
+| **Gear Ratio Calibration** | ⏳ | Adjust gear ratio tables for SyncroRev Match and gear/speed calculations after final-drive changes. |
+| **Simplified Ignition Module** | ⏳ | Set base ignition timing in degrees and adjust timing corrections directly. |
+| **Cooling Fan Control** | ⏳ | Set cooling fan speed and relay staging by coolant temperature and vehicle speed. |
+| **MT Swap** | ⏳ | Adapt a factory automatic-transmission ECU for a manual transmission swap. |
+| **Service Functions (Work Support & Active Tests)** | ⏳ | Run factory diagnostic procedures (idle air volume learn, self-learn reset, power balance, actuator tests) directly from `nulz studio`. |
+| **Gauge Hijack** | ⏳ | Drive factory instrument cluster gauges with live ECU telemetry channels. |
 
 ## ECU and vehicle support
 
@@ -59,15 +58,24 @@ for the evidence behind each application.
 
 | Engine family | MCU & flash | Vehicles covered | Software support |
 | --- | --- | --- | --- |
-| **VQ25HR** | SH7058 (1 MiB) | Nissan Skyline V36 250GT; Infiniti G25 (V36), EX25 (J50), M25 (Y51) | Editor definitions across registered layouts; Map Switching, Launch Control, Live Tuning, Rotational Idle, and custom CAN telemetry on `7mfk` |
-| **VQ35HR** | SH7058 (1 MiB) | Nissan Skyline V36 / PV36 350GT; Infiniti G35 / G35x (V36), EX35 (J50), FX35 (S51) | Editor definitions across registered layouts; Map Switching on `7mfk`, `jk00c`, and `jk00d` (full 5-layer runtime on `7mfk`) |
-| **VQ37VHR** (early) | SH7058 (1 MiB) | Infiniti G37 Coupe (CV36, 2008-2009) | Editor definitions across registered layouts; Map Switching on `jk78c` |
-| **VQ37VHR** (late) | SH7059 (1.5 MiB) | Nissan 370Z (Z34 / NISMO), Skyline Coupe CKV36, Fuga KY51; Infiniti G37 / Q40 / Q60 (V36 / CV36 / HV36 / IPL), EX37 (J50), FX37 / QX70 (S51), M37 / M37x (Y51) | Editor definitions across registered layouts; Map Switching on `1nd`, `1me3b`, and `1ek7a` (Live Tuning on `1me3b`) |
+| **VQ25HR** | SH7058 (1 MiB) | Nissan Skyline V36 250GT; Infiniti G25 (V36), EX25 (J50), M25 (Y51) | ✅ |
+| **VQ35HR** | SH7058 (1 MiB) | Nissan Skyline V36 / PV36 350GT; Infiniti G35 / G35x (V36), EX35 (J50), FX35 (S51) | ✅ (`8mfk`: no Launch Control, Telemetry, Rotational Idle, Live Tuning) |
+| **VQ37VHR** (early) | SH7058 (1 MiB) | Infiniti G37 Coupe (CV36, 2008-2009) | ✅ (no Launch Control, Telemetry, Rotational Idle, Live Tuning) |
+| **VQ37VHR** (late) | SH7059 (1.5 MiB) | Nissan 370Z (Z34 / NISMO), Skyline Coupe CKV36, Fuga KY51; Infiniti G37 / Q40 / Q60 (V36 / CV36 / HV36 / IPL), EX37 (J50), FX37 / QX70 (S51), M37 / M37x (Y51) | ✅ (no Launch Control, Telemetry, Rotational Idle) |
 
 The full list of registered layouts, ROM IDs, and per-feature target statuses is
 generated from `kb/` in the [full support matrix](rom-images/support-matrix.md#feature-targets).
 See [hardware results](patches/hardware-results.toml) for per-image bench and
 vehicle test evidence.
+
+## Engineering platform
+
+| Component | Details |
+| --- | --- |
+| **Agent-first firmware analysis** | Structured [knowledge base](tools/kb/README.md) (`kb` CLI and MCP), Memgraph index, cross-ROM anchor homology, and interactive [ROM atlas](https://nulz-org.github.io/vq/) designed to be driven directly by coding agents via [`AGENTS.md`](AGENTS.md) |
+| **Generated editor definitions** | Sharded project-native JSON pack in [`defs/rom-defs/`](defs/README.md) for [`nulz studio`](https://github.com/nulz-org/studio) via the [`nulz.vq`](tools/nulz_vq_plugin/README.md) plugin, covering calibration tables, axes, switches, and DTC controls per registered ROM |
+| **ROM builder & calibration transfer** | Deterministic [ROM builder](patches/rom-builder.md) with SH-2E patch composition, calibration extraction/transfer, checksum verification, runtime profiles, and reproducible build manifests |
+| **GNU SH-2E firmware simulator** | Instruction-level [GNU SH-2E simulator](tools/sh_elf_run/README.md) binding exact ROM patch bytes to independently assembled fixtures across branch outcomes, delay slots, and call/return paths |
 
 ## Quick start
 
@@ -181,7 +189,8 @@ in `build-YYYYMMDD-HHMMSS-<sha8>` format. The release notes include the changes
 since the previous build tag and the download checksums.
 
 The definitions ZIP preserves the `defs/` directory and includes its README and
-`defs/vq-rom-defs.json`.
+the sharded `defs/rom-defs/` pack (`index.json`, `<layout>.romdef.json`, and
+`supersessions.romdef.json`).
 `VERSION.txt` records the source commit and `MANIFEST.json` lists the SHA-256
 of each archived payload. Build the same ZIP locally with
 `uv run python -m tools.ci.package_defs --output tmp/defs.zip`.
@@ -196,7 +205,7 @@ Build the same archive and checksum manifest locally with
 
 | Path | Contents |
 | --- | --- |
-| [`defs/`](defs/README.md) | Generated editor definitions (`vq-rom-defs.json`), reviewed registries, and architecture maps |
+| [`defs/`](defs/README.md) | Generated sharded editor definitions (`rom-defs/`), reviewed registries, and architecture maps |
 | [`patches/`](patches/rom-builder.md) | SH-2E patch specifications, Map Switching, Launch Control, Live Tuning, Rotational Idle, CAN telemetry, ROM builder, and hardware test records |
 | [`rom-images/`](rom-images/README.md) | Stock ROM catalog (`roms.csv`), provenance records, support matrix, intake guide, and homology data |
 | [`refs/`](refs/README.md) | Reference manuals, diagnostic cross-checks, and extraction provenance |
