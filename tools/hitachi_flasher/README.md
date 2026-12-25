@@ -37,10 +37,12 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
   backups.
 - **Write (`write_rom`, `write_calibrations`):** native low-ROM NERS protocol
   (`10 85 -> 27 81/82 -> 31 81 82/81 F0 5A -> 34 82/81 -> 31 82 -> 34 83 ->
-  10 81`) with 2-round Feistel encryption (`key32@0x5FE0`), CRC-16-CCITT
-  (`0xF0B8`), idempotent same-address block retry (`addr == prev_addr`),
-  mandatory low-ROM `[0x0000..0x81FF]` immutability check, dual-`SUM16`
-  verification, and fast calibrations-only mode (`34 81`, `[0x8200..0x1FFFF]`).
+  10 81`) with 2-round Feistel encryption using the ECU's live `key32@0x5FE0`
+  (logging an advisory warning when the target image carries a different
+  low-ROM key), CRC-16-CCITT (`0xF0B8`), idempotent same-address block retry
+  (`addr == prev_addr`), immutable low-ROM `[0x0000..0x81FF]` preservation,
+  dual-`SUM16` verification, and fast calibrations-only mode (`34 81`,
+  `[0x8200..0x1FFFF]`).
 - **Recovery (`recover_ecu`):** recovers an ECU stuck in low-ROM bootloader
   after an interrupted erase/write using `key32@0x5FE0` extracted from a local
   known-good backup image.

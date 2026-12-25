@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import struct
 from pathlib import Path
 from typing import Any
@@ -303,3 +304,227 @@ def test_last_identity_populated_by_read_rom_and_absent_on_koeo_abort() -> None:
     with pytest.raises(EngineRunningError):
         flasher_running.read_rom()
     assert flasher_running.last_identity is None
+
+
+def test_cross_flash_and_post_cross_flash_cal_writes_use_live_key32_and_sec27(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """Cross-flash and subsequent cal writes encrypt 34 81/82 with live ECU low-ROM keys."""
+    src = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0xCA908466,
+            a_6f2e=0x1234,
+            c_ners=0x5678,
+            part_tag=b"1JK08A00000",
+            seed_pattern=0x11,
+        )
+    )
+    src[0x8204:0x820F] = b"1JK08A00000"
+    src[0x820F:0x821A] = b"1JK08A00000"
+    recalc_dual_sum16(src)
+    src_bytes = bytes(src)
+
+    tgt = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0x11223344,
+            a_6f2e=0xAAAA,
+            c_ners=0xBBBB,
+            part_tag=b"1JK78C00000",
+            seed_pattern=0x77,
+        )
+    )
+    tgt[0x8204:0x820F] = b"1JK78C00000"
+    tgt[0x820F:0x821A] = b"1JK78C00000"
+    recalc_dual_sum16(tgt)
+    tgt_bytes = bytes(tgt)
+
+    sim = HitachiEcuSimulator(src_bytes, part_number=b"1JK08A00000")
+    flasher = _make_flasher(sim, fast_read_ram_kernel=False)
+
+    # 1. cal_only still rejects cross-flash (embedded ROM ID and code region differ).
+    with pytest.raises(FlashSafetyViolationError, match="embedded ROM ID"):
+        flasher.write_calibrations(tgt_bytes, reference_image=src_bytes)
+    assert bytes(sim.flash) == src_bytes
+
+    # 2. Full cross-flash SRC -> TGT with reference_image=SRC uses live K_SRC & live 27 81/82.
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="hitachi_flasher"):
+        cf_rep = flasher.write_rom(tgt_bytes, reference_image=src_bytes)
+    assert cf_rep.ok is True
+    assert cf_rep.mode == "full"
+    assert bytes(sim.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == tgt_bytes[LOW_ROM_END:]
+    warn_text = "\n".join(r.message for r in caplog.records if r.levelno == logging.WARNING)
+    assert "0x11223344" in warn_text
+    assert "0xCA908466" in warn_text
+    assert "immutable low-ROM" in warn_text
+
+    # ECU now boots TGT application while retaining SRC immutable low-ROM (K_SRC).
+    sim.part_number = b"1JK78C00000"
+    ecu_after_cf = flasher.read_rom()
+    assert ecu_after_cf == src_bytes[:LOW_ROM_END] + tgt_bytes[LOW_ROM_END:]
+
+    # 3. Subsequent cal edit on TGT file (carries K_TGT) via write_calibrations (34 81).
+    tgt_cal1 = bytearray(tgt_bytes)
+    tgt_cal1[0x8500:0x8510] = bytes(range(16))
+    recalc_dual_sum16(tgt_cal1)
+    cal1_bytes = bytes(tgt_cal1)
+
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="hitachi_flasher"):
+        cal_rep = flasher.write_calibrations(cal1_bytes, reference_image=ecu_after_cf)
+    assert cal_rep.ok is True
+    assert cal_rep.mode == "cal_only"
+    assert cal_rep.blocks_written == (CAL_END - CAL_START) // 128
+    assert bytes(sim.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == cal1_bytes[LOW_ROM_END:]
+    assert any(
+        "encrypting 34 81 blocks with live ECU key" in r.message
+        for r in caplog.records
+        if r.levelno == logging.WARNING
+    )
+
+    # 4. Subsequent cal edit via write_rom(auto_cal_only=True, baseline_image=cal1_bytes).
+    tgt_cal2 = bytearray(cal1_bytes)
+    tgt_cal2[0x8600] ^= 0x5A
+    recalc_dual_sum16(tgt_cal2)
+    cal2_bytes = bytes(tgt_cal2)
+
+    auto_base_rep = flasher.write_rom(
+        cal2_bytes,
+        reference_image=None,
+        auto_cal_only=True,
+        baseline_image=cal1_bytes,
+    )
+    assert auto_base_rep.ok is True
+    assert auto_base_rep.mode == "cal_only"
+    assert bytes(sim.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == cal2_bytes[LOW_ROM_END:]
+
+    # 5. Subsequent cal edit via write_rom(auto_cal_only=True, reference_image=ecu_readback).
+    ecu_after_cal2 = flasher.read_rom()
+    tgt_cal3 = bytearray(cal2_bytes)
+    tgt_cal3[0x8700] ^= 0xA5
+    recalc_dual_sum16(tgt_cal3)
+    cal3_bytes = bytes(tgt_cal3)
+
+    auto_ref_rep = flasher.write_rom(
+        cal3_bytes,
+        reference_image=ecu_after_cal2,
+        auto_cal_only=True,
+    )
+    assert auto_ref_rep.ok is True
+    assert auto_ref_rep.mode == "cal_only"
+    assert bytes(sim.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == cal3_bytes[LOW_ROM_END:]
+
+    # 6. Subsequent code edit (>= 0x20000) selects full 34 82 encrypted with live K_SRC.
+    ecu_after_cal3 = flasher.read_rom()
+    tgt_code = bytearray(cal3_bytes)
+    tgt_code[0x25000] ^= 0xCC
+    recalc_dual_sum16(tgt_code)
+    code_bytes = bytes(tgt_code)
+
+    code_rep = flasher.write_rom(
+        code_bytes,
+        reference_image=ecu_after_cal3,
+        auto_cal_only=True,
+    )
+    assert code_rep.ok is True
+    assert code_rep.mode == "full"
+    assert bytes(sim.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == code_bytes[LOW_ROM_END:]
+
+
+def test_cal_only_live_verification_blocks_mismatched_ecu_rom_id_and_code() -> None:
+    """Direct write_calibrations and auto_cal_only+reference_image verify live ECU via 0x23."""
+    src = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0xF8F6B875,
+            part_tag=b"1JK08A00000",
+            seed_pattern=0x11,
+        )
+    )
+    src[0x8204:0x820F] = b"1JK08A00000"
+    src[0x820F:0x821A] = b"1JK08A00000"
+    recalc_dual_sum16(src)
+    src_bytes = bytes(src)
+
+    tgt = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0xF8F6B875,
+            part_tag=b"1JK78C00000",
+            seed_pattern=0x77,
+        )
+    )
+    tgt[0x8204:0x820F] = b"1JK78C00000"
+    tgt[0x820F:0x821A] = b"1JK78C00000"
+    recalc_dual_sum16(tgt)
+    tgt_bytes = bytes(tgt)
+
+    tgt_cal = bytearray(tgt_bytes)
+    tgt_cal[0x8500] ^= 0x55
+    recalc_dual_sum16(tgt_cal)
+    tgt_cal_bytes = bytes(tgt_cal)
+
+    # 1. Live ECU has JK08A while caller supplies matching local JK78C ref/target (same key32!).
+    sim_diff_rom = HitachiEcuSimulator(src_bytes, part_number=b"1JK08A00000")
+    flasher_diff_rom = _make_flasher(sim_diff_rom, fast_read_ram_kernel=False)
+    with pytest.raises(FlashSafetyViolationError, match="live ECU embedded ROM ID"):
+        flasher_diff_rom.write_calibrations(tgt_cal_bytes, reference_image=tgt_bytes)
+    assert bytes(sim_diff_rom.flash) == src_bytes
+    assert sim_diff_rom.in_bootloader is False
+
+    with pytest.raises(FlashSafetyViolationError, match="live ECU embedded ROM ID"):
+        flasher_diff_rom.write_rom(tgt_cal_bytes, reference_image=tgt_bytes, auto_cal_only=True)
+    assert bytes(sim_diff_rom.flash) == src_bytes
+    assert sim_diff_rom.in_bootloader is False
+
+    # 2. Live ECU has same ROM ID and key32, but patched code (different SUM16_B at 0x20000).
+    patched = bytearray(tgt_bytes)
+    patched[0xD6800:0xD6804] = b"MSCF"
+    recalc_dual_sum16(patched)
+    patched_bytes = bytes(patched)
+    assert patched_bytes[0x20000:0x20002] != tgt_bytes[0x20000:0x20002]
+
+    sim_patched = HitachiEcuSimulator(patched_bytes, part_number=b"1JK78C00000")
+    flasher_patched = _make_flasher(sim_patched, fast_read_ram_kernel=False)
+    with pytest.raises(FlashSafetyViolationError, match="live ECU code region"):
+        flasher_patched.write_calibrations(tgt_cal_bytes, reference_image=tgt_bytes)
+    assert bytes(sim_patched.flash) == patched_bytes
+
+    with pytest.raises(FlashSafetyViolationError, match="live ECU code region"):
+        flasher_patched.write_rom(tgt_cal_bytes, reference_image=tgt_bytes, auto_cal_only=True)
+    assert bytes(sim_patched.flash) == patched_bytes
+
+    # 3. 10 FB / 0x23 rejected during preflight -> fail-closed before erase.
+    sim_ok = HitachiEcuSimulator(tgt_bytes, part_number=b"1JK78C00000")
+    inner_tp = IsoTpTransport(sim_ok, clock=lambda: 0.0, sleep=lambda _s: None)
+    seen_10fb = 0
+
+    class _RejectSecond10FbTransport:
+        def request(self, pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
+            nonlocal seen_10fb
+            if pdu == b"\x10\xfb":
+                seen_10fb += 1
+                if seen_10fb >= 2:
+                    return b"\x7f\x10\x22"
+            return inner_tp.request(pdu, timeout_s=timeout_s)
+
+        def flush(self) -> None:
+            inner_tp.flush()
+
+    flasher_no_read = HitachiCanFlasher(
+        _RejectSecond10FbTransport(),
+        config=_fast_config(fast_read_ram_kernel=False),
+        clock=lambda: 0.0,
+        sleep=lambda _s: None,
+    )
+    with pytest.raises(FlashSafetyViolationError, match="unable to verify live ECU"):
+        flasher_no_read.write_calibrations(tgt_cal_bytes, reference_image=tgt_bytes)
+    assert bytes(sim_ok.flash) == tgt_bytes
+    assert sim_ok.in_bootloader is False

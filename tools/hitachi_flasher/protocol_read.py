@@ -12,7 +12,6 @@ from .crypto import (
     EMBEDDED_ROM_ID_BLOCK_END,
     EMBEDDED_ROM_ID_START,
     KNOWN_ROM_SIZES,
-    LOW_ROM_IMMUTABLE_END,
 )
 from .isotp import (
     TransportDisconnectedError,
@@ -75,12 +74,6 @@ def _baseline_matches_cal_only(raw: bytes, baseline_image: bytes | bytearray | N
     if len(base) != len(raw) or base[CAL_END:] != raw[CAL_END:]:
         log.info(
             "Code-region probe mismatch (baseline_image differs at >= 0x020000) "
-            "-> selecting 34 82 Full Flash"
-        )
-        return False
-    if base[:LOW_ROM_IMMUTABLE_END] != raw[:LOW_ROM_IMMUTABLE_END]:
-        log.info(
-            "Code-region probe mismatch (baseline_image differs in low-ROM < 0x007000) "
             "-> selecting 34 82 Full Flash"
         )
         return False
@@ -514,3 +507,35 @@ class _HitachiReadMixin:
             total_bytes,
         )
         return True
+
+    def _verify_live_cal_only_match(self, raw: bytes) -> None:
+        """Fail-closed live ``10 FB -> 0x23`` check of ROM ID and code header before ``34 81``."""
+        rom_id_len = EMBEDDED_ROM_ID_BLOCK_END - EMBEDDED_ROM_ID_START
+        try:
+            self.transport.flush()
+            self._enter_session(SESSION_ENGINEERING, quiet=True)
+            try:
+                ecu_rom_id = self._read_mem_once(EMBEDDED_ROM_ID_START, rom_id_len)
+                if ecu_rom_id != raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]:
+                    raise FlashSafetyViolationError(
+                        "live ECU embedded ROM ID [0x008204..0x008219] differs from target image; "
+                        "calibration-only mode (34 81) cannot change ROM ID - "
+                        "use full write (34 82)"
+                    )
+                ecu_code_head = self._read_mem_once(CODE_START, CODE_FINGERPRINT_PROBE_LEN)
+                if ecu_code_head != raw[CODE_START : CODE_START + CODE_FINGERPRINT_PROBE_LEN]:
+                    raise FlashSafetyViolationError(
+                        "live ECU code region [0x020000..0x02000F] differs from target image; "
+                        "calibration-only mode (34 81) only writes [0x008200..0x01FFFF] - "
+                        "use full write (34 82)"
+                    )
+            finally:
+                with contextlib.suppress(FlashProtocolError, TransportError):
+                    self._enter_session(SESSION_DEFAULT, quiet=True)
+        except (FlashSafetyViolationError, TransportDisconnectedError):
+            raise
+        except (FlashProtocolError, TransportError) as exc:
+            raise FlashSafetyViolationError(
+                "unable to verify live ECU ROM ID and code header via 10 FB -> 0x23 before "
+                f"calibration-only write ({exc}); use full write (34 82)"
+            ) from exc

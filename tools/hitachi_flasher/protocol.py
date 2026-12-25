@@ -36,7 +36,6 @@ from .crypto import (
     CAL_END,
     EMBEDDED_ROM_ID_BLOCK_END,
     EMBEDDED_ROM_ID_START,
-    LOW_ROM_IMMUTABLE_END,
     RAM_KERNEL_BASE,
     RAM_KERNEL_END,
     append_crc16_f0b8,
@@ -256,6 +255,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
         effective_reference: bytes | bytearray | None = reference_image
         engine_checked = False
         pre_ident: EcuIdentity | None = None
+        cal_only_live_verified = False
         if auto_cal_only:
             raw = bytes(image)
             validate_write_image(
@@ -269,7 +269,6 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 ref = bytes(reference_image)
                 if (
                     len(ref) == len(raw)
-                    and ref[:LOW_ROM_IMMUTABLE_END] == raw[:LOW_ROM_IMMUTABLE_END]
                     and ref[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
                     == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
                     and ref[CAL_END:] == raw[CAL_END:]
@@ -280,14 +279,13 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                     selected_mode = "cal_only"
                 else:
                     log.info(
-                        "Reference image differs in low-ROM, embedded ROM ID, or >= 0x020000 "
+                        "Reference image differs in embedded ROM ID or >= 0x020000 "
                         "-> selecting 34 82 Full Flash"
                     )
             elif baseline_image is not None:
                 base = bytes(baseline_image)
                 if (
                     len(base) == len(raw)
-                    and base[:LOW_ROM_IMMUTABLE_END] == raw[:LOW_ROM_IMMUTABLE_END]
                     and base[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
                     == raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
                     and base[CAL_END:] == raw[CAL_END:]
@@ -307,9 +305,10 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                     ):
                         selected_mode = "cal_only"
                         effective_reference = base
+                        cal_only_live_verified = True
                 else:
                     log.info(
-                        "Baseline image differs in low-ROM, embedded ROM ID, or >= 0x020000 "
+                        "Baseline image differs in embedded ROM ID or >= 0x020000 "
                         "-> selecting 34 82 Full Flash"
                     )
             else:
@@ -328,6 +327,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 allow_engine_running=allow_engine_running,
                 engine_checked=engine_checked,
                 ident=pre_ident,
+                cal_only_live_verified=cal_only_live_verified,
             ),
         )
 
