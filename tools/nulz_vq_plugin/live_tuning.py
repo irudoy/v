@@ -1,17 +1,16 @@
 """VQ HR Dynamic RamTune (``vq_ramtune_v1``) Live Tuning manager, transport, and provider.
 
-Toolkit-free implementation against ``nulz.sdk`` (Plugin API v1.0) and the
+Toolkit-free implementation against ``nulz_studio_sdk`` (Plugin API v1.0) and the
 bundled ``live_tuning_protocol`` wire codec.
 """
 
 from __future__ import annotations
 
 import contextlib
-import sys
 from bisect import bisect_right
 from typing import TYPE_CHECKING, Any, Self
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     LiveAllocationItem,  # noqa: F401
     LiveResourceUsage,
     LiveSyncState,
@@ -22,40 +21,11 @@ from nulz.sdk import (  # ty: ignore[import-not-found]
     LiveTuningTableMeta,
 )
 
-if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
-    from types import TracebackType
-
-    from nulz.rom.defs import TableDef  # ty: ignore[import-not-found]
-    from nulz.rom.engine import RomSession  # ty: ignore[import-not-found]
-
-    from .live_tuning_types import CanController
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-    sys.modules.get(
-        f"{__package__}.protocols" if (__package__ is not None and __package__) else "protocols"
-    ),
-)
-for _sub in (
-    "live_tuning_types",
-    "live_tuning_transport",
-    "live_tuning_lifecycle",
-    "live_tuning_pool",
-    "live_tuning_tx",
-):
-    _full = f"{__package__}.{_sub}" if (__package__ is not None and __package__) else _sub
-    _mod = sys.modules.get(_full)
-    if _mod is not None and getattr(_mod, "_NULZ_ENV_REFS", _NULZ_ENV_REFS) != _NULZ_ENV_REFS:
-        sys.modules.pop(_full, None)
-
-from .live_tuning_lifecycle import _VqLiveTuningLifecycleMixin  # noqa: E402
-from .live_tuning_pool import _VqLiveTuningPoolMixin  # noqa: E402
-from .live_tuning_transport import VqLiveTuningTransport  # noqa: E402
-from .live_tuning_tx import _VqLiveTuningTxMixin  # noqa: E402
-from .live_tuning_types import (  # noqa: E402
+from .live_tuning_lifecycle import _VqLiveTuningLifecycleMixin
+from .live_tuning_pool import _VqLiveTuningPoolMixin
+from .live_tuning_transport import VqLiveTuningTransport
+from .live_tuning_tx import _VqLiveTuningTxMixin
+from .live_tuning_types import (
     _DEFAULT_MAX_SLOT_LENGTH,  # noqa: F401
     _DEFAULT_MAX_SLOTS,  # noqa: F401
     _DEFAULT_STAGING_SIZE,  # noqa: F401
@@ -97,6 +67,15 @@ from .live_tuning_types import (  # noqa: E402
     default_session_key_for_fingerprint,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping
+    from types import TracebackType
+
+    from nulz_studio_sdk import RomSessionProtocol as RomSession
+    from nulz_studio_sdk import TableDefProtocol as TableDef
+
+    from .live_tuning_types import CanController
+
 
 class VqLiveTuningManager(
     _VqLiveTuningLifecycleMixin,
@@ -122,7 +101,10 @@ class VqLiveTuningManager(
         self._expected_fingerprint = expected_fingerprint
         self._owns_transport = bool(owns_transport)
 
-        rom_meta: LiveTuningRomMeta | None = getattr(session.definition, "live_tuning", None)
+        raw_rom_meta = getattr(session.definition, "live_tuning", None)
+        rom_meta: LiveTuningRomMeta | None = (
+            raw_rom_meta if isinstance(raw_rom_meta, LiveTuningRomMeta) else None
+        )
         self._rom_meta: LiveTuningRomMeta | None = rom_meta
         pm: Mapping[str, Any] = (
             getattr(rom_meta, "protocol_meta", None) or {} if rom_meta is not None else {}
@@ -359,7 +341,12 @@ class VqLiveTuningManager(
         for ax in (tbl.x_axis, tbl.y_axis):
             if ax is None or ax.kind != "rom" or ax.address is None or ax.byte_length <= 0:
                 continue
-            ax_meta: LiveTuningTableMeta = getattr(ax, "live_tuning", None) or LiveTuningTableMeta()
+            raw_ax_meta = getattr(ax, "live_tuning", None)
+            ax_meta: LiveTuningTableMeta = (
+                raw_ax_meta
+                if isinstance(raw_ax_meta, LiveTuningTableMeta)
+                else LiveTuningTableMeta()
+            )
             (
                 ax_cap,
                 ax_scalar_id,
@@ -394,7 +381,10 @@ class VqLiveTuningManager(
         ms_offsets: set[int],
         ms_by_key: dict[tuple[int, int], _OwnedRegion],
     ) -> None:
-        meta: LiveTuningTableMeta = getattr(tbl, "live_tuning", None) or LiveTuningTableMeta()
+        raw_meta = getattr(tbl, "live_tuning", None)
+        meta: LiveTuningTableMeta = (
+            raw_meta if isinstance(raw_meta, LiveTuningTableMeta) else LiveTuningTableMeta()
+        )
         cap, scalar_id, sub_off, linked_addresses, axis_mono, map_slot = _table_vq_fields(meta)
         prefer = tbl.bit_mask is None
         if getattr(tbl, "is_multi_segment_switch", False) and getattr(tbl, "switch_regions", None):

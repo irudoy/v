@@ -9,13 +9,14 @@ dependencies = [
     "kb",
     "romcore",
     "neo4j>=5.28,<7",
-    "nulz-telemetry @ https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl",
+    "nulz-telemetry>=0.1.2,<1",
 ]
 
 [dependency-groups]
 dev = [
     "actionlint-py>=1.7.12.25",
     "deptry>=0.25.1",
+    "nulz-studio-sdk>=1.0.0,<2",
     "pre-commit>=4.7.0",
     "pytest>=9,<10",
     "pytest-xdist>=3.6,<4",
@@ -210,12 +211,12 @@ known_first_party = [
 ]
 
 [tool.deptry.per_rule_ignores]
-# Optional host/GUI backends provided outside the repository environment.
-DEP001 = ["nulz", "PySide6"]
+# Optional GUI backend provided outside the repository environment.
+DEP001 = ["PySide6"]
 # tomlkit comes from workspace member kb.
 DEP003 = ["tomlkit"]
-# Test-only dependencies imported inside subsystem tests/ directories.
-DEP004 = ["pytest", "yaml"]
+# Plugin API contracts provided by nulz studio at runtime, and test-only dev dependencies.
+DEP004 = ["nulz_studio_sdk", "pytest", "yaml"]
 
 [tool.vulture]
 paths = ["tools", "patches", "tools/vulture_whitelist.py"]

@@ -4,10 +4,9 @@ from __future__ import annotations
 
 import contextlib
 import math
-import sys
 from typing import TYPE_CHECKING, Any
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     LiveSyncState,
     LiveTuningError,
     LiveTuningStatus,
@@ -23,8 +22,11 @@ from .live_tuning_types import (
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from nulz.rom.engine import RomSession, Transaction  # ty: ignore[import-not-found]
-    from nulz.sdk import LiveTuningRomMeta  # ty: ignore[import-not-found]
+    from nulz_studio_sdk import (
+        LiveTuningRomMeta,
+        Transaction,
+    )
+    from nulz_studio_sdk import RomSessionProtocol as RomSession
 
     from tools.protocols.live_tuning_protocol import HelloPage0, HelloPage1, HelloPage2
 
@@ -34,15 +36,6 @@ if TYPE_CHECKING:
         _LtpModule,
         _OwnedRegion,
     )
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-    sys.modules.get(
-        f"{__package__}.protocols" if (__package__ is not None and __package__) else "protocols"
-    ),
-)
 
 
 class _VqLiveTuningLifecycleMixin:

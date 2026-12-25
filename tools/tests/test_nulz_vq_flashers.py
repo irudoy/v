@@ -4,137 +4,57 @@ from __future__ import annotations
 
 import logging
 import struct
-import sys
 import types
 from collections import deque
-from dataclasses import dataclass
+from contextlib import contextmanager
 from typing import Any
 
+import nulz_studio_sdk as sdk_mod
 import pytest
+from nulz_studio_sdk import (
+    IsoTpError,
+    IsoTpRequestClient,
+    ProtocolError,
+    TransportConfig,
+    TransportConnection,
+    TransportError,
+)
 
+from tools import hitachi_flasher as hf
 from tools.hitachi_flasher.crypto import CAL_END, CAL_START, LOW_ROM_END
 from tools.hitachi_flasher.isotp import IsoTpTransport, TransportDisconnectedError
 from tools.hitachi_flasher.protocol import HitachiFlasherConfig
+from tools.hitachi_flasher.protocol_types import EngineRunningError
 from tools.hitachi_flasher.simulator import (
     HitachiEcuSimulator,
     build_synthetic_rom,
     recalc_dual_sum16,
 )
+from tools.nulz_vq_plugin.flashers import (
+    HitachiCanFlashProvider,
+    HitachiCanPluginConfig,
+    NissanTcmFlashProvider,
+    _NulzIsoTpAdapter,
+    ensure_hitachi_flasher_log_bridge,
+)
 
 
-class _StubModule(types.ModuleType):
-    def __getattr__(self, name: str) -> Any:
-        raise AttributeError(name)
+class _StubConn(TransportConnection):
+    def __init__(self, config: TransportConfig | None = None) -> None:
+        super().__init__(config or TransportConfig())
+        self._open = True
 
-    def __setattr__(self, name: str, value: Any) -> None:
-        super().__setattr__(name, value)
+    def open(self) -> None:
+        self._open = True
 
-
-def _install_nulz_stubs(monkeypatch: pytest.MonkeyPatch):
-    """Register minimal nulz.sdk + nulz.transport.isotp stubs for flashers.py unit tests."""
-    nulz_pkg = _StubModule("nulz")
-    sdk_mod = _StubModule("nulz.sdk")
-
-    @dataclass
-    class _FlashCapabilities:
-        supports_read: bool = True
-        supports_verify: bool = True
-        supports_write: bool = True
-        supports_block_write: bool = True
-        supports_recovery: bool = True
-        write_hardware_qualified: bool = True
-        read_only_default: bool = False
-        supported_transports: tuple[str, ...] = ()
-        expected_rom_sizes: tuple[int, ...] = ()
-        block_size: int = 0x1000
-        erase_blocks: tuple[tuple[int, int], ...] = ()
-        protected_prefix_bytes: int = 0x8200
-        protected_region_label: str = ""
-        cal_region_range: tuple[int, int] = (0x8200, 0x20000)
-        ecu_part_prefixes: tuple[str, ...] = ()
-        self_verifying_write: bool = True
-        supports_eeprom: bool = True
-        eeprom_size: int = 4096
-        eeprom_description: str = ""
-        supports_reboot: bool = True
-        notes: str = ""
-
-    @dataclass
-    class _FlashEcuIdentity:
-        ecu_id: str = ""
-        rom_id: str = ""
-        mcu: str = ""
-        rom_size: int = 0
-        protocol: str = ""
-        battery_voltage: float | None = None
-        in_bootloader: bool = False
-        extra: dict[str, str] | None = None
-
-    @dataclass
-    class _FlashResult:
-        ok: bool
-        bytes_transferred: int = 0
-        sha256: str = ""
-        detail: str = ""
-        ecu_modified: bool = False
-
-    class _IsoTpRequestClient:
-        def __init__(self, connection, **kwargs):
-            self.connection = connection
-            self._clock = kwargs.get("clock", lambda: 0.0)
-            cfg = getattr(connection, "config", None)
-            proto = str(getattr(cfg, "protocol", "") or "").strip().lower()
-            iface = str(getattr(cfg, "interface", "") or "").strip().lower()
-            self.use_hardware_isotp = bool(
-                kwargs.get("use_hardware_isotp", proto == "iso15765" or iface == "iso15765")
-            )
-
-    @dataclass
-    class _TransportConfig:
-        provider_id: str = ""
-        channel: str = ""
-        interface: str = ""
-        protocol: str = ""
-        bitrate: int = 500_000
-        listen_only: bool = False
-        options: dict[str, Any] | None = None
-
-    sdk_mod.ChecksumDomainStatus = type("ChecksumDomainStatus", (object,), {})
-    sdk_mod.ChecksumReport = type("ChecksumReport", (object,), {})
-    sdk_mod.FlashCapabilities = _FlashCapabilities
-    sdk_mod.FlashEcuIdentity = _FlashEcuIdentity
-    sdk_mod.FlashResult = _FlashResult
-    sdk_mod.IsoTpRequestClient = _IsoTpRequestClient
-    sdk_mod.NegativeResponseError = type("NegativeResponseError", (Exception,), {})
-    sdk_mod.ProtocolError = type("ProtocolError", (Exception,), {})
-    sdk_mod.TransportConfig = _TransportConfig
-    sdk_mod.TransportConnection = type("TransportConnection", (object,), {})
-    sdk_mod.TransportError = type("TransportError", (Exception,), {})
-
-    transport_pkg = _StubModule("nulz.transport")
-    isotp_mod = _StubModule("nulz.transport.isotp")
-    isotp_mod.IsoTpError = type("IsoTpError", (Exception,), {})
-    isotp_mod.IsoTpTimeoutError = type("IsoTpTimeoutError", (Exception,), {})
-    nulz_pkg.sdk = sdk_mod
-    nulz_pkg.transport = transport_pkg
-    transport_pkg.isotp = isotp_mod
-    monkeypatch.setitem(sys.modules, "nulz", nulz_pkg)
-    monkeypatch.setitem(sys.modules, "nulz.sdk", sdk_mod)
-    monkeypatch.setitem(sys.modules, "nulz.transport", transport_pkg)
-    monkeypatch.setitem(sys.modules, "nulz.transport.isotp", isotp_mod)
-    sys.modules.pop("tools.nulz_vq_plugin.flashers", None)
-    return sdk_mod
+    def close(self) -> None:
+        self._open = False
 
 
-def test_hitachi_flasher_log_bridge_idempotent_and_debug_propagation(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_hitachi_flasher_log_bridge_idempotent_and_debug_propagation() -> None:
     from tools.hitachi_flasher import eep_kernel_protocol as eep_mod
 
     assert eep_mod.log.name == "hitachi_flasher.eep_kernel"
-
-    _install_nulz_stubs(monkeypatch)
-    from tools.nulz_vq_plugin.flashers import ensure_hitachi_flasher_log_bridge
 
     captured: list[tuple[int, str]] = []
 
@@ -187,16 +107,7 @@ def test_hitachi_flasher_log_bridge_idempotent_and_debug_propagation(
         hf_root.setLevel(orig_hf_level)
 
 
-def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    sdk_mod = _install_nulz_stubs(monkeypatch)
-    from tools import hitachi_flasher as hf
-    from tools.nulz_vq_plugin.flashers import (
-        HitachiCanFlashProvider,
-        HitachiCanPluginConfig,
-        _NulzIsoTpAdapter,
-    )
+def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors() -> None:
 
     stock = build_synthetic_rom(rom_size=0x100000)
     cal_tune = bytearray(stock)
@@ -243,11 +154,11 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
 
     # 3. _NulzIsoTpAdapter.sniff_can_frame() returns None for J2534 non-CAN,
     #    re-raises TransportDisconnectedError on real TransportError disconnects!
-    class _J2534NonCanConn:
+    class _J2534NonCanConn(_StubConn):
         def flush(self) -> None:
             pass
 
-        def recv_frame(self, *, timeout_s: float = 0.0):
+        def recv_frame(self, timeout_s: float = 0.0):
             del timeout_s
             raise sdk_mod.TransportError("recv_frame requires J2534 CAN protocol")
 
@@ -256,22 +167,22 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
     )
     assert adapter_j2534.sniff_can_frame(0x180, 0.05) is None
 
-    class _NotImplConn:
+    class _NotImplConn(_StubConn):
         def flush(self) -> None:
             raise NotImplementedError
 
-        def recv_frame(self, *, timeout_s: float = 0.0):
+        def recv_frame(self, timeout_s: float = 0.0):
             del timeout_s
             raise NotImplementedError
 
     adapter_notimpl = _NulzIsoTpAdapter(sdk_mod.IsoTpRequestClient(_NotImplConn(), clock=_clk), hf)
     assert adapter_notimpl.sniff_can_frame(0x180, 0.05) is None
 
-    class _DisconnectedConn:
+    class _DisconnectedConn(_StubConn):
         def flush(self) -> None:
             pass
 
-        def recv_frame(self, *, timeout_s: float = 0.0):
+        def recv_frame(self, timeout_s: float = 0.0):
             del timeout_s
             raise sdk_mod.TransportError("USB CAN adapter disconnected")
 
@@ -282,8 +193,9 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
         adapter_disc.sniff_can_frame(0x180, 0.05)
 
     # Also verify flush() + busy-bus >64 frames works through _NulzIsoTpAdapter.sniff_can_frame().
-    class _BusyNulzConn:
+    class _BusyNulzConn(_StubConn):
         def __init__(self) -> None:
+            super().__init__()
             self.stale = deque(
                 [
                     types.SimpleNamespace(
@@ -307,7 +219,7 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
         def flush(self) -> None:
             self.stale.clear()
 
-        def recv_frame(self, *, timeout_s: float = 0.0):
+        def recv_frame(self, timeout_s: float = 0.0):
             del timeout_s
             if self.stale:
                 return self.stale.popleft()
@@ -329,16 +241,7 @@ def test_hitachi_provider_write_blocks_fail_closed_and_adapter_sniff_errors(
     assert round(((raw_180[0] << 8) | raw_180[1]) * 0.125, 1) == 700.0
 
 
-def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    sdk_mod = _install_nulz_stubs(monkeypatch)
-    import tools.hitachi_flasher as hf
-    from tools.nulz_vq_plugin.flashers import (
-        HitachiCanFlashProvider,
-        NissanTcmFlashProvider,
-        _NulzIsoTpAdapter,
-    )
+def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode() -> None:
 
     ecu_prov = HitachiCanFlashProvider()
     assert "sm2" in ecu_prov.capabilities().supported_transports
@@ -364,23 +267,6 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
     # Hardware ISO-TP adapter propagates IsoTpRequestClient.hardware_isotp_max_pdu_size
     # (for 496 B RAM-kernel reads), delegates bulk_transfer_session(), and suppresses non-CAN
     # recv_frame NotImplementedError in sniff_can_frame.
-    from contextlib import contextmanager
-
-    class _Sm2IsoTpConn:
-        config = sdk_mod.TransportConfig(
-            provider_id="sm2", interface="iso15765", protocol="iso15765"
-        )
-
-        def flush(self) -> None:
-            pass
-
-        def recv_frame(self, *, timeout_s: float = 0.0):
-            del timeout_s
-            raise NotImplementedError("recv_frame is not supported in SM2 'iso15765' mode")
-
-    sm2_conn = _Sm2IsoTpConn()
-    sm2_client = sdk_mod.IsoTpRequestClient(sm2_conn)
-    sm2_client.hardware_isotp_max_pdu_size = 4095
     bulk_events: list[str] = []
 
     @contextmanager
@@ -391,7 +277,28 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
         finally:
             bulk_events.append("exit")
 
-    sm2_client.bulk_transfer_session = _fake_bulk_session
+    class _Sm2IsoTpConn(_StubConn):
+        def __init__(self) -> None:
+            super().__init__(
+                TransportConfig(provider_id="sm2", interface="iso15765", protocol="iso15765")
+            )
+
+        @property
+        def hardware_isotp_max_pdu_size(self) -> int:
+            return 4095
+
+        def bulk_isotp_session(self):
+            return _fake_bulk_session()
+
+        def flush(self) -> None:
+            pass
+
+        def recv_frame(self, timeout_s: float = 0.0):
+            del timeout_s
+            raise NotImplementedError("recv_frame is not supported in SM2 'iso15765' mode")
+
+    sm2_conn = _Sm2IsoTpConn()
+    sm2_client = IsoTpRequestClient(sm2_conn)
     sm2_adapter = _NulzIsoTpAdapter(sm2_client, hf)
     assert sm2_adapter.info is not None
     assert sm2_adapter.info.max_pdu_size == 4095
@@ -406,17 +313,24 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
     rom_sample = bytes((i * 37 + 11) & 0xFF for i in range(512))
     seen_inside_bulk: list[bool] = []
 
-    def _fake_request(pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
-        del timeout_s
+    def _fake_request(
+        payload: bytes,
+        *,
+        timeout_s: float = 2.0,
+        pending_timeout_s: float = 5.0,
+        tx_id: int | None = None,
+        handle_nrc78: bool = True,
+    ) -> bytes:
+        del timeout_s, pending_timeout_s, tx_id, handle_nrc78
         seen_inside_bulk.append(bulk_events == ["enter"])
-        if pdu[0] == 0xA8:
-            addr = (pdu[1] << 16) | (pdu[2] << 8) | pdu[3]
-            length = (pdu[4] << 8) | pdu[5]
+        if payload[0] == 0xA8:
+            addr = (payload[1] << 16) | (payload[2] << 8) | payload[3]
+            length = (payload[4] << 8) | payload[5]
             return b"\xe8\x00" + rom_sample[addr : addr + length]
-        if pdu[0] == 0xA9:
+        if payload[0] == 0xA9:
             crc = crc16_ccitt_reflected(rom_sample)
             return bytes((0xE9, 0x00, (crc >> 8) & 0xFF, crc & 0xFF))
-        raise AssertionError(f"unexpected PDU: {pdu.hex()}")
+        raise AssertionError(f"unexpected PDU: {payload.hex()}")
 
     sm2_client.request = _fake_request
     report = EepKernelClient(sm2_adapter).read_flash(len(rom_sample))
@@ -430,9 +344,16 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
     bulk_events.clear()
     write_inside_bulk: list[bool] = []
 
-    def _fake_write_request(pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
-        del timeout_s
-        assert pdu[0] == 0x34 and pdu[1] == 0x81
+    def _fake_write_request(
+        payload: bytes,
+        *,
+        timeout_s: float = 2.0,
+        pending_timeout_s: float = 5.0,
+        tx_id: int | None = None,
+        handle_nrc78: bool = True,
+    ) -> bytes:
+        del timeout_s, pending_timeout_s, tx_id, handle_nrc78
+        assert payload[0] == 0x34 and payload[1] == 0x81
         write_inside_bulk.append(bulk_events == ["enter"])
         return b"\x74\x02"
 
@@ -447,39 +368,67 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
     assert bulk_events == ["enter", "exit"]
 
     # Older IsoTpRequestClient without bulk/PDU hooks degrades cleanly.
-    legacy_client = sdk_mod.IsoTpRequestClient(sm2_conn)
+    class _LegacyIsoTpConn(_StubConn):
+        def __init__(self) -> None:
+            super().__init__(
+                TransportConfig(provider_id="sm2", interface="iso15765", protocol="iso15765")
+            )
+
+    legacy_client = IsoTpRequestClient(_LegacyIsoTpConn())
     legacy_adapter = _NulzIsoTpAdapter(legacy_client, hf)
     assert legacy_adapter.info is None
     with legacy_adapter.bulk_transfer_session():
         pass
 
     # IsoTpError cause maps to retryable TransportError; TransportError cause maps to disconnect.
-    from nulz.transport.isotp import IsoTpError  # ty: ignore[import-not-found]
-
-    def _raise_isotp_framing(_pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
-        del timeout_s
-        raise sdk_mod.ProtocolError("sequence mismatch") from IsoTpError("sequence mismatch")
+    def _raise_isotp_framing(
+        payload: bytes,
+        *,
+        timeout_s: float = 2.0,
+        pending_timeout_s: float = 5.0,
+        tx_id: int | None = None,
+        handle_nrc78: bool = True,
+    ) -> bytes:
+        del payload, timeout_s, pending_timeout_s, tx_id, handle_nrc78
+        raise ProtocolError("sequence mismatch") from IsoTpError("sequence mismatch")
 
     sm2_client.request = _raise_isotp_framing
     with pytest.raises(hf.TransportError) as exc_info:
         sm2_adapter.request(b"\xa8\x00\x00\x00\x00\x10")
     assert not isinstance(exc_info.value, hf.TransportDisconnectedError)
 
-    def _raise_usb_disconnect(_pdu: bytes, *, timeout_s: float = 2.0) -> bytes:
-        del timeout_s
-        raise sdk_mod.ProtocolError("USB unplugged") from sdk_mod.TransportError("USB unplugged")
+    def _raise_usb_disconnect(
+        payload: bytes,
+        *,
+        timeout_s: float = 2.0,
+        pending_timeout_s: float = 5.0,
+        tx_id: int | None = None,
+        handle_nrc78: bool = True,
+    ) -> bytes:
+        del payload, timeout_s, pending_timeout_s, tx_id, handle_nrc78
+        raise ProtocolError("USB unplugged") from TransportError("USB unplugged")
 
     sm2_client.request = _raise_usb_disconnect
     with pytest.raises(hf.TransportDisconnectedError):
         sm2_adapter.request(b"\xa8\x00\x00\x00\x00\x10")
 
     # Provider must never expose private bus-borrowing helpers and must route
-    # TransportConnection strictly through nulz.sdk.IsoTpRequestClient.
+    # TransportConnection strictly through nulz_studio_sdk.IsoTpRequestClient.
     assert not hasattr(ecu_prov, "_try_borrow_candlelight_isotp")
 
-    class _HostTransportConn(sdk_mod.TransportConnection):
-        config = sdk_mod.TransportConfig(provider_id="gs_usb", interface="can", protocol="can")
-        hardware_isotp_max_pdu_size = 512
+    class _HostTransportConn(TransportConnection):
+        def __init__(self) -> None:
+            super().__init__(TransportConfig(provider_id="gs_usb", interface="can", protocol="can"))
+
+        def open(self) -> None:
+            self._open = True
+
+        def close(self) -> None:
+            self._open = False
+
+        @property
+        def hardware_isotp_max_pdu_size(self) -> int:
+            return 512
 
         @property
         def bus(self) -> object:
@@ -498,13 +447,6 @@ def test_sm2_flasher_capabilities_preferred_config_and_fast_read_mode(
 def test_hitachi_and_tcm_provider_last_ecu_identity_non_intrusive(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    _install_nulz_stubs(monkeypatch)
-    from tools.hitachi_flasher.protocol_types import EngineRunningError
-    from tools.nulz_vq_plugin.flashers import (
-        HitachiCanFlashProvider,
-        HitachiCanPluginConfig,
-        NissanTcmFlashProvider,
-    )
 
     stock = build_synthetic_rom(
         rom_size=0x100000, key32=0xCA908466, part_tag=b"1JK08A00000", seed_pattern=0x11

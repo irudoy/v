@@ -8,9 +8,9 @@ standard ``TelemetryModel.ingest_frame() -> VqCanFrameDecoder`` pipeline.
 from __future__ import annotations
 
 import struct
-from typing import TYPE_CHECKING, Any, Literal, Protocol, cast
+from typing import TYPE_CHECKING, Literal
 
-import nulz.sdk as _nulz_sdk  # ty: ignore[import-not-found]
+from nulz_studio_sdk import DemoScenarioSpec, FrameRecord
 from nulz_telemetry import load_telemetry_def
 
 from .data_pack import VqDataPack, discover_default_data_pack
@@ -48,27 +48,13 @@ def _pack_msb0(buf: bytearray, bit_offset: int, bit_length: int, value: int) -> 
             buf[byte_idx] &= ~(1 << bit_in_byte)
 
 
-class _FrameLike(Protocol):
-    arbitration_id: int
-    data: bytes
-    timestamp: float | None
-    is_extended_id: bool
-    dlc: int | None
-
-
-def _make_frame(can_id: int, data: bytes, timestamp: float) -> _FrameLike:
-    frame_cls = getattr(_nulz_sdk, "FrameRecord", None)
-    if frame_cls is None:
-        raise RuntimeError("nulz.sdk.FrameRecord is required by VqDemoSourceProvider")
-    return cast(
-        "_FrameLike",
-        frame_cls(
-            arbitration_id=int(can_id) & 0x7FF,
-            data=bytes(data),
-            timestamp=float(timestamp),
-            is_extended_id=False,
-            dlc=len(data),
-        ),
+def _make_frame(can_id: int, data: bytes, timestamp: float) -> FrameRecord:
+    return FrameRecord(
+        arbitration_id=int(can_id) & 0x7FF,
+        data=bytes(data),
+        timestamp=float(timestamp),
+        is_extended_id=False,
+        dlc=len(data),
     )
 
 
@@ -77,16 +63,8 @@ def _make_scenario_spec(
     label: str,
     description: str,
     duration_seconds: float,
-) -> Any:  # noqa: ANN401
-    spec_cls = getattr(_nulz_sdk, "DemoScenarioSpec", None)
-    if spec_cls is None:
-        return {
-            "scenario_id": scenario_id,
-            "label": label,
-            "description": description,
-            "duration_seconds": duration_seconds,
-        }
-    return spec_cls(
+) -> DemoScenarioSpec:
+    return DemoScenarioSpec(
         scenario_id=scenario_id,
         label=label,
         description=description,
@@ -372,7 +350,7 @@ class VqDemoSourceProvider:
             return int(self._base_can_id_getter()) & 0x7FF
         return VQ_DEFAULT_CAN_ID
 
-    def step(self, elapsed_s: float, dt_s: float) -> tuple[_FrameLike, ...]:
+    def step(self, elapsed_s: float, dt_s: float) -> tuple[FrameRecord, ...]:
         del dt_s
         ts = max(0.0, float(elapsed_s))
         tick = self._tick

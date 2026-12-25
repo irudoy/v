@@ -1,11 +1,11 @@
-"""VQ HR deterministic telemetry event rules built on ``nulz.sdk``."""
+"""VQ HR deterministic telemetry event rules built on ``nulz_studio_sdk``."""
 
 from __future__ import annotations
 
 import math
 from typing import Protocol
 
-from nulz.sdk import EventRecord, EventRule, EventRuleProvider  # ty: ignore[import-not-found]
+from nulz_studio_sdk import EventRecord, EventRule, EventRuleProvider
 
 
 class _TelemetryModel(Protocol):

@@ -2,35 +2,27 @@
 
 from __future__ import annotations
 
-import importlib
 import json
 import struct
-import sys
 from pathlib import Path
-from typing import Any
 
 import pytest
 from nulz_telemetry import compute_wire_crc16, load_telemetry_def
 
 from tools.logs import build_telemetry_def
-from tools.nulz_vq_plugin import build_plugin_zip, data_pack
-from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs
+from tools.nulz_vq_plugin import (
+    build_plugin_zip,
+    data_pack,
+    demo,
+    events,
+    presets,
+    protocols,
+    watch,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 WIRE_SCHEMA_PATH = ROOT / "defs" / "telemetry" / "can-telemetry-schema.json"
 TELEMETRY_DEF_PATH = ROOT / "defs" / "telemetry" / "vq-telemetry-def.json"
-
-
-def _load_plugin_telemetry_modules(monkeypatch: pytest.MonkeyPatch):
-    _install_nulz_diag_stubs(monkeypatch)
-    for mod_name in (
-        "tools.nulz_vq_plugin.watch",
-        "tools.nulz_vq_plugin.protocols",
-    ):
-        monkeypatch.delitem(sys.modules, mod_name, raising=False)
-    watch = importlib.import_module("tools.nulz_vq_plugin.watch")
-    protocols = importlib.import_module("tools.nulz_vq_plugin.protocols")
-    return watch, protocols
 
 
 def test_wire_schema_has_no_dead_tk_fields_and_preserves_crc16() -> None:
@@ -56,10 +48,7 @@ def test_wire_schema_has_no_dead_tk_fields_and_preserves_crc16() -> None:
     assert by_key["normalized_load"].semantic_priority < by_key["bfs"].semantic_priority
 
 
-def test_vq_can_frame_decoder_all_derived_channels_and_enums(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _watch, protocols = _load_plugin_telemetry_modules(monkeypatch)
+def test_vq_can_frame_decoder_all_derived_channels_and_enums() -> None:
     decoder = protocols.VqCanFrameDecoder()
     assert decoder.expected_identity == (3, 0x94E7)
 
@@ -124,10 +113,7 @@ def test_vq_can_frame_decoder_all_derived_channels_and_enums(
     assert out_vss["longitudinal_g"] == pytest.approx(1.0, abs=0.05)
 
 
-def test_vq_dynamic_watch_provider_decodes_engineering_values_and_echo(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    watch, protocols = _load_plugin_telemetry_modules(monkeypatch)
+def test_vq_dynamic_watch_provider_decodes_engineering_values_and_echo() -> None:
     provider = watch.VqDynamicWatchProvider()
     catalog = provider.catalog_for({"layout": "7mfk"})
     assert catalog is not None
@@ -173,9 +159,7 @@ def test_vq_dynamic_watch_provider_decodes_engineering_values_and_echo(
     assert "watch:calculated_load" not in decoder._latest_values
 
 
-def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors() -> None:
     from nulz_telemetry import (
         ChannelDef,
         DynamicBinding,
@@ -184,7 +168,6 @@ def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors(
         LinearCodec,
     )
 
-    watch, _protocols = _load_plugin_telemetry_modules(monkeypatch)
     vq_watch = watch.VqDynamicWatchProvider()
 
     def _sig(name: str, addr: int, width: int) -> DynamicSignalDef:
@@ -233,10 +216,7 @@ def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors(
         ncs_watch.expand_byte_addresses(too_many)
 
 
-def test_nissan_ncs_dynamic_watch_provider_expands_bytes_and_decodes(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    watch, _protocols = _load_plugin_telemetry_modules(monkeypatch)
+def test_nissan_ncs_dynamic_watch_provider_expands_bytes_and_decodes() -> None:
     provider = watch.NissanNcsDynamicWatchProvider(lid=0x81)
     catalog = provider.catalog_for()
     assert catalog is not None
@@ -274,23 +254,7 @@ def test_plugin_zip_bundles_vq_telemetry_def_and_watch(tmp_path: Path) -> None:
     assert compute_wire_crc16(tdef) == 0x94E7
 
 
-def test_demo_generator_stock_and_ecu_frames_decode_derived_channels(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from dataclasses import dataclass
-
-    _watch, protocols = _load_plugin_telemetry_modules(monkeypatch)
-
-    @dataclass(frozen=True)
-    class _FrameRecord:
-        arbitration_id: int
-        data: bytes
-        timestamp: float | None = None
-        is_extended_id: bool = False
-        dlc: int | None = None
-
-    monkeypatch.setattr(sys.modules["nulz.sdk"], "FrameRecord", _FrameRecord, raising=False)
-    demo = importlib.import_module("tools.nulz_vq_plugin.demo")
+def test_demo_generator_stock_and_ecu_frames_decode_derived_channels() -> None:
     provider = demo.VqDemoSourceProvider()
     dec = protocols.VqCanFrameDecoder()
 
@@ -330,150 +294,7 @@ def test_demo_generator_stock_and_ecu_frames_decode_derived_channels(
     )
 
 
-def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:
-    import types
-    from dataclasses import dataclass, field
-
-    sdk_mod = sys.modules["nulz.sdk"]
-
-    @dataclass(frozen=True)
-    class AxisBindingRule:
-        rule_id: str
-        channel_key: str
-        units_all: tuple[str, ...] = ()
-        units_any: tuple[str, ...] = ()
-        scale_expr: str = "1.0"
-        priority: int = 100
-
-    class PresetProvider:
-        pass
-
-    @dataclass(frozen=True)
-    class SessionPreset:
-        id: str
-        name: str
-        workspace: object
-        description: str = ""
-        builtin: bool = False
-
-    @dataclass(frozen=True)
-    class VehicleDynoProfile:
-        name: str
-        mass_kg: float
-        cd: float
-        frontal_area_m2: float
-        crr: float
-        gear_ratio: float
-        final_drive: float
-        tire_diameter_mm: float
-        max_rpm: float = 7500.0
-
-    @dataclass(frozen=True)
-    class VirtualParam:
-        id: str
-        name: str
-        alias: str
-        formula: str
-        unit: str = ""
-        digits: int = 2
-        description: str = ""
-
-    @dataclass(frozen=True)
-    class EventRecord:
-        time: float
-        kind: str
-        label: str
-        source: str = "auto"
-
-    class EventRule:
-        pass
-
-    class EventRuleProvider:
-        pass
-
-    @dataclass(frozen=True)
-    class WidgetSpec:
-        id: str
-        type: str
-        title: str
-        ids: tuple[str, ...]
-        x: int
-        y: int
-        w: int
-        h: int
-        options: dict[str, Any] = field(default_factory=dict)
-
-    @dataclass(frozen=True)
-    class TabSpec:
-        id: str
-        name: str
-        widgets: tuple[WidgetSpec, ...]
-
-    @dataclass(frozen=True)
-    class Workspace:
-        version: int
-        active_tab_id: str
-        tabs: tuple[TabSpec, ...]
-        color_mode: str = "significant"
-        colors: dict[str, Any] = field(default_factory=dict)
-        virtuals: tuple[VirtualParam, ...] = ()
-
-    @dataclass(frozen=True)
-    class ProtocolParameter:
-        key: str
-        param_id: str = ""
-        label: str = ""
-        group: str = ""
-        unit: str = ""
-        digits: int = 2
-        numeric: bool = True
-        description: str = ""
-        logparam: str | None = None
-
-    for name, obj in (
-        ("ProtocolParameter", ProtocolParameter),
-        ("AxisBindingRule", AxisBindingRule),
-        ("PresetProvider", PresetProvider),
-        ("SessionPreset", SessionPreset),
-        ("VehicleDynoProfile", VehicleDynoProfile),
-        ("VirtualParam", VirtualParam),
-        (
-            "tire_diameter_mm_from_size",
-            lambda w, a, r: float(w) * float(a) / 50.0 + float(r) * 25.4,
-        ),
-        ("EventRecord", EventRecord),
-        ("EventRule", EventRule),
-        ("EventRuleProvider", EventRuleProvider),
-    ):
-        setattr(sdk_mod, name, obj)
-
-    ws_mod = types.ModuleType("nulz.workspace")
-    for attr_name, attr_val in (
-        ("WORKSPACE_VERSION", 1),
-        ("TabSpec", TabSpec),
-        ("WidgetSpec", WidgetSpec),
-        ("Workspace", Workspace),
-    ):
-        setattr(ws_mod, attr_name, attr_val)
-    monkeypatch.setitem(sys.modules, "nulz.workspace", ws_mod)
-
-
-def test_presets_and_event_rules_match_decoder_catalog_and_trigger(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    _install_nulz_diag_stubs(monkeypatch)
-    _install_presets_and_events_stubs(monkeypatch)
-    for mod_name in (
-        "tools.nulz_vq_plugin.watch",
-        "tools.nulz_vq_plugin.protocols",
-        "tools.nulz_vq_plugin.presets",
-        "tools.nulz_vq_plugin.events",
-    ):
-        monkeypatch.delitem(sys.modules, mod_name, raising=False)
-    protocols = importlib.import_module("tools.nulz_vq_plugin.protocols")
-    presets = importlib.import_module("tools.nulz_vq_plugin.presets")
-    events = importlib.import_module("tools.nulz_vq_plugin.events")
-
+def test_presets_and_event_rules_match_decoder_catalog_and_trigger() -> None:
     proto = protocols.VqTelemetryV3Protocol()
     dec = protocols.VqCanFrameDecoder()
     proto_keys = {p.key for p in proto.supported_parameters()}
@@ -546,9 +367,7 @@ def test_presets_and_event_rules_match_decoder_catalog_and_trigger(
     assert k_events[0].label == "Knock retard begins"
 
 
-def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds() -> None:
     """Verify MB31 spacing, fail-closed clear, preset loading, cal_id match, and MMIO block."""
     import ast
     import tomllib
@@ -557,10 +376,6 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds(
     from nulz_telemetry import ChannelDef, DynamicBinding, DynamicSignalDef, LinearCodec
 
     from tools.logs.telemetry_def import decode_stock_frame
-
-    _install_nulz_diag_stubs(monkeypatch)
-    watch = importlib.import_module("tools.nulz_vq_plugin.watch")
-    protocols = importlib.import_module("tools.nulz_vq_plugin.protocols")
 
     # 1. Watch catalog preserves all 9 presets and matches real ECU cal_id formats.
     sleeps: list[float] = []

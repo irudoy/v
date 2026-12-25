@@ -5,13 +5,12 @@ from __future__ import annotations
 import hashlib
 import logging
 import struct
-import sys
 import threading
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     ChecksumDomainStatus,
     ChecksumReport,
     FlashCapabilities,
@@ -39,12 +38,6 @@ if TYPE_CHECKING:
     from .kwp2000_kline import _KlineConnection
 
 _LOG = logging.getLogger(__name__)
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-)
 
 NISSAN_TCM_MPC555_PROVIDER_ID = "nissan.tcm.re5r05a_mpc555"
 

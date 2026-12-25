@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import contextlib
 import queue
-import sys
 import threading
 import time
 from typing import TYPE_CHECKING, Self
@@ -28,15 +27,6 @@ if TYPE_CHECKING:
     from tools.protocols.live_tuning_protocol import Opcode, Status
 
     from .live_tuning_types import CanController, HelloPage
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-    sys.modules.get(
-        f"{__package__}.protocols" if (__package__ is not None and __package__) else "protocols"
-    ),
-)
 
 
 class VqLiveTuningTransport:

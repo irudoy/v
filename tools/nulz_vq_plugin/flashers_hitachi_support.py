@@ -5,7 +5,6 @@ from __future__ import annotations
 import contextlib
 import importlib
 import logging
-import sys
 import threading
 import time
 import types
@@ -13,16 +12,17 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     ChecksumDomainStatus,
     ChecksumReport,
     FlashResult,
+    IsoTpError,
     IsoTpRequestClient,
+    IsoTpTimeoutError,
     NegativeResponseError,
     ProtocolError,
     TransportError,
 )
-from nulz.transport.isotp import IsoTpError, IsoTpTimeoutError  # ty: ignore[import-not-found]
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator
@@ -30,11 +30,6 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 _LOG = logging.getLogger(__name__)
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-)
 
 _FLASHER_BRIDGE_LOCK = threading.Lock()
 _NULZ_FLASHER_LOGGER_NAME = "nulz.flasher"

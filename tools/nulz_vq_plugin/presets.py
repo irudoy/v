@@ -4,19 +4,17 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
+    WORKSPACE_VERSION,
     AxisBindingRule,
     PresetProvider,
     SessionPreset,
+    TabSpec,
     VehicleDynoProfile,
     VirtualParam,
-    tire_diameter_mm_from_size,
-)
-from nulz.workspace import (  # ty: ignore[import-not-found]
-    WORKSPACE_VERSION,
-    TabSpec,
     WidgetSpec,
     Workspace,
+    tire_diameter_mm_from_size,
 )
 from nulz_telemetry import load_telemetry_def
 

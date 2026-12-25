@@ -42,10 +42,6 @@ TELEMETRY_PROFILE = "patches/can_telemetry/can-telemetry-profile.toml"
 TELEMETRY_CAN_ID_COPIES = (
     ("tools/protocols/can_telemetry_schema.py", r"^MAX_BASE_CAN_ID = (0x[0-9A-Fa-f]+)$"),
     ("tools/nulz_vq_plugin/protocols.py", r"^VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$"),
-    (
-        "tools/tests/test_nulz_vq_live_tuning.py",
-        r"^\s*protocols_stub\.VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$",
-    ),
 )
 MAP_SWITCHING_LAYOUT = "patches/map_switching/map-switching-layout.toml"
 DISPLAY_GAP_LIMIT_COPY = (

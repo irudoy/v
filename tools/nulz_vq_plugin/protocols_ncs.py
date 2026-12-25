@@ -4,29 +4,26 @@ from __future__ import annotations
 
 import contextlib
 import struct
-import sys
 import time
 from typing import TYPE_CHECKING
 
-from nulz.protocols.uds import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     UDS_DDDI_DEFAULT_ID,
     UDS_DEFAULT_RX_ID,
     UDS_DEFAULT_TX_ID,
     UDS_STANDARD_INFO_DIDS,
-    UdsDidSpec,
-    UdsProtocol,
-    UdsSession,
-)
-from nulz.sdk import (  # ty: ignore[import-not-found]
     DtcEntry,
     EcuInfo,
+    IsoTpTimeoutError,
     NegativeResponseError,
     ProtocolCapabilities,
     ProtocolError,
     TransportConnection,
+    UdsDidSpec,
+    UdsProtocol,
+    UdsSession,
     decode_j2012_dtc,
 )
-from nulz.transport.isotp import IsoTpTimeoutError  # ty: ignore[import-not-found]
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -45,12 +42,6 @@ def _opt_float(options: Mapping[str, object], key: str, default: float) -> float
         return float(val)
     return float(default)
 
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-)
 
 NISSAN_NCS_PROTOCOL_ID = "nissan_ncs"
 
@@ -605,6 +596,7 @@ class NissanNcsSession(UdsSession):
         self,
         *,
         group_of_dtc: int = 0xFF00,
+        group_bytes: int = 2,
         timeout_s: float = 2.0,
     ) -> bool:
         with self._lock:
@@ -612,11 +604,12 @@ class NissanNcsSession(UdsSession):
                 raise ProtocolError("cannot clear DTCs in listen-only mode")
             self._enter_after_sales_session_best_effort(timeout_s=min(timeout_s, 1.0))
             grp = int(group_of_dtc)
-            req = grp.to_bytes(2 if grp <= 0xFFFF else 3, "big")
+            width = 3 if (grp > 0xFFFF or int(group_bytes) >= 3) else 2
+            req = grp.to_bytes(width, "big")
             try:
                 self.uds_request(0x14, req, timeout_s=timeout_s)
             except NegativeResponseError as exc:
-                if grp <= 0xFFFF and exc.nrc in (0x13, 0x31):
+                if width == 2 and exc.nrc in (0x13, 0x31):
                     self.uds_request(0x14, b"\xff\xff\xff", timeout_s=timeout_s)
                     return True
                 # Hitachi SH7058/SH7059 ECM gates SID 0x14 in session 0xC0 behind NATS
@@ -723,7 +716,9 @@ class NissanNcsProtocol(UdsProtocol):
         use_hw = raw_use_hw if isinstance(raw_use_hw, bool) else None
         raw_dids = options.get("dids", ())
         dids: tuple[UdsDidSpec, ...] = (
-            tuple(raw_dids) if isinstance(raw_dids, (tuple, list)) else ()
+            tuple(item for item in raw_dids if isinstance(item, UdsDidSpec))
+            if isinstance(raw_dids, (tuple, list))
+            else ()
         )
         return NissanNcsSession(
             connection,

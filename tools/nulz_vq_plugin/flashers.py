@@ -1,19 +1,18 @@
 """Hitachi SH7058/SH7059 Native CAN and Nissan RE5R05A MPC555 TCM FlashProviders.
 
-Built purely against ``nulz.sdk`` and the bundled ``hitachi_flasher`` package
+Built purely against ``nulz_studio_sdk`` and the bundled ``hitachi_flasher`` package
 with zero dependencies on repository-internal dashboard modules.
 """
 
 from __future__ import annotations
 
 import hashlib
-import sys
 import time
 import weakref
 from contextlib import contextmanager
 from typing import TYPE_CHECKING, Any
 
-from nulz.sdk import (  # ty: ignore[import-not-found]
+from nulz_studio_sdk import (
     FlashCapabilities,
     FlashEcuIdentity,
     FlashResult,
@@ -23,22 +22,7 @@ from nulz.sdk import (  # ty: ignore[import-not-found]
     TransportConnection,
 )
 
-if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterable
-    from types import ModuleType
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-)
-for _sub in ("kwp2000_kline", "flashers_tcm", "flashers_hitachi_support"):
-    _full = f"{__package__}.{_sub}" if (__package__ is not None and __package__) else _sub
-    _mod = sys.modules.get(_full)
-    if _mod is not None and getattr(_mod, "_NULZ_ENV_REFS", _NULZ_ENV_REFS) != _NULZ_ENV_REFS:
-        sys.modules.pop(_full, None)
-
-from .flashers_hitachi_support import (  # noqa: E402
+from .flashers_hitachi_support import (
     _AUTO_BLOCK_SIZE,
     _AUTO_CAL_BLOCK_INDICES,
     _EXPLICIT_CAL_BLOCK_INDICES,
@@ -60,7 +44,7 @@ from .flashers_hitachi_support import (  # noqa: E402
     _NulzIsoTpAdapter,
     ensure_hitachi_flasher_log_bridge,
 )
-from .flashers_tcm import (  # noqa: E402
+from .flashers_tcm import (
     _AT_IK2_TIMING_SET_PDU,
     MPC555_APP_START,
     MPC555_BAUD_IDS,
@@ -81,7 +65,7 @@ from .flashers_tcm import (  # noqa: E402
     crc16_xmodem,
     verify_mpc555_image_checksums,
 )
-from .kwp2000_kline import (  # noqa: E402
+from .kwp2000_kline import (
     KWP_INIT_BAUDRATE,
     KWP_NRC_RESPONSE_PENDING,
     KWP_SESSION_DEFAULT,
@@ -101,6 +85,10 @@ from .kwp2000_kline import (  # noqa: E402
     _encode_kwp2000_frame,
     _kwp_checksum,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Generator, Iterable
+    from types import ModuleType
 
 
 def _wrap_voltage_reader(raw_reader: object) -> Callable[[], float | None] | None:

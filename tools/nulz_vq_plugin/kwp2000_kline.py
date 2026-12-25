@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import contextlib
-import sys
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
-from nulz.sdk import ProtocolError, TransportError  # ty: ignore[import-not-found]
+from nulz_studio_sdk import ProtocolError, TransportError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -18,12 +17,6 @@ class _KlineConnection(Protocol):
     def read_bytes(self, size: int, *, timeout_s: float = ...) -> bytes: ...
     def write_bytes(self, data: bytes) -> object: ...
 
-
-_NULZ_ENV_REFS = (
-    sys.modules.get("nulz.sdk"),
-    sys.modules.get("nulz.protocols.uds"),
-    sys.modules.get("nulz.transport.isotp"),
-)
 
 KWP_INIT_BAUDRATE = 10_400
 KWP_SID_START_SESSION = 0x10
