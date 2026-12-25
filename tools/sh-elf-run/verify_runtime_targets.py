@@ -56,13 +56,13 @@ from _verify_runtime_targets_measure import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches import runtime_targets  # noqa: E402
-from patches.can_telemetry import can_telemetry_assembly  # noqa: E402
-from patches.map_switching import map_switching_assembly  # noqa: E402
+from patches import can_telemetry, map_switching, runtime_targets  # noqa: E402
 from tools.mapkit import vq37_native_fuel_cut  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+
+    from patches.core import assembly as core_assembly
 
 __all__ = [
     "DUAL_BANK_MMIO_BASE",
@@ -161,7 +161,7 @@ MEASURED_MAP_ROMS = ("JK00C", "JK00D", "JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3
 def _validate_measured_map_inputs(
     target: runtime_targets.RuntimeTarget,
     source: Path,
-    map_parsed: Mapping[str, map_switching_assembly.ParsedSource] | None,
+    map_parsed: Mapping[str, core_assembly.ParsedSource] | None,
     fixture: bytes | bytearray | None,
     composed_image: bytes | bytearray | None,
 ) -> str:
@@ -190,8 +190,8 @@ def _compile_and_run(  # noqa: PLR0913, PLR0917
     marker: str,
     defines: Sequence[str] = (),
     *,
-    map_parsed: Mapping[str, map_switching_assembly.ParsedSource] | None = None,
-    can_parsed: Mapping[str, map_switching_assembly.ParsedSource] | None = None,
+    map_parsed: Mapping[str, core_assembly.ParsedSource] | None = None,
+    can_parsed: Mapping[str, core_assembly.ParsedSource] | None = None,
     fixture: bytes | bytearray | None = None,
     composed_image: bytes | bytearray | None = None,
     dual_bank_mmio: bool = False,
@@ -357,7 +357,7 @@ def _run_can_harness(  # noqa: PLR0913
     objects: tuple[Path, Path],
     build_dir: Path,
     *,
-    can_parsed: Mapping[str, map_switching_assembly.ParsedSource] | None,
+    can_parsed: Mapping[str, core_assembly.ParsedSource] | None,
     composed_image: bytes,
 ) -> str:
     telemetry_layout = target.telemetry_layout
@@ -411,10 +411,10 @@ def _run_harnesses(  # noqa: PLR0913
     fixture: bytes,
     build_dir: Path,
     *,
-    map_parsed: Mapping[str, map_switching_assembly.ParsedSource],
+    map_parsed: Mapping[str, core_assembly.ParsedSource],
     composed_image: bytes,
     map_image: bytes | None = None,
-    can_parsed: Mapping[str, map_switching_assembly.ParsedSource] | None = None,
+    can_parsed: Mapping[str, core_assembly.ParsedSource] | None = None,
     map_fixture: bytes | None = None,
 ) -> tuple[str, ...]:
     if map_fixture is None:
@@ -483,9 +483,9 @@ def verify_target(
     emit: bool = True,
 ) -> RuntimeTargetResult:
     target = runtime_targets.load_runtime_target(rom)
-    map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
+    map_parsed = map_switching.validate_assembly_sources(target.map_layout)
     can_parsed = (
-        can_telemetry_assembly.validate_assembly_sources(target.telemetry_layout)
+        can_telemetry.validate_assembly_sources(target.telemetry_layout)
         if target.telemetry_layout is not None
         else None
     )
@@ -518,11 +518,11 @@ def verify_target(
             if target.telemetry_layout is not None and can_parsed is not None
             else {}
         )
-        map_audit = map_switching_assembly.validate_instruction_semantics(
+        map_audit = map_switching.validate_instruction_semantics(
             target.map_layout, map_parsed, map_blobs
         )
         can_audit = (
-            can_telemetry_assembly.validate_instruction_semantics(
+            can_telemetry.validate_instruction_semantics(
                 target.telemetry_layout, can_parsed, can_blobs
             )
             if target.telemetry_layout is not None and can_parsed is not None

@@ -4,16 +4,21 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, TypeVar
+from typing import Literal
 
-if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping
+from patches.core.layout import (
+    ROOT,
+    STORAGE_BYTES,
+    AddressRange,
+    Anchor,
+    AssemblyUnit,
+    CodeRegion,
+    Hook,
+)
+from patches.core.layout import require_keys as _require_keys
+from patches.core.layout import unique as _unique
 
-_T = TypeVar("_T")
-
-ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_MANIFEST = Path(__file__).with_name("map-switching-layout.toml")
-STORAGE_BYTES = {"uint8": 1, "uint16": 2, "uint32": 4}
 COMPATIBLE_IDENTITY_START = 0x008204
 COMPATIBLE_IDENTITY_END = 0x00821A
 COMPATIBLE_CALIBRATION_START = 0x008200
@@ -43,68 +48,6 @@ def compatible_protected_ranges(rom_size: int) -> tuple[tuple[int, int], tuple[i
         (0x000000, COMPATIBLE_CALIBRATION_START),
         (COMPATIBLE_CALIBRATION_END, rom_size),
     )
-
-
-@dataclass(frozen=True, order=True)
-class AddressRange:
-    start: int
-    end: int
-    key: str = ""
-
-    def __post_init__(self) -> None:
-        if self.start < 0 or self.end <= self.start:
-            raise ValueError(
-                f"{self.key or 'range'}: invalid half-open range [{self.start:#x}, {self.end:#x})"
-            )
-
-    @property
-    def size(self) -> int:
-        return self.end - self.start
-
-    def contains(self, other: AddressRange) -> bool:
-        return self.start <= other.start and other.end <= self.end
-
-    def overlaps(self, other: AddressRange) -> bool:
-        return self.start < other.end and other.start < self.end
-
-
-@dataclass(frozen=True)
-class CodeRegion:
-    key: str
-    span: AddressRange
-    entry: int
-
-
-@dataclass(frozen=True)
-class AssemblyUnit:
-    key: str
-    source: str
-    span: AddressRange
-    fill: int
-    language: str
-    expected_sha256: str
-    instruction_count: int
-    data_bytes: int
-    code_regions: tuple[str, ...]
-
-
-@dataclass(frozen=True)
-class Hook:
-    key: str
-    address: int
-    width: int
-    stock: int
-    replacement: int
-    purpose: str
-
-
-@dataclass(frozen=True)
-class Anchor:
-    key: str
-    address: int
-    width: int
-    value: int
-    purpose: str
 
 
 @dataclass(frozen=True)
@@ -361,16 +304,31 @@ class Layout:
         return tuple(ranges)
 
 
-def _require_keys(table: Mapping[str, Any], keys: Iterable[str], context: str) -> None:
-    missing = [key for key in keys if key not in table]
-    if missing:
-        raise ValueError(f"{context}: missing fields {', '.join(missing)}")
-
-
-def _unique(items: Iterable[_T], key: Callable[[_T], Any], context: str) -> None:
-    seen: set[Any] = set()
-    for item in items:
-        value = key(item)
-        if value in seen:
-            raise ValueError(f"{context}: duplicate value {value}")
-        seen.add(value)
+__all__ = [
+    "COMPATIBLE_CALIBRATION_END",
+    "COMPATIBLE_CALIBRATION_START",
+    "COMPATIBLE_IDENTITY_END",
+    "COMPATIBLE_IDENTITY_START",
+    "COMPATIBLE_PROTECTED_RANGES",
+    "DEFAULT_MANIFEST",
+    "FUSED_IGNITION_VARIANTS",
+    "IGNITION_STATE_FAMILY_KEYS",
+    "IGNITION_STATE_VARIANTS",
+    "ROOT",
+    "STORAGE_BYTES",
+    "VQ37_VARIANTS",
+    "AddressRange",
+    "Anchor",
+    "AssemblyUnit",
+    "CodeRegion",
+    "CruiseFreeLayout",
+    "EepromPersistenceLayout",
+    "Family",
+    "FeedbackLayout",
+    "Hook",
+    "Layout",
+    "RamLayout",
+    "_require_keys",
+    "_unique",
+    "compatible_protected_ranges",
+]

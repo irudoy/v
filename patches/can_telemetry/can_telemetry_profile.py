@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from patches import registry  # noqa: E402
 from patches.can_telemetry import can_telemetry_watch_catalog  # noqa: E402
 from tools.protocols import can_telemetry, can_telemetry_schema  # noqa: E402
 
@@ -35,7 +36,7 @@ DEFAULT_SPECIFICATION = Path(__file__).with_name("can-telemetry.md")
 SPECIFICATION_SECTION = "telemetry-slots"
 GENERATE_COMMAND = "uv run python patches/can_telemetry/can_telemetry_profile.py"
 RESERVATIONS = Path(__file__).resolve().parents[1] / "jk08a-runtime-reservations.toml"
-RUNTIME_STATE_OWNERS = ("map_switching", "rolling_launch")
+RUNTIME_STATE_OWNERS = registry.RUNTIME_STATE_OWNERS
 SOURCE_LABELS = {"ecu_ram": "ECU RAM", "rom_configuration": "ROM configuration"}
 
 

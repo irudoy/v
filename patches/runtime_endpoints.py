@@ -157,7 +157,7 @@ def classify_runtime(
         target.telemetry_layout,
         target.telemetry_payloads,
         context,
-        target.rolling_layout,
+        target.launch_control_layout,
         rom=target.rom,
     )
     lower_source = strip_telemetry_endpoint(
@@ -166,9 +166,9 @@ def classify_runtime(
     rolling_state = require_complete_map_endpoint(
         lower_source,
         target.map_layout,
-        target.rolling_layout,
+        target.launch_control_layout,
         target.map_payloads,
-        target.rolling_payloads,
+        target.launch_control_payloads,
         context,
         target.rom,
     )
@@ -179,7 +179,7 @@ def classify_runtime(
         live_tuning=lt_state,
     )
     _validate_layer_stack(target, state, context)
-    if target.rolling_layout is None:
+    if target.launch_control_layout is None:
         # The map endpoint is the complete lower runtime of a target
         # without a Rolling Launch layer.
         return Classification(

@@ -27,7 +27,16 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
 from romcore import rom as romkit  # noqa: E402
 from romcore import rom_checksums, rom_homology  # noqa: E402
 
-from patches import rom_address_profiles, runtime_bindings  # noqa: E402
+from patches import (  # noqa: E402
+    can_telemetry,
+    launch_control,
+    live_tuning,
+    map_switching,
+    registry,
+    rom_address_profiles,
+    rotational_idle,
+    runtime_bindings,
+)
 from patches._runtime_targets_project_map import _project_map  # noqa: E402
 from patches._runtime_targets_render import (  # noqa: E402
     _address_mapping,
@@ -88,24 +97,8 @@ from patches._runtime_targets_validate import (  # noqa: E402
     _validate_state_dispatch_coordinator,
     _validate_vq37_ignition_halves,
 )
-from patches.can_telemetry import (  # noqa: E402
-    can_telemetry_assembly,
-    can_telemetry_compose,
-    can_telemetry_layout,
-)
-from patches.launch_control import (  # noqa: E402
-    launch_control_assembly,
-    launch_control_compose,
-    launch_control_layout,
-)
-from patches.live_tuning import live_tuning_assembly, live_tuning_layout  # noqa: E402
-from patches.map_switching import (  # noqa: E402
-    apply_map_switching,
-    map_switching_assembly,
-    map_switching_compose,
-    map_switching_layout,
-)
-from patches.rotational_idle import rotational_idle_assembly, rotational_idle_layout  # noqa: E402
+from patches.can_telemetry import can_telemetry_assembly  # noqa: E402
+from patches.map_switching import map_switching_assembly  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -185,9 +178,9 @@ def project_relocated_target(rom: str, locks: PayloadLocks | None = None) -> Run
     map_payloads = None if locks is None else locks.map_payloads
     telemetry_payloads = None if locks is None else locks.telemetry_payloads
     map_layout = _project_map(profile, stock_sha256, map_payloads)
-    # A relocated target carries no Rolling Launch stage, and telemetry
+    # A relocated target carries no Launch Control stage, and telemetry
     # composes on the map stage only when capabilities.can_telemetry is True.
-    if profile.capabilities.can_telemetry:
+    if registry.feature("can_telemetry").supports_rom(rom, profile=profile):
         telemetry_layout = _project_can(
             profile,
             stock_sha256,
@@ -198,22 +191,25 @@ def project_relocated_target(rom: str, locks: PayloadLocks | None = None) -> Run
     else:
         telemetry_layout = None
         telemetry_payloads = {}
-    if rom == "1ME3B":
-        lt_layout = live_tuning_layout.load_layout("1ME3B")
-        lt_payloads = live_tuning_assembly.load_payloads(lt_layout)
-    else:
-        lt_layout = None
-        lt_payloads = None
+    lt_feature = registry.feature("live_tuning")
+    lt_layout: live_tuning.Layout | None = None
+    lt_payloads: dict[str, bytes] | None = None
+    if lt_feature.supports_rom(rom, profile=profile):
+        loaded_lt = lt_feature.load_layout(rom)
+        if not isinstance(loaded_lt, live_tuning.Layout):
+            raise RuntimeTargetError(f"{rom}: unexpected live_tuning layout type")
+        lt_layout = loaded_lt
+        lt_payloads = lt_feature.load_payloads(lt_layout)
     return RuntimeTarget(
         rom=rom,
         family=profile.family,
         stock_image=romkit.Image(rom, str(stock.path), stock.data),
         checksum_layout=rom_checksums.layout_for_rom(rom, for_build=True),
         map_layout=map_layout,
-        rolling_layout=None,
+        launch_control_layout=None,
         telemetry_layout=telemetry_layout,
         map_payloads={} if map_payloads is None else map_payloads,
-        rolling_payloads={},
+        launch_control_payloads={},
         telemetry_payloads={} if telemetry_payloads is None else telemetry_payloads,
         live_tuning_layout=lt_layout,
         live_tuning_payloads=lt_payloads,
@@ -225,11 +221,21 @@ def load_runtime_target(rom: str, payload_path: Path | str = DEFAULT_PAYLOADS) -
     rom = str(rom).upper()
     if rom in EXACT_ROMS:
         images = rom_homology.load_images()
-        map_layout = map_switching_layout.load_layout()
-        rolling_layout = launch_control_layout.load_layout()
-        telemetry_layout = can_telemetry_layout.load_layout()
-        ri_layout = rotational_idle_layout.load_layout()
-        lt_layout = live_tuning_layout.load_layout()
+        layouts = {desc.key: desc.load_layout(rom) for desc in registry.FEATURES}
+        payloads = {desc.key: desc.load_payloads(layouts[desc.key]) for desc in registry.FEATURES}
+        map_layout = layouts["map_switching"]
+        lc_layout = layouts["launch_control"]
+        ct_layout = layouts["can_telemetry"]
+        ri_layout = layouts["rotational_idle"]
+        lt_layout = layouts["live_tuning"]
+        if (
+            not isinstance(map_layout, map_switching.Layout)
+            or not isinstance(lc_layout, launch_control.Layout)
+            or not isinstance(ct_layout, can_telemetry.Layout)
+            or not isinstance(ri_layout, rotational_idle.Layout)
+            or not isinstance(lt_layout, live_tuning.Layout)
+        ):
+            raise RuntimeTargetError(f"{rom}: unexpected layout type returned by feature registry")
         stock = images[rom]
         return RuntimeTarget(
             rom=rom,
@@ -237,15 +243,15 @@ def load_runtime_target(rom: str, payload_path: Path | str = DEFAULT_PAYLOADS) -
             stock_image=romkit.Image(rom, str(stock.path), stock.data),
             checksum_layout=rom_checksums.layout_for_rom(rom),
             map_layout=map_layout,
-            rolling_layout=rolling_layout,
-            telemetry_layout=telemetry_layout,
-            map_payloads=apply_map_switching.load_payloads(map_layout),
-            rolling_payloads=launch_control_assembly.load_payloads(rolling_layout),
-            telemetry_payloads=can_telemetry_assembly.load_payloads(telemetry_layout),
+            launch_control_layout=lc_layout,
+            telemetry_layout=ct_layout,
+            map_payloads=payloads["map_switching"],
+            launch_control_payloads=payloads["launch_control"],
+            telemetry_payloads=payloads["can_telemetry"],
             rotational_idle_layout=ri_layout,
-            rotational_idle_payloads=rotational_idle_assembly.load_payloads(ri_layout),
+            rotational_idle_payloads=payloads["rotational_idle"],
             live_tuning_layout=lt_layout,
-            live_tuning_payloads=live_tuning_assembly.load_payloads(lt_layout),
+            live_tuning_payloads=payloads["live_tuning"],
         )
     if rom in RELOCATED_ROMS:
         locks = load_payload_locks(Path(payload_path))[rom]
@@ -258,16 +264,18 @@ def load_runtime_target(rom: str, payload_path: Path | str = DEFAULT_PAYLOADS) -
 def validate_relocated_target(target: RuntimeTarget, locks: PayloadLocks) -> RuntimeTarget:
     """Validate one projected target through all three raw compositions."""
     _validate_projected_bindings(target)
-    map_switching_layout.validate_structure(target.map_layout)
-    if target.rolling_layout is not None:
-        launch_control_layout.validate_structure(target.rolling_layout)
-    if target.telemetry_layout is not None:
-        can_telemetry_layout.validate_structure(target.telemetry_layout)
-    map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
-    if target.rolling_layout is not None:
-        launch_control_assembly.validate_assembly_sources(target.rolling_layout)
+    map_feat = registry.feature("map_switching")
+    lc_feat = registry.feature("launch_control")
+    can_feat = registry.feature("can_telemetry")
+    for feat in (map_feat, lc_feat, can_feat):
+        layout = target.layout_for(feat.key)
+        if layout is not None:
+            feat.validate_structure(layout)
+    map_parsed = map_feat.validate_assembly(target.map_layout)
+    if target.launch_control_layout is not None:
+        lc_feat.validate_assembly(target.launch_control_layout)
     telemetry_parsed = (
-        can_telemetry_assembly.validate_assembly_sources(target.telemetry_layout)
+        can_feat.validate_assembly(target.telemetry_layout)
         if target.telemetry_layout is not None
         else None
     )
@@ -280,26 +288,24 @@ def validate_relocated_target(target: RuntimeTarget, locks: PayloadLocks) -> Run
             telemetry_parsed,
             target.telemetry_payloads,
         )
-    map_result = map_switching_compose.compose(
+    map_result = map_feat.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=target.map_payloads,
     )
-    rolling_result = (
-        launch_control_compose.compose(
-            layout=target.rolling_layout,
+    launch_result = (
+        lc_feat.compose(
+            layout=target.launch_control_layout,
             base=map_result.data,
-            blobs=target.rolling_payloads,
+            blobs=target.launch_control_payloads,
         )
-        if target.rolling_layout is not None
+        if target.launch_control_layout is not None
         else None
     )
-    telemetry_base = rolling_result.data if rolling_result is not None else map_result.data
-    telemetry_base_sha256 = (
-        rolling_result.sha256 if rolling_result is not None else map_result.sha256
-    )
+    telemetry_base = launch_result.data if launch_result is not None else map_result.data
+    telemetry_base_sha256 = launch_result.sha256 if launch_result is not None else map_result.sha256
     telemetry_result = (
-        can_telemetry_compose.compose(
+        can_feat.compose(
             layout=target.telemetry_layout,
             base=telemetry_base,
             blobs=target.telemetry_payloads,
@@ -354,8 +360,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         target.map_layout.assembled_instruction_count
         + (
             0
-            if target.rolling_layout is None
-            else target.rolling_layout.assembled_instruction_count
+            if target.launch_control_layout is None
+            else target.launch_control_layout.assembled_instruction_count
         )
         + (
             0

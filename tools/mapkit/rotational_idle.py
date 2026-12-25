@@ -15,8 +15,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from patches.rotational_idle import rotational_idle as contract
-from patches.rotational_idle import rotational_idle_layout
+from patches import rotational_idle as contract
 
 ENABLE_MASK_OFFSET = 0x05
 
@@ -227,8 +226,8 @@ def address_key(address: int) -> str:
     return f"{address:08x}"
 
 
-def load_layout() -> rotational_idle_layout.Layout:
-    return rotational_idle_layout.load_layout()
+def load_layout() -> contract.Layout:
+    return contract.load_layout()
 
 
 def _override_entries(overrides: dict[str, Any], key: str) -> list[dict[str, Any]]:
@@ -320,7 +319,7 @@ def _configuration_tables(
 def project_definition_model(
     maps: dict[str, dict[str, Any]],
     overrides: dict[str, Any],
-    layout: rotational_idle_layout.Layout | None = None,
+    layout: contract.Layout | None = None,
     target_rom: str | None = None,
 ) -> DefinitionProjection:
     """Add validated Rotational Idle controls to a definition model."""
@@ -418,7 +417,7 @@ def validate_projection(
     projection: DefinitionProjection,
     source_maps: dict[str, dict[str, Any]],
     source_overrides: dict[str, Any],
-    layout: rotational_idle_layout.Layout | None = None,
+    layout: contract.Layout | None = None,
     target_rom: str | None = None,
 ) -> DefinitionProjection:
     """Validate controls, bitwise switch, and source preservation."""

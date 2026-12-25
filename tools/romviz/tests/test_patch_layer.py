@@ -19,7 +19,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, kno
     assert [profile["id"] for profile in layer["profiles"]] == ["stock", "composed"]
     assert {patch["id"] for patch in layer["patches"]} == {
         "map-switching",
-        "rolling-launch",
+        "launch-control",
         "can-telemetry",
         "rotational-idle",
         "live-tuning",
@@ -39,7 +39,7 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, kno
     )
     assert any(
         edge["from"] == ri_hook_id
-        and edge["to"] == "patch:rolling-launch:patch-code:periodic_wrapper"
+        and edge["to"] == "patch:launch-control:patch-code:periodic_wrapper"
         and edge["role"] == "displaces"
         for edge in layer["edges"]
     )
@@ -50,13 +50,16 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, kno
         and edge["role"] == "reads-ram"
         for edge in layer["edges"]
     )
+    lt_scalar_id = "patch:live-tuning:patch-data:scalar-table"
+    assert by_node[lt_scalar_id]["addressObjectId"] == lt_scalar_id
+    assert by_obj[lt_scalar_id]["patchNodeId"] == lt_scalar_id
 
     # 1. Displaced periodic task -> hook point
-    hook_id = "patch:rolling-launch:patch-hook:displaced_periodic_task"
+    hook_id = "patch:launch-control:patch-hook:displaced_periodic_task"
     hook = by_node[hook_id]
     assert hook["kind"] == "patch-hook"
     assert hook["marker"] == "hook"
-    assert hook["patch"] == "rolling-launch"
+    assert hook["patch"] == "launch-control"
     assert hook["label"] == "Displaced periodic task"
     assert hook["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
     assert hook["profiles"] == ["composed"]
@@ -68,17 +71,17 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, kno
     hook_edges = [edge for edge in layer["edges"] if edge["from"] == hook_id]
     assert any(
         edge["role"] == "redirects"
-        and edge["to"] == "patch:rolling-launch:patch-code:periodic_wrapper"
+        and edge["to"] == "patch:launch-control:patch-code:periodic_wrapper"
         and "0x000D3860" in edge["binding"]
         for edge in hook_edges
     )
 
-    # 2. Rolling Launch: Engine -> injected code
-    engine_id = "patch:rolling-launch:patch-code:engine"
+    # 2. Launch Control: Engine -> injected code
+    engine_id = "patch:launch-control:patch-code:engine"
     engine = by_node[engine_id]
     assert engine["kind"] == "patch-code"
     assert engine["marker"] == "injected"
-    assert engine["patch"] == "rolling-launch"
+    assert engine["patch"] == "launch-control"
     assert engine["label"] == "Launch Control: Engine"
     assert engine["roms"] == ["JK00A", "JK03A", "JK03B", "JK08A"]
     assert engine["profiles"] == ["composed"]
@@ -232,3 +235,51 @@ def test_address_profile_rom_builds_full_projected_patch_layer(
     assert any(edge["role"] == "bank-copy-of" for edge in layer["edges"])
     assert any(edge["role"] == "indexes-copy" for edge in layer["edges"])
     assert not any(node["patch"] == "can-telemetry" for node in layer["nodes"])
+
+
+@pytest.mark.slow
+@pytest.mark.graph
+def test_1me3b_live_tuning_uses_layout_spec_without_projected_duplicates(rom_models):
+    rom = rom_models["1ME3B"]
+    layer = rom["patchLayer"]
+    by_patch = {patch["id"]: patch for patch in layer["patches"]}
+    by_node = {node["id"]: node for node in layer["nodes"]}
+    by_obj = {item["id"]: item for item in rom["objects"]}
+
+    assert set(by_patch) == {"map-switching", "live-tuning"}
+    lt_patch = by_patch["live-tuning"]
+    assert lt_patch["kind"] == "layout"
+    assert lt_patch["source"] == "patches/live_tuning/live-tuning-1me3b-layout.toml"
+
+    lt_hooks = [
+        node
+        for node in layer["nodes"]
+        if node["patch"] == "live-tuning" and node["kind"] == "patch-hook"
+    ]
+    assert len(lt_hooks) == 655
+    assert all(
+        node["source"] == "patches/live_tuning/live-tuning-1me3b-layout.toml" for node in lt_hooks
+    )
+
+    lt_blocks = [block for block in layer["blocks"] if block["patch"] == "live-tuning"]
+    assert len(lt_blocks) == 1
+    assert lt_blocks[0]["source"] == "patches/live_tuning/live-tuning-1me3b-layout.toml"
+
+    lt_nodes = [node for node in layer["nodes"] if node["patch"] == "live-tuning"]
+    assert all(
+        node["source"] == "patches/live_tuning/live-tuning-1me3b-layout.toml" for node in lt_nodes
+    )
+    lt_flash = [node for node in lt_nodes if node["kind"] == "patch-flash-data"]
+    lt_ram = [node for node in lt_nodes if node["kind"] == "patch-ram-data"]
+    assert len(lt_flash) == 2
+    assert len(lt_ram) == 1
+
+    lt_objs = [item for item in rom["objects"] if item.get("patch") == "live-tuning"]
+    assert all(
+        item["source"] == "patches/live_tuning/live-tuning-1me3b-layout.toml" for item in lt_objs
+    )
+    assert sum(1 for item in lt_objs if item["kind"] == "patch-claim") == 1
+
+    lt_scalar_id = "patch:live-tuning:patch-data:scalar-table"
+    assert by_node[lt_scalar_id]["addressObjectId"] == lt_scalar_id
+    assert by_obj[lt_scalar_id]["patchNodeId"] == lt_scalar_id

@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 import sys
 import tomllib
 from dataclasses import dataclass
@@ -16,8 +15,9 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+from patches.core import layout as common  # noqa: E402
+from patches.core import romviz_export as rv  # noqa: E402
 from patches.live_tuning import live_tuning  # noqa: E402
-from patches.map_switching import map_switching_layout as common  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -721,16 +721,54 @@ def validate_assembled_blob(
     *,
     payloads_ready: bool = True,
 ) -> bytes:
-    blob = bytes(blob)
-    if len(blob) != unit.span.size:
-        raise ValueError(
-            f"{unit.key}: assembled blob is {len(blob)} bytes, expected {unit.span.size}"
-        )
-    digest = hashlib.sha256(blob).hexdigest()
-    if payloads_ready and unit.expected_sha256 == PLACEHOLDER_SHA256:
-        raise ValueError(f"{unit.key}: expected_sha256 is unset while payloads_ready=True")
-    if unit.expected_sha256 not in (PLACEHOLDER_SHA256, digest):
-        raise ValueError(
-            f"{unit.key}: SHA-256 mismatch; expected {unit.expected_sha256}, got {digest}"
-        )
-    return blob
+    return common.validate_assembled_blob(unit, blob, payloads_ready=payloads_ready)
+
+
+def export_romviz(layout: Layout, label: str = "Live Tuning") -> rv.RomvizPatchExport:
+    """Project this Live Tuning layout into a read-only ``romviz`` export DTO."""
+    code_regions, data_units = rv.export_code_and_data(layout)
+    claimed = (rv.RomvizSpan(layout.owned_rom.start, layout.owned_rom.end, "owned"),)
+    flash_blocks = (
+        rv.RomvizFlashBlock(
+            node_id_suffix="patch-configuration:configuration",
+            label=f"{label} configuration",
+            full_label=f"{label} configuration",
+            start=layout.configuration.start,
+            end=layout.configuration.end,
+            description=f"Flash configuration record for {label}.",
+            is_container=True,
+        ),
+        rv.RomvizFlashBlock(
+            node_id_suffix="patch-data:scalar-table",
+            label=f"{label} scalar table",
+            full_label=f"{label} scalar table",
+            start=layout.scalar_table.start,
+            end=layout.scalar_table.end,
+            description=f"Direct scalar descriptor table for {label}.",
+            is_container=True,
+        ),
+    )
+    ram_blocks = (
+        rv.RomvizRamBlock(
+            key="active",
+            label="Active RAM",
+            start=layout.ram.active.start,
+            end=layout.ram.active.end,
+            description=f"Dedicated active runtime RAM allocation for {label}.",
+        ),
+    )
+    return rv.RomvizPatchExport(
+        feature_key="live_tuning",
+        slot_count=5,
+        claimed_ranges=claimed,
+        code_regions=code_regions,
+        data_units=data_units,
+        flash_blocks=flash_blocks,
+        ram_blocks=ram_blocks,
+        site_hooks=(),
+        families=(),
+        hooks=rv.export_hooks(layout),
+        diagnostics=(),
+        free_rom=rv.RomvizSpan(layout.free_rom.start, layout.free_rom.end),
+        reserved_rom=rv.RomvizSpan(layout.reserved_rom.start, layout.reserved_rom.end),
+    )

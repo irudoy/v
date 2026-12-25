@@ -23,9 +23,7 @@ if str(ROOT) not in sys.path:
 from romcore import rom as romkit  # noqa: E402
 from romcore import rom_checksums  # noqa: E402
 
-from patches import rom_address_profiles, runtime_targets  # noqa: E402
-from patches.launch_control import launch_control_layout  # noqa: E402
-from patches.map_switching import map_switching_layout  # noqa: E402
+from patches import launch_control, map_switching, rom_address_profiles, runtime_targets  # noqa: E402
 from tools.mapkit import vq37_native_fuel_cut, vq37_native_tables  # noqa: E402
 from tools.mapkit.definition_projections_registry import (  # noqa: E402
     ADDRESS_FIELDS,
@@ -225,8 +223,7 @@ def _select_projection_bindings(
     switching = overrides.get("map_switching", {})
     if projection.map_switching and isinstance(switching, dict) and switching.get("enabled", False):
         selected_sources.update(
-            f"{family.canonical_address:08x}"
-            for family in map_switching_layout.load_layout().families
+            f"{family.canonical_address:08x}" for family in map_switching.load_layout().families
         )
 
     # The Ghidra operand correspondence is intentionally broader than the
@@ -602,13 +599,13 @@ def unpublished_operands(rom: str, overrides: Mapping[str, Any]) -> frozenset[st
 
 def map_switching_definition_layout(
     projection: DefinitionProjection,
-) -> map_switching_layout.Layout:
+) -> map_switching.Layout:
     """Materialize the target's five-slot editor storage layout."""
     try:
         target = runtime_targets.load_runtime_target(projection.target)
     except runtime_targets.RuntimeTargetError as error:
         raise DefinitionProjectionError(str(error)) from error
-    if not isinstance(target.map_layout, map_switching_layout.Layout):
+    if not isinstance(target.map_layout, map_switching.Layout):
         raise DefinitionProjectionError(f"{projection.target}: invalid runtime map layout")
     if target.map_layout.source_sha256 != projection.target_sha256:
         raise DefinitionProjectionError(
@@ -620,24 +617,24 @@ def map_switching_definition_layout(
 
 def rolling_launch_definition_layout(
     projection: DefinitionProjection,
-) -> launch_control_layout.Layout:
+) -> launch_control.Layout:
     """Return the target configuration address used by editor controls."""
     try:
         target = runtime_targets.load_runtime_target(projection.target)
     except runtime_targets.RuntimeTargetError as error:
         raise DefinitionProjectionError(str(error)) from error
-    if target.rolling_layout is None:
+    if target.launch_control_layout is None:
         raise DefinitionProjectionError(
             f"{projection.target}: Rolling Launch runtime is unavailable"
         )
-    if not isinstance(target.rolling_layout, launch_control_layout.Layout):
+    if not isinstance(target.launch_control_layout, launch_control.Layout):
         raise DefinitionProjectionError(f"{projection.target}: invalid Rolling Launch layout")
-    if target.rolling_layout.source_sha256 != projection.target_sha256:
+    if target.launch_control_layout.source_sha256 != projection.target_sha256:
         raise DefinitionProjectionError(
             f"{projection.target}: Rolling Launch layout image binding differs "
             "from definition projection"
         )
-    return target.rolling_layout
+    return target.launch_control_layout
 
 
 def _validate_target_projection(

@@ -34,28 +34,13 @@ from _generate_runtime_targets_locks import (  # noqa: E402
     update_telemetry,
 )
 
-from patches import runtime_targets  # noqa: E402
-from patches.can_telemetry import (  # noqa: E402
-    can_telemetry_assembly,
-    can_telemetry_compose,
-    can_telemetry_layout,
-    can_telemetry_locks,
-)
-from patches.launch_control import (  # noqa: E402
-    launch_control_assembly,
-    launch_control_compose,
-    launch_control_layout,
-)
-from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout  # noqa: E402
-from patches.map_switching import (  # noqa: E402
-    map_switching_assembly,
-    map_switching_compose,
-    map_switching_layout,
-)
-from patches.rotational_idle import (  # noqa: E402
-    rotational_idle_assembly,
-    rotational_idle_compose,
-    rotational_idle_layout,
+from patches import (  # noqa: E402
+    can_telemetry,
+    launch_control,
+    live_tuning,
+    map_switching,
+    rotational_idle,
+    runtime_targets,
 )
 
 if TYPE_CHECKING:
@@ -95,25 +80,25 @@ def build_eep_kernel() -> str:
 
 def build_rotational_idle() -> str:
     """Reconstruct the canonical Rotational Idle manifest with GNU sh-elf-as."""
-    layout = rotational_idle_layout.load_layout()
-    rotational_idle_layout.validate_structure(layout)
-    parsed = rotational_idle_assembly.validate_assembly_sources(layout)
+    layout = rotational_idle.load_layout()
+    rotational_idle.validate_structure(layout)
+    parsed = rotational_idle.validate_assembly_sources(layout)
     with tempfile.TemporaryDirectory(prefix="vq-ri-payloads-") as directory:
         blobs = _assemble(layout, parsed, Path(directory), canonical=True)
-    rotational_idle_compose.compose(layout=layout, blobs=blobs)
-    return rotational_idle_assembly.render_payloads(layout, blobs)
+    rotational_idle.compose(layout=layout, blobs=blobs)
+    return rotational_idle.render_payloads(layout, blobs)
 
 
 def build_live_tuning_for_rom(rom: str = "JK08A") -> str:
     """Reconstruct a Live Tuning manifest for ``rom`` with GNU sh-elf-as."""
-    layout = live_tuning_layout.load_layout(rom)
-    live_tuning_layout.validate_structure(layout)
-    parsed = live_tuning_assembly.validate_assembly_sources(layout)
+    layout = live_tuning.load_layout(rom)
+    live_tuning.validate_structure(layout)
+    parsed = live_tuning.validate_assembly_sources(layout)
     with tempfile.TemporaryDirectory(prefix=f"vq-lt-{layout.rom.lower()}-payloads-") as directory:
         blobs = _assemble(layout, parsed, Path(directory), canonical=True)
-    live_tuning_assembly.validate_instruction_semantics(layout, parsed, blobs)
-    live_tuning_compose.compose(layout=layout, blobs=blobs)
-    return live_tuning_assembly.render_payloads(layout, blobs)
+    live_tuning.validate_instruction_semantics(layout, parsed, blobs)
+    live_tuning.compose(layout=layout, blobs=blobs)
+    return live_tuning.render_payloads(layout, blobs)
 
 
 def build_live_tuning() -> str:
@@ -128,19 +113,19 @@ def build_live_tuning_1me3b() -> str:
 
 def build_rolling() -> str:
     """Reconstruct the canonical Launch Control manifest with GNU sh-elf-as."""
-    layout = launch_control_layout.load_layout()
-    launch_control_layout.validate_structure(layout)
-    parsed = launch_control_assembly.validate_assembly_sources(layout)
+    layout = launch_control.load_layout()
+    launch_control.validate_structure(layout)
+    parsed = launch_control.validate_assembly_sources(layout)
     with tempfile.TemporaryDirectory(prefix="vq-launch-payloads-") as directory:
         blobs = _assemble(layout, parsed, Path(directory), canonical=True)
-    launch_control_compose.compose(layout=layout, blobs=blobs)
-    return launch_control_assembly.render_payloads(layout, blobs)
+    launch_control.compose(layout=layout, blobs=blobs)
+    return launch_control.render_payloads(layout, blobs)
 
 
 def build_telemetry() -> str:
     """Reconstruct the canonical manifest with the existing GNU unit assembler."""
-    layout = can_telemetry_layout.load_layout()
-    can_telemetry_layout.validate_structure(layout)
+    layout = can_telemetry.load_layout()
+    can_telemetry.validate_structure(layout)
     return _checked_telemetry(layout, _assemble)
 
 
@@ -148,12 +133,12 @@ def build_locks(rom: str) -> runtime_targets.PayloadLocks:
     # A relocated target carries no Rolling Launch stage; telemetry composes on
     # the map stage only when capabilities.can_telemetry is enabled.
     projected = runtime_targets.project_relocated_target(rom)
-    map_switching_layout.validate_structure(projected.map_layout)
+    map_switching.validate_structure(projected.map_layout)
     if projected.telemetry_layout is not None:
-        can_telemetry_layout.validate_structure(projected.telemetry_layout)
-    map_parsed = map_switching_assembly.validate_assembly_sources(projected.map_layout)
+        can_telemetry.validate_structure(projected.telemetry_layout)
+    map_parsed = map_switching.validate_assembly_sources(projected.map_layout)
     telemetry_parsed = (
-        can_telemetry_assembly.validate_assembly_sources(projected.telemetry_layout)
+        can_telemetry.validate_assembly_sources(projected.telemetry_layout)
         if projected.telemetry_layout is not None
         else None
     )
@@ -178,24 +163,22 @@ def build_locks(rom: str) -> runtime_targets.PayloadLocks:
         telemetry_payloads=telemetry_payloads,
     )
     target = runtime_targets.project_relocated_target(rom, provisional)
-    map_switching_layout.validate_structure(target.map_layout)
+    map_switching.validate_structure(target.map_layout)
     if target.telemetry_layout is not None:
-        can_telemetry_layout.validate_structure(target.telemetry_layout)
-    map_parsed = map_switching_assembly.validate_assembly_sources(target.map_layout)
+        can_telemetry.validate_structure(target.telemetry_layout)
+    map_parsed = map_switching.validate_assembly_sources(target.map_layout)
     telemetry_parsed = (
-        can_telemetry_assembly.validate_assembly_sources(target.telemetry_layout)
+        can_telemetry.validate_assembly_sources(target.telemetry_layout)
         if target.telemetry_layout is not None
         else None
     )
-    map_switching_assembly.validate_instruction_semantics(
-        target.map_layout, map_parsed, map_payloads
-    )
+    map_switching.validate_instruction_semantics(target.map_layout, map_parsed, map_payloads)
     if target.telemetry_layout is not None and telemetry_parsed is not None:
-        can_telemetry_assembly.validate_instruction_semantics(
+        can_telemetry.validate_instruction_semantics(
             target.telemetry_layout, telemetry_parsed, telemetry_payloads
         )
 
-    map_result = map_switching_compose.compose(
+    map_result = map_switching.compose(
         layout=target.map_layout,
         image=target.stock_image,
         blobs=map_payloads,
@@ -205,7 +188,7 @@ def build_locks(rom: str) -> runtime_targets.PayloadLocks:
             target.telemetry_layout,
             base_composition_sha256=map_result.sha256,
         )
-        telemetry_result = can_telemetry_compose.compose(
+        telemetry_result = can_telemetry.compose(
             layout=telemetry_layout,
             base=map_result.data,
             blobs=telemetry_payloads,
@@ -383,8 +366,8 @@ def _write_or_check(
 
 def _run_all_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
     roms = runtime_targets.RELOCATED_ROMS
-    include_live_tuning = live_tuning_layout.load_layout().payloads_ready
-    include_live_tuning_1me3b = live_tuning_layout.load_layout("1ME3B").payloads_ready
+    include_live_tuning = live_tuning.load_layout().payloads_ready
+    include_live_tuning_1me3b = live_tuning.load_layout("1ME3B").payloads_ready
     try:
         (
             rolling_content,
@@ -399,22 +382,20 @@ def _run_all_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> 
             include_live_tuning=include_live_tuning,
             include_live_tuning_1me3b=include_live_tuning_1me3b,
         )
-    except can_telemetry_locks.LockError as error:
+    except can_telemetry.LockError as error:
         parser.error(str(error))
     results: list[tuple[str, Path, str]] = [
-        ("family=launch_control", launch_control_assembly.DEFAULT_PAYLOADS, rolling_content),
-        ("family=telemetry", can_telemetry_assembly.DEFAULT_PAYLOADS, telemetry_content),
-        ("family=rotational_idle", rotational_idle_assembly.DEFAULT_PAYLOADS, rotational_content),
+        ("family=launch_control", launch_control.DEFAULT_PAYLOADS, rolling_content),
+        ("family=telemetry", can_telemetry.DEFAULT_PAYLOADS, telemetry_content),
+        ("family=rotational_idle", rotational_idle.DEFAULT_PAYLOADS, rotational_content),
     ]
     if include_live_tuning and live_tuning_content is not None:
-        results.append(
-            ("family=live_tuning", live_tuning_assembly.DEFAULT_PAYLOADS, live_tuning_content)
-        )
+        results.append(("family=live_tuning", live_tuning.DEFAULT_PAYLOADS, live_tuning_content))
     if include_live_tuning_1me3b and live_tuning_1me3b_content is not None:
         results.append(
             (
                 "family=live_tuning_1me3b",
-                live_tuning_assembly.ME3B_PAYLOADS,
+                live_tuning.ME3B_PAYLOADS,
                 live_tuning_1me3b_content,
             )
         )
@@ -428,15 +409,15 @@ def _run_live_tuning_default_mode(parser: argparse.ArgumentParser, args: argpars
     lt_targets: tuple[tuple[str, Path, Path, Callable[[], str], str], ...] = (
         (
             "JK08A",
-            live_tuning_layout.DEFAULT_MANIFEST,
-            live_tuning_assembly.DEFAULT_PAYLOADS,
+            live_tuning.DEFAULT_MANIFEST,
+            live_tuning.DEFAULT_PAYLOADS,
             build_live_tuning,
             "family=live_tuning",
         ),
         (
             "1ME3B",
-            live_tuning_layout.ME3B_MANIFEST,
-            live_tuning_assembly.ME3B_PAYLOADS,
+            live_tuning.ME3B_MANIFEST,
+            live_tuning.ME3B_PAYLOADS,
             build_live_tuning_1me3b,
             "family=live_tuning_1me3b",
         ),
@@ -445,7 +426,7 @@ def _run_live_tuning_default_mode(parser: argparse.ArgumentParser, args: argpars
         for rom, layout_path, payload_path, _builder, scope in lt_targets:
             try:
                 layout_text, content, changed = update_live_tuning(
-                    live_tuning_layout.load_layout(layout_path),
+                    live_tuning.load_layout(layout_path),
                     layout_path.read_text(encoding="utf-8"),
                 )
             except ValueError as error:
@@ -467,10 +448,10 @@ def _default_output_path(args: argparse.Namespace) -> Path:
     if args.output is not None:
         return Path(args.output)
     for flag, default_path in (
-        (args.rolling, launch_control_assembly.DEFAULT_PAYLOADS),
-        (args.telemetry, can_telemetry_assembly.DEFAULT_PAYLOADS),
-        (args.rotational_idle, rotational_idle_assembly.DEFAULT_PAYLOADS),
-        (args.live_tuning, live_tuning_assembly.DEFAULT_PAYLOADS),
+        (args.rolling, launch_control.DEFAULT_PAYLOADS),
+        (args.telemetry, can_telemetry.DEFAULT_PAYLOADS),
+        (args.rotational_idle, rotational_idle.DEFAULT_PAYLOADS),
+        (args.live_tuning, live_tuning.DEFAULT_PAYLOADS),
         (args.eep_kernel, verify_eep_kernel.PAYLOAD_PY),
     ):
         if flag:
@@ -482,29 +463,29 @@ def _dispatch_update(
     args: argparse.Namespace,
 ) -> tuple[Path, str, str, str, Sequence[tuple[str, object, object]]]:
     if args.rolling:
-        layout_path = launch_control_layout.DEFAULT_MANIFEST
+        layout_path = launch_control.DEFAULT_MANIFEST
         layout_text, content, changed = update_rolling(
-            launch_control_layout.load_layout(layout_path),
+            launch_control.load_layout(layout_path),
             layout_path.read_text(encoding="utf-8"),
         )
         return layout_path, "launch_control", layout_text, content, changed
     if args.telemetry:
-        layout_path = can_telemetry_layout.DEFAULT_MANIFEST
+        layout_path = can_telemetry.DEFAULT_MANIFEST
         layout_text, content, changed = update_telemetry(
-            can_telemetry_layout.load_layout(layout_path),
+            can_telemetry.load_layout(layout_path),
             layout_path.read_text(encoding="utf-8"),
         )
         return layout_path, "telemetry", layout_text, content, changed
     if args.rotational_idle:
-        layout_path = rotational_idle_layout.DEFAULT_MANIFEST
+        layout_path = rotational_idle.DEFAULT_MANIFEST
         layout_text, content, changed = update_rotational_idle(
-            rotational_idle_layout.load_layout(layout_path),
+            rotational_idle.load_layout(layout_path),
             layout_path.read_text(encoding="utf-8"),
         )
         return layout_path, "rotational_idle", layout_text, content, changed
-    layout_path = live_tuning_layout.DEFAULT_MANIFEST
+    layout_path = live_tuning.DEFAULT_MANIFEST
     layout_text, content, changed = update_live_tuning(
-        live_tuning_layout.load_layout(layout_path),
+        live_tuning.load_layout(layout_path),
         layout_path.read_text(encoding="utf-8"),
     )
     return layout_path, "live_tuning", layout_text, content, changed
@@ -544,7 +525,7 @@ def _build_single_family(
     if args.telemetry:
         try:
             return build_telemetry(), "family=telemetry"
-        except can_telemetry_locks.LockError as error:
+        except can_telemetry.LockError as error:
             parser.error(str(error))
     roms = runtime_targets.RELOCATED_ROMS
     workers = _worker_count(len(roms), args.jobs)

@@ -10,15 +10,19 @@ from typing import TYPE_CHECKING
 
 from romcore import rom_checksums, rom_homology
 
-from patches import byte_diff, jk08a_runtime_reservations, runtime_targets
+from patches import (
+    byte_diff,
+    jk08a_runtime_reservations,
+    launch_control,
+    map_switching,
+    registry,
+    runtime_targets,
+)
 from patches import jk08a_checksums as canonical_checksums
-from patches.can_telemetry import can_telemetry, can_telemetry_compose
-from patches.launch_control import launch_control, launch_control_compose
-from patches.live_tuning import live_tuning, live_tuning_compose
-from patches.map_switching import map_switching_compose, map_switching_layout
+from patches.can_telemetry import can_telemetry
+from patches.live_tuning import live_tuning
 from patches.map_switching.map_switching_cruise_free import CruiseFreeConfig
 from patches.map_switching.map_switching_eeprom import EepromPersistenceConfig
-from patches.rotational_idle import rotational_idle_compose
 from patches.rotational_idle.rotational_idle import Calibration as RotationalIdleCalibration
 
 if TYPE_CHECKING:
@@ -26,9 +30,11 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from patches.can_telemetry import can_telemetry_layout
+    from patches.core.layout import AddressRange
     from patches.launch_control import launch_control_layout
     from patches.live_tuning import live_tuning_layout
     from patches.live_tuning.live_tuning import LiveTuningConfig
+    from patches.map_switching import map_switching_layout
     from patches.rotational_idle import rotational_idle_layout
 
 AUTO_ROM = "auto"
@@ -122,9 +128,9 @@ LAUNCH_CONTROL_PROFILE_KEYS = frozenset(
         *LAUNCH_CONTROL_SLOT_KEYS,
     )
 )
-TRIM_TABLE_ADDRESS = launch_control_compose.TRIM_TABLE_ADDRESS
-TRIM_AXIS_ADDRESS = launch_control_compose.TRIM_AXIS_ADDRESS
-TRIM_POINTS = launch_control_compose.TRIM_POINTS
+TRIM_TABLE_ADDRESS = launch_control.TRIM_TABLE_ADDRESS
+TRIM_AXIS_ADDRESS = launch_control.TRIM_AXIS_ADDRESS
+TRIM_POINTS = launch_control.TRIM_POINTS
 TELEMETRY_PROFILE_KEYS = frozenset(("enabled", "can_id", "tick_divisor"))
 ROTATIONAL_IDLE_INTEGER_KEYS = (
     "q_max",
@@ -404,7 +410,7 @@ def efficiency_table(image: bytes | bytearray) -> launch_control.EfficiencyTable
     """Return the derived efficiency table E of ``image``: E[0] = 1000 and
     E[z] = (256 - F(z)) * 1000 // 256 for every applied trim z = 1..40."""
     try:
-        return launch_control_compose.efficiency_table(image)
+        return launch_control.efficiency_table(image)
     except ValueError as error:
         raise BuildError(f"derived trim efficiency table is invalid: {error}") from error
 
@@ -464,7 +470,7 @@ def builtin_profile(rom: str = ROM_SERIES) -> Profile:
     )
 
 
-def _range_offsets(ranges: Iterable[map_switching_layout.AddressRange]) -> set[int]:
+def _range_offsets(ranges: Iterable[AddressRange]) -> set[int]:
     return set(chain.from_iterable(range(item.start, item.end) for item in ranges))
 
 
@@ -474,21 +480,20 @@ def _component_ranges(
     telemetry_layout: can_telemetry_layout.Layout | None = None,
     ri_layout: rotational_idle_layout.Layout | None = None,
     lt_layout: live_tuning_layout.Layout | None = None,
-) -> tuple[map_switching_layout.AddressRange, ...]:
-    return (
-        map_switching_compose.composition_write_ranges(map_layout)
-        + (
-            ()
-            if launch_layout is None
-            else launch_control_compose.composition_write_ranges(launch_layout)
+) -> tuple[AddressRange, ...]:
+    layouts = {
+        "map_switching": map_layout,
+        "launch_control": launch_layout,
+        "can_telemetry": telemetry_layout,
+        "rotational_idle": ri_layout,
+        "live_tuning": lt_layout,
+    }
+    return tuple(
+        chain.from_iterable(
+            desc.composition_write_ranges(layouts[desc.key])
+            for desc in registry.FEATURES
+            if layouts[desc.key] is not None
         )
-        + (
-            ()
-            if telemetry_layout is None
-            else can_telemetry_compose.composition_write_ranges(telemetry_layout)
-        )
-        + (() if ri_layout is None else rotational_idle_compose.composition_write_ranges(ri_layout))
-        + (() if lt_layout is None else live_tuning_compose.composition_write_ranges(lt_layout))
     )
 
 
@@ -536,8 +541,8 @@ def _probe_rom(source: bytes, rom: str, images: dict[str, rom_homology.Image]) -
     stock = images[rom].data
     if len(source) != len(stock):
         return False
-    start = map_switching_layout.COMPATIBLE_IDENTITY_START
-    end = map_switching_layout.COMPATIBLE_IDENTITY_END
+    start = map_switching.COMPATIBLE_IDENTITY_START
+    end = map_switching.COMPATIBLE_IDENTITY_END
     return source[start:end] == stock[start:end]
 
 

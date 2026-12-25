@@ -40,10 +40,10 @@ from patches import (  # noqa: E402
     runtime_targets,
 )
 from patches.can_telemetry import can_telemetry  # noqa: E402
+from patches.core import publish  # noqa: E402
 from patches.launch_control import launch_control  # noqa: E402
 from patches.live_tuning import live_tuning  # noqa: E402
 from patches.map_switching import (  # noqa: E402
-    apply_map_switching,
     map_switching_cruise_free,
     map_switching_eeprom,
 )
@@ -275,11 +275,11 @@ def extract(
     settings: list[tuple[str, str]] = []
     rolling: launch_control.Calibration | None = None
     unexpressed: tuple[tuple[str, str, int, dict[str, object]], ...] = ()
-    if states.map_state != ABSENT and target.rolling_layout is None:
+    if states.map_state != ABSENT and target.launch_control_layout is None:
         rolling = launch_control.Calibration()
-    if states.rolling_state != ABSENT and target.rolling_layout is not None:
+    if states.rolling_state != ABSENT and target.launch_control_layout is not None:
         record, rolling, unexpressed = _rolling_settings(
-            source, target.rolling_layout, states.rolling_state
+            source, target.launch_control_layout, states.rolling_state
         )
         # A current record holds logical settings only; a historical record
         # binds its exact bytes, which no current build reproduces.
@@ -409,15 +409,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         artifacts = {paths[1]: calibration_file.dumps(extraction.calibration).encode("utf-8")}
         if extraction.has_profile:
             artifacts[paths[2]] = profile_bytes(extraction, f"extracted-{args.input.stem}")
-        created = apply_map_switching.publish_artifacts(
-            artifacts, paths[1], kind="calibration artifact"
-        )
+        created = publish.publish_artifacts(artifacts, paths[1], kind="calibration artifact")
     except (
         OSError,
         ExtractionError,
         build_rom.BuildError,
         calibration_file.CalibrationFileError,
-        apply_map_switching.PatchError,
+        publish.PatchError,
     ) as error:
         parser.error(str(error))
 

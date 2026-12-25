@@ -29,7 +29,7 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
 
 from patches import target_symbols  # noqa: E402
 from patches.can_telemetry import can_telemetry_compose, can_telemetry_layout  # noqa: E402
-from patches.map_switching import map_switching_assembly as common  # noqa: E402
+from patches.core import assembly as common  # noqa: E402
 
 ZERO_SHA256 = "0" * 64
 COMPOSITION_FIELD = "expected_composition_sha256"

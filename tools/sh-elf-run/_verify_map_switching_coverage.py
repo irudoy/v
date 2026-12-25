@@ -21,12 +21,12 @@ from _verify_map_switching_consumers import (
 )
 from execution_report import stage
 
-from patches.map_switching import map_switching_assembly as assembly_model
+from patches.core import assembly as core_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from patches.map_switching import map_switching_layout as layout_model
+    from patches import map_switching
 
 TraceRecord = tuple[int, int, int]
 _Frame = tuple[int, int, int, set[int], int | None]
@@ -62,7 +62,7 @@ ADAPTER_COVERAGE_UNITS = (
 class PayloadCoverageOptions:
     composed_image: bytes | bytearray
     throttle_cluster: bool = False
-    adapter_layout: layout_model.Layout | None = None
+    adapter_layout: map_switching.Layout | None = None
     pc_coverage_units: Sequence[str] | None = None
 
 
@@ -92,7 +92,7 @@ class _TraceState:
 
 
 def map_coverage_units(
-    layout: layout_model.Layout | None,
+    layout: map_switching.Layout | None,
     pc_coverage_units: Sequence[str] | None = None,
 ) -> tuple[str, ...]:
     units = PC_COVERAGE_UNITS if pc_coverage_units is None else tuple(pc_coverage_units)
@@ -102,7 +102,7 @@ def map_coverage_units(
 _map_coverage_units = map_coverage_units
 
 
-def adapter_coverage_units(layout: layout_model.Layout | None) -> tuple[str, ...]:
+def adapter_coverage_units(layout: map_switching.Layout | None) -> tuple[str, ...]:
     return ADAPTER_COVERAGE_UNITS + tuple(
         key
         for key in ("secondary_cvtc_adapter", "ignition_state_adapter")
@@ -157,11 +157,11 @@ def _trace_successor(
 def _require_control_pool(
     fixture: bytes | bytearray,
     composed_image: bytes | bytearray,
-    parsed: assembly_model.ParsedSource,
-    statement: assembly_model.SourceStatement | None,
+    parsed: core_assembly.ParsedSource,
+    statement: core_assembly.SourceStatement | None,
     register: str,
 ) -> None:
-    literal = assembly_model.PC_RELATIVE_RE.fullmatch(statement.text) if statement else None
+    literal = core_assembly.PC_RELATIVE_RE.fullmatch(statement.text) if statement else None
     if literal is None or literal.group("width") != "l" or literal.group("register") != register:
         raise VerificationError("unbound map ROM control operand")
     pool = parsed.labels[literal.group("label")]
@@ -173,8 +173,8 @@ def _require_control_pool(
 def _require_adapter_entry_bindings(
     fixture: bytes | bytearray,
     composed_image: bytes | bytearray,
-    parsed: assembly_model.ParsedSource,
-    layout: layout_model.Layout,
+    parsed: core_assembly.ParsedSource,
+    layout: map_switching.Layout,
     key: str,
 ) -> None:
     unit = layout.assembly_unit_by_key[key]
@@ -183,7 +183,7 @@ def _require_adapter_entry_bindings(
             continue
         region = layout.code_region_by_key[region_key]
         first = parsed.statement_by_address.get(region.entry)
-        literal = assembly_model.PC_RELATIVE_RE.fullmatch(first.text) if first else None
+        literal = core_assembly.PC_RELATIVE_RE.fullmatch(first.text) if first else None
         if literal is None or literal.group("width") != "l" or literal.group("register") != "r3":
             raise VerificationError(f"adapter lacks its entry R3 binding at {region.entry:#010x}")
         _require_control_pool(fixture, composed_image, parsed, first, "r3")
@@ -192,8 +192,8 @@ def _require_adapter_entry_bindings(
 def require_map_fixture_bindings(
     fixture: bytes | bytearray,
     composed_image: bytes | bytearray,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
-    layout: layout_model.Layout | None,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
+    layout: map_switching.Layout | None,
     *,
     pc_coverage_units: Sequence[str] | None = None,
 ) -> None:
@@ -211,7 +211,7 @@ def require_map_fixture_bindings(
             pc = row.address
             if fixture[pc : pc + 2] != composed_image[pc : pc + 2]:
                 raise VerificationError(f"simulator changes payload instruction at {pc:#010x}")
-            mnemonic = assembly_model._mnemonic(row)  # noqa: SLF001
+            mnemonic = core_assembly.mnemonic(row)
             if mnemonic in {"jsr", "jmp"} and row.text in {"jsr @r0", "jmp @r0"}:
                 _require_control_pool(
                     fixture, composed_image, parsed, parsed.statement_by_address.get(pc - 2), "r0"
@@ -229,9 +229,9 @@ class _CoverageImages:
 def _collect_adapter_region_expectations(
     expectations: _PayloadExpectations,
     images: _CoverageImages,
-    parsed: assembly_model.ParsedSource,
-    regions: Sequence[layout_model.CodeRegion],
-    rows: Sequence[assembly_model.SourceStatement],
+    parsed: core_assembly.ParsedSource,
+    regions: Sequence[map_switching.CodeRegion],
+    rows: Sequence[core_assembly.SourceStatement],
 ) -> None:
     for region in regions:
         owned = [row for row in rows if region.span.start <= row.address < region.span.end]
@@ -240,7 +240,7 @@ def _collect_adapter_region_expectations(
             checked = owned
         else:
             first = owned[0]
-            literal = assembly_model.PC_RELATIVE_RE.fullmatch(first.text)
+            literal = core_assembly.PC_RELATIVE_RE.fullmatch(first.text)
             if (
                 first.address != region.entry
                 or literal is None
@@ -257,15 +257,15 @@ def _collect_adapter_region_expectations(
                 raise VerificationError("adapter stock boundary is not the declared RTS/NOP stub")
             checked = owned[1:]
         for row in checked:
-            if "r3" in assembly_model.REGISTER_RE.findall(row.text) and row.text != "jmp @r3":
+            if "r3" in core_assembly.REGISTER_RE.findall(row.text) and row.text != "jmp @r3":
                 raise VerificationError(f"unsupported adapter R3 use at {row.address:#010x}")
 
 
 def _collect_adapter_jump_expectation(
     expectations: _PayloadExpectations,
     composed_image: bytes | bytearray,
-    parsed: assembly_model.ParsedSource,
-    row: assembly_model.SourceStatement,
+    parsed: core_assembly.ParsedSource,
+    row: core_assembly.SourceStatement,
     mnemonic: str,
 ) -> None:
     pc = row.address
@@ -279,7 +279,7 @@ def _collect_adapter_jump_expectation(
     if row.text != "jmp @r0":
         raise VerificationError(f"unsupported adapter JMP at {pc:#010x}")
     previous = parsed.statement_by_address.get(pc - 2)
-    literal = assembly_model.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
+    literal = core_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
     if literal is None or literal.group("width") != "l" or literal.group("register") != "r0":
         raise VerificationError(f"unbound adapter tail target at {pc:#010x}")
     pool = parsed.labels[literal.group("label")]
@@ -292,35 +292,35 @@ def _collect_adapter_jump_expectation(
 def _collect_instruction_expectations(
     expectations: _PayloadExpectations,
     images: _CoverageImages,
-    parsed: assembly_model.ParsedSource,
-    row: assembly_model.SourceStatement,
+    parsed: core_assembly.ParsedSource,
+    row: core_assembly.SourceStatement,
     *,
     is_adapter: bool,
 ) -> None:
     pc = row.address
     word = int.from_bytes(images.fixture[pc : pc + 2], "big")
     expectations.instructions[pc] = word
-    mnemonic = assembly_model._mnemonic(row)  # noqa: SLF001
-    if mnemonic in assembly_model.DELAYED_CONTROL_MNEMONICS:
+    mnemonic = core_assembly.mnemonic(row)
+    if mnemonic in core_assembly.DELAYED_CONTROL_MNEMONICS:
         expectations.slots.add(pc + 2)
     if mnemonic == "bra":
-        expectations.direct_targets[pc] = assembly_model._validate_direct_branch_encoding(  # noqa: SLF001
+        expectations.direct_targets[pc] = core_assembly.validate_direct_branch_encoding(
             parsed, row, word
         )
     if is_adapter:
         _collect_adapter_jump_expectation(expectations, images.composed, parsed, row, mnemonic)
     if mnemonic in {"bt", "bf", "bt/s", "bf/s"}:
-        target = assembly_model._validate_direct_branch_encoding(parsed, row, word)  # noqa: SLF001
+        target = core_assembly.validate_direct_branch_encoding(parsed, row, word)
         expectations.outcomes.update(
             ((pc, target), (pc, pc + (4 if mnemonic.endswith("/s") else 2)))
         )
     if mnemonic == "bsr":
-        expectations.call_targets[pc] = assembly_model._validate_direct_branch_encoding(  # noqa: SLF001
+        expectations.call_targets[pc] = core_assembly.validate_direct_branch_encoding(
             parsed, row, word
         )
     elif mnemonic == "jsr":
         previous = parsed.statement_by_address.get(pc - 2)
-        literal = assembly_model.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
+        literal = core_assembly.PC_RELATIVE_RE.fullmatch(previous.text) if previous else None
         if (
             literal is None
             or literal.group("width") != "l"
@@ -334,7 +334,7 @@ def _collect_instruction_expectations(
 
 def _collect_payload_expectations(
     fixture: bytes | bytearray,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     options: PayloadCoverageOptions,
 ) -> _PayloadExpectations:
     expectations = _PayloadExpectations()
@@ -377,7 +377,7 @@ def _collect_payload_expectations(
 
 
 def _is_startup_trampoline_call(
-    layout: layout_model.Layout | None,
+    layout: map_switching.Layout | None,
     state: _TraceState,
     pc: int,
     target: int,
@@ -463,7 +463,7 @@ def _validate_trace_call_or_return(
     index: int,
     expectations: _PayloadExpectations,
     state: _TraceState,
-    layout: layout_model.Layout | None,
+    layout: map_switching.Layout | None,
 ) -> None:
     pc, word, _delay = records[index]
     is_call = word & 0xF0FF == 0x400B or word & 0xF000 == 0xB000
@@ -544,7 +544,7 @@ def _finalize_payload_coverage(
 def require_payload_coverage(
     records: Sequence[TraceRecord],
     fixture: bytes | bytearray,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     invoke_words: Mapping[int, int],
     options: PayloadCoverageOptions,
 ) -> dict[str, int]:

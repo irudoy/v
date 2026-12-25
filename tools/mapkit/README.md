@@ -209,7 +209,7 @@ store into the image, and any branch or PC-relative load in a delay slot; a
 read of a cell outside the image that no seed or store has set fails unless the
 machine is created with a value for such cells. The gates of
 `tests/test_vq37_intake_duty_scheme.py` and
-`../../patches/tests/test_cruise_control_switch.py` run on it. Instructions
+`../../patches/tests/core/test_cruise_control_switch.py` run on it. Instructions
 that a patch adds, removes, or replaces run in the GNU SH-2E gate of
 `../sh-elf-run/`.
 

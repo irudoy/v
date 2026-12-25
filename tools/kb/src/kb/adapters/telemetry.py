@@ -135,10 +135,11 @@ def _regions(b: Builder, root: Path) -> dict[str, list[tuple[int, int, str]]]:
     layout = tomllib.loads((root / LAYOUT).read_text(encoding="utf-8"))
     ledger = tomllib.loads((root / RESERVATIONS).read_text(encoding="utf-8"))
     active = [
-        (int(row["start"]), int(row["end"]), str(row["owner"])) for row in ledger["active_ram"]
+        (int(row["start"]), int(row["end"]), layouts.canonical_owner(str(row["owner"]), root))
+        for row in ledger["active_ram"]
     ]
     b.stash.setdefault("feature_ram", active)
-    return layouts.origin_regions(layout, active)
+    return layouts.origin_regions(layout, active, root)
 
 
 def declare(b: Builder, root: Path) -> None:

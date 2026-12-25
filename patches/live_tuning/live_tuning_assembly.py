@@ -5,7 +5,6 @@ for exact JK08A Live Tuning (`LTCF` v1).
 from __future__ import annotations
 
 import sys
-import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -14,11 +13,13 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+from patches import target_symbols  # noqa: E402
+from patches.core import assembly as common  # noqa: E402
+from patches.core import layout as core_layout  # noqa: E402
 from patches.live_tuning import live_tuning_layout as layout_model  # noqa: E402
-from patches.map_switching import map_switching_assembly as common  # noqa: E402
 
 if TYPE_CHECKING:
-    from patches.map_switching import map_switching_layout
+    from collections.abc import Mapping
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("live-tuning-payloads.toml")
 ME3B_PAYLOADS = Path(__file__).with_name("live-tuning-1me3b-payloads.toml")
@@ -140,60 +141,32 @@ def load_payloads(
 ) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
     resolved_path = default_payloads_for_rom(layout.rom) if path is None else Path(path)
-    with resolved_path.open("rb") as source:
-        document = tomllib.load(source)
-    keys = set(document)
-    if not ({"schema_version", "units"} <= keys <= {"schema_version", "payloads_ready", "units"}):
-        raise ValueError(
-            f"{resolved_path}: expected only schema_version, optional payloads_ready, and units"
-        )
-    if document["schema_version"] != 1:
-        raise ValueError(f"{resolved_path}: unsupported schema_version")
-    doc_ready = document.get("payloads_ready", True)
-    if type(doc_ready) is not bool:
-        raise ValueError(f"{resolved_path}: payloads_ready must be a boolean")
-    if layout.payloads_ready and not doc_ready:
-        raise ValueError(
-            f"{resolved_path}: payloads_ready=False while layout requires locked payloads"
-        )
-    units_raw = document["units"]
-    expected = set(layout.assembly_unit_by_key)
-    if not isinstance(units_raw, dict) or set(units_raw) != expected:
-        raise ValueError(f"{resolved_path}: payload unit set differs from layout")
-    result: dict[str, bytes] = {}
-    for unit in layout.assembly_units:
-        raw_text = units_raw[unit.key]
-        if not isinstance(raw_text, str):
-            raise ValueError(f"{resolved_path}: {unit.key} payload is not text")  # noqa: TRY004
-        raw_bytes = bytes.fromhex("".join(raw_text.split()))
-        result[unit.key] = layout_model.validate_assembled_blob(
-            unit, raw_bytes, payloads_ready=layout.payloads_ready
-        )
-    return result
+    return core_layout.load_toml_payloads(
+        layout,
+        resolved_path,
+        policy=core_layout.PayloadPolicy(
+            schema_version=1,
+            allow_payloads_ready_flag=True,
+            payloads_ready=layout.payloads_ready,
+        ),
+    )
 
 
-def render_payloads(layout: layout_model.Layout, blobs: dict[str, bytes]) -> str:
-    expected = set(layout.assembly_unit_by_key)
-    if set(blobs) != expected:
-        raise ValueError("payload unit set differs from layout")
-    lines = [
-        f"# SHA-locked GNU SH-2E payloads for exact {layout.rom} Live Tuning.",
-        "# Each value covers the complete assembly-unit span, including 0xFF fill.",
-        "",
-        "schema_version = 1",
-    ]
-    if not layout.payloads_ready:
-        lines.append("payloads_ready = false")
-    lines.extend(["", "[units]"])
-    for unit in layout.assembly_units:
-        blob = layout_model.validate_assembled_blob(
-            unit, blobs[unit.key], payloads_ready=layout.payloads_ready
-        )
-        encoded = blob.hex()
-        lines.append(f'{unit.key} = """')
-        lines.extend(encoded[index : index + 64] for index in range(0, len(encoded), 64))
-        lines.append('"""')
-    return "\n".join(lines) + "\n"
+def render_payloads(layout: layout_model.Layout, blobs: Mapping[str, bytes]) -> str:
+    return core_layout.render_toml_payloads(
+        layout,
+        blobs,
+        header_lines=(
+            f"# SHA-locked GNU SH-2E payloads for exact {layout.rom} Live Tuning.",
+            "# Each value covers the complete assembly-unit span, including 0xFF fill.",
+            "",
+        ),
+        policy=core_layout.PayloadPolicy(
+            schema_version=1,
+            allow_payloads_ready_flag=True,
+            payloads_ready=layout.payloads_ready,
+        ),
+    )
 
 
 def _expected_standalone_ctrl0_literals(layout: layout_model.Layout) -> dict[str, int]:
@@ -245,13 +218,18 @@ def validate_standalone_can_literals(
 
 
 def _validate_unit_source(
-    unit: map_switching_layout.AssemblyUnit,
+    unit: core_layout.AssemblyUnit,
     layout: layout_model.Layout,
     source_labels: dict[str, str],
     patches_dir: Path,
 ) -> common.ParsedSource:
-    path = patches_dir / unit.source
-    parsed_unit = common.parse_source(path, unit.span.start, unit.span.end)
+    path = core_layout.resolve_unit_source(patches_dir, unit)
+    parsed_unit = common.parse_source(
+        path,
+        unit.span.start,
+        unit.span.end,
+        symbols=target_symbols.symbols_for_rom(layout.rom),
+    )
     for statement in parsed_unit.statements:
         if statement.kind != "instruction":
             continue

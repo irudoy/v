@@ -5,8 +5,7 @@ import unittest
 from types import SimpleNamespace
 from typing import cast
 
-from patches.launch_control import launch_control as contract
-from patches.launch_control import launch_control_layout
+from patches import launch_control as contract
 from tools.mapkit import build_rom_defs, definition_model
 from tools.mapkit import launch_control as projection_module
 
@@ -14,7 +13,7 @@ from tools.mapkit import launch_control as projection_module
 class LaunchControlDefinitionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.layout = launch_control_layout.load_layout()
+        cls.layout = contract.load_layout()
         cls.base = cls.layout.configuration.start
 
     def test_controls_match_lccf_v1_layout_and_do_not_overlap(self):

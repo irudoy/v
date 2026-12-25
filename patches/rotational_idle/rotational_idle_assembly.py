@@ -5,7 +5,6 @@ for JK08A Rotational Idle.
 from __future__ import annotations
 
 import sys
-import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -17,8 +16,9 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from patches.map_switching import map_switching_assembly as common  # noqa: E402
-from patches.map_switching import map_switching_layout as base_layout_model  # noqa: E402
+from patches import target_symbols  # noqa: E402
+from patches.core import assembly as common  # noqa: E402
+from patches.core import layout as core_layout  # noqa: E402
 from patches.rotational_idle import rotational_idle_layout as layout_model  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("rotational-idle-payloads.toml")
@@ -43,52 +43,38 @@ def load_payloads(
     layout: layout_model.Layout | None = None, path: Path | str = DEFAULT_PAYLOADS
 ) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
-    path = Path(path)
-    with path.open("rb") as source:
-        document = tomllib.load(source)
-    if set(document) != {"schema_version", "units"}:
-        raise ValueError(f"{path}: expected only schema_version and units")
-    if document["schema_version"] != 1:
-        raise ValueError(f"{path}: unsupported schema_version")
-    units_raw = document["units"]
-    expected = set(layout.assembly_unit_by_key)
-    if not isinstance(units_raw, dict) or set(units_raw) != expected:
-        raise ValueError(f"{path}: payload unit set differs from layout")
-    result: dict[str, bytes] = {}
-    for unit in layout.assembly_units:
-        raw_bytes = bytes.fromhex("".join(units_raw[unit.key].split()))
-        result[unit.key] = layout_model.validate_assembled_blob(unit, raw_bytes)
-    return result
+    return core_layout.load_toml_payloads(
+        layout,
+        path,
+        policy=core_layout.PayloadPolicy(schema_version=1, allow_placeholder=True),
+    )
 
 
 def render_payloads(layout: layout_model.Layout, blobs: Mapping[str, bytes]) -> str:
-    expected = set(layout.assembly_unit_by_key)
-    if set(blobs) != expected:
-        raise ValueError("payload unit set differs from layout")
-    lines = [
-        "# SHA-locked GNU SH-2E payloads for exact JK08A Rotational Idle.",
-        "# Each value covers the complete assembly-unit span, including 0xFF fill.",
-        "",
-        "schema_version = 1",
-        "",
-        "[units]",
-    ]
-    for unit in layout.assembly_units:
-        blob = layout_model.validate_assembled_blob(unit, blobs[unit.key])
-        encoded = blob.hex()
-        lines.append(f'{unit.key} = """')
-        lines.extend(encoded[index : index + 64] for index in range(0, len(encoded), 64))
-        lines.append('"""')
-    return "\n".join(lines) + "\n"
+    return core_layout.render_toml_payloads(
+        layout,
+        blobs,
+        header_lines=(
+            "# SHA-locked GNU SH-2E payloads for exact JK08A Rotational Idle.",
+            "# Each value covers the complete assembly-unit span, including 0xFF fill.",
+            "",
+        ),
+        policy=core_layout.PayloadPolicy(schema_version=1, allow_placeholder=True),
+    )
 
 
 def _validate_unit_source(
-    unit: base_layout_model.AssemblyUnit,
+    unit: core_layout.AssemblyUnit,
     layout: layout_model.Layout,
     patches_dir: Path,
 ) -> common.ParsedSource:
-    path = patches_dir / unit.source
-    parsed_unit = common.parse_source(path, unit.span.start, unit.span.end)
+    path = core_layout.resolve_unit_source(patches_dir, unit)
+    parsed_unit = common.parse_source(
+        path,
+        unit.span.start,
+        unit.span.end,
+        symbols=target_symbols.symbols_for_rom("JK08A"),
+    )
     for statement in parsed_unit.statements:
         if statement.kind != "instruction":
             continue

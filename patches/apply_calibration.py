@@ -42,10 +42,10 @@ from patches import (  # noqa: E402
     runtime_targets,
 )
 from patches.can_telemetry import can_telemetry  # noqa: E402
+from patches.core import publish  # noqa: E402
 from patches.launch_control import launch_control  # noqa: E402
 from patches.live_tuning import live_tuning  # noqa: E402
 from patches.map_switching import (  # noqa: E402
-    apply_map_switching,
     map_switching_cruise_free,
     map_switching_eeprom,
 )
@@ -88,8 +88,8 @@ def _records(target: runtime_targets.RuntimeTarget, data: bytes) -> dict[str, by
     if target.telemetry_layout is not None:
         telemetry = target.telemetry_layout.configuration
         records["can_telemetry"] = bytes(data[telemetry.start : telemetry.end])
-    if target.rolling_layout is not None:
-        rolling = target.rolling_layout.configuration
+    if target.launch_control_layout is not None:
+        rolling = target.launch_control_layout.configuration
         records["rolling_launch"] = bytes(data[rolling.start : rolling.end])
     if target.map_layout.cruise_free is not None:
         cf = target.map_layout.cruise_free.config
@@ -208,7 +208,7 @@ def _require_fresh_build(
 
 def _require_misfire_calibration(target: runtime_targets.RuntimeTarget, data: bytes) -> None:
     """Refuse a misfire-latch calibration equal to the spark-cut marker."""
-    layout = target.rolling_layout
+    layout = target.launch_control_layout
     if (
         layout is not None
         and layout.hold_actuator
@@ -257,10 +257,10 @@ def _apply_and_recalculate(
     for element in calibration.elements:
         buf[element.address : element.end] = element.data
     efficiency_offsets: frozenset[int] = frozenset()
-    if target.rolling_layout is not None:
+    if target.launch_control_layout is not None:
         # The transferred F table derives the efficiency table.
         try:
-            efficiency_offsets = build_rom.write_efficiency_table(buf, target.rolling_layout)
+            efficiency_offsets = build_rom.write_efficiency_table(buf, target.launch_control_layout)
         except build_rom.BuildError as error:
             raise ApplicationError(str(error)) from error
     data = bytes(rom_checksums.recalculate(buf, target.checksum_layout))
@@ -439,13 +439,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             sha256(calibration_bytes),
             output_path,
         )
-        created = apply_map_switching.publish_artifacts(artifacts, output_path)
+        created = publish.publish_artifacts(artifacts, output_path)
     except (
         OSError,
         UnicodeError,
         ApplicationError,
         calibration_file.CalibrationFileError,
-        apply_map_switching.PatchError,
+        publish.PatchError,
     ) as error:
         parser.error(str(error))
 

@@ -116,15 +116,13 @@ from _verify_map_switching_coverage import (  # noqa: E402
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 from execution_report import stage  # noqa: E402
 
-from patches import runtime_targets  # noqa: E402
-from patches.map_switching import apply_map_switching  # noqa: E402
-from patches.map_switching import map_switching_assembly as assembly_model  # noqa: E402
-from patches.map_switching import map_switching_compose as composer  # noqa: E402
-from patches.map_switching import map_switching_layout as layout_model  # noqa: E402
+from patches import map_switching, runtime_targets  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping, Sequence
     from subprocess import CompletedProcess
+
+    from patches.core import assembly as core_assembly
 
 __all__ = [
     "ADAPTER_COVERAGE_UNITS",
@@ -183,23 +181,20 @@ __all__ = [
     "_source_value",
     "_trace_successor",
     "alias_high_ram",
-    "apply_map_switching",
     "assemble_all_units",
     "assemble_fuel_cut_consumer",
     "assemble_throttle_scalar_consumer",
     "assemble_unit",
-    "assembly_model",
     "build_and_run_dynamic_harness",
     "build_delay_slot_probe",
     "build_dynamic_fixture",
     "build_rom_object",
-    "composer",
     "differentiate_map_copies",
     "install_stock_return_stubs",
     "install_throttle_cluster_fixture",
     "install_warm_reinit_fixture",
-    "layout_model",
     "main",
+    "map_switching",
     "prepare_throttle_scalar_fixture",
     "preprocess_gnu_source",
     "read_pc_trace",
@@ -232,15 +227,15 @@ EXPECTED_INSTRUCTION_COUNT = 2205
 EXPECTED_CODE_ENTRY_COUNT = 24
 
 
-def _map_coverage_units(layout: layout_model.Layout | None) -> tuple[str, ...]:
+def _map_coverage_units(layout: map_switching.Layout | None) -> tuple[str, ...]:
     return _coverage.map_coverage_units(layout, pc_coverage_units=PC_COVERAGE_UNITS)
 
 
 def require_map_fixture_bindings(
     fixture: bytes | bytearray,
     composed_image: bytes | bytearray,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
-    layout: layout_model.Layout | None,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
+    layout: map_switching.Layout | None,
 ) -> None:
     _coverage.require_map_fixture_bindings(
         fixture,
@@ -254,12 +249,12 @@ def require_map_fixture_bindings(
 def require_payload_coverage(  # noqa: PLR0913
     records: Sequence[tuple[int, int, int]],
     fixture: bytes | bytearray,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     invoke_words: Mapping[int, int],
     *,
     composed_image: bytes | bytearray,
     throttle_cluster: bool = False,
-    adapter_layout: layout_model.Layout | None = None,
+    adapter_layout: map_switching.Layout | None = None,
 ) -> dict[str, int]:
     return _coverage.require_payload_coverage(
         records,
@@ -276,11 +271,11 @@ def require_payload_coverage(  # noqa: PLR0913
 
 
 def require_composition(
-    layout: layout_model.Layout,
+    layout: map_switching.Layout,
     blobs: Mapping[str, bytes],
-) -> composer.Composition:
+) -> map_switching.Composition:
     """Build and lock the complete non-flashable verification composition."""
-    result = composer.compose(layout=layout, blobs=blobs)
+    result = map_switching.compose(layout=layout, blobs=blobs)
     expected = (
         EXPECTED_COMPOSITION_SHA256,
         EXPECTED_COMPOSITION_CHANGED_BYTES,
@@ -303,9 +298,9 @@ def require_composition(
 
 
 def build_dynamic_fixture(
-    composition: composer.Composition,
-    layout: layout_model.Layout,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    composition: map_switching.Composition,
+    layout: map_switching.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     *,
     throttle_reconstruction: bytes | bytearray | None = None,
 ) -> tuple[bytes, int, int, int]:
@@ -354,9 +349,9 @@ def build_and_run_dynamic_harness(
     fixture: bytes,
     build_dir: Path,
     *,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     composed_image: bytes,
-    layout: layout_model.Layout,
+    layout: map_switching.Layout,
 ) -> str:
     """Execute all map-switching behavior cases in the GNU simulator."""
     require_map_fixture_bindings(fixture, composed_image, parsed_by_unit, layout)
@@ -589,10 +584,10 @@ def _run_native_fixture_and_harness(
     build_dir: Path, *, verbose: bool
 ) -> _harness.NativeFixtureSummary:
     with stage("reconstruction_fixture"):
-        layout = layout_model.load_layout()
-        parsed_by_unit = assembly_model.validate_assembly_sources(layout)
+        layout = map_switching.load_layout()
+        parsed_by_unit = map_switching.validate_assembly_sources(layout)
         blobs = assemble_all_units(layout, parsed_by_unit, build_dir, verbose=verbose)
-        audit = assembly_model.validate_instruction_semantics(layout, parsed_by_unit, blobs)
+        audit = map_switching.validate_instruction_semantics(layout, parsed_by_unit, blobs)
         composition = require_composition(layout, blobs)
         verify_fuel_cut_consumer_binding(layout, composition, build_dir)
         verify_throttle_scalar_consumer_binding(layout, composition, build_dir)

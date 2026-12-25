@@ -23,7 +23,7 @@ import argparse
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, TypeVar
 
 ROOT = Path(__file__).resolve().parents[1]
 for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
@@ -32,7 +32,16 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
 
 from romcore import rom_checksums  # noqa: E402
 
-from patches import calibration_file, runtime_targets  # noqa: E402
+from patches import (  # noqa: E402
+    calibration_file,
+    can_telemetry,
+    launch_control,
+    live_tuning,
+    map_switching,
+    registry,
+    rotational_idle,
+    runtime_targets,
+)
 from patches._build_rom_profile import (  # noqa: E402
     load_profile,
     parse_profile,
@@ -92,15 +101,7 @@ from patches._build_rom_workflows import (  # noqa: E402
     write_artifacts,
     write_refresh_artifacts,
 )
-from patches.can_telemetry import apply_can_telemetry, can_telemetry, can_telemetry_profile  # noqa: E402
-from patches.launch_control import apply_launch_control  # noqa: E402
-from patches.live_tuning import apply_live_tuning, live_tuning  # noqa: E402
-from patches.map_switching import (  # noqa: E402
-    apply_map_switching,
-    map_switching_cruise_free,
-    map_switching_eeprom,
-)
-from patches.rotational_idle import apply_rotational_idle, rotational_idle  # noqa: E402
+from patches.core import publish  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -139,11 +140,6 @@ __all__ = [
     "Profile",
     "RefreshError",
     "SeriesContext",
-    "apply_can_telemetry",
-    "apply_launch_control",
-    "apply_live_tuning",
-    "apply_map_switching",
-    "apply_rotational_idle",
     "artifact_contents",
     "build_image",
     "build_superseded_image",
@@ -157,7 +153,9 @@ __all__ = [
     "md5",
     "parse_profile",
     "profile_text",
+    "publish",
     "refresh_launch_control",
+    "registry",
     "select_rom",
     "sha256",
     "upgrade_image",
@@ -173,10 +171,10 @@ class _StageOutputs:
     telemetry_stage: bytes
     rotational_idle_stage: bytes
     final_data: bytes
-    launch_result: apply_launch_control.PatchResult | None
-    telemetry_result: apply_can_telemetry.PatchResult | None
-    ri_result: apply_rotational_idle.PatchResult | None
-    lt_result: apply_live_tuning.PatchResult | None
+    launch_result: launch_control.PatchResult | None
+    telemetry_result: can_telemetry.PatchResult | None
+    ri_result: rotational_idle.PatchResult | None
+    lt_result: live_tuning.PatchResult | None
     efficiency_bytes: bytes
     cruise_free_bytes: bytes
     eeprom_bytes: bytes
@@ -202,9 +200,9 @@ def _validate_profile(
         or not profile.telemetry.is_valid()
     ):
         raise BuildError("profile CAN telemetry configuration is invalid")
-    if target.rolling_layout is not None and not profile.calibration.is_valid():
-        raise BuildError("Rolling Launch calibration is invalid")
-    if target.rolling_layout is None and (
+    if target.launch_control_layout is not None and not profile.calibration.is_valid():
+        raise BuildError("Launch Control calibration is invalid")
+    if target.launch_control_layout is None and (
         profile.calibration.stationary_enable_mask != 0
         or profile.calibration.rolling_enable_mask != 0
     ):
@@ -241,29 +239,26 @@ def _validate_profile_extensions(
     target: runtime_targets.RuntimeTarget,
 ) -> None:
     if (
-        not isinstance(profile.map_switching, map_switching_cruise_free.CruiseFreeConfig)
+        not isinstance(profile.map_switching, map_switching.CruiseFreeConfig)
         or not profile.map_switching.is_valid()
     ):
         raise BuildError("profile map_switching configuration is invalid")
     if (
         not isinstance(
             profile.map_switching_eeprom,
-            map_switching_eeprom.EepromPersistenceConfig,
+            map_switching.EepromPersistenceConfig,
         )
         or not profile.map_switching_eeprom.is_valid()
     ):
         raise BuildError("profile map_switching EEPROM persistence configuration is invalid")
     map_layout = target.map_layout
-    if (
-        map_layout.cruise_free is None
-        and profile.map_switching != map_switching_cruise_free.CruiseFreeConfig()
-    ):
+    if map_layout.cruise_free is None and profile.map_switching != map_switching.CruiseFreeConfig():
         raise BuildError(
             f"{selected_rom}: cruise-free map switching settings are not supported on this ROM"
         )
     if (
         map_layout.eeprom_persistence is None
-        and profile.map_switching_eeprom != map_switching_eeprom.EepromPersistenceConfig()
+        and profile.map_switching_eeprom != map_switching.EepromPersistenceConfig()
     ):
         raise BuildError(
             f"{selected_rom}: EEPROM persistence settings are not supported on this ROM"
@@ -281,6 +276,15 @@ def _validate_profile_extensions(
     _validate_live_tuning_profile(profile, selected_rom, target)
 
 
+_StageT = TypeVar("_StageT")
+
+
+def _expect_stage_result(result: object, expected: type[_StageT], key: str) -> _StageT:
+    if not isinstance(result, expected):
+        raise BuildError(f"unexpected {key} stage result: {type(result).__name__}")
+    return result
+
+
 def _compose_stages(
     source: bytes,
     target: runtime_targets.RuntimeTarget,
@@ -290,7 +294,7 @@ def _compose_stages(
     selected_rom: str,
 ) -> _StageOutputs:
     map_layout = target.map_layout
-    launch_layout = target.rolling_layout
+    launch_layout = target.launch_control_layout
     telemetry_layout = target.telemetry_layout
     ri_layout = target.rotational_idle_layout
     lt_layout = target.live_tuning_layout
@@ -304,107 +308,107 @@ def _compose_stages(
         else None
     )
 
-    map_result = apply_map_switching.patch_image(
-        source,
-        layout=map_layout,
-        blobs=target.map_payloads,
-        source_name=f"{source_name} {selected_rom}",
-        stock_image=target.stock_image,
-        checksum_layout=checksum_layout,
-        cruise_free_config=cruise_free_bytes,
-        eeprom_config=eeprom_bytes,
-    )
-    map_stage = map_result.data
-
-    launch_result = None
+    stage_data = source
+    stage_snapshots: dict[str, bytes] = {}
+    launch_result: launch_control.PatchResult | None = None
+    telemetry_result: can_telemetry.PatchResult | None = None
+    ri_result: rotational_idle.PatchResult | None = None
+    lt_result: live_tuning.PatchResult | None = None
     efficiency_bytes = b""
-    if launch_layout is not None:
-        # A build starts from the stock image, whose F derives E; a
-        # calibration transfer derives E again from the transferred F.
-        efficiency = efficiency_table(source)
-        efficiency_bytes = efficiency.to_bytes()
-        launch_result = apply_launch_control.patch_image(
-            map_stage,
-            calibration=profile.calibration,
-            efficiency=efficiency,
-            map_layout=map_layout,
-            rolling_layout=launch_layout,
-            map_payloads=target.map_payloads,
-            rolling_payloads=target.rolling_payloads,
-            source_name=f"{source_name} complete map stage",
-            expected_source_sha256=sha256(map_stage),
-            checksum_layout=checksum_layout,
-        )
-        rolling_stage = launch_result.data
-    else:
-        rolling_stage = map_stage
 
-    telemetry_result = None
-    if telemetry_layout is not None:
-        telemetry_result = apply_can_telemetry.patch_image(
-            rolling_stage,
-            configuration=profile.telemetry,
-            telemetry_layout=telemetry_layout,
-            telemetry_payloads=target.telemetry_payloads,
-            launch_layout=launch_layout,
-            launch_payloads=target.rolling_payloads,
-            source_name=f"{source_name} complete lower runtime stage",
-            expected_source_sha256=sha256(rolling_stage),
-            checksum_layout=checksum_layout,
-            require_rolling_endpoint=launch_layout is not None,
-        )
-        telemetry_stage = telemetry_result.data
-    else:
-        telemetry_stage = rolling_stage
-
-    ri_result = None
-    if ri_layout is not None:
-        ri_result = apply_rotational_idle.patch_image(
-            telemetry_stage,
-            calibration=profile.rotational_idle,
-            ri_layout=ri_layout,
-            ri_payloads=target.rotational_idle_payloads,
-            telemetry_layout=telemetry_layout,
-            telemetry_payloads=target.telemetry_payloads,
-            source_name=f"{source_name} complete CAN telemetry stage",
-            expected_source_sha256=sha256(telemetry_stage),
-            checksum_layout=checksum_layout,
-        )
-        rotational_idle_stage = ri_result.data
-    else:
-        rotational_idle_stage = telemetry_stage
-
-    lt_result = None
-    if lt_layout is not None:
-        lt_result = apply_live_tuning.patch_image(
-            rotational_idle_stage,
-            configuration=profile.live_tuning,
-            layout=lt_layout,
-            blobs=target.live_tuning_payloads,
-            telemetry_layout=telemetry_layout,
-            telemetry_payloads=target.telemetry_payloads,
-            ri_layout=ri_layout,
-            ri_payloads=target.rotational_idle_payloads,
-            map_layout=map_layout,
-            map_payloads=target.map_payloads,
-            source_name=(
-                f"{source_name} complete Map Switching stage"
-                if lt_layout.standalone_can
-                else f"{source_name} complete Rotational Idle stage"
-            ),
-            expected_source_sha256=sha256(rotational_idle_stage),
-            checksum_layout=checksum_layout,
-        )
-        final_data = lt_result.data
-    else:
-        final_data = rotational_idle_stage
+    for desc in registry.FEATURES:
+        layout = target.layout_for(desc.key)
+        if layout is None:
+            stage_snapshots[desc.key] = stage_data
+            continue
+        if desc.key == "map_switching":
+            res = desc.patch_image(
+                stage_data,
+                layout=map_layout,
+                blobs=target.map_payloads,
+                source_name=f"{source_name} {selected_rom}",
+                stock_image=target.stock_image,
+                checksum_layout=checksum_layout,
+                cruise_free_config=cruise_free_bytes,
+                eeprom_config=eeprom_bytes,
+            )
+        elif desc.key == "launch_control":
+            # A build starts from the stock image, whose F derives E; a
+            # calibration transfer derives E again from the transferred F.
+            efficiency = efficiency_table(source)
+            efficiency_bytes = efficiency.to_bytes()
+            res = desc.patch_image(
+                stage_data,
+                calibration=profile.calibration,
+                efficiency=efficiency,
+                map_layout=map_layout,
+                launch_layout=launch_layout,
+                map_payloads=target.map_payloads,
+                launch_payloads=target.launch_control_payloads,
+                source_name=f"{source_name} complete map stage",
+                expected_source_sha256=sha256(stage_data),
+                checksum_layout=checksum_layout,
+            )
+            launch_result = _expect_stage_result(res, launch_control.PatchResult, desc.key)
+        elif desc.key == "can_telemetry":
+            res = desc.patch_image(
+                stage_data,
+                configuration=profile.telemetry,
+                telemetry_layout=telemetry_layout,
+                telemetry_payloads=target.telemetry_payloads,
+                launch_layout=launch_layout,
+                launch_payloads=target.launch_control_payloads,
+                source_name=f"{source_name} complete lower runtime stage",
+                expected_source_sha256=sha256(stage_data),
+                checksum_layout=checksum_layout,
+                require_launch_endpoint=launch_layout is not None,
+            )
+            telemetry_result = _expect_stage_result(res, can_telemetry.PatchResult, desc.key)
+        elif desc.key == "rotational_idle":
+            res = desc.patch_image(
+                stage_data,
+                calibration=profile.rotational_idle,
+                ri_layout=ri_layout,
+                ri_payloads=target.rotational_idle_payloads,
+                telemetry_layout=telemetry_layout,
+                telemetry_payloads=target.telemetry_payloads,
+                source_name=f"{source_name} complete CAN telemetry stage",
+                expected_source_sha256=sha256(stage_data),
+                checksum_layout=checksum_layout,
+            )
+            ri_result = _expect_stage_result(res, rotational_idle.PatchResult, desc.key)
+        elif desc.key == "live_tuning":
+            res = desc.patch_image(
+                stage_data,
+                configuration=profile.live_tuning,
+                layout=lt_layout,
+                blobs=target.live_tuning_payloads,
+                telemetry_layout=telemetry_layout,
+                telemetry_payloads=target.telemetry_payloads,
+                ri_layout=ri_layout,
+                ri_payloads=target.rotational_idle_payloads,
+                map_layout=map_layout,
+                map_payloads=target.map_payloads,
+                source_name=(
+                    f"{source_name} complete Map Switching stage"
+                    if lt_layout is not None and lt_layout.standalone_can
+                    else f"{source_name} complete Rotational Idle stage"
+                ),
+                expected_source_sha256=sha256(stage_data),
+                checksum_layout=checksum_layout,
+            )
+            lt_result = _expect_stage_result(res, live_tuning.PatchResult, desc.key)
+        else:
+            raise BuildError(f"unsupported build stage feature {desc.key!r}")
+        stage_data = res.data
+        stage_snapshots[desc.key] = stage_data
 
     return _StageOutputs(
-        map_stage=map_stage,
-        rolling_stage=rolling_stage,
-        telemetry_stage=telemetry_stage,
-        rotational_idle_stage=rotational_idle_stage,
-        final_data=final_data,
+        map_stage=stage_snapshots["map_switching"],
+        rolling_stage=stage_snapshots["launch_control"],
+        telemetry_stage=stage_snapshots["can_telemetry"],
+        rotational_idle_stage=stage_snapshots["rotational_idle"],
+        final_data=stage_data,
         launch_result=launch_result,
         telemetry_result=telemetry_result,
         ri_result=ri_result,
@@ -437,7 +441,7 @@ def build_image(
     try:
         component_offsets = _component_offsets(
             target.map_layout,
-            target.rolling_layout,
+            target.launch_control_layout,
             target.telemetry_layout,
             target.checksum_layout,
             ri_layout=target.rotational_idle_layout,
@@ -460,11 +464,7 @@ def build_image(
         ValueError,
         rom_checksums.ChecksumError,
         runtime_targets.RuntimeTargetError,
-        apply_map_switching.PatchError,
-        apply_launch_control.PatchError,
-        apply_can_telemetry.PatchError,
-        apply_rotational_idle.PatchError,
-        apply_live_tuning.PatchError,
+        publish.PatchError,
     ) as error:
         if isinstance(error, BuildError):
             raise
@@ -618,7 +618,7 @@ def _print_build_summary(result: BuildResult, input_path: Path) -> None:
     print(
         f"can_telemetry_enabled={str(telemetry.enabled).lower()} "
         f"can_id={telemetry.can_id:#05x} "
-        f"schema_crc16={can_telemetry_profile.load_manifest().schema_crc16:#06x} "
+        f"schema_crc16={can_telemetry.load_manifest().schema_crc16:#06x} "
         f"tick_divisor={telemetry.tick_divisor} "
         f"configuration={result.telemetry_configuration.hex()} "
         f"mailbox_record={result.telemetry_mailbox_record.hex()}"
@@ -690,7 +690,7 @@ def _run_refresh_mode(parser: argparse.ArgumentParser, args: argparse.Namespace)
         OSError,
         RefreshError,
         calibration_file.CalibrationFileError,
-        apply_map_switching.PatchError,
+        publish.PatchError,
     ) as error:
         parser.error(str(error))
     print(f"status=PASS rom={report.rom} output={output} sha256={digest} hardware_status=UNTESTED")

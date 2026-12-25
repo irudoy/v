@@ -108,7 +108,7 @@ def declare(b: Builder, root: Path) -> None:
     b.stash[STASH_KEY] = facts
     targets: TargetsMap = defaultdict(dict)
     layout_targets: _LayoutTargetsMap = {}
-    layouts.declare_words(b, facts.words, layout_targets, facts.canonical_map_keys)
+    layouts.declare_words(b, facts.words, layout_targets, facts.canonical_map_keys, root)
     _declare_dids(b, facts, layout_targets)
     for target_key, subtables in layout_targets.items():
         for table_name, table_entries in subtables.items():

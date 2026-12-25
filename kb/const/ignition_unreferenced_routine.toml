@@ -9,7 +9,7 @@ lookup literals are not established by the named image-scanning test."""
 [[symbol.evidence]]
 kind = "test"
 supports = "identity"
-path = "patches/tests/test_rom_address_profiles.py"
+path = "patches/tests/core/test_rom_address_profiles.py"
 key = "test_1me3b_unreferenced_ignition_routine_is_bound_to_the_image"
 note = """
 Stock-image scan for region 000791a4..000797cb rejects aligned inbound \

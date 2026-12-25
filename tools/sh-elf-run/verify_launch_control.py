@@ -32,12 +32,9 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
 import verify_map_switching as base_verifier  # noqa: E402
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches.launch_control import launch_control as lc_model  # noqa: E402
-from patches.launch_control import launch_control_assembly as lc_asm  # noqa: E402
-from patches.launch_control import launch_control_layout as lc_layout  # noqa: E402
-from patches.map_switching import map_switching_assembly as ms_asm  # noqa: E402
-from patches.map_switching import map_switching_compose as ms_compose  # noqa: E402
-from patches.map_switching import map_switching_layout as ms_layout  # noqa: E402
+from patches import launch_control as lc_model  # noqa: E402
+from patches import map_switching as ms_model  # noqa: E402
+from patches.core import assembly as core_assembly  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -52,8 +49,8 @@ FEEDBACK_SERIALIZER_STUB = bytes.fromhex("d103e0b52100000b00090009000901003ada")
 
 def install_stock_return_stubs(
     fixture: bytearray,
-    base_layout: ms_layout.Layout,
-    launch_layout: lc_layout.Layout,
+    base_layout: ms_model.Layout,
+    launch_layout: lc_model.Layout,
 ) -> int:
     """Stub external stock callees of the Launch Control layer for downstream verifiers."""
     base_hooks = {hook.key: hook for hook in base_layout.hooks}
@@ -99,7 +96,7 @@ def _assemble_stub(addr: int, asm_text: str, build_dir: Path, name: str) -> byte
     return raw.read_bytes()[pad:]
 
 
-def _install_stubs(fixture: bytearray, build_dir: Path, ms_l: ms_layout.Layout) -> int:
+def _install_stubs(fixture: bytearray, build_dir: Path, ms_l: ms_model.Layout) -> int:
     """Install documented simulator-only stock/Map-Switching stubs.
 
     Note: stock unsigned divider 0x00021CE0 and MSCF v2 helpers (0x000D6AE8,
@@ -237,24 +234,24 @@ def _test_calibration() -> lc_model.Calibration:
 
 @dataclass(frozen=True)
 class _LaunchCoverageModel:
-    insn_by_pc: dict[int, tuple[str, ms_asm.SourceStatement]]
+    insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]]
     branches: dict[int, tuple[str, bool, int, int]]
     slots_req: set[int]
 
 
 def _compose_launch_rom(
-    layout: lc_layout.Layout,
-    parsed: dict[str, ms_asm.ParsedSource],
-    ms_l: ms_layout.Layout,
-    ms_parsed: dict[str, ms_asm.ParsedSource],
+    layout: lc_model.Layout,
+    parsed: dict[str, core_assembly.ParsedSource],
+    ms_l: ms_model.Layout,
+    ms_parsed: dict[str, core_assembly.ParsedSource],
     build_dir: Path,
 ) -> bytes:
-    tracked = lc_asm.load_payloads(layout)
+    tracked = lc_model.load_payloads(layout)
     ms_blobs = {
         unit.key: base_verifier.assemble_unit(unit, ms_parsed[unit.key], build_dir)
         for unit in ms_l.assembly_units
     }
-    base_comp = ms_compose.compose(layout=ms_l, blobs=ms_blobs)
+    base_comp = ms_model.compose(layout=ms_l, blobs=ms_blobs)
     assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = base_verifier.assemble_unit(unit, parsed[unit.key], build_dir)
@@ -277,7 +274,7 @@ def _compose_launch_rom(
     return bytes(rom_bytes)
 
 
-def _trace_ranges_for_units(layout: lc_layout.Layout) -> str:
+def _trace_ranges_for_units(layout: lc_model.Layout) -> str:
     merged: list[list[int]] = []
     for span in sorted((u.span for u in layout.assembly_units), key=lambda s: s.start):
         if merged and merged[-1][1] == span.start:
@@ -294,7 +291,7 @@ def _trace_ranges_for_units(layout: lc_layout.Layout) -> str:
 
 def _build_and_run_launch_harness(
     fixture: bytearray,
-    layout: lc_layout.Layout,
+    layout: lc_model.Layout,
     build_dir: Path,
     *,
     verbose: bool,
@@ -390,12 +387,12 @@ def _build_and_run_launch_harness(
 
 
 def _collect_coverage_model(
-    layout: lc_layout.Layout,
-    parsed: dict[str, ms_asm.ParsedSource],
+    layout: lc_model.Layout,
+    parsed: dict[str, core_assembly.ParsedSource],
     expected_rom: bytes,
 ) -> _LaunchCoverageModel:
     cond_fall = {"bt": 2, "bf": 2, "bt/s": 4, "bf/s": 4}
-    insn_by_pc: dict[int, tuple[str, ms_asm.SourceStatement]] = {}
+    insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]] = {}
     branches: dict[int, tuple[str, bool, int, int]] = {}
     slots_req: set[int] = set()
     for unit in layout.assembly_units:
@@ -405,19 +402,19 @@ def _collect_coverage_model(
                 continue
             pc = st.address
             insn_by_pc[pc] = (unit.key, st)
-            mnem = ms_asm._mnemonic(st)  # noqa: SLF001
-            if mnem in ms_asm.DELAYED_CONTROL_MNEMONICS:
+            mnem = core_assembly.mnemonic(st)
+            if mnem in core_assembly.DELAYED_CONTROL_MNEMONICS:
                 slots_req.add(pc + 2)
             if mnem in cond_fall:
                 word = int.from_bytes(expected_rom[pc : pc + 2], "big")
-                target = ms_asm._validate_direct_branch_encoding(pu, st, word)  # noqa: SLF001
+                target = core_assembly.validate_direct_branch_encoding(pu, st, word)
                 branches[pc] = (unit.key, mnem.endswith("/s"), target, pc + cond_fall[mnem])
     return _LaunchCoverageModel(insn_by_pc, branches, slots_req)
 
 
 def _walk_launch_trace(
     trace_records: list[tuple[int, int, int]],
-    layout: lc_layout.Layout,
+    layout: lc_model.Layout,
     model: _LaunchCoverageModel,
     expected_rom: bytes,
 ) -> tuple[set[int], set[int], set[tuple[int, int]]]:
@@ -452,7 +449,7 @@ def _walk_launch_trace(
 
 
 def _print_verbose_coverage(
-    layout: lc_layout.Layout,
+    layout: lc_model.Layout,
     model: _LaunchCoverageModel,
     executed_pcs: set[int],
     branch_outcomes: set[tuple[int, int]],
@@ -498,8 +495,8 @@ def _print_verbose_coverage(
 
 def _verify_launch_trace(
     trace_path: Path,
-    layout: lc_layout.Layout,
-    parsed: dict[str, ms_asm.ParsedSource],
+    layout: lc_model.Layout,
+    parsed: dict[str, core_assembly.ParsedSource],
     expected_rom: bytes,
     *,
     verbose: bool,
@@ -543,10 +540,10 @@ def _verify_launch_trace(
 def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, object]:
     if check_toolchain:
         base_verifier.require_toolchain_version()
-    layout = lc_layout.load_layout()
-    parsed = lc_asm.validate_assembly_sources(layout)
-    ms_l = ms_layout.load_layout()
-    ms_parsed = ms_asm.validate_assembly_sources(ms_l)
+    layout = lc_model.load_layout()
+    parsed = lc_model.validate_assembly_sources(layout)
+    ms_l = ms_model.load_layout()
+    ms_parsed = ms_model.validate_assembly_sources(ms_l)
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-lc-") as tmp:
         build_dir = Path(tmp)
         expected_rom = _compose_launch_rom(layout, parsed, ms_l, ms_parsed, build_dir)

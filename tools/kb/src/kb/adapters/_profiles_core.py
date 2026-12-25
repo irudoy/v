@@ -24,13 +24,13 @@ PROFILES = Path("patches/rom-address-profiles.toml")
 PATCHES = Path("patches")
 CORRESPONDENCE = "*-runtime-correspondence.csv"
 CANONICAL = "7mfk"
-FEATURES = layouts.FEATURES
 RUNTIME = "runtime"
 HOOK_TABLES = {
     "map_hooks": "map_switching",
     "rolling_hooks": "rolling_launch",
     "can_hooks": "can_telemetry",
 }
+FEATURES = tuple(HOOK_TABLES.values())
 PROFILE_HOOKS = {feature: table for table, feature in HOOK_TABLES.items()}
 SYMBOL_TABLES = ("map_families", "map_symbols", "rolling_symbols", "can_symbols")
 # The symbol table of the key table `symbols` of the `7mfk` target of each
@@ -277,6 +277,12 @@ class Profiles:
     def __init__(self, b: Builder, root: Path) -> None:
         self.root: Path = root
         self.overlay: dict[Path, str | None] = b.overlay
+        registered = layouts.profile_features(root)
+        if registered != FEATURES:
+            raise ValueError(
+                f"{layouts.REGISTRY}: kb_profile features {registered!r} "
+                f"disagree with profile schema {FEATURES!r}"
+            )
         # {feature: {key: value}} of the `7mfk` targets.
         self.canonical: dict[str, dict[str, int]] = {
             feature: targets.canonical_symbols(feature, root, b.overlay)
@@ -303,10 +309,10 @@ class Profiles:
         self.canonical_map_keys: set[str] = layouts.canonical_keys(self.layouts_doc)
         # The `7mfk` words, which the layouts state.
         self.canonical_words: set[int] = {
-            hook.address for hook in layouts.canonical_hooks(self.layouts_doc)
+            hook.address for hook in layouts.canonical_hooks(self.layouts_doc, root)
         }
         self.hooks: list[Hook] = self._hooks()
-        self.words: dict[tuple[str, int], list[Hook]] = layouts.words(self.hooks)
+        self.words: dict[tuple[str, int], list[Hook]] = layouts.words(self.hooks, root)
         # The hook words of every layout, which the canonical layouts state on
         # `7mfk` and the address profiles elsewhere.
         self.all_words: frozenset[tuple[str, int]] = frozenset(

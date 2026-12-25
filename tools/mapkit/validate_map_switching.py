@@ -13,18 +13,17 @@ if str(ROOT) not in sys.path:
 from romcore import rom as romkit  # noqa: E402
 from romcore import rom_checksums, rom_defs_pack  # noqa: E402
 
-from patches.launch_control import launch_control_layout  # noqa: E402
-from patches.map_switching import map_switching_layout  # noqa: E402
+from patches import launch_control, map_switching  # noqa: E402
 from tools.mapkit import build_rom_defs, definition_model  # noqa: E402
 from tools.mapkit import launch_control as launch_projection  # noqa: E402
 from tools.mapkit import rotational_idle as ri_projection  # noqa: E402
 
 
 def _validate_materialized_slots(
-    layout: map_switching_layout.Layout,
+    layout: map_switching.Layout,
     image: romkit.Image,
 ) -> None:
-    materialized = map_switching_layout.materialize_calibration_copies(layout, image)
+    materialized = map_switching.materialize_calibration_copies(layout, image)
     for family in layout.families:
         source = materialized[
             family.canonical_address : family.canonical_address + family.byte_length
@@ -35,7 +34,7 @@ def _validate_materialized_slots(
 
 
 def _validate_map_switching_tables(
-    layout: map_switching_layout.Layout,
+    layout: map_switching.Layout,
     projection: definition_model.AppliedDefinitionProjections,
     rom_json: dict[str, Any],
     json_by_name: dict[str, dict[str, Any]],
@@ -96,7 +95,7 @@ def _validate_launch_control(
     launch: launch_projection.DefinitionProjection,
     json_by_name: dict[str, dict[str, Any]],
 ) -> None:
-    configuration = launch_control_layout.load_layout().configuration.start
+    configuration = launch_control.load_layout().configuration.start
     expected_controls = _validate_launch_addresses(launch, configuration)
     if launch.masked_view_count != 0:
         raise ValueError("Launch Control still exposes masked table views")
@@ -157,8 +156,8 @@ def _validate_tracked_pack(rom: str, rom_json: dict[str, Any]) -> None:
 
 
 def validate() -> dict[str, int]:
-    layout = map_switching_layout.load_layout()
-    image = map_switching_layout.validate_image(layout)
+    layout = map_switching.load_layout()
+    image = map_switching.validate_image(layout)
     model = definition_model.build_target_model(layout.rom)
     projection = model.definition_projection
     if projection is None or projection.map_switching is None:

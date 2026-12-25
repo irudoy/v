@@ -5,7 +5,6 @@ for JK08A Launch Control (LCCF v1).
 from __future__ import annotations
 
 import sys
-import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -17,9 +16,10 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+from patches import map_switching, target_symbols  # noqa: E402
+from patches.core import assembly as common  # noqa: E402
+from patches.core import layout as core_layout  # noqa: E402
 from patches.launch_control import launch_control_layout as layout_model  # noqa: E402
-from patches.map_switching import map_switching_assembly as common  # noqa: E402
-from patches.map_switching import map_switching_layout as base_layout_model  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("launch-control-payloads.toml")
 ALLOWED_MNEMONICS = common.SH7058S_SH2E_MNEMONICS | {"bsr"}
@@ -77,51 +77,33 @@ def load_payloads(
     layout: layout_model.Layout | None = None, path: Path | str = DEFAULT_PAYLOADS
 ) -> dict[str, bytes]:
     layout = layout or layout_model.load_layout()
-    path = Path(path)
-    with path.open("rb") as source:
-        document = tomllib.load(source)
-    if set(document) != {"schema_version", "units"} or document["schema_version"] != 1:
-        raise ValueError(f"{path}: unsupported schema_version or keys")
-    units_raw = document["units"]
-    expected = set(layout.assembly_unit_by_key)
-    if not isinstance(units_raw, dict) or set(units_raw) != expected:
-        raise ValueError(f"{path}: payload unit set differs from layout")
-    return {
-        unit.key: layout_model.validate_assembled_blob(
-            unit, bytes.fromhex("".join(units_raw[unit.key].split()))
-        )
-        for unit in layout.assembly_units
-    }
+    return core_layout.load_toml_payloads(layout, path)
 
 
 def render_payloads(layout: layout_model.Layout, blobs: Mapping[str, bytes]) -> str:
-    expected = set(layout.assembly_unit_by_key)
-    if set(blobs) != expected:
-        raise ValueError("payload unit set differs from layout")
-    lines = [
-        "# SHA-locked GNU SH-2E payloads for exact JK08A Launch Control (LCCF v1).",
-        "# Each value covers the complete assembly-unit span, including 0xFF fill.",
-        "",
-        "schema_version = 1",
-        "",
-        "[units]",
-    ]
-    for unit in layout.assembly_units:
-        blob = layout_model.validate_assembled_blob(unit, blobs[unit.key])
-        encoded = blob.hex()
-        lines.append(f'{unit.key} = """')
-        lines.extend(encoded[i : i + 64] for i in range(0, len(encoded), 64))
-        lines.append('"""')
-    return "\n".join(lines) + "\n"
+    return core_layout.render_toml_payloads(
+        layout,
+        blobs,
+        header_lines=(
+            "# SHA-locked GNU SH-2E payloads for exact JK08A Launch Control (LCCF v1).",
+            "# Each value covers the complete assembly-unit span, including 0xFF fill.",
+            "",
+        ),
+    )
 
 
 def _validate_unit_source(
-    unit: base_layout_model.AssemblyUnit,
+    unit: core_layout.AssemblyUnit,
     layout: layout_model.Layout,
     patches_dir: Path,
 ) -> common.ParsedSource:
-    path = patches_dir / unit.source
-    pu = common.parse_source(path, unit.span.start, unit.span.end)
+    path = core_layout.resolve_unit_source(patches_dir, unit)
+    pu = common.parse_source(
+        path,
+        unit.span.start,
+        unit.span.end,
+        symbols=target_symbols.symbols_for_rom("JK08A"),
+    )
     for st in pu.statements:
         if st.kind == "instruction":
             mn = st.text.split()[0].lower()
@@ -162,9 +144,7 @@ def _validate_literal_links(parsed: dict[str, common.ParsedSource]) -> None:
             )
 
     # Verify every cross-layer literal against Map Switching layout entries.
-    ms_regions = {
-        region.key: region.entry for region in base_layout_model.load_layout().code_regions
-    }
+    ms_regions = {region.key: region.entry for region in map_switching.load_layout().code_regions}
     for src_unit, lit_label, ms_region_key in EXTERNAL_MAP_SWITCHING_ENTRIES:
         src_pu = parsed[src_unit]
         lit_addr = src_pu.labels[lit_label]

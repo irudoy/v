@@ -14,7 +14,7 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
-from patches.map_switching.map_switching_layout import Family, Layout, load_layout
+from patches.map_switching import Family, Layout, load_layout
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ def _resolve_layout(layout: Layout | None) -> Layout:
         return layout
     loaded = load_layout()
     if not isinstance(loaded, Layout):
-        raise TypeError("map_switching_layout.load_layout() did not return a Layout")
+        raise TypeError("patches.map_switching.load_layout() did not return a Layout")
     return loaded
 
 

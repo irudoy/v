@@ -73,21 +73,21 @@ FIRMWARE_PATHS = (
 # Patch tests of the builder, calibration transfer, checksums, runtime
 # targets, and CAN telemetry; `--rom` deselects the cases of other ROMs.
 TESTS = (
-    "patches/tests/test_apply_calibration.py",
-    "patches/tests/test_build_rom.py",
-    "patches/tests/test_calibration_ranges.py",
-    "patches/tests/test_can_telemetry.py",
-    "patches/tests/test_extract_calibration.py",
-    "patches/tests/test_extract_runtime_states.py",
-    "patches/tests/test_live_tuning.py",
-    "patches/tests/test_live_tuning_1me3b.py",
-    "patches/tests/test_live_tuning_protocol.py",
-    "patches/tests/test_rom_checksums.py",
-    "patches/tests/test_rotational_idle.py",
-    "patches/tests/test_runtime_endpoints.py",
-    "patches/tests/test_runtime_targets.py",
-    "patches/tests/test_launch_control.py",
-    "patches/tests/test_telemetry_can_ids.py",
+    "patches/tests/core/test_apply_calibration.py",
+    "patches/tests/core/test_build_rom.py",
+    "patches/tests/core/test_calibration_ranges.py",
+    "patches/tests/can_telemetry/test_can_telemetry.py",
+    "patches/tests/core/test_extract_calibration.py",
+    "patches/tests/core/test_extract_runtime_states.py",
+    "patches/tests/live_tuning/test_live_tuning.py",
+    "patches/tests/live_tuning/test_live_tuning_1me3b.py",
+    "patches/tests/live_tuning/test_live_tuning_protocol.py",
+    "patches/tests/core/test_rom_checksums.py",
+    "patches/tests/rotational_idle/test_rotational_idle.py",
+    "patches/tests/core/test_runtime_endpoints.py",
+    "patches/tests/core/test_runtime_targets.py",
+    "patches/tests/launch_control/test_launch_control.py",
+    "patches/tests/can_telemetry/test_telemetry_can_ids.py",
 )
 
 
@@ -196,7 +196,7 @@ def require_hold_actuator(
     extraction: extract_calibration.Extraction,
 ) -> None:
     """Launch Control LCCF v1 always ships with its active spark-cut actuator."""
-    layout = target.rolling_layout
+    layout = target.launch_control_layout
     calibration = extraction.rolling
     if layout is None or layout.hold_actuator or calibration is None:
         return
@@ -211,7 +211,7 @@ def require_trim_efficiency(
     extraction: extract_calibration.Extraction,
 ) -> None:
     """Refuse an efficiency table that differs from F of the image."""
-    layout = target.rolling_layout
+    layout = target.launch_control_layout
     if extraction.rolling is None or layout is None:
         return
     try:

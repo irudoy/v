@@ -11,13 +11,11 @@ from typing import TYPE_CHECKING, Protocol
 import verify_map_switching as base_verifier
 from _verify_live_tuning_1me3b_asm import VerificationError
 
-from patches.live_tuning import live_tuning_assembly
+from patches.core import assembly as core_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
-
-    from patches.map_switching import map_switching_assembly
 
 
 class _HasText(Protocol):
@@ -101,7 +99,7 @@ def _elf_symbol_address(elf_path: Path, symbol: str) -> int:
 
 
 def _find_statement_pc(
-    parsed_unit: map_switching_assembly.ParsedSource,
+    parsed_unit: core_assembly.ParsedSource,
     start_label: str,
     insn_text: str,
 ) -> int:
@@ -169,18 +167,17 @@ def _verify_branch_outcomes(
 
 
 def _expected_post_unmask_pc(
-    parsed_unit: map_switching_assembly.ParsedSource,
+    parsed_unit: core_assembly.ParsedSource,
     unmask_pc: int,
 ) -> int:
     """Derive exact SH7059 Section 6.6 post-unmask IRQ acceptance PC."""
-    common = live_tuning_assembly.common
     next_st = parsed_unit.statement_by_address.get(unmask_pc + 2)
     if next_st is None or next_st.kind != "instruction":
         raise VerificationError(f"missing instruction after SR unmask at {unmask_pc:#010x}")
-    mnemonic = common._mnemonic(next_st)  # noqa: SLF001
+    mnemonic = core_assembly.mnemonic(next_st)
     if mnemonic == "bra":
-        return int(common._source_target(parsed_unit, next_st))  # noqa: SLF001
-    if mnemonic in common.DELAYED_CONTROL_MNEMONICS:
+        return int(core_assembly.source_target(parsed_unit, next_st))
+    if mnemonic in core_assembly.DELAYED_CONTROL_MNEMONICS:
         raise VerificationError(
             f"unsupported delayed transfer {next_st.text!r} after SR unmask at {unmask_pc:#010x}"
         )
@@ -286,7 +283,7 @@ def _verify_irq_report(
 
 def _run_irq_atomicity_passes(
     irq_elf: Path,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     build_dir: Path,
     *,
     verbose: bool = False,

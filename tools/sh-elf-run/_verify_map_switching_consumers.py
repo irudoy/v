@@ -10,15 +10,11 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
-from patches import runtime_targets, target_symbols
-from patches.map_switching import apply_map_switching
-from patches.map_switching import map_switching_assembly as assembly_model
-from patches.map_switching import map_switching_layout as layout_model
+from patches import map_switching, runtime_targets, target_symbols
+from patches.core import assembly as core_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
-
-    from patches.map_switching import map_switching_compose as composer
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL_DIR = Path(__file__).resolve().parent
@@ -157,7 +153,7 @@ def preprocess_gnu_source(source: str) -> str:
     intact for ``sh-elf-as`` to evaluate natively.
     """
     result = []
-    for raw_line in assembly_model.expand_c_includes(source).splitlines():
+    for raw_line in core_assembly.expand_c_includes(source).splitlines():
         line = raw_line.split("//", 1)[0]
         match = re.match(r"^(\s*)\.align\s+(.+?)\s*$", line)
         if match:
@@ -186,7 +182,7 @@ def preprocess_gnu_source(source: str) -> str:
     return "\n".join(result) + "\n"
 
 
-def _source_value(statement: assembly_model.SourceStatement) -> int:
+def _source_value(statement: core_assembly.SourceStatement) -> int:
     values = [item.strip() for item in statement.text.split(",")]
     if len(values) != 1:
         raise VerificationError(f"expected one value at {statement.address:#x}: {statement.text}")
@@ -195,7 +191,7 @@ def _source_value(statement: assembly_model.SourceStatement) -> int:
 
 def assemble_unit(
     unit: _AssemblyUnitLike,
-    parsed: assembly_model.ParsedSource,
+    parsed: core_assembly.ParsedSource,
     build_dir: Path,
     source_text: str | None = None,
     *,
@@ -251,14 +247,14 @@ def assemble_unit(
 
 
 def assemble_all_units(
-    layout: layout_model.Layout,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    layout: map_switching.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     build_dir: Path,
     *,
     verbose: bool = False,
 ) -> dict[str, bytes]:
     """Build all units independently and require tracked payload identity."""
-    tracked = apply_map_switching.load_payloads(layout)
+    tracked = map_switching.load_payloads(layout)
     assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
@@ -336,7 +332,7 @@ def require_throttle_scalar_consumer_bytes(
     stock: bytes | bytearray,
     composed: bytes | bytearray,
     reconstructed: bytes | bytearray,
-    layout: layout_model.Layout,
+    layout: map_switching.Layout,
 ) -> None:
     """Bind the unchanged clamp and the authoritative changed pool word."""
     if len(reconstructed) != THROTTLE_SCALAR_POOL + 4 - THROTTLE_SCALAR_START:
@@ -370,12 +366,12 @@ def prepare_throttle_scalar_fixture(fixture: bytearray) -> None:
 
 
 def verify_throttle_scalar_consumer_binding(
-    layout: layout_model.Layout,
-    composition: composer.Composition,
+    layout: map_switching.Layout,
+    composition: map_switching.Composition,
     build_dir: Path,
 ) -> None:
     require_throttle_scalar_consumer_bytes(
-        layout_model.validate_image(layout).data,
+        map_switching.validate_image(layout).data,
         composition.data,
         assemble_throttle_scalar_consumer(build_dir),
         layout,
@@ -397,7 +393,7 @@ def require_fuel_cut_consumer_bytes(
     stock: bytes | bytearray,
     composed: bytes | bytearray,
     reconstructed: bytes | bytearray,
-    layout: layout_model.Layout,
+    layout: map_switching.Layout,
 ) -> None:
     """Bind every executed consumer instruction and pool to the owned image."""
     if len(reconstructed) != FUEL_CUT_POOLS[-1] + 4 - FUEL_CUT_ORIGIN:
@@ -436,12 +432,12 @@ def relocate_fuel_cut_consumer_literals(fixture: bytearray) -> int:
 
 
 def verify_fuel_cut_consumer_binding(
-    layout: layout_model.Layout,
-    composition: composer.Composition,
+    layout: map_switching.Layout,
+    composition: map_switching.Composition,
     build_dir: Path,
 ) -> None:
     require_fuel_cut_consumer_bytes(
-        layout_model.validate_image(layout).data,
+        map_switching.validate_image(layout).data,
         composition.data,
         assemble_fuel_cut_consumer(build_dir),
         layout,
@@ -449,8 +445,8 @@ def verify_fuel_cut_consumer_binding(
 
 
 def verify_throttle_cluster_binding(
-    layout: layout_model.Layout,
-    composition: composer.Composition,
+    layout: map_switching.Layout,
+    composition: map_switching.Composition,
     build_dir: Path,
 ) -> bytes:
     """Independently assemble the bounded prefix, epilogue and boundary branch."""
@@ -462,7 +458,7 @@ def verify_throttle_cluster_binding(
         build_dir,
     )
     require_throttle_cluster_bytes(
-        layout_model.validate_image(layout).data, composition.data, reconstructed, layout
+        map_switching.validate_image(layout).data, composition.data, reconstructed, layout
     )
     return reconstructed
 
@@ -471,7 +467,7 @@ def _require_throttle_cluster_pools(
     stock: bytes | bytearray,
     composed: bytes | bytearray,
     reconstructed: bytes | bytearray,
-    hook: layout_model.Hook,
+    hook: map_switching.Hook,
 ) -> None:
     for address, width in THROTTLE_CLUSTER_POOLS:
         offset = address - THROTTLE_CLUSTER_ORIGIN
@@ -512,7 +508,7 @@ def require_throttle_cluster_bytes(
     stock: bytes | bytearray,
     composed: bytes | bytearray,
     reconstructed: bytes | bytearray,
-    layout: layout_model.Layout,
+    layout: map_switching.Layout,
 ) -> None:
     """Bind original instructions and operands, keeping the boundary separate."""
     if len(reconstructed) != 0x75C48 - THROTTLE_CLUSTER_ORIGIN:
@@ -546,7 +542,7 @@ def install_throttle_cluster_fixture(
 
 def relocate_assembly_ram_literals(
     fixture: bytearray,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     *,
     keep_mmio: bool = False,
 ) -> int:
@@ -568,7 +564,7 @@ def relocate_assembly_ram_literals(
     return relocated
 
 
-def differentiate_map_copies(fixture: bytearray, layout: layout_model.Layout) -> int:
+def differentiate_map_copies(fixture: bytearray, layout: map_switching.Layout) -> int:
     """Give dynamic-only map copies distinct bytes to expose wrong slots."""
     changed = 0
     for family_index, family in enumerate(layout.families, 1):
@@ -581,7 +577,7 @@ def differentiate_map_copies(fixture: bytearray, layout: layout_model.Layout) ->
     return changed
 
 
-def install_stock_return_stubs(fixture: bytearray, layout: layout_model.Layout) -> int:
+def install_stock_return_stubs(fixture: bytearray, layout: map_switching.Layout) -> int:
     """Replace only documented external stock callees with RTS/NOP."""
     keys = {
         "selector_host_call",
@@ -661,12 +657,12 @@ def _verify_dynamic_fixture_invariants(
 
 
 def build_dynamic_fixture(
-    composition: composer.Composition,
-    layout: layout_model.Layout,
-    parsed_by_unit: Mapping[str, assembly_model.ParsedSource],
+    composition: map_switching.Composition,
+    layout: map_switching.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     *,
     throttle_reconstruction: bytes | bytearray | None = None,
-    install_stubs_fn: Callable[[bytearray, layout_model.Layout], int] | None = None,
+    install_stubs_fn: Callable[[bytearray, map_switching.Layout], int] | None = None,
 ) -> tuple[bytes, int, int, int]:
     """Create a simulator-only fixture after the exact composition passes."""
     stubs_fn = install_stock_return_stubs if install_stubs_fn is None else install_stubs_fn

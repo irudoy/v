@@ -268,7 +268,7 @@ consumers = [
     "tools/mapkit/presentation_audit.py",
     "tools/mapkit/validate_map_switching.py",
     "tools/romviz/model.py",
-    "patches/tests/test_cruise_control_switch.py",
+    "patches/tests/core/test_cruise_control_switch.py",
     "tools/mapkit/tests/",
     "tools/memgraph/tests/test_crank_reference_and_cylinder_order.py",
     "tools/romviz/tests/",
@@ -289,6 +289,8 @@ inputs = [
     "kb/hook/",
     "kb/const/",
     "rom-images/homology.toml",
+    "patches/features.toml",
+    "patches/live_tuning/live-tuning-1me3b-layout.toml",
     "tools/kb/src/kb/matrix.py",
 ]
 consumers = ["GitHub"]
@@ -526,7 +528,9 @@ inputs = [
     "patches/launch_control/launch-control-payloads.toml",
     "patches/jk08a-runtime-reservations.toml",
     "patches/checksum-layouts.toml",
+    "patches/features.toml",
     "patches/*.py",
+    "patches/core/*.py",
     "patches/can_telemetry/*.py",
     "patches/map_switching/*.py",
     "patches/launch_control/*.py",
@@ -547,7 +551,7 @@ inputs = [
 ]
 consumers = [
     "patches/can_telemetry/can_telemetry_compose.py",
-    "patches/can_telemetry/apply_can_telemetry.py",
+    "patches/can_telemetry/can_telemetry_stage.py",
     "patches/build_rom.py",
     "patches/runtime_targets.py",
     "tools/sh-elf-run/verify_can_telemetry.py",
@@ -585,7 +589,9 @@ inputs = [
     "tools/sh-elf-run/Dockerfile",
     "tools/sh-elf-run/generate-targets.sh",
     "tools/sh-elf-run/verify_map_switching.py",
+    "patches/features.toml",
     "patches/*.py",
+    "patches/core/*.py",
     "patches/map_switching/*.py",
     "patches/can_telemetry/*.py",
     "patches/launch_control/*.py",
@@ -607,7 +613,7 @@ consumers = [
     "patches/runtime_targets.py",
     "patches/build_rom.py",
     "tools/sh-elf-run/verify_runtime_targets.py",
-    "patches/tests/test_runtime_targets.py",
+    "patches/tests/core/test_runtime_targets.py",
 ]
 read = "open"
 

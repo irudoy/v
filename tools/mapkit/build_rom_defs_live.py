@@ -5,9 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from patches import runtime_targets
-from patches.live_tuning import live_tuning as live_tuning_patch
-from patches.map_switching import map_switching_layout
+from patches import live_tuning, map_switching, runtime_targets
 from tools.mapkit import (
     definition_model,
     editor_ranges,
@@ -149,7 +147,7 @@ def _live_table_meta(
 
 
 def _serialize_direct_scalars(
-    specs: tuple[live_tuning_patch.DirectScalarSpec, ...],
+    specs: tuple[live_tuning.DirectScalarSpec, ...],
 ) -> list[dict[str, Any]]:
     return [
         {
@@ -169,13 +167,13 @@ def _serialize_direct_scalars(
 
 def _load_7mfk_live_tuning_context() -> dict[str, Any]:
     """Build exact 7MFK live-tuning classification tables from patch owners."""
-    cfg = live_tuning_patch.default_jk08a_config()
-    ms_layout = map_switching_layout.load_layout()
+    cfg = live_tuning.default_jk08a_config()
+    ms_layout = map_switching.load_layout()
 
-    scalar_by_name = {spec.name: spec for spec in live_tuning_patch.JK08A_DIRECT_SCALARS}
+    scalar_by_name = {spec.name: spec for spec in live_tuning.JK08A_DIRECT_SCALARS}
     direct_scalars = tuple(
         spec
-        for spec in live_tuning_patch.JK08A_DIRECT_SCALARS
+        for spec in live_tuning.JK08A_DIRECT_SCALARS
         if not spec.requires_mscf and spec.rom_addr is not None
     )
 
@@ -197,13 +195,13 @@ def _load_7mfk_live_tuning_context() -> dict[str, Any]:
         "bus_coexistence": "shared_can_control",
         "safety_semantics": list(_VQ_LIVE_SAFETY_SEMANTICS),
         "protocol_meta": {
-            "config_addr": live_tuning_patch.JK08A_CONFIG_ADDR,
+            "config_addr": live_tuning.JK08A_CONFIG_ADDR,
             "pool_size": cfg.pool_size,
-            "pool_base": live_tuning_patch.JK08A_POOL_BASE,
+            "pool_base": live_tuning.JK08A_POOL_BASE,
             "max_slots": cfg.max_slots,
             "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
             "staging_size": live_tuning_protocol.STAGING_SIZE,
-            "direct_scalars": _serialize_direct_scalars(live_tuning_patch.JK08A_DIRECT_SCALARS),
+            "direct_scalars": _serialize_direct_scalars(live_tuning.JK08A_DIRECT_SCALARS),
         },
     }
     return {
@@ -224,14 +222,14 @@ def _load_7mfk_live_tuning_context() -> dict[str, Any]:
 
 def _load_1me3b_live_tuning_context() -> dict[str, Any]:
     """Build exact 1ME3B live-tuning classification tables from patch owners."""
-    cfg = live_tuning_patch.default_1me3b_config()
+    cfg = live_tuning.default_1me3b_config()
     target = runtime_targets.load_runtime_target("1ME3B")
     ms_layout = target.map_layout
 
-    scalar_by_name = {spec.name: spec for spec in live_tuning_patch.ME3B_DIRECT_SCALARS}
+    scalar_by_name = {spec.name: spec for spec in live_tuning.ME3B_DIRECT_SCALARS}
     direct_scalars = tuple(
         spec
-        for spec in live_tuning_patch.ME3B_DIRECT_SCALARS
+        for spec in live_tuning.ME3B_DIRECT_SCALARS
         if not spec.requires_mscf and spec.rom_addr is not None
     )
 
@@ -278,13 +276,13 @@ def _load_1me3b_live_tuning_context() -> dict[str, Any]:
         "bus_coexistence": "shared_can_control",
         "safety_semantics": list(_VQ_LIVE_SAFETY_SEMANTICS),
         "protocol_meta": {
-            "config_addr": live_tuning_patch.ME3B_CONFIG_ADDR,
+            "config_addr": live_tuning.ME3B_CONFIG_ADDR,
             "pool_size": cfg.pool_size,
-            "pool_base": live_tuning_patch.ME3B_POOL_BASE,
+            "pool_base": live_tuning.ME3B_POOL_BASE,
             "max_slots": cfg.max_slots,
             "max_slot_length": live_tuning_protocol.MAX_SLOT_LENGTH,
             "staging_size": live_tuning_protocol.STAGING_SIZE,
-            "direct_scalars": _serialize_direct_scalars(live_tuning_patch.ME3B_DIRECT_SCALARS),
+            "direct_scalars": _serialize_direct_scalars(live_tuning.ME3B_DIRECT_SCALARS),
         },
     }
     return {

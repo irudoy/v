@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from typing import cast
 from unittest import mock
 
-from patches.map_switching import map_switching_layout
+from patches import map_switching as map_switching_patch
 from tools.mapkit import build_rom_defs, definition_model, map_switching
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -77,7 +77,7 @@ def calibration(family):
 
 def cold_ignition():
     family = deepcopy(
-        calibration(map_switching_layout.load_layout().family_by_key["high_octane_timing_state"])
+        calibration(map_switching_patch.load_layout().family_by_key["high_octane_timing_state"])
     )
     family["addr"] = "0000991a"
     family["semantics"] = "Ignition Timing Surface - Cold State"
@@ -87,7 +87,7 @@ def cold_ignition():
 class MapSwitchingDefinitionProjectionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.layout = map_switching_layout.load_layout()
+        cls.layout = map_switching_patch.load_layout()
         with (ROOT / "defs" / "JK08A.overrides.toml").open("rb") as source:
             cls.overrides = tomllib.load(source)
         cls.maps = {

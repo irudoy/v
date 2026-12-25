@@ -2,10 +2,16 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import rom_address_profiles, runtime_bindings, target_symbols
+from patches import (
+    can_telemetry,
+    map_switching,
+    registry,
+    rom_address_profiles,
+    runtime_bindings,
+    target_symbols,
+)
 from patches._runtime_targets_types import (
     BANK_PAGE_BYTES,
     BIT_MOVE_REACH,
@@ -22,12 +28,13 @@ from patches._runtime_targets_types import (
     canonical_symbols,
     map_hook_keys,
 )
-from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
-from patches.map_switching import map_switching_assembly, map_switching_layout
+from patches.core import assembly as core_assembly
+from patches.core import layout as core_layout
 
 if TYPE_CHECKING:
     import re
     from collections.abc import Iterable, Mapping
+    from pathlib import Path
 
 
 def _add_mapping(mapping: dict[int, int], source: int, target: int, context: str) -> None:
@@ -38,14 +45,14 @@ def _add_mapping(mapping: dict[int, int], source: int, target: int, context: str
         )
 
 
-def _canonical_telemetry_fields() -> tuple[can_telemetry_profile.Field, ...]:
-    return tuple(can_telemetry_profile.load_manifest().fields)
+def _canonical_telemetry_fields() -> tuple[can_telemetry.Field, ...]:
+    return tuple(can_telemetry.load_manifest().fields)
 
 
 def _add_map_family_mappings(
     mapping: dict[int, int],
     profile: rom_address_profiles.AddressProfile,
-    canonical_map: map_switching_layout.Layout,
+    canonical_map: map_switching.Layout,
 ) -> None:
     family_targets = profile.map_family_by_key
     if profile.map_variant == "dual-cvtc":
@@ -103,7 +110,7 @@ def _add_map_family_mappings(
 def _add_map_hook_and_symbol_mappings(
     mapping: dict[int, int],
     profile: rom_address_profiles.AddressProfile,
-    canonical_map: map_switching_layout.Layout,
+    canonical_map: map_switching.Layout,
 ) -> None:
     map_hooks = profile.map_hook_by_key
     hook_keys = map_hook_keys(profile.rom)
@@ -137,7 +144,7 @@ def _add_map_hook_and_symbol_mappings(
 def _add_can_and_telemetry_mappings(
     mapping: dict[int, int],
     profile: rom_address_profiles.AddressProfile,
-    canonical_can: can_telemetry_layout.Layout,
+    canonical_can: can_telemetry.Layout,
 ) -> None:
     if profile.capabilities.can_telemetry:
         can_hooks = profile.can_hook_by_key
@@ -165,8 +172,8 @@ def _add_can_and_telemetry_mappings(
 
 def _address_mapping(profile: rom_address_profiles.AddressProfile) -> dict[int, int]:
     mapping: dict[int, int] = {}
-    canonical_map = map_switching_layout.load_layout()
-    canonical_can = can_telemetry_layout.load_layout()
+    canonical_map = map_switching.load_layout()
+    canonical_can = can_telemetry.load_layout()
     _add_map_family_mappings(mapping, profile, canonical_map)
     _add_map_hook_and_symbol_mappings(mapping, profile, canonical_map)
     _add_can_and_telemetry_mappings(mapping, profile, canonical_can)
@@ -231,31 +238,24 @@ def render_target_text(
     return _render_harness_text(source, profile, _address_mapping(profile), overrides)
 
 
-_FEATURE_PREFIX_DIRS: tuple[tuple[str, str], ...] = (
-    ("map-switching-", "map_switching"),
-    ("can-telemetry-", "can_telemetry"),
-    ("launch-control-", "launch_control"),
-    ("live-tuning-", "live_tuning"),
-    ("rotational-idle-", "rotational_idle"),
-)
+def resolve_patch_source(name: str, *, feature_key: str | None = None) -> Path:
+    return registry.resolve_assembly_source(name, feature_key=feature_key)
 
 
-def resolve_patch_source(name: str) -> Path:
-    patches_dir = Path(__file__).resolve().parent
-    for prefix, subdir in _FEATURE_PREFIX_DIRS:
-        if name.startswith(prefix):
-            return patches_dir / subdir / name
-    return patches_dir / name
+def _read_source(name: str, *, feature_key: str | None = None) -> str:
+    return resolve_patch_source(name, feature_key=feature_key).read_text(encoding="utf-8")
 
 
-def _read_source(name: str) -> str:
-    return resolve_patch_source(name).read_text(encoding="utf-8")
-
-
-def _bind_target_source(rom: str, source_name: str, *, equ_header: str | None = None) -> str:
+def _bind_target_source(
+    rom: str,
+    source_name: str,
+    *,
+    feature_key: str | None = None,
+    equ_header: str | None = None,
+) -> str:
     """Combine a target's ``.equ`` symbol header with a symbolic ``.s`` template."""
     header = target_symbols.render_equ_header(rom) if equ_header is None else equ_header
-    return header + "\n" + _read_source(source_name)
+    return header + "\n" + _read_source(source_name, feature_key=feature_key)
 
 
 def _replace_source_once(source: str, old: str, new: str, context: str) -> str:
@@ -273,7 +273,7 @@ def _move_field_bits(source: str, profile: rom_address_profiles.AddressProfile) 
     moves = bit_moves(_binding(runtime_bindings.layout_of, profile.rom))
     if not moves:
         return _replace_source_once(source, FIXED_PAGE_LOOP_END, FIXED_PAGE_LOOP_END, context)
-    manifest = can_telemetry_profile.load_manifest()
+    manifest = can_telemetry.load_manifest()
     fixed_page_count = getattr(manifest, "fixed_page_count", None)
     if (
         not isinstance(fixed_page_count, int)
@@ -330,7 +330,7 @@ def _move_field_bits(source: str, profile: rom_address_profiles.AddressProfile) 
 
 def _render_relocated_telemetry_tables(profile: rom_address_profiles.AddressProfile) -> str:
     """Generate the relocated 9x8 CAN telemetry source-pointer table directly."""
-    manifest = can_telemetry_profile.load_manifest()
+    manifest = can_telemetry.load_manifest()
     delta = profile.rom_delta
     ram_delta = profile.ram_delta
     target_sources = profile.telemetry_source_by_name
@@ -365,34 +365,34 @@ def _render_relocated_telemetry_tables(profile: rom_address_profiles.AddressProf
 
 def _source_literals(
     source_texts: Mapping[str, str],
-    units: Iterable[map_switching_layout.AssemblyUnit],
+    units: Iterable[core_layout.AssemblyUnit],
 ) -> tuple[tuple[str, tuple[tuple[str, int], ...]], ...]:
     result = []
     for unit in units:
-        parsed = map_switching_assembly.parse_source_text(
+        parsed = core_assembly.parse_source_text(
             source_texts[unit.key],
             unit.source,
             unit.span.start,
             unit.span.end,
         )
-        literals = {} if unit.key == "tables" else map_switching_assembly.long_literals(parsed)
+        literals = {} if unit.key == "tables" else core_assembly.long_literals(parsed)
         result.append((unit.key, tuple(sorted(literals.items()))))
     return tuple(result)
 
 
 def _projected_unit(
-    unit: map_switching_layout.AssemblyUnit,
+    unit: core_layout.AssemblyUnit,
     source: str,
     bounds: tuple[int, int],
     payloads: Mapping[str, bytes] | None,
-) -> map_switching_layout.AssemblyUnit:
+) -> core_layout.AssemblyUnit:
     start, end = bounds
-    parsed = map_switching_assembly.parse_source_text(source, unit.source, start, end)
+    parsed = core_assembly.parse_source_text(source, unit.source, start, end)
     blob = None if payloads is None else payloads.get(unit.key)
-    return map_switching_layout.AssemblyUnit(
+    return core_layout.AssemblyUnit(
         key=unit.key,
         source=unit.source,
-        span=map_switching_layout.AddressRange(start, end, f"assembly.{unit.key}"),
+        span=core_layout.AddressRange(start, end, f"assembly.{unit.key}"),
         fill=unit.fill,
         language=unit.language,
         expected_sha256=ZERO_SHA256 if blob is None else _sha256(blob),
@@ -402,7 +402,5 @@ def _projected_unit(
     )
 
 
-def _shift_range(
-    item: map_switching_layout.AddressRange, delta: int
-) -> map_switching_layout.AddressRange:
-    return map_switching_layout.AddressRange(item.start + delta, item.end + delta, item.key)
+def _shift_range(item: core_layout.AddressRange, delta: int) -> core_layout.AddressRange:
+    return core_layout.AddressRange(item.start + delta, item.end + delta, item.key)

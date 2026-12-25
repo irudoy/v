@@ -2,24 +2,23 @@
 
 from __future__ import annotations
 
-import hashlib
 import sys
 import tomllib
 from dataclasses import dataclass
 from functools import cache
 from itertools import pairwise
 from pathlib import Path
-from typing import Literal
 
 ROOT = Path(__file__).resolve().parents[2]
 for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
+from patches.core import layout as common  # noqa: E402
+from patches.core import romviz_export as rv  # noqa: E402
 from patches.launch_control import launch_control  # noqa: E402
-from patches.map_switching import map_switching_layout as common  # noqa: E402
 
-ByteOrder = Literal["big", "little"]
+ByteOrder = common.ByteOrder
 
 DEFAULT_MANIFEST = Path(__file__).with_name("launch-control-layout.toml")
 
@@ -142,12 +141,7 @@ def validate_structure(layout: Layout) -> None:
 
 
 def validate_assembled_blob(unit: common.AssemblyUnit, blob: bytes) -> bytes:
-    if len(blob) != unit.span.size:
-        raise ValueError(f"{unit.key}: blob length {len(blob)} != span {unit.span.size}")
-    digest = hashlib.sha256(blob).hexdigest()
-    if digest != unit.expected_sha256:
-        raise ValueError(f"{unit.key}: SHA-256 {digest} != expected {unit.expected_sha256}")
-    return blob
+    return common.validate_assembled_blob(unit, blob)
 
 
 def load_layout(path: Path = DEFAULT_MANIFEST) -> Layout:
@@ -282,4 +276,67 @@ def _load_layout_cached(path: Path, _mtime_ns: int, _size: int) -> Layout:
         hooks=hooks,
         diagnostics=diagnostics,
         restored_words=restored_words,
+    )
+
+
+def export_romviz(layout: Layout, label: str = "Launch Control") -> rv.RomvizPatchExport:
+    """Project this Launch Control layout into a read-only ``romviz`` export DTO."""
+    code_regions, data_units = rv.export_code_and_data(layout)
+    claimed = tuple(rv.RomvizSpan(span.start, span.end) for span in layout.claimed_rom_ranges)
+    flash_blocks = (
+        rv.RomvizFlashBlock(
+            node_id_suffix="patch-configuration:configuration",
+            label=f"{label} configuration",
+            full_label=f"{label} configuration",
+            start=layout.configuration.start,
+            end=layout.configuration.end,
+            description=f"Flash configuration record for {label}.",
+            is_container=True,
+        ),
+        rv.RomvizFlashBlock(
+            node_id_suffix="patch-data:efficiency",
+            label=f"{label} efficiency table",
+            full_label=f"{label} efficiency table",
+            start=layout.efficiency.start,
+            end=layout.efficiency.end,
+            description=f"Derived torque-efficiency lookup table for {label}.",
+            is_container=True,
+        ),
+    )
+    ram_blocks = (
+        rv.RomvizRamBlock(
+            key="state",
+            label="Runtime state",
+            start=layout.ram.base_state.start,
+            end=layout.ram.base_state.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+        rv.RomvizRamBlock(
+            key="extension",
+            label="Runtime extension",
+            start=layout.ram.extension_state.start,
+            end=layout.ram.extension_state.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+        rv.RomvizRamBlock(
+            key="live_adjust",
+            label="Live RPM adjustment",
+            start=layout.ram.live_adjust_state.start,
+            end=layout.ram.live_adjust_state.end,
+            description=f"Dedicated runtime RAM allocation for {label}.",
+        ),
+    )
+    return rv.RomvizPatchExport(
+        feature_key="launch_control",
+        slot_count=5,
+        claimed_ranges=claimed,
+        code_regions=code_regions,
+        data_units=data_units,
+        flash_blocks=flash_blocks,
+        ram_blocks=ram_blocks,
+        site_hooks=(),
+        families=(),
+        hooks=rv.export_hooks(layout),
+        diagnostics=rv.export_diagnostics(layout),
+        free_rom=rv.RomvizSpan(layout.free_rom.start, layout.free_rom.end),
     )

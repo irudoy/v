@@ -79,8 +79,8 @@ from _verify_live_tuning_1me3b_checks import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches.live_tuning import live_tuning_assembly, live_tuning_compose, live_tuning_layout  # noqa: E402
-from patches.map_switching import map_switching_assembly  # noqa: E402
+from patches import live_tuning  # noqa: E402
+from patches.core import assembly as core_assembly  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -129,7 +129,6 @@ __all__ = [
     "_verify_branch_outcomes",
     "assemble_all_units",
     "main",
-    "map_switching_assembly",
     "require_no_hcan_reg_movl",
     "verify",
 ]
@@ -153,20 +152,20 @@ MSCF_LIMITER_COMMIT_PC = 0x0013C660
 
 @dataclass(frozen=True)
 class _TraceModel:
-    insn_by_pc: dict[int, tuple[str, map_switching_assembly.SourceStatement]]
+    insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]]
     unconditional_delayed_transfers: set[int]
     conditional_delayed_branches: dict[int, int]
-    conditional_branches: dict[int, tuple[str, map_switching_assembly.SourceStatement, int]]
+    conditional_branches: dict[int, tuple[str, core_assembly.SourceStatement, int]]
 
 
 def assemble_all_units(
-    layout: live_tuning_layout.Layout,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: live_tuning.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     build_dir: Path,
     *,
     verbose: bool = False,
 ) -> dict[str, bytes]:
-    tracked = live_tuning_assembly.load_payloads(layout)
+    tracked = live_tuning.load_payloads(layout)
     assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
@@ -273,7 +272,7 @@ def _build_1me3b_elves(
 
 def _run_1me3b_harness(
     elf_path: Path,
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
     build_dir: Path,
     *,
     verbose: bool,
@@ -327,27 +326,26 @@ def _run_1me3b_harness(
 
 
 def _build_1me3b_trace_model(
-    layout: live_tuning_layout.Layout,
-    parsed: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: live_tuning.Layout,
+    parsed: Mapping[str, core_assembly.ParsedSource],
 ) -> _TraceModel:
-    common = live_tuning_assembly.common
-    insn_by_pc: dict[int, tuple[str, map_switching_assembly.SourceStatement]] = {}
+    insn_by_pc: dict[int, tuple[str, core_assembly.SourceStatement]] = {}
     unconditional_delayed_transfers: set[int] = set()
     conditional_delayed_branches: dict[int, int] = {}
-    conditional_branches: dict[int, tuple[str, map_switching_assembly.SourceStatement, int]] = {}
+    conditional_branches: dict[int, tuple[str, core_assembly.SourceStatement, int]] = {}
     for unit in layout.assembly_units:
         p_unit = parsed[unit.key]
         for st in p_unit.statements:
             if st.kind != "instruction":
                 continue
             insn_by_pc[st.address] = (unit.key, st)
-            mnem = common._mnemonic(st)  # noqa: SLF001
+            mnem = core_assembly.mnemonic(st)
             if mnem in CONDITIONAL_BRANCH_MNEMONICS:
-                target = int(common._source_target(p_unit, st))  # noqa: SLF001
+                target = int(core_assembly.source_target(p_unit, st))
                 conditional_branches[st.address] = (unit.key, st, target)
                 if mnem in CONDITIONAL_DELAYED_MNEMONICS:
                     conditional_delayed_branches[st.address] = target
-            elif mnem in common.DELAYED_CONTROL_MNEMONICS:
+            elif mnem in core_assembly.DELAYED_CONTROL_MNEMONICS:
                 unconditional_delayed_transfers.add(st.address)
     return _TraceModel(
         insn_by_pc=insn_by_pc,
@@ -422,7 +420,7 @@ def _check_branch_record(
 
 def _walk_1me3b_trace(
     trace_records: list[tuple[int, int, int]],
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
     composition_data: bytes,
     model: _TraceModel,
 ) -> tuple[set[int], dict[int, set[str]]]:
@@ -454,7 +452,7 @@ def _walk_1me3b_trace(
 
 
 def _verify_1me3b_coverage(
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
     model: _TraceModel,
     executed_pcs: set[int],
     *,
@@ -540,17 +538,17 @@ def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, 
     if check_toolchain:
         base_verifier.require_toolchain_version()
 
-    layout = live_tuning_layout.load_layout("1ME3B")
-    parsed = live_tuning_assembly.validate_assembly_sources(layout)
+    layout = live_tuning.load_layout("1ME3B")
+    parsed = live_tuning.validate_assembly_sources(layout)
     verify_can_telemetry.require_no_hcan_mailbox_movl(parsed)
     require_no_hcan_reg_movl(parsed)
 
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-lt-1me3b-") as tmp:
         build_dir = Path(tmp)
         assembled = assemble_all_units(layout, parsed, build_dir, verbose=verbose)
-        live_tuning_assembly.validate_instruction_semantics(layout, parsed, assembled)
+        live_tuning.validate_instruction_semantics(layout, parsed, assembled)
 
-        composition = live_tuning_compose.compose(layout=layout, blobs=assembled)
+        composition = live_tuning.compose(layout=layout, blobs=assembled)
         if composition.sha256 != layout.expected_composition_sha256:
             raise VerificationError(
                 f"1ME3B composition SHA-256 {composition.sha256} != "

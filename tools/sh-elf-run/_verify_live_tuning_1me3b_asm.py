@@ -7,13 +7,13 @@ from typing import TYPE_CHECKING
 
 import verify_map_switching as base_verifier
 
-from patches.map_switching import map_switching_assembly
+from patches.core import assembly as core_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
-    from patches.live_tuning import live_tuning_layout
+    from patches import live_tuning
 
 # Simulator-only stub telemetry block in test RAM (0x0100FE00..0x0100FE7F).
 STUB_LOG = 0x0100FE00
@@ -457,7 +457,7 @@ def _update_hcan_reg_tracking(
 
 def _check_unit_hcan_reg_movl(
     unit_key: str,
-    parsed: map_switching_assembly.ParsedSource,
+    parsed: core_assembly.ParsedSource,
     hcan_labels: set[str],
 ) -> None:
     hcan_regs: set[str] = set()
@@ -482,7 +482,7 @@ def _check_unit_hcan_reg_movl(
 
 
 def require_no_hcan_reg_movl(
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
 ) -> None:
     """Reject prohibited 32-bit mov.l accesses across HCAN-II (0xFFFFD800..0xFFFFDDFF)."""
     hcan_start, hcan_end = 0xFFFFD800, 0xFFFFDE00
@@ -491,7 +491,7 @@ def require_no_hcan_reg_movl(
             continue
         hcan_labels = {
             label.lower()
-            for label, value in map_switching_assembly._long_literals(parsed).items()  # noqa: SLF001
+            for label, value in core_assembly.long_literals(parsed).items()
             if hcan_start <= value < hcan_end
         }
         if hcan_labels:
@@ -666,7 +666,7 @@ def _install_stubs(fixture: bytearray, build_dir: Path) -> int:
 def _assert_unstubbed_regions_intact(
     fixture: bytes,
     composed: bytes,
-    layout: live_tuning_layout.Layout,
+    layout: live_tuning.Layout,
 ) -> None:
     if (
         fixture[layout.owned_rom.start : layout.owned_rom.end]

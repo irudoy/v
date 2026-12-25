@@ -485,7 +485,7 @@ persistence. Active extension RAM covers `[0xFFFF6000, 0xFFFF6060)`.
 | `map_switching_eeprom.py` | independent two-copy EEPROM persistence model |
 | `map_switching_assembly.py` | payload validation and source-byte binding |
 | `map_switching_compose.py` | pure in-memory composition |
-| `apply_map_switching.py` | isolated diagnostic application |
+| `map_switching_stage.py` | isolated diagnostic application |
 | `../build_rom.py` | production composition and checksum closure |
 | `../../tools/ghidra/EmulateMapSwitching*.java` | canonical `7MFK` SH-2E p-code execution |
 | `../../tools/sh-elf-run/verify_map_switching.py` | canonical `7MFK` GNU SH-2E executable gate |

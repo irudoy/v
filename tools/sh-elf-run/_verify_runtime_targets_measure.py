@@ -17,16 +17,14 @@ from _verify_runtime_targets_fixture import (
 from _verify_runtime_targets_warm import _require_stock_warm_trace, _stock_warm_binding
 from elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches.map_switching import map_switching_assembly
+from patches.core import assembly as core_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
     from pathlib import Path
     from subprocess import CompletedProcess
 
-    from patches import runtime_targets
-    from patches.can_telemetry import can_telemetry_layout
-    from patches.map_switching import map_switching_layout
+    from patches import can_telemetry, map_switching, runtime_targets
 
 __all__ = [
     "CanMeasureContext",
@@ -51,7 +49,7 @@ class CanMeasureContext:
     elf: Path
     fixture: bytes | bytearray
     composed: bytes | bytearray
-    parsed: Mapping[str, map_switching_assembly.ParsedSource]
+    parsed: Mapping[str, core_assembly.ParsedSource]
     build_dir: Path
     marker: str
 
@@ -66,7 +64,7 @@ class MapMeasureContext:
     output: Path
     fixture: bytes | bytearray
     composed_image: bytes | bytearray
-    map_parsed: Mapping[str, map_switching_assembly.ParsedSource]
+    map_parsed: Mapping[str, core_assembly.ParsedSource]
     build_dir: Path
     marker: str
     dual_bank_mmio: bool
@@ -76,8 +74,8 @@ class MapMeasureContext:
 
 
 def _can_omissions(
-    layout: can_telemetry_layout.Layout,
-    parsed: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: can_telemetry.Layout,
+    parsed: Mapping[str, core_assembly.ParsedSource],
     fixture: bytes | bytearray,
 ) -> tuple[tuple[str, tuple[tuple[str, str], ...], str], ...]:
     """Shared harness edits that each remove one measured telemetry outcome."""
@@ -88,12 +86,10 @@ def _can_omissions(
         for row in control.statements
         if row.kind == "instruction"
         and row.address >= config_entry
-        and map_switching_assembly._mnemonic(row) == "bf"  # noqa: SLF001
+        and core_assembly.mnemonic(row) == "bf"
     )
     magic_word = int.from_bytes(fixture[magic.address : magic.address + 2], "big")
-    magic_target = map_switching_assembly._validate_direct_branch_encoding(  # noqa: SLF001
-        control, magic, magic_word
-    )
+    magic_target = core_assembly.validate_direct_branch_encoding(control, magic, magic_word)
     capture = parsed["capture"]
     measured_capture = can_verifier._measured_statements("capture", capture, layout)  # noqa: SLF001
     zero = next(
@@ -104,9 +100,7 @@ def _can_omissions(
         and capture.statement_by_address[row.address - 2].text == "tst r4,r4"
     )
     zero_word = int.from_bytes(fixture[zero.address : zero.address + 2], "big")
-    zero_target = map_switching_assembly._validate_direct_branch_encoding(  # noqa: SLF001
-        capture, zero, zero_word
-    )
+    zero_target = core_assembly.validate_direct_branch_encoding(capture, zero, zero_word)
     clamp = next(
         row
         for row in measured_capture
@@ -121,7 +115,7 @@ def _can_omissions(
         key=lambda row: row.address,
     )
     capture_word = int.from_bytes(fixture[capture_fail.address : capture_fail.address + 2], "big")
-    capture_target = map_switching_assembly._validate_direct_branch_encoding(  # noqa: SLF001
+    capture_target = core_assembly.validate_direct_branch_encoding(
         capture, capture_fail, capture_word
     )
     completion = parsed["completion"]
@@ -224,7 +218,7 @@ def _can_omissions(
 
 def _run_can_negative_omissions(
     ctx: CanMeasureContext,
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
     snapshot: str,
     execute_fn: Callable[[Path], _ExecuteResult],
     coverage_fn: Callable[[Sequence[TraceRecord], Mapping[int, int]], dict[str, int]],
@@ -344,7 +338,7 @@ def _measure_can_telemetry(ctx: CanMeasureContext) -> str:
 
 
 def _map_runtime_omissions(
-    layout: map_switching_layout.Layout,
+    layout: map_switching.Layout,
     warm_binding: WarmBinding | None,
 ) -> list[tuple[str, tuple[str, ...], str]]:
     def entry(key: str) -> int:

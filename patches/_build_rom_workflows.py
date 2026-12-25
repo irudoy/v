@@ -32,10 +32,10 @@ from patches._build_rom_types import (
     write_efficiency_table,
 )
 from patches.can_telemetry import can_telemetry, can_telemetry_profile
+from patches.core import publish
 from patches.launch_control import launch_control
 from patches.live_tuning import live_tuning
 from patches.map_switching import (
-    apply_map_switching,
     map_switching_cruise_free,
     map_switching_eeprom,
 )
@@ -69,9 +69,9 @@ def refresh_launch_control(
     try:
         rom, _ = select_rom(source, rom)
         target = runtime_targets.load_runtime_target(rom)
-        if target.rolling_layout is None:
+        if target.launch_control_layout is None:
             raise RefreshError(f"{rom} has no Launch Control configuration")
-        span = target.rolling_layout.configuration
+        span = target.launch_control_layout.configuration
         record = source[span.start : span.end]
         calibration = launch_control.Calibration.from_bytes(record)
         if (
@@ -84,7 +84,7 @@ def refresh_launch_control(
                 "refresh normalizes current images only"
             )
         data = bytearray(source)
-        write_efficiency_table(data, target.rolling_layout)
+        write_efficiency_table(data, target.launch_control_layout)
         recalculated = bytes(rom_checksums.recalculate(data, target.checksum_layout))
         report = preflash.check_image(recalculated, rom)
     except (
@@ -483,7 +483,7 @@ def upgrade_image(
             application.data,
             _component_offsets(
                 target.map_layout,
-                target.rolling_layout,
+                target.launch_control_layout,
                 target.telemetry_layout,
                 target.checksum_layout,
                 ri_layout=target.rotational_idle_layout,
@@ -495,9 +495,9 @@ def upgrade_image(
     except (ValueError, runtime_targets.RuntimeTargetError) as error:
         raise BuildError(str(error)) from error
     efficiency = fresh.rolling_efficiency
-    if target.rolling_layout is not None:
+    if target.launch_control_layout is not None:
         # The application derives E again from the transferred F table.
-        span = target.rolling_layout.efficiency
+        span = target.launch_control_layout.efficiency
         efficiency = bytes(application.data[span.start : span.end])
     return replace(
         fresh,
@@ -522,8 +522,8 @@ def upgrade_image(
 
 def default_output_path(source: Path | str) -> Path:
     try:
-        return apply_map_switching.default_output_path(source, "complete")
-    except apply_map_switching.PatchError as error:
+        return publish.default_output_path(source, "complete")
+    except publish.PatchError as error:
         raise BuildError(str(error)) from error
 
 
@@ -738,8 +738,8 @@ def write_artifacts(
     """Create all output artifacts exclusively or accept an identical set."""
     artifacts = artifact_contents(result, input_path, output_path)
     try:
-        return apply_map_switching.publish_artifacts(artifacts, Path(output_path))
-    except apply_map_switching.PatchError as error:
+        return publish.publish_artifacts(artifacts, Path(output_path))
+    except publish.PatchError as error:
         raise BuildError(str(error)) from error
 
 
@@ -773,5 +773,5 @@ def write_refresh_artifacts(
         Path(str(output_path) + ".md5"): f"{md5_digest} *{output_path.name}\n".encode(),
         Path(str(output_path) + ".manifest.json"): (json.dumps(manifest, indent=2) + "\n").encode(),
     }
-    created = apply_map_switching.publish_artifacts(artifacts, output_path)
+    created = publish.publish_artifacts(artifacts, output_path)
     return digest, created

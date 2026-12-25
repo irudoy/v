@@ -42,15 +42,8 @@ from _verify_can_telemetry_coverage import (  # noqa: E402
 )
 from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
 
-from patches.can_telemetry import (  # noqa: E402
-    can_telemetry_assembly,
-    can_telemetry_compose,
-    can_telemetry_layout,
-    can_telemetry_locks,
-    can_telemetry_profile,
-)
-from patches.launch_control import launch_control_assembly, launch_control_layout  # noqa: E402
-from patches.map_switching import map_switching_assembly, map_switching_layout  # noqa: E402
+from patches import can_telemetry, launch_control, map_switching  # noqa: E402
+from patches.core import assembly as core_assembly  # noqa: E402
 
 if TYPE_CHECKING:
     import subprocess
@@ -100,7 +93,7 @@ HARNESS_INCLUDE_DIR = ROOT / "patches" / "can_telemetry"
 # The harness takes its configuration fixture from the generated identity
 # header, whose freshness the profile generator checks.
 HARNESS_CONFIGURATION = (
-    f'#include "{can_telemetry_profile.DEFAULT_IDENTITY.name}"',
+    f'#include "{can_telemetry.DEFAULT_IDENTITY.name}"',
     "static const uint8_t configuration[16] = TELEMETRY_CONFIGURATION;",
 )
 RETURN_STUB = bytes.fromhex("000b0009")
@@ -116,19 +109,19 @@ class _NegativeBypassContext:
     command: list[str | Path]
     semantic_marker: str
     fixture: bytes
-    layout: can_telemetry_layout.Layout
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource]
+    layout: can_telemetry.Layout
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource]
 
 
 def assemble_all_units(
-    layout: can_telemetry_layout.Layout,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: can_telemetry.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     build_dir: Path,
     *,
     verbose: bool = False,
 ) -> dict[str, bytes]:
     """GNU-assemble every telemetry unit and require tracked identity."""
-    tracked = can_telemetry_assembly.load_payloads(layout)
+    tracked = can_telemetry.load_payloads(layout)
     assembled: dict[str, bytes] = {}
     for unit in layout.assembly_units:
         blob = base_verifier.assemble_unit(unit, parsed_by_unit[unit.key], build_dir)
@@ -154,11 +147,11 @@ def assemble_all_units(
 
 
 def dynamic_marker_pattern(
-    layout: can_telemetry_layout.Layout,
-    manifest: can_telemetry_profile.Manifest | None = None,
+    layout: can_telemetry.Layout,
+    manifest: can_telemetry.Manifest | None = None,
 ) -> str:
     """Return the semantic marker of the harness."""
-    manifest = manifest or can_telemetry_profile.load_manifest()
+    manifest = manifest or can_telemetry.load_manifest()
     return (
         r"^VQ_SH_ELF_CAN_TELEMETRY status=PASS cases=[1-9][0-9]* "
         f"entries={len(layout.code_regions)} frames={len(manifest.frames)} "
@@ -167,18 +160,18 @@ def dynamic_marker_pattern(
 
 
 def require_composition(
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
     blobs: Mapping[str, bytes],
-) -> can_telemetry_compose.Composition:
+) -> can_telemetry.Composition:
     """Compose the default image and require the values that the layout locks.
 
     The composition SHA-256, the instruction count and the code entries come
     from the layout. The changed and permitted write bytes follow from the
     composition and are reported, not locked.
     """
-    if layout.expected_composition_sha256 == can_telemetry_locks.ZERO_SHA256:
+    if layout.expected_composition_sha256 == can_telemetry.ZERO_SHA256:
         raise VerificationError("CAN telemetry layout does not lock its composition")
-    result = can_telemetry_compose.compose(layout=layout, blobs=blobs)
+    result = can_telemetry.compose(layout=layout, blobs=blobs)
     actual = (
         result.sha256,
         result.instruction_count,
@@ -198,7 +191,7 @@ def require_composition(
 
 def install_stock_return_stubs(
     fixture: bytearray,
-    layout: can_telemetry_layout.Layout,
+    layout: can_telemetry.Layout,
 ) -> int:
     """Stub only the five external stock callees reached by this gate."""
     hooks = layout.hook_by_key
@@ -224,7 +217,7 @@ def install_stock_return_stubs(
 
 def relocate_telemetry_ram_literals(
     fixture: bytearray,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
 ) -> int:
     """Relocate validated single and generated multi-value RAM literals."""
     relocated = 0
@@ -250,16 +243,16 @@ def relocate_telemetry_ram_literals(
 
 
 def build_dynamic_fixture(
-    composition: can_telemetry_compose.Composition,
-    base_layout: map_switching_layout.Layout,
-    launch_layout: launch_control_layout.Layout,
-    telemetry_layout: can_telemetry_layout.Layout,
-    telemetry_parsed: Mapping[str, map_switching_assembly.ParsedSource],
+    composition: can_telemetry.Composition,
+    base_layout: map_switching.Layout,
+    launch_layout: launch_control.Layout,
+    telemetry_layout: can_telemetry.Layout,
+    telemetry_parsed: Mapping[str, core_assembly.ParsedSource],
 ) -> tuple[bytes, int, int, int, int, int]:
     """Apply documented simulator-only relocations and stock stubs."""
     fixture = bytearray(composition.data)
-    base_parsed = map_switching_assembly.validate_assembly_sources(base_layout)
-    launch_parsed = launch_control_assembly.validate_assembly_sources(launch_layout)
+    base_parsed = map_switching.validate_assembly_sources(base_layout)
+    launch_parsed = launch_control.validate_assembly_sources(launch_layout)
     base_relocated = base_verifier.relocate_assembly_ram_literals(fixture, base_parsed)
     launch_relocated = base_verifier.relocate_assembly_ram_literals(fixture, launch_parsed)
     telemetry_relocated = relocate_telemetry_ram_literals(fixture, telemetry_parsed)
@@ -303,8 +296,8 @@ def build_rom_object(fixture: bytes, build_dir: Path) -> Path:
 
 def _build_negative_omissions(
     fixture: bytes,
-    layout: can_telemetry_layout.Layout,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: can_telemetry.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
 ) -> tuple[tuple[str, tuple[tuple[str, str], ...], str, str], ...]:
     main_call = "(void)invoke_r4(MAIN_WRAPPER, 0U);"
     capture = parsed_by_unit["capture"]
@@ -314,9 +307,9 @@ def _build_negative_omissions(
         for row in capture.statements
         if row.kind == "instruction"
         and row.address >= config_entry
-        and map_switching_assembly._mnemonic(row) == "bf"  # noqa: SLF001
+        and core_assembly.mnemonic(row) == "bf"
     )
-    target = map_switching_assembly._validate_direct_branch_encoding(  # noqa: SLF001
+    target = core_assembly.validate_direct_branch_encoding(
         capture, magic, int.from_bytes(fixture[magic.address : magic.address + 2], "big")
     )
     zero = next(
@@ -326,7 +319,7 @@ def _build_negative_omissions(
         and row.text == "bt telemetry_margin_return"
         and capture.statement_by_address[row.address - 2].text == "tst r4,r4"
     )
-    zero_target = map_switching_assembly._validate_direct_branch_encoding(  # noqa: SLF001
+    zero_target = core_assembly.validate_direct_branch_encoding(
         capture, zero, int.from_bytes(fixture[zero.address : zero.address + 2], "big")
     )
     evaluator = layout.hook_by_key["knock_margin_latch"].stock
@@ -461,8 +454,8 @@ def build_and_run_dynamic_harness(
     fixture: bytes,
     build_dir: Path,
     *,
-    layout: can_telemetry_layout.Layout,
-    parsed_by_unit: Mapping[str, map_switching_assembly.ParsedSource],
+    layout: can_telemetry.Layout,
+    parsed_by_unit: Mapping[str, core_assembly.ParsedSource],
     composed_image: bytes,
 ) -> str:
     require_no_hcan_mailbox_movl(parsed_by_unit)
@@ -614,17 +607,15 @@ def verify(*, verbose: bool = False, check_toolchain: bool = True) -> dict[str, 
     gcc_version = None
     if check_toolchain:
         simulator, gcc_version = base_verifier.require_toolchain_version()
-    base_layout = map_switching_layout.load_layout()
-    launch_layout = launch_control_layout.load_layout()
-    telemetry_layout = can_telemetry_layout.load_layout()
-    parsed = can_telemetry_assembly.validate_assembly_sources(telemetry_layout)
+    base_layout = map_switching.load_layout()
+    launch_layout = launch_control.load_layout()
+    telemetry_layout = can_telemetry.load_layout()
+    parsed = can_telemetry.validate_assembly_sources(telemetry_layout)
     require_harness_configuration()
     with tempfile.TemporaryDirectory(prefix="vq-sh-elf-can-telemetry-") as directory:
         build_dir = Path(directory)
         blobs = assemble_all_units(telemetry_layout, parsed, build_dir, verbose=verbose)
-        audit = can_telemetry_assembly.validate_instruction_semantics(
-            telemetry_layout, parsed, blobs
-        )
+        audit = can_telemetry.validate_instruction_semantics(telemetry_layout, parsed, blobs)
         composition = require_composition(telemetry_layout, blobs)
         (
             fixture,

@@ -1,10 +1,10 @@
-"""Address-profile patch object builder for romviz models."""
+"""Address-profile and RomvizPatchExport object builders for romviz models."""
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from patches import rom_address_profiles, runtime_targets
+from patches import registry, rom_address_profiles, runtime_targets
 from tools.romviz import patch_layer
 from tools.romviz.model_manifests import (
     ModelError,
@@ -12,6 +12,8 @@ from tools.romviz.model_manifests import (
     _hex,
     _humanize,
     _meta,
+    _object,
+    _ObjectSpec,
     _PatchDetails,
     _PatchScope,
     _repo_path,
@@ -19,9 +21,6 @@ from tools.romviz.model_manifests import (
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
-
-    from patches.can_telemetry import can_telemetry_layout
-    from patches.map_switching import map_switching_layout
 
 
 def _add_profile_hooks_and_dids(
@@ -68,87 +67,15 @@ def _add_profile_hooks_and_dids(
         )
 
 
-def _add_relocated_assembly_objects(
+def _emit_export_families(
     scope: _PatchScope,
-    layout: map_switching_layout.Layout | can_telemetry_layout.Layout,
+    export: registry.RomvizPatchExport,
+    *,
+    projected: bool,
 ) -> None:
-    label = scope.patch_label
-    unit_by_region = {
-        region_key: unit for unit in layout.assembly_units for region_key in unit.code_regions
-    }
-    for region in layout.code_regions:
-        unit = unit_by_region.get(region.key)
-        scope.add(
-            "patch-code",
-            region.key,
-            (region.span.start, region.span.end),
-            f"{label}: {_humanize(region.key)}",
-            _PatchDetails(
-                meta=_meta(
-                    entry=_hex(region.entry),
-                    assembly=unit.source if unit is not None else "",
-                    instructions=unit.instruction_count if unit is not None else "",
-                    data_bytes=unit.data_bytes if unit is not None else "",
-                ),
-            ),
-        )
-    for unit in layout.assembly_units:
-        if unit.code_regions:
-            continue
-        scope.add(
-            "patch-data",
-            f"assembly-{unit.key}",
-            (unit.span.start, unit.span.end),
-            f"{label}: {_humanize(unit.key)}",
-            _PatchDetails(meta=_meta(assembly=unit.source, data_bytes=unit.data_bytes)),
-        )
-
-
-def _add_relocated_map_objects(scope: _PatchScope, map_layout: map_switching_layout.Layout) -> None:
-    for index, span in enumerate(map_layout.claimed_rom_extensions, 1):
-        scope.add(
-            "patch-claim",
-            f"extension-{index}",
-            (span.start, span.end),
-            "Map switching claimed ROM extension",
-        )
-    _add_relocated_assembly_objects(scope, map_layout)
-    for sub_key, sub_label, sub_obj in (
-        ("cruise_free", "Cruise-free configuration", map_layout.cruise_free),
-        ("eeprom_persistence", "EEPROM persistence configuration", map_layout.eeprom_persistence),
-    ):
-        if sub_obj is None:
-            continue
-        scope.add(
-            "patch-configuration",
-            sub_key,
-            (sub_obj.config.start, sub_obj.config.end),
-            f"Map switching: {sub_label}",
-        )
-    fb = map_layout.feedback
-    scope.add(
-        "patch-data",
-        "feedback-phase-counts",
-        (fb.phase_counts_address, fb.phase_counts_address + 2),
-        "Map switching feedback timing",
-    )
-    scope.add(
-        "patch-site",
-        "feedback-config-record",
-        (fb.config_record_address, fb.config_record_address + 4),
-        "Map switching CAN mailbox record",
-    )
-    slot_count = map_layout.slot_count
-    for fam in map_layout.families:
+    for fam in export.families:
         width = fam.byte_length
         related = ({"label": "Canonical map", "address": fam.canonical_address},)
-        scope.add(
-            "patch-pointer-table",
-            fam.key,
-            (fam.pointer_table, fam.pointer_table + slot_count * 4),
-            f"{fam.name} pointer table",
-            _PatchDetails(related=related),
-        )
         for slot, copy_start in enumerate(fam.copies, 2):
             scope.add(
                 "patch-map-copy",
@@ -156,30 +83,181 @@ def _add_relocated_map_objects(scope: _PatchScope, map_layout: map_switching_lay
                 (copy_start, copy_start + width),
                 f"{fam.name} - Map {slot}",
                 _PatchDetails(
-                    meta=_meta(group=fam.group, storage=fam.storage_type, bytes=width),
+                    meta=_meta(
+                        group=fam.group,
+                        storage=fam.storage_type,
+                        bytes=width,
+                    ),
                     related=related,
                 ),
             )
+            if not projected:
+                scope.objects.append(
+                    _object(
+                        _ObjectSpec(
+                            object_id=f"custom-map:{scope.patch_id}:{fam.key}:map-{slot}",
+                            layer="maps",
+                            kind="custom-map",
+                            start=copy_start,
+                            end=copy_start + width,
+                            label=f"{fam.name} - Map {slot}",
+                            source=scope.source_name,
+                            description=(
+                                f"Custom map copy owned by the {scope.patch_label} composition."
+                            ),
+                            role=fam.group or scope.patch_label,
+                            patch=scope.patch_id,
+                            patch_status=scope.status,
+                            tags=(
+                                "map",
+                                "custom",
+                                scope.patch_id,
+                                scope.status,
+                                fam.group,
+                            ),
+                            meta=_meta(
+                                dimensions=f"{fam.width}x{fam.height}",
+                                storage=fam.storage_type,
+                                bytes=width,
+                            ),
+                            related=related,
+                        )
+                    )
+                )
+        scope.add(
+            "patch-pointer-table",
+            fam.key,
+            (fam.pointer_table, fam.pointer_table + export.slot_count * 4),
+            f"{fam.name} pointer table",
+            _PatchDetails(related=related),
+        )
 
 
-def _add_relocated_telemetry_objects(
+def _emit_export_hooks_anchors_dids(
     scope: _PatchScope,
-    telemetry_layout: can_telemetry_layout.Layout,
+    export: registry.RomvizPatchExport,
+    rom_size: int,
 ) -> None:
-    _add_relocated_assembly_objects(scope, telemetry_layout)
-    scope.add(
-        "patch-configuration",
-        "configuration",
-        (telemetry_layout.configuration.start, telemetry_layout.configuration.end),
-        "CAN telemetry configuration",
-    )
-    scope.add(
-        "patch-site",
-        "mailbox-record",
-        (telemetry_layout.mailbox_record_address, telemetry_layout.mailbox_record_address + 4),
-        "CAN telemetry mailbox record",
-        _PatchDetails(meta=_meta(stock=_hex(telemetry_layout.mailbox_record_stock))),
-    )
+    patch_label = scope.patch_label
+    for hook in export.hooks:
+        related: list[dict[str, Any]] = []
+        if hook.replacement is not None and hook.replacement < rom_size:
+            related.append({"label": "Replacement target", "address": hook.replacement})
+        if hook.stock is not None and hook.stock < rom_size:
+            related.append({"label": "Stock target/value", "address": hook.stock})
+        scope.add(
+            "patch-hook",
+            hook.key,
+            (hook.address, hook.address + hook.width),
+            f"{patch_label}: {_humanize(hook.key)}",
+            _PatchDetails(
+                description=hook.purpose,
+                meta=_meta(
+                    width_bytes=hook.width,
+                    stock=_hex(hook.stock) if hook.stock is not None else "",
+                    replacement=_hex(hook.replacement) if hook.replacement is not None else "",
+                ),
+                related=related,
+            ),
+        )
+    for anchor in export.anchors:
+        scope.add(
+            "patch-anchor",
+            anchor.key,
+            (anchor.address, anchor.address + anchor.width),
+            f"{patch_label}: {_humanize(anchor.key)}",
+            _PatchDetails(description=anchor.purpose),
+        )
+    for diag in export.diagnostics:
+        scope.add(
+            "patch-diagnostic-pointer",
+            f"did-{diag.did:04x}",
+            (diag.pointer_address, diag.pointer_address + 4),
+            f"{patch_label}: DID 0x{diag.did:04X} {diag.name}",
+            _PatchDetails(meta=_meta(target=_hex(diag.target, 8), value_width=diag.width)),
+        )
+
+
+def _emit_export_envelopes(
+    scope: _PatchScope,
+    export: registry.RomvizPatchExport,
+    *,
+    projected: bool,
+) -> None:
+    patch_label = scope.patch_label
+    for span in export.claimed_ranges:
+        if not span.key:
+            continue
+        if projected:
+            if span.key.startswith("extension-"):
+                scope.add(
+                    "patch-claim",
+                    span.key,
+                    (span.start, span.end),
+                    f"{patch_label} claimed ROM extension",
+                )
+        else:
+            scope.add("patch-claim", span.key, (span.start, span.end), f"{patch_label} claimed ROM")
+    if projected:
+        return
+    if export.free_rom is not None:
+        scope.add(
+            "erased-envelope",
+            "free-rom",
+            (export.free_rom.start, export.free_rom.end),
+            f"{patch_label} verified erased envelope",
+        )
+    if export.reserved_rom is not None:
+        scope.add(
+            "patch-reserve",
+            "reserved-rom",
+            (export.reserved_rom.start, export.reserved_rom.end),
+            f"{patch_label} future ROM reserve",
+        )
+
+
+def _emit_romviz_export_objects(
+    scope: _PatchScope,
+    export: registry.RomvizPatchExport,
+    rom_size: int,
+    *,
+    projected: bool = False,
+) -> None:
+    """Emit Address Map objects for one registered feature from ``RomvizPatchExport``."""
+    patch_label = scope.patch_label
+    _emit_export_envelopes(scope, export, projected=projected)
+    for region in export.code_regions:
+        scope.add(
+            "patch-code",
+            region.key,
+            (region.start, region.end),
+            f"{patch_label}: {_humanize(region.key)}",
+            _PatchDetails(
+                meta=_meta(
+                    entry=_hex(region.entry),
+                    assembly=region.assembly,
+                    instructions=region.instructions,
+                    data_bytes=region.data_bytes,
+                ),
+            ),
+        )
+    for unit in export.data_units:
+        scope.add(
+            "patch-data",
+            f"assembly-{unit.key}",
+            (unit.start, unit.end),
+            f"{patch_label}: {_humanize(unit.key)}",
+            _PatchDetails(meta=_meta(assembly=unit.assembly, data_bytes=unit.data_bytes)),
+        )
+    for block in export.flash_blocks:
+        kind, key = block.node_id_suffix.split(":", 1)
+        scope.add(kind, key, (block.start, block.end), block.full_label)
+    for site in export.site_hooks:
+        details = _PatchDetails(meta=_meta(**site.meta)) if site.meta else None
+        scope.add("patch-site", site.key, (site.start, site.end), site.full_label, details)
+    _emit_export_families(scope, export, projected=projected)
+    if not projected:
+        _emit_export_hooks_anchors_dids(scope, export, rom_size)
 
 
 def _address_profile_objects(spec: Mapping[str, Any], rom_size: int) -> list[dict[str, Any]]:
@@ -237,27 +315,24 @@ def _address_profile_objects(spec: Mapping[str, Any], rom_size: int) -> list[dic
         and path.resolve() == rom_address_profiles.DEFAULT_REGISTRY.resolve()
     ):
         target = patch_layer.projected_relocated_target(profile.rom)
-        map_scope = _PatchScope(
-            patch_id="map-switching",
-            patch_label="Map switching",
-            status=status,
-            source_name=source_name,
-            path=path,
-            rom_size=rom_size,
-            objects=objects,
-            error_prefix="map-switching",
-        )
-        _add_relocated_map_objects(map_scope, target.map_layout)
-        if target.telemetry_layout is not None:
-            telemetry_scope = _PatchScope(
-                patch_id="can-telemetry",
-                patch_label="CAN telemetry",
+        rom_key = profile.rom.upper()
+        for desc in registry.FEATURES:
+            if not desc.kb_profile or rom_key in desc.manifest_roms:
+                continue
+            layout = target.layout_for(desc.key)
+            if layout is None:
+                continue
+            feature_scope = _PatchScope(
+                patch_id=desc.slug,
+                patch_label=desc.label,
                 status=status,
                 source_name=source_name,
                 path=path,
                 rom_size=rom_size,
                 objects=objects,
-                error_prefix="can-telemetry",
+                error_prefix=desc.slug,
             )
-            _add_relocated_telemetry_objects(telemetry_scope, target.telemetry_layout)
+            _emit_romviz_export_objects(
+                feature_scope, desc.export_romviz(layout), rom_size, projected=True
+            )
     return objects

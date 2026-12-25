@@ -7,8 +7,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from patches.launch_control import launch_control
-from patches.rotational_idle import rotational_idle
+from patches import launch_control, rotational_idle
 from tools.protocols import can_telemetry_schema
 
 _PATCHES_ROOT = Path(__file__).resolve().parents[1]

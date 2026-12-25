@@ -1,0 +1,83 @@
+# Unified declarative registry of production firmware features in build order.
+#
+# Consumed by patches/registry.py, patches/build_rom.py,
+# patches/runtime_targets.py, patches/jk08a_runtime_reservations.py,
+# tools/kb/src/kb/adapters/layouts.py, and tools/romviz/patch_layer*.py.
+# Keeping feature metadata in TOML lets Layer 1 (kb) read the same feature
+# definitions without importing Layer 2 (patches).
+
+schema_version = 1
+
+[[feature]]
+key = "map_switching"
+slug = "map-switching"
+label = "Map switching"
+kb_feature = "map_switching"
+kb_profile = true
+runtime_state_owner = true
+directory = "patches/map_switching"
+manifest = "patches/map_switching/map-switching-layout.toml"
+payloads = "patches/map_switching/map-switching-payloads.toml"
+specs = [
+    "patches/map_switching/map-switching-selector.md",
+    "patches/map_switching/map-switching-cruise-free.md",
+]
+summary = "Five calibration slots selectable via steering-wheel (ASCD) switches or the stationary brake/APP cruise-free cycle, with optional two-copy external EEPROM slot persistence."
+
+[[feature]]
+key = "launch_control"
+slug = "launch-control"
+label = "Launch Control"
+kb_feature = "rolling_launch"
+kb_profile = true
+runtime_state_owner = true
+directory = "patches/launch_control"
+manifest = "patches/launch_control/launch-control-layout.toml"
+payloads = "patches/launch_control/launch-control-payloads.toml"
+specs = ["patches/launch_control/launch-control.md"]
+summary = "Dual-branch Launch Control runtime (LCCF v1) with Stationary Launch and Rolling Launch over spark retard and dwell-arming spark cut."
+
+[[feature]]
+key = "can_telemetry"
+slug = "can-telemetry"
+label = "CAN telemetry"
+kb_feature = "can_telemetry"
+kb_profile = true
+runtime_state_owner = false
+directory = "patches/can_telemetry"
+manifest = "patches/can_telemetry/can-telemetry-layout.toml"
+payloads = "patches/can_telemetry/can-telemetry-payloads.toml"
+specs = ["patches/can_telemetry/can-telemetry.md"]
+summary = "Custom CAN Telemetry v3 Multi-ID stream with optional Dynamic Watch and CRC-protected control channel."
+
+[[feature]]
+key = "rotational_idle"
+slug = "rotational-idle"
+label = "Rotational Idle"
+kb_feature = "rotational_idle"
+kb_profile = false
+runtime_state_owner = false
+directory = "patches/rotational_idle"
+manifest = "patches/rotational_idle/rotational-idle-layout.toml"
+payloads = "patches/rotational_idle/rotational-idle-payloads.toml"
+specs = ["patches/rotational_idle/rotational-idle.md"]
+summary = "Selectable 6-cylinder rotating fuel-cut and ignition-retard idle runtime (RICF v2) layered on top of CAN Telemetry."
+
+[[feature]]
+key = "live_tuning"
+slug = "live-tuning"
+label = "Live Tuning"
+kb_feature = "live_tuning"
+kb_profile = false
+runtime_state_owner = false
+directory = "patches/live_tuning"
+manifest = "patches/live_tuning/live-tuning-layout.toml"
+payloads = "patches/live_tuning/live-tuning-payloads.toml"
+specs = ["patches/live_tuning/live-tuning.md"]
+summary = "Dynamic RamTune runtime (LTCF v1) redirecting live map, axis, and scalar reads into RAM over CRC-protected CAN commands."
+
+[feature.manifests_by_rom]
+1ME3B = "patches/live_tuning/live-tuning-1me3b-layout.toml"
+
+[feature.payloads_by_rom]
+1ME3B = "patches/live_tuning/live-tuning-1me3b-payloads.toml"

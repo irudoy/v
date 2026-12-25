@@ -26,9 +26,9 @@ for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
     if str(_path) not in sys.path:
         sys.path.insert(0, str(_path))
 
-from patches import byte_diff  # noqa: E402
+from patches import byte_diff, map_switching  # noqa: E402
+from patches.core import layout as core_layout  # noqa: E402
 from patches.launch_control import launch_control, launch_control_assembly, launch_control_layout  # noqa: E402
-from patches.map_switching import apply_map_switching, map_switching_compose, map_switching_layout  # noqa: E402
 
 TRIM_TABLE_ADDRESS = 0x00011D24
 TRIM_AXIS_ADDRESS = 0x0001199E
@@ -48,17 +48,17 @@ class Composition:
     checksums_recalculated: bool = False
 
 
-def _as_base_composition(value: object) -> map_switching_compose.Composition:
-    if not isinstance(value, map_switching_compose.Composition):
+def _as_base_composition(value: object) -> map_switching.Composition:
+    if not isinstance(value, map_switching.Composition):
         raise TypeError("unexpected map-switching composition result")
     return value
 
 
-def build_base_composition() -> map_switching_compose.Composition:
+def build_base_composition() -> map_switching.Composition:
     """Build the exact complete Map Switching (MSCF v2) base image."""
-    layout = map_switching_layout.load_layout()
-    payloads = apply_map_switching.load_payloads(layout)
-    return _as_base_composition(map_switching_compose.compose(layout=layout, blobs=payloads))
+    layout = map_switching.load_layout()
+    payloads = map_switching.load_payloads(layout)
+    return _as_base_composition(map_switching.compose(layout=layout, blobs=payloads))
 
 
 def efficiency_table(image: bytes | bytearray) -> launch_control.EfficiencyTable:
@@ -70,28 +70,24 @@ def efficiency_table(image: bytes | bytearray) -> launch_control.EfficiencyTable
 
 def composition_write_ranges(
     layout: launch_control_layout.Layout,
-) -> tuple[map_switching_layout.AddressRange, ...]:
+) -> tuple[core_layout.AddressRange, ...]:
     """Return the complete non-overlapping Launch Control write set."""
     ranges = [
-        map_switching_layout.AddressRange(unit.span.start, unit.span.end, f"assembly.{unit.key}")
+        core_layout.AddressRange(unit.span.start, unit.span.end, f"assembly.{unit.key}")
         for unit in layout.assembly_units
     ]
     ranges.append(layout.configuration)
     ranges.append(layout.efficiency)
     ranges.extend(
-        map_switching_layout.AddressRange(
-            hook.address, hook.address + hook.width, f"hook.{hook.key}"
-        )
+        core_layout.AddressRange(hook.address, hook.address + hook.width, f"hook.{hook.key}")
         for hook in layout.hooks
     )
     ranges.extend(
-        map_switching_layout.AddressRange(
-            item.address, item.address + item.width, f"restored.{item.key}"
-        )
+        core_layout.AddressRange(item.address, item.address + item.width, f"restored.{item.key}")
         for item in layout.restored_words
     )
     ranges.extend(
-        map_switching_layout.AddressRange(
+        core_layout.AddressRange(
             item.pointer_address, item.pointer_address + 4, f"did.{item.did:04x}"
         )
         for item in layout.diagnostics
@@ -179,7 +175,7 @@ def _validate_base_hooks(layout: launch_control_layout.Layout, base: bytes) -> N
 def _validate_write_set(
     base: bytes,
     composed: bytes,
-    ranges: Iterable[map_switching_layout.AddressRange],
+    ranges: Iterable[core_layout.AddressRange],
 ) -> tuple[int, int]:
     permitted = set(chain.from_iterable(range(item.start, item.end) for item in ranges))
     changed = byte_diff.diff_offsets(base, composed)

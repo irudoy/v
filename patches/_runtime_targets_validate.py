@@ -5,7 +5,13 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
-from patches import ignition_literal_consumers, rom_address_profiles, target_symbols
+from patches import (
+    can_telemetry,
+    ignition_literal_consumers,
+    map_switching,
+    rom_address_profiles,
+    target_symbols,
+)
 from patches._runtime_targets_render import (
     _bind_target_source,
     _move_field_bits,
@@ -19,8 +25,7 @@ from patches._runtime_targets_types import (
     ZERO_SHA256,
     RuntimeTargetError,
 )
-from patches.can_telemetry import can_telemetry_layout
-from patches.map_switching import map_switching_layout
+from patches.core import layout as core_layout
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -35,8 +40,8 @@ def _project_can(
     payloads: Mapping[str, bytes] | None = None,
     rolling_stage_sha256: str = ZERO_SHA256,
     telemetry_stage_sha256: str = ZERO_SHA256,
-) -> can_telemetry_layout.Layout:
-    base = can_telemetry_layout.load_layout()
+) -> can_telemetry.Layout:
+    base = can_telemetry.load_layout()
     can_symbols = profile.can_symbol_by_key
     mailbox_index = can_symbols["mailbox_index"]
     control_mailbox = dict(base.control_mailbox_overrides).get(profile.rom, base.control_mailbox)
@@ -49,7 +54,7 @@ def _project_can(
             source_texts[unit.key] = _render_relocated_telemetry_tables(profile)
         else:
             source_texts[unit.key] = _bind_target_source(
-                profile.rom, unit.source, equ_header=equ_header
+                profile.rom, unit.source, feature_key="can_telemetry", equ_header=equ_header
             )
             if unit.key == "capture":
                 source_texts[unit.key] = _move_field_bits(source_texts[unit.key], profile)
@@ -71,7 +76,7 @@ def _project_can(
         for unit in base.assembly_units
     )
     hooks = tuple(
-        map_switching_layout.Hook(
+        core_layout.Hook(
             key=item.key,
             address=item.address,
             width=4,
@@ -83,7 +88,7 @@ def _project_can(
     )
     ram = replace(
         base.ram,
-        proven_free=map_switching_layout.AddressRange(
+        proven_free=core_layout.AddressRange(
             profile.free_ram.start, profile.free_ram.end, "ram.proven_free"
         ),
         lower_runtime_end=base.ram.lower_runtime_end + ram_delta,
@@ -116,17 +121,13 @@ def _project_can(
         source_sha256=source_sha256,
         base_composition_sha256=rolling_stage_sha256,
         expected_composition_sha256=telemetry_stage_sha256,
-        free_rom=map_switching_layout.AddressRange(
-            profile.free_rom.start, profile.free_rom.end, "free_rom"
-        ),
-        owned_rom=map_switching_layout.AddressRange(
+        free_rom=core_layout.AddressRange(profile.free_rom.start, profile.free_rom.end, "free_rom"),
+        owned_rom=core_layout.AddressRange(
             base.owned_rom.start + delta,
             profile.injected_rom.end,
             "owned_rom",
         ),
-        reserved_rom=map_switching_layout.AddressRange(
-            extra_end, profile.injected_rom.end, "reserved_rom"
-        ),
+        reserved_rom=core_layout.AddressRange(extra_end, profile.injected_rom.end, "reserved_rom"),
         configuration=_shift_range(base.configuration, delta),
         mailbox_record_address=can_symbols["mailbox_record_address"],
         mailbox_record_stock=can_symbols["mailbox_record_stock"],
@@ -158,8 +159,8 @@ def _validate_projected_hooks(
     if actual_map_hooks != expected_map_hooks:
         raise RuntimeTargetError(f"{target.rom}: projected map hooks differ")
 
-    if target.rolling_layout is not None or target.rolling_payloads:
-        raise RuntimeTargetError(f"{target.rom}: disabled Rolling Launch has runtime artifacts")
+    if target.launch_control_layout is not None or target.launch_control_payloads:
+        raise RuntimeTargetError(f"{target.rom}: disabled Launch Control has runtime artifacts")
 
     if target.telemetry_layout is None:
         if target.telemetry_payloads:
@@ -249,7 +250,7 @@ def _validate_projected_bindings(target: RuntimeTarget) -> None:
 
     if profile.map_variant in rom_address_profiles.GATED_IGNITION_MAP_VARIANTS:
         _validate_vq37_ignition_halves(target, profile)
-    if profile.map_variant in map_switching_layout.FUSED_IGNITION_VARIANTS:
+    if profile.map_variant in map_switching.FUSED_IGNITION_VARIANTS:
         _validate_state_dispatch_coordinator(target, profile)
     if profile.ignition_state_storage is not None:
         _validate_ignition_state_pool(target, profile)
@@ -287,7 +288,7 @@ def _validate_ignition_state_pool(
     Neither binding derives routine reachability from an address interval.
     """
     data = bytes(target.stock_image.data)
-    if profile.map_variant in map_switching_layout.FUSED_IGNITION_VARIANTS:
+    if profile.map_variant in map_switching.FUSED_IGNITION_VARIANTS:
         adapter = target.map_layout.code_region_by_key["ignition_state_adapter"].entry
         families = target.map_layout.family_by_key
         try:
