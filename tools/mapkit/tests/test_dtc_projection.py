@@ -6,9 +6,9 @@ from pathlib import Path
 from unittest.mock import mock_open, patch
 
 import pytest
+from romcore import rom as romkit
 
 from tools.mapkit import definition_model, dtc_projection
-from tools.mapkit import rom as romkit
 
 DEFS = Path(dtc_projection.DEFS)
 EXPECTED_CODE_COUNT = {

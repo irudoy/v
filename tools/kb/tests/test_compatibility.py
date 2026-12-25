@@ -126,10 +126,7 @@ def test_catalog_paths_are_selected_from_exact_model_views_without_reading_stale
 
 
 def test_image_registry_resolves_paths_beside_its_own_catalog(tmp_path):
-    import sys
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from mapkit import rom
+    from romcore import rom
 
     path = tmp_path / "roms.csv"
     path.write_text("rom,path,sha256\nTEST,nested/image.bin,declared\n")

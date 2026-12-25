@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from tools.mapkit import rom as romkit
+from romcore import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
@@ -8,7 +8,7 @@ ROMS = ("JK00A", "JK03A", "JK03B", "JK08A")
 
 
 def _rom_defs_pack():
-    from tools.mapkit import rom_defs_pack
+    from romcore import rom_defs_pack
 
     return {"roms": rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")}
 

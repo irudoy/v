@@ -1,22 +1,18 @@
 """Extract the calibration and runtime settings of a ROM image.
 
 The input is a registered stock image or an image built from one: the stock
-image with calibration edits, a current builder output, or a registered
-historical runtime endpoint of the selected ROM. Every difference from the
-stock image must lie in the calibration ranges, the builder write sets, the
-writes of the registered historical endpoints, or the checksum fields, and
-these write sets must hold no runtime or one complete runtime. Partial and
-unknown states are rejected with a named reason.
+image with calibration edits, a current builder output, or a registered legacy
+Map Switching or Rotational Idle generation. Every difference from the stock
+image must lie in the calibration ranges, the builder write sets, or the
+checksum fields, and these write sets must hold no runtime or one complete
+runtime. Partial and unknown states are rejected with a named reason.
 
 The command writes a local calibration file and, when the source carries
-Rolling Launch settings that the current profile schema expresses, a local
-build profile with the Rolling Launch and CAN telemetry settings of the
-source. A source without runtime settings yields the calibration file only.
-A historical Rolling Launch record that the profile schema cannot express is
-reported with its fields; the command then writes the calibration file only
-and exits with status 3. The Rolling Launch efficiency table derives from F
-and is neither a setting nor calibration: the calibration carries F, and a
-build or an application derives the table again.
+current Launch Control settings, a local build profile with the Launch Control
+and CAN telemetry settings of the source. A source without runtime settings
+yields the calibration file only. The Launch Control efficiency table derives
+from F and is neither a setting nor calibration: the calibration carries F, and
+a build or an application derives the table again.
 """
 
 from __future__ import annotations
@@ -29,15 +25,17 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+
+from romcore import rom_checksums  # noqa: E402
 
 from patches import (  # noqa: E402
     build_rom,
     byte_diff,
     calibration_file,
     calibration_ranges,
-    rom_checksums,
     runtime_endpoints,
     runtime_targets,
 )
@@ -138,13 +136,7 @@ def _rolling_settings(
 ]:
     record = runtime_endpoints.configuration_record(source, layout, state)
     if state != "current":
-        endpoint = runtime_endpoints.historical_endpoint(state)
-        schema = endpoint.configuration_schema_version
-        try:
-            fields = runtime_endpoints.historical_configuration_fields(record, schema)
-        except runtime_endpoints.EndpointError as error:
-            raise ExtractionError(str(error)) from error
-        return record, None, (("rolling_launch", state, schema, fields),)
+        raise ExtractionError(f"unsupported Rolling Launch endpoint {state!r}")
     calibration = launch_control.Calibration.from_bytes(record)
     if not calibration.is_valid() or calibration.to_bytes() != record:
         raise ExtractionError(f"Launch Control record of endpoint {state!r} does not round trip")
@@ -264,12 +256,9 @@ def extract(
         raise ExtractionError(str(error)) from error
 
     ranges = calibration_ranges.load(selected)
-    # A registered historical endpoint may write outside the current builder
-    # write sets; classification then requires exactly one complete endpoint.
     permitted = (
         ranges.write_offsets
         | ranges.checksum_offsets
-        | runtime_endpoints.historical_write_offsets(selected)
         | frozenset(offset for item in ranges.window for offset in range(item.start, item.end))
     )
     outside = [

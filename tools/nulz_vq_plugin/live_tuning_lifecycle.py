@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from nulz.rom.engine import RomSession, Transaction  # ty: ignore[import-not-found]
     from nulz.sdk import LiveTuningRomMeta  # ty: ignore[import-not-found]
 
-    from tools.logs.live_tuning_protocol import HelloPage0, HelloPage1, HelloPage2
+    from tools.protocols.live_tuning_protocol import HelloPage0, HelloPage1, HelloPage2
 
     from .live_tuning_types import (
         LiveTuningTransportProvider,

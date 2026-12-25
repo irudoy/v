@@ -6,7 +6,7 @@ import re
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, TypedDict
 
-from tools.mapkit import rom as romkit
+from romcore import rom as romkit
 
 if TYPE_CHECKING:
     from pathlib import Path

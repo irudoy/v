@@ -117,7 +117,7 @@ layouts = { jk00c = "JK00C", jk00d = "JK00D" }
 - A family with `same_address_inheritance = true` has exactly one layout, and
   its L0 image is the family's canonical image. Every other family has one
   layout per member, and each layout's L0 image is that member.
-  `tools/rom_homology.py --check` enforces both rules.
+  `tools/romcore/src/romcore/rom_homology.py --check` enforces both rules.
 - A layout id matches `[0-9a-z]{2,8}` and never changes. Layout ids and kind
   names are disjoint.
 - A symbol belongs to a layout. Calibration values belong to images: a table,

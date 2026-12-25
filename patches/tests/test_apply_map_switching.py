@@ -6,13 +6,14 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+from romcore import rom as romkit
+
 from patches import jk08a_checksums as checksums
 from patches.can_telemetry import apply_can_telemetry
 from patches.launch_control import apply_launch_control, launch_control, launch_control_compose
 from patches.map_switching import apply_map_switching as patcher
 from patches.map_switching import map_switching_compose as composer
 from patches.map_switching import map_switching_layout as layout_model
-from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[2]
 STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"

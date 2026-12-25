@@ -6,8 +6,9 @@ supported ROM, its family, or its layout; cases that name no ROM still run.
 
 from typing import cast
 
+from romcore import rom_homology
+
 from patches import runtime_targets
-from tools import rom_homology
 
 
 def pytest_addoption(parser):

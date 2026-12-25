@@ -20,10 +20,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
-from patches import rom_address_profiles, rom_checksums, runtime_bindings  # noqa: E402
+from romcore import rom as romkit  # noqa: E402
+from romcore import rom_checksums, rom_homology  # noqa: E402
+
+from patches import rom_address_profiles, runtime_bindings  # noqa: E402
 from patches._runtime_targets_project_map import _project_map  # noqa: E402
 from patches._runtime_targets_render import (  # noqa: E402
     _address_mapping,
@@ -102,8 +106,6 @@ from patches.map_switching import (  # noqa: E402
     map_switching_layout,
 )
 from patches.rotational_idle import rotational_idle_assembly, rotational_idle_layout  # noqa: E402
-from tools import rom_homology  # noqa: E402
-from tools.mapkit import rom as romkit  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

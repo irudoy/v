@@ -9,13 +9,13 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from tools.hitachi_flasher.crypto import verify_ram_kernel_image
-from tools.hitachi_flasher.eep_kernel_payload import (
+from .crypto import verify_ram_kernel_image
+from .eep_kernel_payload import (
     EEP_KERNEL_10FA_BYTES,
     EEP_KERNEL_10FA_ENTRY,
     EEP_KERNEL_10FA_SHA256,
 )
-from tools.hitachi_flasher.eep_kernel_protocol import (
+from .eep_kernel_protocol import (
     EEP_TOTAL_SIZE,
     EepKernelClient,
     EepKernelError,
@@ -27,8 +27,8 @@ from tools.hitachi_flasher.eep_kernel_protocol import (
     ProgressCallback,
     RamKernelUnavailableError,
 )
-from tools.hitachi_flasher.isotp import TransportDisconnectedError, TransportError
-from tools.hitachi_flasher.protocol import (
+from .isotp import TransportDisconnectedError, TransportError
+from .protocol import (
     EcuIdentity,
     FlashCancelledError,
     FlashNegativeResponseError,

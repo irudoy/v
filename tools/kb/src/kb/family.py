@@ -12,7 +12,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import tomlkit
+from romcore import rom_homology
 
+from kb import census as kb_census
 from kb import compile as kb_compile
 from kb import graph, l0, lock, publication, repo, store, vocab, write
 from kb.adapters import interp
@@ -133,8 +135,6 @@ def prepared(  # noqa: PLR0913
 
 def census(path: Path | str, image: str, root: Path = repo.ROOT) -> str:
     """Validate the declared stock-bound census through its tracked implementation."""
-    from tools import census_homology  # noqa: PLC0415
-
     resolved = Path(path).resolve()
     if not resolved.is_relative_to(root / "defs") or not resolved.is_file():
         raise KbError("family census must be a declared report under defs/", code=2)
@@ -149,14 +149,15 @@ def census(path: Path | str, image: str, root: Path = repo.ROOT) -> str:
     for name, data in zip((source, image), images, strict=True):
         if hashlib.sha256(data).hexdigest() != registered[name].sha256:
             raise KbError(f"{name}: stock bytes differ from the image catalog", code=3)
-    rows = census_homology.read_ledger(resolved)
-    census_homology.validate_ledger(rows, source, image, images)
+    try:
+        rows = kb_census.read_ledger(resolved)
+        kb_census.validate_ledger(rows, source, image, images, root=root)
+    except kb_census.CensusHomologyError as error:
+        raise KbError(str(error), code=3) from error
     return f"Census {resolved.relative_to(root).as_posix()} SHA-256 {repo.sha256_file(resolved)}."
 
 
 def _validate(text: str, root: Path) -> None:
-    from tools import rom_homology  # noqa: PLC0415
-
     path = root / repo.HOMOLOGY
     document = tomllib.loads(text)
     try:
@@ -226,8 +227,6 @@ def _initial_bindings(
     report: Path | str,
 ) -> tuple[dict[Path, str | None], Model]:
     """Plan the first interpolation owners and check their generated census against L0."""
-    from tools import census_homology  # noqa: PLC0415
-
     checked_ops: list[dict[str, object]] = []
     for op in ops:
         if isinstance(op, dict):
@@ -268,10 +267,10 @@ def _initial_bindings(
         _check_layout(layout, root, census_plan=plan)
         export = root / repo.L0 / layout.id
         image = repo.images(root)[layout.image]
-        entities = census_homology.read_entities(proposed, export, image.path.stat().st_size)
+        entities = kb_census.read_entities(proposed, export, image.path.stat().st_size)
     reported = {
         int(row["target"], 16): (row["kind"], row["geometry"])
-        for row in census_homology.read_ledger(root / report)
+        for row in kb_census.read_ledger(root / report)
     }
     if entities != reported:
         raise KbError(f"{report}: target operands differ from the checked L0 census", code=3)
@@ -327,8 +326,6 @@ def apply(  # noqa: PLR0913, PLR0917
     log: Callable[..., object] = print,
 ) -> str:
     """Prepare registry and report, publish both through synchronization."""
-    from tools import rom_homology  # noqa: PLC0415
-
     request = _ApplyRequest(
         operation=operation,
         family_id=family_id,
@@ -390,8 +387,6 @@ def _prepare_model_and_texts(
 
 
 def _apply(request: _ApplyRequest) -> str:
-    from tools import rom_homology  # noqa: PLC0415
-
     root = request.root
     with lock.held(root):
         path = root / repo.HOMOLOGY

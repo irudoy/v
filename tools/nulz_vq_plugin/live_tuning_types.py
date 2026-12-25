@@ -17,7 +17,7 @@ from nulz.sdk import (  # ty: ignore[import-not-found]
 )
 
 if TYPE_CHECKING:
-    from tools.logs.live_tuning_protocol import (
+    from tools.protocols.live_tuning_protocol import (
         HelloPage0,
         HelloPage1,
         HelloPage2,
@@ -480,9 +480,9 @@ def _import_live_tuning_protocol() -> _LtpModule:
     """Resolve the bundled ``live_tuning_protocol`` module in zip, dir, or repo mode."""
     pkg = __package__ if (__package__ is not None and __package__) else ""
     candidates = (
-        *((f"{pkg}.live_tuning_protocol",) if pkg else ()),
-        "live_tuning_protocol",
-        "tools.logs.live_tuning_protocol",
+        *((f"{pkg}.vq_protocols.live_tuning_protocol",) if pkg else ()),
+        "vq_protocols.live_tuning_protocol",
+        "tools.protocols.live_tuning_protocol",
     )
     for mod_name in candidates:
         try:

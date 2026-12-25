@@ -7,10 +7,11 @@ from dataclasses import replace
 from typing import Any
 from unittest import mock
 
+from romcore import rom_checksums
+
 from patches import (
     build_rom,
     extract_calibration,
-    rom_checksums,
     runtime_endpoints,
     runtime_targets,
 )

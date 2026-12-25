@@ -71,7 +71,7 @@ ONE_ND_MAP_ADDRESSES = {
 
 
 def _json_pack():
-    from tools.mapkit import rom_defs_pack
+    from romcore import rom_defs_pack
 
     return {"roms": rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")}
 

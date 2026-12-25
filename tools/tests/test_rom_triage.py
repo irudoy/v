@@ -4,8 +4,9 @@ import struct
 import unittest
 from contextlib import redirect_stdout
 
-from patches import rom_checksums
-from tools import rom_homology, rom_triage
+from romcore import rom_checksums, rom_homology
+
+from tools import rom_triage
 
 
 def _put_u16(buf: bytearray, off: int, value: int) -> None:

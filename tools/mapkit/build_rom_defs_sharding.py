@@ -10,10 +10,9 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tools.mapkit import (
-    definition_model,
-    rom_defs_pack,
-)
+from romcore import rom_defs_pack
+
+from tools.mapkit import definition_model
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

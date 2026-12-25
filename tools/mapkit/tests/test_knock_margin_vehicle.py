@@ -6,7 +6,7 @@ import tomllib
 from fractions import Fraction
 from pathlib import Path
 
-from tools.logs.telemetry_model import RPM_PER_COUNT
+RPM_PER_COUNT = 12.5
 
 ROOT = Path(__file__).resolve().parents[3]
 ROM = (ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin").read_bytes()

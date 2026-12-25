@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from dataclasses import asdict, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from patches import rom_checksums, runtime_targets
+from romcore import rom_checksums, rom_homology
+from romcore.rom import has_valid_boot_header_flags
+
+from patches import runtime_targets
 from patches._build_rom_types import (
     AUTO_ROM,
     MANIFEST_SCHEMA_VERSION,
@@ -23,7 +27,9 @@ from patches._build_rom_types import (
     _validate_preservation,
     default_live_tuning_for_scope,
     md5,
+    select_rom,
     sha256,
+    write_efficiency_table,
 )
 from patches.can_telemetry import can_telemetry, can_telemetry_profile
 from patches.launch_control import launch_control
@@ -34,11 +40,61 @@ from patches.map_switching import (
     map_switching_eeprom,
 )
 from patches.rotational_idle import rotational_idle
-from tools import rom_homology, rom_supersessions
-from tools.hitachi_flasher import crypto as flasher_crypto
+from tools import rom_supersessions
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
+
+    from patches import preflash
+
+
+class RefreshError(ValueError):
+    """The image cannot be normalized without changing independent facts."""
+
+
+def refresh_launch_control(
+    source: bytes | bytearray,
+    *,
+    rom: str = AUTO_ROM,
+) -> tuple[bytes, preflash.ImageReport]:
+    """Derive the Launch Control efficiency table E[0..40] from stock F.
+
+    The input must carry a valid LCCF v1 Launch Control record. Rewrites the
+    82-byte efficiency table from stock spark-efficiency table F of the image,
+    recalculates checksums, and verifies the result with preflash.
+    """
+    from patches import preflash  # noqa: PLC0415
+
+    source = bytes(source)
+    try:
+        rom, _ = select_rom(source, rom)
+        target = runtime_targets.load_runtime_target(rom)
+        if target.rolling_layout is None:
+            raise RefreshError(f"{rom} has no Launch Control configuration")
+        span = target.rolling_layout.configuration
+        record = source[span.start : span.end]
+        calibration = launch_control.Calibration.from_bytes(record)
+        if (
+            calibration.schema_version != launch_control.CONFIG_SCHEMA_VERSION
+            or not calibration.is_valid()
+            or calibration.to_bytes() != record
+        ):
+            raise RefreshError(
+                "image carries no valid LCCF v1 Launch Control record; "
+                "refresh normalizes current images only"
+            )
+        data = bytearray(source)
+        write_efficiency_table(data, target.rolling_layout)
+        recalculated = bytes(rom_checksums.recalculate(data, target.checksum_layout))
+        report = preflash.check_image(recalculated, rom)
+    except (
+        BuildError,
+        preflash.PreflashError,
+        runtime_targets.RuntimeTargetError,
+        ValueError,
+    ) as error:
+        raise RefreshError(str(error)) from error
+    return recalculated, report
 
 
 def _scan_runtime_magics(data: bytes) -> tuple[str, ...]:
@@ -109,7 +165,7 @@ def _validate_supersession_source(
             f"{source_name}: source {source_rom_id} boot_sum16 mismatch "
             f"(stored={boot_stored:#06x}, calculated={boot_calc:#06x})"
         )
-    if not flasher_crypto.has_valid_boot_header_flags(source):
+    if not has_valid_boot_header_flags(source):
         raise BuildError(
             f"{source_name}: source {source_rom_id} low-ROM boot header flags invalid "
             f"(0x8000=0x{source[0x8000]:02x}, 0x8080=0x{source[0x8080]:02x})"
@@ -330,7 +386,6 @@ def upgrade_image(
     from patches import (  # noqa: PLC0415
         apply_calibration,
         extract_calibration,
-        runtime_endpoints,
     )
 
     source = bytes(source)
@@ -423,8 +478,6 @@ def upgrade_image(
             for component, state in application.settings
         ):
             raise BuildError("upgrade settings do not match the extracted source")
-        # The fresh build replaces a historical endpoint, whose writes may lie
-        # outside the current component write sets.
         changed, permitted, checksum_changed = _validate_preservation(
             source,
             application.data,
@@ -435,8 +488,7 @@ def upgrade_image(
                 target.checksum_layout,
                 ri_layout=target.rotational_idle_layout,
                 lt_layout=target.live_tuning_layout,
-            )
-            | runtime_endpoints.historical_write_offsets(selected),
+            ),
             target.checksum_layout,
         )
         checksums = rom_checksums.require_valid(source, target.checksum_layout, source_name)
@@ -693,3 +745,33 @@ def write_artifacts(
 
 def _format_checksums(values: rom_checksums.ChecksumValues | Mapping[str, int]) -> str:
     return ",".join(f"{name}={value:#x}" for name, value in values.items())
+
+
+def write_refresh_artifacts(
+    source: bytes,
+    data: bytes,
+    report: preflash.ImageReport,
+    input_path: Path,
+    output_path: Path,
+) -> tuple[str, tuple[Path, ...]]:
+    """Publish refreshed image artifacts (.bin, .sha256, .md5, .manifest.json)."""
+    digest = hashlib.sha256(data).hexdigest()
+    md5_digest = hashlib.md5(data, usedforsecurity=False).hexdigest()
+    manifest = {
+        "schema_version": 1,
+        "tool": "patches/build_rom.py --refresh-launch-control",
+        "rom": report.rom,
+        "input": str(input_path),
+        "input_sha256": hashlib.sha256(source).hexdigest(),
+        "output": str(output_path),
+        "output_sha256": digest,
+        "hardware_status": "UNTESTED",
+    }
+    artifacts = {
+        output_path: data,
+        Path(str(output_path) + ".sha256"): f"{digest} *{output_path.name}\n".encode(),
+        Path(str(output_path) + ".md5"): f"{md5_digest} *{output_path.name}\n".encode(),
+        Path(str(output_path) + ".manifest.json"): (json.dumps(manifest, indent=2) + "\n").encode(),
+    }
+    created = apply_map_switching.publish_artifacts(artifacts, output_path)
+    return digest, created

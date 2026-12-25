@@ -8,8 +8,8 @@ from dataclasses import replace
 import pytest
 
 from patches.live_tuning import live_tuning as lt
-from tools.logs import live_tuning_protocol as proto
-from tools.logs.can_telemetry_schema import crc16_ccitt_false
+from tools.protocols import live_tuning_protocol as proto
+from tools.protocols.can_telemetry_schema import crc16_ccitt_false
 
 
 def _reply(model: lt.LiveTuningModel, frame: bytes) -> tuple[int, int, bytes]:
@@ -59,7 +59,7 @@ def _unlock(model: lt.LiveTuningModel) -> None:
 
 
 # ---------------------------------------------------------------------------
-# 1. Wire Protocol Codec (`tools/logs/live_tuning_protocol.py`)
+# 1. Wire Protocol Codec (`tools/protocols/live_tuning_protocol.py`)
 # ---------------------------------------------------------------------------
 
 

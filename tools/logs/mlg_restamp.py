@@ -24,8 +24,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from tools.logs import mlg_bindings as recording  # noqa: E402
 from tools.logs import mlvlg  # noqa: E402
-from tools.logs import telemetry_recording as recording  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

@@ -7,6 +7,7 @@ description = "Reverse-engineering and firmware verification tools for Nissan an
 requires-python = ">=3.11,<3.12"
 dependencies = [
     "kb",
+    "romcore",
     "neo4j>=5.28,<7",
     "nulz-telemetry @ https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl",
 ]
@@ -31,10 +32,11 @@ package = false
 default-groups = ["dev"]
 
 [tool.uv.workspace]
-members = ["tools/kb"]
+members = ["tools/kb", "tools/romcore"]
 
 [tool.uv.sources]
 kb = { workspace = true }
+romcore = { workspace = true }
 
 [tool.pytest.ini_options]
 testpaths = [
@@ -157,14 +159,18 @@ ignore = [
 "tools/ghidra/*.py" = ["T201"]
 "tools/kb/src/kb/cli.py" = ["T201"]
 "tools/kb/src/kb/_cli_write.py" = ["T201"]
-"tools/logs/*_audit.py" = ["T201"]
 "tools/logs/build_telemetry_def.py" = ["T201"]
-"tools/logs/can_telemetry.py" = ["T201"]
 "tools/logs/csv_to_mlg.py" = ["T201"]
+"tools/logs/mlg_restamp.py" = ["T201"]
+"tools/logs/mlg_retime.py" = ["T201"]
+"tools/logs/telemetry_acceptance.py" = ["T201"]
+"tools/logs/trc_to_mlg.py" = ["T201"]
 "tools/mapkit/*.py" = ["T201"]
 "tools/maps/*.py" = ["T201"]
 "tools/memgraph/*.py" = ["T201"]
 "tools/nulz_vq_plugin/build_plugin_zip.py" = ["T201"]
+"tools/protocols/*.py" = ["T201"]
+"tools/romcore/src/romcore/*.py" = ["T201"]
 "tools/romviz/*.py" = ["T201"]
 "tools/sh-elf-run/*.py" = ["T201"]
 "tools/vendor/*.py" = ["T201"]
@@ -200,6 +206,7 @@ extend_exclude = [
     ".kb",
     "refs",
     "tools/kb/src",
+    "tools/romcore/src",
     "tools/hitachi_flasher/eep_kernel_payload.py",
     "tools/vulture_whitelist.py",
 ]
@@ -234,7 +241,6 @@ known_first_party = [
     "mapkit",
     "memgraph",
     "provenance",
-    "rom_homology",
     "rom_sources",
     "verify_can_telemetry",
     "verify_eep_kernel",

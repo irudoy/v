@@ -3,9 +3,10 @@
 from pathlib import Path
 
 import pytest
+from romcore import rom_defs_pack
 
 from tools import rom_supersessions
-from tools.mapkit import definition_targets, rom_defs_pack
+from tools.mapkit import definition_targets
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"

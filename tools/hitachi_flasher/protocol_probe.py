@@ -7,7 +7,7 @@ import math
 import struct
 from typing import TYPE_CHECKING
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     FEISTEL_KEY_OFFSET,
     KNOWN_ROM_SIZES,
     SEC27_A_OFFSET,
@@ -16,12 +16,12 @@ from tools.hitachi_flasher.crypto import (
     TAIL_MAGIC,
     TAIL_MAGIC_FROM_END,
 )
-from tools.hitachi_flasher.isotp import (
+from .isotp import (
     TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
 )
-from tools.hitachi_flasher.protocol_types import (
+from .protocol_types import (
     BATTERY_VOLTAGE_SCALE,
     DID_BATTERY_VOLTAGE,
     DID_ENGINE_SPEED,
@@ -48,8 +48,8 @@ from tools.hitachi_flasher.protocol_types import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tools.hitachi_flasher.isotp import PduTransport
-    from tools.hitachi_flasher.protocol_types import (
+    from .isotp import PduTransport
+    from .protocol_types import (
         HitachiFlasherConfig,
         VoltageCallback,
         VoltageReader,

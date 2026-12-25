@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from typing import Self
 
 from patches.can_telemetry import can_telemetry_profile
-from tools.logs import can_telemetry_schema
+from tools.protocols import can_telemetry_schema
 
 CONFIG_MAGIC = 0x4354
 CONFIG_VERSION = 3

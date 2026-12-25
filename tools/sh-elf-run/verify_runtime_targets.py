@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, TypedDict
 
 TOOL_DIR = Path(__file__).resolve().parent
 ROOT = TOOL_DIR.parents[1]
-for item in (TOOL_DIR, ROOT):
+for item in (TOOL_DIR, ROOT / "tools" / "romcore" / "src", ROOT):
     if str(item) not in sys.path:
         sys.path.insert(0, str(item))
 

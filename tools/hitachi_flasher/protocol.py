@@ -32,7 +32,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     CAL_END,
     EMBEDDED_ROM_ID_BLOCK_END,
     EMBEDDED_ROM_ID_START,
@@ -43,16 +43,16 @@ from tools.hitachi_flasher.crypto import (
     derive_key_27,
     verify_ram_kernel_image,
 )
-from tools.hitachi_flasher.isotp import (
+from .isotp import (
     PduTransport,
     TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
 )
-from tools.hitachi_flasher.protocol_ners import _HitachiNersMixin, _NersProgramOptions
-from tools.hitachi_flasher.protocol_probe import _HitachiProbeMixin
-from tools.hitachi_flasher.protocol_read import _HitachiReadMixin
-from tools.hitachi_flasher.protocol_types import (
+from .protocol_ners import _HitachiNersMixin, _NersProgramOptions
+from .protocol_probe import _HitachiProbeMixin
+from .protocol_read import _HitachiReadMixin
+from .protocol_types import (
     BATTERY_VOLTAGE_SCALE,
     CODE_FINGERPRINT_PROBE_LEN,
     DID_BATTERY_VOLTAGE,

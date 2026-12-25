@@ -13,7 +13,7 @@ from patches.live_tuning._live_tuning_specs import (
     ME3B_MS_FUEL_CUT_CURVES_SHADOW_OFFSET,
     ME3B_MS_THROTTLE_SHADOW_OFFSET,
 )
-from tools.logs.live_tuning_protocol import (
+from tools.protocols.live_tuning_protocol import (
     COMMIT_MODE_PING_PONG,
     COMMIT_MODE_STAGING,
     COMMIT_MODE_VERIFY_ONLY,

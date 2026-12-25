@@ -7,6 +7,7 @@ import json
 import math
 import sys
 from dataclasses import asdict
+from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -14,34 +15,26 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import (  # noqa: E402
-    can_telemetry,
-    can_telemetry_schema,
-    peak_trc_audit,
-    trc_to_mlg,
-)
-from tools.logs.map_selection_audit import MapSelectionAudit  # noqa: E402
+from tools.logs import mlg_bindings, peak_trc, trc_to_mlg  # noqa: E402
+from tools.logs.mlg_bindings import TelemetryStreamTracker  # noqa: E402
 from tools.logs.telemetry_acceptance_checks import (  # noqa: E402
     COUNTERS,
     DIAGNOSTIC_CAN_ID_END,
     DIAGNOSTIC_CAN_ID_START,
     EXAMPLE_LIMIT,
+    MapSelectionAudit,
     Pairing,
+    TraceReplayStats,
     _cadence,
-    _capture_source,
     _f32,
     _is_diagnostic_can_id,
     _same_value,
     _sha256,
     _stock_periods,
     _time_matches,
-    build_cadence_section,
-    build_pairing_section,
-    collect_pauses_and_counters,
-    load_watch_session,
     replay_trace_frames,
 )
-from tools.logs.telemetry_model import DashboardModel  # noqa: E402
+from tools.protocols import can_telemetry, can_telemetry_schema  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -75,6 +68,107 @@ TRANSPORT_SECTIONS = (
     "recording",
     "cadence",
 )
+
+
+def _capture_source(trace: peak_trc.Trace, declared: str) -> str:
+    if declared not in ("auto", "pcan-view"):
+        raise ValueError("TRC source must be auto or pcan-view")
+    gen = "".join(c for c in (trace.generator or "").casefold() if c.isalnum())
+    if declared == "pcan-view" or "pcanview" in gen:
+        return "pcan-view"
+    return "independent-or-unknown" if trace.unix_start_seconds is None else "unix-anchored"
+
+
+def load_watch_session(
+    mlg: Path, watch_manifest: Path | str | None
+) -> can_telemetry.WatchSession | None:
+    if watch_manifest is not None:
+        return can_telemetry.WatchSession.from_dict(
+            json.loads(Path(watch_manifest).read_text(encoding="utf-8"))
+        )
+    return mlg_bindings.load_watch_sidecar(mlg)
+
+
+def _build_cadence_section(
+    trace: peak_trc.Trace,
+    trc: Path,
+    baseline: Path | str | None,
+    cadence_tolerance_ms: float | None,
+    can_id: int,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    periods = _stock_periods(trace, can_id)
+    base_trace: peak_trc.Trace | None = None
+    if baseline is not None:
+        base_path = Path(baseline)
+        if base_path.resolve() == trc.resolve() or _sha256(base_path) == _sha256(trc):
+            raise ValueError("baseline must be a distinct recording")
+        base_trace = peak_trc.load_trace(base_path)
+    cadence = _cadence(
+        periods,
+        None if base_trace is None else _stock_periods(base_trace, can_id),
+        cadence_tolerance_ms,
+    )
+    if base_trace is not None and baseline is not None:
+        warns = sum(r.kind == "Warng" for r in base_trace.status_records)
+        errs = sum(r.kind == "Error" for r in base_trace.status_records)
+        cadence["baseline"] = {
+            "path": str(baseline),
+            "sha256": _sha256(baseline),
+            "warning_count": warns,
+            "error_count": errs,
+        }
+        if base_trace.incomplete_tail is not None or warns or errs:
+            cadence.update(
+                status="INCOMPLETE",
+                reason="baseline contains CAN notifications or an excluded cut tail",
+            )
+    return periods, cadence
+
+
+def _build_pairing_section(pair: Pairing, trace: peak_trc.Trace, trc_source: str) -> dict[str, Any]:
+    pairing = pair.result()
+    pairing["absolute_clock_source"] = (
+        "Unix start seconds"
+        if trace.unix_start_seconds is not None
+        else "$STARTTIME and timezone"
+        if bool(trace.start_time)
+        else "missing"
+    )
+    pairing["trc_generator"] = trace.generator
+    pairing["trc_source_declaration"] = trc_source
+    pairing["trc_source"] = _capture_source(trace, trc_source)
+    if pairing["trc_source"] != "unix-anchored":
+        pairing["unshifted_comparison_status"] = pairing["status"]
+        pairing["status"] = "NOT_ASSESSED"
+        pairing["clock_limitation"] = (
+            "A shared recording clock has not been established for these inputs."
+        )
+    return pairing
+
+
+def _collect_pauses_and_counters(
+    stats: TraceReplayStats,
+) -> tuple[list[dict[str, int | float]], list[dict[str, Any]]]:
+    pauses = [
+        {"run": run, "elapsed": times[idx], "seconds": dur}
+        for run, (ticks, times) in stats.runs.items()
+        for idx, dur in enumerate(
+            can_telemetry.stream_pauses(ticks, times, can_telemetry.TICK_SECONDS)
+        )
+        if dur
+    ]
+    rows = [
+        {
+            "run": run,
+            "name": name,
+            "samples": len(vals),
+            "first": vals[0],
+            "last": vals[-1],
+            "increments": sum((b - a) & 0xFF for a, b in pairwise(vals)),
+        }
+        for (run, name), vals in sorted(stats.health.items())
+    ]
+    return pauses, rows
 
 
 def _validate_inputs(
@@ -115,36 +209,36 @@ def audit_capture(  # noqa: PLR0913
     mlg_path = Path(mlg)
     schema_file = Path(schema_path)
     watch_session = load_watch_session(mlg_path, watch_manifest)
-    model = DashboardModel(can_id, tick_divisor, schema_file, watch_session=watch_session)
-    expected = tuple(model.decoder.expected_identity)
-    core_frame_count = model.decoder.core_frame_count
+    tracker = TelemetryStreamTracker(can_id, tick_divisor, schema_file, watch_session=watch_session)
+    expected = tuple(tracker.decoder.expected_identity)
+    core_frame_count = tracker.decoder.core_frame_count
     target_label = f"v{expected[0]}-0x{expected[1]:04X}"
-    trace = peak_trc_audit.load_trace(trc_path)
-    bus = peak_trc_audit.audit_trace(trace, candidate_id=can_id, bitrate=bitrate)
+    trace = peak_trc.load_trace(trc_path)
+    bus = peak_trc.audit_trace(trace, candidate_id=can_id, bitrate=bitrate)
     start_epoch = (
         trc_to_mlg.trace_start_epoch(trace, timezone)
         if (trace.unix_start_seconds is not None or bool(trace.start_time))
         else None
     )
     pair = Pairing(mlg_path, start_epoch, schema_file, watch_session=watch_session)
-    map_selection = MapSelectionAudit(expected, model.decoder.schema, tick_divisor)
-    stats = replay_trace_frames(trace, model, pair, map_selection)
-    decoder = model.decoder
-    pauses, counter_rows = collect_pauses_and_counters(stats)
+    map_selection = MapSelectionAudit(expected, tracker.decoder.schema, tick_divisor)
+    stats = replay_trace_frames(trace, tracker, pair, map_selection)
+    decoder = tracker.decoder
+    pauses, counter_rows = _collect_pauses_and_counters(stats)
     group_errors = {
         "incomplete_groups": decoder.incomplete_groups,
         "malformed_frames": decoder.malformed_frames,
         "schema_mismatches": decoder.schema_mismatches,
         "unknown_watch_frames": decoder.unknown_watch_frames,
         "producer_restarts": decoder.producer_restarts,
-        "missed_snapshots": model.missed_snapshots,
-        "unexpected_tick_steps": model.unexpected_tick_steps,
+        "missed_snapshots": tracker.missed_snapshots,
+        "unexpected_tick_steps": tracker.unexpected_tick_steps,
         "non_rx_telemetry": stats.non_rx,
     }
-    periods, cadence = build_cadence_section(
+    periods, cadence = _build_cadence_section(
         trace, trc_path, baseline, cadence_tolerance_ms, can_id
     )
-    pairing = build_pairing_section(pair, trace, trc_source)
+    pairing = _build_pairing_section(pair, trace, trc_source)
     can_failed = bus.warning_count or bus.error_count
     core_ids_seen = {idx for idx in stats.frames_seen if idx < core_frame_count}
     report: dict[str, Any] = {

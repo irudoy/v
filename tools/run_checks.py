@@ -85,6 +85,17 @@ def build_lanes(
             "deptry-kb",
             [*uv, "run", "deptry", "--config", "tools/kb/pyproject.toml", "tools/kb/src"],
         ),
+        (
+            "deptry-romcore",
+            [
+                *uv,
+                "run",
+                "deptry",
+                "--config",
+                "tools/romcore/pyproject.toml",
+                "tools/romcore/src",
+            ],
+        ),
         ("vulture", [*uv, "run", "vulture"]),
         ("file-limits", [*py, "tools/check_file_limits.py"]),
         (
@@ -103,6 +114,7 @@ def build_lanes(
         ("actionlint", [*uv, "run", "actionlint"]),
         ("tombi", [*uv, "run", "tombi", "lint", "--offline", "--error-on-warnings"]),
         ("check-asm", [*py, "tools/check_sh2e_asm.py"]),
+        ("check-architecture", [*py, "tools/check_architecture.py"]),
     ]
 
     # Independent offline source, projection, and JS syntax validators (no Memgraph, no Docker).
@@ -124,7 +136,7 @@ def build_lanes(
             "census-homology-1ek7a",
             [*py, "tools/census_homology.py", "--source", "1ME3B", "--target", "1EK7A", "--check"],
         ),
-        ("rom-homology", [*py, "tools/rom_homology.py", "--check"]),
+        ("rom-homology", [*py, "tools/romcore/src/romcore/rom_homology.py", "--check"]),
         (
             "can-telemetry-profile",
             [*py, "patches/can_telemetry/can_telemetry_profile.py", "--check"],

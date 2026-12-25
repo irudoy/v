@@ -3,8 +3,9 @@ import re
 from pathlib import Path
 
 import pytest
+from romcore import rom_checksums
 
-from patches import build_rom, extract_calibration, rom_checksums, runtime_targets
+from patches import build_rom, extract_calibration, runtime_targets
 from patches.can_telemetry import can_telemetry_compose, can_telemetry_profile
 from patches.map_switching import map_switching_compose
 from tools.mapkit import vq37_native_fuel_cut

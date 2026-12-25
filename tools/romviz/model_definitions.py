@@ -9,8 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from patches import rom_checksums
-from tools.mapkit import rom_defs_pack
+from romcore import rom_checksums, rom_defs_pack
+
 from tools.romviz.model_manifests import (
     ModelError,
     _display_path,

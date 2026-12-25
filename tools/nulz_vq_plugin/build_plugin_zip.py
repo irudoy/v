@@ -11,6 +11,7 @@ Enforces ``nulz`` ``PluginHost`` archive safety limits (<= 512 members,
 from __future__ import annotations
 
 import argparse
+import ast
 import hashlib
 import json
 import re
@@ -21,10 +22,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+ROMCORE_SRC = ROOT / "tools" / "romcore" / "src"
+for _path in (str(ROMCORE_SRC), str(ROOT)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
 
-from tools.mapkit import rom_defs_pack  # noqa: E402
+from romcore import rom_defs_pack  # noqa: E402
+
 from tools.nulz_vq_plugin.data_pack import (  # noqa: E402
     VQ_DATA_PACK_ID,
     VQ_DATA_PACK_NAME,
@@ -81,41 +85,23 @@ HITACHI_FLASHER_MODULES: tuple[str, ...] = (
     "simulator_eep.py",
 )
 
+PROTOCOL_MODULES: tuple[str, ...] = (
+    "__init__.py",
+    "crc16.py",
+    "live_tuning_protocol.py",
+)
+
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
-    ("patches/can_telemetry/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
+    ("defs/telemetry/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
     ("defs/telemetry/vq-telemetry-def.json", "data/vq-telemetry-def.json"),
     (
-        "patches/can_telemetry/can-telemetry-watch-catalog.json",
+        "defs/telemetry/can-telemetry-watch-catalog.json",
         "data/can-telemetry-watch-catalog.json",
     ),
 )
 ROM_DEFS_REPO_REL = "defs/rom-defs"
 ROM_DEFS_ZIP_DIR = "data/rom-defs"
 ROM_DEFS_INDEX_NAME = "index.json"
-
-_REWRITE_FROM_DOT = re.compile(
-    r"^(\s*)from tools\.hitachi_flasher\.([A-Za-z0-9_]+)\b", re.MULTILINE
-)
-_REWRITE_FROM_ROOT = re.compile(r"^(\s*)from tools\.hitachi_flasher import\b", re.MULTILINE)
-_REWRITE_LT_CRC_IMPORT = re.compile(
-    r"^from tools\.logs\.can_telemetry_schema import crc16_ccitt_false\s*$",
-    re.MULTILINE,
-)
-
-_INLINE_CRC16_CCITT_FALSE = (
-    "def crc16_ccitt_false(data: bytes) -> int:\n"
-    '    """Compute CRC-16/CCITT-FALSE over ``data``."""\n'
-    "    value = 0xFFFF\n"
-    "    for byte in bytes(data):\n"
-    "        value ^= byte << 8\n"
-    "        for _ in range(8):\n"
-    "            value = (\n"
-    "                ((value << 1) ^ 0x1021) & 0xFFFF\n"
-    "                if value & 0x8000\n"
-    "                else (value << 1) & 0xFFFF\n"
-    "            )\n"
-    "    return value"
-)
 
 
 @dataclass(frozen=True)
@@ -129,20 +115,55 @@ class BuildSummary:
     compressed_bytes: int
 
 
-def _rewrite_hitachi_imports(source_text: str) -> str:
-    """Rewrite ``from tools.hitachi_flasher...`` imports to relative imports for bundling."""
-    text = _REWRITE_FROM_DOT.sub(r"\1from .\2", source_text)
-    return _REWRITE_FROM_ROOT.sub(r"\1from . import", text)
+_FORBIDDEN_BUNDLE_ROOTS = frozenset({"tools", "romcore", "patches", "kb"})
 
 
-def _rewrite_live_tuning_protocol(source_text: str) -> str:
-    """Make bundled ``live_tuning_protocol.py`` self-contained with zero ``tools.logs`` imports."""
-    text = _REWRITE_LT_CRC_IMPORT.sub(_INLINE_CRC16_CCITT_FALSE, source_text)
-    if "from tools." in text or "import tools" in text:
-        raise ValueError(
-            "bundled live_tuning_protocol.py still contains repository-internal tools.* imports"
-        )
-    return text
+def _is_type_checking_guard(test: ast.expr) -> bool:
+    return (isinstance(test, ast.Name) and test.id == "TYPE_CHECKING") or (
+        isinstance(test, ast.Attribute) and test.attr == "TYPE_CHECKING"
+    )
+
+
+def _iter_runtime_nodes(node: ast.AST) -> list[ast.AST]:
+    """Return AST nodes excluding ``if TYPE_CHECKING:`` branches."""
+    out: list[ast.AST] = []
+    stack: list[ast.AST] = [node]
+    while stack:
+        cur = stack.pop()
+        out.append(cur)
+        if isinstance(cur, ast.If) and _is_type_checking_guard(cur.test):
+            stack.extend(cur.orelse)
+            continue
+        stack.extend(ast.iter_child_nodes(cur))
+    return out
+
+
+def _require_self_contained_source(label: str, source_text: str, *, depth: int = 0) -> bytes:
+    """Fail closed via stdlib AST if a bundled module retains repo-only runtime imports."""
+    tree = ast.parse(source_text, filename=label)
+    for node in _iter_runtime_nodes(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                root = alias.name.split(".", 1)[0]
+                if root in _FORBIDDEN_BUNDLE_ROOTS:
+                    raise ValueError(
+                        f"bundled {label}:{node.lineno} contains repository-internal import "
+                        f"{alias.name!r}"
+                    )
+        elif isinstance(node, ast.ImportFrom):
+            if node.level > depth + 1:
+                raise ValueError(
+                    f"bundled {label}:{node.lineno} relative import escapes bundle root "
+                    f"(level={node.level}, module={node.module!r})"
+                )
+            if node.level == 0 and node.module is not None:
+                root = node.module.split(".", 1)[0]
+                if root in _FORBIDDEN_BUNDLE_ROOTS:
+                    raise ValueError(
+                        f"bundled {label}:{node.lineno} contains repository-internal import "
+                        f"from {node.module!r}"
+                    )
+    return source_text.encode("utf-8")
 
 
 def _read_plugin_meta(plugin_dir: Path) -> tuple[str, str]:
@@ -295,6 +316,11 @@ def _collect_plugin_root_entries(
         if src.is_symlink() or not src.is_file():
             raise FileNotFoundError(f"required plugin file missing or symlink: {src}")
         raw_bytes = src.read_bytes()
+        if rel_name.endswith(".py"):
+            raw_bytes = _require_self_contained_source(
+                rel_name,
+                raw_bytes.decode("utf-8"),
+            )
         if rel_name == "plugin.toml" and override_version:
             raw_text = raw_bytes.decode("utf-8")
             raw_text = re.sub(
@@ -317,8 +343,28 @@ def _collect_hitachi_flasher_entries(repo_root: Path) -> list[tuple[str, bytes]]
         src = hf_dir / mod_name
         if src.is_symlink() or not src.is_file():
             raise FileNotFoundError(f"required hitachi_flasher module missing: {src}")
-        rewritten = _rewrite_hitachi_imports(src.read_text(encoding="utf-8"))
-        entries.append((f"hitachi_flasher/{mod_name}", rewritten.encode("utf-8")))
+        payload = _require_self_contained_source(
+            f"hitachi_flasher/{mod_name}",
+            src.read_text(encoding="utf-8"),
+        )
+        entries.append((f"hitachi_flasher/{mod_name}", payload))
+    return entries
+
+
+def _collect_protocol_entries(repo_root: Path) -> list[tuple[str, bytes]]:
+    proto_dir = repo_root / "tools" / "protocols"
+    if not proto_dir.is_dir():
+        raise FileNotFoundError(f"tools/protocols directory not found under {repo_root}")
+    entries: list[tuple[str, bytes]] = []
+    for mod_name in PROTOCOL_MODULES:
+        src = proto_dir / mod_name
+        if src.is_symlink() or not src.is_file():
+            raise FileNotFoundError(f"required protocol module missing: {src}")
+        payload = _require_self_contained_source(
+            f"vq_protocols/{mod_name}",
+            src.read_text(encoding="utf-8"),
+        )
+        entries.append((f"vq_protocols/{mod_name}", payload))
     return entries
 
 
@@ -389,19 +435,12 @@ def build_plugin_archive(
     zip_path = out_dir / zip_name
     checksums_path = out_dir / "SHA256SUMS.txt"
 
-    lt_proto_src = rroot / "tools" / "logs" / "live_tuning_protocol.py"
-    if lt_proto_src.is_symlink() or not lt_proto_src.is_file():
-        raise FileNotFoundError(
-            f"required live_tuning_protocol.py missing or symlink: {lt_proto_src}"
-        )
-    lt_proto_rewritten = _rewrite_live_tuning_protocol(lt_proto_src.read_text(encoding="utf-8"))
-
     entries: list[tuple[str, bytes]] = []
     entries.extend(
         _collect_plugin_root_entries(pdir, ver=ver, override_version=version is not None)
     )
     entries.extend(_collect_hitachi_flasher_entries(rroot))
-    entries.append(("live_tuning_protocol.py", lt_proto_rewritten.encode("utf-8")))
+    entries.extend(_collect_protocol_entries(rroot))
     entries.extend(_collect_data_pack_entries(rroot, ver=ver, pack_id=plugin_id))
 
     total_uncompressed = _write_deterministic_zip(zip_path, entries)

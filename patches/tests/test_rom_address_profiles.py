@@ -1,10 +1,10 @@
 from dataclasses import replace
 
 import pytest
+from romcore import rom_homology
 
 from patches import rom_address_profiles
 from patches.can_telemetry import can_telemetry_profile
-from tools import rom_homology
 
 
 @pytest.fixture(scope="module")

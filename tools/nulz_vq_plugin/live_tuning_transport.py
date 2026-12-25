@@ -25,7 +25,7 @@ from .protocols import VQ_DEFAULT_CAN_ID
 if TYPE_CHECKING:
     from types import TracebackType
 
-    from tools.logs.live_tuning_protocol import Opcode, Status
+    from tools.protocols.live_tuning_protocol import Opcode, Status
 
     from .live_tuning_types import CanController, HelloPage
 

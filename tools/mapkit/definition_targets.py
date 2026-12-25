@@ -8,9 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from romcore import rom as romkit
+
 from tools import rom_sources
 from tools.mapkit import definition_projections
-from tools.mapkit import rom as romkit
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

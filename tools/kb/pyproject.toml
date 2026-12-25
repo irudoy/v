@@ -7,6 +7,7 @@ dependencies = [
     "coolname>=2.2,<3",
     "neo4j>=5.28,<7",
     "rapidfuzz>=3.9,<4",
+    "romcore",
     "tomlkit>=0.13,<1",
 ]
 
@@ -18,4 +19,4 @@ requires = ["uv_build>=0.11,<0.12"]
 build-backend = "uv_build"
 
 [tool.deptry]
-known_first_party = ["kb", "tools"]
+known_first_party = ["kb"]

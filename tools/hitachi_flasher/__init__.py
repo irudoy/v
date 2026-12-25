@@ -1,6 +1,6 @@
 """Hitachi SH7058/SH7059 Native CAN Flashing Protocol & Simulator Suite."""
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     CAL_END,
     CAL_START,
     CODE_START,
@@ -37,7 +37,7 @@ from tools.hitachi_flasher.crypto import (
     verify_dual_sum16,
     verify_ram_kernel_image,
 )
-from tools.hitachi_flasher.eep_kernel_client import (
+from .eep_kernel_client import (
     EEP_MEM_MAX_END,
     EEP_MEM_READ_MAX,
     EEP_PAGE_SIZE,
@@ -57,13 +57,13 @@ from tools.hitachi_flasher.eep_kernel_client import (
     run_eeprom_kernel_write,
     run_flash_kernel_read,
 )
-from tools.hitachi_flasher.eep_kernel_payload import (
+from .eep_kernel_payload import (
     EEP_KERNEL_10FA_BYTES,
     EEP_KERNEL_10FA_ENTRY,
     EEP_KERNEL_10FA_SHA256,
     EEP_KERNEL_10FA_SIZE,
 )
-from tools.hitachi_flasher.isotp import (
+from .isotp import (
     DEFAULT_FUNC_ID,
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
@@ -75,7 +75,7 @@ from tools.hitachi_flasher.isotp import (
     TransportError,
     TransportTimeoutError,
 )
-from tools.hitachi_flasher.protocol import (
+from .protocol import (
     BATTERY_VOLTAGE_SCALE,
     CODE_FINGERPRINT_PROBE_LEN,
     DID_BATTERY_VOLTAGE,
@@ -108,7 +108,7 @@ from tools.hitachi_flasher.protocol import (
     save_atomic_backup,
     validate_write_image,
 )
-from tools.hitachi_flasher.simulator import (
+from .simulator import (
     FaultScript,
     HitachiEcuSimulator,
     build_synthetic_rom,

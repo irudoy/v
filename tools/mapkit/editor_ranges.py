@@ -8,12 +8,14 @@ import operator
 from functools import cache
 from typing import TYPE_CHECKING, Any
 
-from patches import calibration_ranges, rom_checksums, runtime_targets
+from romcore import rom_checksums
+
+from patches import calibration_ranges, runtime_targets
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping, Sequence
 
-    from tools.mapkit import rom as romkit
+    from romcore import rom as romkit
 
 STORAGE_BYTES = {
     "uint8": 1,

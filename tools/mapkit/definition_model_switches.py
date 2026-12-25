@@ -7,7 +7,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tools.mapkit import rom as romkit
+from romcore import rom as romkit
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

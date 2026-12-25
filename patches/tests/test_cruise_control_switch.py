@@ -16,10 +16,11 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 import pytest
+from romcore import rom as romkit
+from romcore import rom_checksums
 
 from kb import match
-from patches import apply_calibration, build_rom, extract_calibration, rom_checksums
-from tools.mapkit import rom as romkit
+from patches import apply_calibration, build_rom, extract_calibration
 from tools.mapkit.sh2_interpreter import sext, u16
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -264,7 +265,7 @@ def test_definitions_list_the_stock_state_first() -> None:
     (entry,) = [switch for switch in overrides["switch"] if switch["name"] == NAME]
     assert int(entry["address"], 16) == _site("JK08A")[2]
     assert {state["name"]: int(state["data"], 16) for state in entry["state"]} == STATES
-    from tools.mapkit import rom_defs_pack
+    from romcore import rom_defs_pack
 
     pack_by_rom = rom_defs_pack.load_resolved_pack(ROOT / "defs/rom-defs")
     for image, _, byte, stock, state in SITES:

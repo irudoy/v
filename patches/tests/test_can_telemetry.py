@@ -17,7 +17,7 @@ from patches.can_telemetry import (
     can_telemetry_profile,
 )
 from patches.map_switching import map_switching_assembly
-from tools.logs import can_telemetry_schema
+from tools.protocols import can_telemetry_schema
 
 
 def _generated_identity():
@@ -464,7 +464,7 @@ class RuntimeStateSpanTest(unittest.TestCase):
 class DynamicWatchCatalogTest(unittest.TestCase):
     def test_rotational_idle_entries_and_presets_match_ricf_v2_layout(self):
         from patches.can_telemetry import can_telemetry_watch_catalog
-        from tools.logs import can_telemetry_schema
+        from tools.protocols import can_telemetry_schema
 
         catalog: dict[str, Any] = can_telemetry_watch_catalog.build_catalog()
         params = {item["name"]: item for item in catalog["parameters"]}

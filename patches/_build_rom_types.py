@@ -8,7 +8,9 @@ from functools import cache
 from itertools import chain
 from typing import TYPE_CHECKING
 
-from patches import byte_diff, jk08a_runtime_reservations, rom_checksums, runtime_targets
+from romcore import rom_checksums, rom_homology
+
+from patches import byte_diff, jk08a_runtime_reservations, runtime_targets
 from patches import jk08a_checksums as canonical_checksums
 from patches.can_telemetry import can_telemetry, can_telemetry_compose
 from patches.launch_control import launch_control, launch_control_compose
@@ -18,7 +20,6 @@ from patches.map_switching.map_switching_cruise_free import CruiseFreeConfig
 from patches.map_switching.map_switching_eeprom import EepromPersistenceConfig
 from patches.rotational_idle import rotational_idle_compose
 from patches.rotational_idle.rotational_idle import Calibration as RotationalIdleCalibration
-from tools import rom_homology
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable

@@ -2,9 +2,9 @@ import copy
 import tomllib
 
 import pytest
+from romcore import rom_homology
 
 from patches import ignition_literal_consumers, rom_address_profiles, runtime_targets
-from tools import rom_homology
 
 MISSING_EARLIER_HOOKS = (
     "ignition_lookup_3",

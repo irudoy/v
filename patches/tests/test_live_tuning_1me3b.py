@@ -7,12 +7,12 @@ import struct
 from dataclasses import replace
 
 import pytest
+from romcore import rom_checksums
 
-from patches import rom_checksums
 from patches.live_tuning import apply_live_tuning, live_tuning_assembly, live_tuning_compose
 from patches.live_tuning import live_tuning as lt
 from patches.live_tuning import live_tuning_layout as lt_layout
-from tools.logs import live_tuning_protocol as proto
+from tools.protocols import live_tuning_protocol as proto
 
 
 def _reply(model: lt.LiveTuningModel, frame: bytes) -> tuple[int, int, bytes]:

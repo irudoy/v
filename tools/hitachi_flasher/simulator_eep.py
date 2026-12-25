@@ -6,8 +6,8 @@ import struct
 from collections import deque
 from typing import TYPE_CHECKING
 
-from tools.hitachi_flasher.crypto import crc16_ccitt_reflected
-from tools.hitachi_flasher.eep_kernel_protocol import (
+from .crypto import crc16_ccitt_reflected
+from .eep_kernel_protocol import (
     EEP_CMD_ARM_WRITE,
     EEP_CMD_COMMIT_PAGE,
     EEP_CMD_CRC16_MEM,
@@ -28,7 +28,7 @@ from tools.hitachi_flasher.eep_kernel_protocol import (
     EEP_TOTAL_SIZE,
     compute_commit_crc16,
 )
-from tools.hitachi_flasher.isotp import (
+from .isotp import (
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
     FS_CTS,
@@ -40,7 +40,7 @@ from tools.hitachi_flasher.isotp import (
 )
 
 if TYPE_CHECKING:
-    from tools.hitachi_flasher.simulator import HitachiEcuSimulator
+    from .simulator import HitachiEcuSimulator
 
 
 class EepKernelSimulator:

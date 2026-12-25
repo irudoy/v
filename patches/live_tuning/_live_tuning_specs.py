@@ -6,7 +6,7 @@ import hashlib
 import struct
 from dataclasses import dataclass
 
-from tools.logs.live_tuning_protocol import MAX_SLOTS
+from tools.protocols.live_tuning_protocol import MAX_SLOTS
 
 CONFIG_MAGIC = b"LTCF"
 CONFIG_INTEGRITY = b"LT01"

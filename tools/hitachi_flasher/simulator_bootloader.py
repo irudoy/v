@@ -5,7 +5,7 @@ from __future__ import annotations
 import struct
 from typing import TYPE_CHECKING
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     CAL_END,
     FEISTEL_KEY_OFFSET,
     LOW_ROM_END,
@@ -21,14 +21,14 @@ from tools.hitachi_flasher.crypto import (
     verify_dual_sum16,
     verify_ram_kernel_image,
 )
-from tools.hitachi_flasher.eep_kernel_payload import EEP_KERNEL_10FA_BYTES
-from tools.hitachi_flasher.simulator_eep import EepKernelSimulator
+from .eep_kernel_payload import EEP_KERNEL_10FA_BYTES
+from .simulator_eep import EepKernelSimulator
 
 if TYPE_CHECKING:
     from collections import deque
 
-    from tools.hitachi_flasher.isotp import CanFrame
-    from tools.hitachi_flasher.simulator import FaultScript
+    from .isotp import CanFrame
+    from .simulator import FaultScript
 
 
 class _HitachiBootloaderMixin:

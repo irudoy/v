@@ -1,6 +1,7 @@
 import copy
 
 import pytest
+from romcore import rom as romkit
 
 from tools.mapkit import (
     build_rom_defs,
@@ -9,7 +10,6 @@ from tools.mapkit import (
     vq37_native_fuel_cut,
     vq37_native_tables,
 )
-from tools.mapkit import rom as romkit
 
 TARGETS = native_targets.fuel_cut_targets()
 

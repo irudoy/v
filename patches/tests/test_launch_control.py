@@ -542,11 +542,12 @@ def test_apply_launch_control_patches_and_verifies_checksums():
     assert result.instruction_count == lc_layout.load_layout().assembled_instruction_count
 
 
-def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit():
+def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit(tmp_path):
+    import json
+
     from patches import build_rom, preflash, runtime_targets
     from patches import jk08a_checksums as checksums
     from patches.launch_control import launch_control_layout as lc_layout
-    from patches.launch_control import refresh_launch_control
 
     target = runtime_targets.load_runtime_target("JK08A")
     built = build_rom.build_image(target.stock_image.data, rom="JK08A").data
@@ -554,11 +555,83 @@ def test_refresh_launch_control_rebuilds_efficiency_after_f_table_edit():
     edited[build_rom.TRIM_TABLE_ADDRESS + 7] ^= 0x01
     edited = bytes(checksums.recalculate(edited))
 
-    with pytest.raises(preflash.PreflashError, match="refresh_launch_control.py"):
+    with pytest.raises(preflash.PreflashError, match="--refresh-launch-control"):
         preflash.check_image(edited, "JK08A")
 
-    refreshed_data, _report = refresh_launch_control.refresh(edited)
+    refreshed_data, _report = build_rom.refresh_launch_control(edited)
     assert checksums.verify(refreshed_data).valid
     span = lc_layout.load_layout().efficiency
     assert refreshed_data[span.start : span.end] == build_rom.efficiency_table(edited).to_bytes()
     assert preflash.check_image(refreshed_data, "JK08A").runtime == "current"
+
+    input_path = tmp_path / "edited.bin"
+    output_path = tmp_path / "ready.bin"
+    input_path.write_bytes(edited)
+    assert (
+        build_rom.main([str(input_path), "--refresh-launch-control", "--output", str(output_path)])
+        == 0
+    )
+    assert output_path.read_bytes() == refreshed_data
+    for suffix in (".sha256", ".md5", ".manifest.json"):
+        assert output_path.with_name(output_path.name + suffix).is_file()
+    manifest = json.loads(output_path.with_name(output_path.name + ".manifest.json").read_text())
+    assert manifest["tool"] == "patches/build_rom.py --refresh-launch-control"
+    assert manifest["rom"] == "JK08A"
+    assert manifest["hardware_status"] == "UNTESTED"
+
+    with pytest.raises(SystemExit):
+        build_rom.main([str(input_path), "--refresh-launch-control", "--output", str(input_path)])
+    with pytest.raises(SystemExit):
+        build_rom.main(
+            [
+                str(input_path),
+                "--refresh-launch-control",
+                "--upgrade",
+                "--output",
+                str(tmp_path / "u.bin"),
+            ]
+        )
+    with pytest.raises(SystemExit):
+        build_rom.main(
+            [
+                str(input_path),
+                "--refresh-launch-control",
+                "--verify-only",
+                "--output",
+                str(tmp_path / "v.bin"),
+            ]
+        )
+    with pytest.raises(SystemExit):
+        build_rom.main(
+            [
+                str(input_path),
+                "--refresh-launch-control",
+                "--disable-launch-control",
+                "--output",
+                str(tmp_path / "d.bin"),
+            ]
+        )
+    with pytest.raises(SystemExit):
+        build_rom.main(
+            [
+                str(input_path),
+                "--refresh-launch-control",
+                "--profile",
+                str(tmp_path / "p.toml"),
+                "--output",
+                str(tmp_path / "p.bin"),
+            ]
+        )
+    with pytest.raises(build_rom.RefreshError):
+        build_rom.refresh_launch_control(edited, rom="JK00A")
+    with pytest.raises(SystemExit):
+        build_rom.main(
+            [
+                str(input_path),
+                "--rom",
+                "JK00A",
+                "--refresh-launch-control",
+                "--output",
+                str(tmp_path / "wrong-rom.bin"),
+            ]
+        )

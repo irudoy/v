@@ -4,9 +4,9 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 import pytest
+from romcore import rom as romkit
 
 from patches import ignition_literal_consumers as contract
-from tools.mapkit import rom as romkit
 
 
 @pytest.fixture(scope="module")

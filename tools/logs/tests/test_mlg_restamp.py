@@ -3,8 +3,8 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
+from tools.logs import mlg_bindings as recording
 from tools.logs import mlg_restamp, mlvlg
-from tools.logs import telemetry_recording as recording
 
 # Channels whose units carried the candidate marker in version 4.0.1
 # recordings and whose scales are fixed by code.

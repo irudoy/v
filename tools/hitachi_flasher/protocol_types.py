@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Literal
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     CAL_END,
     EMBEDDED_ROM_ID_BLOCK_END,
     EMBEDDED_ROM_ID_START,

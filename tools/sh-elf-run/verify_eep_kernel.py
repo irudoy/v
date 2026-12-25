@@ -29,8 +29,9 @@ KERNEL_DIR = REPO_ROOT / "tools" / "hitachi_flasher" / "eep_kernel"
 PAYLOAD_PY = REPO_ROOT / "tools" / "hitachi_flasher" / "eep_kernel_payload.py"
 HARNESS_C = TOOL_DIR / "eep_kernel_harness.c"
 
-if str(REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(REPO_ROOT))
+for _path in (REPO_ROOT / "tools" / "romcore" / "src", REPO_ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from tools.hitachi_flasher.crypto import (  # noqa: E402
     RAM_KERNEL_BASE,

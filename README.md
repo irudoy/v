@@ -124,8 +124,10 @@ transfer, and supported targets. Keep tuned images and profiles outside Git.
 
 Before flashing, run `make preflash` (or build directly with `make flash-kit`).
 It rebuilds the image byte for byte in memory from the matching stock ROM and
-verifies that tracked firmware paths (`patches/`, `tools/sh-elf-run/`,
-`rom-images/`) are clean. Pass `PREFLASH_ARGS=--local-gates` to run the ROM
+verifies that tracked firmware paths (`patches/`, `defs/telemetry/`,
+`defs/rom-supersessions.toml`, `defs/registries/vq37-native-fuel-cut.toml`,
+`tools/romcore/`, `tools/protocols/`, `tools/rom_supersessions.py`,
+`tools/sh-elf-run/`, `rom-images/`) are clean. Pass `PREFLASH_ARGS=--local-gates` to run the ROM
 patch tests and SH-2E simulator gate locally, or `PREFLASH_ARGS=--image-only`
 for the offline binary check alone (by default, `preflash` checks the latest
 green `Verify` CI run via `gh` when authenticated). Actual flashing uses a

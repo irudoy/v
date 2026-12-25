@@ -28,7 +28,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import io
 import sys
 import tomllib
 from collections import Counter, defaultdict
@@ -37,30 +36,35 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
+    from collections.abc import Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from kb import l0_store  # noqa: E402
-from tools import rom_correspondence, rom_homology, rom_sources  # noqa: E402
-
-LEDGER_FIELDS = (
-    "kind",
-    "target",
-    "geometry",
-    "status",
-    "source",
-    "source_geometry",
-    "method",
-    "bytes_equal",
-    "note",
+from kb.census import (  # noqa: E402
+    ELEMENT_BYTES,
+    LEDGER_FIELDS,
+    METHODS,
+    STATUSES,
+    UNPAIRED_NOTES,
+    CensusHomologyError,
+    _map_geometry,  # noqa: F401
+    entities_equal,
+    geometry_bytes,
+    read_entities,
+    read_ledger,
+    render_ledger,
+    render_summary,
+    summarize,
+    write_ledger,
 )
-STATUSES = ("homolog", "ambiguous", "unpaired")
-METHODS = ("aligned-reference", "unique-exact-content", "published-registry")
-UNPAIRED_NOTES = ("flat-content", "duplicate-content", "no-content-match")
-ELEMENT_BYTES = {"uint8": 1, "uint16": 2}
+from romcore import rom_homology  # noqa: E402
+
+from kb import census as kb_census  # noqa: E402
+from kb import l0_store  # noqa: E402
+from tools import rom_correspondence, rom_sources  # noqa: E402
+
 MIN_FUNCTION_RATIO = 0.75
 MIN_TOKEN_OVERLAP = 0.55
 CANDIDATE_LIMIT = 12
@@ -73,9 +77,36 @@ DEFINITION_ADDRESSES = {
     "JK78C": ROOT / "defs" / "registries" / "JK08A-JK78C.definition-addresses.csv",
 }
 
-
-class CensusHomologyError(ValueError):
-    """The census inputs or the tracked ledger are inconsistent."""
+__all__ = [
+    "CANDIDATE_LIMIT",
+    "DEFINITION_ADDRESSES",
+    "ELEMENT_BYTES",
+    "LEDGER_FIELDS",
+    "METHODS",
+    "MIN_FUNCTION_RATIO",
+    "MIN_TOKEN_OVERLAP",
+    "NATIVE_REGISTRY",
+    "STATUSES",
+    "UNPAIRED_NOTES",
+    "CensusHomologyError",
+    "aligned_ordinals",
+    "best_function",
+    "build_ledger",
+    "entities_equal",
+    "geometry_bytes",
+    "ledger_path",
+    "main",
+    "published_pairs",
+    "read_entities",
+    "read_ledger",
+    "read_tokens",
+    "reference_votes",
+    "render_ledger",
+    "render_summary",
+    "summarize",
+    "validate_ledger",
+    "write_ledger",
+]
 
 
 def ledger_path(source_rom: str, target_rom: str) -> Path:
@@ -85,71 +116,6 @@ def ledger_path(source_rom: str, target_rom: str) -> Path:
 def _shown(path: str | Path) -> Path:
     path = Path(path).resolve()
     return path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
-
-
-def _map_geometry(entry: Mapping[str, str]) -> str:
-    width = int(entry["width"])
-    height = int(entry["height"]) if entry["height"] else 1
-    if entry["family"] == "implicit":
-        step = int(entry["step"])
-        storage = "uint16" if (width - 1) * step >= 256 else "uint8"
-        return f"{width}x{height}:{storage}:step{step}"
-    if entry["family"] == "implicit-2d":
-        return f"{width}x{height}:{entry['storagetype']}:step{int(entry['step'])}"
-    return f"{width}x{height}:{entry['storagetype']}"
-
-
-def geometry_bytes(geometry: str) -> int:
-    """Return the stored size of the largest reading of an entity."""
-    sizes: list[int] = []
-    for item in geometry.split("|"):
-        parts = item.split(":")
-        try:
-            cells = 1
-            for factor in parts[0].split("x"):
-                cells *= int(factor)
-            sizes.append(cells * ELEMENT_BYTES[parts[1]])
-        except (IndexError, KeyError, ValueError) as error:
-            raise CensusHomologyError(f"invalid geometry {geometry!r}") from error
-    return max(sizes)
-
-
-def read_entities(
-    registry_path: str | Path,
-    export_dir: str | Path,
-    image_size: int,
-) -> dict[int, tuple[str, str]]:
-    """Return {address: (kind, geometry)} for every registered ROM operand."""
-    registry = rom_correspondence.read_interp(registry_path)
-    found_kinds: defaultdict[int, set[str]] = defaultdict(set)
-    found_geometry: defaultdict[int, set[tuple[str, str]]] = defaultdict(set)
-    cache: dict[Path, list[dict[str, str]]] = {}
-    for entry in registry:
-        specs = [("map", "df_r4", _map_geometry(entry))]
-        if entry["family"] == "explicit":
-            specs.append(("axis", "df_r5", f"{entry['width']}:{entry['axistype_x']}"))
-            if entry["height"]:
-                specs.append(("axis", "df_r6", f"{entry['height']}:{entry['axistype_y']}"))
-        for row in rom_correspondence.read_census(export_dir, entry["kernel"], cache):
-            if row["wrapper"] != entry["wrapper"]:
-                continue
-            for kind, field, geometry in specs:
-                raw_addr = row.get(field, "")
-                if not raw_addr:
-                    continue
-                address = int(raw_addr, 16)
-                if not 0x8000 <= address < image_size:
-                    continue
-                found_kinds[address].add(kind)
-                found_geometry[address].add((kind, geometry))
-    entities: dict[int, tuple[str, str]] = {}
-    for address, kinds in found_kinds.items():
-        kind = "map" if "map" in kinds else "axis"
-        geometry = "|".join(
-            sorted(text for item_kind, text in found_geometry[address] if item_kind == kind)
-        )
-        entities[address] = (kind, geometry)
-    return entities
 
 
 def read_tokens(
@@ -313,20 +279,6 @@ def _stored(image: bytes | bytearray, address: int, geometry: str) -> bytes:
     return bytes(image[address : address + geometry_bytes(geometry)])
 
 
-def entities_equal(
-    images: tuple[bytes, bytes],
-    source: int,
-    source_geometry: str,
-    target: int,
-    target_geometry: str,
-) -> bool:
-    """Whether two entities share one geometry and its stored bytes."""
-    source_image, target_image = images
-    return source_geometry == target_geometry and _stored(
-        source_image, source, source_geometry
-    ) == _stored(target_image, target, target_geometry)
-
-
 def _content_index(
     entities: Mapping[int, tuple[str, str]],
     image: bytes,
@@ -454,76 +406,6 @@ def build_ledger(
     return rows
 
 
-def read_ledger(path: str | Path) -> list[dict[str, str]]:
-    try:
-        with Path(path).open(newline="", encoding="utf-8") as source:
-            reader = csv.DictReader(source)
-            if tuple(reader.fieldnames or ()) != LEDGER_FIELDS:
-                raise CensusHomologyError(
-                    f"{path}: header {reader.fieldnames}; expected {list(LEDGER_FIELDS)}"
-                )
-            return [{str(k): str(v) for k, v in row.items()} for row in reader]
-    except OSError as error:
-        raise CensusHomologyError(f"ledger cannot be read: {path}") from error
-
-
-def render_ledger(rows: Iterable[Mapping[str, str]]) -> str:
-    output = io.StringIO()
-    writer = csv.DictWriter(output, fieldnames=LEDGER_FIELDS, lineterminator="\n")
-    writer.writeheader()
-    writer.writerows(rows)
-    return output.getvalue()
-
-
-def write_ledger(path: str | Path, rows: Iterable[Mapping[str, str]]) -> None:
-    Path(path).write_text(render_ledger(rows), encoding="utf-8")
-
-
-def _validate_homolog_row(
-    row: Mapping[str, str],
-    context: str,
-    images: tuple[bytes, bytes],
-    target: int,
-    by_target: dict[int, int],
-) -> None:
-    source_image, _target_image = images
-    if row["method"] not in METHODS:
-        raise CensusHomologyError(f"{context}: invalid method")
-    source = int(row["source"], 16)
-    if source + geometry_bytes(row["source_geometry"]) > len(source_image):
-        raise CensusHomologyError(f"{context}: source entity lies outside the image")
-    if row["method"] != "published-registry" and row["source_geometry"] != row["geometry"]:
-        raise CensusHomologyError(f"{context}: census pair differs in geometry")
-    equal = entities_equal(images, source, row["source_geometry"], target, row["geometry"])
-    if row["bytes_equal"] != ("yes" if equal else "no"):
-        raise CensusHomologyError(f"{context}: bytes_equal differs from the images")
-    if row["method"] == "unique-exact-content" and not equal:
-        raise CensusHomologyError(f"{context}: content pair is not exact")
-    by_target[target] = source
-
-
-def _validate_ledger_row(
-    row: Mapping[str, str],
-    images: tuple[bytes, bytes],
-    by_target: dict[int, int],
-) -> None:
-    _source_image, target_image = images
-    context = f"target {row['target']}"
-    if row["kind"] not in {"map", "axis"} or row["status"] not in STATUSES:
-        raise CensusHomologyError(f"{context}: invalid kind or status")
-    target = int(row["target"], 16)
-    size = geometry_bytes(row["geometry"])
-    if target + size > len(target_image):
-        raise CensusHomologyError(f"{context}: entity lies outside the image")
-    if row["status"] != "homolog":
-        if row["source"] or row["source_geometry"] or row["method"] or row["bytes_equal"]:
-            raise CensusHomologyError(f"{context}: unpaired row names a pair")
-        if row["status"] == "unpaired" and row["note"] not in UNPAIRED_NOTES:
-            raise CensusHomologyError(f"{context}: invalid note")
-        return
-    _validate_homolog_row(row, context, images, target, by_target)
-
-
 def validate_ledger(
     rows: Sequence[Mapping[str, str]],
     source_rom: str,
@@ -531,53 +413,12 @@ def validate_ledger(
     images: tuple[bytes, bytes] | None = None,
 ) -> dict[str, dict[str, int]]:
     """Validate a ledger against the stock images and the published registries."""
-    if images is None:
-        registered = rom_homology.load_images()
-        images = (registered[source_rom].data, registered[target_rom].data)
-    targets = [row["target"] for row in rows]
-    if targets != sorted(set(targets)):
-        raise CensusHomologyError("ledger targets must be unique and ascending")
-    automatic = Counter(
-        row["source"]
-        for row in rows
-        if row["status"] == "homolog" and row["method"] != "published-registry"
-    )
-    repeated = sorted(source for source, count in automatic.items() if count > 1)
-    if repeated:
-        raise CensusHomologyError(
-            f"census methods pair one source with two targets: {', '.join(repeated)}"
-        )
-    by_target: dict[int, int] = {}
-    for row in rows:
-        _validate_ledger_row(row, images, by_target)
-    for target, source in published_pairs(source_rom, target_rom).items():
-        if target in by_target and by_target[target] != source:
-            raise CensusHomologyError(
-                f"target {target:08x}: ledger source {by_target[target]:08x} "
-                f"contradicts the published source {source:08x}"
-            )
-    return summarize(rows)
-
-
-def summarize(rows: Sequence[Mapping[str, str]]) -> dict[str, dict[str, int]]:
-    summary: dict[str, dict[str, int]] = {}
-    for kind in ("map", "axis"):
-        subset = [row for row in rows if row["kind"] == kind]
-        counts = Counter(row["status"] for row in subset)
-        methods = Counter(row["method"] for row in subset if row["method"])
-        summary[kind] = {
-            "total": len(subset),
-            **{status: counts.get(status, 0) for status in STATUSES},
-            **{method: methods.get(method, 0) for method in METHODS},
-            "bytes_equal": sum(row["bytes_equal"] == "yes" for row in subset),
-        }
-    return summary
-
-
-def render_summary(summary: Mapping[str, Mapping[str, int]]) -> str:
-    return "\n".join(
-        f"{kind}: " + " ".join(f"{key}={value}" for key, value in values.items())
-        for kind, values in summary.items()
+    return kb_census.validate_ledger(
+        rows,
+        source_rom,
+        target_rom,
+        images,
+        published=published_pairs(source_rom, target_rom),
     )
 
 

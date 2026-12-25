@@ -6,6 +6,8 @@ import hashlib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from romcore import rom as romkit
+
 from patches.map_switching import map_switching_cruise_free as cruise_free_model
 from patches.map_switching import map_switching_eeprom as eeprom_model
 from patches.map_switching._map_switching_layout_types import (
@@ -21,7 +23,6 @@ from patches.map_switching._map_switching_layout_types import (
     Layout,
     compatible_protected_ranges,
 )
-from tools.mapkit import rom as romkit
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping

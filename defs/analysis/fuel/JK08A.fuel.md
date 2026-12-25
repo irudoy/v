@@ -686,11 +686,9 @@ that sum differs from `0x6400`; neutral summands under a neutral word do not.
 runtime record `0x129` or `0xFFFF41B5.bit0` is set, so neutral summands also
 fit a grid that one of these conditions holds at `0x6400`.
 
-The 2026-09-22 road session is recorded under
-`can_telemetry.ltft_learning_2026_09_22` in `patches/hardware-results.toml`,
-and `tools/logs/ltft_publication_audit.py` reproduces its figures from the
-dashboard MLG recordings. The published bank 1 word equals the clamped summand
-sum in all 45,586 tag-2 refreshes whose bracketing tag-0 refreshes agree,
+In the 2026-09-22 road session, the published bank 1 word equals the clamped
+summand sum in all 45,586 tag-2 refreshes whose bracketing tag-0 refreshes
+agree,
 23,079 of them with a non-neutral prediction, and no refresh publishes a forced
 neutral word. The adjustment term stays `0x6400` in all 46,931 samples, so the
 adjustment path and the neutralizing conditions stay unexercised. The learned

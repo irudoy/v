@@ -26,10 +26,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
-from patches import rom_checksums, runtime_targets  # noqa: E402
+from romcore import rom_checksums  # noqa: E402
+
+from patches import calibration_file, runtime_targets  # noqa: E402
 from patches._build_rom_profile import (  # noqa: E402
     load_profile,
     parse_profile,
@@ -78,13 +81,16 @@ from patches._build_rom_types import (  # noqa: E402
     write_efficiency_table,
 )
 from patches._build_rom_workflows import (  # noqa: E402
+    RefreshError,
     _format_checksums,
     artifact_contents,
     build_superseded_image,
     default_output_path,
     manifest_data,
+    refresh_launch_control,
     upgrade_image,
     write_artifacts,
+    write_refresh_artifacts,
 )
 from patches.can_telemetry import apply_can_telemetry, can_telemetry, can_telemetry_profile  # noqa: E402
 from patches.launch_control import apply_launch_control  # noqa: E402
@@ -131,6 +137,7 @@ __all__ = [
     "BuildError",
     "BuildResult",
     "Profile",
+    "RefreshError",
     "SeriesContext",
     "apply_can_telemetry",
     "apply_launch_control",
@@ -150,6 +157,7 @@ __all__ = [
     "md5",
     "parse_profile",
     "profile_text",
+    "refresh_launch_control",
     "select_rom",
     "sha256",
     "upgrade_image",
@@ -574,6 +582,15 @@ def _build_parser() -> argparse.ArgumentParser:
             "and build on the clean target stock baseline"
         ),
     )
+    parser.add_argument(
+        "--refresh-launch-control",
+        action="store_true",
+        help=(
+            "normalize an existing LCCF v1 image by rewriting its 82-byte "
+            "efficiency table E[0..40] from stock F, recalculating checksums, "
+            "and verifying with preflash"
+        ),
+    )
     return parser
 
 
@@ -643,9 +660,48 @@ def _run_build_mode(args: argparse.Namespace) -> BuildResult:
     return build_image(source, rom=args.rom, profile=profile, source_name=str(args.input))
 
 
+def _run_refresh_mode(parser: argparse.ArgumentParser, args: argparse.Namespace) -> int:
+    if (
+        args.upgrade
+        or args.profile
+        or args.verify_only
+        or args.disable_launch_control
+        or args.allow_supersession
+        or args.discard_source_calibrations
+    ):
+        parser.error(
+            "--refresh-launch-control cannot be combined with --upgrade, "
+            "--profile, --verify-only, --disable-launch-control, "
+            "--allow-supersession, or --discard-source-calibrations"
+        )
+    if args.output is None:
+        parser.error("--refresh-launch-control requires --output")
+    try:
+        output = calibration_file.require_local_path(args.output)
+    except (OSError, calibration_file.CalibrationFileError) as error:
+        parser.error(str(error))
+    if output == args.input.resolve():
+        parser.error("input and output paths must differ")
+    try:
+        source = args.input.read_bytes()
+        data, report = refresh_launch_control(source, rom=args.rom)
+        digest, _created = write_refresh_artifacts(source, data, report, args.input, output)
+    except (
+        OSError,
+        RefreshError,
+        calibration_file.CalibrationFileError,
+        apply_map_switching.PatchError,
+    ) as error:
+        parser.error(str(error))
+    print(f"status=PASS rom={report.rom} output={output} sha256={digest} hardware_status=UNTESTED")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = _build_parser()
     args = parser.parse_args(argv)
+    if args.refresh_launch_control:
+        return _run_refresh_mode(parser, args)
     if args.disable_launch_control and (not args.upgrade or args.profile):
         parser.error("--disable-launch-control takes --upgrade and no --profile")
     if args.discard_source_calibrations and not args.allow_supersession:

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from patches import rom_checksums
+from romcore import rom_checksums
 
 LAYOUT = rom_checksums.layout_for_rom("JK08A")
 

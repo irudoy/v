@@ -8,14 +8,14 @@ and communicates over standard ISO 15765-2 PDUs on ``0x7E0`` -> ``0x7E8`` via an
 
 from __future__ import annotations
 
-from tools.hitachi_flasher.eep_kernel_ops import (
+from .eep_kernel_ops import (
     load_default_eep_kernel_image,
     reboot_eeprom_kernel,
     run_eeprom_kernel_read,
     run_eeprom_kernel_write,
     run_flash_kernel_read,
 )
-from tools.hitachi_flasher.eep_kernel_protocol import (
+from .eep_kernel_protocol import (
     EEP_CMD_ARM_WRITE,
     EEP_CMD_COMMIT_PAGE,
     EEP_CMD_CRC16_MEM,

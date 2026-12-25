@@ -16,8 +16,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+
+from romcore import rom_homology  # noqa: E402
 
 from patches._rom_address_profiles_parse import (  # noqa: E402
     _address_table,
@@ -87,7 +90,6 @@ from patches._rom_address_profiles_stock import validate_stock_profile  # noqa: 
 from patches._rom_address_profiles_structure import _validate_structure  # noqa: E402
 from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile  # noqa: E402
 from patches.map_switching import map_switching_layout  # noqa: E402
-from tools import rom_homology  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

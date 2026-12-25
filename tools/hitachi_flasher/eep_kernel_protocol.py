@@ -10,14 +10,14 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from tools.hitachi_flasher.crypto import crc16_ccitt_reflected
-from tools.hitachi_flasher.isotp import (
+from .crypto import crc16_ccitt_reflected
+from .isotp import (
     PduTransport,
     TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
 )
-from tools.hitachi_flasher.protocol import FlashCancelledError
+from .protocol import FlashCancelledError
 
 log = logging.getLogger("hitachi_flasher.eep_kernel")
 

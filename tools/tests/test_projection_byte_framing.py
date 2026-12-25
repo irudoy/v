@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import census_homology as census
-import rom_homology as homology
+from romcore import rom_homology as homology
 
 from kb import project
 from patches.can_telemetry import can_telemetry_profile as profile

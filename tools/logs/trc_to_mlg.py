@@ -16,9 +16,13 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, can_telemetry_schema, peak_trc_audit  # noqa: E402
-from tools.logs.telemetry_model import DashboardModel, FrameRecord  # noqa: E402
-from tools.logs.telemetry_recording import TelemetryMlgRecorder, load_watch_sidecar  # noqa: E402
+from tools.logs import peak_trc  # noqa: E402
+from tools.logs.mlg_bindings import (  # noqa: E402
+    TelemetryMlgRecorder,
+    TelemetryStreamTracker,
+    load_watch_sidecar,
+)
+from tools.protocols import can_telemetry, can_telemetry_schema  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -136,7 +140,7 @@ class _StreamOptions:
 def _stream_trace_records(
     source: Path,
     output: Path,
-    model: DashboardModel,
+    tracker: TelemetryStreamTracker,
     options: _StreamOptions,
 ) -> tuple[TelemetryMlgRecorder | None, float | None, int, int]:
     recorder: TelemetryMlgRecorder | None = None
@@ -144,23 +148,19 @@ def _stream_trace_records(
     source_frames = 0
     telemetry_frames = 0
     try:
-        for frame in peak_trc_audit.iter_records(source):
-            if isinstance(frame, peak_trc_audit.StatusRecord):
+        for frame in peak_trc.iter_records(source):
+            if isinstance(frame, peak_trc.StatusRecord):
                 continue
             source_frames += 1
             timestamp = frame.offset_ms / 1000.0
-            if not frame.extended and model.is_telemetry_id(frame.can_id):
+            if not frame.extended and tracker.is_telemetry_id(frame.can_id):
                 telemetry_frames += 1
-            snapshot = model.process_frame(
-                FrameRecord(
-                    arbitration_id=frame.can_id,
-                    data=frame.data,
-                    timestamp=timestamp,
-                    received_monotonic=timestamp,
-                    is_extended_id=frame.extended,
-                    is_remote_frame=frame.remote,
-                ),
-                now=timestamp,
+            snapshot = tracker.process_frame(
+                frame.can_id,
+                frame.data,
+                timestamp,
+                is_extended_id=frame.extended,
+                is_remote_frame=frame.remote,
             )
             if snapshot is None:
                 continue
@@ -173,8 +173,8 @@ def _stream_trace_records(
                     schema_path=options.schema_path,
                     watch_session=options.watch_session,
                 )
-            recorder.append(model, timestamp - first_snapshot_seconds)
-    except peak_trc_audit.TraceError as error:
+            recorder.append(tracker, timestamp - first_snapshot_seconds)
+    except peak_trc.TraceError as error:
         if recorder is not None:
             recorder.abort()
         raise ConversionError(str(error)) from error
@@ -205,16 +205,18 @@ def convert_trace(  # noqa: PLR0913
         raise ConversionError(f"{output}: output already exists; use --force to replace it")
     resolved_watch = _resolve_watch_session(source, watch_session, watch_manifest)
     try:
-        header = peak_trc_audit.read_header(source)
-    except peak_trc_audit.TraceError as error:
+        header = peak_trc.read_header(source)
+    except peak_trc.TraceError as error:
         raise ConversionError(str(error)) from error
     start_epoch = trace_start_epoch(header, timezone_name)
-    model = DashboardModel(can_id, tick_divisor, schema_path, watch_session=resolved_watch)
+    tracker = TelemetryStreamTracker(
+        can_id, tick_divisor, schema_path, watch_session=resolved_watch
+    )
 
     recorder, first_snapshot_seconds, source_frames, telemetry_frames = _stream_trace_records(
         source,
         output,
-        model,
+        tracker,
         _StreamOptions(
             start_epoch=start_epoch,
             force=force,
@@ -238,7 +240,7 @@ def convert_trace(  # noqa: PLR0913
         output=output,
         source_frames=source_frames,
         telemetry_frames=telemetry_frames,
-        complete_snapshots=model.decoder.completed_groups,
+        complete_snapshots=tracker.decoder.completed_groups,
         mlg_fields=rec.fields,
         mlg_records=rec.event_records,
         bridge_records=rec.bridge_records,

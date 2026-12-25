@@ -43,12 +43,17 @@ EXPORT_ROOT_COPIES = (
 )
 TELEMETRY_PROFILE = "patches/can_telemetry/can-telemetry-profile.toml"
 TELEMETRY_CAN_ID_COPIES = (
-    ("tools/logs/can_telemetry_schema.py", r"^MAX_BASE_CAN_ID = (0x[0-9A-Fa-f]+)$"),
+    ("tools/protocols/can_telemetry_schema.py", r"^MAX_BASE_CAN_ID = (0x[0-9A-Fa-f]+)$"),
     ("tools/nulz_vq_plugin/protocols.py", r"^VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$"),
     (
         "tools/tests/test_nulz_vq_live_tuning.py",
         r"^\s*protocols_stub\.VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$",
     ),
+)
+MAP_SWITCHING_LAYOUT = "patches/map_switching/map-switching-layout.toml"
+DISPLAY_GAP_LIMIT_COPY = (
+    "tools/logs/telemetry_acceptance_checks.py",
+    r"^DISPLAY_GAP_LIMIT_FRAMES = (\d+)$",
 )
 SIMULATOR_OWNER = "tools/sh-elf-run/verify_map_switching.py"
 IMAGE_SCRIPTS = (
@@ -131,6 +136,18 @@ def check_shared_constants() -> None:
                 f"{path} sets telemetry CAN ID to {found}, "
                 f"{TELEMETRY_PROFILE} owns {expected_can_id:#X}"
             )
+    feedback = _toml(MAP_SWITCHING_LAYOUT)["feedback"]
+    expected_gap_frames = min(
+        int(feedback["default_on_frames"]),
+        int(feedback["default_off_frames"]),
+    )
+    gap_path, gap_pattern = DISPLAY_GAP_LIMIT_COPY
+    found_gap_frames = int(_single(gap_path, gap_pattern))
+    if found_gap_frames != expected_gap_frames:
+        raise SourceError(
+            f"{gap_path} sets DISPLAY_GAP_LIMIT_FRAMES to {found_gap_frames}, "
+            f"{MAP_SWITCHING_LAYOUT} owns {expected_gap_frames}"
+        )
 
 
 def check_kb_questions() -> int:

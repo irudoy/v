@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, mlvlg  # noqa: E402
-from tools.logs.telemetry_model import BASE_TICK_SECONDS  # noqa: E402
+from tools.logs import mlvlg  # noqa: E402
+from tools.protocols import can_telemetry  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -134,7 +134,7 @@ def measure_period(ticks: Sequence[int], recorded: Sequence[float]) -> float:
     nominal tick and repeats with the measured period until it settles.
     """
 
-    period = float(BASE_TICK_SECONDS)
+    period = float(can_telemetry.TICK_SECONDS)
     for _ in range(PERIOD_ITERATIONS):
         pauses = can_telemetry.stream_pauses(ticks, recorded, period)
         measured = float((recorded[-1] - recorded[0] - sum(pauses)) / (ticks[-1] - ticks[0]))

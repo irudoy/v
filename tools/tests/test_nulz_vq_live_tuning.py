@@ -12,10 +12,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from romcore import rom_defs_pack
 
 from patches.live_tuning import live_tuning as lt_patch
-from tools.logs import live_tuning_protocol as ltp
-from tools.mapkit import rom_defs_pack
+from tools.protocols import live_tuning_protocol as ltp
 
 ROOT = Path(__file__).resolve().parents[2]
 ROM_DEFS_PATH = ROOT / "defs" / "rom-defs"

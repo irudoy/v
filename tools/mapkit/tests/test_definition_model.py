@@ -100,7 +100,7 @@ def slot_name(slot, name):
 
 
 def load_jk08a_rom():
-    from tools.mapkit import rom_defs_pack
+    from romcore import rom_defs_pack
 
     return rom_defs_pack.unfreeze(
         rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")["JK08A"]

@@ -6,11 +6,11 @@ from itertools import chain, pairwise
 from pathlib import Path
 
 import pytest
+from romcore import rom as romkit
 
 from patches import calibration_ranges, runtime_targets
 from patches.live_tuning import live_tuning_compose
 from patches.map_switching import map_switching_layout
-from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[2]
 

@@ -6,7 +6,7 @@ Harvests every watchable aligned RAM parameter on JK08A (7mfk) from:
 - All named, width-bound ECU RAM meanings in ``kb/ram/*.toml`` inside the
   SH7058 safe on-chip RAM window ``0xFFFF0000..0xFFFFBFFF``.
 
-Emits ``patches/can_telemetry/can-telemetry-watch-catalog.json`` with parameter metadata,
+Emits ``defs/telemetry/can-telemetry-watch-catalog.json`` with parameter metadata,
 conversions, addresses, and curated quick-select presets for the dashboard
 and CLI tools. Presets are host-only convenience groups; the firmware has
 no built-in presets and accepts any combination of up to 4 sub-groups x 7
@@ -44,7 +44,7 @@ from patches.can_telemetry._can_telemetry_watch_entries import (  # noqa: E402
     rotational_idle_entries,
     stock_idle_and_tcm_entries,
 )
-from tools.logs import can_telemetry_schema  # noqa: E402
+from tools.protocols import can_telemetry_schema  # noqa: E402
 
 __all__ = [
     "ALLOWED_WIDTHS",
@@ -62,7 +62,7 @@ __all__ = [
     "render_catalog",
 ]
 
-DEFAULT_OUTPUT = Path(__file__).with_name("can-telemetry-watch-catalog.json")
+DEFAULT_OUTPUT = ROOT / "defs" / "telemetry" / "can-telemetry-watch-catalog.json"
 MAP_SWITCHING_LAYOUT = (
     Path(__file__).resolve().parents[1] / "map_switching" / "map-switching-layout.toml"
 )

@@ -4,7 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-from tools import rom_homology
+from romcore import rom_homology
 
 
 def build_image(label, calibration, first="", second=""):

@@ -342,7 +342,7 @@ read = "guarded"
 path = "defs/registries/{JK00C,JK00D,JK78C,1ND0A,1ND3B,JU66B,1ME3B,1EK7A}.dtc.csv"
 generator = "uv run python tools/mapkit/dtc_projection.py --write"
 check = ["uv","run","python","tools/mapkit/dtc_projection.py","--check"]
-inputs = ["defs/registries/JK08A.dtc.csv", "rom-images/", "tools/mapkit/dtc_projection.py", "tools/mapkit/rom.py", "tools/rom_sources.py", "tools/kb/src/kb/"]
+inputs = ["defs/registries/JK08A.dtc.csv", "rom-images/", "tools/mapkit/dtc_projection.py", "tools/romcore/src/romcore/rom.py", "tools/rom_sources.py", "tools/kb/src/kb/"]
 consumers = [
     "tools/mapkit/definition_model.py",
     "tools/romviz/model.py",
@@ -384,7 +384,7 @@ inputs = [
     "rom-images/roms.csv",
     "rom-images/homology.toml",
     "tools/census_homology.py",
-    "tools/rom_homology.py",
+    "tools/romcore/src/romcore/rom_homology.py",
     "tools/rom_correspondence.py",
     "tools/rom_sources.py",
     "rom-images/",
@@ -405,7 +405,7 @@ inputs = [
     "defs/registries/JK08A-{1ME3B,1EK7A}.definition-addresses.csv",
     "rom-images/",
     "tools/census_homology.py",
-    "tools/rom_homology.py",
+    "tools/romcore/src/romcore/rom_homology.py",
     "tools/rom_correspondence.py",
     "tools/rom_sources.py",
     "tools/kb/src/kb/",
@@ -415,13 +415,14 @@ read = "open"
 
 [[projection]]
 path = "rom-images/homology.csv"
-generator = "uv run python tools/rom_homology.py"
-check = ["uv","run","python","tools/rom_homology.py","--check"]
+generator = "uv run python tools/romcore/src/romcore/rom_homology.py"
+check = ["uv","run","python","tools/romcore/src/romcore/rom_homology.py","--check"]
 inputs = [
     "rom-images/roms.csv",
     "rom-images/homology.toml",
     "rom-images/README.md",
-    "tools/rom_homology.py",
+    "tools/romcore/src/romcore/rom_homology.py",
+    "tools/romcore/src/romcore/_rom_homology_audit.py",
     "rom-images/",
 ]
 consumers = ["tools/tests/test_rom_images_layout.py", "README.md"]
@@ -436,7 +437,7 @@ consumers = ["tools/memgraph/load_vendor.py"]
 read = "open"
 
 [[projection]]
-path = "patches/can_telemetry/can-telemetry-{tables.s,schema.json,identity.h,watch-catalog.json}"
+path = "patches/can_telemetry/can-telemetry-{tables.s,identity.h}"
 generator = "uv run python patches/can_telemetry/can_telemetry_profile.py"
 check = ["uv","run","python","patches/can_telemetry/can_telemetry_profile.py","--check"]
 inputs = [
@@ -450,8 +451,10 @@ inputs = [
     "patches/can_telemetry/can_telemetry_profile.py",
     "patches/can_telemetry/can_telemetry_watch_catalog.py",
     "patches/can_telemetry/can_telemetry.py",
-    "tools/logs/can_telemetry_schema.py",
-    "tools/logs/can_telemetry.py",
+    "tools/protocols/crc16.py",
+    "tools/protocols/can_telemetry_schema.py",
+    "tools/protocols/can_telemetry_wire.py",
+    "tools/protocols/can_telemetry.py",
     "kb/",
     "tools/kb/src/kb/",
 ]
@@ -462,6 +465,34 @@ consumers = [
     "patches/runtime_targets.py",
     "tools/sh-elf-run/verify_can_telemetry.py",
     "tools/sh-elf-run/can_telemetry_harness.c",
+]
+read = "open"
+
+[[projection]]
+path = "defs/telemetry/can-telemetry-{schema.json,watch-catalog.json}"
+generator = "uv run python patches/can_telemetry/can_telemetry_profile.py"
+check = ["uv","run","python","patches/can_telemetry/can_telemetry_profile.py","--check"]
+inputs = [
+    "patches/can_telemetry/can-telemetry-profile.toml",
+    "patches/can_telemetry/can-telemetry-layout.toml",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/launch_control/launch_control.py",
+    "patches/rotational_idle/rotational-idle-layout.toml",
+    "patches/jk08a-runtime-reservations.toml",
+    "patches/can_telemetry/can_telemetry_profile.py",
+    "patches/can_telemetry/can_telemetry_watch_catalog.py",
+    "patches/can_telemetry/can_telemetry.py",
+    "tools/protocols/crc16.py",
+    "tools/protocols/can_telemetry_schema.py",
+    "tools/protocols/can_telemetry_wire.py",
+    "tools/protocols/can_telemetry.py",
+    "kb/",
+    "tools/kb/src/kb/",
+]
+consumers = [
+    "tools/diagnostics/tuning_signal_coverage.py",
+    "tools/protocols/",
     "tools/logs/",
     "tools/nulz_vq_plugin/",
     "tools/mapkit/build_rom_defs.py",
@@ -502,7 +533,8 @@ inputs = [
     "patches/live_tuning/*.py",
     "patches/rotational_idle/*.py",
     "tools/mapkit/",
-    "tools/logs/",
+    "tools/protocols/",
+    "tools/romcore/",
     "tools/rom_sources.py",
     "tools/sh-elf-run/Dockerfile",
     "tools/sh-elf-run/generate-targets.sh",
@@ -564,7 +596,8 @@ inputs = [
     "patches/launch_control/launch-control-payloads.toml",
     "patches/jk08a-runtime-reservations.toml",
     "tools/mapkit/",
-    "tools/logs/",
+    "tools/protocols/",
+    "tools/romcore/",
     "tools/rom_sources.py",
     "tools/kb/src/kb/",
     "l0/",
@@ -718,11 +751,12 @@ inputs = [
     "patches/live_tuning/live_tuning.py",
     "patches/rom-address-profiles.toml",
     "patches/checksum-layouts.toml",
-    "patches/can_telemetry/can-telemetry-schema.json",
+    "defs/telemetry/can-telemetry-schema.json",
     "rom-images/roms.csv",
     "rom-images/homology.toml",
     "tools/rom_supersessions.py",
-    "tools/logs/live_tuning_protocol.py",
+    "tools/protocols/live_tuning_protocol.py",
+    "tools/romcore/",
     "tools/mapkit/",
 ]
 consumers = [
@@ -760,14 +794,13 @@ path = "defs/telemetry/vq-telemetry-def.json"
 generator = "uv run python tools/logs/build_telemetry_def.py"
 check = ["uv", "run", "python", "tools/logs/build_telemetry_def.py", "--check"]
 inputs = [
-    "patches/can_telemetry/can-telemetry-schema.json",
+    "defs/telemetry/can-telemetry-schema.json",
     "defs/telemetry/nissan-stock-can.toml",
     "tools/logs/build_telemetry_def.py",
 ]
 consumers = [
     "tools/logs/telemetry_def.py",
-    "tools/logs/telemetry_model.py",
-    "tools/logs/telemetry_recording.py",
+    "tools/logs/mlg_bindings.py",
     "tools/nulz_vq_plugin/",
 ]
 read = "open"

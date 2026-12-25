@@ -41,12 +41,15 @@ HOOK_FILES = frozenset(
 FIRMWARE_EXACT = frozenset(
     {
         "defs/registries/vq37-native-fuel-cut.toml",
-        "tools/rom_homology.py",
-        "tools/_rom_homology_audit.py",
+        "defs/rom-supersessions.toml",
+        "tools/rom_supersessions.py",
     }
 )
 FIRMWARE_PREFIXES = (
     "patches/",
+    "defs/telemetry/",
+    "tools/romcore/",
+    "tools/protocols/",
     "tools/sh-elf-run/",
     "rom-images/",
     ".github/actions/gate-image/",
@@ -68,6 +71,8 @@ GRAPH_PREFIXES = (
     "rom-images/",
     "refs/",
     "patches/",
+    "tools/romcore/",
+    "tools/protocols/",
     "tools/kb/",
     "tools/memgraph/",
     "tools/mapkit/",
@@ -87,6 +92,8 @@ KB_TESTS_PREFIXES = (
     "rom-images/",
     "refs/",
     "patches/",
+    "tools/romcore/",
+    "tools/protocols/",
     "tools/kb/",
     "tools/memgraph/",
     "tools/mapkit/",
@@ -104,6 +111,8 @@ PATCHES_TESTS_PREFIXES = (
     "patches/",
     "defs/",
     "rom-images/",
+    "tools/romcore/",
+    "tools/protocols/",
     "tools/sh-elf-run/",
     "tools/kb/",
     "tools/logs/",

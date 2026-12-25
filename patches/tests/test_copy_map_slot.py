@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+from unittest import mock
 
 import pytest
+from romcore import rom_checksums
 
-from patches import copy_map_slot, preflash, rom_checksums
-from patches.tests.test_extract_runtime_states import previous_current_image
+from patches import copy_map_slot, extract_calibration, preflash
 from patches.tests.test_preflash import built, target
 
 
@@ -99,8 +100,19 @@ def test_an_image_without_map_switching_is_refused():
 
 
 def test_an_image_with_unexpressed_settings_is_refused():
-    with pytest.raises(copy_map_slot.CopyError, match="cannot express"):
-        copy_map_slot.copy_image(previous_current_image(), 3)
+    source = built("JK08A")
+    extraction = extract_calibration.extract(source, rom="JK08A")
+    unexpressed = type(extraction)(
+        calibration=extraction.calibration,
+        rolling=None,
+        telemetry=extraction.telemetry,
+        unexpressed=(("rolling_launch", "legacy-test", 3, {}),),
+    )
+    with (
+        mock.patch.object(extract_calibration, "extract", return_value=unexpressed),
+        pytest.raises(copy_map_slot.CopyError, match="cannot express"),
+    ):
+        copy_map_slot.copy_image(source, 3)
 
 
 def test_a_change_outside_the_target_slots_is_refused(monkeypatch):

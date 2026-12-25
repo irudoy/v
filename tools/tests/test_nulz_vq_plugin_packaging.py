@@ -10,8 +10,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from romcore import rom_defs_pack
 
-from tools.mapkit import build_rom_defs, rom_defs_pack
+from tools.mapkit import build_rom_defs
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -59,6 +60,12 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "hitachi_flasher/__main__.py" not in names
         assert "data/vq-rom-defs.json" not in names
         assert "data/rom-defs/index.json" in names
+        for proto_mod in ("__init__.py", "crc16.py", "live_tuning_protocol.py"):
+            assert f"vq_protocols/{proto_mod}" in names
+            assert (
+                zf.read(f"vq_protocols/{proto_mod}")
+                == (ROOT / "tools" / "protocols" / proto_mod).read_bytes()
+            )
         romdef_members = sorted(
             n for n in names if n.startswith("data/rom-defs/") and n.endswith(".romdef.json")
         )
@@ -92,6 +99,43 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     extract_dir = tmp_path / "extracted"
     with zipfile.ZipFile(summary.zip_path, "r") as zf:
         zf.extractall(extract_dir)
+    # Bundled hitachi_flasher and vq_protocols must import cleanly without repo tools.*.
+    import subprocess
+    import sys
+
+    check_proc = subprocess.run(
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            (
+                "import sys; sys.path.insert(0, sys.argv[1]); "
+                "import hitachi_flasher, vq_protocols.crc16, vq_protocols.live_tuning_protocol"
+            ),
+            str(extract_dir),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert check_proc.returncode == 0, check_proc.stderr
+    for bad_src in (
+        "from tools import rom_sources\n",
+        "from romcore import rom\n",
+        "from patches import build_rom\n",
+        "from kb import repo\n",
+        "from ..protocols import crc16\n",
+    ):
+        with pytest.raises(ValueError, match="bundled sample.py"):
+            build_plugin_zip._require_self_contained_source("sample.py", bad_src)
+    ok_src = (
+        '"""Docstring mentioning:\nfrom tools.foo import bar\n"""\n'
+        "from typing import TYPE_CHECKING\n"
+        "if TYPE_CHECKING:\n"
+        "    from tools.protocols import live_tuning_protocol\n"
+        "from .crc16 import crc16_ccitt_false\n"
+    )
+    assert build_plugin_zip._require_self_contained_source("sample.py", ok_src) == ok_src.encode()
     dir_pack = data_pack.load_data_pack(extract_dir / "data")
     assert dir_pack.has_rom_defs is True
     assert dir_pack.display_name == data_pack.VQ_DATA_PACK_NAME

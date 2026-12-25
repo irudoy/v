@@ -18,15 +18,15 @@ from typing import TYPE_CHECKING, Any, Protocol
 if __package__ in (None, ""):
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
+from romcore import rom_checksums, rom_defs_pack
+
 from kb import reader
-from patches import rom_checksums
 from tools import rom_supersessions
 from tools.mapkit import (
     calibrator_descriptions,
     definition_model,
     definition_targets,
     editor_ranges,
-    rom_defs_pack,
 )
 from tools.mapkit.build_rom_defs_live import (
     LiveTableCandidate,

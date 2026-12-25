@@ -14,8 +14,9 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
+from romcore import rom as romkit  # noqa: E402
+
 from tools import rom_sources  # noqa: E402
-from tools.mapkit import rom as romkit  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence

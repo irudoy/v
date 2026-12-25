@@ -17,6 +17,8 @@ def test_lanes_partition_static_source_graph_and_payload_checks():
         "ty-check",
         "deptry-root",
         "deptry-kb",
+        "deptry-romcore",
+        "check-architecture",
         "vulture",
         "file-limits",
         "shellcheck",
