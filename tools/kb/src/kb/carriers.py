@@ -123,10 +123,13 @@ def classify_carrier(  # noqa: PLR0913
 
 LAYOUT_CARRIERS_QUERY = """
 MATCH (loc:Kb:Location {layout: $layout, space: 'ram'})
-OPTIONAL MATCH (s:Kb:Symbol {layout: $layout, kind: 'ram'})-[:AT]->(loc)
-OPTIONAL MATCH (m:Kb:Meaning {kind: 'ram'})-[:HAS]->(s)
-OPTIONAL MATCH (f:Kb:Function)-[a:ACCESS]->(loc)
-OPTIONAL MATCH (fm:Kb:Meaning)-[:HAS]->(:Kb:Symbol {layout: $layout})-[:AT]->(f)
+OPTIONAL MATCH (loc)<-[:AT]-(s:Kb:Symbol)
+  WHERE s.layout = loc.layout AND s.kind = 'ram'
+OPTIONAL MATCH (s)<-[:HAS]-(m:Kb:Meaning)
+  WHERE m.kind = 'ram'
+OPTIONAL MATCH (loc)<-[a:ACCESS]-(f:Kb:Function)
+OPTIONAL MATCH (f)<-[:AT]-(fs:Kb:Symbol)<-[:HAS]-(fm:Kb:Meaning)
+  WHERE fs.layout = loc.layout
 WITH loc, s, m,
      count(DISTINCT f) AS total_funcs,
      count(DISTINCT CASE

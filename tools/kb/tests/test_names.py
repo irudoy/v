@@ -62,6 +62,7 @@ class FileTest(unittest.TestCase):
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 def test_saved_name_compilation_does_not_import_optional_generators(monkeypatch):
     from kb.model import SymbolKey
 

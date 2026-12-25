@@ -141,12 +141,9 @@ idle_days = 7
 timeout = 300
 
 # The access guard (tools/kb/SPEC.md, section 15): the trees whose knowledge
-# `kb` answers, and the git subcommands that may name them, so that diffs of
-# the trees stay reviewable. `tools/kb/hook.py` reads both.
+# `kb` answers. `tools/kb/hook.py` reads this list.
 [guard]
 trees = ["kb/", "l0/"]
-git = ["add", "checkout", "commit", "diff", "log", "merge", "mv", "rebase", "restore", "rm",
-       "show", "stash", "status", "switch"]
 
 # Default output budgets of the read commands in tokens (UTF-8 bytes / 3).
 [budget]

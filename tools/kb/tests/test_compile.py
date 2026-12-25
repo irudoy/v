@@ -247,6 +247,7 @@ class ExplicitLedgerTokenTest(unittest.TestCase):
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 class RamStructureEvidenceTest(unittest.TestCase):
     PATH = "tools/kb/tests/test_ram_structure.py"
     # Fixed expectations bind the ledger items, not values inferred from ROM.
@@ -585,6 +586,7 @@ class Ici0aRatioOwnerTest(unittest.TestCase):
         )
 
     @pytest.mark.slow
+    @pytest.mark.xdist_group("kb-full")
     def test_ratio_base_and_direct_references_are_independent_structural_routes(self):
         from kb import sites
 

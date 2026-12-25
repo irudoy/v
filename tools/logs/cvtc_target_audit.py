@@ -10,7 +10,12 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit  # noqa: E402
+from tools.logs import (  # noqa: E402
+    can_telemetry,
+    can_telemetry_schema,
+    mlg_relation_audit,
+    peak_trc_audit,
+)
 from tools.logs.cvtc_target_replay import (  # noqa: E402
     COOLANT_BANDS,
     CVTC_COLD_LOAD_AXIS_ADDRESS,
@@ -182,7 +187,7 @@ def audit_trace(  # noqa: PLR0913
     rom: str = "JK08A",
     calibration_image: Path | None = None,
     profile: str = "tuning",
-    can_id: int = 0x6F0,
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     tick_divisor: int = 1,
     source_lags: tuple[int, ...] = (0, 1, 2),
     stable_cycles: tuple[int, ...] = (1, 4, 8, 16),
@@ -303,7 +308,9 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="exact full ROM image whose CVTC calibration should be replayed",
     )
-    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--can-id", type=lambda value: int(value, 0), default=can_telemetry_schema.MAX_BASE_CAN_ID
+    )
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument(
         "--target",

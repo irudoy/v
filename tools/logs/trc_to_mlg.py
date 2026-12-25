@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, peak_trc_audit  # noqa: E402
+from tools.logs import can_telemetry, can_telemetry_schema, peak_trc_audit  # noqa: E402
 from tools.logs.telemetry_model import DashboardModel, FrameRecord  # noqa: E402
 from tools.logs.telemetry_recording import TelemetryMlgRecorder, load_watch_sidecar  # noqa: E402
 
@@ -189,7 +189,7 @@ def convert_trace(  # noqa: PLR0913
     source: Path,
     output: Path,
     *,
-    can_id: int = 0x6F0,
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     tick_divisor: int = 1,
     schema_path: Path = can_telemetry.DEFAULT_SCHEMA,
     watch_session: can_telemetry.WatchSession | None = None,
@@ -255,7 +255,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="input PEAK PCAN-View .trc")
     parser.add_argument("-o", "--output", type=Path, help="output .mlg file")
-    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--can-id", type=lambda value: int(value, 0), default=can_telemetry_schema.MAX_BASE_CAN_ID
+    )
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument("--schema", type=Path, default=can_telemetry.DEFAULT_SCHEMA)
     parser.add_argument("--watch-manifest", type=Path, default=None)

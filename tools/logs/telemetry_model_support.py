@@ -6,7 +6,7 @@ import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, TypeGuard
 
-from tools.logs import can_telemetry
+from tools.logs import can_telemetry, can_telemetry_schema
 from tools.logs import telemetry_def as stock
 from tools.logs.acceleration import AccelerationTimer
 from tools.logs.selected_map import MapTracker
@@ -318,7 +318,7 @@ class DriveObserver:
 
     def __init__(
         self,
-        can_id: int = 0x6F0,
+        can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
         timer_ranges: Sequence[tuple[float, float]] | None = None,
     ) -> None:
         self.can_id = can_id

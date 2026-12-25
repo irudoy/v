@@ -237,12 +237,14 @@ def write_sources(root):
             names.PATH: names.render(
                 [names.Row("7mfk", "ram", 0xFFFF0FF0, "probe-heron", ("probe-otter",))]
             ),
+            names.DOMAIN: "# Controlled naming dictionary for writer contracts.\n",
             Path("tools/kb/SPEC.md"): (repo.ROOT / "tools/kb/SPEC.md").read_text(encoding="utf-8"),
-            Path("l0/7mfk/funcs.csv"): "addr\n00010000\n00010002\n000493e8\n0006ec68\n"
+            Path("l0/7mfk/funcs.csv"): "addr\n00010000\n00010002\n00010004\n000493e8\n0006ec68\n"
             "00020000\n00020004\n0002000a\n0002000c\n00020dfe\n",
             Path("l0/1nd/funcs.csv"): "addr\n00020002\n00020006\n000493ea\n",
             Path("l0/1me3b/funcs.csv"): "addr\n00020008\n",
-            Path("l0/jk00c/funcs.csv"): "addr\n",
+            Path("l0/jk78c/funcs.csv"): "addr\n00021000\n00021004\n0008d384\n",
+            Path("l0/jk00c/funcs.csv"): "addr\n00022000\n",
             Path("l0/jk00d/funcs.csv"): "addr\n",
         }
     )

@@ -1,47 +1,30 @@
 """The access guard of the knowledge model (tools/kb/SPEC.md, section 15).
 
-Claude Code, Codex, and Antigravity run this hook before the registered file
-and shell tools. Codex reports shell commands as Bash and file patches as
-apply_patch. Antigravity sends camelCase toolCall payloads with conversationId
-and reads denial decisions from top-level decision/reason JSON (empty stdout
-passes through to the normal permission flow). It reads the tool call as JSON
-on standard input and
-denies a call that reads or searches a guarded tree or projection, or edits a
-guarded tree or any projection, with a reason that names the command to use.
-It uses only the standard library and reads its lists from
-tools/kb/config.toml (`[guard]`) and tools/kb/projections.toml. `kb guard`
-records a session override; without an override, `KB_GUARD=off` in the hook
-environment disables it.
+Claude Code, Codex, and Antigravity run this hook before registered file,
+search, and patch tools. Codex reports file patches as `apply_patch`.
+Antigravity sends camelCase `toolCall` payloads with `conversationId` and reads
+denial decisions from top-level `decision`/`reason` JSON (empty stdout passes
+through to the normal permission flow). It reads the tool call as JSON on
+standard input and denies a call that reads or searches a guarded tree or
+projection, or edits a guarded tree or any projection, with a reason that names
+the command to use.
 
-Shell inspection preserves quotes, operators, subshell directories and raw
-here-documents. Filesystem commands use closed option contracts; xargs accepts
-only direct trusted commands and literal formatting. File operands,
-redirections, substitutions and selected Git
-operations have access checks; literal draft and message bodies remain data.
-The program text of jq is data apart from module loading, and its input and
-program files are read operands. A brace pattern expands to a bounded number
-of alternatives, beyond which the check denies, and a brace sequence denies.
-A relative link target resolves against the directory of its link.
-Inline Python supports finite literal file and metadata forms, with a
-conservative refusal for unknown operations involving protected references.
-A name that the program binds more than once has no literal value, and a
-dynamic operand or namespace access in a program that names a protected
-reference is denied.
-Trusted `kb` and repository runners keep their input access after
-shell substitutions and redirections have been checked. An unsupported Python
-interpreter produces a deliberate denial, and any other failure denies the
-call with exit status 2.
+It uses only the Python standard library and reads its lists from
+`tools/kb/config.toml` (`[guard]`) and `tools/kb/projections.toml`. `kb guard`
+records a session override; without an override, `KB_GUARD=off` in the hook
+environment disables it. An unsupported Python interpreter produces a
+deliberate denial, and any other failure denies the call with exit status 2.
 """
 
 from __future__ import annotations
 
-import glob  # noqa: F401
+import fnmatch
 import hashlib
 import json
 import os
+import re
 import sys
 import tempfile
-import time
 import uuid
 from pathlib import Path
 from typing import Any
@@ -50,72 +33,7 @@ _HOOK_DIR = str(Path(__file__).resolve().parent)
 if _HOOK_DIR not in sys.path:
     sys.path.insert(0, _HOOK_DIR)
 
-from _hook_bash import DIRECTORY, INTERPRETER, RUNNERS, _GuardBashMixin  # noqa: E402, F401
-from _hook_commands import (  # noqa: E402, F401
-    PAGER_ENV,
-    _is_dot_dir,
-    diagnostic_options,
-    filesystem_operations,
-    filesystem_profiles,
-    find_paths,
-    link_targets,
-    make_operands,
-)
-from _hook_diagnostics import (  # noqa: E402, F401
-    diagnostic_files,
-    process_diagnostic_options,
-)
-from _hook_lang import JQ_DATA, JQ_FILES, JQ_MODULES, _GuardLangMixin  # noqa: E402, F401
 from _hook_patch import _patch_index, patch_files, patched_text  # noqa: E402, F401
-from _hook_search import (  # noqa: E402, F401
-    SEARCHERS,
-    editor_file_actions,
-    editor_inputs,
-    file_operands,
-    git_grep_operands,
-    search_operands,
-    search_profile,
-)
-from _hook_shell import (  # noqa: E402, F401
-    BRACES,
-    DYNAMIC,
-    EXPANSIONS,
-    HEREDOC,
-    KEYWORDS,
-    PATHLIKE,
-    SEQUENCE,
-    SHELL_OPERATOR,
-    UV_VALUES,
-    WRAPPERS,
-    Overrun,
-    ShellWord,
-    _assignment,
-    _expanduser_str,
-    _shell_words,
-    _simple,
-    _substitution_end,
-    _unwrap,
-    _uv_run,
-    _wrapped,
-    api_files,
-    call_name,
-    candidates,
-    commands,
-    executed,
-    expand,
-    knowledge,
-    literal_loops,
-    markers,
-    matches,
-    messaging_script,
-    option_files,
-    redirections,
-    shell_value,
-    slow,
-    split,
-    time_budget,
-    xargs_command,
-)
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = Path("tools/kb/config.toml")
@@ -133,11 +51,76 @@ AGY_EDITS = frozenset(
 )
 # An edit reason lists the inputs of a projection up to this many.
 LISTED_INPUTS = 4
-# The budget of one decision. Claude Code lets a PreToolUse call proceed when
-# its hook times out, so the guard denies a call whose inspection checks more
-# paths or takes longer instead of running into that timeout.
-PATH_BUDGET = 10_000
-DECISION_SECONDS = 5.0
+BRACES = re.compile(r"\{([^{}]*)\}")
+EXPANSIONS = 256
+
+
+def _expanduser_str(path: str) -> str:
+    if not path.startswith("~"):
+        return path
+    expanded = str(Path(path).expanduser())
+    if path.endswith("/") and not expanded.endswith("/"):
+        return expanded + "/"
+    return expanded
+
+
+def split(path: str) -> tuple[str, str | None]:
+    """(file, section) of a projection path `<file>#<section>`."""
+    file, _, section = path.partition("#")
+    return file, section or None
+
+
+def expand(pattern: str, limit: int = EXPANSIONS) -> list[str]:
+    """The patterns of a path whose `{a,b}` lists alternatives, in order."""
+    found: list[str] = []
+    pending = [pattern]
+    while pending:
+        item = pending.pop()
+        match = BRACES.search(item)
+        if match is None:
+            found.append(item)
+        else:
+            pending.extend(
+                reversed(
+                    [
+                        item[: match.start()] + choice + item[match.end() :]
+                        for choice in match.group(1).split(",")
+                    ]
+                )
+            )
+        if len(found) + len(pending) > limit:
+            raise ValueError(f"more than {limit} alternatives")
+    return found
+
+
+def matches(pattern: str, relative: str) -> bool:
+    """Whether a repository path matches a projection path pattern segment by segment."""
+    names = relative.split("/")
+    for option in expand(pattern):
+        parts = option.split("/")
+        if len(parts) == len(names) and all(
+            fnmatch.fnmatchcase(name, part) for part, name in zip(parts, names, strict=True)
+        ):
+            return True
+    return False
+
+
+def markers(name: str) -> tuple[str, str]:
+    return f"<!-- {name}:begin -->", f"<!-- {name}:end -->"
+
+
+def knowledge(relative: str) -> str:
+    """The commands that answer a file under kb/."""
+    parts = relative.split("/")
+    if relative == "kb/names.csv":
+        return (
+            "ask `uv run kb show <layout>:<address>` or `uv run kb show <name>` for a "
+            "generated name, and `uv run kb log <ref>` for its former names."
+        )
+    if len(parts) == 3 and parts[2].endswith(".toml"):
+        ref = f"{parts[2][: -len('.toml')]}/{parts[1]}"
+        return f"ask `uv run kb show {ref}` or `uv run kb raw {ref}`."
+    return "ask `uv run kb show <ref>`, `uv run kb raw <ref>`, or `uv run kb find <words>`."
 
 
 def session_key(session_id: object) -> str | None:
@@ -205,8 +188,8 @@ def set_session_mode(root: Path | str, session_id: object, mode: str) -> Path:
     return path
 
 
-def load(root: Path = ROOT) -> tuple[tuple[str, ...], tuple[str, ...], list[dict[str, Any]]]:
-    """(trees, git allow list, active projections) of the repository at `root`."""
+def load(root: Path = ROOT) -> tuple[tuple[str, ...], list[dict[str, Any]]]:
+    """(trees, active projections) of the repository at `root`."""
     import tomllib  # noqa: PLC0415
 
     def read(path: Path) -> dict[str, Any]:
@@ -214,22 +197,14 @@ def load(root: Path = ROOT) -> tuple[tuple[str, ...], tuple[str, ...], list[dict
 
     config = read(CONFIG).get("guard", {})
     projections = read(PROJECTIONS).get("projection", [])
-    return (
-        tuple(tree.rstrip("/") for tree in config.get("trees", ())),
-        tuple(config.get("git", ())),
-        projections,
-    )
+    return tuple(tree.rstrip("/") for tree in config.get("trees", ())), projections
 
 
-class Guard(_GuardBashMixin, _GuardLangMixin):
+class Guard:
     def __init__(self, root: Path | str = ROOT, cwd: Path | str | None = None) -> None:
         self.root = Path(root).resolve()
         self.cwd = Path(cwd) if cwd is not None and str(cwd) else self.root
-        self.trees, self.git, self.projections = load(self.root)
-        # The paths that the current decision has checked, and the monotonic
-        # time by which it ends.
-        self.checked = 0
-        self.deadline = float("inf")
+        self.trees, self.projections = load(self.root)
 
     # Paths ---------------------------------------------------------------
 
@@ -282,86 +257,80 @@ class Guard(_GuardBashMixin, _GuardLangMixin):
     # Decisions -----------------------------------------------------------
 
     def decide(self, tool: str, arguments: dict[str, Any]) -> str | None:
-        """The reason to deny a tool call, or None to let it pass. A call
-        whose inspection exceeds PATH_BUDGET or DECISION_SECONDS is denied."""
-        self.checked = 0
-        self.deadline = time.monotonic() + DECISION_SECONDS
-        try:
-            with time_budget(DECISION_SECONDS):
-                reason = self._decide(tool, arguments)
-                if reason is None:
-                    self.overdue()
-                return reason
-        except Overrun as overrun:
-            return overrun.reason
-        finally:
-            self.deadline = float("inf")
-
-    def overdue(self) -> None:
-        """Raise Overrun once the decision passes its deadline."""
-        if time.monotonic() > self.deadline:
-            raise slow(DECISION_SECONDS)
-
-    def path_check(self, path: str, mode: str) -> str | None:
-        """The reason to deny one shell path, counted against PATH_BUDGET."""
-        self.overdue()
-        self.checked += 1
-        if self.checked > PATH_BUDGET:
-            raise Overrun(
-                f"the call names more than {PATH_BUDGET} paths; use explicit file operands."
-            )
-        if mode == "search":
-            return self.search("Grep", {"path": path})
-        if mode in {"edit", "unknown"}:
-            reason = self.edit({"file_path": path, "content": ""})
-            if reason is not None:
-                return reason
-        return self.read(path)
+        """The reason to deny a file, search, or patch tool call, or None to pass."""
+        if tool in EDITS:
+            return self.edit(arguments)
+        if tool == "Read":
+            return self.read(arguments.get("file_path"))
+        if tool in ("Grep", "Glob"):
+            return self.search(tool, arguments)
+        if tool == "apply_patch":
+            return self.patch(arguments.get("command", ""))
+        return self._decide_antigravity(tool, arguments)
 
     def _decide_antigravity_edit(self, tool: str, arguments: dict[str, Any]) -> str | None:
+        if tool == "write_file":
+            return self.write_file(arguments)
+        payload: dict[str, Any]
         if tool == "edit_file":
-            return self.edit(
-                {
-                    "file_path": arguments.get("Path"),
+            path = arguments.get("Path")
+            edits_arg = arguments.get("Edits")
+            edits = (
+                [
+                    {
+                        "old_string": item.get("Target", ""),
+                        "new_string": item.get("Replacement", ""),
+                        "replace_all": True,
+                    }
+                    for item in edits_arg
+                    if isinstance(item, dict)
+                ]
+                if isinstance(edits_arg, list)
+                else []
+            )
+            payload = (
+                {"file_path": path, "edits": edits}
+                if edits
+                else {
+                    "file_path": path,
                     "old_string": arguments.get("Target", ""),
                     "new_string": arguments.get("Replacement", ""),
                     "replace_all": True,
                 }
             )
-        if tool == "write_file":
-            return self.write_file(arguments)
-        if tool == "write_to_file":
+        elif tool == "write_to_file":
             path = arguments.get("TargetFile") or arguments.get("Path")
             content = arguments.get("CodeContent")
             if content is None:
                 content = arguments.get("Content", "")
-            return self.edit(
-                {"file_path": path, "content": content if isinstance(content, str) else ""}
+            payload = {"file_path": path, "content": content if isinstance(content, str) else ""}
+        elif tool == "replace_file_content":
+            payload = {
+                "file_path": arguments.get("TargetFile") or arguments.get("Path"),
+                "old_string": arguments.get("TargetContent", ""),
+                "new_string": arguments.get("ReplacementContent", ""),
+                "replace_all": bool(arguments.get("AllowMultiple")),
+            }
+        else:
+            path = arguments.get("TargetFile") or arguments.get("Path")
+            chunks = arguments.get("ReplacementChunks")
+            edits = (
+                [
+                    {
+                        "old_string": item.get("TargetContent", ""),
+                        "new_string": item.get("ReplacementContent", ""),
+                        "replace_all": bool(item.get("AllowMultiple")),
+                    }
+                    for item in chunks
+                    if isinstance(item, dict)
+                ]
+                if isinstance(chunks, list)
+                else []
             )
-        if tool == "replace_file_content":
-            return self.edit(
-                {
-                    "file_path": arguments.get("TargetFile") or arguments.get("Path"),
-                    "old_string": arguments.get("TargetContent", ""),
-                    "new_string": arguments.get("ReplacementContent", ""),
-                    "replace_all": bool(arguments.get("AllowMultiple")),
-                }
+            payload = (
+                {"file_path": path, "edits": edits} if edits else {"file_path": path, "content": ""}
             )
-        path = arguments.get("TargetFile") or arguments.get("Path")
-        chunks = arguments.get("ReplacementChunks")
-        if isinstance(chunks, list) and chunks:
-            edits = [
-                {
-                    "old_string": item.get("TargetContent", ""),
-                    "new_string": item.get("ReplacementContent", ""),
-                    "replace_all": bool(item.get("AllowMultiple")),
-                }
-                for item in chunks
-                if isinstance(item, dict)
-            ]
-            if edits:
-                return self.edit({"file_path": path, "edits": edits})
-        return self.edit({"file_path": path, "content": ""})
+        return self.edit(payload)
 
     def _decide_antigravity_search(self, tool: str, arguments: dict[str, Any]) -> str | None:
         if tool == "find_by_name":
@@ -384,26 +353,7 @@ class Guard(_GuardBashMixin, _GuardLangMixin):
             return self._decide_antigravity_edit(tool, arguments)
         if tool in {"grep_search", "find_by_name", "list_dir"}:
             return self._decide_antigravity_search(tool, arguments)
-        if tool == "run_command":
-            workdir = arguments.get("Cwd") or arguments.get("cwd")
-            cwd = self.cwd / workdir if workdir else self.cwd
-            return self.bash(arguments.get("CommandLine", ""), cwd)
         return None
-
-    def _decide(self, tool: str, arguments: dict[str, Any]) -> str | None:
-        if tool in EDITS:
-            return self.edit(arguments)
-        if tool == "Read":
-            return self.read(arguments.get("file_path"))
-        if tool in ("Grep", "Glob"):
-            return self.search(tool, arguments)
-        if tool == "Bash":
-            workdir = arguments.get("workdir")
-            cwd = self.cwd / workdir if workdir else self.cwd
-            return self.bash(arguments.get("command", ""), cwd)
-        if tool == "apply_patch":
-            return self.patch(arguments.get("command", ""))
-        return self._decide_antigravity(tool, arguments)
 
     def write_file(self, arguments: dict[str, Any]) -> str | None:
         """Inspect Antigravity write_file, preserving marked sections on Append."""

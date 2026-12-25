@@ -28,7 +28,7 @@ class DemoGenerator:
 
     def __init__(
         self,
-        can_id: int = 0x6F0,
+        can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
         schema_path: Path | str = can_telemetry.DEFAULT_SCHEMA,
     ) -> None:
         self.can_id = can_id

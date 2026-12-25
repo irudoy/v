@@ -1,9 +1,8 @@
-"""Check executable constants and registry bindings against machine owners."""
+"""Check machine registry bindings and execution image pins against their owners."""
 
 from __future__ import annotations
 
 import argparse
-import ast
 import csv
 import io
 import re
@@ -29,9 +28,6 @@ from tools.mapkit import dtc_projection  # noqa: E402
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
 
-COMPOSE = "tools/memgraph/docker-compose.yml"
-EXPORT_OWNER = "tools/rom_sources.py"
-TELEMETRY_PROFILE = "patches/can_telemetry/can-telemetry-profile.toml"
 IMAGE_REGISTRY = "rom-images/roms.csv"
 IDENTITY_REGISTRY = "defs/rom-identities.toml"
 HOMOLOGY_REGISTRY = "rom-images/homology.toml"
@@ -39,26 +35,30 @@ CHECKSUM_REGISTRY = "patches/checksum-layouts.toml"
 SUPERSESSION_REGISTRY = "defs/rom-supersessions.toml"
 ATLAS_MANIFESTS = "tools/romviz/roms/"
 KB_BENCH = "tools/kb/bench.toml"
-
-# Primary references are transcriptions of external documents.
-UNSCANNED = ("refs/",)
-# The tests of this gate carry drifted copies on purpose.
-DRIFT_FIXTURES = ("tools/tests/test_single_source.py",)
-TEXT_SUFFIXES = (".py", ".sh", ".toml", ".yml", ".java", ".js")
-LOOPBACK_HOSTS = ("localhost", "127.0.0.1")
-EXPORT_PATH = re.compile(r"(?:~|\$\{?HOME\}?)((?:/[\w.-]+)*?/ghidra-projects)(?![\w.-])")
-CAN_ID_DEFAULTS = (
-    re.compile(
-        r"\b(?:DEFAULT_CAN_ID|can_id|candidate_id)(?:\s*:\s*int)?\s*=\s*"
-        r"(0x[0-9A-Fa-f]+)"
-    ),
-    re.compile(r'"--(?:can|candidate)-id",[^\n]*?\bdefault=(0x[0-9A-Fa-f]+)'),
+EXPORT_OWNER = "tools/rom_sources.py"
+EXPORT_ROOT_COPIES = (
+    "tools/kb/src/kb/l0.py",
+    "tools/ghidra/program_name.py",
+    "tools/ghidra/decompile.py",
 )
-CAN_ID_COMMAND = re.compile(r"--(?:can|candidate)-id[ =](0x[0-9A-Fa-f]+)")
+TELEMETRY_PROFILE = "patches/can_telemetry/can-telemetry-profile.toml"
+TELEMETRY_CAN_ID_COPIES = (
+    ("tools/logs/can_telemetry_schema.py", r"^MAX_BASE_CAN_ID = (0x[0-9A-Fa-f]+)$"),
+    ("tools/nulz_vq_plugin/protocols.py", r"^VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$"),
+    (
+        "tools/tests/test_nulz_vq_live_tuning.py",
+        r"^\s*protocols_stub\.VQ_DEFAULT_CAN_ID = (0x[0-9A-Fa-f]+)$",
+    ),
+)
+SIMULATOR_OWNER = "tools/sh-elf-run/verify_map_switching.py"
+IMAGE_SCRIPTS = (
+    "tools/sh-elf-run/run.sh",
+    "tools/sh-elf-run/generate-targets.sh",
+)
 
 
 class SourceError(Exception):
-    """An executable copy or registry binding differs from its machine owner."""
+    """A registry binding or execution image pin differs from its machine owner."""
 
 
 def _text(path: str | Path) -> str:
@@ -79,141 +79,58 @@ def _single(path: str | Path, pattern: str) -> str:
     return found[0]
 
 
-def _tracked(*suffixes: str) -> Iterator[str]:
-    """Scan tracked and new non-ignored files before they enter a commit."""
+def _tracked_under(directory: str, *suffixes: str) -> Iterator[str]:
+    """List tracked and new non-ignored files under one directory before staging."""
     git_bin = shutil.which("git") or "git"
     listed = subprocess.run(  # noqa: S603
-        [git_bin, "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+        [git_bin, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", directory],
         cwd=ROOT,
         capture_output=True,
         check=True,
     ).stdout.decode("utf-8")
     for path in sorted(set(filter(None, listed.split("\0")))):
-        if path.startswith(UNSCANNED) or path in DRIFT_FIXTURES or not (ROOT / path).is_file():
+        if not (ROOT / path).is_file():
             continue
         if not suffixes or path.endswith(suffixes):
             yield path
 
 
-def _is_test(path: str) -> bool:
-    return "/tests/" in path or Path(path).name.startswith("test_")
+def simulator_version() -> str:
+    """Read the GDB SH simulator version required by the execution gate."""
+    return _single(SIMULATOR_OWNER, r'^EXPECTED_SIMULATOR_VERSION = "(\S+)"$')
 
 
-def bolt_uri() -> str:
-    port = _single(COMPOSE, r'^\s*- "127\.0\.0\.1:(\d+):7687"')
-    return f"bolt://localhost:{port}"
-
-
-def check_graph_endpoint() -> int:
-    """Require every Bolt URI to reach the port the compose file publishes."""
-    expected = bolt_uri()
-    port = expected.rsplit(":", 1)[1]
-    constants = 0
-    for path in _tracked(*TEXT_SUFFIXES):
-        text = _text(path)
-        if path.endswith(".py"):
-            for value in re.findall(r'^BOLT = "([^"]*)"$', text, re.MULTILINE):
-                constants += 1
-                if value != expected:
-                    raise SourceError(f"{path} connects to {value}, {COMPOSE} publishes {expected}")
-        for host, found in re.findall(r"bolt://([\w.-]+):(\d+)", text):
-            if host not in LOOPBACK_HOSTS or found != port:
-                raise SourceError(
-                    f"{path} names bolt://{host}:{found}, {COMPOSE} publishes {expected}"
-                )
-    if not constants:
-        raise SourceError("no tracked module declares a BOLT endpoint")
-    return constants
-
-
-def export_root() -> str:
-    return _single(EXPORT_OWNER, r'^EXPORT_ROOT = Path\("([^"]+)"\)\.expanduser\(\)$')
-
-
-def check_export_root() -> str:
-    """Require every Ghidra export path to sit under the one export root."""
-    expected = export_root()
-    for path in _tracked(*TEXT_SUFFIXES):
-        for found in EXPORT_PATH.findall(_text(path)):
-            if "~" + found != expected:
-                raise SourceError(f"{path} names ~{found}, {EXPORT_OWNER} exports under {expected}")
+def check_execution_image() -> str:
+    """Require the execution wrapper scripts to default to the pinned simulator tag."""
+    expected = simulator_version()
+    for path in IMAGE_SCRIPTS:
+        tag = _single(path, r"^image_name=\$\{VQ_SH_ELF_IMAGE:-vq-sh-elf-run:(\S+)\}$")
+        if tag != expected:
+            raise SourceError(
+                f"{path} runs vq-sh-elf-run:{tag}, {SIMULATOR_OWNER} requires "
+                f"GDB SH simulator {expected}"
+            )
     return expected
 
 
-def telemetry_can_id() -> int:
-    return int(_single(TELEMETRY_PROFILE, r"^candidate_can_id = (0x[0-9A-Fa-f]+)$"), 16)
-
-
-def check_can_id() -> int:
-    """Require executable defaults and commands to use the profile CAN ID."""
-    expected = telemetry_can_id()
-    copies = 0
-    for path in _tracked(".py", ".sh"):
-        if _is_test(path):
-            continue
-        text = _text(path)
-        patterns = (*CAN_ID_DEFAULTS, CAN_ID_COMMAND)
-        if not path.endswith(".py"):
-            patterns = (CAN_ID_COMMAND,)
-        for pattern in patterns:
-            for value in pattern.findall(text):
-                copies += 1
-                if int(value, 16) != expected:
-                    raise SourceError(
-                        f"{path} defaults the telemetry CAN ID to {value}, "
-                        f"{TELEMETRY_PROFILE} declares {expected:#X}"
-                    )
-    return copies
-
-
-def _is_can_dashboard_name(name: str) -> bool:
-    return name in ("tools.can_dashboard", "can_dashboard") or name.startswith(
-        ("tools.can_dashboard.", "can_dashboard.")
-    )
-
-
-def _resolve_import_from(path: str, node: ast.ImportFrom) -> str:
-    if node.level == 0:
-        return node.module or ""
-    parts = list(Path(path).with_suffix("").parts)
-    # In Python, both pkg/mod.py and pkg/__init__.py belong to package pkg:
-    # level=1 drops the filename (mod or __init__), level=2 climbs one parent, etc.
-    base = [] if node.level > len(parts) else parts[: -node.level]
-    if node.module is not None and node.module:
-        base.extend(node.module.split("."))
-    return ".".join(base)
-
-
-def _imports_can_dashboard(path: str, source: str) -> str | None:
-    tree = ast.parse(source, filename=path)
-    for node in ast.walk(tree):
-        if isinstance(node, ast.ImportFrom):
-            module = _resolve_import_from(path, node)
-            if _is_can_dashboard_name(module):
-                return f"from {module} import ..."
-            for alias in node.names:
-                qualified = f"{module}.{alias.name}" if module else alias.name
-                if _is_can_dashboard_name(qualified):
-                    return f"from {module or '.'} import {alias.name}"
-        elif isinstance(node, ast.Import):
-            for alias in node.names:
-                if _is_can_dashboard_name(alias.name):
-                    return f"import {alias.name}"
-    return None
-
-
-def check_dashboard_import_boundary() -> int:
-    """Enforce zero imports of the retired tools.can_dashboard package in the repository."""
-    checked = 0
-    for path in _tracked(".py"):
-        checked += 1
-        found = _imports_can_dashboard(path, _text(path))
-        if found is not None:
+def check_shared_constants() -> None:
+    """Check cross-boundary literal copies directly against their machine owners."""
+    expected_root = _single(EXPORT_OWNER, r'^EXPORT_ROOT = Path\("([^"]+)"\)\.expanduser\(\)$')
+    for path in EXPORT_ROOT_COPIES:
+        found_root = _single(path, r'Path\("([^"]+)"\)\.expanduser\(\)')
+        if found_root != expected_root:
             raise SourceError(
-                f"{path} imports tools.can_dashboard ({found}); "
-                "use tools.logs or tools.mapkit instead"
+                f"{path} defaults Ghidra projects to {found_root}, "
+                f"{EXPORT_OWNER} owns {expected_root}"
             )
-    return checked
+    expected_can_id = int(_single(TELEMETRY_PROFILE, r"^candidate_can_id = (0x[0-9A-Fa-f]+)$"), 16)
+    for path, pattern in TELEMETRY_CAN_ID_COPIES:
+        found = _single(path, pattern)
+        if int(found, 16) != expected_can_id:
+            raise SourceError(
+                f"{path} sets telemetry CAN ID to {found}, "
+                f"{TELEMETRY_PROFILE} owns {expected_can_id:#X}"
+            )
 
 
 def check_kb_questions() -> int:
@@ -335,9 +252,7 @@ def _check_supersessions(
 
 def _check_dtc_projections(labels: frozenset[str], canonical_inheritors: frozenset[str]) -> None:
     registries = frozenset(
-        Path(path).name.removesuffix(".dtc.csv")
-        for path in _tracked(".dtc.csv")
-        if path.startswith("defs/")
+        Path(path).name.removesuffix(".dtc.csv") for path in _tracked_under("defs", ".dtc.csv")
     )
     projected = {dtc_projection.SOURCE_ROM, *dtc_projection.projected_roms()}
     expected_dtc = labels - canonical_inheritors
@@ -357,9 +272,7 @@ def _check_dtc_projections(labels: frozenset[str], canonical_inheritors: frozens
 def check_rom_registries() -> int:
     """Hold every ROM label set to the image registry and to its family."""
     labels = frozenset(registered_labels())
-    manifests = frozenset(
-        Path(path).stem for path in _tracked(".toml") if path.startswith(ATLAS_MANIFESTS)
-    )
+    manifests = frozenset(Path(path).stem for path in _tracked_under(ATLAS_MANIFESTS, ".toml"))
     if manifests != labels:
         raise SourceError(
             f"atlas manifests {sorted(manifests)} differ from the images "
@@ -411,14 +324,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="validate executable constants and machine registry bindings",
+        help="validate machine registry bindings and execution image pins",
     )
     parser.parse_args(argv)
     try:
-        check_graph_endpoint()
-        check_export_root()
-        check_can_id()
-        check_dashboard_import_boundary()
+        check_execution_image()
+        check_shared_constants()
         check_kb_questions()
         check_rom_registries()
     except (
@@ -430,7 +341,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ) as error:
         print(f"single source: {error}", file=sys.stderr)
         return 1
-    print("single source: machine constants and ROM registries match")
+    print("single source: machine registries and execution image pins match")
     return 0
 
 

@@ -55,16 +55,13 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `hitachi_flasher/` | Transport-agnostic Hitachi SH7058/SH7059 native CAN flashing library, silicon-faithful ECU simulator, and fault-recovery test suite |
 | `nulz_vq_plugin/` | External nulz Plugin API v1.0 package and archive builder for VQ HR telemetry, Hitachi/TCM flashing, Live Tuning, and VQ data packs |
 | `sh-elf-run/run.sh` | Repository-contained instruction execution gate |
-| `sh-elf-run/run-npkern.sh` | Optional exact-revision external npkern gate |
 | `romviz/build.py` | Self-contained interactive ROM address-space atlas generator |
 | `romviz/architecture.py` | Firmware architecture gate, model export, and block, impact, path, and chain queries |
 | `rom_homology.py` | Validate declared ROM families and regenerate pairwise homology measurements |
 | `rom_triage.py` | Triage candidate stock ROMs: identity, checksum audit, `O(N*K)` anchor homology, interpolation-kernel relocation, and DTC probing |
 | `consult_dat.py` | Parse, verify, decrypt, and convert Nissan CONSULT-III Plus `.dat` reprogramming files (Hitachi CAN ECM, Bosch MPC555 5AT TCM, and Renesas M32186 5AT/7AT TCM) into raw `.bin` images |
 | `consult_kb.py` | Build and query a local SQLite + FTS5 factory diagnostic knowledge base (`~/tools/consult-kb/c3p_v202.sqlite`) from extracted CONSULT-III Plus assets and reprogramming catalogs |
-| `version_index.py` | Validate execution-image bindings and provide version readers |
-| `single_source.py` | Check executable constants and ROM registry bindings against their machine owners |
-| `changed_tests.py` | Run the fast tests that `test-map.toml` selects for the changed paths, or `make test` for an unmapped path |
+| `single_source.py` | Check machine registry bindings and execution image pins against their owners |
 
 The full Python contract is configured in `../pyproject.toml` and runs with
 `uv run pytest -q`. JavaScript tests belong to the pin tracer and are documented
@@ -86,7 +83,6 @@ This table describes the local deployment and tool locations.
 | GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
-| External npkern source | Revision locked by `run-npkern.sh` | Default `../../oss/npkern` |
 
 The headless Ghidra wrapper preserves explicit installation paths and checks
 the pinned Ghidra release. Its installation contract is in

@@ -82,7 +82,6 @@ Every verifier script:
 | `verify_ignition_consumers.py` | Stock consumers of redirected ignition lookup literals |
 | `verify_eep_kernel.py` | CAN RAM-kernel EEPROM reader/writer (`tools/hitachi_flasher/eep_kernel/`) |
 | `verify_sh7059_ram_test.py` | SH7059 RAM-kernel smoke verification |
-| `verify_npkern_can.py` | Optional external `npkern` CAN parser/transport verification |
 
 ## Container lifecycle and results
 
@@ -115,16 +114,6 @@ target RAM, and observation windows.
 The simulator does not model full peripheral hardware, INTC arbitration, cycle
 timing, electrical coil behavior, or vehicle power sequences. Software gates
 complement static audit and bench/vehicle validation; they never replace either.
-
-## Optional external npkern gate
-
-```sh
-make verify-npkern
-```
-
-`run-npkern.sh` requires the declared external checkout (`VQ_NPKERN_SOURCE`,
-default `../../oss/npkern`) at its exact pinned revision and skips when absent.
-Use `run.sh --with-npkern --verbose` to run both gates together.
 
 ## Instruction-changing patches
 

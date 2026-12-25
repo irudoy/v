@@ -137,12 +137,14 @@ make test
 make verify
 ```
 
-- `make check` checks tracked sources, generated projections, and KB answers.
-  It uses a populated Memgraph instance.
-- `make test` runs the fast Python tests and the pin-tracer tests.
-  `make test-changed` selects affected tests. `make test-full` also runs the
-  slow Python tests.
-- `make verify` runs the firmware gate, source checks, and full tests.
+- `make check` validates static analysis, tracked sources, generated
+  projections, payload locks, and the ROM atlas (using a populated Memgraph
+  instance). Use `make static-check`, `make source-check`, `make graph-check`,
+  and `make payload-check` to run individual lanes.
+- `make test` runs the fast offline Python tests (excluding `slow` and `graph`)
+  and the pin-tracer tests. `make test-full` adds the slow and Memgraph-backed
+  Python tests.
+- `make verify` runs the firmware gate, checks, and full tests.
 
 Run `make help` for targets and options, including definition generation and
 the ROM atlas.
@@ -150,13 +152,15 @@ the ROM atlas.
 ## Continuous verification
 
 The [Verify workflow](.github/workflows/verify.yml) runs on pull requests
-targeting `master`, on pushes to `master`, and on manual dispatch. It runs
-strict static analysis (`make static-check`), offline test shards, and source
-checks plus graph tests against an initialized Memgraph index. The GNU SH-2E
-firmware gate runs unconditionally on `master` pushes and manual dispatch, and
-on pull requests when firmware-affecting paths change. Select `full` on manual
-dispatch to rebuild the graph from an empty instance. Run `make hooks-install`
-to enable the local pre-commit checks.
+targeting `master`, on pushes to `master`, and on manual dispatch. Pull
+requests always run `Static analysis` (`make static-check`) and `Source checks`
+(`make source-check`), and route `Firmware gate`, `Graph checks and tests`,
+offline test shards (excluding `@pytest.mark.slow`), and `Pin-tracer JS tests`
+based on changed paths. Pushes to `master` and manual dispatch run the complete
+verification contract across all shards, slow tests, firmware gate, and ROM
+atlas publication. Select `full` on manual dispatch to rebuild the graph from
+an empty instance. Run `make hooks-install` to enable the local pre-commit
+checks.
 
 | Check outside the standard CI run | Where to run it |
 | --- | --- |

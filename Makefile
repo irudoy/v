@@ -33,9 +33,9 @@ CORRESPONDENCE_ARGS ?=
 PROFILE_OPTION = $(if $(strip $(PROFILE)),--profile "$(PROFILE)",)
 CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)",)
 
-.PHONY: help setup check static-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml check-asm hooks-install
-.PHONY: test-python test-js test verify-firmware verify-npkern verify vendor-catalog
-.PHONY: test-python-fast test-full test-changed test-hardware-records
+.PHONY: help setup check static-check source-check graph-check payload-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml check-asm hooks-install
+.PHONY: test-python test-js test verify-firmware verify vendor-catalog
+.PHONY: test-python-fast test-full test-hardware-records
 .PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
 
 help:
@@ -45,11 +45,14 @@ help:
 		'Targets:' \
 		'  help              Show this help.' \
 		'  setup             Install dependencies and build the graph.' \
-		'  check             Validate static analysis, versions, tracked sources, L0 exports,' \
-		'                    projections, the kb benchmark answers, and the firmware architecture' \
-		'                    model, and rebuild the ROM atlas from them.' \
+		'  check             Validate static analysis, tracked sources, L0 exports, projections,' \
+		'                    payload locks, and the firmware architecture model, and rebuild' \
+		'                    the ROM atlas from them.' \
 		'  static-check      Run ruff, ruff format, ty, deptry, vulture, file limits, shellcheck,' \
 		'                    actionlint, tombi, and SH-2E assembly lint.' \
+		'  source-check      Run offline source, projection, and JS syntax validators (no Memgraph or Docker).' \
+		'  graph-check       Run Memgraph-backed KB, definition, tracker, and ROM atlas checks.' \
+		'  payload-check     Verify GNU SH-2E payload locks in the Docker toolchain image.' \
 		'  lint              Run ruff check across the repository.' \
 		'  format-check      Run ruff format --check across the repository.' \
 		'  typecheck         Run strict ty type checking across tools/ and patches/.' \
@@ -62,15 +65,12 @@ help:
 		'  check-asm         Run offline static SH-2E assembly lint on tracked .s/.S files.' \
 		'  hooks-install     Install the local pre-commit hooks from .pre-commit-config.yaml.' \
 		'  test-python       Run the complete Python test contract.' \
-		'  test-python-fast  Run Python tests without the slow marker.' \
+		'  test-python-fast  Run offline Python tests without the slow or graph markers.' \
 		'  test-js           Run the pin-tracer test contract.' \
-		'  test              Run fast Python tests and the JavaScript contract.' \
+		'  test              Run fast offline Python tests and the JavaScript contract.' \
 		'  test-full         Run the complete Python and JavaScript contracts.' \
 		'  test-hardware-records  Run road-log and hardware-record audit tests.' \
-		'  test-changed      Run the fast tests that tools/test-map.toml selects for the paths' \
-		'                    changed against origin/master; an unmapped path runs make test.' \
 		'  verify-firmware   Run the repository-contained GNU SH-2E executable gate.' \
-		'  verify-npkern     Run the optional exact-revision external npkern gate.' \
 		'  verify            Qualify firmware evidence, then run check and test-full.' \
 		'  vendor-catalog    Rebuild the machine-readable vendor catalog.' \
 		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
@@ -107,8 +107,7 @@ help:
 		'  GHIDRA_HOME, GHIDRA_JAVA_HOME  Ghidra and JDK >= 21 roots; unset paths use Homebrew.' \
 		'  VQ_SH_ELF_IMAGE   Local GNU gate image tag in the default Docker context.' \
 		'  VQ_SH_ELF_SKIP_BUILD  Set to 1 to reuse the image after its input-label check.' \
-		'  VQ_SH_ELF_STOCK_TIMEOUT_SECONDS  Bounded ignition-consumer timeout; validated by run.sh.' \
-		'  VQ_NPKERN_SOURCE  External npkern checkout for verify-npkern.'
+		'  VQ_SH_ELF_STOCK_TIMEOUT_SECONDS  Bounded ignition-consumer timeout; validated by run.sh.'
 
 setup:
 	$(UV) sync --frozen
@@ -149,16 +148,27 @@ check-toml:
 check-asm:
 	$(PYTHON) tools/check_sh2e_asm.py
 
-static-check: lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml check-asm
+static-check:
+	$(PYTHON) tools/run_checks.py --lane static --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
+
+source-check:
+	$(PYTHON) tools/run_checks.py --lane source --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
+
+graph-check:
+	$(PYTHON) tools/run_checks.py --lane graph --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
+
+payload-check:
+	$(PYTHON) tools/run_checks.py --lane payloads --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
 
 hooks-install:
 	$(UV) run pre-commit install
 
 test-python:
-	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not hardware_record"
+	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not graph and not hardware_record"
+	$(PYTEST) -q -m "graph and not hardware_record"
 
 test-python-fast:
-	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not slow and not hardware_record"
+	$(PYTEST) -q -n $(PYTEST_JOBS) --dist loadgroup -m "not graph and not slow and not hardware_record"
 
 test-hardware-records:
 	$(PYTEST) -q -m "hardware_record"
@@ -170,14 +180,8 @@ test: test-python-fast test-js
 
 test-full: test-python test-js
 
-test-changed:
-	$(PYTHON) tools/changed_tests.py --pytest "$(PYTEST)" --npm "$(NPM)" --make "$(MAKE)"
-
 verify-firmware:
 	tools/sh-elf-run/run.sh --verbose
-
-verify-npkern:
-	tools/sh-elf-run/run-npkern.sh --verbose
 
 vendor-catalog:
 	$(PYTHON) tools/vendor/build_catalog.py

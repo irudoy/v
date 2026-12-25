@@ -10,7 +10,12 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
-from tools.logs import can_telemetry, mlg_relation_audit, peak_trc_audit
+from tools.logs import (
+    can_telemetry,
+    can_telemetry_schema,
+    mlg_relation_audit,
+    peak_trc_audit,
+)
 from tools.logs.telemetry_model import (
     BASE_TICK_SECONDS,
     DashboardModel,
@@ -328,7 +333,11 @@ def word_torque(word: int) -> float:
 
 
 def read_trc(
-    path: Path, *, profile: str = "tuning", can_id: int = 0x6F0, tick_divisor: int = 1
+    path: Path,
+    *,
+    profile: str = "tuning",
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
+    tick_divisor: int = 1,
 ) -> Capture:
     """Replay a PEAK TRC into snapshots with the latest 0x180 actual-torque word."""
     path = Path(path)

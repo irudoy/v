@@ -8,7 +8,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, TypeVar
 
-from tools.logs import can_telemetry, peak_trc_audit
+from tools.logs import can_telemetry, can_telemetry_schema, peak_trc_audit
 from tools.logs.telemetry_model import DashboardModel, FrameRecord
 from tools.logs.torque_scale_audit import FULL_PEDAL_APP1, RE5R05A_RATIOS
 
@@ -17,7 +17,7 @@ if TYPE_CHECKING:
 
 _T = TypeVar("_T")
 
-TELEMETRY_ID = 0x6F0
+TELEMETRY_ID = can_telemetry_schema.MAX_BASE_CAN_ID
 GEAR_ID = 0x174
 SPEED_ID = 0x176
 PHASE_ID = 0x177

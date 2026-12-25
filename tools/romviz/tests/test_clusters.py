@@ -188,59 +188,55 @@ class RomvizClusterExportTest(unittest.TestCase):
 
 
 @pytest.mark.graph
-class LiveRomvizClusterTest(unittest.TestCase):
-    def test_jk08a_large_blocks_export_clusters_and_carrier_roles(self):
-        kn = graph_atlas.snapshot()
-        exported = kn.model("7mfk", "JK08A").export()
-        nodes = exported["nodes"]
-        roles = {n.get("meta", {}).get("carrierRole") for n in nodes if n["kind"] == "signal"}
-        self.assertTrue({"flag_byte", "bus", "struct_base", "shared", "private"}.issubset(roles))
-        by_id = {b["id"]: b for b in exported["blocks"]}
-        ign = by_id["ignition-timing"]
-        self.assertGreaterEqual(len(ign.get("clusters", [])), 6)
-        self.assertTrue(all(cl["curated"] for cl in ign["clusters"]))
-        self.assertGreater(len(ign.get("busSignals", [])), 0)
-        # Every function member of ignition-timing belongs to exactly one exported cluster.
-        fn_members = {idx for idx in ign["members"] if nodes[idx]["kind"] == "function"}
-        clustered = [idx for cl in ign["clusters"] for idx in cl["members"]]
-        self.assertEqual(len(clustered), len(set(clustered)))
-        self.assertEqual(set(clustered), fn_members)
-        # Every JK08A block with >= 15 functions has a complete curated subblock partition.
-        for blk in exported["blocks"]:
-            blk_fns = {idx for idx in blk["members"] if nodes[idx]["kind"] == "function"}
-            if len(blk_fns) < 15:
-                continue
-            self.assertTrue(blk.get("clusters"), f"7mfk:{blk['id']} missing curated clusters")
-            self.assertTrue(
-                all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
-                f"7mfk:{blk['id']} has non-curated or isolated clusters",
-            )
-            blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
-            self.assertEqual(len(blk_cl), len(set(blk_cl)))
-            self.assertEqual(set(blk_cl), blk_fns)
+def test_jk08a_large_blocks_export_clusters_and_carrier_roles(knowledge):
+    exported = knowledge.model("7mfk", "JK08A").export()
+    nodes = exported["nodes"]
+    roles = {n.get("meta", {}).get("carrierRole") for n in nodes if n["kind"] == "signal"}
+    assert {"flag_byte", "bus", "struct_base", "shared", "private"}.issubset(roles)
+    by_id = {b["id"]: b for b in exported["blocks"]}
+    ign = by_id["ignition-timing"]
+    assert len(ign.get("clusters", [])) >= 6
+    assert all(cl["curated"] for cl in ign["clusters"])
+    assert len(ign.get("busSignals", [])) > 0
+    # Every function member of ignition-timing belongs to exactly one exported cluster.
+    fn_members = {idx for idx in ign["members"] if nodes[idx]["kind"] == "function"}
+    clustered = [idx for cl in ign["clusters"] for idx in cl["members"]]
+    assert len(clustered) == len(set(clustered))
+    assert set(clustered) == fn_members
+    # Every JK08A block with >= 15 functions has a complete curated subblock partition.
+    for blk in exported["blocks"]:
+        blk_fns = {idx for idx in blk["members"] if nodes[idx]["kind"] == "function"}
+        if len(blk_fns) < 15:
+            continue
+        assert blk.get("clusters"), f"7mfk:{blk['id']} missing curated clusters"
+        assert all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]), (
+            f"7mfk:{blk['id']} has non-curated or isolated clusters"
+        )
+        blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
+        assert len(blk_cl) == len(set(blk_cl))
+        assert set(blk_cl) == blk_fns
 
-        # Cross-ROM curated blocks (VQ37/8MFK/SH7059) export complete curated
-        # partitions with zero standalone functions.
-        for layout, image, block_ids in (
-            (
-                "jk78c",
-                "JK78C",
-                ("ignition-timing", "throttle-target", "airflow-load", "fuel-cut", "knock"),
-            ),
-            ("1nd", "1ND0A", ("ignition-timing", "vvel", "library", "vtc-monitors")),
-            ("jk00d", "JK00D", ("fuel-cut", "cvtc-exhaust", "temperatures")),
-        ):
-            cross_exp = kn.model(layout, image).export()
-            cross_nodes = cross_exp["nodes"]
-            cross_by_id = {b["id"]: b for b in cross_exp["blocks"]}
-            for bid in block_ids:
-                blk = cross_by_id[bid]
-                self.assertTrue(blk.get("clusters"), f"{layout}:{bid} missing clusters")
-                self.assertTrue(
-                    all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]),
-                    f"{layout}:{bid} has non-curated or isolated clusters",
-                )
-                blk_fns = {idx for idx in blk["members"] if cross_nodes[idx]["kind"] == "function"}
-                blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
-                self.assertEqual(len(blk_cl), len(set(blk_cl)))
-                self.assertEqual(set(blk_cl), blk_fns)
+    # Cross-ROM curated blocks (VQ37/8MFK/SH7059) export complete curated
+    # partitions with zero standalone functions.
+    for layout, image, block_ids in (
+        (
+            "jk78c",
+            "JK78C",
+            ("ignition-timing", "throttle-target", "airflow-load", "fuel-cut", "knock"),
+        ),
+        ("1nd", "1ND0A", ("ignition-timing", "vvel", "library", "vtc-monitors")),
+        ("jk00d", "JK00D", ("fuel-cut", "cvtc-exhaust", "temperatures")),
+    ):
+        cross_exp = knowledge.model(layout, image).export()
+        cross_nodes = cross_exp["nodes"]
+        cross_by_id = {b["id"]: b for b in cross_exp["blocks"]}
+        for bid in block_ids:
+            blk = cross_by_id[bid]
+            assert blk.get("clusters"), f"{layout}:{bid} missing clusters"
+            assert all(cl["curated"] and not cl.get("isolated") for cl in blk["clusters"]), (
+                f"{layout}:{bid} has non-curated or isolated clusters"
+            )
+            blk_fns = {idx for idx in blk["members"] if cross_nodes[idx]["kind"] == "function"}
+            blk_cl = [idx for cl in blk["clusters"] for idx in cl["members"]]
+            assert len(blk_cl) == len(set(blk_cl))
+            assert set(blk_cl) == blk_fns

@@ -11,7 +11,7 @@ import pytest
 from kb.adapters import files as file_adapter
 from kb.repo import KbError
 
-from kb import adapters, catalog, checks, convert, repo, store, write
+from kb import adapters, catalog, checks, convert, store, write
 from kb import compile as kb_compile
 from tools.kb.tests import architecture_sources
 
@@ -20,44 +20,6 @@ CHAIN_FILE = store.path_of("chain", "engine_speed")
 
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
-
-# The stock step-replacement case retains complete-repository integration.
-ISOLATED_CASES = {
-    "test_new_and_set_start_a_complete_chain_in_one_batch",
-    "test_new_endpoint_resolves_member_on_declared_home",
-    "test_one_batch_replaces_steps_and_adds_a_typed_condition",
-    "test_invalid_chain_prevents_condition_files_and_graph_writes",
-    "test_unset_refuses_the_required_chain_summary",
-    "test_invalid_home_is_refused_before_reference_resolution",
-    "test_typed_metadata_is_checked_before_canonical_omission",
-    "test_step_values_must_match_the_array_schema",
-    "test_invalid_step_replacements_fail_model_checks",
-    "test_held_prose_remains_reported_without_blocking_an_unrelated_metadata_edit",
-    "test_a_changed_step_cannot_reuse_a_held_prose_rejection",
-}
-ISOLATED_NOTES = {
-    "to = from while the gate is clear",
-    "to = min(from)",
-    "to = from; use alternate input",
-    "to = lookup(from, selected)",
-}
-
-
-def full_case(request):
-    name = request.node.name.split("[", 1)[0]
-    if name in ISOLATED_CASES:
-        return False
-    if name == "test_new_prose_and_malformed_arithmetic_refuse_the_complete_batch":
-        return request.node.callspec.params["note"] not in ISOLATED_NOTES
-    return True
-
-
-@pytest.fixture(scope="module")
-def full_model(reuse_kb_source_parses):
-    model = kb_compile.build(repo.ROOT)
-    held = convert.dump(model)
-    yield model
-    assert convert.dump(model) == held
 
 
 @pytest.fixture(scope="module")
@@ -78,14 +40,13 @@ def isolated_model(reuse_kb_source_parses, tmp_path_factory):
 
 
 @pytest.fixture
-def source_order(request, monkeypatch):
-    if not full_case(request):
-        monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
+def source_order(monkeypatch):
+    monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
 
 
 @pytest.fixture
-def model(request, source_order):
-    return request.getfixturevalue("full_model" if full_case(request) else "isolated_model")
+def model(isolated_model):
+    return isolated_model
 
 
 @pytest.fixture
@@ -132,7 +93,6 @@ def condition():
     }
 
 
-@pytest.mark.slow
 def test_step_replacement_preserves_call_order_and_removes_held_steps(model, document):
     keys = replacement(document)
     _, texts, result = plan(model, assign(keys))

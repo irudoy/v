@@ -6,14 +6,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from typing import Any, ClassVar
 
 from kb import guard, project, repo
 
 CONFIG = """\
 [guard]
 trees = ["kb/", "l0/"]
-git = ["add", "commit", "diff", "log", "show", "status"]
 """
 
 PROJECTIONS = """\
@@ -202,6 +200,23 @@ class EditTest(GuardCase):
                     {"old_string": "More", "new_string": "Less"},
                     {"old_string": "text.\n<!-- kb:end", "new_string": "x"},
                 ],
+            )
+        )
+        self.assertIsNotNone(
+            self.denied(
+                "edit_file",
+                Path=guide,
+                Edits=[
+                    {"Target": "More", "Replacement": "Less"},
+                    {"Target": "Generated text.", "Replacement": "x"},
+                ],
+            )
+        )
+        self.assertIsNone(
+            self.denied(
+                "edit_file",
+                Path=guide,
+                Edits=[{"Target": "More", "Replacement": "Less"}],
             )
         )
         self.assertIsNone(
@@ -436,99 +451,6 @@ class AntigravityTest(GuardCase):
             )
         )
 
-    def test_run_command_inspects_command_line_and_optional_cwd(self):
-        self.assertIsNotNone(self.denied("run_command", CommandLine="cat kb/names.csv"))
-        self.assertIsNotNone(self.denied("run_command", CommandLine="cat funcs.csv", Cwd="l0/7mfk"))
-        self.assertIsNone(self.denied("run_command", CommandLine="uv run kb at 7mfk:ffff1079"))
-        self.assertIsNone(self.denied("run_command", CommandLine="cat open.txt"))
-
-
-class BashTest(GuardCase):
-    DENIED: ClassVar[Any] = [
-        "cat l0/7mfk/funcs.csv",
-        "head -5 kb/names.csv | cut -d, -f1",
-        "ls l0/",
-        "cat defs/JK08A.xml",
-        "git show HEAD:l0/7mfk/funcs.csv",
-        "git grep entry -- l0/",
-        "rg -n needle l0/",
-        "grep -E 'a|b' l0/7mfk/funcs.csv",
-        "rg -e needle -- l0/7mfk",
-        "cd l0\ncat 7mfk/funcs.csv",
-        "cd l0 && ls",
-        "python3 - <<'EOF'\nprint(open('l0/7mfk/funcs.csv').read())\nEOF",
-        "python3 -c \"print(open('l0/7mfk/funcs.csv').read())\"",
-        'git commit -m "x <<EOF"\ncat l0/7mfk/funcs.csv',
-        "echo ok; sed -n 1p kb/names.csv",
-        "KB_GUARD=off cat kb/names.csv",
-        "time cat kb/names.csv",
-        "awk -F, '{print $1}' --file=l0/7mfk/prog.awk",
-    ]
-    PASSED: ClassVar[Any] = [
-        "uv run kb at 7mfk:ffff1079",
-        "uv run --directory tools/kb kb show kb/names.csv",
-        "kb show l0/7mfk",
-        "python3 -m kb raw kb/ram/x.toml",
-        "git diff -- l0/ kb/names.csv",
-        "git -C . log --oneline -- l0/",
-        "git show --stat HEAD -- l0/",
-        "git add kb/names.csv && git commit -m 'Draw kb/names.csv rows'",
-        "git commit -F - <<'EOF'\nRead kb/names.csv (the names)\nEOF\ngit status",
-        "make check",
-        "uv run python tools/defs/build.py --out defs/JK08A.xml",
-        "./tools/defs/build.py l0/7mfk/funcs.csv",
-        "rg -n 'kb/names.csv' tools/",
-        "rg -A 3 -e 'l0/7mfk' tools/",
-        "grep -rn kb tools/ | head",
-        "cd l0 && uv run kb at 7mfk:0",
-        "cd l0\ncd ..\nls",
-        "ls defs/",
-        "cat GUIDE.md",
-        "cat defs/open.csv",
-        "echo ok > /dev/null; ls",
-    ]
-
-    def test_a_command_that_names_a_guarded_path_runs_kb_or_a_gate(self):
-        for command in self.DENIED:
-            with self.subTest(command=command):
-                self.assertIsNotNone(self.denied("Bash", command=command))
-        for command in self.PASSED:
-            with self.subTest(command=command):
-                self.assertIsNone(self.denied("Bash", command=command))
-
-    def test_a_command_inside_a_tree_names_it(self):
-        inside = project.hook.Guard(self.root, cwd=self.root / "l0" / "7mfk")
-        self.assertIn(
-            "l0/7mfk/funcs.csv is L0", inside.decide("Bash", {"command": "cat funcs.csv"})
-        )
-        self.assertIsNone(inside.decide("Bash", {"command": f"cd {self.root} && ls"}))
-
-    def test_codex_shell_uses_the_tool_working_directory(self):
-        for directory in ("l0/7mfk", self.path("l0/7mfk")):
-            with self.subTest(workdir=directory):
-                self.assertIsNotNone(
-                    self.denied("Bash", command="cat funcs.csv", workdir=directory)
-                )
-                self.assertIsNone(
-                    self.denied("Bash", command="uv run kb code 7mfk:0", workdir=directory)
-                )
-        self.assertIsNotNone(
-            self.denied("Bash", command="cat ../../kb/names.csv", workdir="tools/kb")
-        )
-        self.assertIsNone(
-            self.denied("Bash", command="python3 hook.py kb/names.csv", workdir="tools/kb")
-        )
-
-    def test_here_documents_join_the_command_that_reads_them(self):
-        commands = project.hook.commands("git commit -F - <<'EOF'\nsee (kb/x)\nEOF\nls -la")
-        self.assertEqual(
-            commands,
-            [
-                (["git", "commit", "-F", "-", "<<", "EOF"], [("see (kb/x)", True)]),
-                (["ls", "-la"], []),
-            ],
-        )
-
 
 class HookProcessTest(unittest.TestCase):
     def setUp(self):
@@ -583,19 +505,10 @@ class HookProcessTest(unittest.TestCase):
         self.assertEqual((code, out), (2, ""))
         self.assertIn("kb guard: cannot decide the call (TOMLDecodeError", err)
         self.assertIn("KB_GUARD=off", err)
-        # A Python operand nested beyond the parser recursion limit.
-        (self.root / "tools/kb/projections.toml").write_text(PROJECTIONS)
-        operand = " + ".join(["'a'"] * 3000)
-        command = f"python3 -c \"print(open('zz' + {operand}).read(), 'l0')\""
-        code, out, err = self.run_hook(
-            {"tool_name": "Bash", "cwd": str(self.root), "tool_input": {"command": command}}
-        )
-        self.assertEqual((code, out), (2, ""))
-        self.assertIn("kb guard: cannot decide the call (RecursionError", err)
 
     def test_codex_events_return_a_supported_pre_tool_use_denial(self):
         for tool, arguments in (
-            ("Bash", {"command": "cat names.csv", "workdir": str(self.root / "kb")}),
+            ("Read", {"file_path": str(self.root / "kb/names.csv")}),
             (
                 "apply_patch",
                 {"command": "*** Begin Patch\n*** Delete File: kb/names.csv\n*** End Patch\n"},
@@ -630,8 +543,8 @@ class HookProcessTest(unittest.TestCase):
         command = settings["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
         call = {
             "cwd": str(root / "tools/kb"),
-            "tool_name": "Bash",
-            "tool_input": {"command": "cat ../../kb/names.csv"},
+            "tool_name": "Read",
+            "tool_input": {"file_path": "../../kb/names.csv"},
         }
         result = subprocess.run(  # noqa: S602
             command,
@@ -664,7 +577,6 @@ class HookProcessTest(unittest.TestCase):
                 "write_file",
                 {"Path": str(self.root / "defs/JK08A.xml"), "Content": "<rom/>", "Overwrite": True},
             ),
-            ("run_command", {"CommandLine": "cat kb/names.csv"}),
         ):
             with self.subTest(tool=tool):
                 code, out, err = self.run_hook(
@@ -716,8 +628,8 @@ class HookProcessTest(unittest.TestCase):
             "cwd": str(root),
             "toolCall": {
                 "id": "call_1",
-                "name": "run_command",
-                "args": {"CommandLine": "cat kb/names.csv"},
+                "name": "read_file",
+                "args": {"Path": str(root / "kb/names.csv")},
             },
         }
         result = subprocess.run(  # noqa: S602
@@ -753,7 +665,7 @@ class CheckTest(unittest.TestCase):
             "hooks": {
                 "PreToolUse": [
                     {
-                        "matcher": "Read|Bash",
+                        "matcher": "Read",
                         "hooks": [{"type": "command", "command": "python3 tools/kb/hook.py"}],
                     }
                 ]
@@ -823,7 +735,7 @@ class CheckTest(unittest.TestCase):
             "kb-guard": {
                 "PreToolUse": [
                     {
-                        "matcher": "read_file|run_command",
+                        "matcher": "read_file",
                         "hooks": [{"type": "command", "command": "python3 tools/kb/hook.py"}],
                     }
                 ]
