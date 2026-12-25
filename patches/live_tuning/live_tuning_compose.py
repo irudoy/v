@@ -4,17 +4,11 @@ from __future__ import annotations
 
 import hashlib
 import struct
-import sys
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import (  # noqa: E402
+from patches import (
     byte_diff,
     can_telemetry,
     map_switching,
@@ -22,10 +16,10 @@ from patches import (  # noqa: E402
     runtime_targets,
     target_symbols,
 )
-from patches.core import assembly as assembly_common  # noqa: E402
-from patches.core import layout as common  # noqa: E402
-from patches.live_tuning import live_tuning, live_tuning_assembly, live_tuning_layout  # noqa: E402
-from tools.protocols import live_tuning_protocol  # noqa: E402
+from patches.core import assembly as assembly_common
+from patches.core import layout as common
+from patches.live_tuning import live_tuning, live_tuning_assembly, live_tuning_layout
+from tools.protocols import live_tuning_protocol
 
 TELEMETRY_BASE_ID_ADDRESS = 0x000D4E08
 HCAN1_MAILBOX_TABLE_START = 0x0000975A

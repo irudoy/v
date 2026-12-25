@@ -15,8 +15,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-import gate_paths as local_paths
-import image_inputs
+from tools.sh_elf_run import gate_paths as local_paths
+from tools.sh_elf_run import image_inputs
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -349,7 +349,7 @@ class Lifecycle:
                             image,
                             "--label",
                             image_inputs.LABEL + "=" + self.inputs,
-                            str(self.root / "tools/sh-elf-run"),
+                            str(self.root / "tools/sh_elf_run"),
                         ]
                     )
                     if code:

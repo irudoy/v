@@ -16,14 +16,11 @@ from typing import TYPE_CHECKING, Any
 from kb.repo import KbError
 
 from kb import spec as kb_spec
+from patches import runtime_targets
+from tools import rom_supersessions
+from tools.mapkit import dtc_projection
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from patches import runtime_targets  # noqa: E402
-from tools import rom_supersessions  # noqa: E402
-from tools.mapkit import dtc_projection  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence
@@ -55,10 +52,10 @@ DISPLAY_GAP_LIMIT_COPY = (
     "tools/logs/telemetry_acceptance_checks.py",
     r"^DISPLAY_GAP_LIMIT_FRAMES = (\d+)$",
 )
-SIMULATOR_OWNER = "tools/sh-elf-run/verify_map_switching.py"
+SIMULATOR_OWNER = "tools/sh_elf_run/verify_map_switching.py"
 IMAGE_SCRIPTS = (
-    "tools/sh-elf-run/run.sh",
-    "tools/sh-elf-run/generate-targets.sh",
+    "tools/sh_elf_run/run.sh",
+    "tools/sh_elf_run/generate-targets.sh",
 )
 
 

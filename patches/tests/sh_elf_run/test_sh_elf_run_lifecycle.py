@@ -1,6 +1,5 @@
 """Exact-child lifecycle contracts with controlled Docker state and client loss."""
 
-import importlib
 import json
 import os
 import signal
@@ -11,13 +10,14 @@ from pathlib import Path
 
 import pytest
 
+from tools.sh_elf_run import docker_lifecycle
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
-def lifecycle(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "tools/sh-elf-run"))
-    return importlib.import_module("docker_lifecycle")
+def lifecycle():
+    return docker_lifecycle
 
 
 def row(root, *, identity="a" * 64, labels=None, status="running", running=True, restart="no"):
@@ -97,7 +97,7 @@ def test_normal_completion_binds_unique_identity_and_keeps_primary_arguments(lif
         "controlled-image",
         "--label",
         lifecycle.image_inputs.label(),
-        str(tmp_path / "tools/sh-elf-run"),
+        str(tmp_path / "tools/sh_elf_run"),
     ]
     owner = gate.owner()
     assert run[:2] == ["run", "--rm"]
@@ -330,9 +330,9 @@ def test_real_client_loss_before_or_after_cid_never_permits_a_live_repeat(
     script.write_text(f"""
 import json,os,signal,sys
 from pathlib import Path
-sys.path.insert(0,{str(ROOT / "tools/sh-elf-run")!r})
-from docker_lifecycle import Lifecycle
-import image_inputs
+sys.path.insert(0,{str(ROOT)!r})
+from tools.sh_elf_run.docker_lifecycle import Lifecycle
+from tools.sh_elf_run import image_inputs
 root=Path({str(tmp_path)!r}); state=Path({str(state)!r})
 class Controlled:
  def inventory(self): return json.loads(state.read_text()) if state.exists() else []
@@ -527,7 +527,7 @@ def test_identify_prints_only_the_current_image_id(lifecycle, monkeypatch, capsy
 
 def test_image_inputs_follow_the_build_context(lifecycle, tmp_path):
     for name in lifecycle.image_inputs.INPUTS:
-        (tmp_path / name).write_bytes((ROOT / "tools/sh-elf-run" / name).read_bytes())
+        (tmp_path / name).write_bytes((ROOT / "tools/sh_elf_run" / name).read_bytes())
     assert lifecycle.image_inputs.fingerprint(tmp_path) == lifecycle.image_inputs.fingerprint()
     for name in lifecycle.image_inputs.INPUTS:
         original = (tmp_path / name).read_bytes()
@@ -557,7 +557,8 @@ def test_primary_shell_preserves_arguments_timeout_and_default_context(tmp_path,
     probe.write_text(
         "import json,os,sys\nfrom pathlib import Path\n"
         f"Path({str(received)!r}).write_text(json.dumps(dict(arguments=sys.argv[1:],"
-        'context=os.environ.get("DOCKER_CONTEXT"),host=os.environ.get("DOCKER_HOST"))))\n'
+        'context=os.environ.get("DOCKER_CONTEXT"),host=os.environ.get("DOCKER_HOST"),'
+        'pythonpath=os.environ.get("PYTHONPATH"))))\n'
     )
     executable = binary / "python3"
     executable.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{probe}" "$@"\n')
@@ -571,8 +572,9 @@ def test_primary_shell_preserves_arguments_timeout_and_default_context(tmp_path,
         VQ_SH_ELF_STOCK_TIMEOUT_SECONDS="240",
         VQ_SH_ELF_SKIP_BUILD="1" if skip_build else "0",
     )
+    environment.pop("PYTHONPATH", None)
     terminal = subprocess.run(
-        ["sh", str(ROOT / "tools/sh-elf-run/run.sh"), "--can-copy-witness", "--sid22-witness"],
+        ["sh", str(ROOT / "tools/sh_elf_run/run.sh"), "--can-copy-witness", "--sid22-witness"],
         env=environment,
         capture_output=True,
         text=True,
@@ -582,7 +584,8 @@ def test_primary_shell_preserves_arguments_timeout_and_default_context(tmp_path,
     assert terminal.returncode == 0
     actual = json.loads(received.read_text())
     expected = [
-        str(ROOT / "tools/sh-elf-run/docker_lifecycle.py"),
+        "-m",
+        "tools.sh_elf_run.docker_lifecycle",
         "--image",
         "controlled-image",
         "--stock-timeout",
@@ -594,4 +597,5 @@ def test_primary_shell_preserves_arguments_timeout_and_default_context(tmp_path,
         "arguments": [*expected, "--", "--can-copy-witness", "--sid22-witness"],
         "context": "default",
         "host": None,
+        "pythonpath": str(ROOT),
     }

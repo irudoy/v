@@ -9,8 +9,8 @@ from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import verify_map_switching as base
-from elf_storage_layout import require_separate_storage
+from tools.sh_elf_run import verify_map_switching as base
+from tools.sh_elf_run.elf_storage_layout import require_separate_storage
 
 TOOL = Path(__file__).resolve().parent
 VARIABLES = tuple("VQ_SH_IRQ_" + name for name in ("PC", "COUNT", "LEVEL", "VECTOR", "REPORT"))

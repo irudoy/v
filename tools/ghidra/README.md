@@ -539,7 +539,7 @@ layout.
 | `EmulateMapSwitchingLimiter.java` | Exercise atomic limiter publication and RAM shadows |
 | `EmulateMapSwitchingFeedback.java` | Exercise CAN feedback serialization, timing, and payload preservation |
 
-`tools/sh-elf-run/verify_map_switching.py` independently reconstructs the exact
+`tools/sh_elf_run/verify_map_switching.py` independently reconstructs the exact
 instruction bytes with GNU SH tools and executes the current composition. The
 Ghidra harnesses complement that mandatory gate; they do not replace it.
 

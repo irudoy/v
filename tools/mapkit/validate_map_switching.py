@@ -2,21 +2,18 @@
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import Any
 
+from romcore import rom as romkit
+from romcore import rom_checksums, rom_defs_pack
+
+from patches import launch_control, map_switching
+from tools.mapkit import build_rom_defs, definition_model
+from tools.mapkit import launch_control as launch_projection
+from tools.mapkit import rotational_idle as ri_projection
+
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from romcore import rom as romkit  # noqa: E402
-from romcore import rom_checksums, rom_defs_pack  # noqa: E402
-
-from patches import launch_control, map_switching  # noqa: E402
-from tools.mapkit import build_rom_defs, definition_model  # noqa: E402
-from tools.mapkit import launch_control as launch_projection  # noqa: E402
-from tools.mapkit import rotational_idle as ri_projection  # noqa: E402
 
 
 def _validate_materialized_slots(

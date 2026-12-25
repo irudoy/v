@@ -15,22 +15,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import sys
 from dataclasses import dataclass
 from itertools import chain, pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import byte_diff  # noqa: E402
-from patches.map_switching import map_switching_assembly as assembly_model  # noqa: E402
-from patches.map_switching import map_switching_cruise_free as cruise_free_model  # noqa: E402
-from patches.map_switching import map_switching_eeprom as eeprom_model  # noqa: E402
-from patches.map_switching import map_switching_layout as layout_model  # noqa: E402
+from patches import byte_diff
+from patches.map_switching import map_switching_assembly as assembly_model
+from patches.map_switching import map_switching_cruise_free as cruise_free_model
+from patches.map_switching import map_switching_eeprom as eeprom_model
+from patches.map_switching import map_switching_layout as layout_model
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

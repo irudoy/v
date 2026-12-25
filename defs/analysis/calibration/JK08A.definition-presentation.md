@@ -121,7 +121,7 @@ rows.
 Run the source audit and paired-definition tests with:
 
 ```bash
-uv run python tools/mapkit/presentation_audit.py
+uv run python -m tools.mapkit.presentation_audit
 uv run pytest -q tools/mapkit/tests
 ```
 

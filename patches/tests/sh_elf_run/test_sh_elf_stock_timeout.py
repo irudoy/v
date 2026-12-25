@@ -1,6 +1,5 @@
 """The patch runner forwards bounded simulator waits to its owned container."""
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -9,24 +8,23 @@ from pathlib import Path
 
 import pytest
 
+from tools.sh_elf_run import image_inputs as image_inputs_mod
+
 ROOT = Path(__file__).resolve().parents[3]
-TOOL = ROOT / "tools/sh-elf-run"
+TOOL = ROOT / "tools/sh_elf_run"
 TIMEOUT_ENV = "VQ_SH_ELF_STOCK_TIMEOUT_SECONDS"
 INVALID = ("", "0", "119", "121", "239", "241", "-1", "+240", "240 ", "120.0", "nan", "inf", "٢٤٠")
 
 
-def image_inputs():
-    spec = importlib.util.spec_from_file_location("image_inputs", TOOL / "image_inputs.py")
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules["image_inputs"] = module
-    spec.loader.exec_module(module)
-    return module
-
-
 def inputs_label(tool):
+    checkout = tool.parents[1]
+    env = {**os.environ, "PYTHONSAFEPATH": "1", "PYTHONPATH": str(checkout)}
     return subprocess.run(
-        [sys.executable, str(tool / "image_inputs.py")], capture_output=True, text=True, check=True
+        [sys.executable, "-m", "tools.sh_elf_run.image_inputs"],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
 
 
@@ -35,16 +33,17 @@ def runner_environment(tmp_path, value):
     directory.mkdir()
     calls = tmp_path / "docker-calls.jsonl"
     checkout = tmp_path / "checkout"
-    tool = checkout / "tools/sh-elf-run"
+    tool = checkout / "tools/sh_elf_run"
     tool.mkdir(parents=True)
     # The runner and every image input, so the copy has the label of the tool.
     for filename in dict.fromkeys(
         (
+            "__init__.py",
             "run.sh",
             "docker_lifecycle.py",
             "gate_paths.py",
             "image_inputs.py",
-            *image_inputs().INPUTS,
+            *image_inputs_mod.INPUTS,
         )
     ):
         target = tool / filename

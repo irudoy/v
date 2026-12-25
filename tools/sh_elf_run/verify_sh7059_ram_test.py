@@ -7,9 +7,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
 
-import verify_map_switching as base
-import verify_runtime_targets as rt
-from elf_storage_layout import ELFStorageError, require_separate_storage
+from tools.sh_elf_run import verify_map_switching as base
+from tools.sh_elf_run import verify_runtime_targets as rt
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
 if TYPE_CHECKING:
     import subprocess

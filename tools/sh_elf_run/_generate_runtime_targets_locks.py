@@ -10,9 +10,8 @@ from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
-import verify_map_switching
-
 from patches import can_telemetry, launch_control, live_tuning, rotational_idle
+from tools.sh_elf_run import verify_map_switching
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -20,7 +19,7 @@ if TYPE_CHECKING:
     from patches.core.assembly import ParsedSource
     from patches.runtime_targets import PayloadLocks
 
-TELEMETRY_UPDATE_COMMAND = "tools/sh-elf-run/generate-targets.sh --telemetry --update"
+TELEMETRY_UPDATE_COMMAND = "tools/sh_elf_run/generate-targets.sh --telemetry --update"
 
 
 class _SpanLike(Protocol):

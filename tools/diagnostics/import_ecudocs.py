@@ -9,11 +9,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics.catalog import (  # noqa: E402
+from tools.diagnostics.catalog import (
     REFS,
     ROOT,
     CatalogError,
@@ -28,7 +24,7 @@ from tools.diagnostics.catalog import (  # noqa: E402
     write_csv,
     write_jsonl,
 )
-from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
+from tools.diagnostics.check_projection import check as check_projection
 
 DATASET_ID = "ecudocs-p32m-997c5a9"
 REVISION = "997c5a98b4f7fe5a7dfebfeeaefce1710a11f385"

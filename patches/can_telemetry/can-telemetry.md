@@ -395,7 +395,7 @@ A v3 JK08A image requires a bounded vehicle capture before normal road use:
 ## Verification gates and lock update
 
 `make verify-firmware` runs the repository-contained GNU SH-2E execution gate
-(`tools/sh-elf-run/verify_can_telemetry.py`), independently assembling all
+(`tools/sh_elf_run/verify_can_telemetry.py`), independently assembling all
 injected SH-2E instructions, proving byte identity with `can-telemetry-payloads.toml`,
 and exercising every changed entry, branch outcome, delay slot, Multi-ID
 schedule phase `0..7`, single-mailbox ID reprogramming, `0x6FF` CRC-16 commands
@@ -408,7 +408,7 @@ assembly sources, regenerate projections and derive SHA-256 locks with:
 
 ```sh
 uv run kb project patches/can_telemetry/can-telemetry-profile.toml
-uv run python patches/can_telemetry/can_telemetry_profile.py
+uv run python -m patches.can_telemetry.can_telemetry_profile
 make telemetry-update
 make verify-firmware
 ```
@@ -434,5 +434,5 @@ make verify-firmware
 | `../../tools/protocols/can_telemetry.py` | strict v3 Multi-ID and Dynamic Watch decoder |
 | `../../tools/logs/trc_to_mlg.py` | PEAK TRC to MLVLG converter (with `.watch.json` sidecar support) |
 | `../../tools/nulz_vq_plugin/` | external `nulz.vq` plugin for [`nulz`](https://github.com/nulz-org/studio) providing CAN v3 decoding, Dynamic Watch configuration, Live Tuning, and bundled VQ data packs |
-| `../../tools/sh-elf-run/verify_can_telemetry.py` | executable instruction gate |
+| `../../tools/sh_elf_run/verify_can_telemetry.py` | executable instruction gate |
 | `../jk08a-runtime-reservations.toml` | cross-runtime ownership and future budgets |

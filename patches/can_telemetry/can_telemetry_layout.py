@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import sys
 import tomllib
 from dataclasses import dataclass
 from functools import cache
@@ -11,17 +10,12 @@ from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal, TypeVar
 
+from patches.can_telemetry import can_telemetry, can_telemetry_profile
+from patches.core import layout as common
+from patches.core import romviz_export as rv
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches.can_telemetry import can_telemetry, can_telemetry_profile  # noqa: E402
-from patches.core import layout as common  # noqa: E402
-from patches.core import romviz_export as rv  # noqa: E402
 
 DEFAULT_MANIFEST = Path(__file__).with_name("can-telemetry-layout.toml")
 _T = TypeVar("_T")

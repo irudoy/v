@@ -3,16 +3,10 @@
 from __future__ import annotations
 
 import json
-import sys
 from collections import defaultdict
-from pathlib import Path
 from typing import Any
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.memgraph._ingest_diagnostics_catalog import (  # noqa: E402
+from tools.memgraph._ingest_diagnostics_catalog import (
     GRAPH_SCOPE,
     SECTION_KINDS,
     Catalog,

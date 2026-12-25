@@ -24,7 +24,7 @@ def test_the_module_reads_numeric_bindings_without_kb_or_site_packages():
         "        if fullname == 'kb' or fullname.startswith('kb.'):\n"
         "            raise AssertionError('patch reader imports ' + fullname)\n"
         "sys.meta_path.insert(0, NoKnowledgeImports())\n"
-        "sys.path.insert(0, sys.argv[1])\n"
+        "sys.path[:0] = sys.argv[1:]\n"
         "from patches import runtime_targets\n"
         "runtime_targets.canonical_symbols('can_telemetry')\n"
         "runtime_targets.map_hook_keys('JK00C')\n"
@@ -35,7 +35,15 @@ def test_the_module_reads_numeric_bindings_without_kb_or_site_packages():
         "assert not any(name == 'kb' or name.startswith('kb.') for name in sys.modules)\n"
     )
     result = subprocess.run(
-        [sys.executable, "-I", "-S", "-c", probe, str(runtime_targets.ROOT)],
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            probe,
+            str(runtime_targets.ROOT),
+            str(runtime_targets.ROOT / "tools/romcore/src"),
+        ],
         capture_output=True,
         text=True,
         check=False,

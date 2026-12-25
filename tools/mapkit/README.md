@@ -111,7 +111,7 @@ their address and size.
 Render the canonical review ledger from the graph:
 
 ```bash
-uv run python tools/maps/build_tracker.py JK08A
+uv run python -m tools.maps.build_tracker JK08A
 ```
 
 With no selector, the tracker regenerates one ledger for every unique canonical
@@ -128,7 +128,7 @@ Audit the canonical editor names, functional taxonomy, and explicit non-tuning
 exclusions without requiring a running graph:
 
 ```bash
-uv run python tools/mapkit/presentation_audit.py
+uv run python -m tools.mapkit.presentation_audit
 ```
 
 `make check` runs the same audit as `--check`, which prints one status line and
@@ -137,7 +137,7 @@ fails on the same violations.
 Validate the live graph model against `defs/rom-defs/` without writing a ROM:
 
 ```bash
-uv run python tools/mapkit/validate_map_switching.py
+uv run python -m tools.mapkit.validate_map_switching
 ```
 
 Validate every relocated definition registry, stock-image hash, address bound,
@@ -145,16 +145,16 @@ and each enabled checksum or runtime capability without selecting a default
 ROM:
 
 ```bash
-uv run python tools/mapkit/definition_projections.py --check
+uv run python -m tools.mapkit.definition_projections --check
 ```
 
 Compare `defs/rom-defs/`, the canonical map ledger, and projected DTC
 registries with the production renderers without replacing existing outputs:
 
 ```bash
-uv run python tools/mapkit/build_rom_defs.py --check
-uv run python tools/maps/build_tracker.py all --check
-uv run python tools/mapkit/dtc_projection.py --check
+uv run python -m tools.mapkit.build_rom_defs --check
+uv run python -m tools.maps.build_tracker all --check
+uv run python -m tools.mapkit.dtc_projection --check
 ```
 
 The [1EK7A diagnostic descriptor review](../../defs/analysis/diagnostics/1EK7A.diagnostic-descriptor-variants.md)
@@ -166,7 +166,7 @@ directory. Missing, changed, and unexpected projection files cause failure;
 regenerate with `make defs-generate`. `make check` runs these comparisons after
 the graph preflight and compares the complete bytes of the relocated DTC
 registries, including CSV framing and line endings. DTC regeneration uses
-`uv run python tools/mapkit/dtc_projection.py --write`; `--check` and `--write`
+`uv run python -m tools.mapkit.dtc_projection --write`; `--check` and `--write`
 are mutually exclusive. The full Python unit contract also exercises JSON
 definition models, DTC switches, map-switching, and native `1D` scalar behavior:
 
@@ -180,14 +180,14 @@ uv run pytest -q tools/mapkit/tests
 keeping raw values visible beside physical scaling:
 
 ```bash
-uv run python tools/mapkit/show.py JK08A 0x1495a
+uv run python -m tools.mapkit.show JK08A 0x1495a
 ```
 
 `ptrscan.py` searches the exact ROM for 16-bit and 32-bit values that may point
 to an address:
 
 ```bash
-uv run python tools/mapkit/ptrscan.py JK08A 0x1495a
+uv run python -m tools.mapkit.ptrscan JK08A 0x1495a
 ```
 
 Pointer-scan hits are candidates, not references. Confirm each site with the
@@ -211,7 +211,7 @@ machine is created with a value for such cells. The gates of
 `tests/test_vq37_intake_duty_scheme.py` and
 `../../patches/tests/core/test_cruise_control_switch.py` run on it. Instructions
 that a patch adds, removes, or replaces run in the GNU SH-2E gate of
-`../sh-elf-run/`.
+`../sh_elf_run/`.
 
 ## Generator invariants
 

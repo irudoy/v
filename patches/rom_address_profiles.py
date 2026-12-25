@@ -15,19 +15,14 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
+from romcore import rom_homology
 
-from romcore import rom_homology  # noqa: E402
-
-from patches._rom_address_profiles_parse import (  # noqa: E402
+from patches._rom_address_profiles_parse import (
     _address_table,
     _parse_profile,
     _require_table,
 )
-from patches._rom_address_profiles_schema import (  # noqa: E402
+from patches._rom_address_profiles_schema import (
     CAN_COMPLETION_VARIANTS,
     CAN_HOOK_KEYS,
     CAN_SYMBOL_KEYS_BY_VARIANT,
@@ -86,13 +81,15 @@ from patches._rom_address_profiles_schema import (  # noqa: E402
     HookBinding,
     IgnitionStateStorage,
 )
-from patches._rom_address_profiles_stock import validate_stock_profile  # noqa: E402
-from patches._rom_address_profiles_structure import _validate_structure  # noqa: E402
-from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile  # noqa: E402
-from patches.map_switching import map_switching_layout  # noqa: E402
+from patches._rom_address_profiles_stock import validate_stock_profile
+from patches._rom_address_profiles_structure import _validate_structure
+from patches.can_telemetry import can_telemetry_layout, can_telemetry_profile
+from patches.map_switching import map_switching_layout
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+ROOT = Path(__file__).resolve().parents[1]
 
 __all__ = [
     "CAN_COMPLETION_VARIANTS",

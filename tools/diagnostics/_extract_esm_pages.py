@@ -3,16 +3,10 @@
 from __future__ import annotations
 
 import re
-import sys
 from collections import defaultdict
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (
     ECU_LABEL_ALIASES,
     HEADER_NAMES,
     KIND_PATTERNS,
@@ -20,7 +14,7 @@ from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     VEHICLE_ID,
     join_table_text,
 )
-from tools.diagnostics.catalog import extract_dtc_codes, keyed_slug, slug  # noqa: E402
+from tools.diagnostics.catalog import extract_dtc_codes, keyed_slug, slug
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping

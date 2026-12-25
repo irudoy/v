@@ -3,25 +3,19 @@
 from __future__ import annotations
 
 import re
-import sys
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._extract_esm_items import (  # noqa: E402
+from tools.diagnostics._extract_esm_items import (
     first_column_rows,
     standalone_active_test_items,
     standalone_work_support_items,
     valid_item_name,
 )
-from tools.diagnostics._extract_esm_layout import (  # noqa: E402
+from tools.diagnostics._extract_esm_layout import (
     clean_semantic_value,
     semantic_table_end,
 )
-from tools.diagnostics._extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (
     MODE_HEADING_RE,
     QUOTED_OPERATION_RE,
     TABLE_MARKERS,
@@ -29,8 +23,8 @@ from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     page_sidebar_start,
     strip_page_sidebar,
 )
-from tools.diagnostics._extract_esm_semantic import semantic_table_rows  # noqa: E402
-from tools.diagnostics.catalog import keyed_slug  # noqa: E402
+from tools.diagnostics._extract_esm_semantic import semantic_table_rows
+from tools.diagnostics.catalog import keyed_slug
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

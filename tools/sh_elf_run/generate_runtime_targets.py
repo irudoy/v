@@ -5,22 +5,22 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
-import sys
 import tempfile
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-TOOL_DIR = Path(__file__).resolve().parent
-ROOT = TOOL_DIR.parents[1]
-for item in (TOOL_DIR, ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(item) not in sys.path:
-        sys.path.insert(0, str(item))
-
-import verify_eep_kernel  # noqa: E402
-import verify_map_switching  # noqa: E402
-from _generate_runtime_targets_locks import (  # noqa: E402
+from patches import (
+    can_telemetry,
+    launch_control,
+    live_tuning,
+    map_switching,
+    rotational_idle,
+    runtime_targets,
+)
+from tools.sh_elf_run import verify_eep_kernel, verify_map_switching
+from tools.sh_elf_run._generate_runtime_targets_locks import (
     TELEMETRY_UPDATE_COMMAND,
     _assemble,
     _checked_telemetry,
@@ -34,14 +34,8 @@ from _generate_runtime_targets_locks import (  # noqa: E402
     update_telemetry,
 )
 
-from patches import (  # noqa: E402
-    can_telemetry,
-    launch_control,
-    live_tuning,
-    map_switching,
-    rotational_idle,
-    runtime_targets,
-)
+TOOL_DIR = Path(__file__).resolve().parent
+ROOT = TOOL_DIR.parents[1]
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence

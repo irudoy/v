@@ -15,21 +15,14 @@ import ast
 import hashlib
 import json
 import re
-import sys
 import tomllib
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-ROMCORE_SRC = ROOT / "tools" / "romcore" / "src"
-for _path in (str(ROMCORE_SRC), str(ROOT)):
-    if _path not in sys.path:
-        sys.path.insert(0, _path)
+from romcore import rom_defs_pack
 
-from romcore import rom_defs_pack  # noqa: E402
-
-from tools.nulz_vq_plugin.data_pack import (  # noqa: E402
+from tools.nulz_vq_plugin.data_pack import (
     VQ_DATA_PACK_ID,
     VQ_DATA_PACK_NAME,
     VQ_ROM_DEFS_NAME,

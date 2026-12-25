@@ -172,18 +172,12 @@ ignore = [
 "tools/protocols/*.py" = ["T201"]
 "tools/romcore/src/romcore/*.py" = ["T201"]
 "tools/romviz/*.py" = ["T201"]
-"tools/sh-elf-run/*.py" = ["T201"]
+"tools/sh_elf_run/*.py" = ["T201"]
 "tools/vendor/*.py" = ["T201"]
 "tools/vulture_whitelist.py" = ["ALL"]
 
 [tool.ty.environment]
 python-version = "3.11"
-extra-paths = [
-    "patches",
-    "tools",
-    "tools/sh-elf-run",
-    "tools/nulz_vq_plugin",
-]
 
 [tool.ty.src]
 include = ["tools", "patches"]
@@ -213,47 +207,6 @@ extend_exclude = [
 known_first_party = [
     "patches",
     "tools",
-    # Standalone script sibling modules imported via sys.path in tools/kb/hook.py,
-    # tools/sh-elf-run/, tools/memgraph/, tools/mapkit/, and top-level tools/.
-    "_hook_patch",
-    "_generate_runtime_targets_locks",
-    "_verify_can_telemetry_coverage",
-    "_verify_live_tuning_1me3b_asm",
-    "_verify_live_tuning_1me3b_checks",
-    "_verify_live_tuning_fixture",
-    "_verify_map_switching_consumers",
-    "_verify_map_switching_coverage",
-    "_verify_map_switching_harness",
-    "_verify_runtime_targets_fixture",
-    "_verify_runtime_targets_measure",
-    "_verify_runtime_targets_warm",
-    "backup",
-    "census_homology",
-    "elf_storage_layout",
-    "execution_report",
-    "gate_paths",
-    "generate_runtime_targets",
-    "image_inputs",
-    "ingest",
-    "load_code",
-    "load_diagnostic_bindings",
-    "load_maps",
-    "mapkit",
-    "memgraph",
-    "provenance",
-    "rom_sources",
-    "verify_can_telemetry",
-    "verify_eep_kernel",
-    "verify_ignition_consumers",
-    "verify_launch_control",
-    "verify_live_tuning",
-    "verify_live_tuning_1me3b",
-    "verify_map_switching",
-    "verify_rotational_idle",
-    "verify_runtime_targets",
-    "verify_sh7059_ram_test",
-    "verify_simulator_irq",
-    "verify_simulator_memory",
 ]
 
 [tool.deptry.per_rule_ignores]

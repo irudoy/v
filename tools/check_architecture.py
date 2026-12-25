@@ -63,7 +63,7 @@ PATCH_FEATURE_PACKAGES: tuple[str, ...] = (
     "live_tuning",
 )
 PATCH_FACADE_CONSUMER_DIRS: tuple[str, ...] = (
-    "tools/sh-elf-run",
+    "tools/sh_elf_run",
     "tools/mapkit",
     "tools/romviz",
 )

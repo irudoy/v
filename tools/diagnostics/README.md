@@ -65,14 +65,14 @@ source pack, or a retained PDF.
 Examples:
 
 ```bash
-uv run python tools/diagnostics/extract_esm.py \
+uv run python -m tools.diagnostics.extract_esm \
   refs/nissan-esm-2007-g35-sedan --check
-uv run python tools/diagnostics/extract_esm.py \
+uv run python -m tools.diagnostics.extract_esm \
   refs/nissan-esm-2013-g37-sedan \
   --pack refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml --check
-uv run python tools/diagnostics/extract_rom_dtc.py --check
-uv run python tools/diagnostics/import_370z_logger.py --check
-uv run python tools/diagnostics/import_ecudocs.py --check
+uv run python -m tools.diagnostics.extract_rom_dtc --check
+uv run python -m tools.diagnostics.import_370z_logger --check
+uv run python -m tools.diagnostics.import_ecudocs --check
 ```
 
 Run the same command without `--check` only when intentionally regenerating its
@@ -93,9 +93,9 @@ The PDF importer defaults to the tracked PDF and pin in
 The service-0x22 response inventory writes to standard output:
 
 ```bash
-uv run python tools/diagnostics/sid22_inventory.py
-uv run python tools/diagnostics/sid22_inventory.py --layout 1EK7A --format json
-uv run python tools/diagnostics/sid22_inventory.py --layout 1ND0A --format json
+uv run python -m tools.diagnostics.sid22_inventory
+uv run python -m tools.diagnostics.sid22_inventory --layout 1EK7A --format json
+uv run python -m tools.diagnostics.sid22_inventory --layout 1ND0A --format json
 ```
 
 The tool SHA-locks the complete ROM, the publisher backing through its natural
@@ -115,8 +115,8 @@ The tuning-coverage report cross-checks the reviewed signal catalog against the
 exact DID inventory and every tuning field in the current custom-CAN profile:
 
 ```bash
-uv run python tools/diagnostics/tuning_signal_coverage.py
-uv run python tools/diagnostics/tuning_signal_coverage.py --format json
+uv run python -m tools.diagnostics.tuning_signal_coverage
+uv run python -m tools.diagnostics.tuning_signal_coverage --format json
 ```
 
 Its source is `defs/registries/JK08A.tuning-signals.toml`, the projection of the `signal`
@@ -175,7 +175,7 @@ inventory and records the RAM references of the same function from `xrefs.csv`
 of the ROM's L0 as a review worklist:
 
 ```bash
-uv run python tools/diagnostics/extract_static_bindings.py JK08A \
+uv run python -m tools.diagnostics.extract_static_bindings JK08A \
   --export-dir <ghidra-export-dir>
 ```
 
@@ -191,16 +191,16 @@ The CLI issues static Bolt queries only. `operation` displays definitions and
 cannot execute them.
 
 ```bash
-uv run python tools/diagnostics/query.py dtc P0605
-uv run python tools/diagnostics/query.py dtc P0455 --details
-uv run python tools/diagnostics/query.py dtc-search "knock sensor"
-uv run python tools/diagnostics/query.py monitor 221201
-uv run python tools/diagnostics/query.py monitor "intake valve timing"
-uv run python tools/diagnostics/query.py can "Engine speed"
-uv run python tools/diagnostics/query.py operation "POWER BALANCE"
-uv run python tools/diagnostics/query.py binding P0327 --rom JK08A
-uv run python tools/diagnostics/query.py coverage
-uv run python tools/diagnostics/query.py conflicts
+uv run python -m tools.diagnostics.query dtc P0605
+uv run python -m tools.diagnostics.query dtc P0455 --details
+uv run python -m tools.diagnostics.query dtc-search "knock sensor"
+uv run python -m tools.diagnostics.query monitor 221201
+uv run python -m tools.diagnostics.query monitor "intake valve timing"
+uv run python -m tools.diagnostics.query can "Engine speed"
+uv run python -m tools.diagnostics.query operation "POWER BALANCE"
+uv run python -m tools.diagnostics.query binding P0327 --rom JK08A
+uv run python -m tools.diagnostics.query coverage
+uv run python -m tools.diagnostics.query conflicts
 ```
 
 Place `--json` before the subcommand for machine-readable output. Multiword
@@ -217,7 +217,7 @@ Reusable query reviews are stored in
 `export-dbc` writes a local derived file and never changes the graph or ECU:
 
 ```bash
-uv run python tools/diagnostics/query.py export-dbc /private/tmp/vq-verified.dbc
+uv run python -m tools.diagnostics.query export-dbc /private/tmp/vq-verified.dbc
 ```
 
 Only payload bindings explicitly marked `hardware_verified` are eligible.
@@ -227,7 +227,7 @@ Factory signal routes and community payload definitions alone are insufficient.
 
 ```bash
 uv run pytest -q tools/diagnostics/tests
-uv run python tools/memgraph/ingest_diagnostics.py --dry-run
+uv run python -m tools.memgraph.ingest_diagnostics --dry-run
 ```
 
 The tests derive expected inventories from source manifests, enforce exact

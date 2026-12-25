@@ -32,7 +32,7 @@
 # code absent from stock, and two remain unresolved. Matching a stock map to a patch entry
 # would be wrong rather than merely weak evidence.
 #
-# Invocation: uv run python tools/memgraph/load_vendor.py [family]
+# Invocation: uv run python -m tools.memgraph.load_vendor [family]
 # Default family: HR.
 from __future__ import annotations
 

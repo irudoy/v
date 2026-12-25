@@ -1,6 +1,5 @@
 """Bounded refusal contracts for the compiler's retained graph layers."""
 
-import importlib
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
@@ -145,11 +144,8 @@ def test_compatibility_layer_drops_legacy_func_and_xref_loaders():
 
 
 def test_load_code_ensure_sources_validates_against_l0_and_merges_structural_stubs(tmp_path):
-    import sys
+    from tools.memgraph import load_code, provenance
 
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "memgraph"))
-    load_code = importlib.import_module("load_code")
-    provenance = importlib.import_module("provenance")
     claim_key, parse_evidence = provenance.ClaimKey, provenance.parse_evidence
 
     l0_dir = tmp_path / "l0"
@@ -212,10 +208,7 @@ def test_load_code_ensure_sources_validates_against_l0_and_merges_structural_stu
 
 
 def test_load_diagnostic_bindings_merges_validated_structural_stubs_from_l0(tmp_path):
-    import sys
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "memgraph"))
-    bindings = importlib.import_module("load_diagnostic_bindings")
+    from tools.memgraph import load_diagnostic_bindings as bindings
 
     l0_dir = tmp_path / "l0"
     l0_dir.mkdir()

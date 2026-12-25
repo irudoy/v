@@ -111,7 +111,7 @@ and publication. Configure `[l0.census.<layout>]`, then export with
 `tools/ghidra/export-l0.sh <layout> --family-draft <file>`. For an initial
 interpolation registry, pass its draft CSV as `--interp-draft <file>` and
 provide the corresponding native bindings to publication as `--batch <file>`.
-Generate the census report with `uv run python tools/census_homology.py
+Generate the census report with `uv run python -m tools.census_homology
 --source <reference> --target <image> --target-export l0/<layout>
 --target-interp <file>`.
 `kb family new --census <report> --dry-run` previews the files. It checks the
@@ -147,7 +147,7 @@ Three measurements select the branch. Run all three before proposing scope.
 ### Whole-image homology
 
 ```bash
-uv run python tools/romcore/src/romcore/rom_homology.py
+uv run python -m romcore.rom_homology
 ```
 
 The tool rewrites `homology.csv` for all anchor-to-anchor pairs and all
@@ -172,7 +172,7 @@ parsing, factory checksum verification and `runtime_a`/`runtime_b` discovery,
 `O(N*K)` anchor homology, and the DTC descriptor probe:
 
 ```bash
-uv run python tools/rom_triage.py <candidate.bin> --detail
+uv run python -m tools.rom_triage <candidate.bin> --detail
 ```
 
 For each interpolation kernel registered in `../defs/registries/*.interp.csv`,
@@ -194,7 +194,7 @@ full recovery.
 ### Diagnostic carry
 
 ```bash
-uv run python tools/mapkit/dtc_projection.py <LABEL>
+uv run python -m tools.mapkit.dtc_projection <LABEL>
 ```
 
 The projection locates the descriptor records and the attribute pointer table
@@ -354,7 +354,7 @@ These hold in every branch.
    with its evidence. No canonical graph map is created speculatively and no
    source calibration value is copied into another ROM.
 5. Every patch that adds, removes, replaces, or redirects executable
-   instructions extends and passes `../tools/sh-elf-run/`.
+   instructions extends and passes `../tools/sh_elf_run/`.
 6. XML, XDF, ledgers, and diagnostic projections are outputs. Edit the declared
    sources and regenerate.
 7. The generated ROM identity records no speculative flashing method. A dump

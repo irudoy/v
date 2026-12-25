@@ -25,18 +25,14 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from neo4j.exceptions import Neo4jError
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools import rom_sources  # noqa: E402
-from tools.memgraph.load_code import (  # noqa: E402
+from tools import rom_sources
+from tools.memgraph.load_code import (
     classify,
     read_l0_funcs,
     read_l0_regs,
 )
-from tools.memgraph.load_code import create_indexes as create_code_indexes  # noqa: E402
-from tools.memgraph.provenance import (  # noqa: E402
+from tools.memgraph.load_code import create_indexes as create_code_indexes
+from tools.memgraph.provenance import (
     ADDR_RE,
     EDGE_ROLES,
     LEVEL_RANK,

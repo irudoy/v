@@ -3,24 +3,18 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from patches import target_symbols
+from patches.can_telemetry import can_telemetry, can_telemetry_profile
+from patches.can_telemetry import can_telemetry_layout as layout_model
+from patches.core import assembly as common
+from patches.core import layout as core_layout
+
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import target_symbols  # noqa: E402
-from patches.can_telemetry import can_telemetry, can_telemetry_profile  # noqa: E402
-from patches.can_telemetry import can_telemetry_layout as layout_model  # noqa: E402
-from patches.core import assembly as common  # noqa: E402
-from patches.core import layout as core_layout  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("can-telemetry-payloads.toml")
 SOURCE_LABELS = {

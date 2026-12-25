@@ -15,6 +15,5 @@
 #   calibrator_descriptions.py - calibrator-oriented description catalog and hygiene checks;
 #   presentation.py - shared functional-category presentation policy.
 #
-# Run modules as files (`python tools/mapkit/show.py ...`). Import with
-# `from mapkit import rom` while `tools/` is on sys.path, as load_maps.py and the
-# package scripts do.
+# Run modules with `uv run python -m tools.mapkit.show ...`. Import with
+# `from tools.mapkit import definition_model` (or `from romcore import rom`).

@@ -10,7 +10,7 @@
 # multipliers have candidate confidence, and replacing bytes with them would
 # present an inference as a measurement.
 #
-# Usage: uv run python tools/mapkit/show.py [<rom>] <addr>...
+# Usage: uv run python -m tools.mapkit.show [<rom>] <addr>...
 from __future__ import annotations
 
 import ast

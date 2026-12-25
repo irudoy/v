@@ -11,7 +11,7 @@ image of its ROM and the tracked firmware sources are covered by a green CI
 - its Launch Control record enables no map while the target layout lacks the
   hold actuator, and its efficiency table matches the image's F table;
 - no tracked file under ``FIRMWARE_PATHS`` (``patches/``, ``tools/romcore/``,
-  ``tools/protocols/``, ``tools/sh-elf-run/``, ``rom-images/``) has uncommitted
+  ``tools/protocols/``, ``tools/sh_elf_run/``, ``rom-images/``) has uncommitted
   edits, and a green GitHub Actions ``Verify`` run covers the latest commit
   touching those paths (unrelated worktree edits in dashboard, KB, or mapkit
   tools do not block qualification).
@@ -33,31 +33,26 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
-ROOT = Path(__file__).resolve().parents[1]
-ROMCORE_SRC = ROOT / "tools" / "romcore" / "src"
-for _path in (str(ROMCORE_SRC), str(ROOT)):
-    if _path not in sys.path:
-        sys.path.insert(0, _path)
+from romcore import rom_checksums
 
-from romcore import rom_checksums  # noqa: E402
-
-from patches import (  # noqa: E402
+from patches import (
     apply_calibration,
     build_rom,
     byte_diff,
     extract_calibration,
     runtime_targets,
 )
-from patches.can_telemetry import can_telemetry  # noqa: E402
-from patches.launch_control import launch_control  # noqa: E402
-from patches.map_switching import map_switching_cruise_free, map_switching_eeprom  # noqa: E402
-from patches.rotational_idle import rotational_idle  # noqa: E402
+from patches.can_telemetry import can_telemetry
+from patches.launch_control import launch_control
+from patches.map_switching import map_switching_cruise_free, map_switching_eeprom
+from patches.rotational_idle import rotational_idle
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = "Verify"
-GATE = ROOT / "tools/sh-elf-run/run.sh"
+GATE = ROOT / "tools/sh_elf_run/run.sh"
 # Tracked paths whose changes can affect built ROM bytes or firmware gates.
 FIRMWARE_PATHS = (
     "patches/",
@@ -67,7 +62,7 @@ FIRMWARE_PATHS = (
     "tools/romcore/",
     "tools/protocols/",
     "tools/rom_supersessions.py",
-    "tools/sh-elf-run/",
+    "tools/sh_elf_run/",
     "rom-images/",
 )
 # Patch tests of the builder, calibration transfer, checksums, runtime
@@ -222,7 +217,7 @@ def require_trim_efficiency(
     if data[span.start : span.end] != expected:
         raise PreflashError(
             "Launch Control trim efficiency table differs from the F table of "
-            "the image; run uv run python patches/build_rom.py INPUT "
+            "the image; run uv run python -m patches.build_rom INPUT "
             "--refresh-launch-control --output OUTPUT"
         )
 
@@ -241,7 +236,7 @@ def check_image(data: bytes | bytearray, rom: str) -> ImageReport:
     except extract_calibration.ExtractionError as error:
         raise PreflashError(
             f"{error}; for editor changes to Launch Control, run "
-            "uv run python patches/build_rom.py INPUT --refresh-launch-control --output OUTPUT"
+            "uv run python -m patches.build_rom INPUT --refresh-launch-control --output OUTPUT"
         ) from error
     if extraction.unexpressed:
         raise PreflashError(

@@ -7,11 +7,7 @@ import re
 import sys
 from pathlib import Path
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._import_370z_schema import (  # noqa: E402
+from tools.diagnostics._import_370z_schema import (
     CAN_BINDING_FIELDS,
     CAN_FRAME_FIELDS,
     CAN_SIGNAL_FIELDS,
@@ -38,7 +34,7 @@ from tools.diagnostics._import_370z_schema import (  # noqa: E402
     request_row,
     source_fragment,
 )
-from tools.diagnostics.catalog import (  # noqa: E402
+from tools.diagnostics.catalog import (
     REFS,
     ROOT,
     CatalogError,
@@ -49,7 +45,7 @@ from tools.diagnostics.catalog import (  # noqa: E402
     write_csv,
     write_jsonl,
 )
-from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
+from tools.diagnostics.check_projection import check as check_projection
 
 __all__ = [
     "CAN_BINDING_FIELDS",

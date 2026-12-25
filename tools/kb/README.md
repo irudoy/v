@@ -104,7 +104,7 @@ content and mode to a recorded previous or produced state, and repeat
 removal of `.kb/publication.json` is not a supported recovery path: it discards
 the previous snapshot without establishing source consistency.
 
-This contract covers native writer batches, legacy reservation moves and the
+This contract covers native writer batches and the
 file phase of standalone store writes such as formatting or generated names.
 `kb family new --draft` supplies the proposed layout to the L0 exporter.
 `kb family new/add` prepares the family registry and homology CSV before
@@ -190,7 +190,7 @@ The passive reference parser does not import or execute archive code. Evidence r
 Executable stock-code proofs require prior agreement on a named patch obligation
 or calibration decision that cannot proceed without one. The main KB path does
 not provide proof-package preparation, bounded proof traces or evidence-reuse
-commands. Required patch execution verification belongs to `tools/sh-elf-run`.
+commands. Required patch execution verification belongs to `tools/sh_elf_run`.
 
 ## Projections and access
 

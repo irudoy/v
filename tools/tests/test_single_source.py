@@ -73,13 +73,13 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
     [
         (
             single_source.check_execution_image,
-            "tools/sh-elf-run/run.sh",
+            "tools/sh_elf_run/run.sh",
             "vq-sh-elf-run:16.3",
             "vq-sh-elf-run:15.2",
         ),
         (
             single_source.check_execution_image,
-            "tools/sh-elf-run/generate-targets.sh",
+            "tools/sh_elf_run/generate-targets.sh",
             "vq-sh-elf-run:16.3",
             "vq-sh-elf-run:15.2",
         ),

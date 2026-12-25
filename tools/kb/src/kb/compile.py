@@ -77,7 +77,6 @@ NOT_COMPILER = frozenset(
         "_write_merge.py",
         "_write_move.py",
         "_write_ops.py",
-        "legacy_reservation.py",
         "architecture_projection.py",
         "ledger_projection.py",
         "history.py",

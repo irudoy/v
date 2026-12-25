@@ -17,21 +17,13 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from collections.abc import Set as AbstractSet
-
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from patches.can_telemetry._can_telemetry_watch_entries import (  # noqa: E402
+from patches.can_telemetry._can_telemetry_watch_entries import (
     ALLOWED_WIDTHS,
     LAUNCH_CONTROL_LAYOUT,
     RAM_WINDOW,
@@ -44,7 +36,12 @@ from patches.can_telemetry._can_telemetry_watch_entries import (  # noqa: E402
     rotational_idle_entries,
     stock_idle_and_tcm_entries,
 )
-from tools.protocols import can_telemetry_schema  # noqa: E402
+from tools.protocols import can_telemetry_schema
+
+if TYPE_CHECKING:
+    from collections.abc import Set as AbstractSet
+
+ROOT = Path(__file__).resolve().parents[2]
 
 __all__ = [
     "ALLOWED_WIDTHS",

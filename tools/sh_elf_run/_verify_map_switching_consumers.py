@@ -139,7 +139,7 @@ def run_command(  # noqa: PLR0913
 
 
 def _active_run_command() -> _RunCommandFn:
-    facade = sys.modules.get("verify_map_switching")
+    facade = sys.modules.get("tools.sh_elf_run.verify_map_switching")
     if facade is not None and hasattr(facade, "run_command"):
         return cast("_RunCommandFn", facade.run_command)
     return run_command

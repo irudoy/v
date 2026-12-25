@@ -11,12 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from kb import instance, reader, repo
-
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._query_cypher import (  # noqa: E402
+from tools.diagnostics._query_cypher import (
     CAN_QUERY,
     CONFLICT_QUERY,
     COVERAGE_QUERY,
@@ -31,7 +26,7 @@ from tools.diagnostics._query_cypher import (  # noqa: E402
     SOURCE_COVERAGE_QUERY,
     STATIC_BINDING_QUERY,
 )
-from tools.diagnostics._query_semantics import (  # noqa: E402
+from tools.diagnostics._query_semantics import (
     APPLICABILITY_ORDER,
     DTC_SEARCH_ALIASES,
     SEARCH_STOP_WORDS,
@@ -521,7 +516,7 @@ def main() -> int:
         from neo4j.exceptions import DriverError, Neo4jError  # noqa: PLC0415
     except ImportError:
         print(
-            "neo4j package is required; run with `uv run python tools/diagnostics/query.py`",
+            "neo4j package is required; run with `uv run python -m tools.diagnostics.query`",
             file=sys.stderr,
         )
         return 1

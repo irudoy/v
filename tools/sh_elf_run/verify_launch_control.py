@@ -14,31 +14,21 @@ from __future__ import annotations
 import argparse
 import os
 import subprocess
-import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-TOOL_DIR = Path(__file__).resolve().parent
-if str(TOOL_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOL_DIR))
-
-ROOT = TOOL_DIR.parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-import verify_map_switching as base_verifier  # noqa: E402
-from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
-
-from patches import launch_control as lc_model  # noqa: E402
-from patches import map_switching as ms_model  # noqa: E402
-from patches.core import assembly as core_assembly  # noqa: E402
+from patches import launch_control as lc_model
+from patches import map_switching as ms_model
+from patches.core import assembly as core_assembly
+from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+TOOL_DIR = Path(__file__).resolve().parent
 HARNESS_SOURCE = TOOL_DIR / "launch_control_harness.c"
 STUB_LOG = 0x0100FE00
 STOCK_F_AXIS_ADDR = 0x0001199E

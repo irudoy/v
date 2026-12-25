@@ -1,10 +1,8 @@
 """Exact completion, destructive dependency, and primary publication contracts."""
 
-import importlib
 from contextlib import contextmanager
 from copy import deepcopy
 from dataclasses import dataclass
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Any, cast
 
@@ -624,10 +622,7 @@ def test_every_builder_consumes_captured_inputs_during_live_mutation_and_restore
 
 
 def test_an_unexpected_census_rebuilds_and_preserves_the_actual_builder_refusal(cohorts):
-    import sys
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-    from memgraph import load_maps
+    from tools.memgraph import load_maps
 
     c = cohorts
     entry = {
@@ -1001,11 +996,8 @@ def test_drain_ignores_non_rom_version_mismatch_and_always_drops_legacy_single_i
 
 
 def test_load_code_populates_metadata_on_preexisting_accessor_func_stubs(tmp_path):
-    import sys
-
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "memgraph"))
-    load_code = importlib.import_module("load_code")
-    bindings = importlib.import_module("load_diagnostic_bindings")
+    from tools.memgraph import load_code
+    from tools.memgraph import load_diagnostic_bindings as bindings
 
     l0_dir = tmp_path / "l0"
     l0_dir.mkdir()

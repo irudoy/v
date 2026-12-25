@@ -102,26 +102,26 @@ Git checkouts retain the exact-revision and unchanged-input checks. The
 obd2tools importer requires an explicit original checkout.
 
 ```bash
-uv run python tools/diagnostics/extract_rom_dtc.py
+uv run python -m tools.diagnostics.extract_rom_dtc
 
-uv run python tools/diagnostics/extract_esm.py \
+uv run python -m tools.diagnostics.extract_esm \
   refs/nissan-esm-2007-g35-sedan
 
-uv run python tools/diagnostics/extract_esm.py \
+uv run python -m tools.diagnostics.extract_esm \
   refs/nissan-esm-2013-g37-sedan \
   --pack refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml
 
-uv run python tools/diagnostics/import_370z_logger.py
-uv run python tools/diagnostics/import_obd2tools.py /path/to/obd2tools
-uv run python tools/diagnostics/import_ecudocs.py
+uv run python -m tools.diagnostics.import_370z_logger
+uv run python -m tools.diagnostics.import_obd2tools /path/to/obd2tools
+uv run python -m tools.diagnostics.import_ecudocs
 
-uv run python tools/diagnostics/import_nissan_datatable.py
+uv run python -m tools.diagnostics.import_nissan_datatable
 ```
 
 Run the complete offline contract check before touching Memgraph:
 
 ```bash
-uv run python tools/memgraph/ingest_diagnostics.py --dry-run
+uv run python -m tools.memgraph.ingest_diagnostics --dry-run
 uv run pytest -q tools/diagnostics/tests
 ```
 

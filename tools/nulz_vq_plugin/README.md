@@ -83,7 +83,14 @@ TCMs).
 Run from the `vq` repository root:
 
 ```bash
-python3 tools/nulz_vq_plugin/build_plugin_zip.py --output dist/nulz-plugin-vq
+uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq
+```
+
+For stdlib-only release environments without syncing the uv project, pass
+`PYTHONPATH=tools/romcore/src`:
+
+```bash
+PYTHONPATH=tools/romcore/src uv run --no-project python -m tools.nulz_vq_plugin.build_plugin_zip --output dist/nulz-plugin-vq
 ```
 
 This creates two deterministic release artifacts:

@@ -2,17 +2,12 @@
 
 from __future__ import annotations
 
-import sys
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeVar
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools import projection_check  # noqa: E402
-from tools.diagnostics.catalog import CatalogError  # noqa: E402
+from tools import projection_check
+from tools.diagnostics.catalog import CatalogError
 
 if TYPE_CHECKING:
     from collections.abc import Callable

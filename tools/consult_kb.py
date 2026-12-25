@@ -22,15 +22,10 @@ import json
 import os
 import re
 import sqlite3
-import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools._consult_kb_parsers import (  # noqa: E402
+from tools._consult_kb_parsers import (
     _ATWS_RE,
     _C3P_ENC_INV,
     _CID_RE,

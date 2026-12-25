@@ -597,7 +597,7 @@ identical across all SH7058 (`1.5..3.0 KiB`) and SH7059 (`16..20 KiB`) pools:
 
 ## Verification Gate Plan
 
-1. **GNU SH-2E execution gate (`tools/sh-elf-run/`):**
+1. **GNU SH-2E execution gate (`tools/sh_elf_run/`):**
    - Stock parity when `scan_limit == 0` across all hooked 2D, explicit 1D,
      MAF, and direct-scalar paths, plus `r6`/`r7` preservation across
      dual-axis 2D wrappers (`0x26270`, `0x261F0`, `0x26084`) and `r0..r5`

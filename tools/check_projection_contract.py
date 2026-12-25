@@ -68,18 +68,11 @@ def _check_matches_producer(producer: list[str], argv: list[str]) -> bool:
 
 
 def _producer_script_error(name: str, producer: list[str], root: Path) -> str | None:
-    scripts = [word for word in producer if word.endswith((".py", ".sh"))]
-    if len(scripts) != 1:
-        return f"{name}: generator must name one repository script"
-    script = Path(scripts[0])
-    if (
-        script.is_absolute()
-        or ".." in script.parts
-        or not (root / script).is_file()
-        or not (root / script).resolve().is_relative_to(root.resolve())
-    ):
-        return f"{name}: producer script is absent or outside the repository"
-    return None
+    _arg_start, problem = project.validate_command_producer(producer, root)
+    if problem is None:
+        return None
+    _target, reason = problem
+    return f"{name}: {reason}"
 
 
 def _validate_entry(entry: object, root: Path) -> tuple[CommandRecipe | None, str | None]:

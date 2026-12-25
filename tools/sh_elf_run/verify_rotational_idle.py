@@ -13,31 +13,21 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
-import sys
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-TOOL_DIR = Path(__file__).resolve().parent
-if str(TOOL_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOL_DIR))
-
-ROOT = TOOL_DIR.parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-import verify_can_telemetry as ct_verifier  # noqa: E402
-import verify_map_switching as base_verifier  # noqa: E402
-from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
-
-from patches import can_telemetry, launch_control, map_switching, rotational_idle  # noqa: E402
+from patches import can_telemetry, launch_control, map_switching, rotational_idle
+from tools.sh_elf_run import verify_can_telemetry as ct_verifier
+from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from patches.core import assembly as core_assembly
 
+TOOL_DIR = Path(__file__).resolve().parent
 HARNESS_SOURCE = TOOL_DIR / "rotational_idle_harness.c"
 COMPOSED_STARTUP_HARNESS_SOURCE = TOOL_DIR / "composed_startup_harness.c"
 STUB_LOG = 0x0100FE00

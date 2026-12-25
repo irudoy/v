@@ -34,9 +34,9 @@ The underlying command is available for direct tool development. An empty ROM
 selection and the explicit `all` token both select the complete registry:
 
 ```bash
-uv run python tools/romviz/build.py all \
+uv run python -m tools.romviz.build all \
   --output tmp/romviz/rom-atlas
-uv run python tools/romviz/build.py --check
+uv run python -m tools.romviz.build --check
 ```
 
 `all` cannot be combined with explicit ROM labels. Full builds and `--check`
@@ -186,15 +186,15 @@ fails the build.
 The same model answers structural questions without the browser:
 
 ```bash
-uv run python tools/romviz/architecture.py check
-uv run python tools/romviz/architecture.py blocks
-uv run python tools/romviz/architecture.py block ignition-timing
-uv run python tools/romviz/architecture.py node 0x991a
-uv run python tools/romviz/architecture.py impact 0x991a
-uv run python tools/romviz/architecture.py path 0003de4c ffff1702
-uv run python tools/romviz/architecture.py chains ignition-advance
-uv run python tools/romviz/architecture.py suggest 0003de4c
-uv run python tools/romviz/architecture.py json --output tmp/architecture.json
+uv run python -m tools.romviz.architecture check
+uv run python -m tools.romviz.architecture blocks
+uv run python -m tools.romviz.architecture block ignition-timing
+uv run python -m tools.romviz.architecture node 0x991a
+uv run python -m tools.romviz.architecture impact 0x991a
+uv run python -m tools.romviz.architecture path 0003de4c ffff1702
+uv run python -m tools.romviz.architecture chains ignition-advance
+uv run python -m tools.romviz.architecture suggest 0003de4c
+uv run python -m tools.romviz.architecture json --output tmp/architecture.json
 ```
 
 `check` reports the gate result and the inventory of the model, with the maps
@@ -308,7 +308,7 @@ builder for that target.
 4. Run the complete registry validation and regenerate the atlas.
 
 ```bash
-uv run python tools/romviz/build.py --check
+uv run python -m tools.romviz.build --check
 make romviz
 ```
 
@@ -318,7 +318,7 @@ ensures that `all` includes the new flash ROM.
 ## Verification
 
 ```bash
-uv run python tools/romviz/architecture.py check
+uv run python -m tools.romviz.architecture check
 node --check tools/romviz/loader.js
 node --check tools/romviz/shell.js
 node --check tools/romviz/architecture.js

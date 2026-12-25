@@ -5,19 +5,14 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import sys
 from dataclasses import asdict
 from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools.logs import mlg_bindings, peak_trc, trc_to_mlg  # noqa: E402
-from tools.logs.mlg_bindings import TelemetryStreamTracker  # noqa: E402
-from tools.logs.telemetry_acceptance_checks import (  # noqa: E402
+from tools.logs import mlg_bindings, peak_trc, trc_to_mlg
+from tools.logs.mlg_bindings import TelemetryStreamTracker
+from tools.logs.telemetry_acceptance_checks import (
     COUNTERS,
     DIAGNOSTIC_CAN_ID_END,
     DIAGNOSTIC_CAN_ID_START,
@@ -34,7 +29,7 @@ from tools.logs.telemetry_acceptance_checks import (  # noqa: E402
     _time_matches,
     replay_trace_frames,
 )
-from tools.protocols import can_telemetry, can_telemetry_schema  # noqa: E402
+from tools.protocols import can_telemetry, can_telemetry_schema
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence

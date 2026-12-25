@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from kb import legacy_reservation, repo
+from kb import repo
 from kb.repo import KbError
 
 if TYPE_CHECKING:
@@ -301,19 +301,6 @@ def command_rename(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
 def command_move(args: argparse.Namespace, root: Path = repo.ROOT) -> int:
     from kb import cli  # noqa: PLC0415
 
-    if args.legacy_reservation:
-        if args.evidence or args.source or args.level or args.note:
-            raise KbError("--legacy-reservation takes no evidence, from, level or note", code=2)
-        change, texts = legacy_reservation.apply(
-            args.symbol, args.to, root, dry_run=args.dry_run, log=cli.stderr
-        )
-        for path in texts:
-            print(f"{path.as_posix()}: {'would be written' if args.dry_run else 'written'}")
-        for line in change.lines:
-            print(line)
-        if args.dry_run:
-            sys.stdout.write(change.diff(texts))
-        return 0
     return _write(
         args,
         [

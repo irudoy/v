@@ -9,15 +9,11 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING, TypedDict
 
-TOOL_DIR = Path(__file__).resolve().parent
-ROOT = TOOL_DIR.parents[1]
-for item in (TOOL_DIR, ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(item) not in sys.path:
-        sys.path.insert(0, str(item))
-
-import verify_can_telemetry as can_verifier  # noqa: E402
-import verify_map_switching as base_verifier  # noqa: E402
-from _verify_runtime_targets_fixture import (  # noqa: E402
+from patches import can_telemetry, map_switching, runtime_targets
+from tools.mapkit import vq37_native_fuel_cut
+from tools.sh_elf_run import verify_can_telemetry as can_verifier
+from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run._verify_runtime_targets_fixture import (
     DUAL_BANK_MMIO_BASE,
     DUAL_BANK_MMIO_SIZE,
     FEEDBACK_SERIALIZER_PREFIX,
@@ -45,7 +41,7 @@ from _verify_runtime_targets_fixture import (  # noqa: E402
     _simulator_env,
     _write_p3_bindings_header,
 )
-from _verify_runtime_targets_measure import (  # noqa: E402
+from tools.sh_elf_run._verify_runtime_targets_measure import (
     CanMeasureContext,
     MapMeasureContext,
     _can_omissions,
@@ -54,10 +50,10 @@ from _verify_runtime_targets_measure import (  # noqa: E402
     _require_stock_warm_trace,
     _stock_warm_binding,
 )
-from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import can_telemetry, map_switching, runtime_targets  # noqa: E402
-from tools.mapkit import vq37_native_fuel_cut  # noqa: E402
+TOOL_DIR = Path(__file__).resolve().parent
+ROOT = TOOL_DIR.parents[1]
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -553,11 +549,11 @@ def verify_target(
             map_fixture=map_fixture,
         )
         if rom in ("1ME3B", "1EK7A"):
-            import verify_ignition_consumers  # noqa: PLC0415
+            from tools.sh_elf_run import verify_ignition_consumers  # noqa: PLC0415
 
             markers = (*markers, str(verify_ignition_consumers.verify(target, fixture, build_dir)))
         if getattr(target.map_layout, "variant", None) in SH7059_VARIANTS:
-            import verify_sh7059_ram_test  # noqa: PLC0415
+            from tools.sh_elf_run import verify_sh7059_ram_test  # noqa: PLC0415
 
             markers = (
                 *markers,

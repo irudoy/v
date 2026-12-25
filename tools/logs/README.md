@@ -71,7 +71,7 @@ MLVLG v2 in constant memory, emitting one MLG record per complete telemetry
 snapshot and retaining the latest stock-bus context.
 
 ```bash
-uv run python tools/logs/trc_to_mlg.py \
+uv run python -m tools.logs.trc_to_mlg \
   --schema defs/telemetry/can-telemetry-schema.json \
   --can-id 0x6F0 \
   --tick-divisor 1 \
@@ -93,7 +93,7 @@ Watch `0x6F9` with a `.watch.json` sidecar or `--watch-manifest`) against
 `--schema` (`defs/telemetry/can-telemetry-schema.json`).
 
 ```bash
-uv run python tools/logs/telemetry_acceptance.py drive.trc drive.mlg \
+uv run python -m tools.logs.telemetry_acceptance drive.trc drive.mlg \
   --bitrate 500000
 ```
 
@@ -116,8 +116,8 @@ name with candidate markers (`*`) removed; undeclared channels are kept as
 recorded.
 
 ```bash
-uv run python tools/logs/mlg_restamp.py --dry-run tmp/*.mlg
-uv run python tools/logs/mlg_restamp.py tmp/*.mlg
+uv run python -m tools.logs.mlg_restamp --dry-run tmp/*.mlg
+uv run python -m tools.logs.mlg_restamp tmp/*.mlg
 ```
 
 ## MLG record retiming
@@ -128,8 +128,8 @@ drained host bursts recover their true tick spacing while STOP pauses keep
 their recorded duration.
 
 ```bash
-uv run python tools/logs/mlg_retime.py --dry-run tmp/drive.mlg
-uv run python tools/logs/mlg_retime.py tmp/drive.mlg --output tmp/drive-retimed.mlg
+uv run python -m tools.logs.mlg_retime --dry-run tmp/drive.mlg
+uv run python -m tools.logs.mlg_retime tmp/drive.mlg --output tmp/drive-retimed.mlg
 ```
 
 The tool writes a new file and refuses logs with repeated ticks or producer
@@ -142,7 +142,7 @@ restarts.
 hold-last bridge records whenever updates are farther than 0.3 s apart.
 
 ```bash
-uv run python tools/logs/csv_to_mlg.py \
+uv run python -m tools.logs.csv_to_mlg \
   --timezone Asia/Vladivostok \
   --output-dir tmp/mlg \
   tmp/logs/*.csv

@@ -32,7 +32,7 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 - Verify hardware-affecting claims with CONSULT-III Plus live data or a bench
   before flashing; validate final behavior in the engine when applicable.
 - Every patch changing executable instructions must extend and pass
-  `tools/sh-elf-run/`, binding exact ROM instruction bytes to an independently
+  `tools/sh_elf_run/`, binding exact ROM instruction bytes to an independently
   assembled/reconstructed SH-2E fixture across all changed entries, branch
   outcomes, delay slots, call/return paths, and boundaries. Document
   simulator-only relocations and stubs without altering tested bytes. Any
@@ -73,7 +73,7 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   qualifies the image via byte-identical rebuild, clean tracked firmware paths
   (`patches/`, `defs/telemetry/`, `defs/rom-supersessions.toml`,
   `defs/registries/vq37-native-fuel-cut.toml`, `tools/romcore/`,
-  `tools/protocols/`, `tools/rom_supersessions.py`, `tools/sh-elf-run/`,
+  `tools/protocols/`, `tools/rom_supersessions.py`, `tools/sh_elf_run/`,
   `rom-images/`), and a green `Verify` CI run
   covering the latest firmware commit (`--local-gates` is opt-in; CI `Verify`
   runs on every push to `master` except exclusions in `README.md`).
@@ -93,7 +93,7 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   - Prefer targeted edge cases over redundant Cartesian `parametrize` matrices.
 - Reviews adding functions, maps, or calculations update
   `defs/registries/JK08A.architecture.toml` in the same commit
-  (`tools/romviz/architecture.py suggest|check`; enforced by `make check`).
+  (`uv run python -m tools.romviz.architecture suggest|check`; enforced by `make check`).
 - Any change to `tools/nulz_vq_plugin/` or its bundled data-pack assets
   (`defs/telemetry/`, `defs/rom-defs/`) must bump the
   plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and
@@ -135,7 +135,7 @@ Permitted without separate confirmation:
   their declared sources and regenerate. Keep text declarative and current.
 - For SID `0x22` DIDs, scaling, units, bitfields, DTC texts, Active Tests /
   Work Supports, and `.dat` repro chains: query CONSULT-III Plus KB with
-  `uv run python tools/consult_kb.py` (`--family 1`, gasoline `--ev 147`/`762`/
+  `uv run python -m tools.consult_kb` (`--family 1`, gasoline `--ev 147`/`762`/
   `516` for VQ HR; pair with ROM bitmasks and `l0` accessors; see
   `tools/README.md`).
 - For ICE/EFI physics, calibration theory, control coupling, and OEM

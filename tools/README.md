@@ -24,7 +24,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | Map analysis | Inputs, graph schema, current analysis stages, confidence, provenance, and reproducibility | [`map-analysis-pipeline.md`](map-analysis-pipeline.md) |
 | Definitions | Project reviewed facts into `defs/rom-defs/` and the map ledger | [`mapkit/README.md`](mapkit/README.md) |
 | Diagnostics | Build, validate, ingest, and query factory and community diagnostic evidence | [`diagnostics/README.md`](diagnostics/README.md) |
-| SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh-elf-run/README.md`](sh-elf-run/README.md) |
+| SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh_elf_run/README.md`](sh_elf_run/README.md) |
 | Logs | Convert PEAK CAN traces to MegaLogViewer MLG, restamp/retime MLG files, validate telemetry acceptance, and build `vq-telemetry-def.json` | [`logs/README.md`](logs/README.md) |
 | nulz VQ plugin | External `nulz.vq` platform plugin for the standalone [`nulz`](https://github.com/nulz-org/studio) workbench | [`nulz_vq_plugin/README.md`](nulz_vq_plugin/README.md) |
 | Hitachi CAN flasher | Transport-agnostic SH7058/SH7059 native CAN flashing library and ECU simulator (`10 FA`/`10 FB` read, `10 85`/`34 81-82` write & recovery) | [`hitachi_flasher/README.md`](hitachi_flasher/README.md) |
@@ -54,7 +54,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `diagnostics/*.py` | Source-preserving diagnostic import and read-only query layer |
 | `hitachi_flasher/` | Transport-agnostic Hitachi SH7058/SH7059 native CAN flashing library, silicon-faithful ECU simulator, and fault-recovery test suite |
 | `nulz_vq_plugin/` | External nulz Plugin API v1.0 package and archive builder for VQ HR telemetry, Hitachi/TCM flashing, Live Tuning, and VQ data packs |
-| `sh-elf-run/run.sh` | Repository-contained instruction execution gate |
+| `sh_elf_run/run.sh` | Repository-contained instruction execution gate |
 | `romviz/build.py` | Self-contained interactive ROM address-space atlas generator |
 | `romviz/architecture.py` | Firmware architecture gate, model export, and block, impact, path, and chain queries |
 | `romcore/src/romcore/` | Layer 0 stdlib ROM primitives: image resolution (`rom.py`), checksum algorithms (`rom_checksums.py`), ROM family homology (`rom_homology.py`), and packed definitions I/O (`rom_defs_pack.py`) |
@@ -67,7 +67,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 
 The full Python contract is configured in `../pyproject.toml` and runs with
 `uv run pytest -q`. JavaScript tests belong to the pin tracer and are documented
-there. Firmware execution tests belong to `sh-elf-run/README.md`.
+there. Firmware execution tests belong to `sh_elf_run/README.md`.
 
 ## Local deployment
 
@@ -82,7 +82,7 @@ This table describes the local deployment and tool locations.
 | Memgraph MAGE | 3.11.0 | `memgraph/docker-compose.yml` |
 | Memgraph Lab | 3.11.0 | `memgraph/docker-compose.yml` |
 | Memgraph MCP connection | Configured locally | `../.mcp.json`; ignored machine-local connection settings |
-| GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh-elf-run/Dockerfile`; the simulator version is required by `sh-elf-run/verify_map_switching.py` |
+| GNU SH toolchain | GCC 13.3.0, binutils 2.44, GDB SH simulator 16.3 | Image built from `sh_elf_run/Dockerfile`; the simulator version is required by `sh_elf_run/verify_map_switching.py` |
 | Python | 3.11 | `../pyproject.toml` and `../uv.lock` |
 | Poppler | 26.09.0 | Reference extraction release, installed through Homebrew; `pdftotext` and `pdfinfo` on PATH; `diagnostics/extract_esm.py` reports this reference and the installed releases; every release must meet inventory and projection checks |
 
@@ -90,14 +90,14 @@ The headless Ghidra wrapper preserves explicit installation paths and checks
 the pinned Ghidra release. Its installation contract is in
 [`ghidra/README.md`](ghidra/README.md). GNU execution uses a local image in the
 `default` Docker context; its input-label checks and daemon selection are in
-[`sh-elf-run/README.md`](sh-elf-run/README.md#run-the-patch-gate).
+[`sh_elf_run/README.md`](sh_elf_run/README.md#run-the-patch-gate).
 
 | Variable | Use |
 |---|---|
 | `GHIDRA_HOME`, `GHIDRA_JAVA_HOME` | Ghidra and JDK installation roots; each unset path uses its Homebrew installation; the inherited `JAVA_HOME` is ignored |
 | `VQ_SH_ELF_IMAGE` | GNU gate image tag in the local `default` Docker context |
 | `VQ_SH_ELF_SKIP_BUILD` | `1` reuses the image after the input-label check |
-| `VQ_SH_ELF_STOCK_TIMEOUT_SECONDS` | Timeout of the bounded ignition-consumer invocation; `sh-elf-run/run.sh` owns and validates the supported values |
+| `VQ_SH_ELF_STOCK_TIMEOUT_SECONDS` | Timeout of the bounded ignition-consumer invocation; `sh_elf_run/run.sh` owns and validates the supported values |
 
 ## Local services and ports
 

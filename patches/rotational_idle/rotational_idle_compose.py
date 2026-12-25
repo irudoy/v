@@ -4,27 +4,20 @@ from __future__ import annotations
 
 import hashlib
 import struct
-import sys
 from dataclasses import dataclass
 from itertools import pairwise
-from pathlib import Path
 from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from collections.abc import Mapping
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import byte_diff, can_telemetry  # noqa: E402
-from patches.core import layout as common  # noqa: E402
-from patches.rotational_idle import (  # noqa: E402
+from patches import byte_diff, can_telemetry
+from patches.core import layout as common
+from patches.rotational_idle import (
     rotational_idle,
     rotational_idle_assembly,
     rotational_idle_layout,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
 
 
 @dataclass(frozen=True)

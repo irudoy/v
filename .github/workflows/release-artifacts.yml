@@ -61,7 +61,7 @@ jobs:
         id: source
         run: |
           package="tmp/vq-defs-${SOURCE_SHA:0:8}.zip"
-          uv run --no-project python tools/ci/package_defs.py --output "$package"
+          uv run --no-project python -m tools.ci.package_defs --output "$package"
           echo "sha=$SOURCE_SHA" >> "$GITHUB_OUTPUT"
           echo "package=$package" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
@@ -89,7 +89,7 @@ jobs:
           enable-cache: false
       - name: Build the nulz.vq plugin archive
         run: |
-          uv run --no-project python tools/nulz_vq_plugin/build_plugin_zip.py \
+          PYTHONPATH=tools/romcore/src uv run --no-project python -m tools.nulz_vq_plugin.build_plugin_zip \
             --output tmp/nulz-plugin
       - uses: actions/upload-artifact@v7
         with:
@@ -122,7 +122,7 @@ jobs:
           path: tmp/release
       - name: Write release notes and checksums
         run: |
-          python3 tools/ci/release_notes.py --commit "$SOURCE_SHA" \
+          python3 -m tools.ci.release_notes --commit "$SOURCE_SHA" \
             --assets tmp/release --output tmp/release-notes.md
       - name: Publish the release
         env:

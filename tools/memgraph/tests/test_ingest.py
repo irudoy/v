@@ -1,14 +1,9 @@
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
-import ingest
-import load_code
-
 from kb import l0 as kb_l0
+from tools.memgraph import ingest, load_code
 
 
 class ExportValidationTest(unittest.TestCase):
@@ -82,13 +77,13 @@ class ExportValidationTest(unittest.TestCase):
             paths,
             strict=False,
         )
-        scripts = [Path(command[1]).name for command in steps]
+        modules = [command[2] for command in steps]
         self.assertEqual(
-            scripts[-3:],
+            modules[-3:],
             [
-                "load_code.py",
-                "load_diagnostic_bindings.py",
-                "provenance_report.py",
+                "tools.memgraph.load_code",
+                "tools.memgraph.load_diagnostic_bindings",
+                "tools.memgraph.provenance_report",
             ],
         )
 

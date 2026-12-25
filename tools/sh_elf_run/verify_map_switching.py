@@ -23,18 +23,11 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[2]
-TOOL_DIR = Path(__file__).resolve().parent
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-if str(TOOL_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOL_DIR))
-
-import _verify_map_switching_consumers as _consumers  # noqa: E402
-import _verify_map_switching_coverage as _coverage  # noqa: E402
-import _verify_map_switching_harness as _harness  # noqa: E402
-from _verify_map_switching_consumers import (  # noqa: E402
+from patches import map_switching, runtime_targets
+from tools.sh_elf_run import _verify_map_switching_consumers as _consumers
+from tools.sh_elf_run import _verify_map_switching_coverage as _coverage
+from tools.sh_elf_run import _verify_map_switching_harness as _harness
+from tools.sh_elf_run._verify_map_switching_consumers import (
     AS,
     DRIVER_TEXT_BASE,
     FUEL_CUT_END,
@@ -99,7 +92,7 @@ from _verify_map_switching_consumers import (  # noqa: E402
     verify_throttle_cluster_binding,
     verify_throttle_scalar_consumer_binding,
 )
-from _verify_map_switching_coverage import (  # noqa: E402
+from tools.sh_elf_run._verify_map_switching_coverage import (
     ADAPTER_COVERAGE_UNITS,
     PC_COVERAGE_UNITS,
     PC_INVOKE_SYMBOLS,
@@ -113,10 +106,11 @@ from _verify_map_switching_coverage import (  # noqa: E402
     _trace_successor,
     read_pc_trace,
 )
-from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
-from execution_report import stage  # noqa: E402
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
+from tools.sh_elf_run.execution_report import stage
 
-from patches import map_switching, runtime_targets  # noqa: E402
+ROOT = Path(__file__).resolve().parents[2]
+TOOL_DIR = Path(__file__).resolve().parent
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Mapping, Sequence
@@ -488,7 +482,7 @@ def require_toolchain_version() -> tuple[str, str]:
 
 
 def verify_simulator_memory() -> None:
-    import verify_simulator_memory as simulator_memory  # noqa: PLC0415
+    from tools.sh_elf_run import verify_simulator_memory as simulator_memory  # noqa: PLC0415
 
     try:
         simulator_memory.verify()
@@ -497,7 +491,7 @@ def verify_simulator_memory() -> None:
 
 
 def verify_simulator_irq() -> None:
-    import verify_simulator_irq as simulator_irq  # noqa: PLC0415
+    from tools.sh_elf_run import verify_simulator_irq as simulator_irq  # noqa: PLC0415
 
     try:
         simulator_irq.verify()
@@ -506,7 +500,7 @@ def verify_simulator_irq() -> None:
 
 
 def verify_eep_kernel(*, verbose: bool = False) -> None:
-    import verify_eep_kernel as eep_kernel  # noqa: PLC0415
+    from tools.sh_elf_run import verify_eep_kernel as eep_kernel  # noqa: PLC0415
 
     try:
         eep_kernel.verify(verbose=verbose)
@@ -516,7 +510,7 @@ def verify_eep_kernel(*, verbose: bool = False) -> None:
 
 def _run_native_stages_sequential(*, verbose: bool) -> _harness.NativeStageResults:
     try:
-        import verify_launch_control  # noqa: PLC0415
+        from tools.sh_elf_run import verify_launch_control  # noqa: PLC0415
 
         with stage("launch_control"):
             lc_raw = verify_launch_control.verify(verbose=verbose, check_toolchain=False)
@@ -531,14 +525,14 @@ def _run_native_stages_sequential(*, verbose: bool) -> _harness.NativeStageResul
     except Exception as error:
         raise VerificationError(f"Launch Control executable gate failed: {error}") from error
     try:
-        import verify_can_telemetry  # noqa: PLC0415
+        from tools.sh_elf_run import verify_can_telemetry  # noqa: PLC0415
 
         with stage("can_telemetry"):
             telemetry_result = verify_can_telemetry.verify(verbose=verbose, check_toolchain=False)
     except Exception as error:
         raise VerificationError(f"CAN telemetry executable gate failed: {error}") from error
     try:
-        import verify_rotational_idle  # noqa: PLC0415
+        from tools.sh_elf_run import verify_rotational_idle  # noqa: PLC0415
 
         with stage("rotational_idle"):
             rotational_idle_result = verify_rotational_idle.verify(
@@ -547,7 +541,7 @@ def _run_native_stages_sequential(*, verbose: bool) -> _harness.NativeStageResul
     except Exception as error:
         raise VerificationError(f"Rotational Idle executable gate failed: {error}") from error
     try:
-        import verify_live_tuning  # noqa: PLC0415
+        from tools.sh_elf_run import verify_live_tuning  # noqa: PLC0415
 
         with stage("live_tuning"):
             live_tuning_result = verify_live_tuning.verify(verbose=verbose, check_toolchain=False)
@@ -650,7 +644,7 @@ def _run_relocated_stages(
     runtime_results: list[dict[str, int]] | None = None
     if relocated_roms:
         try:
-            import verify_runtime_targets  # noqa: PLC0415
+            from tools.sh_elf_run import verify_runtime_targets  # noqa: PLC0415
 
             with stage("relocated_runtime_targets"):
                 raw_runtime = verify_runtime_targets.verify(verbose=verbose, roms=relocated_roms)
@@ -664,7 +658,7 @@ def _run_relocated_stages(
     live_tuning_1me3b_result: dict[str, int] | None = None
     if "1ME3B" in relocated_roms:
         try:
-            import verify_live_tuning_1me3b  # noqa: PLC0415
+            from tools.sh_elf_run import verify_live_tuning_1me3b  # noqa: PLC0415
 
             with stage("live_tuning_1me3b"):
                 raw = verify_live_tuning_1me3b.verify(verbose=verbose, check_toolchain=False)

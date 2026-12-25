@@ -15,7 +15,7 @@
 # rom-images/homology.toml resolves canonical <source>. An exact-code inheritor reads the L0
 # of its family's layout and retains its own image and graph layer without copying these files.
 #
-# Invocation: uv run python tools/memgraph/load_maps.py \
+# Invocation: uv run python -m tools.memgraph.load_maps \
 #           <l0_dir> <rom_label> [<registry.csv>] [<findings.csv>] [<axes.csv>]
 # Defaults: l0_dir = the L0 of the ROM's layout, rom = JK08A.
 # rom-images/homology.toml resolves structural and manual-layer paths.
@@ -24,20 +24,14 @@ from __future__ import annotations
 import contextlib
 import csv
 import os
-import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from neo4j.exceptions import Neo4jError
+from romcore import rom as romkit
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from romcore import rom as romkit  # noqa: E402
-
-from tools import rom_sources  # noqa: E402
-from tools.memgraph._load_maps_catalog import (  # noqa: E402
+from tools import rom_sources
+from tools.memgraph._load_maps_catalog import (
     AXIS_FIELDS,
     AXIS_KINDS,
     FAMILIES,

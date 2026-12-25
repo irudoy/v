@@ -477,12 +477,6 @@ def _add_maintenance_write_commands(
         ("to", "<layout>:<address> of the symbol, or the meaning that it joins"),
     )
     move.add_argument(
-        "--legacy-reservation",
-        action="store_true",
-        help="preserve an existing generated function name after a reviewed "
-        "legacy-owner and L0 entry repair; no entity adoption",
-    )
-    move.add_argument(
         "--evidence", action="append", help=f"{_EVIDENCE}; by default the evidence of the search"
     )
     move.add_argument(

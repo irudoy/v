@@ -4,7 +4,11 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from _verify_runtime_targets_fixture import POP_PR_RETURN_STUB, VerificationError, WarmBinding
+from tools.sh_elf_run._verify_runtime_targets_fixture import (
+    POP_PR_RETURN_STUB,
+    VerificationError,
+    WarmBinding,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

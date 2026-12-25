@@ -19,7 +19,7 @@ return address `0x00027C4C`. On the seven relocated profiles (`JK00C`, `JK00D`,
 `JK78C`, `1ND0A`, `1ND3B`, `1ME3B`, `1EK7A`), per-layout `MSCF`/`MSPE`
 configuration records, extension spans, and stock hooks are projected by
 `runtime_targets.py` from `rom-address-profiles.toml`. Executable acceptance
-and hardware qualification remain tracked separately in `tools/sh-elf-run/`
+and hardware qualification remain tracked separately in `tools/sh_elf_run/`
 and `hardware-results.toml`.
 
 ## Stock serial EEPROM driver

@@ -56,7 +56,7 @@ declared latest active baseline (`v3`) in `../defs/rom-supersessions.toml`,
 pass `--allow-supersession` with the vehicle's full ECU readback backup:
 
 ```bash
-uv run python patches/build_rom.py tmp/v2-backup.bin \
+uv run python -m patches.build_rom tmp/v2-backup.bin \
   --allow-supersession --discard-source-calibrations \
   --output tmp/v3-spliced.bin
 ```
@@ -271,9 +271,9 @@ as `tmp/`.
 with the current Map Switching runtime:
 
 ```bash
-uv run python patches/copy_map_slot.py tmp/upgraded.bin --source-map 3 \
+uv run python -m patches.copy_map_slot tmp/upgraded.bin --source-map 3 \
   --output tmp/map-3-base.bin
-uv run python patches/copy_map_slot.py tmp/upgraded.bin --source-map 3 \
+uv run python -m patches.copy_map_slot tmp/upgraded.bin --source-map 3 \
   --target-maps 1 5 --output tmp/maps-1-5-from-3.bin
 ```
 
@@ -307,7 +307,7 @@ record that enables a map while the target layout declares no hold actuator is
 refused.
 
 By default, `preflash.py` checks that tracked firmware paths (`patches/`,
-`tools/sh-elf-run/`, `rom-images/`) have no uncommitted edits and that a green
+`tools/sh_elf_run/`, `rom-images/`) have no uncommitted edits and that a green
 CI `Verify` run covers the latest firmware commit (unrelated edits in dashboard,
 KB, or mapkit tools do not block qualification, and local gates are not
 re-executed unless `--local-gates` is passed). Pass `--image-only` for the
@@ -738,7 +738,7 @@ editors. A map-slot edit leaves the table current.
 After editing the F table, normalize the image into a new file:
 
 ```bash
-uv run python patches/build_rom.py tmp/edited.bin \
+uv run python -m patches.build_rom tmp/edited.bin \
   --refresh-launch-control \
   --output tmp/ready.bin
 make preflash INPUT=tmp/ready.bin ROM=JK08A

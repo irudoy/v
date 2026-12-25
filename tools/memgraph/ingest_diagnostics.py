@@ -8,12 +8,8 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics.catalog import extract_dtc_codes  # noqa: E402
-from tools.memgraph._ingest_diagnostics_catalog import (  # noqa: E402
+from tools.diagnostics.catalog import extract_dtc_codes
+from tools.memgraph._ingest_diagnostics_catalog import (
     BOLT,
     BOOL_FIELDS,
     COLLECTION_FILES,
@@ -47,7 +43,7 @@ from tools.memgraph._ingest_diagnostics_catalog import (  # noqa: E402
     validate_catalog,
     validate_expected,
 )
-from tools.memgraph._ingest_diagnostics_projection import collect_projection  # noqa: E402
+from tools.memgraph._ingest_diagnostics_projection import collect_projection
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

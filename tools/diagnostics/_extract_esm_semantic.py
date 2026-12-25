@@ -3,17 +3,11 @@
 from __future__ import annotations
 
 import re
-import sys
 from collections import defaultdict
 from dataclasses import dataclass
 from itertools import pairwise
-from pathlib import Path
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._extract_esm_items import (  # noqa: E402
+from tools.diagnostics._extract_esm_items import (
     data_monitor_row_groups,
     first_column_rows,
     grouped_table_boundaries,
@@ -21,7 +15,7 @@ from tools.diagnostics._extract_esm_items import (  # noqa: E402
     standalone_active_test_items,
     unit_value,
 )
-from tools.diagnostics._extract_esm_layout import (  # noqa: E402
+from tools.diagnostics._extract_esm_layout import (
     clean_semantic_value,
     semantic_cell_text,
     semantic_keywords,
@@ -29,13 +23,13 @@ from tools.diagnostics._extract_esm_layout import (  # noqa: E402
     semantic_table_end,
     table_layout,
 )
-from tools.diagnostics._extract_esm_paragraphs import (  # noqa: E402
+from tools.diagnostics._extract_esm_paragraphs import (
     ColumnScan,
     closest_row_group,
     semantic_column_paragraphs,
     status_reference_paragraphs,
 )
-from tools.diagnostics._extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (
     join_table_text,
     page_sidebar_start,
     row_int,

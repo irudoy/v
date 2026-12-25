@@ -18,7 +18,7 @@ def _module_index() -> dict[str, str]:
     sibling_dirs = {
         ROOT / "tools",
         ROOT / "patches",
-        ROOT / "tools" / "sh-elf-run",
+        ROOT / "tools" / "sh_elf_run",
         ROOT / "tools" / "memgraph",
         ROOT / "tools" / "mapkit",
         ROOT / "tools" / "logs",
@@ -145,7 +145,7 @@ def test_transitive_import_closures_are_covered_by_each_job():
             lambda d: d.tools_tests,
         ),
         "firmware": (
-            [str(p.relative_to(ROOT)) for p in (ROOT / "tools" / "sh-elf-run").rglob("*.py")],
+            [str(p.relative_to(ROOT)) for p in (ROOT / "tools" / "sh_elf_run").rglob("*.py")],
             lambda d: d.firmware,
         ),
         "graph": (

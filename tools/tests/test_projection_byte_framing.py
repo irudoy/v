@@ -1,19 +1,14 @@
 """Projection checks reject different bytes even when CSV text is equivalent."""
 
 import csv
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tools"))
-import census_homology as census
 from romcore import rom_homology as homology
 
 from kb import project
 from patches.can_telemetry import can_telemetry_profile as profile
+from tools import census_homology as census
 from tools.mapkit import dtc_projection as dtc
 
 

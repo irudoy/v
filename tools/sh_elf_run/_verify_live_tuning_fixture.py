@@ -8,9 +8,8 @@ import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-import verify_map_switching as base_verifier
-
 from patches.core import assembly as core_assembly
+from tools.sh_elf_run import verify_map_switching as base_verifier
 
 if TYPE_CHECKING:
     from pathlib import Path

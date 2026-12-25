@@ -38,11 +38,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from kb.census import (  # noqa: E402
+from kb.census import (
     ELEMENT_BYTES,
     LEDGER_FIELDS,
     METHODS,
@@ -59,11 +55,13 @@ from kb.census import (  # noqa: E402
     summarize,
     write_ledger,
 )
-from romcore import rom_homology  # noqa: E402
+from romcore import rom_homology
 
-from kb import census as kb_census  # noqa: E402
-from kb import l0_store  # noqa: E402
-from tools import rom_correspondence, rom_sources  # noqa: E402
+from kb import census as kb_census
+from kb import l0_store
+from tools import rom_correspondence, rom_sources
+
+ROOT = Path(__file__).resolve().parents[1]
 
 MIN_FUNCTION_RATIO = 0.75
 MIN_TOKEN_OVERLAP = 0.55

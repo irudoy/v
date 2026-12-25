@@ -12,24 +12,18 @@ from __future__ import annotations
 
 import hashlib
 import re
-import sys
 import tempfile
 import tomllib
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from patches import target_symbols
+from patches.can_telemetry import can_telemetry_compose, can_telemetry_layout
+from patches.core import assembly as common
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import target_symbols  # noqa: E402
-from patches.can_telemetry import can_telemetry_compose, can_telemetry_layout  # noqa: E402
-from patches.core import assembly as common  # noqa: E402
 
 ZERO_SHA256 = "0" * 64
 COMPOSITION_FIELD = "expected_composition_sha256"

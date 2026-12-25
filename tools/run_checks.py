@@ -97,7 +97,7 @@ def build_lanes(
             ],
         ),
         ("vulture", [*uv, "run", "vulture"]),
-        ("file-limits", [*py, "tools/check_file_limits.py"]),
+        ("file-limits", [*py, "-m", "tools.check_file_limits"]),
         (
             "shellcheck",
             [
@@ -106,43 +106,52 @@ def build_lanes(
                 "shellcheck",
                 *(
                     path.relative_to(ROOT).as_posix()
-                    for directory in (ROOT / "tools" / "ghidra", ROOT / "tools" / "sh-elf-run")
+                    for directory in (ROOT / "tools" / "ghidra", ROOT / "tools" / "sh_elf_run")
                     for path in sorted(directory.glob("*.sh"))
                 ),
             ],
         ),
         ("actionlint", [*uv, "run", "actionlint"]),
         ("tombi", [*uv, "run", "tombi", "lint", "--offline", "--error-on-warnings"]),
-        ("check-asm", [*py, "tools/check_sh2e_asm.py"]),
-        ("check-architecture", [*py, "tools/check_architecture.py"]),
+        ("check-asm", [*py, "-m", "tools.check_sh2e_asm"]),
+        ("check-architecture", [*py, "-m", "tools.check_architecture"]),
     ]
 
     # Independent offline source, projection, and JS syntax validators (no Memgraph, no Docker).
     source_checks = [
-        ("projection-contract", [*py, "tools/check_projection_contract.py"]),
-        ("vendor-catalog", [*py, "tools/vendor/build_catalog.py", "--check"]),
-        ("extract-rom-dtc", [*py, "tools/diagnostics/extract_rom_dtc.py", "--check"]),
-        ("import-370z-logger", [*py, "tools/diagnostics/import_370z_logger.py", "--check"]),
-        ("import-ecudocs", [*py, "tools/diagnostics/import_ecudocs.py", "--check"]),
-        ("single-source", [*py, "tools/single_source.py", "--check"]),
-        ("rom-supersessions", [*py, "tools/rom_supersessions.py", "--check"]),
-        ("rom-address-profiles", [*py, "patches/rom_address_profiles.py", "--check"]),
-        ("runtime-targets", [*py, "patches/runtime_targets.py", "--check"]),
-        ("dtc-projection", [*py, "tools/mapkit/dtc_projection.py", "--check"]),
-        ("definition-projections", [*py, "tools/mapkit/definition_projections.py", "--check"]),
-        ("presentation-audit", [*py, "tools/mapkit/presentation_audit.py", "--check"]),
-        ("census-homology-1me3b", [*py, "tools/census_homology.py", "--check"]),
+        ("projection-contract", [*py, "-m", "tools.check_projection_contract"]),
+        ("vendor-catalog", [*py, "-m", "tools.vendor.build_catalog", "--check"]),
+        ("extract-rom-dtc", [*py, "-m", "tools.diagnostics.extract_rom_dtc", "--check"]),
+        ("import-370z-logger", [*py, "-m", "tools.diagnostics.import_370z_logger", "--check"]),
+        ("import-ecudocs", [*py, "-m", "tools.diagnostics.import_ecudocs", "--check"]),
+        ("single-source", [*py, "-m", "tools.single_source", "--check"]),
+        ("rom-supersessions", [*py, "-m", "tools.rom_supersessions", "--check"]),
+        ("rom-address-profiles", [*py, "-m", "patches.rom_address_profiles", "--check"]),
+        ("runtime-targets", [*py, "-m", "patches.runtime_targets", "--check"]),
+        ("dtc-projection", [*py, "-m", "tools.mapkit.dtc_projection", "--check"]),
+        ("definition-projections", [*py, "-m", "tools.mapkit.definition_projections", "--check"]),
+        ("presentation-audit", [*py, "-m", "tools.mapkit.presentation_audit", "--check"]),
+        ("census-homology-1me3b", [*py, "-m", "tools.census_homology", "--check"]),
         (
             "census-homology-1ek7a",
-            [*py, "tools/census_homology.py", "--source", "1ME3B", "--target", "1EK7A", "--check"],
+            [
+                *py,
+                "-m",
+                "tools.census_homology",
+                "--source",
+                "1ME3B",
+                "--target",
+                "1EK7A",
+                "--check",
+            ],
         ),
-        ("rom-homology", [*py, "tools/romcore/src/romcore/rom_homology.py", "--check"]),
+        ("rom-homology", [*py, "-m", "romcore.rom_homology", "--check"]),
         (
             "can-telemetry-profile",
-            [*py, "patches/can_telemetry/can_telemetry_profile.py", "--check"],
+            [*py, "-m", "patches.can_telemetry.can_telemetry_profile", "--check"],
         ),
-        ("telemetry-def", [*py, "tools/logs/build_telemetry_def.py", "--check"]),
-        ("architecture", [*py, "tools/romviz/architecture.py", "check"]),
+        ("telemetry-def", [*py, "-m", "tools.logs.build_telemetry_def", "--check"]),
+        ("architecture", [*py, "-m", "tools.romviz.architecture", "check"]),
         ("node-loader", [*node, "--check", "tools/romviz/loader.js"]),
         ("node-shell", [*node, "--check", "tools/romviz/shell.js"]),
         ("node-architecture", [*node, "--check", "tools/romviz/architecture.js"]),
@@ -152,15 +161,15 @@ def build_lanes(
     # Memgraph-backed checks that acquire `.kb/lock` or read the graph sequentially.
     graph_lane = [
         ("kb-check", [*uv, "run", "kb", "check"]),
-        ("rom-defs", [*py, "tools/mapkit/build_rom_defs.py", "--check"]),
-        ("validate-map-switching", [*py, "tools/mapkit/validate_map_switching.py"]),
-        ("build-tracker", [*py, "tools/maps/build_tracker.py", "all", "--check"]),
-        ("romviz-build", [*py, "tools/romviz/build.py", "all", "--output", romviz_output]),
+        ("rom-defs", [*py, "-m", "tools.mapkit.build_rom_defs", "--check"]),
+        ("validate-map-switching", [*py, "-m", "tools.mapkit.validate_map_switching"]),
+        ("build-tracker", [*py, "-m", "tools.maps.build_tracker", "all", "--check"]),
+        ("romviz-build", [*py, "-m", "tools.romviz.build", "all", "--output", romviz_output]),
     ]
 
     # Docker container check for the GNU SH-2E payload families.
     payload_lane = [
-        ("payloads", ["tools/sh-elf-run/generate-targets.sh", "--all", "--check"]),
+        ("payloads", ["tools/sh_elf_run/generate-targets.sh", "--all", "--check"]),
     ]
 
     return CheckLanes(

@@ -6,18 +6,20 @@ import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-import verify_can_telemetry as can_verifier
-import verify_map_switching as base_verifier
-from _verify_runtime_targets_fixture import (
+from patches.core import assembly as core_assembly
+from tools.sh_elf_run import verify_can_telemetry as can_verifier
+from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run._verify_runtime_targets_fixture import (
     DUAL_BANK_MMIO_BASE,
     VerificationError,
     WarmBinding,
     _simulator_env,
 )
-from _verify_runtime_targets_warm import _require_stock_warm_trace, _stock_warm_binding
-from elf_storage_layout import ELFStorageError, require_separate_storage
-
-from patches.core import assembly as core_assembly
+from tools.sh_elf_run._verify_runtime_targets_warm import (
+    _require_stock_warm_trace,
+    _stock_warm_binding,
+)
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence

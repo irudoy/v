@@ -97,7 +97,8 @@ COPY --from=observer-build /opt/gnu-sh-trace /opt/gnu-sh-trace
 RUN sha256sum -c /tmp/stock-toolchain.sha256 \
     && /opt/gnu-sh-trace/bin/sh-elf-run --version
 ENV PATH="/opt/gnu-sh-trace/bin:${PATH}"
+ENV PYTHONPATH="/workspace:/workspace/tools/romcore/src"
 
 WORKDIR /workspace
 
-ENTRYPOINT ["python3", "tools/sh-elf-run/verify_map_switching.py"]
+ENTRYPOINT ["python3", "-m", "tools.sh_elf_run.verify_map_switching"]
