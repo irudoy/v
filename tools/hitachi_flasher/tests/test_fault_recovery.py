@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import logging
 import struct
 from typing import Any
 
@@ -268,7 +269,9 @@ def test_ecu_31_82_checksum_mismatch_detected_and_recoverable(
     assert bytes(sim.flash) == stock
 
 
-def test_preflight_safety_rejections_block_before_erase() -> None:
+def test_preflight_safety_rejections_block_before_erase(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     stock = build_synthetic_rom(rom_size=0x100000)
 
     # 1. Invalid boot header flags (0x8000 / 0x8080)
@@ -285,23 +288,25 @@ def test_preflight_safety_rejections_block_before_erase() -> None:
     with pytest.raises(FlashSafetyViolationError, match="NHU"):
         validate_write_image(bytes(no_magic), expected_size=0x100000)
 
-    # 2. Invalid dual-SUM16
+    # 3. Invalid dual-SUM16
     bad_sum = bytearray(stock)
     bad_sum[0x008500] ^= 0x01
     with pytest.raises(FlashSafetyViolationError, match="dual-SUM16"):
         validate_write_image(bytes(bad_sum), expected_size=0x100000)
 
-    # 3. Wrong ROM size
+    # 4. Wrong ROM size
     with pytest.raises(FlashSafetyViolationError, match="image size"):
         validate_write_image(stock, expected_size=0x180000)
 
-    # 4. Modified low-ROM [0x0000..0x81FF]
+    # 5. Differing immutable low-ROM [0x0000..0x6FFF] warns (never written by 34 81/82)
     mod_low = bytearray(stock)
     mod_low[0x1234] ^= 0xFF
-    with pytest.raises(FlashSafetyViolationError, match="low-ROM"):
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="hitachi_flasher"):
         validate_write_image(bytes(mod_low), expected_size=0x100000, reference_image=stock)
+    assert any("immutable low-ROM" in r.message for r in caplog.records)
 
-    # 5. cal_only rejects changes >= 0x20000
+    # 6. cal_only rejects changes >= 0x20000
     code_diff = bytearray(stock)
     code_diff[0x25000] ^= 0xFF
     recalc_dual_sum16(code_diff)
@@ -310,16 +315,25 @@ def test_preflight_safety_rejections_block_before_erase() -> None:
             bytes(code_diff), expected_size=0x100000, mode="cal_only", reference_image=stock
         )
 
-    # 6. Mismatched Feistel key32 against live ECU
-    other_key_rom = build_synthetic_rom(rom_size=0x100000, key32=0x11223344)
+    # 7. Mismatched Feistel key32 against live ECU logs advisory warning and uses live ECU key
+    other_key_rom = build_synthetic_rom(rom_size=0x100000, key32=0x11223344, seed_pattern=0x55)
     sim = HitachiEcuSimulator(stock)
     flasher = _make_flasher(sim)
-    with pytest.raises(FlashSafetyViolationError, match="Feistel key"):
-        flasher.write_rom(other_key_rom)
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="hitachi_flasher"):
+        rep = flasher.write_rom(other_key_rom)
+    assert rep.ok is True
     assert sim.in_bootloader is False
-    assert bytes(sim.flash) == stock
+    assert bytes(sim.flash[:LOW_ROM_END]) == stock[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == other_key_rom[LOW_ROM_END:]
+    assert any("0x11223344" in r.message and "0xCA908466" in r.message for r in caplog.records)
 
-    # 7. Custom extra_checksum_validator (e.g. runtime32) fails closed
+    # 8. Wrong image size against live ECU still blocks before erase
+    wrong_size_rom = build_synthetic_rom(rom_size=0x180000, key32=0x11223344)
+    with pytest.raises(FlashSafetyViolationError, match="image size"):
+        flasher.write_rom(wrong_size_rom)
+
+    # 9. Custom extra_checksum_validator (e.g. runtime32) fails closed
     def _reject_runtime32(_data: bytes) -> None:
         raise FlashSafetyViolationError("runtime32 mismatch")
 
@@ -591,7 +605,9 @@ def test_identify_once_skips_10_81_when_no_session_or_transport_disconnected() -
     assert b"\x10\x81" not in sent_b
 
 
-def test_validate_write_image_allows_reprog_flag_and_3483_log_differences_in_reference() -> None:
+def test_validate_write_image_allows_reprog_flag_and_3483_log_differences_in_reference(
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     """Restoring pre-reflash stock (0x8080=0xEE) over a reflashed ECU (0x8080=0x00) must pass."""
     stock = bytearray(build_synthetic_rom(rom_size=0x100000))
     stock[0x8000:0x8080] = b"\xff" * 0x80
@@ -603,15 +619,44 @@ def test_validate_write_image_allows_reprog_flag_and_3483_log_differences_in_ref
     )  # low-ROM sets 0x8080..0x80FF to 0x00 after first reflash
     reflashed_ref[0x7000:0x7030] = b"\x12" * 0x30  # 34 83 dealer reprog history slot
 
-    # Pre-reflash stock vs reflashed ECU reference is allowed.
-    validate_write_image(bytes(stock), reference_image=bytes(reflashed_ref), mode="full")
-    validate_write_image(bytes(stock), reference_image=bytes(reflashed_ref), mode="cal_only")
+    # Pre-reflash stock vs reflashed ECU reference is allowed without low-ROM warning.
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="hitachi_flasher"):
+        validate_write_image(bytes(stock), reference_image=bytes(reflashed_ref), mode="full")
+        validate_write_image(bytes(stock), reference_image=bytes(reflashed_ref), mode="cal_only")
+    assert not any("immutable low-ROM" in r.message for r in caplog.records)
 
-    # Mutating immutable low-ROM [0x0000..0x6FFF] is still rejected.
-    bad_low = bytearray(stock)
-    bad_low[0x1000] ^= 0xFF
-    with pytest.raises(FlashSafetyViolationError, match="immutable low-ROM"):
-        validate_write_image(bytes(bad_low), reference_image=bytes(reflashed_ref), mode="full")
+    # Differing immutable low-ROM [0x0000..0x6FFF] emits an advisory warning without blocking.
+    diff_low = bytearray(stock)
+    diff_low[0x1000] ^= 0xFF
+    caplog.clear()
+    with caplog.at_level(logging.WARNING, logger="hitachi_flasher"):
+        validate_write_image(bytes(diff_low), reference_image=bytes(reflashed_ref), mode="full")
+    assert any("immutable low-ROM" in r.message for r in caplog.records)
+
+
+def test_power_loss_mid_cross_flash_recovers_with_original_ecu_backup() -> None:
+    """Power loss mid-cross-flash (K_SRC != K_TGT) leaves ECU recoverable via SRC backup."""
+    src = build_synthetic_rom(rom_size=0x100000, key32=0xCA908466, seed_pattern=0x11)
+    tgt = build_synthetic_rom(rom_size=0x100000, key32=0x11223344, seed_pattern=0x77)
+    sim = HitachiEcuSimulator(src, faults=FaultScript(power_loss_at_write_address=0x080000))
+    flasher = _make_flasher(sim)
+
+    with pytest.raises(FlashWriteInterruptedError) as exc_info:
+        flasher.write_rom(tgt, reference_image=src)
+    assert exc_info.value.phase == "write"
+    assert exc_info.value.last_address == 0x080000
+
+    sim.reconnect_bus(power_cycle=True)
+    assert sim.in_bootloader is True
+    with pytest.raises(FlashSafetyViolationError, match="recover_ecu"):
+        flasher.write_rom(tgt)
+
+    # Pre-write SRC backup carries the ECU's live K_SRC low-ROM key -> recovers cleanly!
+    rec = flasher.recover_ecu(src)
+    assert rec.ok is True
+    assert sim.in_bootloader is False
+    assert bytes(sim.flash) == src
 
 
 def test_battery_voltage_monitoring_preflight_read_and_write_tracking() -> None:

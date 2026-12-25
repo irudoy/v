@@ -135,6 +135,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         self._clock = clock
         self._sleep = sleep
         self._last_read: tuple[weakref.ReferenceType[Any], bytes] | None = None
+        self._primed_baseline: tuple[weakref.ReferenceType[Any], bytes] | None = None
         self._active_flasher: Any = None
         self._last_battery_voltage: float | None = None
         self._last_raw_identity: Any = None
@@ -374,6 +375,28 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             )
         return None
 
+    def _set_last_read(self, connection: object, data: bytes | None) -> None:
+        if data is None:
+            self._last_read = None
+            return
+        try:
+            self._last_read = (weakref.ref(connection), bytes(data))
+        except TypeError:
+            self._last_read = None
+
+    @staticmethod
+    def _matching_cached(
+        slot: tuple[weakref.ReferenceType[Any], bytes] | None,
+        connection: object,
+        image_len: int,
+    ) -> bytes | None:
+        if slot is None:
+            return None
+        conn_ref, data = slot
+        if conn_ref() is connection and len(data) == image_len:
+            return data
+        return None
+
     def read_rom(
         self,
         connection: object,
@@ -382,25 +405,59 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
     ) -> bytes:
         with self._open_flasher(connection) as (flasher, _hf):
             data = bytes(flasher.read_rom(on_progress=self._wrap_progress(on_progress)))
-        try:
-            self._last_read = (weakref.ref(connection), data)
-        except TypeError:
-            self._last_read = None
+        self._set_last_read(connection, data)
+        self._primed_baseline = None
         return data
 
     def _matching_reference(self, connection: object, image_len: int) -> bytes | None:
-        if self._last_read is None:
-            return None
-        conn_ref, data = self._last_read
-        if conn_ref() is connection and len(data) == image_len:
-            return data
-        return None
+        return self._matching_cached(self._last_read, connection, image_len)
+
+    def _matching_primed_baseline(self, connection: object, image_len: int) -> bytes | None:
+        return self._matching_cached(self._primed_baseline, connection, image_len)
 
     def prime_reference(self, connection: object, reference_image: bytes | bytearray) -> None:
         try:
-            self._last_read = (weakref.ref(connection), bytes(reference_image))
+            self._primed_baseline = (weakref.ref(connection), bytes(reference_image))
         except TypeError:
-            self._last_read = None
+            self._primed_baseline = None
+
+    @staticmethod
+    def _extract_live_key32(rep: object, flasher: object) -> int | None:
+        post_ident = getattr(rep, "post_reset_identity", None)
+        if post_ident is not None:
+            key32 = getattr(post_ident, "key32_5fe0", None)
+            if isinstance(key32, int):
+                return key32
+        last_ident = getattr(flasher, "last_identity", None)
+        if last_ident is not None:
+            key32 = getattr(last_ident, "key32_5fe0", None)
+            if isinstance(key32, int):
+                return key32
+        return None
+
+    @staticmethod
+    def _effective_post_write_reference(
+        image: bytes,
+        *,
+        ref: bytes | None,
+        live_key32: int | None,
+        hf_mod: ModuleType,
+        wrote_full: bool,
+    ) -> bytes | None:
+        if len(image) <= HITACHI_CAL_START:
+            return None
+        extract_fn = hf_mod.extract_rom_security_params
+        img_key32 = extract_fn(image)[0]
+        if ref is not None and len(ref) == len(image):
+            ref_key32 = extract_fn(ref)[0]
+            if live_key32 is None or ref_key32 == live_key32:
+                return ref[:HITACHI_CAL_START] + image[HITACHI_CAL_START:]
+            return None
+        if not wrote_full:
+            return None
+        if live_key32 is not None and live_key32 != img_key32:
+            return None
+        return image
 
     def verify_rom(
         self,
@@ -462,19 +519,28 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 detail="Hitachi CAN write rejected: confirmed=True required.",
                 ecu_modified=False,
             )
-        ref = self._matching_reference(connection, len(image))
-        wrote_ok = False
+        verified_read = self._matching_reference(connection, len(image))
+        primed_ref = self._matching_primed_baseline(connection, len(image))
+        eff_baseline = baseline_image if baseline_image is not None else primed_ref
+        next_ref: bytes | None = None
         try:
-            with self._open_flasher(connection) as (flasher, _hf):
+            with self._open_flasher(connection) as (flasher, hf_mod):
                 rep = flasher.write_rom(
                     image,
-                    reference_image=ref,
+                    reference_image=verified_read,
                     auto_cal_only=bool(auto_cal_only),
-                    baseline_image=baseline_image,
+                    baseline_image=eff_baseline,
                     rom_checksum_layout=rom_checksum_layout,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
-            wrote_ok = bool(rep.ok)
+                if rep.ok:
+                    next_ref = self._effective_post_write_reference(
+                        bytes(image),
+                        ref=verified_read,
+                        live_key32=self._extract_live_key32(rep, flasher),
+                        hf_mod=hf_mod,
+                        wrote_full=rep.mode != "cal_only",
+                    )
             return FlashResult(
                 ok=rep.ok,
                 bytes_transferred=rep.bytes_written,
@@ -485,10 +551,8 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         except Exception as exc:  # noqa: BLE001
             return _flash_error_result(exc)
         finally:
-            if wrote_ok:
-                self.prime_reference(connection, image)
-            else:
-                self._last_read = None
+            self._primed_baseline = None
+            self._set_last_read(connection, next_ref)
 
     def _validate_write_blocks(
         self,
@@ -552,26 +616,42 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         block_set, early = self._validate_write_blocks(image, blocks, confirmed=confirmed)
         if early is not None:
             return early
-        ref = self._matching_reference(connection, len(image))
+        verified_read = self._matching_reference(connection, len(image))
+        primed_ref = self._matching_primed_baseline(connection, len(image))
         cal_blocks = (
             _AUTO_CAL_BLOCK_INDICES if self._mcu_mode() == "AUTO" else _EXPLICIT_CAL_BLOCK_INDICES
         )
-        wrote_ok = False
+        next_ref: bytes | None = None
         try:
-            with self._open_flasher(connection) as (flasher, _hf):
-                if block_set <= cal_blocks and ref is not None:
+            with self._open_flasher(connection) as (flasher, hf_mod):
+                if block_set <= cal_blocks and verified_read is not None:
                     rep = flasher.write_calibrations(
                         image,
-                        reference_image=ref,
+                        reference_image=verified_read,
+                        on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
+                    )
+                elif block_set <= cal_blocks and primed_ref is not None:
+                    rep = flasher.write_rom(
+                        image,
+                        reference_image=None,
+                        auto_cal_only=True,
+                        baseline_image=primed_ref,
                         on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                     )
                 else:
                     rep = flasher.write_rom(
                         image,
-                        reference_image=ref,
+                        reference_image=verified_read,
                         on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                     )
-            wrote_ok = bool(rep.ok)
+                if rep.ok:
+                    next_ref = self._effective_post_write_reference(
+                        bytes(image),
+                        ref=verified_read,
+                        live_key32=self._extract_live_key32(rep, flasher),
+                        hf_mod=hf_mod,
+                        wrote_full=rep.mode != "cal_only",
+                    )
             return FlashResult(
                 ok=rep.ok,
                 bytes_transferred=rep.bytes_written,
@@ -582,10 +662,8 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         except Exception as exc:  # noqa: BLE001
             return _flash_error_result(exc)
         finally:
-            if wrote_ok:
-                self.prime_reference(connection, image)
-            else:
-                self._last_read = None
+            self._primed_baseline = None
+            self._set_last_read(connection, next_ref)
 
     def recover_ecu(
         self,
@@ -601,14 +679,21 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 detail="Hitachi CAN recovery rejected: confirmed=True required.",
                 ecu_modified=False,
             )
-        wrote_ok = False
+        next_ref: bytes | None = None
         try:
-            with self._open_flasher(connection) as (flasher, _hf):
+            with self._open_flasher(connection) as (flasher, hf_mod):
                 rep = flasher.recover_ecu(
                     backup_image,
                     on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                 )
-            wrote_ok = bool(rep.ok)
+                if rep.ok:
+                    next_ref = self._effective_post_write_reference(
+                        bytes(backup_image),
+                        ref=None,
+                        live_key32=self._extract_live_key32(rep, flasher),
+                        hf_mod=hf_mod,
+                        wrote_full=True,
+                    )
             return FlashResult(
                 ok=rep.ok,
                 bytes_transferred=rep.bytes_written,
@@ -619,10 +704,8 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
         except Exception as exc:  # noqa: BLE001
             return _flash_error_result(exc)
         finally:
-            if wrote_ok:
-                self.prime_reference(connection, backup_image)
-            else:
-                self._last_read = None
+            self._primed_baseline = None
+            self._set_last_read(connection, next_ref)
 
 
 __all__ = [

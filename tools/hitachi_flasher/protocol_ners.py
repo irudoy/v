@@ -72,6 +72,7 @@ class _NersProgramOptions:
     allow_engine_running: bool = False
     engine_checked: bool = False
     ident: EcuIdentity | None = None
+    cal_only_live_verified: bool = False
 
 
 @dataclass(frozen=True)
@@ -114,6 +115,8 @@ class _HitachiNersMixin:
         ) -> bytes: ...
 
         def _enter_session(self, session: int, *, quiet: bool = False) -> None: ...
+
+        def _verify_live_cal_only_match(self, raw: bytes) -> None: ...
 
         def _unlock_security(
             self, *, seed_sub: int, key_sub: int, a_val: int, c_val: int
@@ -586,10 +589,16 @@ class _HitachiNersMixin:
             v_start = self._record_voltage(self._read_external_voltage(), "preflight")
         self._check_battery_voltage_for_write(v_start)
 
+        if mode == "cal_only" and not options.cal_only_live_verified:
+            self._verify_live_cal_only_match(raw)
+
         if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
-            raise FlashSafetyViolationError(
-                f"target image Feistel key 0x{img_key32:08X} does not match ECU low-ROM key "
-                f"0x{ident.key32_5fe0:08X}; refusing to flash mismatched low-ROM image"
+            log.warning(
+                "Target image Feistel key 0x%08X differs from live ECU low-ROM key 0x%08X; "
+                "low-ROM [0x0000..0x81FF] is immutable, encrypting %s blocks with live ECU key",
+                img_key32,
+                ident.key32_5fe0,
+                "34 81" if mode == "cal_only" else "34 82",
             )
         key32 = ident.key32_5fe0 if ident.key32_5fe0 is not None else img_key32
         a_val = ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else img_a

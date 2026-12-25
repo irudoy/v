@@ -568,3 +568,245 @@ def test_hitachi_and_tcm_provider_last_ecu_identity_non_intrusive(
     tcm_id = tcm.identify_ecu(types.SimpleNamespace())
     assert tcm_id.rom_id == "AT_IK2_SC005"
     assert tcm.last_ecu_identity is tcm_id
+
+
+def test_hitachi_provider_cross_flash_live_key_reference_and_post_cross_flash_blocks() -> None:
+    """Verify cross-flash, post-cross-flash write_blocks, and reference caching safety."""
+    src = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0xCA908466,
+            a_6f2e=0x1234,
+            c_ners=0x5678,
+            part_tag=b"1JK08A00000",
+            seed_pattern=0x11,
+        )
+    )
+    src[0x8204:0x820F] = b"1JK08A00000"
+    src[0x820F:0x821A] = b"1JK08A00000"
+    recalc_dual_sum16(src)
+    src_bytes = bytes(src)
+
+    tgt = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0x11223344,
+            a_6f2e=0xAAAA,
+            c_ners=0xBBBB,
+            part_tag=b"1JK78C00000",
+            seed_pattern=0x77,
+        )
+    )
+    tgt[0x8204:0x820F] = b"1JK78C00000"
+    tgt[0x820F:0x821A] = b"1JK78C00000"
+    recalc_dual_sum16(tgt)
+    tgt_bytes = bytes(tgt)
+
+    sim = HitachiEcuSimulator(src_bytes, part_number=b"1JK08A00000")
+    t = [0.0]
+
+    def _clk() -> float:
+        t[0] += 0.001
+        return t[0]
+
+    tp = IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None)
+    provider = HitachiCanFlashProvider(
+        HitachiCanPluginConfig(
+            mcu="SH7058",
+            flasher=HitachiFlasherConfig(
+                fast_read_ram_kernel=False,
+                erase_poll_interval_s=0.0,
+                verify_poll_interval_s=0.0,
+                post_reset_delay_s=0.0,
+            ),
+        ),
+        clock=_clk,
+        sleep=lambda _s: None,
+    )
+
+    # 1. Read SRC backup (primes _last_read = SRC), then cross-flash SRC -> TGT.
+    assert provider.read_rom(tp) == src_bytes
+    cf_res = provider.write_rom(tp, tgt_bytes, confirmed=True)
+    assert cf_res.ok is True, cf_res.detail
+    assert cf_res.bytes_transferred == len(tgt_bytes) - LOW_ROM_END
+    assert bytes(sim.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == tgt_bytes[LOW_ROM_END:]
+
+    # Cached reference preserves live ECU low-ROM prefix SRC[:0x8200] + TGT[0x8200:].
+    cached_ref = provider._matching_reference(tp, len(tgt_bytes))
+    assert cached_ref == src_bytes[:LOW_ROM_END] + tgt_bytes[LOW_ROM_END:]
+
+    # verify_rom succeeds against TGT despite differing immutable low-ROM.
+    sim.part_number = b"1JK78C00000"
+    ver_res = provider.verify_rom(tp, tgt_bytes)
+    assert ver_res.ok is True, ver_res.detail
+    assert "immutable low-ROM" in ver_res.detail
+
+    # 2. Subsequent calibration edit on TGT file via write_blocks([8]) uses fast 34 81 with K_SRC.
+    tgt_tuned = bytearray(tgt_bytes)
+    tgt_tuned[0x8500] ^= 0x3C
+    recalc_dual_sum16(tgt_tuned)
+    tgt_tuned_bytes = bytes(tgt_tuned)
+
+    cal_res = provider.write_blocks(tp, tgt_tuned_bytes, [8], confirmed=True)
+    assert cal_res.ok is True, cal_res.detail
+    assert cal_res.bytes_transferred == CAL_END - CAL_START
+    assert bytes(sim.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim.flash[LOW_ROM_END:]) == tgt_tuned_bytes[LOW_ROM_END:]
+    assert provider._matching_reference(tp, len(tgt_tuned_bytes)) == (
+        src_bytes[:LOW_ROM_END] + tgt_tuned_bytes[LOW_ROM_END:]
+    )
+
+    # 3. Protected low-ROM block rejection remains fail-closed.
+    for bad_blocks in ([0], [7], [0, 8]):
+        rej = provider.write_blocks(tp, tgt_tuned_bytes, bad_blocks, confirmed=True)
+        assert rej.ok is False
+        assert rej.ecu_modified is False
+        assert "overlap protected low-ROM" in rej.detail
+
+    # 4. Cross-flash without prior read_rom clears _last_read (never caches mismatched TGT prefix).
+    provider._last_read = None
+    no_ref_res = provider.write_rom(tp, tgt_bytes, confirmed=True)
+    assert no_ref_res.ok is True, no_ref_res.detail
+    assert provider._matching_reference(tp, len(tgt_bytes)) is None
+
+    # 5. Externally primed TGT reference (K_TGT != live K_SRC) works for write_blocks([8])
+    #    and clears the mismatched reference afterwards instead of keeping K_TGT cached.
+    provider.prime_reference(tp, tgt_bytes)
+    primed_res = provider.write_blocks(tp, tgt_tuned_bytes, [8], confirmed=True)
+    assert primed_res.ok is True, primed_res.detail
+    assert primed_res.bytes_transferred == CAL_END - CAL_START
+    assert provider._matching_reference(tp, len(tgt_tuned_bytes)) is None
+
+    # 6. Hard safety guards remain unchanged: size mismatch & low battery voltage fail closed.
+    wrong_size = build_synthetic_rom(rom_size=0x180000, key32=0x11223344)
+    size_res = provider.write_rom(tp, wrong_size, confirmed=True)
+    assert size_res.ok is False
+    assert size_res.ecu_modified is False
+    assert "image size" in size_res.detail
+
+    sim.battery_voltage_v = 10.2
+    vbat_res = provider.write_rom(tp, tgt_bytes, confirmed=True)
+    assert vbat_res.ok is False
+    assert vbat_res.ecu_modified is False
+    assert "battery voltage" in vbat_res.detail
+
+
+def test_hitachi_provider_primed_baseline_runs_live_probe_and_fails_closed() -> None:
+    """prime_reference() stays separate from _last_read and probes live ECU before 34 81."""
+    src = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0xCA908466,
+            part_tag=b"1JK08A00000",
+            seed_pattern=0x11,
+        )
+    )
+    src[0x8204:0x820F] = b"1JK08A00000"
+    src[0x820F:0x821A] = b"1JK08A00000"
+    recalc_dual_sum16(src)
+    src_bytes = bytes(src)
+
+    tgt = bytearray(
+        build_synthetic_rom(
+            rom_size=0x100000,
+            key32=0xF8F6B875,
+            part_tag=b"1JK78C00000",
+            seed_pattern=0x77,
+        )
+    )
+    tgt[0x8204:0x820F] = b"1JK78C00000"
+    tgt[0x820F:0x821A] = b"1JK78C00000"
+    recalc_dual_sum16(tgt)
+    tgt_bytes = bytes(tgt)
+
+    tgt_cal = bytearray(tgt_bytes)
+    tgt_cal[0x8500] ^= 0x3C
+    recalc_dual_sum16(tgt_cal)
+    tgt_cal_bytes = bytes(tgt_cal)
+
+    def _make_provider_and_tp(
+        ecu_flash: bytes, part_number: bytes
+    ) -> tuple[HitachiEcuSimulator, IsoTpTransport, HitachiCanFlashProvider]:
+        sim = HitachiEcuSimulator(ecu_flash, part_number=part_number)
+        t = [0.0]
+
+        def _clk() -> float:
+            t[0] += 0.001
+            return t[0]
+
+        tp = IsoTpTransport(sim, clock=_clk, sleep=lambda _s: None)
+        prov = HitachiCanFlashProvider(
+            HitachiCanPluginConfig(
+                mcu="SH7058",
+                flasher=HitachiFlasherConfig(
+                    fast_read_ram_kernel=False,
+                    erase_poll_interval_s=0.0,
+                    verify_poll_interval_s=0.0,
+                    post_reset_delay_s=0.0,
+                ),
+            ),
+            clock=_clk,
+            sleep=lambda _s: None,
+        )
+        return sim, tp, prov
+
+    # 1. Primed baseline does NOT populate _last_read and is not promoted after 34 81 Cal-Only,
+    #    even when target key32 matches live ECU key32.
+    sim_match, tp_match, prov_match = _make_provider_and_tp(tgt_bytes, b"1JK78C00000")
+    prov_match.prime_reference(tp_match, tgt_bytes)
+    assert prov_match._matching_reference(tp_match, len(tgt_bytes)) is None
+    assert prov_match._matching_primed_baseline(tp_match, len(tgt_bytes)) == tgt_bytes
+
+    cal_res = prov_match.write_blocks(tp_match, tgt_cal_bytes, [8], confirmed=True)
+    assert cal_res.ok is True, cal_res.detail
+    assert cal_res.bytes_transferred == CAL_END - CAL_START
+    assert bytes(sim_match.flash) == tgt_cal_bytes
+    assert prov_match._matching_reference(tp_match, len(tgt_cal_bytes)) is None
+    assert prov_match._matching_primed_baseline(tp_match, len(tgt_cal_bytes)) is None
+
+    # 2. Scenario A: ECU runs cross-flashed JK78C (K_SRC) with an MSCF patch at canonical 0xD6800
+    #    (even with an intentional SUM16_B collision against stock JK78C!), while caller primes
+    #    stock JK78C baseline -> probe_cal_only_eligible() catches MSCF and escalates to 34 82.
+    ecu_patched = bytearray(src_bytes[:LOW_ROM_END] + tgt_bytes[LOW_ROM_END:])
+    ecu_patched[0xD6800:0xD6804] = b"MSCF"
+    ecu_patched[0xD681C:0xD6820] = bytes.fromhex("a55a5aa5")
+    recalc_dual_sum16(ecu_patched)
+    tgt_sum16_b = struct.unpack_from(">H", tgt_bytes, CAL_END)[0]
+    cur_sum16_b = struct.unpack_from(">H", ecu_patched, CAL_END)[0]
+    diff_u16 = (tgt_sum16_b - cur_sum16_b) & 0xFFFF
+    orig_word = struct.unpack_from(">H", ecu_patched, 0x40000)[0]
+    struct.pack_into(">H", ecu_patched, 0x40000, (orig_word + diff_u16) & 0xFFFF)
+    recalc_dual_sum16(ecu_patched)
+    assert ecu_patched[CAL_END : CAL_END + 2] == tgt_bytes[CAL_END : CAL_END + 2]
+
+    sim_a, tp_a, prov_a = _make_provider_and_tp(bytes(ecu_patched), b"1JK78C00000")
+    prov_a.prime_reference(tp_a, tgt_bytes)
+    res_a = prov_a.write_blocks(tp_a, tgt_cal_bytes, [8], confirmed=True)
+    assert res_a.ok is True, res_a.detail
+    assert res_a.bytes_transferred == len(tgt_cal_bytes) - LOW_ROM_END
+    assert bytes(sim_a.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim_a.flash[LOW_ROM_END:]) == tgt_cal_bytes[LOW_ROM_END:]
+    assert sim_a.in_bootloader is False
+    assert prov_a._matching_reference(tp_a, len(tgt_cal_bytes)) is None
+
+    # 3. Scenario B: ECU runs JK08A (K_SRC) while caller primes stock JK78C baseline and calls
+    #    write_blocks([8]) -> live probe catches ROM ID/code mismatch and escalates to 34 82.
+    sim_b, tp_b, prov_b = _make_provider_and_tp(src_bytes, b"1JK08A00000")
+    prov_b.prime_reference(tp_b, tgt_bytes)
+    res_b = prov_b.write_blocks(tp_b, tgt_cal_bytes, [8], confirmed=True)
+    assert res_b.ok is True, res_b.detail
+    assert res_b.bytes_transferred == len(tgt_cal_bytes) - LOW_ROM_END
+    assert bytes(sim_b.flash[:LOW_ROM_END]) == src_bytes[:LOW_ROM_END]
+    assert bytes(sim_b.flash[LOW_ROM_END:]) == tgt_cal_bytes[LOW_ROM_END:]
+    assert sim_b.in_bootloader is False
+
+    # 4. write_rom(auto_cal_only=True) uses _primed_baseline as baseline_image when omitted.
+    sim_w, tp_w, prov_w = _make_provider_and_tp(tgt_bytes, b"1JK78C00000")
+    prov_w.prime_reference(tp_w, tgt_bytes)
+    res_w = prov_w.write_rom(tp_w, tgt_cal_bytes, confirmed=True, auto_cal_only=True)
+    assert res_w.ok is True, res_w.detail
+    assert res_w.bytes_transferred == CAL_END - CAL_START
+    assert bytes(sim_w.flash) == tgt_cal_bytes
+    assert prov_w._matching_reference(tp_w, len(tgt_cal_bytes)) is None
+    assert prov_w._matching_primed_baseline(tp_w, len(tgt_cal_bytes)) is None

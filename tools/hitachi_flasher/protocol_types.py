@@ -328,10 +328,9 @@ def _validate_reference_image(
     if len(ref) < LOW_ROM_END:
         raise FlashSafetyViolationError("reference image shorter than low-ROM boundary 0x8200")
     if raw[:LOW_ROM_IMMUTABLE_END] != ref[:LOW_ROM_IMMUTABLE_END]:
-        raise FlashSafetyViolationError(
-            "target image differs from ECU/reference immutable low-ROM [0x0000..0x6FFF]; "
-            "low-ROM is never erased by 34 81/82 and mismatch indicates wrong ROM family "
-            "or corrupted header"
+        log.warning(
+            "Target image differs from ECU/reference immutable low-ROM [0x0000..0x6FFF]; "
+            "low-ROM is never erased or written by 34 81/82 and will remain unchanged on the ECU"
         )
     if mode != "cal_only":
         return
