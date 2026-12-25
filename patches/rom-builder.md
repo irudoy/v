@@ -7,24 +7,11 @@ registered checksum fields, verifies the final closed write set, and creates one
 digest sidecars and a machine-readable manifest. Calibration of an existing
 image moves to a fresh build through the [calibration transfer](#calibration-transfer).
 
-The registered `sh7058_7mfkavn86` exact-code series contains JK00A, JK03A,
-JK03B, and JK08A. JK08A is its canonical address and executable-code profile.
-The registered `sh7058_8mfk` near-code series contains JK00C and JK00D. It uses
-exact target address profiles and independently assembled target payloads.
-The registered `sh7059_1nd` exact-code series contains 1ND0A and 1ND3B. It uses
-a shared SH7059 address profile, independently assembled target payloads, Map
-Switching, and custom CAN telemetry.
-The registered `sh7059_1me3b` series contains 1ME3B. It uses its own SH7059
-address profile, independently assembled target payloads, Map Switching, and
-custom CAN telemetry.
-The registered `sh7059_1ek7a` series contains 1EK7A. It uses an independent
-SH7059 address profile and target payloads for Map Switching and custom CAN
-telemetry. It retains the exact stock prefix below `0x8200`. The manifest's
-`audit.retained_checksums` records the stored and calculated vector values.
-The registered `sh7058_jk78c` series contains JK78C. It uses an independent
-SH7058 address profile, independently assembled target payloads, Map Switching,
-and custom CAN telemetry.
-Every member retains its own stock identity, calibration, and checksum layout.
+Registered builder series, ROM membership, and active vs planned runtimes live
+in `../rom-images/support-matrix.md#feature-targets`, `features.toml`, and
+`rom-address-profiles.toml`. Every member retains its own stock identity,
+calibration, and checksum layout (`1EK7A` also preserves the exact stock prefix
+below `0x8200`, recorded in `audit.retained_checksums`).
 
 The `apply_*.py` scripts are isolated diagnostic stages for one runtime each.
 They are not the production image workflow, and the composition and assembly
@@ -102,24 +89,26 @@ An existing complete image upgrades in one invocation of the same builder:
 make rom-build INPUT=tmp/in-car-profile7.bin OUTPUT=tmp/current-runtime.bin \
   UPGRADE=1 PROFILE=tmp/launch-profile.toml
 make rom-build INPUT=tmp/in-car-profile7.bin OUTPUT=tmp/current-runtime.bin \
-  UPGRADE=1 DISABLE_ROLLING_LAUNCH=1
+  UPGRADE=1 DISABLE_LAUNCH_CONTROL=1
 ```
 
 `UPGRADE=1` selects `--upgrade`. The builder validates the source through the
 calibration extractor, builds the current runtime from the registered stock
 image, and applies every calibration element through the calibration writer.
-The Rolling Launch settings of the output come from one of three sources:
+The Launch Control settings of the output come from one of three sources:
 
 - without `PROFILE`, the extracted settings of a current record, which the
   output must match;
-- `PROFILE` (`--profile`), whose Rolling Launch settings replace those of the
-  source; the profile scope must include the source ROM;
+- `PROFILE` (`--profile`), whose Launch Control settings replace those of the
+  source (and whose optional `[map_switching]`, `[rotational_idle]`, or
+  `[live_tuning]` sections override the extracted ones when present); the
+  profile scope must include the source ROM;
 - `DISABLE_LAUNCH_CONTROL=1` (`--disable-launch-control`), the built-in
-  `observe` profile with every map disabled; it requires `UPGRADE=1` and no
+  disabled profile with every map disabled; it requires `UPGRADE=1` and no
   `PROFILE`.
 
-A registered historical Rolling Launch endpoint has no profile schema 4 form,
-so its upgrade requires `PROFILE` or `DISABLE_ROLLING_LAUNCH=1`. The CAN
+A registered historical Rolling Launch endpoint has no profile schema 5 form,
+so its upgrade requires `PROFILE` or `DISABLE_LAUNCH_CONTROL=1`. The CAN
 telemetry settings always come from the source and must match; the command
 uses no `REPLACE_SETTINGS` bypass. Its manifest records source runtime
 identities, the settings match or replacement, the fresh runtime stage, and
@@ -146,25 +135,36 @@ The common handler performs these operations in one invocation:
    the selected layout in `checksum-layouts.toml`.
 2. Validate either the exact-family ownership ledger or the SHA-bound relocated
    address profile, erased allocation, capabilities, and target payload registry.
-3. Apply the current Map Switching composition from the canonical payload
-   manifest or the selected target section of
-   `runtime-target-payloads.toml`. Each Map 2 through Map 5 slot starts as a
-   copy of the stock Map 1 values.
-4. Apply the current Rolling Launch composition from the applicable payload
-   registry and selected local profile when the target supports it. The
-   `sh7058_7mfkavn86` family has the Rolling Launch stage; the relocated
+3. Apply the current Map Switching composition (including cruise-free selector
+   and optional EEPROM persistence) from the canonical payload manifest or the
+   selected target section of `runtime-target-payloads.toml`. Each Map 2
+   through Map 5 slot starts as a copy of the stock Map 1 values.
+4. Apply the current Launch Control (`LCCF v1`) composition from the applicable
+   payload registry and selected local profile when the target supports it. The
+   `sh7058_7mfkavn86` family has the Launch Control stage; the relocated
    families have none.
-5. Apply the current CAN telemetry composition from the applicable payload
-   registry. The built-in profile installs the runtime in fail-closed
-   disabled-at-startup mode. The control receiver is physical mailbox 22 on
-   1ME3B and physical mailbox 31 on the other targets; telemetry transmits
-   through stock-inactive mailbox 26. `can-telemetry.md` defines the preserved
-   stock reception and the primary/recovery initialization boundaries.
-6. Recalculate the selected layout's checksum domains in their declared
+5. Apply the current CAN Telemetry v3 composition when the target enables
+   `can_telemetry`. CAN Telemetry v3 is active on `sh7058_7mfkavn86` (installed
+   in fail-closed disabled-at-startup mode by default, using mailbox 26 for
+   transmit and mailbox 31 for polled CRC-16 control) and `planned` on the
+   relocated targets (`capabilities.can_telemetry = false`). `can-telemetry.md`
+   defines the preserved stock reception and the primary/recovery
+   initialization boundaries.
+6. Apply the current Rotational Idle (`RICF v2`) composition when the target
+   supports it (`sh7058_7mfkavn86`, layered above CAN Telemetry v3).
+   `rotational-idle.md` defines its per-map idle regulation, safety gates, and
+   ignition/airflow control loop.
+7. Apply the current Live Tuning (`LTCF v1`) composition when the target
+   supports it: layered on top of Rotational Idle / CAN Telemetry v3 on
+   `sh7058_7mfkavn86`, and standalone on top of Map Switching on `1ME3B`
+   (owning dedicated HCAN1 mailboxes `MB22` RX `0x6FF` / `MB26` TX `0x6FE`).
+   `live-tuning.md` defines the RAM pool, redirect contract, and lockstep
+   wire protocol.
+8. Recalculate the selected layout's checksum domains in their declared
    dependency order, then verify every stored value again. The SH7058 layout
    uses self-test B, self-test A, SUM16 A, and SUM16 B; the SH7059 layouts use
    their declared SUM16 fields and runtime XOR/SUM domains.
-7. Require every final difference from the input to be inside the union of the
+9. Require every final difference from the input to be inside the union of the
    enabled component write sets and the checksum fields.
 
 Calibration edits, including Map 1 through Map 5 tables, the Developer
@@ -232,7 +232,7 @@ from a fresh stock build: the stock bytes for the window and the Map 1 bytes
 for each Map 2 through Map 5 slot. No run crosses a range boundary. Its
 `[settings]` table binds configuration settings by SHA-256; it is a check,
 not a second source. CAN telemetry uses the configuration record bytes. The
-Rolling Launch binding is the SHA-256 of the current schema 6 record, which
+Launch Control binding is the SHA-256 of the current `LCCF` v1 record, which
 holds only logical settings. The derived efficiency table lies outside the
 record, so the binding holds when a calibrated F table changes it; the F bytes
 travel as calibration elements.
@@ -241,10 +241,10 @@ its enabled state, CAN ID, and divisor transfer through the current profile
 format. The
 extracted profile carries the settings in the strict profile format below and
 is read back through the profile loader before it is written. A source without
-Rolling Launch settings yields the calibration file only. Every registered
-historical Rolling Launch record, configuration schemas 1 through 5, has no
-profile schema 4 form: it is reported with its fields, and the command then
-writes the calibration file only and exits with status 3.
+Launch Control settings yields the calibration file only. Every registered
+historical Rolling Launch record has no profile schema 5 form: it is reported
+with its fields, and the command then writes the calibration file only and
+exits with status 3.
 
 `apply_calibration.py` accepts only an image that a rebuild of the registered
 stock image with the settings of its own configuration records reproduces byte
@@ -297,9 +297,10 @@ commit and CI qualification remain those of `make preflash`.
 builder reproduces it byte for byte in memory from the registered stock image.
 An image without a runtime must equal the stock image with its calibration
 elements and recalculated checksums. An image with the current runtime must
-equal a build with the Launch Control, CAN telemetry, Map Switching, and
-Rotational Idle settings of its own configuration records, followed by the
-application of its calibration elements. A registered historical runtime endpoint
+equal a build with the Launch Control, CAN telemetry, Map Switching,
+Rotational Idle, and Live Tuning settings of its own configuration records,
+followed by the application of its calibration elements. A registered
+historical runtime endpoint
 and settings that the profile schema cannot express are refused. The Launch
 Control efficiency table must equal the table derived from F of the image; a
 stale table is refused with the refresh command of the editor section below. A
@@ -307,7 +308,10 @@ record that enables a map while the target layout declares no hold actuator is
 refused.
 
 By default, `preflash.py` checks that tracked firmware paths (`patches/`,
-`tools/sh_elf_run/`, `rom-images/`) have no uncommitted edits and that a green
+`defs/telemetry/`, `defs/rom-supersessions.toml`,
+`defs/registries/vq37-native-fuel-cut.toml`, `tools/romcore/`,
+`tools/protocols/`, `tools/rom_supersessions.py`, `tools/sh_elf_run/`,
+`rom-images/`) have no uncommitted edits and that a green
 CI `Verify` run covers the latest firmware commit (unrelated edits in dashboard,
 KB, or mapkit tools do not block qualification, and local gates are not
 re-executed unless `--local-gates` is passed). Pass `--image-only` for the
@@ -337,8 +341,10 @@ the exhaust family adds a second adapter and four map copies at the beginning
 of the former telemetry future reserve. The target limiter copies the
 two-byte-aligned stock throttle container with `MOV.W`; using the canonical
 `MOV.L` loop would fault on SH-2E.
-Telemetry uses stock-inactive mailbox 26 and a completion ISR that handles that
-mailbox before tail-chaining to the complete stock ISR. Its final `JMP` delay
+The planned telemetry design for 8MFK uses stock-inactive mailbox 26 and a
+completion ISR that handles that mailbox before tail-chaining to the complete
+stock ISR (currently `capabilities.can_telemetry = false` until `7mfk` v3 road
+qualification completes). Its final `JMP` delay
 slot restores `r0`, preserving the interrupted register file at the stock ISR
 boundary. JK00C and JK00D telemetry binds the ECU-RAM fields to target source
 symbols, whose meanings hold the producer correspondence of each binding, for
@@ -353,21 +359,27 @@ banks. Its limiter atomically publishes two native fuel-cut caps, independent
 eight-point activation and release curves, and the selected throttle scalar.
 Exact pointer redirects feed those RAM shadows to the stock 190-byte hysteresis
 state machine.
-Telemetry uses mailbox 26 and a register-preserving completion wrapper that
-tail-chains to the complete stock ISR.
+Its planned telemetry design uses mailbox 26 and a register-preserving
+completion wrapper that tail-chains to the complete stock ISR
+(`capabilities.can_telemetry = false` in active builds).
 
 The 1ME3B runtime uses a uniform ROM relocation of `0x69000` and a RAM
 relocation of `-0x5100`, with explicit nonuniform SH7059 stock hooks and
 application-RAM sources. The audited erased ROM envelope is
-`0x00139DC4..0x0013FF00`, of which the runtime claims
-`0x0013B108..0x0013F000`; the audited RAM allocation is
-`0xFFFF0C00..0xFFFF1000`, of which the runtime claims
-`0xFFFF0C00..0xFFFF0F00`. The adapter, limiter, and telemetry contract equals
-the 1ND contract. The compiler lays out the bitfield status
+`0x00139DC4..0x0013FF00`, of which the Map Switching runtime claims
+`0x0013B108..0x0013F000`; the audited Map Switching RAM allocation is
+`0xFFFF0C00..0xFFFF1000`, of which Map Switching claims
+`0xFFFF0C00..0xFFFF0F00`. Standalone Live Tuning (`LTCF v1`, see
+`live_tuning/live-tuning.md`) layers directly above Map Switching on `1ME3B`
+using dedicated HCAN1 mailboxes (`MB22` RX `0x6FF`, `MB26` TX `0x6FE`). The
+adapter, limiter, and planned telemetry contract equals the 1ND contract
+(`capabilities.can_telemetry = false` in active builds). The compiler lays out
+the bitfield status
 bytes of this image independently: the active and armed flags of the native
 fuel-cut state byte are bits 3 and 2, and the MAIN switch bit of the ASCD flag
 byte `0xFFFEB985` is bit 1. Bytes tested through explicit masks keep the 1ND
-layout. Telemetry uses mailbox 26 and the same register-preserving completion wrapper.
+layout. Planned telemetry uses mailbox 26 and the same register-preserving
+completion wrapper.
 
 The JK78C runtime uses a uniform ROM relocation of `-0xB5600` from the VQ37
 assembly layout and a RAM relocation of `-0x5100`, with explicit nonuniform
@@ -378,10 +390,11 @@ a `0x580`-byte reserve. The audited RAM allocation is
 `0xFFFF0C00..0xFFFF0F00`. Separate adapters cover both fuel-compensation banks
 and both warm-idle banks. The limiter publishes the same native cap, curve, and
 throttle contract as 1ND through JK78C-specific pointers and state bits.
-Telemetry uses mailbox 26 and a register-preserving
-completion wrapper that tail-chains to the complete stock ISR.
+Planned telemetry uses mailbox 26 and a register-preserving
+completion wrapper that tail-chains to the complete stock ISR
+(`capabilities.can_telemetry = false` in active builds).
 
-Every telemetry target binds the knock margin wrapper to its own slice
+Every telemetry-profiled target binds the knock margin wrapper to its own slice
 evaluator through hook `knock_margin_latch`, the only literal of that
 evaluator, and reads the target selector byte, both channel bytes, the metric
 array, and the threshold array through profile symbols. The wrapper tests
@@ -394,16 +407,16 @@ of JK08A and the stock alternate selection of the other targets:
 | JK00C | `0x04B27C` | `0x04BA04` | `0x8B70` = `0x8A` | `FFFF11EE`, `FFFF21B3` | `FFFF2248` | `FFFF21B4` |
 | JK00D | `0x04B280` | `0x04BA08` | `0x8B71` = `0x8A` | `FFFF11EE`, `FFFF21BB` | `FFFF2250` | `FFFF21BC` |
 | JK78C | `0x063AC8` | `0x06429C` | `0x8965` = `0xBA` | `FFFF11C8`, `FFFF2097` | `FFFF212C` | `FFFF2098` |
-| 1ND0A, 1ND3B | `0x06EA18` | `0x06F17C` | `0x8A2B` = `0xBA` | `FFFE81D6`, `FFFE9137` | `FFFE91CC` | `FFFE9138` |
+| 1ND0A, 1ND3B, JU66B | `0x06EA18` | `0x06F17C` | `0x8A2B` = `0xBA` | `FFFE81D6`, `FFFE9137` | `FFFE91CC` | `FFFE9138` |
 | 1ME3B | `0x072920` | `0x07308C` | `0x8A7C` = `0xBA` | `FFFE81BC`, `FFFE90FF` | `FFFE9194` | `FFFE9100` |
 
 `runtime_targets.py` renders every target source through explicit stock and RAM
 bindings. The JK08A values of the key tables of the feature targets and the
 hook keys of each map target come from the entity files through `kb.targets`.
 The selector host tests the named bit `main` of `ascd_state/ram` on each
-layout, and the Rolling Launch engine tests it on JK08A: bit 7 on JK08A, JK00C,
+layout, and the Launch Control engine tests it on JK08A: bit 7 on JK08A, JK00C,
 and JK00D, bit 4 of
-`0xFFFF450B` on JK78C, bit 5 on 1ND0A and 1ND3B, and bit 1 on 1ME3B.
+`0xFFFF450B` on JK78C, bit 5 on 1ND0A, 1ND3B, and JU66B, and bit 1 on 1ME3B.
 `runtime-target-payloads.toml` locks the GNU-assembled unit bytes and
 the capability-specific stage hashes for each exact relocated stock image.
 Regenerate the registry only through:
@@ -419,9 +432,9 @@ and locked payloads for every relocated target.
 
 `1nd-runtime-correspondence.csv` records the reviewed 1ND0A runtime allocation,
 stock hooks, target-specific map topology, CAN bindings, and all 60 ECU-RAM
-telemetry fields. 1ND3B shares the exact executable image and therefore the
-same addresses. The file distinguishes direct mappings from target-specific
-adapters and unsupported source semantics.
+telemetry fields (planned for CAN Telemetry v3). 1ND3B and JU66B share the
+exact executable image and therefore the same addresses. The file distinguishes
+direct mappings from target-specific adapters and unsupported source semantics.
 
 The 1ND knock function `0x06D948` stores the signed Q8 knock timing state
 `0xFFFE8214` at `0x06DD78` only while bit 5 of `ROM8[0x8A2B]` is clear.
@@ -479,8 +492,8 @@ status on the layout is encoded from cleared reserved RAM and remains
 identified as unavailable in metadata;
 `uv run kb gaps --feature can_telemetry --layout 1nd` lists those fields with
 the evidence of each status.
-1ND0A and 1ND3B share executable payload bytes but retain separate stock
-identities, stage hashes, and six-field checksum closure.
+1ND0A, 1ND3B, and JU66B share executable payload bytes but retain separate
+stock identities, stage hashes, and six-field checksum closure.
 
 ## SH7059 1ME3B correspondence
 
@@ -515,8 +528,10 @@ inbound pointer values and direct PC-relative branch encodings to the entry.
 It does not establish absence of interior or computed control-flow entries.
 No lookup pointer is excluded from coverage because of this region key.
 
-Custom CAN telemetry binds the ECU-RAM fields to 1ME3B source symbols, which
-hold the evidence of each binding. The two intake solenoid duty command fields
+Planned CAN Telemetry v3 binds the ECU-RAM fields to 1ME3B source symbols,
+which hold the evidence of each binding (inactive until `7mfk` v3 road
+qualification completes; standalone Live Tuning is active on `1ME3B` via
+`MB22`/`MB26`). The two intake solenoid duty command fields
 use the 16-bit duty scheme of 1ND. The knock surface and LTFT neutral control
 fields read target bytes that keep their bit in another bit than 7mfk; the
 capture moves each bit into the bit that the wire contract decodes and clears
@@ -535,8 +550,9 @@ its own SH7059 flash and RAM reservations. The fused ignition coordinator
 routes the hot and cold surfaces and the four state-code surfaces through
 target-specific lookup literals. The executable fixture binds every redirected
 lookup and checks pass-through calls using the original table and axis operands.
-The stock CAN completion ISR remains the tail-call target. Mailbox 26 carries
-payloads, and mailbox 31 accepts control commands.
+The stock CAN completion ISR remains the tail-call target for planned CAN
+Telemetry v3 (`capabilities.can_telemetry = false` in active builds), where
+mailbox 26 carries payloads and mailbox 31 accepts control commands.
 
 The on-request service `0xA0` mode `0x01` (`0x0013339C` loop `0x00133678..0x001337EE`
 on 1ME3B; `0x00154458` loop `0x00154736..0x001548B6` on 1EK7A) tests
@@ -604,9 +620,9 @@ executes and which picks the surface by coolant temperature. The three
 equal-byte surfaces of the gated half, `0x0095CA`, `0x0096CA`, and `0x0097CA`,
 belong to no family and pass through the adapter under the same validator
 rules as 1ND. The ignition hooks at `0x062F10` and `0x069DB0` serve the knock
-path and the gated half only, so every call through them passes through. Custom CAN telemetry
-binds the schema fields to JK78C source symbols, which hold the evidence of
-each binding. Under the stock calibration the knock timing field carries the
+path and the gated half only, so every call through them passes through. Planned CAN Telemetry v3 binds the schema fields to JK78C source symbols
+(`capabilities.can_telemetry = false` in active builds), which hold the
+evidence of each binding. Under the stock calibration the knock timing field carries the
 start value of its word (`uv run kb show knock_timing_state/ram`), and the Fuel
 Compensation Main column field reads the column word of the target Fuel
 Compensation surfaces in place of the JK08A coordinate cell
@@ -638,16 +654,20 @@ A full instruction and p-code RAM audit found no stock access to the claimed RAM
 range. These static results establish software ownership only; JK78C remains
 `UNTESTED` on bench and vehicle hardware.
 
-## Launch Control profile
+## Build profile (schema 5)
 
 Without `--profile`, every target uses the built-in disabled `LCCF` v1 record
-with every Stationary and Rolling map disabled. It is a valid disabled record,
-not a hardware test profile. `make preflash` refuses an enabled map while the
-Launch Control layout declares no hold actuator. The relocated targets carry
-Map Switching and CAN telemetry. A separate local TOML file of profile schema 5
-selects the enabled Stationary and Rolling maps and every Launch Control field
-on a Launch Control-capable family. The values below show the format and are
-not recommended settings:
+with every Stationary and Rolling map disabled, CAN telemetry disabled, default
+Map Switching cruise-free/EEPROM settings, Rotational Idle disabled, and the
+target's default Live Tuning configuration where supported. It is a valid
+disabled record, not a hardware test profile. `make preflash` refuses an enabled
+map while the Launch Control layout declares no hold actuator. The relocated
+targets carry Map Switching (plus standalone Live Tuning on `1ME3B`); Launch
+Control, CAN Telemetry v3, and Rotational Idle remain active on
+`sh7058_7mfkavn86` and planned on relocated targets. A separate local TOML file
+of profile schema 5 configures Launch Control and any optional `[can_telemetry]`,
+`[map_switching]`, `[rotational_idle]`, and `[live_tuning]` sections. The values
+below show the format and are not recommended settings:
 
 ```toml
 schema_version = 5
@@ -664,7 +684,7 @@ stationary_min_pedal = 150
 stationary_trim_band_native = 32
 rolling_min_speed = 200
 rolling_max_speed = 1200
-rolling_min_rpm_native = 160
+min_rpm_native = 160
 rolling_min_pedal = 3
 target_speed_offset = 0
 window_width = 40
@@ -673,13 +693,13 @@ u_rate_limit = 50
 integrator_limit = 500
 abort_above = 150
 abort_below = 100
-run_timeout_ticks = 781
+stationary_timeout_ticks = 488
+rolling_timeout_ticks = 781
 rearm_ticks = 98
 speed_frame_age_limit = 10
 live_rpm_min_native = 200
 live_rpm_max_native = 440
-live_rpm_step_native = 8
-live_display_ticks = 195
+rpm_step_native = 8
 stationary_rpm_native = [320, 320, 360, 320, 320]
 stationary_soft_width_native = [0, 16, 16, 0, 0]
 stationary_trim = [0, 10, 10, 0, 0]
@@ -690,7 +710,6 @@ floor_command = [0, 120, 120, 0, 0]
 [can_telemetry]
 enabled = false
 can_id = 0x6F0
-profile = "tuning"
 tick_divisor = 1
 ```
 
@@ -705,16 +724,29 @@ make rom-build INPUT=INPUT.bin OUTPUT=OUTPUT.bin \
 `stationary_rpm_native`, `stationary_soft_width_native`, `stationary_trim`,
 `rolling_ki`, `rolling_trim`, and `floor_command` are map-slot fields: a scalar
 sets all five maps, and a list of five values sets Maps 1 through 5 in order.
-`stationary_trim`, `rolling_trim`, and `floor_command` are optional and default
-to 0; every other field is mandatory. Unknown fields and legacy `[rolling_launch]`
-profiles (schemas 1 through 4) are rejected. Every slot must satisfy its field
+Omitted fields in `[launch_control]` fall back to `launch_control.Calibration()`
+defaults; unknown fields and legacy `[rolling_launch]` profiles (schemas 1
+through 4) are rejected. Every slot must satisfy its field
 contract whether or not its map is enabled, and the resulting 108-byte `LCCF`
 v1 configuration must pass the independent fail-closed model.
 The builder writes the efficiency table from F of the image it builds; the
 table is not a profile field.
 `rom` may name an applicable registered family or one exact member. Enabled
 Launch Control settings require a member of `sh7058_7mfkavn86`. A relocated
-target uses the disabled record and applies its CAN telemetry settings.
+target uses the disabled Launch Control record.
+Optional root tables in schema 5 profiles:
+
+- `[can_telemetry]`: strict keys `enabled`, `can_id`, and `tick_divisor`.
+- `[map_switching]`: cruise-free selector flags (`ascd_enabled`,
+  `cruise_free_enabled`, `tach_allowed`, `mil_enabled`), thresholds/timers, and
+  optional EEPROM persistence fields (`eeprom_persistence`,
+  `eeprom_write_delay_ticks`, `eeprom_wip_timeout_ticks`,
+  `eeprom_max_retries`).
+- `[rotational_idle]`: `sh7058_7mfkavn86` only: `enabled_maps`, controller
+  fields (`q_max`, `kp_q8`, `ki_q8`), and per-map slot fields
+  (`target_rpm_native`, `air_add_native`, `fixed_ign_cmd`).
+- `[live_tuning]`: `sh7058_7mfkavn86` and `1ME3B` only: optional
+  `build_fingerprint` and `session_key` overrides.
 Speeds and the window and abort fields are km/h*10; `rolling_min_speed = 0` and
 `rolling_max_speed = 0` disable their side of the Rolling activation range, and
 `rolling_min_pedal = 0` disables the Rolling pedal-position activation gate.
@@ -811,10 +843,12 @@ interruption can leave complete sidecars or temporary files, but cannot expose
 a partially written ROM at its final path. The default output is adjacent to
 the input; inputs under `rom-images/` require an explicit `--output`.
 
-The JSON manifest binds the stock input, Map Switching stage, Rolling Launch
-stage, both runtime configurations, CAN mailbox record, final output, checksum
-values, write-set counts, and exact instruction audit counts. Manifest schema 5
-records both the series and exact member. Every new image is marked
+The JSON manifest binds the stock input, all enabled runtime stages (Map
+Switching, Launch Control, CAN Telemetry, Rotational Idle, and Live Tuning),
+their runtime configurations, CAN mailbox record, final output, checksum
+values, write-set counts, exact instruction audit counts, and any
+`calibration_transfer` or `supersession` provenance. Manifest schema 6 records
+both the series and exact member. Every new image is marked
 `hardware_status=UNTESTED`; software verification does not make it eligible for
 flashing without target-specific bench and vehicle gates.
 
@@ -822,8 +856,9 @@ Manifest input and output paths are resolved absolute paths. Relative and
 absolute spellings of the same paths produce byte-identical manifests.
 
 The `input` section holds the path, SHA-256, and checksum values of the stock
-image. `output.configuration` contains the Rolling Launch and CAN telemetry
-records, their decoded settings, the Rolling Launch efficiency table of the
-output as `efficiency_hex`, and the telemetry mailbox record; a target
-without Rolling Launch has `null` in its place. The `profile` section describes
-the selected output profile.
+image. `output.configuration` contains the `rolling_launch` and `can_telemetry`
+records (each `null` when unsupported by the target), their decoded settings,
+the Launch Control efficiency table of the output as `efficiency_hex`, the
+telemetry mailbox record, and `rotational_idle` / `live_tuning` records when
+enabled on the target. The `profile` section describes the selected output
+profile.
