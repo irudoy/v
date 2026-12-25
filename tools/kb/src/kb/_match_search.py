@@ -432,7 +432,7 @@ def touching(model: Model, symbol: Symbol) -> list[int]:
     )
 
 
-@lru_cache(maxsize=16)
+@lru_cache(maxsize=6)
 def _named(layout_id: str, root: Path) -> dict[int, set[int]]:
     """{address: places of L0 whose references name it}."""
     found: dict[int, set[int]] = defaultdict(set)
@@ -701,9 +701,16 @@ def _pair_contradictions(
 
 def writers(model: Model) -> list[Contradiction]:
     """[Contradiction] of the `ram` and `reg` meanings, in both directions
-    between the home symbol and each other symbol."""
-    found: list[Contradiction] = []
-    for meaning in model.meanings:
+    between the home symbol and each other symbol.
+
+    Group comparisons by `(home.layout, layout)` so `match.code()` keeps a
+    2-layout working set, then restore the deterministic meaning-then-layout
+    output order.
+    """
+    by_pair: dict[tuple[str, str], list[tuple[int, str, Meaning, Symbol, Symbol]]] = defaultdict(
+        list
+    )
+    for meaning_idx, meaning in enumerate(model.meanings):
         home = meaning.home_symbol
         if meaning.kind not in ("ram", "reg") or home is None:
             continue
@@ -712,6 +719,17 @@ def writers(model: Model) -> list[Contradiction]:
         for layout, symbol in sorted(meaning.symbols.items()):
             if layout == home.layout or not repo.has_l0(model.layouts.get(layout)):
                 continue
+            by_pair[(home.layout, layout)].append((meaning_idx, layout, meaning, home, symbol))
+
+    ordered: list[tuple[int, str, int, Contradiction]] = []
+    for pair in sorted(by_pair):
+        for meaning_idx, layout, meaning, home, symbol in by_pair[pair]:
+            pair_found: list[Contradiction] = []
             for source, target in ((home, symbol), (symbol, home)):
-                found.extend(_pair_contradictions(model, meaning, symbol, source, target))
-    return found
+                pair_found.extend(_pair_contradictions(model, meaning, symbol, source, target))
+            ordered.extend(
+                (meaning_idx, layout, seq, contradiction)
+                for seq, contradiction in enumerate(pair_found)
+            )
+    ordered.sort(key=lambda item: (item[0], item[1], item[2]))
+    return [contradiction for _, _, _, contradiction in ordered]

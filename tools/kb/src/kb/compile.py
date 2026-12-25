@@ -13,7 +13,7 @@ from functools import _CacheInfo, lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
-from kb import adapters, compatibility, names, publication, repo
+from kb import _graph_external, adapters, names, publication, repo
 from kb.allocation import allocation_phase
 from kb.model import Builder, Model, SymbolKey
 
@@ -33,7 +33,7 @@ class _Adapter(Protocol):
     def relate(self, builder: Builder, root: Path, /) -> None: ...
 
 
-SCHEMA = 1
+SCHEMA = 2
 PACKAGE = "tools/kb/src/kb"
 # Modules of the command line, the read and write commands, the MCP server, the
 # checks and the record of their passes, the projections, the conversions, the
@@ -42,6 +42,8 @@ PACKAGE = "tools/kb/src/kb"
 # inputs.
 NOT_COMPILER = frozenset(
     {
+        "api.py",
+        "_api_atlas.py",
         "answer.py",
         "checks.py",
         "_checks_arch.py",
@@ -77,7 +79,6 @@ NOT_COMPILER = frozenset(
         "_write_merge.py",
         "_write_move.py",
         "_write_ops.py",
-        "architecture_projection.py",
         "ledger_projection.py",
         "history.py",
         "suggest.py",
@@ -153,7 +154,7 @@ def calibration(
 def inputs(root: Path = repo.ROOT) -> list[str]:
     """Repository paths whose content the model depends on, excluding L0."""
     found = set(adapters.inputs(root))
-    found.update(compatibility.inputs(root))
+    found.update(_graph_external.inputs(root))
     found.update(names.inputs())
     found.update((repo.HOMOLOGY.as_posix(), repo.CATALOG.as_posix(), repo.CONFIG.as_posix()))
     if (root / "defs/analysis/can/JK08A.can-latch-copy.toml").is_file():

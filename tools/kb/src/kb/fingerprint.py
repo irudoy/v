@@ -17,8 +17,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import kb
-from kb import compatibility, publication, repo
 from kb import compile as kb_compile
+from kb import publication, repo
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping
@@ -37,7 +37,6 @@ def inputs(root: Path = repo.ROOT) -> list[str]:
     """Every input path of the compiler: the model inputs, the L0 of every
     layout, and the images of the catalog."""
     found = set(kb_compile.inputs(root))
-    found.update(compatibility.FRAMEWORK)
     for layout_id, layout in repo.layouts(root).items():
         if not repo.has_l0(layout):
             continue

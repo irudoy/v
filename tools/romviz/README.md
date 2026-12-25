@@ -111,15 +111,6 @@ load or store. No citation or analog establishes a data-flow relationship.
 The details identify the home layout of shared summaries and notes when
 their address references describe that layout rather than the selected one.
 
-`defs/registries/JK08A.architecture.toml` is the generated JK08A view, whose
-`tools/romviz/architecture.py` gate binds every step either to a relation of
-the generated ledgers or to a specification the step names. `make check`
-reproduces the canonical inventory and rebuilds the atlas.
-The command-line inventory includes explicitly placed home-layout owners
-whose facts have no legacy ledger row. Their node metadata identifies the
-native `kb` source. An unowned address or a symbol on another layout cannot
-enter that inventory through a placement in the generated view.
-
 The view opens on the system map: input endpoints, the block columns of every
 stage, output endpoints, and the support lane below them. Opening a block shows
 its functions and tables with its upstream and downstream partners. A block
@@ -171,8 +162,8 @@ image-restricted symbol treats alike share one architecture model, keyed by
 their joined names such as `JK00A+JK03A+JK03B`; its bindings name no single
 image, and the view names the selected ROM. Excluded symbols and their incident relations do not enter the image's
 architecture or semantic object bindings. Address-map geometry follows its
-declared sources, and a layout without ledgers adds its `kb` bindings as the
-evidence model describes. Binding details expose image restrictions and retain
+declared sources and adds its `kb` bindings as the evidence model describes.
+Binding details expose image restrictions and retain
 cross-layout symbols, statuses, and analogs. A calculation chain is available
 only when its output and every source, destination, and intervening function
 have symbols applicable to the selected image.
@@ -180,35 +171,6 @@ The catalog keeps applicable incomplete chains in a collapsed section. Their
 entries report binding counts, and the inspector lists missing meanings with
 their statuses. The atlas requires the configured graph; an unavailable graph
 fails the build.
-
-## Architecture command line
-
-The same model answers structural questions without the browser:
-
-```bash
-uv run python -m tools.romviz.architecture check
-uv run python -m tools.romviz.architecture blocks
-uv run python -m tools.romviz.architecture block ignition-timing
-uv run python -m tools.romviz.architecture node 0x991a
-uv run python -m tools.romviz.architecture impact 0x991a
-uv run python -m tools.romviz.architecture path 0003de4c ffff1702
-uv run python -m tools.romviz.architecture chains ignition-advance
-uv run python -m tools.romviz.architecture suggest 0003de4c
-uv run python -m tools.romviz.architecture json --output tmp/architecture.json
-```
-
-`check` reports the gate result and the inventory of the model, with the maps
-that have no functional role: those whose block belongs to the `unattributed`
-stage, and those without a block, which the gate admits only below code
-confidence or in the `dead` role. `blocks` and `block` list the functional
-structure. `node` prints one node with its ledger
-relations. `impact` states the sign an increase of a table or signal has on the
-output of every chain that names it, followed by the unsigned derived reach to
-the nearest actuator registers. `path` prints the shortest derived data or
-control path between two addresses. `chains` prints one chain step by step with
-its support and notes. `suggest` ranks candidate blocks for a function, which
-is how a newly reviewed function finds its place. `json` writes the exported
-model that the atlas embeds.
 
 ## Evidence model
 
@@ -223,7 +185,7 @@ remains absent and produces a visible warning in the atlas.
 
 | ROM family | Current atlas evidence |
 |---|---|
-| JK00A, JK03A, JK03B, JK08A | Exact-code JK08A function, map, axis, diagnostic, DTC, definition-control, composed-runtime, and checksum evidence with target identity |
+| JK00A, JK03A, JK03B, JK08A | Target L0 structure, `kb` function, table, axis, and diagnostic bindings, generated `defs/rom-defs` addresses, DTC registry, composed-runtime, and checksum evidence with target identity |
 | JK00C, JK00D | Target L0 structure, `kb` function, table and axis bindings, generated target-specific definition addresses, projected DTC registry, composed production runtime profiles, and target checksum layouts |
 | 1ND0A, 1ND3B | Exact-family 1ND0A L0 structure, `kb` function, table and axis bindings, reviewed shared definition addresses, projected DTC registry, composed production runtime profiles, target identity, checksum layout, and stock-image metrics |
 | JK78C | Target L0 structure, `kb` function, table and axis bindings, reviewed target definition addresses, projected DTC registry, composed production runtime profile, complete checksum layout, and stock-image metrics |
@@ -247,24 +209,17 @@ them it is one byte with an unknown extent. Related addresses come from the
 geometry differs from the extent of the published definition object of its
 kind, or from the dimension or element width of the census entry of the image
 at that address. A `kb` table of R rows can instead group R adjacent census
-curves of its columns that share one census axis set. The exact JK08A family
-keeps its ledger annotations and takes none from `kb`.
+curves of its columns that share one census axis set. Every registered ROM,
+including the exact JK08A family, uses `definition_pack` and native `kb`
+annotations.
 
 Every registered image declares its DTC registry, so the diagnostics layer is
-populated independently of how much structure a target carries. The reviewed
-`diagnostic-binding` objects stay exclusive to the exact JK08A family, which is
-the only one with a tracked binding registry.
-
-The exact JK00A/JK03A/JK03B/JK08A family uses one canonical annotation layer
-because its declared executable address ranges are byte-identical. Only the
-explicit `{target_rom}` presentation token is materialized for a target;
-provenance paths and source labels are preserved unchanged.
+populated independently of how much structure a target carries. When a manifest
+declares no `diagnostic_bindings` CSV, `diagnostic-binding` objects are loaded
+from the native `kb` graph (`:Kb:DiagnosticBinding`).
 
 The JSON definition pack (`defs/rom-defs/`) that the editor loads is the
-published definition of a ROM. `definition_pack` names it for a manifest that
-loads its maps from it, and `published_definition` names it for a manifest whose
-maps come from a canonical
-source, such as the exact JK08A family; a manifest declares at most one of them.
+published definition of a ROM. `definition_pack` names it for every manifest.
 The architecture view frames and tags every table that the published definition
 names, lists the published tables of the view by editor category on the system
 map, and lists the editable tables of a calculation chain in step order. A node
@@ -318,7 +273,6 @@ ensures that `all` includes the new flash ROM.
 ## Verification
 
 ```bash
-uv run python -m tools.romviz.architecture check
 node --check tools/romviz/loader.js
 node --check tools/romviz/shell.js
 node --check tools/romviz/architecture.js
@@ -327,9 +281,9 @@ uv run pytest -q tools/romviz/tests
 make check
 ```
 
-`make check` runs the architecture gate and rebuilds `ROMVIZ_OUTPUT` from the
-tracked sources, so a stale atlas, an unplaced reviewed function, or a
-code-confidence map without a block fails the check rather than the reader.
+`make check` validates `kb` and rebuilds `ROMVIZ_OUTPUT` from the tracked
+sources, so a stale atlas or broken manifest fails the check rather than the
+reader.
 
 Generated atlas files belong under ignored `tmp/` or another explicit output
 location and are not repository evidence.

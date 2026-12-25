@@ -654,8 +654,11 @@ def test_jk08a_model_covers_reviewed_sources_and_composed_patches(rom_models):
     assert rom["structuralFunctions"] >= rom["reviewedFunctions"]
     assert rom["counts"]["maps"] > 0
     assert rom["counts"]["axes"] > 0
-    # Ledger annotations own the family; KB-only objects stay out of it.
-    assert not any(item["kind"].startswith("kb-") for item in rom["objects"])
+    # JK08A uses definition_pack alongside native KB annotations and diagnostics.
+    assert any(item["kind"] == "definition-map" for item in rom["objects"])
+    assert any(item["kind"] == "definition-axis" for item in rom["objects"])
+    assert any(item["kind"] == "diagnostic-binding" for item in rom["objects"])
+    assert any(item["kind"].startswith("kb-") for item in rom["objects"])
 
     by_id = {item["id"]: item for item in rom["objects"]}
     assert by_id["definition-switch:0:00008725"]["label"] == "Developer Immobilizer"
@@ -736,13 +739,13 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
 
 @pytest.mark.slow
 @pytest.mark.graph
-def test_exact_family_materializes_only_explicit_target_tokens(rom_models):
+def test_exact_family_uses_definition_pack_for_switches(rom_models):
     rom = rom_models["JK00A"]
     switch = next(item for item in rom["objects"] if item["label"] == "Developer Immobilizer")
 
     assert rom["metadata"]["ECU ID"] == "1JK00A"
-    assert "Exact JK00A only." in switch["description"]
-    assert switch["source"] == "defs/JK08A.overrides.toml"
+    assert switch["start"] == 0x8725
+    assert switch["source"] == "defs/rom-defs"
 
 
 @pytest.mark.slow
@@ -783,12 +786,19 @@ def test_relocated_definitions_use_target_map_addresses(
 @pytest.mark.graph
 def test_map_and_axis_extents_are_derived_from_geometry(rom_models):
     rom = rom_models["JK08A"]
-    by_id = {item["id"]: item for item in rom["objects"]}
 
-    exhaust_cvtc_target = by_id["map:0000b33a"]
+    exhaust_cvtc_target = next(
+        item
+        for item in rom["objects"]
+        if item["kind"] == "definition-map" and item["start"] == 0x0000B33A
+    )
     assert exhaust_cvtc_target["end"] - exhaust_cvtc_target["start"] == 16 * 16
 
-    rpm_axis = by_id["axis:00012f3e"]
+    rpm_axis = next(
+        item
+        for item in rom["objects"]
+        if item["kind"] == "definition-axis" and item["start"] == 0x00012F3E
+    )
     assert rpm_axis["exactExtent"] is True
     assert rpm_axis["end"] - rpm_axis["start"] == 16
 

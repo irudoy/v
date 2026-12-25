@@ -3,7 +3,9 @@ import tempfile
 from pathlib import Path
 
 import pytest
+from kb.adapters import interp as kb_interp
 
+from kb import api as kb_api
 from tools import rom_correspondence
 
 
@@ -234,15 +236,17 @@ def test_read_interp_correspondence_rejects_target_on_unsupported_row(tmp_path):
 
 
 @pytest.mark.parametrize("target_rom", ("1ND0A", "JK78C"))
-def test_tracked_interp_correspondence_is_complete(target_rom):
+def test_tracked_interp_correspondence_is_complete(target_rom, tmp_path):
     root = Path(__file__).parents[2]
     source = rom_correspondence.read_interp(root / "defs" / "registries" / "JK08A.interp.csv")
     target = rom_correspondence.read_interp(
         root / "defs" / "registries" / f"{target_rom}.interp.csv"
     )
-    correspondence = rom_correspondence.read_interp_correspondence(
-        root / "defs" / "registries" / f"JK08A-{target_rom}.interp-correspondence.csv"
-    )
+    rendered = kb_interp.render_correspondences(kb_api.compiled_model())
+    correspondence_key = f"defs/registries/JK08A-{target_rom}.interp-correspondence.csv"
+    correspondence_path = tmp_path / "correspondence.csv"
+    correspondence_path.write_text(rendered[correspondence_key], encoding="utf-8")
+    correspondence = rom_correspondence.read_interp_correspondence(correspondence_path)
 
     paired = rom_correspondence.pair_interp(source, target, correspondence)
     mapped_targets = {

@@ -17,7 +17,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-from kb import reader
+from kb import api as kb_api
 from tools import diagnostic_context, rom_sources
 from tools.mapkit import definition_model_rules as _rules
 from tools.mapkit import (
@@ -28,7 +28,6 @@ from tools.mapkit import (
     map_switching,
     rotational_idle,
 )
-from tools.memgraph import provenance
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -99,7 +98,6 @@ __all__ = [
     "map_switching_enabled",
     "masked_views",
     "presentation_default_emit",
-    "provenance",
     "rolling_launch_enabled",
     "rotational_idle_enabled",
     "static_axis_channel",
@@ -163,61 +161,8 @@ def fetch(
     graph: _GraphSession | None = None,
 ) -> tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]:
     """Fetch calibration-layer facts: candidate maps, their axes, and context."""
-    with reader.session() if graph is None else nullcontext(graph) as s:
-        maps: dict[str, dict[str, Any]] = {
-            r["a"]: dict(r["m"])
-            for r in s.run("MATCH (m:Map {rom:$rom}) RETURN m.addr AS a, m AS m", rom=rom)
-        }
-        for r in s.run(
-            """
-                MATCH (m:Map {rom:$rom})-[:VIA]->(w:Interp {rom:$rom})
-                OPTIONAL MATCH (w)-[:KERNEL]->(k:Interp {rom:$rom})
-                RETURN m.addr AS a, collect(DISTINCT w.addr) AS wrappers,
-                       collect(DISTINCT w.step) AS steps,
-                       collect(DISTINCT k.addr) AS kernels
-                """,
-            rom=rom,
-        ):
-            maps[r["a"]].update(
-                wrappers=r["wrappers"], steps=[x for x in r["steps"] if x], kernels=r["kernels"]
-            )
-        for r in s.run(
-            """
-                MATCH (f:Func)-[e:ACCESSES]->(m:Map {rom:$rom})
-                RETURN m.addr AS a, collect(DISTINCT f.addr) AS accessors
-                """,
-            rom=rom,
-        ):
-            maps[r["a"]]["accessors"] = r["accessors"]
-        for address, bindings in diagnostic_context.map_bindings(s, rom).items():
-            maps[address]["diagnostic_bindings"] = bindings
-        axes: dict[str, dict[str, Any]] = {
-            r["a"]: dict(r["x"])
-            for r in s.run("MATCH (x:Axis {rom:$rom}) RETURN x.addr AS a, x AS x", rom=rom)
-        }
-        # An edge may have more than one axis when branching selects the axis and the resolver
-        # sees a different one at each site. This is geometry ambiguity rather than a loader
-        # error. Stage 6 resolves it; here it simply prevents map emission.
-        for edge in ("AXIS_X", "AXIS_Y"):
-            for r in s.run(
-                f"""
-                    MATCH (m:Map {{rom:$rom}})-[:{edge}]->(x:Axis {{rom:$rom}})
-                    RETURN m.addr AS a, collect(DISTINCT x.addr) AS ax
-                    """,
-                rom=rom,
-            ):
-                maps[r["a"]][edge.lower()] = r["ax"]
+    maps, axes = kb_api.calibration_facts(rom, session=graph)
     for m in maps.values():
-        for k in (
-            "wrappers",
-            "kernels",
-            "steps",
-            "accessors",
-            "axis_x",
-            "axis_y",
-            "diagnostic_bindings",
-        ):
-            m.setdefault(k, [])
         _, m["diagnostic_context"] = diagnostic_context.summarize(m["diagnostic_bindings"])
     return maps, axes
 
@@ -227,31 +172,7 @@ def _fetch_target_calibrations(
     layout: str,
 ) -> dict[tuple[str, str], dict[str, Any]]:
     """Read the local scale and static column labels of relocated calibrations."""
-    entity = {"axis": "Axis", "tbl": "Map"}
-    return {
-        (entity[row["kind"]], f"{row['address']:08x}"): {
-            key: row[key]
-            for key in (
-                "units",
-                "scale_expr",
-                "to_byte",
-                "scale_conf",
-                "static_axis_x",
-                "note",
-            )
-        }
-        for row in graph.run(
-            "MATCH (m:Kb:Meaning)-[:HAS]->(s:Kb:Symbol {layout: $layout}) "
-            "WHERE s.kind IN ['axis', 'tbl'] "
-            "AND (s.scale_level IN ['code', 'silicon', 'unknown', 'pattern'] "
-            "OR s.editor.static_axis_x IS NOT NULL) "
-            "RETURN s.kind AS kind, s.address AS address, s.scale_level AS scale_conf, "
-            "coalesce(s.unit, m.unit) AS units, coalesce(s.scale, m.scale) AS scale_expr, "
-            "coalesce(s.to_raw, m.to_raw) AS to_byte, s.editor.static_axis_x AS static_axis_x, "
-            "s.note AS note",
-            layout=layout,
-        )
-    }
+    return kb_api.target_calibrations(graph, layout)
 
 
 @dataclass(frozen=True)
@@ -407,7 +328,7 @@ def _load_source_facts(
 ]:
     source_rom = target.source
     target_calibrations: dict[tuple[str, str], dict[str, Any]] | None = None
-    with reader.session() if graph is None else nullcontext(graph) as session:
+    with kb_api.read_session() if graph is None else nullcontext(graph) as session:
         if facts_cache is None:
             maps, axes = fetch(source_rom, graph=session)
         else:
@@ -534,9 +455,8 @@ def _validate_axis_views(
             sys.exit(f"[axisview.{a}] overrides an axis absent from the graph")
         if not axes[a]["kind"]:
             sys.exit(
-                f"[axisview.{a}]: the axis is not annotated in "
-                f"{source_rom}.axes.csv "
-                f"and cannot be emitted"
+                f"[axisview.{a}]: the axis has no quantity semantics in kb for {source_rom} "
+                "and cannot be emitted"
             )
 
 

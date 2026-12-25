@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, Any, Protocol
 
 from romcore import rom_checksums, rom_defs_pack
 
-from kb import reader
+from kb import api as kb_api
 from tools import rom_supersessions
 from tools.mapkit import (
     calibrator_descriptions,
@@ -467,7 +467,7 @@ def build_pack(
     facts_cache: dict[str, tuple[dict[str, dict[str, Any]], dict[str, dict[str, Any]]]] = {}
 
     roms: list[dict[str, Any]] = []
-    with reader.session() if graph is None else nullcontext(graph) as session:
+    with kb_api.read_session() if graph is None else nullcontext(graph) as session:
         for rom_name in targets:
             model = definition_model.build_target_model(
                 rom_name, facts_cache=facts_cache, graph=session

@@ -76,7 +76,6 @@ GRAPH_PREFIXES = (
     "tools/kb/",
     "tools/memgraph/",
     "tools/mapkit/",
-    "tools/maps/",
     "tools/romviz/",
     "tools/diagnostics/",
     "tools/logs/",
@@ -108,6 +107,8 @@ PATCHES_TESTS_EXACT = frozenset(
     }
 )
 PATCHES_TESTS_PREFIXES = (
+    "kb/",
+    "l0/",
     "patches/",
     "defs/",
     "rom-images/",
@@ -122,6 +123,8 @@ PATCHES_TESTS_PREFIXES = (
 PATCHES_TESTS_TOPLEVEL_RE = re.compile(r"^tools/(_rom_|rom_).*\.py$")
 
 TOOLS_TESTS_PREFIXES = (
+    "kb/",
+    "l0/",
     "tools/",
     "patches/",
     "defs/",
@@ -185,7 +188,7 @@ class RouteDecision:
                 {
                     "shard": "tools",
                     "paths": (
-                        "tools/tests tools/mapkit/tests tools/maps/tests"
+                        "tools/tests tools/mapkit/tests"
                         " tools/memgraph/tests tools/diagnostics/tests"
                         " tools/logs/tests tools/hitachi_flasher/tests"
                         " tools/romviz/tests"

@@ -161,3 +161,57 @@ def test_detects_retired_apply_cli_core_boundary_and_private_facade_imports(
     assert ("tools/sh_elf_run/verify_bad.py", "patches-public-facade") in by_path
     assert ("tools/mapkit/bad_consumer.py", "patches-public-facade") in by_path
     assert all(v.path != "tools/romviz/good_consumer.py" for v in violations)
+
+
+def test_detects_romviz_internal_kb_imports_and_memgraph_diagnostics_cycles(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "tools/romviz/good.py", "from kb import api as kb_api\n")
+    _write(tmp_path, "tools/romviz/bad_from.py", "from kb import repo, graph\n")
+    _write(tmp_path, "tools/romviz/bad_mod.py", "from kb.model import SymbolKey\n")
+    _write(
+        tmp_path,
+        "tools/romviz/bad_dyn.py",
+        'import importlib\nimportlib.import_module("kb.compile")\n',
+    )
+    _write(tmp_path, "tools/romviz/bad_memgraph.py", "from tools.memgraph import load_vendor\n")
+    _write(
+        tmp_path,
+        "tools/memgraph/ingest_diagnostics.py",
+        "from kb import diagnostics_graph\n",
+    )
+    _write(
+        tmp_path,
+        "tools/memgraph/bad_private.py",
+        'import importlib\nimportlib.import_module("kb._graph_external")\n',
+    )
+    _write(
+        tmp_path,
+        "tools/diagnostics/bad_cycle.py",
+        "from tools.memgraph import ingest_diagnostics\n",
+    )
+    _write(
+        tmp_path,
+        "tools/diagnostics/bad_private_kb.py",
+        "from kb import _graph_external\n",
+    )
+    _write(
+        tmp_path,
+        "tools/kb/src/kb/bad_dynamic.py",
+        'import importlib, sys\nsys.path.append(".")\n'
+        'importlib.import_module("tools.memgraph.load_vendor")\n',
+    )
+    violations = check_architecture.check_repository(tmp_path)
+    by_path = {(v.path, v.kind) for v in violations}
+    assert all(v.path != "tools/romviz/good.py" for v in violations)
+    assert all(v.path != "tools/memgraph/ingest_diagnostics.py" for v in violations)
+    assert ("tools/romviz/bad_from.py", "romviz-kb-api-only") in by_path
+    assert ("tools/romviz/bad_mod.py", "romviz-kb-api-only") in by_path
+    assert ("tools/romviz/bad_dyn.py", "romviz-kb-api-only") in by_path
+    assert ("tools/romviz/bad_memgraph.py", "layer-violation") in by_path
+    assert ("tools/memgraph/bad_private.py", "kb-private-import") in by_path
+    assert ("tools/diagnostics/bad_cycle.py", "layer-violation") in by_path
+    assert ("tools/diagnostics/bad_private_kb.py", "kb-private-import") in by_path
+    assert ("tools/kb/src/kb/bad_dynamic.py", "kb-tools-ban") in by_path
+    assert ("tools/kb/src/kb/bad_dynamic.py", "sys-path-mutation") in by_path
+    assert any(v.kind == "cycle" for v in violations)

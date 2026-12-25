@@ -1,12 +1,10 @@
 import csv
-import importlib.util
-import sys
+import io
 import unittest
 from typing import Any, cast
 
-from kb.adapters import ledgers
-
-from kb import repo, tokens
+from kb import compile as kb_compile
+from kb import ledger_projection, repo, tokens
 
 MANUAL = repo.config()["tokens"]["manual"]
 ARCHIVE_PATH = (
@@ -57,19 +55,9 @@ INVALID_EXPLICIT = (
 )
 
 
-def legacy_provenance():
-    path = repo.ROOT / "tools/memgraph/provenance.py"
-    spec = importlib.util.spec_from_file_location("legacy_provenance", path)
-    assert spec is not None and spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[spec.name] = module
-    spec.loader.exec_module(module)
-    return module
-
-
 class GrammarTest(unittest.TestCase):
     def test_archive_test_round_trip_retains_passive_locator_and_function(self):
-        from kb import ledger_projection, match
+        from kb import match
 
         item = {
             "kind": "test",
@@ -81,26 +69,18 @@ class GrammarTest(unittest.TestCase):
         [token] = tokens.parse(text)
         self.assertEqual(tokens.evidence(token, "7mfk", MANUAL), item)
         self.assertEqual(tokens.canonical(text), text)
-        provenance = legacy_provenance()
-        [legacy] = provenance.parse_evidence(text, "confidence")
-        self.assertEqual(provenance.format_evidence_token(legacy), text)
         self.assertTrue(match.passive(item))
         self.assertEqual(match.rank(item), -1)
 
     def test_archive_test_keeps_the_python_path_and_function_refusals(self):
-        provenance = legacy_provenance()
         for invalid in INVALID_EXPLICIT:
             if not invalid.startswith("test:"):
                 continue
             text = "test:git:archive/stock-proofs-2026-10-26:" + invalid.removeprefix("test:")
-            with self.subTest(text=text):
-                with self.assertRaises(tokens.TokenError):
-                    tokens.parse(text)
-                with self.assertRaises(provenance.ProvenanceError):
-                    provenance.parse_evidence(text, "confidence")
+            with self.subTest(text=text), self.assertRaises(tokens.TokenError):
+                tokens.parse(text)
 
     def test_archive_test_refuses_malformed_git_locators(self):
-        provenance = legacy_provenance()
         for value in (
             "git::file.py#test_path",
             "git:bad..tag:file.py#test_path",
@@ -109,11 +89,8 @@ class GrammarTest(unittest.TestCase):
             "git:tag:file.py#test_path#other",
         ):
             text = "test:" + value
-            with self.subTest(text=text):
-                with self.assertRaises(tokens.TokenError):
-                    tokens.parse(text)
-                with self.assertRaises(provenance.ProvenanceError):
-                    provenance.parse_evidence(text, "confidence")
+            with self.subTest(text=text), self.assertRaises(tokens.TokenError):
+                tokens.parse(text)
 
     def test_a_dependency_names_address_offset_and_property(self):
         [token] = tokens.parse("base:ffff128c+0x10@structural")
@@ -200,70 +177,28 @@ class GrammarTest(unittest.TestCase):
         self.assertIsNone(mapped("wave:3"))
 
 
-class LegacyAgreementTest(unittest.TestCase):
-    def test_explicit_terminals_round_trip_with_the_legacy_parser(self):
-        provenance = legacy_provenance()
-        for text in EXPLICIT:
-            with self.subTest(text=text):
-                [ours] = tokens.parse(text)
-                [theirs] = provenance.parse_evidence(f" {text} ", "confidence")
-                self.assertEqual(
-                    (ours.role, ours.value, ours.address, ours.relies),
-                    (theirs.role, theirs.value, theirs.target_addr, theirs.target_prop),
-                )
-                self.assertTrue(theirs.is_terminal)
-                self.assertFalse(theirs.is_dependency)
-                self.assertEqual(provenance.format_evidence_token(theirs), ours.text)
-                self.assertEqual(provenance.canonical_evidence_tokens(text, "confidence"), [text])
-                self.assertEqual(
-                    provenance.evidence_machine_anchor(theirs),
-                    "0004ec9e" if ours.role == "indirect_base" else None,
-                )
-        for text in INVALID_EXPLICIT:
-            with self.subTest(text=text), self.assertRaises(provenance.ProvenanceError):
-                provenance.parse_evidence(text, "confidence")
-
-    def test_every_ledger_cell_parses_as_the_legacy_parser_reads_it(self):
-        provenance = legacy_provenance()
-        props = {v: k for k, v in tokens.RELIES.items()}
+class RenderedLedgerTokensTest(unittest.TestCase):
+    def test_every_rendered_ledger_cell_parses_and_maps_arithmetic_equations(self):
+        rendered = ledger_projection.render(kb_compile.cached())
         cells = 0
-        for path in ledgers.PATHS.values():
-            with (repo.ROOT / path).open(newline="", encoding="utf-8") as source:
-                for row in csv.DictReader(source):
-                    for column in tokens.SUPPORTS:
-                        text = row.get(column) or ""
-                        if not text:
+        for path, text in rendered.items():
+            if not path.startswith("defs/registries/JK08A."):
+                continue
+            for row in csv.DictReader(io.StringIO(text)):
+                for column in tokens.SUPPORTS:
+                    cell = row.get(column) or ""
+                    if not cell:
+                        continue
+                    cells += 1
+                    for token in tokens.parse(cell):
+                        if token.role != "spec":
                             continue
-                        cells += 1
-                        ours = [
-                            (
-                                t.role,
-                                t.value,
-                                None if t.address is None else f"{t.address:08x}",
-                                props.get(t.relies),
-                            )
-                            for t in tokens.parse(text)
-                        ]
-                        theirs = [
-                            (t.role, t.value, t.target_addr, t.target_prop)
-                            for t in provenance.parse_evidence(text, "confidence")
-                        ]
-                        self.assertEqual(ours, theirs, f"{path}: {text[:80]}")
+                        item = tokens.evidence(token, "7mfk", MANUAL)
+                        assert item is not None
+                        self.assertEqual(
+                            item["kind"] == "arithmetic", "=" in token.value, token.text
+                        )
         self.assertGreater(cells, 2000)
-
-    def test_every_spec_equation_is_arithmetic_and_nothing_else_is(self):
-        for path in ledgers.PATHS.values():
-            with (repo.ROOT / path).open(newline="", encoding="utf-8") as source:
-                for row in csv.DictReader(source):
-                    for column in tokens.SUPPORTS:
-                        for token in tokens.parse(row.get(column) or ""):
-                            if token.role != "spec":
-                                continue
-                            item = tokens.evidence(token, "7mfk", MANUAL)
-                            assert item is not None
-                            self.assertEqual(
-                                item["kind"] == "arithmetic", "=" in token.value, token.text
-                            )
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import copy
 import csv
+import io
 import re
 import subprocess
 import tomllib
@@ -21,7 +22,7 @@ from kb.adapters import (
 from kb.model import Builder, SymbolKey
 from kb.repo import KbError
 
-from kb import adapters, checks, derive, levels, match, repo, tokens, vocab
+from kb import adapters, checks, derive, ledger_projection, levels, match, repo, tokens, vocab
 from kb import compile as kb_compile
 from tools.mapkit import dtc_projection
 
@@ -33,6 +34,7 @@ def model():
 class LedgerAdapterTest(unittest.TestCase):
     def test_every_ledger_row_is_a_declared_symbol_of_its_kind(self):
         m = model()
+        rendered = ledger_projection.render(m)
         kinds = {
             "funcs": ("fn",),
             "vars": ("ram", "reg"),
@@ -42,22 +44,22 @@ class LedgerAdapterTest(unittest.TestCase):
         }
         column = {"dtc": "record_addr"}
         for ledger, allowed in kinds.items():
-            with (repo.ROOT / ledgers.PATHS[ledger]).open(newline="", encoding="utf-8") as src:
-                for row in csv.DictReader(src):
-                    address = int(row[column.get(ledger, "addr")], 16)
-                    found = [
-                        SymbolKey("7mfk", kind, address)
-                        for kind in allowed
-                        if SymbolKey("7mfk", kind, address) in m.symbols
-                    ]
-                    self.assertEqual(len(found), 1, f"{ledger} {address:08x}")
-                    self.assertFalse(m.symbols[found[0]].implicit)
+            text = rendered[ledgers.PATHS[ledger].as_posix()]
+            for row in csv.DictReader(io.StringIO(text)):
+                address = int(row[column.get(ledger, "addr")], 16)
+                found = [
+                    SymbolKey("7mfk", kind, address)
+                    for kind in allowed
+                    if SymbolKey("7mfk", kind, address) in m.symbols
+                ]
+                self.assertEqual(len(found), 1, f"{ledger} {address:08x}")
+                self.assertFalse(m.symbols[found[0]].implicit)
 
     def test_an_axis_that_the_census_passes_has_identity_evidence_at_its_first_call(self):
         m = model()
         calls = native.census("7mfk")
-        with (repo.ROOT / ledgers.PATHS["axes"]).open(newline="", encoding="utf-8") as src:
-            rows = list(csv.DictReader(src))
+        rendered = ledger_projection.render(m)[ledgers.PATHS["axes"].as_posix()]
+        rows = list(csv.DictReader(io.StringIO(rendered)))
         self.assertGreater(len(rows), 0)
         for row in rows:
             address = int(row["addr"], 16)
@@ -274,9 +276,10 @@ class RamStructureEvidenceTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        rendered = ledger_projection.render(model())[ledgers.PATHS["vars"].as_posix()]
         cls.rows = {
             int(row["addr"], 16): row
-            for row in ledgers.rows(repo.ROOT, "vars")
+            for row in csv.DictReader(io.StringIO(rendered))
             if int(row["addr"], 16) in cls.EXPECTED
         }
 
@@ -788,7 +791,7 @@ class DtcLedgerAdapterTest(unittest.TestCase):
     @pytest.mark.slow
     def test_console_entrypoint_compiles_without_a_pythonpath_override(self):
         completed = subprocess.run(
-            ["uv", "run", "kb", "project", "defs/registries/JK08A.architecture.toml", "--check"],
+            ["uv", "run", "kb", "project", "defs/registries/JK08A.dtc.csv", "--check"],
             cwd=repo.ROOT,
             capture_output=True,
             text=True,
@@ -796,7 +799,7 @@ class DtcLedgerAdapterTest(unittest.TestCase):
             check=False,
         )
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
-        self.assertEqual(completed.stdout, "defs/registries/JK08A.architecture.toml: current\n")
+        self.assertEqual(completed.stdout, "defs/registries/JK08A.dtc.csv: current\n")
 
 
 class ProfileAdapterTest(unittest.TestCase):
@@ -1314,9 +1317,8 @@ class InterpFilesTest(unittest.TestCase):
         m = model()
         registries = interp.render_registries(m)
         correspondences = interp.render_correspondences(m)
-        files = {**registries, **correspondences}
         self.assertEqual(set(registries), set(interp.owners(m)))
-        core_files = {
+        core_registries = {
             f"defs/registries/{name}"
             for name in (
                 "1EK7A.interp.csv",
@@ -1326,6 +1328,11 @@ class InterpFilesTest(unittest.TestCase):
                 "JK00D.interp.csv",
                 "JK08A.interp.csv",
                 "JK78C.interp.csv",
+            )
+        }
+        core_correspondences = {
+            f"defs/registries/{name}"
+            for name in (
                 "JK08A-1ME3B.interp-correspondence.csv",
                 "JK08A-1ND0A.interp-correspondence.csv",
                 "JK08A-1NH0C.interp-correspondence.csv",
@@ -1333,9 +1340,10 @@ class InterpFilesTest(unittest.TestCase):
                 "JK08A-JK78C.interp-correspondence.csv",
             )
         }
-        self.assertTrue(core_files <= set(files))
+        self.assertTrue(core_registries <= set(registries))
+        self.assertTrue(core_correspondences <= set(correspondences))
         self.assertTrue(all(path.startswith("defs/registries/") for path in correspondences))
-        for path, text in files.items():
+        for path, text in registries.items():
             with self.subTest(path=path):
                 self.assertEqual((repo.ROOT / path).read_text(encoding="utf-8"), text)
         self.assertNotIn(interp, adapters.ADAPTERS)

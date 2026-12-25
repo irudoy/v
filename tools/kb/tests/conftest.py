@@ -1,5 +1,6 @@
 """Test-local stock inputs with catalog validation before and after use."""
 
+import gc
 from contextlib import contextmanager
 from functools import lru_cache
 from pathlib import Path
@@ -7,8 +8,8 @@ from typing import Any, cast
 
 import pytest
 
+from kb import _sites_ledger, derive, fingerprint, l0graph, match, repo
 from kb import compile as kb_compile
-from kb import derive, fingerprint, match, repo
 from tools.kb.tests.source_parse_cache import SourceParseCache
 
 
@@ -45,6 +46,18 @@ def reuse_session_kb_model():
         assert fingerprint.compute(root).value == digest, (
             "KB compiler inputs changed during the test session"
         )
+
+
+@pytest.fixture(scope="module", autouse=True)
+def release_l0_caches_after_module():
+    """Keep idle xdist workers from retaining multi-layout L0 indexes across modules."""
+    yield
+    match.reset_indexes()
+    derive.literal_pairs.cache_clear()
+    l0graph.access_sites.cache_clear()
+    _sites_ledger.calls.cache_clear()
+    _sites_ledger.runs_into.cache_clear()
+    gc.collect()
 
 
 @pytest.fixture(scope="session")

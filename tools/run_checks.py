@@ -151,7 +151,6 @@ def build_lanes(
             [*py, "-m", "patches.can_telemetry.can_telemetry_profile", "--check"],
         ),
         ("telemetry-def", [*py, "-m", "tools.logs.build_telemetry_def", "--check"]),
-        ("architecture", [*py, "-m", "tools.romviz.architecture", "check"]),
         ("node-loader", [*node, "--check", "tools/romviz/loader.js"]),
         ("node-shell", [*node, "--check", "tools/romviz/shell.js"]),
         ("node-architecture", [*node, "--check", "tools/romviz/architecture.js"]),
@@ -163,7 +162,6 @@ def build_lanes(
         ("kb-check", [*uv, "run", "kb", "check"]),
         ("rom-defs", [*py, "-m", "tools.mapkit.build_rom_defs", "--check"]),
         ("validate-map-switching", [*py, "-m", "tools.mapkit.validate_map_switching"]),
-        ("build-tracker", [*py, "-m", "tools.maps.build_tracker", "all", "--check"]),
         ("romviz-build", [*py, "-m", "tools.romviz.build", "all", "--output", romviz_output]),
     ]
 

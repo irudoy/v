@@ -678,6 +678,7 @@ def test_sh2a_32bit_disp12_and_bitop_instruction_stepping():
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 def test_all_tracked_l0_v2_invariants():
     layouts = [lay for lay in repo.layouts().values() if repo.has_l0(lay)]
     assert layouts

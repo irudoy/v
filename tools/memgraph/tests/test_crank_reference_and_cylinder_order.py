@@ -1,19 +1,37 @@
-import csv
 import tomllib
 import unittest
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-FUNCS = ROOT / "defs" / "registries" / "JK08A.funcs.csv"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
 OVERRIDES = ROOT / "defs" / "JK08A.overrides.toml"
 
 
-def read_by(path, key):
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row[key]: row for row in csv.DictReader(source)}
+def writer_addrs(symbol):
+    return {
+        link["other_addr"]
+        for link in symbol["links"]
+        if link["type"] == "writer" and link["direction"] == "out"
+    }
+
+
+def trace_addrs(symbol):
+    addrs = set()
+    for item in symbol["evidence"]:
+        target = item.get("to")
+        if item.get("kind") == "trace" and item.get("relies") == "structure" and target:
+            addrs.add(f"{target.address:08x}")
+    return addrs
+
+
+def has_evidence(symbol, kind, **expected):
+    return any(
+        item.get("kind") == kind and all(item.get(k) == v for k, v in expected.items())
+        for item in symbol["evidence"]
+    )
 
 
 def u32be(data, offset):
@@ -74,8 +92,8 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        cls.funcs = read_by(FUNCS, "addr")
-        cls.vars = read_by(VARS, "addr")
+        cls.funcs = kb_api.layout_symbols("7mfk", "fn")
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
         with OVERRIDES.open("rb") as source:
             cls.overrides = tomllib.load(source)
 
@@ -87,9 +105,9 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
         self.assertEqual(self.rom[0x28F1C:0x28F24], bytes.fromhex("85bb640390750845"))
         self.assertEqual(self.rom[0x2900E:0x29010], bytes.fromhex("02fe"))
         driver = self.funcs["00028ea2"]
-        self.assertIn("rom_const:00020154=00028ea2", driver["evidence"])
-        self.assertIn("prologue 00028ea2", driver["semantics"])
-        self.assertIn("writes:00028ea2@structural", self.vars["ffff158a"]["evidence"])
+        self.assertTrue(has_evidence(driver, "rom-bytes", at="7mfk:00020154", value="00028ea2"))
+        self.assertIn("prologue 00028ea2", driver["summary"])
+        self.assertIn("00028ea2", writer_addrs(self.vars["ffff158a"]))
 
     def test_tooth_counter_and_gap_detection_constants(self):
         self.assertEqual(u32be(self.rom, 0x29224), 0x00008C81)
@@ -112,9 +130,9 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
         self.assertGreater(64 * 3, self.rom[0x8C89])
         self.assertLess(64 // 3, self.rom[0x8C89])
         counter = self.vars["ffff13b2"]
-        self.assertEqual(counter["units"], "crank tooth 0..9")
-        self.assertIn("writes:00028ea2@structural", counter["evidence"])
-        self.assertEqual(self.vars["ffff196c"]["units"], "ratio*64")
+        self.assertEqual(counter["unit"], "crank tooth 0..9")
+        self.assertIn("00028ea2", writer_addrs(counter))
+        self.assertEqual(self.vars["ffff196c"]["unit"], "ratio*64")
 
     def test_normalizer_is_exact_for_two_missing_teeth_after_tooth_seven(self):
         for count in range(1, 25):
@@ -130,9 +148,10 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
                 events, remainder = normalize(9, count, 0)
                 self.assertEqual(fire_angle(9, events, remainder), 10 * count)
         normalizer = self.funcs["00028dc8"]
-        self.assertIn("two-missing-teeth gap", normalizer["semantics"])
+        self.assertIn("two-missing-teeth gap", normalizer["summary"])
+        traces = trace_addrs(normalizer)
         for caller in ("0002acba", "0002b64a", "00057380"):
-            self.assertIn(f"trace:{caller}@structural", normalizer["evidence"])
+            self.assertIn(caller, traces)
 
     def test_reference_tooth_is_110_degrees_before_compression_tdc(self):
         self.assertEqual(self.rom[0x83D5], 110)
@@ -144,8 +163,8 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
         self.assertEqual((events, remainder), (6, 15))
         self.assertEqual(fire_angle(7, events, remainder), 95)
         index = self.vars["ffff11de"]
-        self.assertEqual(index["units"], "cylinder number 1..6")
-        self.assertIn("110 degrees before compression TDC", index["semantics"])
+        self.assertEqual(index["unit"], "cylinder number 1..6")
+        self.assertIn("110 degrees before compression TDC", index["summary"])
 
     def test_cylinder_tables(self):
         expected = {
@@ -202,8 +221,14 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
         builder = self.funcs["00084aa4"]
         self.assertEqual(builder["role"], "monitor")
         attribution = self.vars["ffff4038"]
-        self.assertEqual(attribution["units"], "cylinder number 1..6")
-        self.assertIn("rom_const:0002265c=[0,4,5,6,1,2,3]", attribution["evidence"])
+        self.assertEqual(attribution["unit"], "cylinder number 1..6")
+        self.assertTrue(
+            has_evidence(
+                attribution,
+                "unbound-constant",
+                value="0002265c=[0,4,5,6,1,2,3]",
+            )
+        )
 
     def test_start_phase_constants_and_grouped_pulse(self):
         self.assertEqual(self.rom[0x8D5F], 0)
@@ -224,7 +249,13 @@ class CrankReferenceAndCylinderOrderTest(unittest.TestCase):
     def test_dwell_channel_tables_and_spark_edge(self):
         self.assertEqual(u32be(self.rom, 0x2AD9C), 0x00022680)
         self.assertEqual(u32be(self.rom, 0x2B094), 0x00022687)
-        self.assertIn("rom_const:00022687=[0,2,4,8,16,32,1]", self.funcs["0002af38"]["evidence"])
+        self.assertTrue(
+            has_evidence(
+                self.funcs["0002af38"],
+                "unbound-constant",
+                value="00022687=[0,2,4,8,16,32,1]",
+            )
+        )
 
     def test_injection_tables_are_published_with_the_intake_tdc_coordinate(self):
         for address, name in (

@@ -56,7 +56,8 @@ FAMILY = "family"
 # index of the census or of the claims, and the join of the three runs here.
 CENSUS_MAPS = (
     "MATCH (i:Kb:Image)-[:IN]->(l:Kb:Layout) WHERE $layout IS NULL OR l.key = $layout "
-    "MATCH (m:Map {rom: i.key}) OPTIONAL MATCH (m)-[r:AXIS_X|AXIS_Y]->(x:Axis {rom: i.key}) "
+    "MATCH (m:Kb:CensusMap {rom: i.key}) "
+    "OPTIONAL MATCH (m)-[r:CENSUS_AXIS_X|CENSUS_AXIS_Y]->(x:Kb:CensusAxis {rom: i.key}) "
     "RETURN DISTINCT l.key AS layout, m.addr AS map, m.width AS width, m.height AS height, "
     "m.storagetype AS storage, type(r) AS relation, x.addr AS axis, x.len AS points, "
     "x.storagetype AS axis_storage"
@@ -70,7 +71,7 @@ HELD_LOCATIONS = (
     "MATCH (:Kb:Symbol)-[:AT]->(c:Kb:Location) WHERE $layout IS NULL OR c.layout = $layout "
     "RETURN DISTINCT c.key AS location"
 )
-CENSUS_SLOTS = {"AXIS_X": "x", "AXIS_Y": "y"}
+CENSUS_SLOTS = {"CENSUS_AXIS_X": "x", "CENSUS_AXIS_Y": "y"}
 NOTE_CITATION = re.compile(r"\[\[(?P<ref>[^\[\]]+)\]\]")
 
 

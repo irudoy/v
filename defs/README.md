@@ -13,12 +13,8 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | File | Responsibility | Edit directly |
 |---|---|---|
 | `*.interp.csv` | Per-layout interpolation entries and recovered geometry | no, `kb` projection |
-| `JK08A-*.interp-correspondence.csv` | Reviewed cross-family interpolation wrapper pairs and explicit source-only contracts | no, `kb` projection |
 | `1ND0A-1ME3B.census-correspondence.csv`, `1ME3B-1EK7A.census-correspondence.csv` | Table-level accessor census homology | no, regenerate |
-| `JK08A.{findings,axes,funcs,vars}.csv` | Canonical `7mfk` map, axis, function, and RAM/peripheral semantics | no, `kb` projection |
-| `JK08A.diagnostic-bindings.csv` | Reviewed firmware-to-diagnostic claims | no, `kb` projection |
 | `JK08A.tuning-signals.toml` | Tuning-observation coverage and gaps | no, `kb` projection |
-| `JK08A.architecture.toml` | Functional stages, blocks, endpoints, and calculation chains | no, `kb` projection |
 | `JK08A.dtc.csv` | Canonical `7mfk` DTC descriptor and attribute edit ranges | no, `kb` projection |
 | `<ROM>.dtc.csv` (relocated targets) | Relocated DTC edit ranges read from each target image | no, regenerate |
 | `JK08A.overrides.toml` | Editor presentation, visibility, categories, views, switches, and checksum declarations | no, `kb` projection |
@@ -29,7 +25,6 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | `JK08A-*.definition-addresses.csv` | Reviewed source-to-target map and axis addresses | no, `kb` projection |
 | `vq37-native-fuel-cut.toml` | Target-native VQ37 fuel-cut coordinator, state-machine, cap, curve, and RAM bindings | no, `kb` projection |
 | `vq37-native-tables.toml` | Target-native VQ37 calibration tables, axes, accessor bindings, and absent roles | no, `kb` projection |
-| `JK08A.maps.csv` | Catalog ledger projected from Memgraph | no, regenerate |
 | `rom-defs/` | Project-native sharded multi-ROM definition pack (`index.json`, `<layout>.romdef.json`, `supersessions.romdef.json`) for `nulz` (`nulz.vq`) | no, regenerate |
 
 The exact stock ROM supplies every map and axis value during ingestion;
@@ -56,8 +51,7 @@ the full ingest and validation contract.
 Non-inheriting families carry independent calibration layouts and cannot reuse
 `JK08A` addresses directly:
 
-- **Interpolation registries and correspondences (`*.interp.csv`,
-  `JK08A-*.interp-correspondence.csv`):** projections of `fn` meanings with
+- **Interpolation registries (`*.interp.csv`):** projections of `fn` meanings with
   `[interp]` in `kb/fn/`. Split-wrapper libraries (SH7058 and SH7059 `1ND`)
   pair wrappers with `JK08A` contracts by reviewed library code and geometry;
   source-only contracts remain explicitly `unsupported`. Fused-leaf libraries
@@ -86,12 +80,11 @@ under [analysis/](analysis/), not in this README.
 
 ## Functional architecture
 
-`registries/JK08A.architecture.toml` is a `kb` projection of stages, blocks,
-endpoints, and calculation chains over the reviewed ledgers.
-`tools/romviz/architecture.py check` (run by `make check`) requires every
-reviewed function to sit in one block, every non-`dead` code-confidence map to
-reach a block, and every chain step to bind to recorded ledger or specification
-relations.
+Functional stages, blocks, endpoints, and calculation chains live directly in
+`kb` (`kb/stage/`, `kb/block/`, `kb/endpoint/`, `kb/chain/`). `uv run kb check`
+(run by `make check`) validates block placements, endpoint memberships, chain
+dataflow, and arithmetic grammar; `tools/romviz/build.py` exports the atlas
+directly from the native `kb` graph via `kb.api`.
 
 ## Evidence specifications
 

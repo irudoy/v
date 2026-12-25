@@ -1,11 +1,10 @@
-import csv
 import unittest
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-FUNCS = ROOT / "defs" / "registries" / "JK08A.funcs.csv"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
 
 DEAD_WORD = 0xFFFF162E
 DEAD_WORD_POINTER_SITES = (
@@ -20,9 +19,12 @@ DEAD_WORD_POINTER_SITES = (
 )
 
 
-def read_by(path, key):
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row[key]: row for row in csv.DictReader(source)}
+def writer_addrs(symbol):
+    return {
+        link["other_addr"]
+        for link in symbol["links"]
+        if link["type"] == "writer" and link["direction"] == "out"
+    }
 
 
 def u16be(data, offset):
@@ -37,8 +39,8 @@ class BaseFuelScheduleScaleTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        cls.funcs = read_by(FUNCS, "addr")
-        cls.vars = read_by(VARS, "addr")
+        cls.funcs = kb_api.layout_symbols("7mfk", "fn")
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
 
     def test_precursor_stage_normalizers_are_bound_to_instruction_bytes(self):
         rom = self.rom
@@ -120,22 +122,28 @@ class BaseFuelScheduleScaleTest(unittest.TestCase):
         )
         self.assertEqual(hits, DEAD_WORD_POINTER_SITES)
         row = self.vars["ffff162e"]
-        self.assertIn("without a runtime producer", row["semantics"])
-        self.assertIn("writes:00027c50@structural", row["evidence"])
+        self.assertIn("without a runtime producer", row["summary"])
+        self.assertIn("00027c50", writer_addrs(row))
+        rom_bytes = {
+            (item.get("at"), item.get("value"))
+            for item in row["evidence"]
+            if item.get("kind") == "rom-bytes"
+        }
         for site in DEAD_WORD_POINTER_SITES:
-            self.assertIn(f"rom_const:{site:08x}=ffff162e", row["evidence"])
+            self.assertIn((f"7mfk:{site:08x}", "ffff162e"), rom_bytes)
 
     def test_ledgers_state_the_code_closed_schedule_scale(self):
-        for address in ("ffff1024", "ffff1026"):
-            self.assertEqual(self.vars[address]["units"], "ms*2048")
+        self.assertEqual(self.vars["ffff1024"]["unit"], "ms*2048")
+        self.assertEqual(self.vars["ffff1026"]["unit"], "ms")
+        self.assertEqual(self.vars["ffff1026"]["scale"], "x/2048")
         for address in ("ffff2a24", "ffff2a26"):
-            self.assertEqual(self.vars[address]["units"], "percent*256")
-            self.assertIn("0x6400", self.vars[address]["semantics"])
+            self.assertEqual(self.vars[address]["unit"], "percent*256")
+            self.assertIn("0x6400", self.vars[address]["summary"])
         for address in ("ffff160d", "ffff17ee", "ffff31d8", "ffff17b9", "ffff13b1"):
-            self.assertIn("writes:00053698@structural", self.vars[address]["evidence"])
+            self.assertIn("00053698", writer_addrs(self.vars[address]))
         # Full-word producer semantics retain wrap and offset boundaries.
-        self.assertIn("low32 multiplication", self.funcs["0004ead4"]["semantics"])
-        self.assertIn("unsigned offset underflow", self.funcs["0004ead4"]["semantics"])
+        self.assertIn("low32 multiplication", self.funcs["0004ead4"]["summary"])
+        self.assertIn("unsigned offset underflow", self.funcs["0004ead4"]["summary"])
 
 
 if __name__ == "__main__":

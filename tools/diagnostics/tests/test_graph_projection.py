@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
+from kb import diagnostics_graph
 from tools.memgraph import ingest_diagnostics
 
 
@@ -84,22 +85,22 @@ class DiagnosticProjectionTest(unittest.TestCase):
 
         with (
             patch.object(
-                ingest_diagnostics,
+                diagnostics_graph,
                 "delete_graph_scope_claims",
                 side_effect=lambda _tx: calls.append("delete"),
             ),
             patch.object(
-                ingest_diagnostics,
+                diagnostics_graph,
                 "write_projection",
                 side_effect=lambda _tx, _projection: calls.append("write"),
             ),
             patch.object(
-                ingest_diagnostics,
+                diagnostics_graph,
                 "cleanup_orphans",
                 side_effect=lambda _tx: calls.append("cleanup"),
             ),
             patch.object(
-                ingest_diagnostics,
+                diagnostics_graph,
                 "audit",
                 side_effect=lambda _tx, _counts: calls.append("audit"),
             ),

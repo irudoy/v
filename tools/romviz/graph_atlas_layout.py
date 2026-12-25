@@ -5,13 +5,11 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import TYPE_CHECKING, Any, cast
 
-from kb import cluster as kb_cluster
-from kb import graph, repo, vocab
-from tools.romviz import architecture as architecture_model
+from kb import api as kb_api
+from tools.romviz import graph_atlas_schema as schema
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
-    from pathlib import Path
 
     from tools.romviz.graph_atlas import Knowledge
 
@@ -57,7 +55,7 @@ def text(value: str | list[str] | None) -> str:
 
 def readable_name(name: str) -> str:
     """A semantic meaning name as words; a generated name reads as nothing."""
-    if not name or vocab.GENERATED_NAME.fullmatch(name):
+    if not name or kb_api.is_generated_name(name):
         return ""
     words = name.replace("_", " ")
     return words[:1].upper() + words[1:]
@@ -73,9 +71,7 @@ def node_title(facts: Mapping[str, Any], symbol: Mapping[str, Any], meaning: str
         editor.get("name")
         or props.get("title")
         or readable_name(facts["name"])
-        or architecture_model.first_sentence(
-            text(props.get("summary", "")), symbol.get("name") or meaning
-        )
+        or schema.first_sentence(text(props.get("summary", "")), symbol.get("name") or meaning)
     )
 
 
@@ -83,7 +79,7 @@ def _maps_by_function(found: Mapping[str, Any]) -> dict[int, set[int]]:
     maps_by_fn: dict[int, set[int]] = defaultdict(set)
     for src, dst, kind_idx, _role_idx in found["edges"]:
         if (
-            architecture_model.EDGE_KINDS[kind_idx] in ("data", "control")
+            schema.EDGE_KINDS[kind_idx] in ("data", "control")
             and found["nodes"][src]["kind"] in ("map", "axis")
             and found["nodes"][dst]["kind"] == "function"
         ):
@@ -157,12 +153,7 @@ def _auto_clusters(
     return clusters_out, assigned
 
 
-class _EmptyLedgers(architecture_model.Ledgers):
-    def __init__(self) -> None:
-        self.paths: dict[str, Path] = {}
-
-
-class LayoutArchitecture(architecture_model.Architecture):
+class LayoutArchitecture(schema.ArchitectureBase):
     """The existing view schema with nodes from one layout's real symbols."""
 
     def __init__(self, knowledge: Knowledge, layout: str, images: Iterable[str] = ()) -> None:
@@ -174,7 +165,7 @@ class LayoutArchitecture(architecture_model.Architecture):
         self.probe = self.images[0] if self.images else None
         self.image = self.probe if len(self.images) == 1 else None
         self.view_key = "+".join(self.images) or layout
-        self.source = repo.ROOT / "tools/kb"
+        self.source = kb_api.ROOT / "tools/kb"
         names = (
             ", ".join(self.images[:-1]) + f" and {self.images[-1]}"
             if len(self.images) > 1
@@ -185,10 +176,9 @@ class LayoutArchitecture(architecture_model.Architecture):
             if names
             else f"Architecture from the bound symbols of layout {layout}."
         )
-        self.ledgers = _EmptyLedgers()
         self.errors: list[str] = []
-        self.nodes: dict[str, architecture_model.Node] = {}
-        self.edges: dict[tuple[str, str, str], architecture_model.Edge] = {}
+        self.nodes: dict[str, schema.Node] = {}
+        self.edges: dict[tuple[str, str, str], schema.Edge] = {}
         self._spec_cache: dict[str, set[str]] = {}
         self.by_meaning: dict[str, str] = {}
         self.by_symbol: dict[str, str] = {}
@@ -198,7 +188,7 @@ class LayoutArchitecture(architecture_model.Architecture):
         self.edges = dict(sorted(self.edges.items()))
         self._index_edges()
         self.stages = [
-            architecture_model.Stage(
+            schema.Stage(
                 identifier(item["key"]),
                 item.get("title", ""),
                 item.get("lane", "flow"),
@@ -229,7 +219,7 @@ class LayoutArchitecture(architecture_model.Architecture):
             carrier_info = (
                 knowledge.carriers.get(layout, {}).get(symbol["address"]) if kind == "ram" else None
             )
-            self.nodes[node_id] = architecture_model.Node(
+            self.nodes[node_id] = schema.Node(
                 node_id,
                 NODE_KINDS[kind],
                 address,
@@ -278,8 +268,8 @@ class LayoutArchitecture(architecture_model.Architecture):
                 self._add_edge(first, second, "call", "calls", "L0")
 
     def _add_access_edges(self) -> None:
-        store_modes = set(graph.STORE_MODES)
-        load_modes = set(graph.LOAD_MODES)
+        store_modes = set(kb_api.STORE_MODES)
+        load_modes = set(kb_api.LOAD_MODES)
         for row in self.knowledge.accesses:
             first, second = self.by_symbol.get(row["source"]), self.by_symbol.get(row["target"])
             if first is None or second is None:
@@ -337,8 +327,8 @@ class LayoutArchitecture(architecture_model.Architecture):
         self._add_access_edges()
         self._add_link_edges()
 
-    def _blocks(self) -> list[architecture_model.Block]:
-        found: list[architecture_model.Block] = []
+    def _blocks(self) -> list[schema.Block]:
+        found: list[schema.Block] = []
         endpoint_blocks = {endpoint.block for endpoint in self.endpoints}
         for item in self._entities("block"):
             block = identifier(item["key"])
@@ -351,7 +341,7 @@ class LayoutArchitecture(architecture_model.Architecture):
                 continue
             stages = self.knowledge.refs[item["key"]]["STAGE"]
             found.append(
-                architecture_model.Block(
+                schema.Block(
                     block,
                     item.get("title", ""),
                     identifier(stages[0]),
@@ -365,8 +355,8 @@ class LayoutArchitecture(architecture_model.Architecture):
             )
         return found
 
-    def _endpoints(self) -> list[architecture_model.Endpoint]:
-        found: list[architecture_model.Endpoint] = []
+    def _endpoints(self) -> list[schema.Endpoint]:
+        found: list[schema.Endpoint] = []
         for item in self._entities("endpoint"):
             if "layouts" in item and self.rom not in item["layouts"]:
                 continue
@@ -380,7 +370,7 @@ class LayoutArchitecture(architecture_model.Architecture):
             if not registers and not functions:
                 continue
             found.append(
-                architecture_model.Endpoint(
+                schema.Endpoint(
                     identifier(item["key"]),
                     item.get("title", ""),
                     item.get("direction", "input"),
@@ -409,8 +399,8 @@ class LayoutArchitecture(architecture_model.Architecture):
 
     def _build_chain_steps(
         self, item: Mapping[str, Any], rows: list[dict[str, Any]]
-    ) -> tuple[list[architecture_model.Step], set[str]]:
-        steps: list[architecture_model.Step] = []
+    ) -> tuple[list[schema.Step], set[str]]:
+        steps: list[schema.Step] = []
         missing: set[str] = set()
         for row in rows:
             props, refs = row["props"], self.knowledge.step_refs[row["props"]["key"]]
@@ -419,7 +409,7 @@ class LayoutArchitecture(architecture_model.Architecture):
             missing.update(absent)
             if absent or not refs["FROM"] or not refs["TO"]:
                 continue
-            step = architecture_model.Step(
+            step = schema.Step(
                 self.by_meaning[refs["FROM"][0]],
                 self.by_meaning[refs["TO"][0]],
                 props["effect"],
@@ -443,8 +433,8 @@ class LayoutArchitecture(architecture_model.Architecture):
             steps.append(step)
         return steps, missing
 
-    def _chains(self) -> tuple[list[architecture_model.Chain], list[dict[str, Any]]]:
-        found: list[architecture_model.Chain] = []
+    def _chains(self) -> tuple[list[schema.Chain], list[dict[str, Any]]]:
+        found: list[schema.Chain] = []
         availability: list[dict[str, Any]] = []
         items = self._entities("chain")
         local_ids = {
@@ -473,7 +463,7 @@ class LayoutArchitecture(architecture_model.Architecture):
                 {
                     "id": chain_id,
                     "name": item.get("title", ""),
-                    "domain": architecture_model.chain_domain(chain_id),
+                    "domain": schema.chain_domain(chain_id),
                     "home": home,
                     "bound": len(steps),
                     "total": len(rows),
@@ -485,7 +475,7 @@ class LayoutArchitecture(architecture_model.Architecture):
             if not complete:
                 continue
             found.append(
-                architecture_model.Chain(
+                schema.Chain(
                     chain_id,
                     item.get("title", ""),
                     text(item.get("summary")),
@@ -522,7 +512,7 @@ class LayoutArchitecture(architecture_model.Architecture):
             if not members:
                 continue
             assigned.update(members)
-            ordered = kb_cluster.rank_coordinators(members, calls_by_fn, {})
+            ordered = kb_api.rank_coordinators(members, calls_by_fn, {})
             coords = ordered[:2] if len(ordered) >= 4 else ordered[:1]
             maps = sorted({mp for fn in ordered for mp in maps_by_fn.get(fn, ())})
             sub_id = entry.get("id") or f"s{idx}"
@@ -551,7 +541,7 @@ class LayoutArchitecture(architecture_model.Architecture):
         calls_by_fn = [
             (src, dst)
             for src, dst, kind_idx, _role_idx in found["edges"]
-            if architecture_model.EDGE_KINDS[kind_idx] == "call"
+            if schema.EDGE_KINDS[kind_idx] == "call"
         ]
         for block_row in found["blocks"]:
             raw_clusters = self.knowledge.clusters.get((self.rom, block_row["id"]))

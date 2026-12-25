@@ -89,6 +89,7 @@ class NormalizationTest(unittest.TestCase):
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 class OwnedProjectionTest(unittest.TestCase):
     def test_the_owned_model_reproduces_every_ledger_byte_and_curated_alias(self):
         m = kb_compile.cached(repo.ROOT)
@@ -98,9 +99,17 @@ class OwnedProjectionTest(unittest.TestCase):
             {path.as_posix() for path in ledgers.PATHS.values()}
             | {"tools/ghidra/symbols/7mfk.csv"},
         )
+        tracked = {
+            ledgers.PATHS["dtc"].as_posix(),
+            "tools/ghidra/symbols/7mfk.csv",
+        }
         for path, text in rendered.items():
             with self.subTest(path=path):
-                self.assertEqual((repo.ROOT / path).read_text(encoding="utf-8"), text)
+                if path in tracked:
+                    self.assertEqual((repo.ROOT / path).read_text(encoding="utf-8"), text)
+                else:
+                    self.assertFalse((repo.ROOT / path).exists())
+                    self.assertGreater(len(text.splitlines()), 1)
         self.assertIn(
             "00020dfe,periodic_snapshot_dispatch,", rendered["tools/ghidra/symbols/7mfk.csv"]
         )

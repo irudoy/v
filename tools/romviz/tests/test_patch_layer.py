@@ -118,7 +118,12 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, kno
     stock_arch = knowledge.model("7mfk", "JK08A")
     assert "map:00012718" in stock_arch.nodes
     assert "map:00012718" not in by_node
-    assert by_obj["map:00012718"].get("patchNodeId") is None
+    dfco_obj = next(
+        item
+        for item in rom["objects"]
+        if item["kind"] == "definition-map" and item["start"] == 0x00012718
+    )
+    assert dfco_obj.get("patchNodeId") is None
 
     # All required categories are represented on JK08A.
     kinds = {node["kind"] for node in layer["nodes"]}

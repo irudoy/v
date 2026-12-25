@@ -91,9 +91,9 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
   - Mark tests with `@pytest.mark.graph`, `@pytest.mark.hardware_record`, and
     `@pytest.mark.slow` (when exceeding `fast_test_budget` in `pyproject.toml`).
   - Prefer targeted edge cases over redundant Cartesian `parametrize` matrices.
-- Reviews adding functions, maps, or calculations update
-  `defs/registries/JK08A.architecture.toml` in the same commit
-  (`uv run python -m tools.romviz.architecture suggest|check`; enforced by `make check`).
+- Reviews adding functions, maps, or calculations place them in the native `kb`
+  architecture (`kb/block/`, `kb/stage/`, `kb/endpoint/`, `kb/chain/`; use
+  `uv run kb suggest --blocks --layout 7mfk` and `uv run kb check --only blocks --only chains`).
 - Any change to `tools/nulz_vq_plugin/` or its bundled data-pack assets
   (`defs/telemetry/`, `defs/rom-defs/`) must bump the
   plugin SemVer in both `tools/nulz_vq_plugin/plugin.toml` (`version`) and

@@ -1,11 +1,10 @@
-import csv
 import unittest
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
-FUNCS = ROOT / "defs" / "registries" / "JK08A.funcs.csv"
 
 LATCH = 0xFFFF5B2C
 REGION_BOUNDS = 0x22624
@@ -105,10 +104,8 @@ class CoolantLatchRetentionTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        with VARS.open(newline="", encoding="utf-8") as source:
-            cls.vars = {row["addr"]: row for row in csv.DictReader(source)}
-        with FUNCS.open(newline="", encoding="utf-8") as source:
-            cls.funcs = {row["addr"]: row for row in csv.DictReader(source)}
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
+        cls.funcs = kb_api.layout_symbols("7mfk", "fn")
 
     def test_zero_loop_covers_the_latch_byte(self):
         rom = self.rom
@@ -283,36 +280,42 @@ class CoolantLatchRetentionTest(unittest.TestCase):
         latch = self.vars["ffff5b2c"]
         self.assertIn(
             "The byte lies in retained RAM region ffff4514..ffff5cf3",
-            latch["semantics"],
+            latch["summary"],
         )
-        for token in (
-            "writes:00026f30@structural",
-            "writes:0002fc24@structural",
-            "writes:00034b70@structural",
-            "writes:000bd20a@structural",
-            "rom_const:00022624=ffff4514",
-            "rom_const:00022628=ffff5cf2",
-            "site:00026f3e",
-            "site:000bd2c6",
-            "site:000bd2d4",
+        writers = {
+            link["other_addr"]
+            for link in latch["links"]
+            if link["type"] == "writer" and link["direction"] == "out"
+        }
+        for writer in ("00026f30", "0002fc24", "00034b70", "000bd20a"):
+            with self.subTest(writer=writer):
+                self.assertIn(writer, writers)
+        rom_bytes = {
+            (item.get("at"), item.get("value"))
+            for item in latch["evidence"]
+            if item.get("kind") == "rom-bytes"
+        }
+        for site, value in (
+            ("7mfk:00022624", "ffff4514"),
+            ("7mfk:00022628", "ffff5cf2"),
         ):
-            with self.subTest(token=token):
-                self.assertIn(token, [item.strip() for item in latch["evidence"].split(";")])
+            with self.subTest(site=site, value=value):
+                self.assertIn((site, value), rom_bytes)
         self.assertIn(
             "zeroes ffff4514..ffff5cf3, including coolant latch byte ffff5b2c",
-            self.funcs["00026f30"]["semantics"],
+            self.funcs["00026f30"]["summary"],
         )
         self.assertIn(
             "zeroes retained region ffff4514..ffff5cf3 through FUN 00026f30",
-            self.funcs["00026f08"]["semantics"],
+            self.funcs["00026f08"]["summary"],
         )
         self.assertIn(
             "rejection calls reinitializer FUN 00026f08",
-            self.funcs["00026e1c"]["semantics"],
+            self.funcs["00026e1c"]["summary"],
         )
         self.assertIn(
             "It first runs retained-region check FUN 00026e1c.",
-            self.funcs["00027ac0"]["semantics"],
+            self.funcs["00027ac0"]["summary"],
         )
 
 

@@ -16,21 +16,23 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# Directed package allowlist across the 9 architectural layers.
+# Directed package allowlist across the 11 architectural layers.
 # Layer 0 (primitives/wire codecs): romcore, tools.protocols
 # Self-contained flasher backend:   tools.hitachi_flasher
 # Layer 1 (knowledge/diagnostics):  kb, tools.diagnostics
-# Layer 2 (firmware builders):      patches
-# Layer 3 (downstream tools/UI):    tools.logs, tools.mapkit, tools.nulz_vq_plugin
+# Layer 2 (graph loaders/builders): tools.memgraph, patches
+# Layer 3 (downstream tools/UI):    tools.logs, tools.mapkit, tools.romviz, tools.nulz_vq_plugin
 ALLOWED_DEPENDENCIES: Mapping[str, frozenset[str]] = {
     "romcore": frozenset(),
     "tools.protocols": frozenset(),
     "tools.hitachi_flasher": frozenset(),
     "kb": frozenset({"romcore"}),
     "tools.diagnostics": frozenset({"romcore", "tools.protocols", "kb"}),
+    "tools.memgraph": frozenset({"kb"}),
     "patches": frozenset({"romcore", "tools.protocols"}),
     "tools.logs": frozenset({"romcore", "tools.protocols"}),
     "tools.mapkit": frozenset({"romcore", "tools.protocols", "kb", "patches"}),
+    "tools.romviz": frozenset({"romcore", "tools.protocols", "kb", "patches"}),
     "tools.nulz_vq_plugin": frozenset({"romcore", "tools.protocols", "tools.hitachi_flasher"}),
 }
 
@@ -40,9 +42,11 @@ PACKAGE_DIRS: tuple[tuple[str, str], ...] = (
     ("tools/hitachi_flasher", "tools.hitachi_flasher"),
     ("tools/kb/src/kb", "kb"),
     ("tools/diagnostics", "tools.diagnostics"),
+    ("tools/memgraph", "tools.memgraph"),
     ("patches", "patches"),
     ("tools/logs", "tools.logs"),
     ("tools/mapkit", "tools.mapkit"),
+    ("tools/romviz", "tools.romviz"),
     ("tools/nulz_vq_plugin", "tools.nulz_vq_plugin"),
 )
 
@@ -115,7 +119,7 @@ _ZERO_TOOLS_LAYERS: frozenset[str] = frozenset(
 
 
 def _classify_target(module: str) -> str | None:
-    """Map an imported module name to one of the 9 scoped architectural layers."""
+    """Map an imported module name to one of the scoped architectural layers."""
     if not module:
         return None
     parts = module.split(".")
@@ -161,11 +165,28 @@ def _import_from_modules(node: ast.ImportFrom, pkg_parts: Sequence[str]) -> list
     return [base, *(f"{base}.{alias.name}" for alias in node.names if alias.name != "*")]
 
 
+def _dynamic_import_target(node: ast.Call) -> str | None:
+    """Return constant module name passed to `importlib.import_module("<const>")`."""
+    func = node.func
+    is_import_module = (
+        isinstance(func, ast.Attribute)
+        and func.attr == "import_module"
+        and isinstance(func.value, ast.Name)
+        and func.value.id == "importlib"
+    ) or (isinstance(func, ast.Name) and func.id == "import_module")
+    if not is_import_module or not node.args:
+        return None
+    first = node.args[0]
+    if isinstance(first, ast.Constant) and isinstance(first.value, str) and first.value:
+        return first.value
+    return None
+
+
 def _iter_imports(
     tree: ast.AST,
     pkg_parts: Sequence[str] = (),
 ) -> Iterable[tuple[int, str]]:
-    """Yield ``(lineno, full_module_name)`` for absolute and resolved relative imports."""
+    """Yield `(lineno, full_module_name)` for static and constant dynamic imports."""
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
@@ -173,6 +194,10 @@ def _iter_imports(
         elif isinstance(node, ast.ImportFrom):
             for mod in _import_from_modules(node, pkg_parts):
                 yield node.lineno, mod
+        elif isinstance(node, ast.Call):
+            target = _dynamic_import_target(node)
+            if target is not None:
+                yield node.lineno, target
 
 
 def _iter_scoped_python_files(root: Path, rel_dir: str) -> list[Path]:
@@ -215,6 +240,58 @@ def _find_cycles(edges: Mapping[str, set[str]]) -> list[list[str]]:
     return cycles
 
 
+def _is_sys_path_attr(node: ast.AST) -> bool:
+    return (
+        isinstance(node, ast.Attribute)
+        and node.attr == "path"
+        and isinstance(node.value, ast.Name)
+        and node.value.id == "sys"
+    )
+
+
+def _check_sys_path_mutations(rel_path: str, tree: ast.AST) -> list[Violation]:
+    """Forbid runtime `sys.path` mutations inside scoped production layers."""
+    violations: list[Violation] = []
+    mutators = frozenset({"append", "insert", "extend"})
+    for node in ast.walk(tree):
+        if (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr in mutators
+            and _is_sys_path_attr(node.func.value)
+        ):
+            violations.append(
+                Violation(
+                    rel_path,
+                    node.lineno,
+                    "sys-path-mutation",
+                    f"production layer must not mutate sys.path via sys.path.{node.func.attr}()",
+                )
+            )
+        elif isinstance(node, ast.AugAssign) and _is_sys_path_attr(node.target):
+            violations.append(
+                Violation(
+                    rel_path,
+                    node.lineno,
+                    "sys-path-mutation",
+                    "production layer must not mutate sys.path in place",
+                )
+            )
+        elif isinstance(node, ast.Assign):
+            violations.extend(
+                Violation(
+                    rel_path,
+                    node.lineno,
+                    "sys-path-mutation",
+                    "production layer must not assign to sys.path",
+                )
+                for target in node.targets
+                if _is_sys_path_attr(target)
+                or (isinstance(target, ast.Subscript) and _is_sys_path_attr(target.value))
+            )
+    return violations
+
+
 def _check_kb_tools_ban(rel_path: str, tree: ast.AST) -> list[Violation]:
     violations: list[Violation] = []
     for node in ast.walk(tree):
@@ -243,6 +320,17 @@ def _check_kb_tools_ban(rel_path: str, tree: ast.AST) -> list[Violation]:
                     f"kb package must not import from {node.module!r}",
                 )
             )
+        elif isinstance(node, ast.Call):
+            target = _dynamic_import_target(node)
+            if target is not None and (target == "tools" or target.startswith("tools.")):
+                violations.append(
+                    Violation(
+                        rel_path,
+                        node.lineno,
+                        "kb-tools-ban",
+                        f"kb package must not dynamically import {target!r}",
+                    )
+                )
     return violations
 
 
@@ -507,6 +595,105 @@ def _check_patches_public_facades(
     return violations
 
 
+def _romviz_node_kb_targets(node: ast.AST, pkg_parts: Sequence[str]) -> list[str]:
+    if isinstance(node, ast.Call):
+        dynamic = _dynamic_import_target(node)
+        if dynamic is not None and (dynamic == "kb" or dynamic.startswith("kb.")):
+            return [dynamic] if dynamic != "kb.api" else []
+        return []
+    if isinstance(node, ast.Import):
+        return [
+            alias.name
+            for alias in node.names
+            if (alias.name == "kb" or alias.name.startswith("kb.")) and alias.name != "kb.api"
+        ]
+    if not isinstance(node, ast.ImportFrom):
+        return []
+    base = (
+        _resolve_relative_import(pkg_parts, node.level, node.module)
+        if node.level
+        else (node.module or "")
+    )
+    if base == "kb":
+        return [f"kb.{alias.name}" for alias in node.names if alias.name != "api"]
+    return [base] if base.startswith("kb.") and base != "kb.api" else []
+
+
+def _private_kb_targets(node: ast.AST, pkg_parts: Sequence[str]) -> list[str]:
+    if isinstance(node, ast.Call):
+        dynamic = _dynamic_import_target(node)
+        return [dynamic] if dynamic is not None and dynamic.startswith("kb._") else []
+    if isinstance(node, ast.Import):
+        return [alias.name for alias in node.names if alias.name.startswith("kb._")]
+    if not isinstance(node, ast.ImportFrom):
+        return []
+    base = (
+        _resolve_relative_import(pkg_parts, node.level, node.module)
+        if node.level
+        else (node.module or "")
+    )
+    if base == "kb":
+        return [f"kb.{alias.name}" for alias in node.names if alias.name.startswith("_")]
+    return [base] if base.startswith("kb._") else []
+
+
+def _check_private_kb_imports(
+    rel_path: str, tree: ast.AST, pkg_parts: Sequence[str]
+) -> list[Violation]:
+    violations: list[Violation] = []
+    seen: set[tuple[int, str]] = set()
+    for node in ast.walk(tree):
+        lineno = getattr(node, "lineno", 0)
+        for target in _private_kb_targets(node, pkg_parts):
+            if (lineno, target) not in seen:
+                seen.add((lineno, target))
+                violations.append(
+                    Violation(
+                        rel_path,
+                        lineno,
+                        "kb-private-import",
+                        f"production code outside kb must not import private module {target!r}",
+                    )
+                )
+    return violations
+
+
+def _romviz_kb_violations(
+    rel_path: str,
+    tree: ast.AST,
+    pkg_parts: Sequence[str],
+) -> list[Violation]:
+    violations: list[Violation] = []
+    seen: set[tuple[int, str]] = set()
+    for node in ast.walk(tree):
+        lineno = getattr(node, "lineno", 0)
+        for target in _romviz_node_kb_targets(node, pkg_parts):
+            if (lineno, target) in seen:
+                continue
+            seen.add((lineno, target))
+            violations.append(
+                Violation(
+                    rel_path,
+                    lineno,
+                    "romviz-kb-api-only",
+                    f"tools.romviz must import kb.api rather than {target!r}",
+                )
+            )
+    return violations
+
+
+def _check_romviz_kb_api_only(root: Path) -> list[Violation]:
+    """Require `tools/romviz/` to access `kb` exclusively through `kb.api`."""
+    violations: list[Violation] = []
+    rel_dir = "tools/romviz"
+    for path in _iter_scoped_python_files(root, rel_dir):
+        rel_path = path.relative_to(root).as_posix()
+        pkg_parts = _file_package_parts(root, rel_dir, "tools.romviz", path)
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel_path)
+        violations.extend(_romviz_kb_violations(rel_path, tree, pkg_parts))
+    return violations
+
+
 def _check_patches_internal_boundaries(root: Path) -> list[Violation]:
     """Enforce #310 boundaries: no apply_* CLIs, core isolation, and public feature facades."""
     feature_packages = _load_patch_feature_packages(root)
@@ -530,8 +717,11 @@ def check_repository(root: Path = ROOT) -> list[Violation]:
             rel_path = path.relative_to(root).as_posix()
             pkg_parts = _file_package_parts(root, rel_dir, source_pkg, path)
             tree = ast.parse(path.read_text(encoding="utf-8"), filename=rel_path)
+            violations.extend(_check_sys_path_mutations(rel_path, tree))
             if source_pkg == "kb":
                 violations.extend(_check_kb_tools_ban(rel_path, tree))
+            else:
+                violations.extend(_check_private_kb_imports(rel_path, tree, pkg_parts))
             seen_on_line: set[tuple[int, str]] = set()
             for lineno, mod in _iter_imports(tree, pkg_parts):
                 target_pkg = _classify_target(mod)
@@ -577,6 +767,7 @@ def check_repository(root: Path = ROOT) -> list[Violation]:
 
     violations.extend(_check_bundled_self_containment(root))
     violations.extend(_check_plugin_no_patches_paths(root))
+    violations.extend(_check_romviz_kb_api_only(root))
     violations.extend(_check_patches_internal_boundaries(root))
     return violations
 

@@ -1,19 +1,27 @@
-import csv
 import tomllib
 import unittest
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-FUNCS = ROOT / "defs" / "registries" / "JK08A.funcs.csv"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
-BINDINGS = ROOT / "defs" / "registries" / "JK08A.diagnostic-bindings.csv"
 HARDWARE = ROOT / "patches" / "hardware-results.toml"
 
 
-def read_by(path, key):
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row[key]: row for row in csv.DictReader(source)}
+def writer_addrs(symbol):
+    return {
+        link["other_addr"]
+        for link in symbol["links"]
+        if link["type"] == "writer" and link["direction"] == "out"
+    }
+
+
+def has_evidence(symbol, kind, **expected):
+    return any(
+        item.get("kind") == kind and all(item.get(k) == v for k, v in expected.items())
+        for item in symbol["evidence"]
+    )
 
 
 def u32be(data, offset):
@@ -24,9 +32,9 @@ class StartSignalTemperatureSelectorTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        cls.funcs = read_by(FUNCS, "addr")
-        cls.vars = read_by(VARS, "addr")
-        cls.bindings = read_by(BINDINGS, "id")
+        cls.funcs = kb_api.layout_symbols("7mfk", "fn")
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
+        cls.bindings = {row["id"]: row for row in kb_api.diagnostic_bindings("7mfk")}
         with HARDWARE.open("rb") as source:
             cls.hardware = tomllib.load(source)
 
@@ -42,8 +50,8 @@ class StartSignalTemperatureSelectorTest(unittest.TestCase):
             bytes.fromhex("6060c8408908d61ae074026ce66432628902"),
         )
         selector = self.funcs["0003967a"]
-        self.assertIn("START SIGNAL", selector["semantics"])
-        self.assertIn("below 100", selector["semantics"])
+        self.assertIn("START SIGNAL", selector["summary"])
+        self.assertIn("below 100", selector["summary"])
 
     def test_an0_mux_paths_are_bound_to_named_diagnostics(self):
         self.assertEqual(
@@ -51,16 +59,16 @@ class StartSignalTemperatureSelectorTest(unittest.TestCase):
             0xE000,
         )
         sampler = self.funcs["000280d8"]
-        self.assertIn("code 000", sampler["semantics"])
-        self.assertIn("code 001", sampler["semantics"])
-        self.assertIn("code 111", sampler["semantics"])
-        self.assertIn("DID 0x1103", self.vars["ffff1188"]["semantics"])
+        self.assertIn("code 000", sampler["summary"])
+        self.assertIn("code 001", sampler["summary"])
+        self.assertIn("code 111", sampler["summary"])
+        self.assertIn("DID 0x1103", self.vars["ffff1188"]["summary"])
 
     def test_start_signal_bit_chain_is_structured(self):
         producer = self.funcs["00038d44"]
-        self.assertIn("ffff4185.bit6", producer["semantics"])
-        self.assertIn("ffff24ae.bit7", producer["semantics"])
-        self.assertIn("computed START SIGNAL", self.vars["ffff4185"]["semantics"])
+        self.assertIn("ffff4185.bit6", producer["summary"])
+        self.assertIn("ffff24ae.bit7", producer["summary"])
+        self.assertIn("computed START SIGNAL", self.vars["ffff4185"]["summary"])
 
     def test_diagnostic_bindings_cover_voltage_and_start_signal(self):
         battery = self.bindings["battery-voltage-did-1103"]
@@ -75,7 +83,7 @@ class StartSignalTemperatureSelectorTest(unittest.TestCase):
             start["diagnostic_key"],
             "diagnostic-parameter:semantic:cid-1302h-bit1-start-signal",
         )
-        self.assertIn("rom_const:000229f0=ffff3342", start["evidence"])
+        self.assertTrue(has_evidence(start, "rom-bytes", at="7mfk:000229f0", value="ffff3342"))
 
     def test_hold_branch_reads_the_previous_pass_image_of_the_selected_pair(self):
         # Entry 24 of the 69-entry periodic table is the coordinator.
@@ -99,12 +107,12 @@ class StartSignalTemperatureSelectorTest(unittest.TestCase):
         }
         for address, units in expected_units.items():
             with self.subTest(address=address):
-                self.assertEqual(self.vars[address]["units"], units)
+                self.assertEqual(self.vars[address]["unit"], units)
         for address in ("ffff107e", "ffff1080"):
             with self.subTest(image=address):
-                self.assertIn("Previous-pass image", self.vars[address]["semantics"])
-                self.assertIn("writes:000209d8@structural", self.vars[address]["evidence"])
-        self.assertIn("00020cba", self.funcs["000209d8"]["semantics"])
+                self.assertIn("Previous-pass image", self.vars[address]["summary"])
+                self.assertIn("000209d8", writer_addrs(self.vars[address]))
+        self.assertIn("00020cba", self.funcs["000209d8"]["summary"])
 
     def test_readiness_latches_match_factory_driving_pattern_a(self):
         # mov #0x20,r2: RPM/12.5 of 400 rpm; mov #0x14,r2: rise of 20 counts;
@@ -113,8 +121,8 @@ class StartSignalTemperatureSelectorTest(unittest.TestCase):
         self.assertEqual(self.rom[0x8055A:0x8055C], bytes.fromhex("e214"))
         self.assertEqual(self.rom[0x80576:0x80578], bytes.fromhex("e678"))
         updater = self.funcs["000804ce"]
-        self.assertIn("start-latched raw coolant ffff106e", updater["semantics"])
-        self.assertIn("spec:esm-2013-g-ec150-driving-pattern-a", updater["evidence"])
+        self.assertIn("start-latched raw coolant ffff106e", updater["summary"])
+        self.assertTrue(has_evidence(updater, "manual", key="esm-2013-g-ec150-driving-pattern-a"))
 
     def test_coolant_fail_safe_ramp_spans_raw_90_to_130(self):
         # add #0x5a,r6 and mov #-0x7e,r5: min(90 + counter, 130).
@@ -123,7 +131,7 @@ class StartSignalTemperatureSelectorTest(unittest.TestCase):
         # mov #6,r2: countdown reload.
         self.assertEqual(self.rom[0x395EC:0x395EE], bytes.fromhex("e206"))
         ramp = self.funcs["000395ae"]
-        self.assertIn("min(90 + counter, 130)", ramp["semantics"])
+        self.assertIn("min(90 + counter, 130)", ramp["summary"])
 
     def test_target_observations_keep_their_timing_boundary(self):
         telemetry = self.hardware["can_telemetry"]["current_wide54_divisor1"]

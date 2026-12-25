@@ -444,7 +444,7 @@ class PublicCatalogTest(unittest.TestCase):
                 },
             ),
             patch.object(sys, "argv", ["query.py", "coverage"]),
-            patch.object(query.reader, "session", return_value=OfflineSession()),
+            patch.object(query.kb_api, "read_session", return_value=OfflineSession()),
             redirect_stderr(error_output),
         ):
             self.assertEqual(1, query.main())

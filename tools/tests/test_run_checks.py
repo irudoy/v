@@ -35,14 +35,12 @@ def test_lanes_partition_static_source_graph_and_payload_checks():
         "definition-projections",
         "rom-homology",
         "telemetry-def",
-        "architecture",
         "node-app",
     } <= source_labels
     assert graph_labels == [
         "kb-check",
         "rom-defs",
         "validate-map-switching",
-        "build-tracker",
         "romviz-build",
     ]
     assert lanes.payloads == [
@@ -54,6 +52,8 @@ def test_lanes_partition_static_source_graph_and_payload_checks():
     assert sum(len(group) for group in all_sets) == len(set().union(*all_sets))
     assert "kb-bench" not in set().union(*all_sets)
     assert "version-index" not in set().union(*all_sets)
+    assert "build-tracker" not in set().union(*all_sets)
+    assert "architecture" not in set().union(*all_sets)
 
 
 def test_main_runs_all_lanes_and_returns_nonzero_on_failure(monkeypatch, capsys):
@@ -99,6 +99,5 @@ def test_source_and_graph_lanes_run_independently_without_static_or_docker(monke
         "kb-check",
         "rom-defs",
         "validate-map-switching",
-        "build-tracker",
         "romviz-build",
     ]

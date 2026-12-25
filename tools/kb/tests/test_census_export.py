@@ -12,7 +12,7 @@ from kb.adapters import files as file_adapter
 from kb.adapters import interp
 from kb.repo import KbError
 
-from kb import adapters, checks, l0, levels, project, repo, store, write
+from kb import adapters, census_graph, checks, l0, levels, project, repo, store, write
 from kb import compile as kb_compile
 from kb import ghidra_preparation as preparation
 from tools.kb.tests import writer_sources
@@ -139,16 +139,11 @@ def ghidra(sessions):
     return run
 
 
-def maps_reader(root, model, tmp_path):
-    """The census validation of the graph loader of the maps of 1me3b over the
-    registry that `model` renders: the boundary of a graph refresh."""
-    from tools.memgraph import load_maps
-
-    registry = tmp_path / Path(REGISTRY).name
-    registry.write_text(interp.render_registries(model)[REGISTRY], encoding="utf-8")
-    load_maps.read_censuses(
-        str(root / repo.L0 / LAYOUT), load_maps.read_registry(str(registry)), str(registry)
-    )
+def maps_reader(root, model):
+    """The census validation of the native census graph builder for 1me3b over
+    the compiled model: the boundary of a graph refresh."""
+    entries = census_graph.interp_entries(model, LAYOUT)
+    census_graph._read_censuses(LAYOUT, root / repo.L0 / LAYOUT, entries)
 
 
 def test_the_census_export_by_the_batch_precedes_the_change(root, tmp_path, monkeypatch):
@@ -203,11 +198,13 @@ def test_the_census_export_by_the_batch_precedes_the_change(root, tmp_path, monk
             LAYOUT, check=True, from_stage=stage, batch=other, root=root, log=lambda line: None
         )
 
-    # The graph loader refuses the exported census beside the registry of the
+    # The native census builder refuses the exported census beside the
     # unwritten sources, so no write plans over a graph refresh until the
     # batch is written; the second export of a shared registry plans alike.
-    with pytest.raises(SystemExit, match="censuses outside the registry: accessors.20008.csv"):
-        maps_reader(root, kb_compile.build(root), tmp_path)
+    with pytest.raises(
+        KbError, match="censuses outside the declared interp entries: accessors.20008.csv"
+    ):
+        maps_reader(root, kb_compile.build(root))
 
     def refresh(*args, **keys):
         raise AssertionError("a graph refresh before the batch is written")
@@ -231,7 +228,7 @@ def test_the_census_export_by_the_batch_precedes_the_change(root, tmp_path, monk
     assert store.path_of("fn", MEANING) in texts
     # The graph loads the census with the model of the written batch.
     [model] = synced
-    maps_reader(root, model, tmp_path)
+    maps_reader(root, model)
     assert write.pending_censuses(root) == {LAYOUT: [KERNEL]}
     kb_compile.cached.cache_clear()
     project.write(root, ["defs/registries/*.interp.csv"])

@@ -44,7 +44,6 @@ testpaths = [
     "patches/tests",
     "tools/tests",
     "tools/mapkit/tests",
-    "tools/maps/tests",
     "tools/memgraph/tests",
     "tools/diagnostics/tests",
     "tools/logs/tests",
@@ -167,7 +166,6 @@ ignore = [
 "tools/logs/telemetry_acceptance.py" = ["T201"]
 "tools/logs/trc_to_mlg.py" = ["T201"]
 "tools/mapkit/*.py" = ["T201"]
-"tools/maps/*.py" = ["T201"]
 "tools/memgraph/*.py" = ["T201"]
 "tools/nulz_vq_plugin/build_plugin_zip.py" = ["T201"]
 "tools/protocols/*.py" = ["T201"]

@@ -1,23 +1,17 @@
-import csv
 import struct
 import tomllib
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM_PATH = ROOT / "rom-images/23710-JK08A/1JK08A-20260726-stock.bin"
-FINDINGS_PATH = ROOT / "defs/registries/JK08A.findings.csv"
-MAPS_PATH = ROOT / "defs/registries/JK08A.maps.csv"
 OVERRIDES_PATH = ROOT / "defs/JK08A.overrides.toml"
 
 TABLE_ADDRESS = 0x1202E
 TABLE_POINTER_LITERAL = 0x3E3E4
 CLASS_BREAKPOINTS = (4, 8, 12)
 RESTORE_FLOORS_RPM25 = (36, 48, 54, 62)
-
-
-def _rows_by_addr(path: Path, key: str) -> dict[str, dict[str, str]]:
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row[key].lower(): row for row in csv.DictReader(source)}
 
 
 def _filter_step(current_rpm125: int, old_rpm125: int, previous_q8: int) -> int:
@@ -99,16 +93,14 @@ def test_rpm_nodes_and_downstream_classes_are_exact() -> None:
 
 
 def test_catalog_and_presentation_use_code_proven_semantics() -> None:
-    findings = _rows_by_addr(FINDINGS_PATH, "addr")
-    maps = _rows_by_addr(MAPS_PATH, "table")
+    tbls = kb_api.layout_symbols("7mfk", "tbl")
     overrides = tomllib.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
 
-    for rows in (findings, maps):
-        row = rows["0001202e"]
-        assert row["confidence"] == "code"
-        assert row["role"] == "table"
-        assert "RPM-drop" in row["semantics"]
-        assert "Initial Retard Quantity" not in row["semantics"]
+    row = tbls["0001202e"]
+    assert row["level"] == "code"
+    assert row["role"] == "table"
+    assert "RPM-drop" in row["summary"]
+    assert "Initial Retard Quantity" not in row["summary"]
 
     table = overrides["table"]["0001202e"]
     assert table["emit"] is False

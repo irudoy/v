@@ -6,19 +6,75 @@ import json
 from collections import defaultdict
 from typing import Any
 
-from tools.memgraph._ingest_diagnostics_catalog import (
+from kb.diagnostics_corpus import (
+    BOOL_FIELDS,
+    COLLECTION_FILES,
+    DIAGNOSTICS,
+    DTC_RE,
+    EXPECTED_KEYS,
+    FLOAT_FIELDS,
     GRAPH_SCOPE,
+    INDEXES,
+    INT_FIELDS,
+    LEGACY_DATASET_IDS,
+    LIST_FIELDS,
+    ROOT,
     SECTION_KINDS,
     Catalog,
+    CatalogError,
+    Dataset,
     canonical_frame_id,
     canonical_parameter_id,
     canonical_service_id,
     canonical_signal_id,
+    load_catalog,
     normalize_hex,
     properties,
+    read_csv,
+    read_jsonl,
+    require_unique_ids,
     slug,
     split_list,
+    typed_value,
+    validate_catalog,
+    validate_expected,
 )
+
+__all__ = [
+    "BOOL_FIELDS",
+    "COLLECTION_FILES",
+    "DIAGNOSTICS",
+    "DTC_RE",
+    "EXPECTED_KEYS",
+    "FLOAT_FIELDS",
+    "GRAPH_SCOPE",
+    "INDEXES",
+    "INT_FIELDS",
+    "LEGACY_DATASET_IDS",
+    "LIST_FIELDS",
+    "ROOT",
+    "SECTION_KINDS",
+    "Catalog",
+    "CatalogError",
+    "Dataset",
+    "canonical_frame_id",
+    "canonical_parameter_id",
+    "canonical_service_id",
+    "canonical_signal_id",
+    "collect_projection",
+    "load_catalog",
+    "normalize_hex",
+    "projection_counts",
+    "properties",
+    "read_csv",
+    "read_jsonl",
+    "require_unique_ids",
+    "slug",
+    "split_list",
+    "typed_value",
+    "validate_catalog",
+    "validate_expected",
+]
 
 _NODE_LABELS = {
     "SourcePack",
@@ -412,3 +468,24 @@ def collect_projection(catalog: Catalog) -> dict[str, Any]:
     _project_operations_and_can(catalog, projection, vehicle_ids, ecu_ids)
     _finalize_projection(projection, vehicle_ids, ecu_ids)
     return projection
+
+
+def projection_counts(projection: dict[str, Any]) -> dict[str, int]:
+    labels = (
+        "SourcePack",
+        "SourceDocument",
+        "SourceFragment",
+        "DtcCode",
+        "DtcDefinition",
+        "RomDtcDescriptor",
+        "DiagnosticParameter",
+        "ParameterDefinition",
+        "DiagnosticRequest",
+        "DiagnosticOperation",
+        "CanSignal",
+        "CanSignalDefinition",
+        "CanFrame",
+        "CanFrameDefinition",
+        "CanSignalBinding",
+    )
+    return {label: len(projection[label]) for label in labels}

@@ -1,28 +1,21 @@
-import csv
 import tomllib
 import unittest
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-FUNCS = ROOT / "defs" / "registries" / "JK08A.funcs.csv"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
-FINDINGS = ROOT / "defs" / "registries" / "JK08A.findings.csv"
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
-
-
-def read_by_addr(path):
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row["addr"]: row for row in csv.DictReader(source)}
 
 
 class ThrottleControlContractTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        cls.funcs = read_by_addr(FUNCS)
-        cls.vars = read_by_addr(VARS)
-        cls.findings = read_by_addr(FINDINGS)
+        cls.funcs = kb_api.layout_symbols("7mfk", "fn")
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
+        cls.tables = kb_api.layout_symbols("7mfk", ("tbl", "axis"))
         with HARDWARE_RESULTS.open("rb") as source:
             cls.hardware_results = tomllib.load(source)
 
@@ -96,15 +89,19 @@ class ThrottleControlContractTest(unittest.TestCase):
                 self.assertIn(token, examples)
 
     def test_rev_limiter_scale_rests_on_the_vehicle_comparison(self):
-        row = self.findings["0000942c"]
+        row = self.tables["0000942c"]
         result = self.hardware_results["throttle_rev_limiter"]["vehicle_2026_09_21"]
-        self.assertEqual(row["scale_conf"], "silicon")
+        self.assertEqual(row["scale_level"], "silicon")
         self.assertIn(
-            "spec:hardware-results:throttle_rev_limiter.vehicle_2026_09_21",
-            [token.strip() for token in row["scale_evidence"].split(";")],
+            {
+                "kind": "hardware",
+                "supports": "scale",
+                "key": "throttle_rev_limiter.vehicle_2026_09_21",
+            },
+            row["evidence"],
         )
         self.assertEqual(result["hardware_status"], "pass")
-        self.assertEqual(result["scale_expr"], row["scale_expr"])
+        self.assertEqual(result["scale_expr"], row["scale"])
         self.assertEqual(result["scalar_address"], 0x942C)
         self.assertEqual(result["map_slot_addresses"]["map_1"], 0x942C)
         self.assertEqual(result["map_1_scalar"], self.u16(0x942C))
@@ -134,7 +131,7 @@ class ThrottleControlContractTest(unittest.TestCase):
         self.assertEqual(self.rom[0x870C], 0x44)
         self.assertEqual(self.rom[0x870C] & 0x80, 0)
 
-        self.assertIn("stock-active", self.vars["ffff198a"]["semantics"].lower())
+        self.assertIn("stock-active", self.vars["ffff198a"]["summary"].lower())
 
     def test_request_to_channel_target_path_is_recorded(self):
 
@@ -156,7 +153,7 @@ class ThrottleControlContractTest(unittest.TestCase):
                 self.assertIn(address, self.vars)
 
     def test_lift_off_base_and_monitor_boundaries_are_explicit(self):
-        compositor = self.funcs["00072c3c"]["semantics"]
+        compositor = self.funcs["00072c3c"]["summary"]
         for token in ("ffff183e", "ffff1340", "ffff120e", "ffff19b2"):
             with self.subTest(token=token):
                 self.assertIn(token, compositor)
@@ -176,7 +173,7 @@ class ThrottleControlContractTest(unittest.TestCase):
         actual = tuple(self.u32(0xCC7DC + index * 4) for index in range(len(expected)))
         self.assertEqual(actual, expected)
 
-        coordinator = self.funcs["000cc720"]["semantics"]
+        coordinator = self.funcs["000cc720"]["summary"]
         for address in expected:
             with self.subTest(address=address):
                 self.assertIn(f"{address:08x}", coordinator)
@@ -185,13 +182,13 @@ class ThrottleControlContractTest(unittest.TestCase):
         self.assertEqual(self.u32(0x96BC), 0x000D0000)
         self.assertEqual(self.u16(0x933A), 0x00D2)
         self.assertEqual(self.u16(0xCC71C), 490)
-        self.assertIn("unsigned offset 0xe0", self.funcs["000cc5f0"]["semantics"])
+        self.assertIn("unsigned offset 0xe0", self.funcs["000cc5f0"]["summary"])
 
     def test_atu2_boundary_preserves_unverified_physical_assignments(self):
         publisher = self.funcs["000407c0"]
         for token in ("BFR6A", "BFR6C", "fffff510", "fffff516"):
             with self.subTest(token=token):
-                self.assertIn(token, publisher["semantics"])
+                self.assertIn(token, publisher["summary"])
 
         for address, register in (
             ("fffff510", "BFR6A"),
@@ -201,11 +198,11 @@ class ThrottleControlContractTest(unittest.TestCase):
         ):
             row = self.vars[address]
             with self.subTest(address=address):
-                self.assertIn(register, row["semantics"])
+                self.assertIn(register, row["summary"])
 
     def test_rotational_speed_limiter_state_contract_is_complete(self):
         limiter = self.funcs["0007584e"]
-        text = "".join(limiter.values())
+        linked = {link["other_addr"] for link in limiter["links"] if link["other_addr"]}
         for token in (
             "ffff1794",
             "ffff1796",
@@ -224,7 +221,7 @@ class ThrottleControlContractTest(unittest.TestCase):
             "ffff4252",
         ):
             with self.subTest(token=token):
-                self.assertIn(token, text)
+                self.assertIn(token, linked)
 
 
 if __name__ == "__main__":

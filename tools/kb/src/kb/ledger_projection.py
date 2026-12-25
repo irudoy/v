@@ -597,6 +597,11 @@ def render(model: Model) -> dict[str, str]:
     return _render_csv_files(rows)
 
 
+def dtc(root: Path = repo.ROOT) -> str:
+    """The JK08A DTC registry projection of the current compiler model."""
+    return render(kb_compile.cached(root))[ledgers.PATHS["dtc"].as_posix()]
+
+
 def registries(root: Path = repo.ROOT) -> dict[str, str]:
     """The six JK08A registries of the current compiler model."""
     return {

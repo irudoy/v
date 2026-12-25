@@ -65,12 +65,14 @@ class BlobTest(unittest.TestCase):
         self.assertNotIn("tools/ghidra/symbols/1nd.csv", paths)
         self.assertIn("tools/kb/owners.toml", paths)
 
-    def test_architecture_entities_own_the_view_and_compiler_layers_bind_their_renderers(self):
+    def test_architecture_entities_own_the_view_and_compiler_layers_bind_native_builders(self):
         paths = set(kb_compile.inputs())
         self.assertNotIn(architecture.ARCHITECTURE.as_posix(), paths)
-        self.assertNotIn("tools/kb/src/kb/architecture_projection.py", paths)
-        self.assertIn("tools/kb/src/kb/ledger_projection.py", paths)
-        self.assertIn("tools/kb/src/kb/adapters/interp.py", paths)
+        self.assertNotIn("tools/kb/src/kb/ledger_projection.py", paths)
+        self.assertNotIn("tools/kb/src/kb/api.py", paths)
+        self.assertIn("tools/kb/src/kb/census_graph.py", paths)
+        self.assertIn("tools/kb/src/kb/_graph_external.py", paths)
+        self.assertNotIn("tools/kb/src/kb/adapters/interp.py", paths)
         self.assertNotIn("tools/kb/src/kb/suggest.py", paths)
         self.assertIn("kb/chain/engine_speed.toml", paths)
         self.assertIn("tools/kb/src/kb/l0graph.py", paths)
@@ -138,17 +140,19 @@ class CompilerBoundaryTest(unittest.TestCase):
             "compile.py",
             "store.py",
             "graph.py",
+            "census_graph.py",
+            "_graph_external.py",
             "derive.py",
             "l0graph.py",
             "adapters/files.py",
         )
-        self.projection_modules = (
+        self.read_only_modules = (
             "ledger_projection.py",
-            "architecture_projection.py",
+            "api.py",
         )
         for path in self.fixture_inputs:
             self.write(path, b"fixture input\n")
-        for name in self.active_modules + self.projection_modules:
+        for name in self.active_modules + self.read_only_modules:
             self.write(f"{kb_compile.PACKAGE}/{name}", b"VALUE = 1\n")
         from unittest.mock import patch
 
@@ -178,14 +182,14 @@ class CompilerBoundaryTest(unittest.TestCase):
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(data)
 
-    def test_ledger_rendering_content_binds_the_managed_compatibility_layer(self):
+    def test_read_only_and_projection_modules_do_not_change_compiler_fingerprint(self):
         before = fingerprint.compute(self.root)
-        path = f"{kb_compile.PACKAGE}/ledger_projection.py"
-        self.write(path, b"VALUE = 200\n")
+        for name in self.read_only_modules:
+            path = f"{kb_compile.PACKAGE}/{name}"
+            self.write(path, b"VALUE = 200\n")
         after = fingerprint.compute(self.root)
-        self.assertIn(path, before.blobs)
-        self.assertNotEqual(after.blobs[path], before.blobs[path])
-        self.assertNotEqual(after.value, before.value)
+        self.assertEqual(after.blobs, before.blobs)
+        self.assertEqual(after.value, before.value)
 
     def test_each_active_module_content_changes_compiler_fingerprint(self):
         for name in self.active_modules:
@@ -224,9 +228,9 @@ class CompilerBoundaryTest(unittest.TestCase):
         self.assertNotIn(path, after.blobs)
         self.assertNotEqual(after.value, before.value)
 
-    def test_removing_the_architecture_only_view_keeps_the_fingerprint(self):
+    def test_removing_a_read_only_module_keeps_the_fingerprint(self):
         before = fingerprint.compute(self.root)
-        (self.root / kb_compile.PACKAGE / "architecture_projection.py").unlink()
+        (self.root / kb_compile.PACKAGE / "api.py").unlink()
         after = fingerprint.compute(self.root)
         self.assertEqual(after.blobs, before.blobs)
         self.assertEqual(after.value, before.value)

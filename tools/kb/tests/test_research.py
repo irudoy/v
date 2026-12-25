@@ -144,8 +144,8 @@ def test_complete_original_text_binding_repeated_calls_and_specs_are_preserved()
     assert set(current) == set(STEP) - {"note"} | {"research"}
 
 
-def test_source_record_round_trips_through_native_schema_and_architecture_view():
-    from kb import architecture_projection, store, write
+def test_source_record_round_trips_through_native_schema():
+    from kb import store, write
 
     record, current = packet()
     document = {
@@ -159,17 +159,6 @@ def test_source_record_round_trips_through_native_schema_and_architecture_view()
     }
     assert tomllib.loads(store.render("chain", document)) == document
     assert write.checked(store.STEP, "step", current) == current
-    view = {
-        "schema_version": 1,
-        "rom": "JK08A",
-        "summary": "Probe",
-        "sources": architecture_projection.SOURCES,
-        "stage": [],
-        "block": [],
-        "endpoint": [],
-        "chain": [{"id": "probe", "name": "Probe", "step": [current]}],
-    }
-    assert tomllib.loads(architecture_projection.render(view))["chain"][0]["step"][0] == current
     assert record["original"] == current["research"]["original"]
 
 

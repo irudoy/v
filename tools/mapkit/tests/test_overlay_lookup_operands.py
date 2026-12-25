@@ -4,12 +4,10 @@ import unittest
 from fractions import Fraction
 from pathlib import Path
 
+from kb import api as kb_api
+
 ROOT = Path(__file__).resolve().parents[3]
 ROM = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"
-AXES = ROOT / "defs" / "registries" / "JK08A.axes.csv"
-FINDINGS = ROOT / "defs" / "registries" / "JK08A.findings.csv"
-VARS = ROOT / "defs" / "registries" / "JK08A.vars.csv"
-FUNCS = ROOT / "defs" / "registries" / "JK08A.funcs.csv"
 INTERP = ROOT / "defs" / "registries" / "JK08A.interp.csv"
 OVERRIDES = ROOT / "defs" / "JK08A.overrides.toml"
 
@@ -165,22 +163,53 @@ def rpm_per_count(shift):
     return Fraction(1 << shift) / SPEED_WORD_PER_RPM
 
 
-def rows(path):
-    with path.open(newline="", encoding="utf-8") as source:
-        return {row["addr"]: row for row in csv.DictReader(source)}
+def lookup_operands(symbol):
+    return sorted(
+        link["other_addr"]
+        for link in symbol["links"]
+        if link["direction"] == "out"
+        and link["offset"] is None
+        and link["other_addr"] is not None
+        and (
+            link["type"] == "index" or (link["type"] == "depends" and "indexed_by" in link["roles"])
+        )
+    )
 
 
-def evidence(row, field="evidence"):
-    return [item.strip() for item in row[field].split(";")]
+def has_rom_bytes(symbol, at, value):
+    return any(
+        item.get("kind") == "rom-bytes" and item.get("at") == at and item.get("value") == value
+        for item in symbol["evidence"]
+    )
+
+
+def has_trace(symbol, address, *, supports="identity"):
+    return any(
+        item.get("kind") == "trace"
+        and item.get("supports", "identity") == supports
+        and item.get("to") is not None
+        and item["to"].address == address
+        for item in symbol["evidence"]
+    )
+
+
+def has_link(symbol, link_type, other_addr, *, direction="out", role=None):
+    return any(
+        link["type"] == link_type
+        and link["direction"] == direction
+        and link["other_addr"] == other_addr
+        and (role is None or role in link["roles"])
+        for link in symbol["links"]
+    )
 
 
 class OverlayLookupOperandTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        cls.axes = rows(AXES)
-        cls.findings = rows(FINDINGS)
-        cls.vars = rows(VARS)
+        cls.axes = kb_api.layout_symbols("7mfk", "axis")
+        cls.tbls = kb_api.layout_symbols("7mfk", "tbl")
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
         with INTERP.open(newline="", encoding="utf-8") as source:
             cls.interp = {row["wrapper"]: row for row in csv.DictReader(source)}
         with OVERRIDES.open("rb") as source:
@@ -190,7 +219,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
         # FUN_00038272 divides this constant by event interval ffff11fc.
         self.assertEqual(mov_l_literal(self.rom, 0x38280), 32_000_000)
         self.assertEqual(SPEED_WORD_PER_RPM, Fraction(512, 100))
-        self.assertEqual(self.vars["ffff1196"]["units"], "rpm*5.12")
+        self.assertEqual(self.vars["ffff1196"]["unit"], "rpm*5.12")
 
     def test_speed_producer_shifts_the_speed_word(self):
         rom = self.rom
@@ -1035,45 +1064,42 @@ class OverlayLookupOperandTest(unittest.TestCase):
     def test_tracked_records_state_the_bound_operands(self):
         speed = self.axes["00011cf0"]
         self.assertEqual(
-            (speed["units"], speed["scale_expr"], speed["scale_conf"]),
+            (speed["unit"], speed["scale"], speed["scale_level"]),
             ("RPM", "x*50", "code"),
         )
-        self.assertIn("indexed_by:ffff11f4@confidence", evidence(speed, "scale_evidence"))
+        self.assertIn("ffff11f4", lookup_operands(speed))
         torque_speed = self.axes["00014b4a"]
         self.assertEqual(
             (
-                torque_speed["units"],
-                torque_speed["scale_expr"],
-                torque_speed["scale_conf"],
+                torque_speed["unit"],
+                torque_speed["scale"],
+                torque_speed["scale_level"],
             ),
             ("RPM", "x*3.125", "code"),
         )
         self.assertEqual(Fraction("3.125"), rpm_per_count(4))
-        self.assertIn(
-            "indexed_by:ffff11b6@confidence",
-            evidence(torque_speed, "scale_evidence"),
-        )
+        self.assertIn("ffff11b6", lookup_operands(torque_speed))
         load = self.axes["0002378c"]
-        self.assertEqual((load["units"], load["scale_conf"]), ("Normalized BFS [%]", "code"))
-        self.assertEqual(Fraction(load["scale_expr"].removeprefix("x*")), Fraction(100, 40960))
-        self.assertIn("indexed_by:ffff15c4@confidence", evidence(load, "scale_evidence"))
+        self.assertEqual((load["unit"], load["scale_level"]), ("Normalized BFS [%]", "code"))
+        self.assertEqual(Fraction(load["scale"].removeprefix("x*")), Fraction(100, 40960))
+        self.assertIn("ffff15c4", lookup_operands(load))
         qh0 = self.axes["00011d4c"]
-        self.assertEqual(qh0["scale_conf"], "candidate")
-        self.assertIn("indexed_by:ffff1170@structural", evidence(qh0, "scale_evidence"))
+        self.assertEqual(qh0["scale_level"], "candidate")
+        self.assertIn("ffff1170", lookup_operands(qh0))
         for table in ("00012302", "0001230a"):
             with self.subTest(table=table):
-                tokens = evidence(self.findings[table])
-                self.assertIn("indexed_by:ffff11b3@structural", tokens)
-                self.assertIn("trace:00026370@structural", tokens)
+                record = self.tbls[table]
+                self.assertIn("ffff11b3", lookup_operands(record))
+                self.assertTrue(has_trace(record, 0x00026370))
                 override = self.overrides["table"][table]
                 self.assertEqual(override["static_axis_operand"], "ffff11b3")
                 self.assertEqual(
                     override["static_axis"],
                     [point * 32 * rpm_per_count(7) for point in range(8)],
                 )
-        self.assertEqual(self.vars["ffff11f4"]["units"], "rpm/12.5")
-        self.assertEqual(self.vars["ffff11b6"]["units"], "rpm/3.125")
-        self.assertEqual(self.vars["ffff11b3"]["units"], "rpm/25")
+        self.assertEqual(self.vars["ffff11f4"]["unit"], "rpm/12.5")
+        self.assertEqual(self.vars["ffff11b6"]["unit"], "rpm/3.125")
+        self.assertEqual(self.vars["ffff11b3"]["unit"], "rpm/25")
         channel = self.overrides["channel"]
         self.assertEqual(channel["ffff11f4"], {"key": "stock_rpm", "units": "RPM"})
         self.assertEqual(channel["ffff11b6"], {"key": "stock_rpm", "units": "RPM"})
@@ -1089,25 +1115,19 @@ class OverlayLookupOperandTest(unittest.TestCase):
             with self.subTest(axis=axis):
                 record = self.axes[axis]
                 self.assertEqual(
-                    (record["units"], record["scale_expr"], record["scale_conf"]),
+                    (record["unit"], record["scale"], record["scale_level"]),
                     ("RPM", "x*50", "code"),
                 )
-                self.assertIn(
-                    f"indexed_by:{row}@confidence",
-                    evidence(record, "scale_evidence"),
-                )
+                self.assertIn(row, lookup_operands(record))
                 self.assertEqual(channel[row], {"key": "stock_rpm", "units": "RPM"})
         for axis, column in (("00014114", "ffff1980"), ("00018ac6", "ffff1d0e")):
             with self.subTest(axis=axis):
                 record = self.axes[axis]
-                self.assertEqual(record["scale_conf"], "candidate")
-                self.assertIn(
-                    f"indexed_by:{column}@structural",
-                    evidence(record, "scale_evidence"),
-                )
+                self.assertEqual(record["scale_level"], "candidate")
+                self.assertIn(column, lookup_operands(record))
         for register in ("ffff1702", "ffff1cca", "ffff11d0", "ffff1208"):
-            self.assertEqual(self.vars[register]["units"], "rpm/3.125")
-        self.assertEqual(self.vars["ffff1206"]["units"], "rpm*0.64")
+            self.assertEqual(self.vars[register]["unit"], "rpm/3.125")
+        self.assertEqual(self.vars["ffff1206"]["unit"], "rpm*0.64")
         # The streamed coordinates use counts. Candidate percentage axes
         # retain their separate hypotheses and do not bind these channels.
         for axis, column, parameter, units in (
@@ -1115,7 +1135,7 @@ class OverlayLookupOperandTest(unittest.TestCase):
             ("00014114", "ffff1980", "request_flow", "QH0 Flow Potential [count]"),
         ):
             with self.subTest(column=column):
-                self.assertEqual(self.axes[axis]["scale_conf"], "candidate")
+                self.assertEqual(self.axes[axis]["scale_level"], "candidate")
                 self.assertEqual(
                     channel[column],
                     {
@@ -1142,10 +1162,9 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rom = ROM.read_bytes()
-        cls.axes = rows(AXES)
-        cls.findings = rows(FINDINGS)
-        cls.vars = rows(VARS)
-        cls.funcs = rows(FUNCS)
+        cls.axes = kb_api.layout_symbols("7mfk", "axis")
+        cls.vars = kb_api.layout_symbols("7mfk", ("ram", "reg"))
+        cls.funcs = kb_api.layout_symbols("7mfk", "fn")
         with OVERRIDES.open("rb") as source:
             cls.overrides = tomllib.load(source)
 
@@ -1304,50 +1323,48 @@ class ThrottleOpeningScaleTest(unittest.TestCase):
         self.assertEqual((stored[0], stored[-1]), (0, 3172))
         self.assertEqual(self.rom[0x155A0:0x155E0], self.rom[0x190D0:0x19110])
         for table, conf in (("000155a0", "code"), ("000190d0", "candidate")):
-            for ledger in (self.axes, self.findings):
-                with self.subTest(table=table, ledger=ledger is self.axes):
-                    record = ledger[table]
-                    self.assertEqual(
-                        (
-                            record["units"],
-                            record["scale_expr"],
-                            record["to_byte"],
-                            record["scale_conf"],
-                        ),
-                        (
-                            "Throttle Valve Opening [%]",
-                            "x*34285/1114112",
-                            "x*1114112/34285",
-                            conf,
-                        ),
-                    )
-        tokens = evidence(self.axes["000155a0"], "scale_evidence")
-        for token in (
-            "indexed_by:ffff28bc@structural",
-            "trace:0003e548@structural",
-            "trace:0006f236@structural",
-            "consumer:00035856@confidence",
-            "rom_const:0006f2ae=0x505b",
-            "rom_const:00054f2e=0x505b",
-            "site:0003e610",
-            "site:0006f2a4",
-            "site:0006f2e2",
-        ):
-            self.assertIn(token, tokens)
-        publisher = evidence(self.funcs["0006f236"])
-        for token in (
-            "consumer:ffff3f7c@structural",
-            "base:ffff28f8@structural",
-            "writes:ffff1075@structural",
-            "rom_const:00008b2c=0x02",
-            "rom_const:0006f2ae=0x505b",
-            "rom_const:0006f306=0x505b",
-            "rom_const:0000864e=0x0c",
-        ):
-            self.assertIn(token, publisher)
-        self.assertEqual(self.vars["ffff1075"]["units"], "percent*255/100")
-        self.assertIn("rom_const:0006f2ae=0x505b", evidence(self.vars["ffff3f7c"]))
-        self.assertIn("rom_const:00054f2e=0x505b", evidence(self.vars["ffff3528"]))
+            with self.subTest(table=table):
+                record = self.axes[table]
+                self.assertEqual(
+                    (
+                        record["unit"],
+                        record["scale"],
+                        record["to_raw"],
+                        record["scale_level"],
+                    ),
+                    (
+                        "Throttle Valve Opening [%]",
+                        "x*34285/1114112",
+                        "x*1114112/34285",
+                        conf,
+                    ),
+                )
+        axis_record = self.axes["000155a0"]
+        self.assertIn("ffff28bc", lookup_operands(axis_record))
+        for trace_addr in (0x0003E548, 0x0006F236):
+            self.assertTrue(has_trace(axis_record, trace_addr, supports="scale"))
+        self.assertTrue(has_link(axis_record, "reader", "00035856"))
+        self.assertTrue(has_rom_bytes(axis_record, "7mfk:0006f2ae", "0x505b"))
+        self.assertTrue(has_rom_bytes(axis_record, "7mfk:00054f2e", "0x505b"))
+        publisher = self.funcs["0006f236"]
+        self.assertTrue(has_link(publisher, "depends", "ffff3f7c", role="consumer"))
+        self.assertTrue(has_link(publisher, "depends", "ffff28f8", role="base"))
+        self.assertTrue(has_link(publisher, "writer", "ffff1075", direction="in"))
+        self.assertTrue(has_rom_bytes(publisher, "7mfk:00008b2c", "0x02"))
+        self.assertTrue(has_rom_bytes(publisher, "7mfk:0006f2ae", "0x505b"))
+        self.assertTrue(has_rom_bytes(publisher, "7mfk:0006f306", "0x505b"))
+        self.assertTrue(
+            any(
+                item.get("kind") == "unbound-constant" and item.get("value") == "0000864e=0x0c"
+                for item in publisher["evidence"]
+            )
+        )
+        self.assertEqual(
+            (self.vars["ffff1075"]["unit"], self.vars["ffff1075"]["scale"]),
+            ("percent", "x*100/255"),
+        )
+        self.assertTrue(has_rom_bytes(self.vars["ffff3f7c"], "7mfk:0006f2ae", "0x505b"))
+        self.assertTrue(has_rom_bytes(self.vars["ffff3528"], "7mfk:00054f2e", "0x505b"))
         self.assertEqual(
             self.overrides["channel"]["ffff28bc"],
             {"key": "throttle_target_channel_0", "units": "Throttle Valve Opening [%]"},

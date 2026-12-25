@@ -34,9 +34,9 @@ def test_owner_overlay_preserves_execution_settings_and_supports_historical_read
 def test_owner_content_contributes_to_the_compiler_fingerprint(tmp_path, monkeypatch):
     monkeypatch.setattr(kb_compile.adapters, "inputs", lambda root: [])
     monkeypatch.setattr(kb_compile.names, "inputs", list)
-    from kb import compatibility
+    from kb import _graph_external
 
-    monkeypatch.setattr(compatibility, "inputs", lambda root: [])
+    monkeypatch.setattr(_graph_external, "inputs", lambda root: [])
     monkeypatch.setattr(repo, "layouts", lambda root: {})
     monkeypatch.setattr(repo, "images", lambda root: {})
     (tmp_path / repo.CONFIG).parent.mkdir(parents=True)

@@ -51,7 +51,7 @@ help:
 		'  static-check      Run ruff, ruff format, ty, deptry, vulture, file limits, shellcheck,' \
 		'                    actionlint, tombi, SH-2E assembly lint, and architecture gate.' \
 		'  source-check      Run offline source, projection, and JS syntax validators (no Memgraph or Docker).' \
-		'  graph-check       Run Memgraph-backed KB, definition, tracker, and ROM atlas checks.' \
+		'  graph-check       Run Memgraph-backed KB, definition, and ROM atlas checks.' \
 		'  payload-check     Verify GNU SH-2E payload locks in the Docker toolchain image.' \
 		'  lint              Run ruff check across the repository.' \
 		'  format-check      Run ruff format --check across the repository.' \
@@ -75,7 +75,7 @@ help:
 		'  verify            Qualify firmware evidence, then run check and test-full.' \
 		'  vendor-catalog    Rebuild the machine-readable vendor catalog.' \
 		'  romviz            Rebuild the multi-file interactive ROM atlas bundle.' \
-		'  defs-generate     Regenerate primary JSON definitions and the map ledger from Memgraph.' \
+		'  defs-generate     Regenerate DTC projections and primary JSON definitions from Memgraph.' \
 		'  runtime-targets-generate Rebuild GNU SH-2E payload locks for relocated ROMs.' \
 		'  telemetry-update  Derive the JK08A CAN telemetry layout locks and payload manifest' \
 		'                    from the telemetry sources, then rebuild the relocated payloads.' \
@@ -203,7 +203,6 @@ romviz:
 defs-generate:
 	$(PYTHON) -m tools.mapkit.dtc_projection --write
 	$(PYTHON) -m tools.mapkit.build_rom_defs
-	$(PYTHON) -m tools.maps.build_tracker all
 	$(PYTHON) -m tools.mapkit.validate_map_switching
 
 runtime-targets-generate:

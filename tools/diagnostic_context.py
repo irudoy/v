@@ -1,86 +1,26 @@
-"""Shared rendering for graph-backed static diagnostic bindings."""
+"""Shared rendering for native KB graph-backed static diagnostic bindings."""
 
 from __future__ import annotations
 
-from collections import defaultdict
 from typing import TYPE_CHECKING, Any, Protocol
+
+from kb import api as kb_api
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 
 class _QuerySession(Protocol):
-    def run(self, query: str, *, rom: str) -> Iterable[Mapping[str, Any]]: ...
+    def run(
+        self,
+        query: str,
+        parameters: Mapping[str, Any] | None = None,
+        **kwargs: object,
+    ) -> Iterable[Mapping[str, Any]]: ...
 
 
-FIELDS = (
-    "diagnostic_label",
-    "diagnostic_key",
-    "diagnostic_name",
-    "confidence",
-    "applicability",
-    "priority",
-)
-
-MAP_BINDING_QUERIES = (
-    (
-        "direct",
-        """
-        MATCH (b:DiagnosticBinding {rom:$rom})-[:BINDS_FIRMWARE]->
-              (m:Map {rom:$rom})
-        RETURN m.addr AS map_addr, b.diagnostic_label AS diagnostic_label,
-               b.diagnostic_key AS diagnostic_key,
-               b.diagnostic_name AS diagnostic_name,
-               b.confidence AS confidence,
-               b.applicability AS applicability,
-               b.priority AS priority
-        """,
-    ),
-    (
-        "map_evidence",
-        """
-        MATCH (m:Map {rom:$rom})-[evidence:RESTS_ON]->(firmware)
-        MATCH (b:DiagnosticBinding {rom:$rom})-[:BINDS_FIRMWARE]->(firmware)
-        RETURN m.addr AS map_addr, b.diagnostic_label AS diagnostic_label,
-               b.diagnostic_key AS diagnostic_key,
-               b.diagnostic_name AS diagnostic_name,
-               b.confidence AS confidence,
-               b.applicability AS applicability,
-               b.priority AS priority,
-               collect(DISTINCT evidence.role) AS relation_roles
-        """,
-    ),
-    (
-        "axis",
-        """
-        MATCH (m:Map {rom:$rom})-[axis_edge]->(axis:Axis {rom:$rom})
-        MATCH (b:DiagnosticBinding {rom:$rom})-[:BINDS_FIRMWARE]->(axis)
-        WHERE type(axis_edge) IN ['AXIS_X', 'AXIS_Y']
-        RETURN m.addr AS map_addr, b.diagnostic_label AS diagnostic_label,
-               b.diagnostic_key AS diagnostic_key,
-               b.diagnostic_name AS diagnostic_name,
-               b.confidence AS confidence,
-               b.applicability AS applicability,
-               b.priority AS priority
-        """,
-    ),
-    (
-        "axis_evidence",
-        """
-        MATCH (m:Map {rom:$rom})-[axis_edge]->(axis:Axis {rom:$rom})
-              -[evidence:RESTS_ON]->(firmware)
-        MATCH (b:DiagnosticBinding {rom:$rom})-[:BINDS_FIRMWARE]->(firmware)
-        WHERE type(axis_edge) IN ['AXIS_X', 'AXIS_Y']
-        RETURN m.addr AS map_addr, b.diagnostic_label AS diagnostic_label,
-               b.diagnostic_key AS diagnostic_key,
-               b.diagnostic_name AS diagnostic_name,
-               b.confidence AS confidence,
-               b.applicability AS applicability,
-               b.priority AS priority,
-               collect(DISTINCT evidence.role) AS relation_roles
-        """,
-    ),
-)
+FIELDS = kb_api.MAP_BINDING_FIELDS
+MAP_BINDING_QUERIES = kb_api.MAP_BINDING_QUERIES
 
 RELATION_TEXT = {
     "direct": "",
@@ -91,20 +31,14 @@ RELATION_TEXT = {
 RELATION_RANK = {relation: rank for rank, relation in enumerate(RELATION_TEXT)}
 
 
-def map_bindings(session: _QuerySession, rom: str) -> dict[str, list[dict[str, Any]]]:
+def map_bindings(
+    session: _QuerySession,
+    rom: str,
+    *,
+    census_rom: str | None = None,
+) -> dict[str, list[dict[str, Any]]]:
     """Return direct and provenance-reachable bindings for each map."""
-    result: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for relation, query in MAP_BINDING_QUERIES:
-        for row in session.run(query, rom=rom):
-            binding = {
-                **{field: row[field] for field in FIELDS},
-                "relation": relation,
-            }
-            roles = row.get("relation_roles")
-            if roles:
-                binding["relation_roles"] = sorted(set(roles))
-            result[row["map_addr"]].append(binding)
-    return dict(result)
+    return kb_api.map_diagnostic_bindings(session, rom, census_rom=census_rom)
 
 
 def binding_label(binding: dict[str, Any]) -> str:
