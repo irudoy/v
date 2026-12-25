@@ -109,7 +109,7 @@ class Decoder:
 
     def __init__(
         self,
-        can_id: int = 0x6F0,
+        can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
         schema_path: Path | str = DEFAULT_SCHEMA,
         *,
         watch_session: WatchSession | None = None,
@@ -442,7 +442,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", nargs="?", type=Path, help="candump log; default is stdin")
     parser.add_argument("--schema", type=Path, default=DEFAULT_SCHEMA)
-    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--can-id", type=lambda value: int(value, 0), default=can_telemetry_schema.MAX_BASE_CAN_ID
+    )
     args = parser.parse_args(argv)
     decoder = Decoder(args.can_id, args.schema)
     source = args.input.open("r", encoding="utf-8") if args.input else sys.stdin

@@ -29,10 +29,8 @@ slots to establish a transition.
 The firmware gates do not consume instruction disassembly:
 
 - `verify_map_switching.py` uses `objdump -h` for the linked text-section address.
-- `verify_npkern_can.py` uses `-h`, `-t` and `-r` for section headers, function
-  symbols and relocation records.
 
-Those metadata queries do not use the affected branch-target formatter. Their
+That metadata query does not use the affected branch-target formatter. Its
 existing qualification remains unchanged. The host regression tests cover the
 signed displacement boundaries and constrain gate consumers to metadata modes.
 The toolchain image, assembler, simulator and runner retain their existing

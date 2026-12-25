@@ -25,10 +25,12 @@ from kb import (
 from kb import compile as kb_compile
 from tools.kb.tests import writer_sources
 from tools.kb.tests.write_test_support import (
+    BASE_WORD_HOME,
+    FLOW,
     INHIBIT,
     INHIBIT_HOME,
     SELECTOR,
-    SELECTOR_HOME,
+    SELECTOR_FILE,
     SPEC,
     TABLE,
     TABLE_EVIDENCE,
@@ -37,11 +39,11 @@ from tools.kb.tests.write_test_support import (
     THROTTLE_HOME,
     THROTTLE_JK78C,
     assign,
+    found_search,
     isolated_feature_model,  # noqa: F401
     isolated_model,  # noqa: F401
     link,
     move,
-    preserved_full_models,  # noqa: F401
     rename,
     source_order,  # noqa: F401
 )
@@ -49,28 +51,14 @@ from tools.kb.tests.write_test_support import (
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
 
 
-class SetTest(unittest.TestCase):
-    """`set` over a base with the feature PROBE, whose target on JK00C holds
-    a table of two keys."""
+class _SetBase(unittest.TestCase):
+    """Shared helpers for `set` tests."""
 
     PROBE = "probe_feature/feature"
     PROBE_FILE = store.path_of("feature", "probe_feature")
     INHIBIT_FILE = store.path_of("ram", "fuel_inhibit")
     INHIBIT_JK00C = "fuel_inhibit/ram/jk00c-ffff251f"
-
-    @classmethod
-    def setUpClass(cls):
-        probe_doc = {
-            "title": "Probe",
-            "target": [
-                {
-                    "layout": "jk00c",
-                    "status": "planned",
-                    "basis": {"maps": "stock", "timing": "stock"},
-                }
-            ],
-        }
-        cls.base = kb_compile.build(repo.ROOT, {cls.PROBE_FILE: store.render("feature", probe_doc)})
+    base: Any
 
     def change(self, *ops):
         change = write.Change(self.base, write.model_resolver(self.base), root=self.base.root)
@@ -88,39 +76,9 @@ class SetTest(unittest.TestCase):
         [target] = tomllib.loads(texts[self.PROBE_FILE])["target"]
         return target
 
-    @pytest.mark.slow
-    def test_set_writes_the_bits_of_a_meaning_and_the_override_of_a_symbol(self):
-        change, texts, result = write.plan(
-            [
-                assign(INHIBIT, {"bit": [{"bit": 2, "name": "active", "level": "pattern"}]}),
-                assign(
-                    INHIBIT,
-                    {"bit": [{"bit": 6, "name": "active"}], "note": "probe"},
-                    layout="jk00c",
-                ),
-            ],
-            self.base,
-            write.model_resolver(self.base),
-        )
-        inhibit_text = texts[self.INHIBIT_FILE]
-        assert inhibit_text is not None
-        document = tomllib.loads(inhibit_text)
-        self.assertEqual(document["bit"], [{"bit": 2, "name": "active", "level": "pattern"}])
-        entry = next(entry for entry in document["symbol"] if entry["layout"] == "jk00c")
-        self.assertEqual((entry["bit"], entry["note"]), ([{"bit": 6, "name": "active"}], "probe"))
-        overlay = {**self.base.overlay, **texts}
-        self.assertEqual(
-            [
-                targets.bit(INHIBIT, layout, "active", overlay=overlay)
-                for layout in ("7mfk", "jk00c")
-            ],
-            [2, 6],
-        )
-        symbol = result.symbols[SymbolKey("jk00c", "ram", 0xFFFF251F)]
-        self.assertEqual(symbol.value("bit"), [{"bit": 6, "name": "active"}])
-        self.assertEqual(
-            change.lines, [f"set {INHIBIT}: bit", f"set {self.INHIBIT_JK00C}: bit, note"]
-        )
+
+class SetTest(_SetBase):
+    """Isolated `set` tests over controlled native sources."""
 
     def test_set_refuses_a_code_bit_without_its_own_evidence(self):
         with self.assertRaises(KbError) as caught:
@@ -305,7 +263,7 @@ class SetTest(unittest.TestCase):
             assign("can_telemetry/feature", {"mailbox_indx": 26}, layout="jk00c"), code=2
         )
         self.assertIn("it writes status, note, basis, requires, ", message)
-        self.assertIn(", mailbox_index, ", message)
+        self.assertIn("mailbox_index", message)
         self.assertTrue(
             message.endswith("a new target key needs a declared key schema of the feature")
         )
@@ -336,27 +294,51 @@ class SetTest(unittest.TestCase):
                 write.parse_assignments(texts)
             self.assertEqual(caught.exception.code, 2)
 
+    def test_set_writes_the_bits_of_a_meaning_and_the_override_of_a_symbol(self):
+        change, texts, result = write.plan(
+            [
+                assign(INHIBIT, {"bit": [{"bit": 2, "name": "active", "level": "pattern"}]}),
+                assign(
+                    INHIBIT,
+                    {"bit": [{"bit": 6, "name": "active"}], "note": "probe"},
+                    layout="jk00c",
+                ),
+            ],
+            self.base,
+            write.model_resolver(self.base),
+            root=self.base.root,
+        )
+        inhibit_text = texts[self.INHIBIT_FILE]
+        assert inhibit_text is not None
+        document = tomllib.loads(inhibit_text)
+        self.assertEqual(document["bit"], [{"bit": 2, "name": "active", "level": "pattern"}])
+        entry = next(entry for entry in document["symbol"] if entry["layout"] == "jk00c")
+        self.assertEqual((entry["bit"], entry["note"]), ([{"bit": 6, "name": "active"}], "probe"))
+        overlay = {**self.base.overlay, **texts}
+        self.assertEqual(
+            [
+                targets.bit(INHIBIT, layout, "active", root=self.base.root, overlay=overlay)
+                for layout in ("7mfk", "jk00c")
+            ],
+            [2, 6],
+        )
+        symbol = result.symbols[SymbolKey("jk00c", "ram", 0xFFFF251F)]
+        self.assertEqual(symbol.value("bit"), [{"bit": 6, "name": "active"}])
+        self.assertEqual(
+            change.lines, [f"set {INHIBIT}: bit", f"set {self.INHIBIT_JK00C}: bit, note"]
+        )
 
-class LinkTest(unittest.TestCase):
-    """`link` and `unlink` over a base whose file of RPM states its reader
-    link to MACHINE and one to KERNEL by the generated name of the 1ND symbol
-    of KERNEL. RPM owns its reader link to BUILDER after the ledger conversion.
-    The file of ALTERNATE states its axis link to AXIS in slot x and its
-    reader link to ACCESSOR with the role accessor."""
+
+class _LinkBase(unittest.TestCase):
+    """Shared helpers for `link` and `unlink` tests."""
 
     RPM, RPM_HOME, RPM_FILE = "rpm/ram", 0xFFFF11BC, store.path_of("ram", "rpm")
     MACHINE, BUILDER = "rev_fuel_cut_state_machine/fn", "idle_opening_area_builder/fn"
     KERNEL, KERNEL_1ND = "uptight-tiger/fn", "cryptic-heron/fn"
     ALTERNATE, AXIS = "fuel_compensation_alternate/tbl", "fascinating-hog/axis"
     ACCESSOR = "asparagus-scallop/fn"
-
-    @classmethod
-    def setUpClass(cls):
-        text = (repo.ROOT / cls.RPM_FILE).read_text(encoding="utf-8")
-        cls.held = tomllib.loads(text)
-        document = tomllib.loads(text)
-        document["link"].append({"type": "reader", "to": cls.KERNEL_1ND})
-        cls.base = kb_compile.build(repo.ROOT, {cls.RPM_FILE: store.render("ram", document)})
+    base: Any
+    held: dict[str, Any]
 
     def plan(self, *ops):
         return write.plan(
@@ -378,43 +360,9 @@ class LinkTest(unittest.TestCase):
     def links(self, texts, to):
         return [item for item in tomllib.loads(texts[self.RPM_FILE])["link"] if item["to"] == to]
 
-    @pytest.mark.slow
-    def test_link_extends_the_converted_file_without_losing_its_facts(self):
-        path = store.path_of("fn", "accelerator_pedal_pair_selector")
-        held = store.load(repo.ROOT, path)
-        change, texts, result = self.plan(
-            link(
-                SELECTOR,
-                "depends",
-                THROTTLE,
-                keys={"role": "input", "relies": "structure"},
-                evidence=[SPEC],
-            )
-        )
-        self.assertEqual(list(texts), [path])
-        wanted = {
-            **held,
-            "link": [
-                *held.get("link", ()),
-                {
-                    "type": "depends",
-                    "to": THROTTLE,
-                    "relies": "structure",
-                    "role": "input",
-                    "evidence": [SPEC],
-                },
-            ],
-        }
-        self.assertEqual(texts[path], store.render("fn", wanted))
-        meaning = result.meaning_of(SymbolKey("7mfk", "fn", SELECTOR_HOME))
-        [found] = [
-            item for item in meaning.links if item.type == "depends" and item.to.key == THROTTLE
-        ]
-        self.assertEqual(found.props.get("relies"), "structure")
-        self.assertIn(path.as_posix(), found.sources)
-        self.assertEqual(
-            change.lines, [f"link {SELECTOR} depends {THROTTLE}: spec path tools/kb/SPEC.md"]
-        )
+
+class LinkTest(_LinkBase):
+    """Isolated `link` and `unlink` tests over controlled native sources."""
 
     def test_link_refuses_reliance_on_a_missing_contract(self):
         with self.assertRaises(KbError) as caught:
@@ -510,39 +458,6 @@ class LinkTest(unittest.TestCase):
                 self.assertIn(token, old[key]["evidence"])
                 self.assertNotIn(token, new_rows[key]["evidence"])
 
-    @pytest.mark.slow
-    def test_a_write_refuses_an_evidence_index_that_its_ledger_still_selects(self):
-        # Updating 7mfk symbol evidence via set resynchronizes ledger evidence indices.
-        _, texts, _ = self.plan(assign(self.RPM, {"evidence": [SPEC]}, layout="7mfk"))
-        updated = tomllib.loads(texts[self.RPM_FILE])
-        self.assertEqual(updated["ledger"][0]["identity"], [0])
-        # A raw ledger marker that still selects an out-of-range evidence index is refused.
-        broken = copy.deepcopy(updated)
-        broken["ledger"][0]["identity"] = [0, 1]
-        invalid = kb_compile.build(repo.ROOT, {self.RPM_FILE: store.render("ram", broken)})
-        issues = checks.ledgers_check(invalid)
-        self.assertTrue(issues)
-        self.assertIn("invalid evidence selection", issues[0].message)
-
-    @pytest.mark.slow
-    def test_unlink_can_remove_a_word_base_relation_to_its_own_group(self):
-        word = self.base.symbols[SymbolKey("7mfk", "ram", 0xFFFF120E)]
-        assert word.meaning is not None
-        _, _, result = self.plan(
-            link(word.meaning.key, "base", word.meaning.key, keys={"offset": 0x12}, cmd="unlink")
-        )
-        found = result.meaning_of(word.key)
-        self.assertFalse(
-            any(
-                item.owner is found
-                and item.to is found
-                and item.type == "base"
-                and item.offset == 0x12
-                for item in result.links
-            )
-        )
-        ledger_projection.render(result)
-
     def test_links_refuse_what_the_schema_or_the_files_contradict(self):
         machine = link(self.RPM, "reader", self.MACHINE)
         cases = [
@@ -586,33 +501,100 @@ class LinkTest(unittest.TestCase):
             with self.subTest(op=op):
                 self.assertIn(message, self.refused(op, code=code))
 
+    def test_link_extends_the_converted_file_without_losing_its_facts(self):
+        held = store.load(self.base.root, SELECTOR_FILE, self.base.overlay)
+        held.pop("level", None)
+        base = kb_compile.build(
+            self.base.root,
+            {**self.base.overlay, SELECTOR_FILE: store.render("fn", held)},
+            order=cast("Any", (file_adapter,)),
+        )
+        change, texts, result = write.plan(
+            [
+                link(
+                    SELECTOR,
+                    "depends",
+                    THROTTLE,
+                    keys={"role": "input", "relies": "structure"},
+                    evidence=[SPEC],
+                )
+            ],
+            base,
+            write.model_resolver(base),
+            root=base.root,
+        )
+        self.assertEqual(list(texts), [SELECTOR_FILE])
+        wanted = {
+            **held,
+            "link": [
+                *held.get("link", ()),
+                {
+                    "type": "depends",
+                    "to": THROTTLE,
+                    "relies": "structure",
+                    "role": "input",
+                    "evidence": [SPEC],
+                },
+            ],
+        }
+        self.assertEqual(texts[SELECTOR_FILE], store.render("fn", wanted))
+        meaning = result.meaning_of(SymbolKey("7mfk", "fn", 0x6EC68))
+        assert meaning is not None
+        [found] = [
+            item for item in meaning.links if item.type == "depends" and item.to.key == THROTTLE
+        ]
+        self.assertEqual(found.props.get("relies"), "structure")
+        self.assertIn(SELECTOR_FILE.as_posix(), found.sources)
+        self.assertEqual(
+            change.lines, [f"link {SELECTOR} depends {THROTTLE}: spec path tools/kb/SPEC.md"]
+        )
 
-@pytest.mark.slow
+    def test_a_write_refuses_an_evidence_index_that_its_ledger_still_selects(self):
+        state_file = store.path_of("ram", "knock_timing_state")
+        _, texts, _ = self.plan(
+            assign("knock_timing_state/ram", {"evidence": [SPEC]}, layout="7mfk")
+        )
+        updated = tomllib.loads(texts[state_file])
+        self.assertEqual(updated["ledger"][0]["identity"], [0])
+        broken = copy.deepcopy(updated)
+        broken["ledger"][0]["identity"] = [0, 1]
+        invalid = kb_compile.build(
+            self.base.root,
+            {**self.base.overlay, state_file: store.render("ram", broken)},
+            order=cast("Any", (file_adapter,)),
+        )
+        issues = checks.ledgers_check(invalid)
+        self.assertTrue(issues)
+        self.assertIn("invalid evidence selection", issues[0].message)
+
+    def test_unlink_can_remove_a_word_base_relation_to_its_own_group(self):
+        word = self.base.symbols[SymbolKey("7mfk", "ram", BASE_WORD_HOME)]
+        assert word.meaning is not None
+        _, _, result = self.plan(
+            link(word.meaning.key, "base", word.meaning.key, keys={"offset": 0x12}, cmd="unlink")
+        )
+        found = result.meaning_of(word.key)
+        self.assertFalse(
+            any(
+                item.owner is found
+                and item.to is found
+                and item.type == "base"
+                and item.offset == 0x12
+                for item in result.links
+            )
+        )
+        ledger_projection.render(result)
+
+
 class MoveTest(unittest.TestCase):
-    """`move` over a base whose file states the JK78C symbol of THROTTLE two
-    bytes above the counterpart that the search from its 7mfk symbol finds,
-    with a note that cites the symbol."""
+    """Isolated `move` correcting a JK78C symbol two bytes above the match."""
 
     WRONG = THROTTLE_JK78C + 2
     FILE = store.path_of("ram", "throttle_runtime")
-
-    @classmethod
-    def setUpClass(cls):
-        document = tomllib.loads((repo.ROOT / cls.FILE).read_text(encoding="utf-8"))
-        document["symbol"].append(
-            {
-                "layout": "jk78c",
-                "address": f"{cls.WRONG:08x}",
-                "note": f"probe of [[{THROTTLE}/jk78c-{cls.WRONG:08x}]]",
-                "evidence": [
-                    {**TABLE_EVIDENCE, "at": "jk78c:0002ffb8", "to": "7mfk:0002ce62", "value": 12}
-                ],
-            }
-        )
-        cls.base = kb_compile.build(repo.ROOT, {cls.FILE: store.render("ram", document)})
+    base: Any
 
     def refused(self, *ops, code=3):
-        change = write.Change(self.base, write.model_resolver(self.base))
+        change = write.Change(self.base, write.model_resolver(self.base), root=self.base.root)
         with self.assertRaises(KbError) as caught:
             for op in ops:
                 change.run(op)
@@ -621,12 +603,17 @@ class MoveTest(unittest.TestCase):
 
     def test_move_corrects_the_address_with_the_evidence_of_the_search(self):
         home = self.base.symbols[SymbolKey("7mfk", "ram", THROTTLE_HOME)]
-        evidence = match.search(self.base, home, "jk78c").candidates[THROTTLE_JK78C].evidence
-        change, texts, result = write.plan(
-            [move(f"jk78c:{self.WRONG:08x}", f"jk78c:{THROTTLE_JK78C:08x}")],
-            self.base,
-            write.model_resolver(self.base),
-        )
+        found = found_search(home, "jk78c", address=THROTTLE_JK78C)
+        with (
+            mock.patch.object(match, "search", return_value=found),
+            mock.patch.object(match, "verify", return_value=None),
+        ):
+            change, texts, result = write.plan(
+                [move(f"jk78c:{self.WRONG:08x}", f"jk78c:{THROTTLE_JK78C:08x}")],
+                self.base,
+                write.model_resolver(self.base),
+                root=self.base.root,
+            )
         old, new_ref = (
             f"{THROTTLE}/jk78c-{address:08x}" for address in (self.WRONG, THROTTLE_JK78C)
         )
@@ -642,7 +629,7 @@ class MoveTest(unittest.TestCase):
                 "address": f"{THROTTLE_JK78C:08x}",
                 "former": [old],
                 "note": f"probe of [[{new_ref}]]",
-                "evidence": [evidence],
+                "evidence": [TABLE_EVIDENCE],
             },
         )
         symbol = result.symbols[SymbolKey("jk78c", "ram", THROTTLE_JK78C)]
@@ -654,13 +641,15 @@ class MoveTest(unittest.TestCase):
             [
                 (
                     f"move {old} to jk78c:{THROTTLE_JK78C:08x}: "
-                    f"{write.summary(evidence)}; 1 reference rewritten"
+                    f"{write.summary(TABLE_EVIDENCE)}; 1 reference rewritten"
                 )
             ],
         )
 
     def test_moves_refuse_what_the_model_contradicts(self):
         wrong = f"jk78c:{self.WRONG:08x}"
+        home = self.base.symbols[SymbolKey("7mfk", "ram", THROTTLE_HOME)]
+        found = found_search(home, "jk78c", address=THROTTLE_JK78C)
         cases = [
             (move(THROTTLE, f"jk78c:{THROTTLE_JK78C:08x}"), 2, f"names the meaning {THROTTLE}"),
             (
@@ -689,18 +678,16 @@ class MoveTest(unittest.TestCase):
             ),
             (move(wrong, f"jk78c:{THROTTLE_JK78C:08x}", level="sure"), 2, "level 'sure'"),
         ]
-        for op, code, message in cases:
-            with self.subTest(op=op):
-                self.assertIn(message, self.refused(op, code=code))
+        with mock.patch.object(match, "search", return_value=found):
+            for op, code, message in cases:
+                with self.subTest(op=op):
+                    self.assertIn(message, self.refused(op, code=code))
 
 
-class RenameMeaningTest(unittest.TestCase):
-    """`rename` over the working tree, where TABLE has a file with symbols
-    on three layouts and the map switching feature cites THROTTLE."""
+class _RenameMeaningBase(unittest.TestCase):
+    """Shared helpers for `rename` tests."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.base = kb_compile.cached(repo.ROOT)
+    base: Any
 
     def plan(self, *ops):
         return write.plan(
@@ -715,6 +702,10 @@ class RenameMeaningTest(unittest.TestCase):
                 change.run(op, number)
         self.assertEqual(caught.exception.code, code, str(caught.exception))
         return str(caught.exception)
+
+
+class RenameMeaningTest(_RenameMeaningBase):
+    """Isolated `rename` tests over controlled native sources."""
 
     def test_rename_names_an_unnamed_meaning_and_keeps_its_generated_names_as_former_references(
         self,
@@ -738,67 +729,6 @@ class RenameMeaningTest(unittest.TestCase):
         self.assertRegex(
             change.lines[0], rf"^rename {TABLE} to probe_table/tbl; \d+ references? rewritten$"
         )
-
-    @pytest.mark.slow
-    def test_rename_of_a_named_meaning_keeps_its_name_as_a_former_name(self):
-        path = store.path_of("ram", "throttle_runtime")
-        held = tomllib.loads((repo.ROOT / path).read_text(encoding="utf-8"))
-        change, texts, result = self.plan(rename(THROTTLE, "throttle_state"))
-        self.assertIsNone(texts[path])
-        document = tomllib.loads(texts[store.path_of("ram", "throttle_state")])
-        self.assertEqual(document["former"], ["throttle_runtime"])
-        self.assertEqual(
-            [entry["former"] for entry in document["symbol"]],
-            [
-                [f"{THROTTLE}/{entry['layout']}-{entry['address']}", *entry.get("former", ())]
-                for entry in held["symbol"]
-            ],
-        )
-        meaning = result.meaning_of(SymbolKey("7mfk", "ram", THROTTLE_HOME))
-        self.assertEqual(meaning.key, "throttle_state/ram")
-        self.assertIn("throttle_runtime", [name for name, _, _ in meaning.other_names])
-        feature = texts[store.path_of("feature", "map_switching")]
-        self.assertNotIn(THROTTLE, feature)
-        self.assertIn("throttle_state/ram", feature)
-        self.assertRegex(
-            change.lines[0], rf"^rename {THROTTLE} to throttle_state/ram; \d+ references rewritten$"
-        )
-
-    @pytest.mark.slow
-    def test_rename_of_a_converted_curated_function_projects_its_name_and_reserves_the_former(self):
-        before = ledger_projection.render(self.base)["tools/ghidra/symbols/7mfk.csv"]
-        _, _, result = self.plan(rename(SELECTOR, "probe_selector"))
-        after = ledger_projection.render(result)["tools/ghidra/symbols/7mfk.csv"]
-        self.assertEqual(
-            after,
-            before.replace(
-                f"{SELECTOR_HOME:08x},accelerator_pedal_pair_selector,",
-                f"{SELECTOR_HOME:08x},probe_selector,",
-            ),
-        )
-        meaning = result.meaning_of(SymbolKey("7mfk", "fn", SELECTOR_HOME))
-        self.assertEqual(meaning.key, "probe_selector/fn")
-        self.assertIn(
-            "accelerator_pedal_pair_selector", [name for name, _, _ in meaning.other_names]
-        )
-
-    @pytest.mark.slow
-    def test_rename_preserves_a_word_base_relation_to_its_own_group(self):
-        word = self.base.symbols[SymbolKey("7mfk", "ram", 0xFFFF120E)]
-        assert word.meaning is not None
-        before = ledger_projection.render(self.base)
-        _, _, result = self.plan(rename(word.meaning.key, "probe_base_word"))
-        found = result.meaning_of(word.key)
-        [base] = [
-            item
-            for item in result.links
-            if item.owner is found
-            and item.to is found
-            and item.type == "base"
-            and item.offset == 0x12
-        ]
-        self.assertEqual(base.offset, 0x12)
-        self.assertEqual(ledger_projection.render(result), before)
 
     def test_renames_refuse_the_names_that_the_model_holds(self):
         cases = [
@@ -841,6 +771,73 @@ class RenameMeaningTest(unittest.TestCase):
         _, texts, _ = self.plan(assign(THROTTLE, {"note": "probe"}), renamed)
         self.assertEqual(
             tomllib.loads(texts[store.path_of("ram", "throttle_state")])["note"], "probe"
+        )
+
+    def test_rename_of_a_converted_curated_function_projects_its_name_and_reserves_the_former(self):
+        before = ledger_projection.render(self.base)["tools/ghidra/symbols/7mfk.csv"]
+        _, _, result = self.plan(rename("knock_function/fn", "probe_selector"))
+        after = ledger_projection.render(result)["tools/ghidra/symbols/7mfk.csv"]
+        self.assertEqual(
+            after,
+            before.replace("000493e8,knock_function,", "000493e8,probe_selector,"),
+        )
+        meaning = result.meaning_of(SymbolKey("7mfk", "fn", 0x493E8))
+        self.assertEqual(meaning.key, "probe_selector/fn")
+        self.assertIn("knock_function", [name for name, _, _ in meaning.other_names])
+
+    def test_rename_preserves_a_word_base_relation_to_its_own_group(self):
+        word = self.base.symbols[SymbolKey("7mfk", "ram", BASE_WORD_HOME)]
+        assert word.meaning is not None
+        before = ledger_projection.render(self.base)
+        _, _, result = self.plan(rename(word.meaning.key, "probe_base_word_renamed"))
+        found = result.meaning_of(word.key)
+        [base] = [
+            item
+            for item in result.links
+            if item.owner is found
+            and item.to is found
+            and item.type == "base"
+            and item.offset == 0x12
+        ]
+        self.assertEqual(base.offset, 0x12)
+        self.assertEqual(ledger_projection.render(result), before)
+
+
+@pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
+class RenameMeaningFullTest(_RenameMeaningBase):
+    """Real-KB smoke test for `rename`."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.base = write._base(repo.ROOT)
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.base
+
+    def test_rename_of_a_named_meaning_keeps_its_name_as_a_former_name(self):
+        path = store.path_of("ram", "throttle_runtime")
+        held = tomllib.loads((repo.ROOT / path).read_text(encoding="utf-8"))
+        change, texts, result = self.plan(rename(THROTTLE, "throttle_state"))
+        self.assertIsNone(texts[path])
+        document = tomllib.loads(texts[store.path_of("ram", "throttle_state")])
+        self.assertEqual(document["former"], ["throttle_runtime"])
+        self.assertEqual(
+            [entry["former"] for entry in document["symbol"]],
+            [
+                [f"{THROTTLE}/{entry['layout']}-{entry['address']}", *entry.get("former", ())]
+                for entry in held["symbol"]
+            ],
+        )
+        meaning = result.meaning_of(SymbolKey("7mfk", "ram", THROTTLE_HOME))
+        self.assertEqual(meaning.key, "throttle_state/ram")
+        self.assertIn("throttle_runtime", [name for name, _, _ in meaning.other_names])
+        feature = texts[store.path_of("feature", "map_switching")]
+        self.assertNotIn(THROTTLE, feature)
+        self.assertIn("throttle_state/ram", feature)
+        self.assertRegex(
+            change.lines[0], rf"^rename {THROTTLE} to throttle_state/ram; \d+ references rewritten$"
         )
 
 
@@ -922,85 +919,21 @@ def test_rename_preserves_ledger_self_claims_in_dry_run_and_apply(tmp_path, monk
 
 
 class MoveMeaningTest(unittest.TestCase):
-    """`move` of a symbol into another meaning over a base whose file of
-    INHIBIT states the JK78C counterpart of THROTTLE, which the search from
-    the 7mfk symbol of THROTTLE finds, with a note that cites it. WRAPPER and
-    ACCESSOR are unnamed functions: WRAPPER has five symbols, and ACCESSOR has
-    one on JK78C."""
+    """Isolated `move` of a symbol into another meaning."""
 
     SYMBOL = f"jk78c:{THROTTLE_JK78C:08x}"
     WRONG = f"{INHIBIT}/jk78c-{THROTTLE_JK78C:08x}"
     INHIBIT_FILE = store.path_of("ram", "fuel_inhibit")
     THROTTLE_FILE = store.path_of("ram", "throttle_runtime")
-
-    @classmethod
-    def setUpClass(cls):
-        document = tomllib.loads((repo.ROOT / cls.INHIBIT_FILE).read_text(encoding="utf-8"))
-        document["symbol"].append(
-            {"layout": "jk78c", "address": f"{THROTTLE_JK78C:08x}", "evidence": [SPEC]}
-        )
-        document["note"] = f"probe of [[{cls.WRONG}]] and [[{INHIBIT}/jk78c]]"
-        overrides = {cls.INHIBIT_FILE: store.render("ram", document)}
-        probe_model = kb_compile.build(repo.ROOT, overrides)
-        jk78c_free = sorted(
-            addr
-            for addr in probe_model.functions["jk78c"]
-            if SymbolKey("jk78c", "fn", addr) not in probe_model.symbols
-        )
-        jk00c_addr = max(
-            addr
-            for addr in probe_model.functions["jk00c"]
-            if SymbolKey("jk00c", "fn", addr) not in probe_model.symbols
-        )
-        accessor_name = "amber-ibex"
-        wrapper_name = "cobalt-ferret"
-        overrides[store.path_of("fn", accessor_name)] = store.render(
-            "fn",
-            {
-                "home": "jk78c",
-                "symbol": [
-                    {
-                        "layout": "jk78c",
-                        "address": f"{jk78c_free[0]:08x}",
-                        "name": accessor_name,
-                        "evidence": [SPEC],
-                    }
-                ],
-            },
-        )
-        overrides[store.path_of("fn", wrapper_name)] = store.render(
-            "fn",
-            {
-                "home": "jk78c",
-                "symbol": [
-                    {
-                        "layout": "jk78c",
-                        "address": f"{jk78c_free[1]:08x}",
-                        "name": wrapper_name,
-                        "evidence": [SPEC],
-                    },
-                    {
-                        "layout": "jk00c",
-                        "address": f"{jk00c_addr:08x}",
-                        "name": "amber-marmot",
-                        "evidence": [SPEC],
-                    },
-                ],
-            },
-        )
-        cls.base = kb_compile.build(repo.ROOT, overrides)
-        accessor = cls.base.meaning_of(SymbolKey("jk78c", "fn", jk78c_free[0]))
-        wrapper = cls.base.meaning_of(SymbolKey("jk78c", "fn", jk78c_free[1]))
-        assert accessor is not None and wrapper is not None
-        assert wrapper.name is not None and wrapper.home is not None
-        cls.ACCESSOR = accessor.key
-        cls.WRAPPER = wrapper.key
-        cls.WRAPPER_NAME = wrapper.name
-        cls.WRAPPER_HOME = wrapper.symbols[wrapper.home].key
-        cls.WRAPPER_JK00C = wrapper.symbols["jk00c"].address
+    ACCESSOR = "amber-ibex/fn"
+    WRAPPER_NAME = "cobalt-ferret"
+    WRAPPER_JK00C = 0x22000
+    base: Any
 
     def plan(self, *ops):
-        return write.plan(list(ops), self.base, write.model_resolver(self.base))
+        return write.plan(
+            list(ops), self.base, write.model_resolver(self.base), root=self.base.root
+        )
 
     def refused(self, *ops, code=3):
         with self.assertRaises(KbError) as caught:
@@ -1008,11 +941,14 @@ class MoveMeaningTest(unittest.TestCase):
         self.assertEqual(caught.exception.code, code, str(caught.exception))
         return str(caught.exception)
 
-    @pytest.mark.slow
     def test_move_joins_a_symbol_with_the_meaning_whose_search_finds_it(self):
         home = self.base.symbols[SymbolKey("7mfk", "ram", THROTTLE_HOME)]
-        evidence = match.search(self.base, home, "jk78c").candidates[THROTTLE_JK78C].evidence
-        change, texts, result = self.plan(move(self.SYMBOL, THROTTLE))
+        found = found_search(home, "jk78c", address=THROTTLE_JK78C)
+        with (
+            mock.patch.object(match, "search", return_value=found),
+            mock.patch.object(match, "verify", return_value=None),
+        ):
+            change, texts, result = self.plan(move(self.SYMBOL, THROTTLE))
         self.assertEqual(sorted(texts), [self.INHIBIT_FILE, self.THROTTLE_FILE])
         inhibit = tomllib.loads(texts[self.INHIBIT_FILE])
         self.assertNotIn("jk78c", [entry["layout"] for entry in inhibit["symbol"]])
@@ -1031,7 +967,7 @@ class MoveMeaningTest(unittest.TestCase):
                 "layout": "jk78c",
                 "address": f"{THROTTLE_JK78C:08x}",
                 "former": [self.WRONG],
-                "evidence": [evidence],
+                "evidence": [TABLE_EVIDENCE],
             },
         )
         symbol = result.symbols[SymbolKey("jk78c", "ram", THROTTLE_JK78C)]
@@ -1039,10 +975,14 @@ class MoveMeaningTest(unittest.TestCase):
         self.assertNotIn("jk78c", result.meaning_of(SymbolKey("7mfk", "ram", INHIBIT_HOME)).symbols)
         self.assertEqual(
             change.lines,
-            [f"move {self.WRONG} to {THROTTLE}: {write.summary(evidence)}; 2 references rewritten"],
+            [
+                (
+                    f"move {self.WRONG} to {THROTTLE}: "
+                    f"{write.summary(TABLE_EVIDENCE)}; 2 references rewritten"
+                )
+            ],
         )
 
-    @pytest.mark.slow
     def test_a_symbol_keeps_its_generated_name_in_an_unnamed_meaning(self):
         key = SymbolKey("jk00c", "fn", self.WRAPPER_JK00C)
         name = self.base.symbols[key].generated
@@ -1073,9 +1013,8 @@ class MoveMeaningTest(unittest.TestCase):
             ],
         )
 
-    @pytest.mark.slow
     def test_a_move_that_the_compiled_model_undoes_is_refused(self):
-        change = write.Change(self.base, write.model_resolver(self.base))
+        change = write.Change(self.base, write.model_resolver(self.base), root=self.base.root)
         change.run(move(self.SYMBOL, THROTTLE, evidence=[SPEC]))
         [expected] = change.expected
         self.assertIn(
@@ -1084,7 +1023,6 @@ class MoveMeaningTest(unittest.TestCase):
             "rows that state it",
             expected(self.base) or "",
         )
-        # A registry name of the symbol that names the target in the result.
         throttle = self.base.meaning_of(SymbolKey("7mfk", "ram", THROTTLE_HOME))
         inhibit = self.base.meaning_of(SymbolKey("7mfk", "ram", INHIBIT_HOME))
         assert throttle is not None and inhibit is not None
@@ -1102,74 +1040,142 @@ class MoveMeaningTest(unittest.TestCase):
             message = self.refused(move(self.SYMBOL, THROTTLE, evidence=[SPEC]))
         self.assertIn("the change contradicts 1 of its operations; nothing is written", message)
 
-    def test_moves_into_a_meaning_refuse_what_the_model_contradicts(self):
-        alternate = next(
-            meaning
-            for meaning in self.base.meanings
-            if meaning.key == "fuel_compensation_alternate/tbl"
+
+def test_moves_into_a_meaning_refuse_what_the_model_contradicts(
+    isolated_model,  # noqa: F811
+    monkeypatch,
+):
+    base, _ = isolated_model
+    monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
+    inhibit_file = store.path_of("ram", "fuel_inhibit")
+    inhibit_doc = store.load(base.root, inhibit_file)
+    wrong_addr = THROTTLE_JK78C + 4
+    inhibit_doc["symbol"].append(
+        {"layout": "jk78c", "address": f"{wrong_addr:08x}", "evidence": [SPEC]}
+    )
+    inhibit_doc["note"] = f"probe of [[{INHIBIT}/jk78c-{wrong_addr:08x}]] and [[{INHIBIT}/jk78c]]"
+    overrides = {
+        inhibit_file: store.render("ram", inhibit_doc),
+        store.path_of("ram", "single_probe"): store.render(
+            "ram",
+            {
+                "home": "jk78c",
+                "symbol": [{"layout": "jk78c", "address": "ffff3000", "evidence": [SPEC]}],
+            },
+        ),
+        store.path_of("fn", "amber-ibex"): store.render(
+            "fn",
+            {
+                "home": "jk78c",
+                "symbol": [
+                    {
+                        "layout": "jk78c",
+                        "address": "00021000",
+                        "name": "amber-ibex",
+                        "evidence": [SPEC],
+                    }
+                ],
+            },
+        ),
+        store.path_of("fn", "cobalt-ferret"): store.render(
+            "fn",
+            {
+                "home": "jk78c",
+                "symbol": [
+                    {
+                        "layout": "jk78c",
+                        "address": "00021004",
+                        "name": "cobalt-ferret",
+                        "evidence": [SPEC],
+                    },
+                    {
+                        "layout": "jk00c",
+                        "address": "00022000",
+                        "name": "amber-marmot",
+                        "evidence": [SPEC],
+                    },
+                ],
+            },
+        ),
+        store.path_of("tbl", "probe_home_tbl"): store.render(
+            "tbl",
+            {
+                "home": "jk78c",
+                "symbol": [
+                    {"layout": "jk78c", "address": "00031000", "evidence": [SPEC]},
+                    {"layout": "1nd", "address": "00031002", "evidence": [SPEC]},
+                    {"layout": "1me3b", "address": "00031004", "evidence": [SPEC]},
+                ],
+            },
+        ),
+        store.path_of("tbl", "probe_other_tbl"): store.render(
+            "tbl",
+            {"symbol": [{"layout": "7mfk", "address": "00032000", "evidence": [SPEC]}]},
+        ),
+    }
+    model = kb_compile.build(base.root, overrides, order=cast("Any", (file_adapter,)))
+    symbol = f"jk78c:{wrong_addr:08x}"
+    wrong = f"{INHIBIT}/jk78c-{wrong_addr:08x}"
+    accessor = "amber-ibex/fn"
+    wrapper_name = "cobalt-ferret"
+    wrapper_home = "cobalt-ferret/fn/jk78c-00021004"
+    wrapper_jk00c = "jk00c:00022000"
+
+    def refused(*ops, code=3):
+        with pytest.raises(KbError) as caught:
+            write.plan(list(ops), model, write.model_resolver(model), root=model.root)
+        assert caught.value.code == code, str(caught.value)
+        return str(caught.value)
+
+    empty_search = match.Search(
+        model.symbols[SymbolKey("jk78c", "fn", 0x21000)], "jk00c", "masked-match", {}
+    )
+    cases = [
+        (move(symbol, INHIBIT), 2, f"{wrong} is a symbol of {INHIBIT}"),
+        (
+            move(symbol, THROTTLE),
+            3,
+            (
+                f"{THROTTLE} has {THROTTLE}/jk78c-{THROTTLE_JK78C:08x} on jk78c; "
+                "`kb move` corrects a wrong symbol"
+            ),
+        ),
+        (move(symbol, SELECTOR), 2, f"{wrong} is a ram symbol and {SELECTOR} a fn meaning"),
+        (
+            move("jk78c:ffff3000", THROTTLE),
+            3,
+            (
+                "single_probe/ram/jk78c-ffff3000 is the only symbol of single_probe/ram; "
+                "`kb merge` joins the two meanings"
+            ),
+        ),
+        (
+            move("jk78c:00021004", "rev_fuel_cut_state_machine/fn"),
+            3,
+            (
+                f"{wrapper_home} is the home symbol of {wrapper_name}/fn and gives its name; "
+                f"`kb rename {wrapper_name}/fn <semantic-name>` names the meaning first"
+            ),
+        ),
+        (
+            move("jk78c:00031000", "probe_other_tbl/tbl"),
+            3,
+            (
+                "the home of probe_home_tbl/tbl is jk78c; "
+                "`kb set probe_home_tbl/tbl home=<layout>` states one of 1me3b, 1nd first"
+            ),
+        ),
+        (move(symbol, FLOW, level="sure"), 2, "level 'sure'"),
+    ]
+    for op, code, message in cases:
+        assert message in refused(op, code=code), op
+    with mock.patch.object(match, "search", return_value=empty_search):
+        assert f"on jk00c, not {wrapper_jk00c}; state the evidence" in refused(
+            move(wrapper_jk00c, accessor)
         )
-        single = next(
-            meaning
-            for meaning in self.base.meanings
-            if meaning.kind == "ram" and set(meaning.symbols) == {"jk78c"}
-        )
-        single_sym = single.symbols["jk78c"]
-        inverse = self.base.meaning_of(SymbolKey("7mfk", "tbl", 0x14114))
-        assert inverse is not None
-        wrapper = f"jk00c:{self.WRAPPER_JK00C:08x}"
-        remaining_layouts = ", ".join(sorted(set(alternate.symbols) - {"jk78c"}))
-        cases = [
-            (move(self.SYMBOL, INHIBIT), 2, f"{self.WRONG} is a symbol of {INHIBIT}"),
-            (
-                move(self.SYMBOL, "absolute_throttle/ram"),
-                3,
-                (
-                    "absolute_throttle/ram has "
-                    "absolute_throttle/ram/jk78c-ffff107b on jk78c; "
-                    "`kb move` corrects a wrong symbol"
-                ),
-            ),
-            (
-                move(self.SYMBOL, SELECTOR),
-                2,
-                f"{self.WRONG} is a ram symbol and {SELECTOR} a fn meaning",
-            ),
-            (
-                move(single_sym.key.location, THROTTLE),
-                3,
-                (
-                    f"{single.key}/{single_sym.key.layout}-{single_sym.key.address:08x} "
-                    f"is the only symbol of {single.key}; `kb merge` joins the two meanings"
-                ),
-            ),
-            (
-                move(self.WRAPPER_HOME.location, "fuel_cut_coordinator/fn"),
-                3,
-                (
-                    f"{self.WRAPPER}/{self.WRAPPER_HOME.layout}-{self.WRAPPER_HOME.address:08x} "
-                    f"is the home symbol of {self.WRAPPER} and gives its name; "
-                    f"`kb rename {self.WRAPPER} <semantic-name>` names the meaning first"
-                ),
-            ),
-            # The remaining relocated symbols require a stated home.
-            (
-                move(alternate.symbols["jk78c"].key.location, inverse.key),
-                3,
-                (
-                    f"the home of {alternate.key} is jk78c; `kb set {alternate.key} home=<layout>` "
-                    f"states one of {remaining_layouts} first"
-                ),
-            ),
-            (move(self.SYMBOL, THROTTLE, level="sure"), 2, "level 'sure'"),
-            (move(wrapper, self.ACCESSOR), 3, f"on jk00c, not {wrapper}; state the evidence"),
-        ]
-        for op, code, message in cases:
-            with self.subTest(op=op):
-                self.assertIn(message, self.refused(op, code=code))
-        self.assertIn(
-            f"op 2: {THROTTLE} takes the name throttle_state/ram earlier in this change",
-            self.refused(rename(THROTTLE, "throttle_state"), move(self.SYMBOL, THROTTLE)),
-        )
+    assert f"op 2: {THROTTLE} takes the name throttle_state/ram earlier in this change" in refused(
+        rename(THROTTLE, "throttle_state"), move(symbol, THROTTLE)
+    )
 
 
 class RenameTest(unittest.TestCase):

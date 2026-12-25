@@ -2,50 +2,37 @@
 
 import copy
 import tomllib
+from pathlib import Path
 from typing import Any, cast
-from unittest import mock
 
 import pytest
 from kb.adapters import files as file_adapter
 
-from kb import adapters, convert, store, write
+from kb import adapters, convert, match, store, write
 from kb import compile as kb_compile
 from tools.kb.tests import writer_sources
 
-ISOLATED_CASES = {
-    ("PlanTest", "test_set_refuses_to_remove_the_block_of_a_reviewed_function"),
-    ("PlanTest", "test_set_refuses_a_block_that_no_entity_declares"),
-    ("NewTest", "test_new_starts_a_meaning_with_the_generated_name_of_its_row"),
-    ("NewTest", "test_a_batch_sets_and_links_a_new_meaning_without_mutating_its_source"),
-    ("NewTest", "test_a_batch_starts_a_field_with_its_keys"),
-    ("SetTest", "test_set_refuses_a_code_bit_without_its_own_evidence"),
-    (
-        "RenameMeaningTest",
-        "test_rename_names_an_unnamed_meaning_and_keeps_its_generated_names_as_former_references",
-    ),
-    ("NewTest", "test_a_failed_batch_with_a_new_meaning_writes_no_files_or_graph"),
-    ("NewTest", "test_a_named_meaning_keeps_the_names_of_the_row_as_former_references"),
-    ("NewTest", "test_a_new_location_does_not_shadow_an_existing_kind"),
-    ("NewTest", "test_a_new_meaning_resolves_its_current_symbols_and_former_names"),
-    ("NewTest", "test_an_unsupported_access_width_refuses_an_entire_batch_before_writes"),
-    ("NewTest", "test_new_refuses_a_held_place_or_name_and_the_keys_of_the_other_form"),
-    ("NewTest", "test_new_starts_the_empty_file_of_a_designed_entity"),
-    ("SetTest", "test_a_feature_takes_every_key_besides_its_targets"),
-    ("SetTest", "test_explicit_status_creates_a_target_and_later_operations_update_it"),
-    ("SetTest", "test_set_refuses_keys_and_values_outside_its_schema"),
-    ("SetTest", "test_tables_join_and_an_unset_key_leaves_no_empty_table"),
-    ("LinkTest", "test_a_link_names_its_target_by_any_of_its_names"),
-    ("LinkTest", "test_link_joins_the_keys_and_the_evidence_of_the_held_link"),
-    ("LinkTest", "test_link_refuses_reliance_on_a_missing_contract"),
-    ("LinkTest", "test_links_refuse_what_the_schema_or_the_files_contradict"),
-    ("LinkTest", "test_unlink_removes_the_link_that_its_keys_choose"),
-    ("LinkTest", "test_unlink_withdraws_converted_dependency_tokens_at_both_claiming_ends"),
-    ("RenameMeaningTest", "test_a_batch_renames_a_meaning_after_its_other_operations"),
-    ("RenameMeaningTest", "test_renames_refuse_the_names_that_the_model_holds"),
+ISOLATED_MODEL_CLASSES = {
+    "PlanTest",
+    "NewTest",
+    "MergeTest",
+    "SetTest",
+    "LinkTest",
+    "MoveTest",
+    "RenameMeaningTest",
+    "MoveMeaningTest",
 }
 
 RPM_FILE = store.path_of("ram", "rpm")
+TABLE_FILE = store.path_of("tbl", "astute-toad")
+SELECTOR_FILE = store.path_of("fn", "accelerator_pedal_pair_selector")
+THROTTLE_FILE = store.path_of("ram", "throttle_runtime")
+INHIBIT_FILE = store.path_of("ram", "fuel_inhibit")
+BRANCH_FILE = store.path_of("ram", "knock_direct_difference_inhibit_shared_flags")
+BASE_WORD_FILE = store.path_of("ram", "probe_base_word")
 PROBE_FILE = store.path_of("feature", "probe_feature")
+TELEMETRY_FILE = store.path_of("feature", "can_telemetry")
+BASE_WORD_HOME = 0xFFFF120E
 
 # A table without a semantic name: the search from its symbol on 7mfk finds one
 # counterpart on JK00C through 40 masked words.
@@ -70,26 +57,214 @@ BRANCH, BRANCH_HOME = "knock_direct_difference_inhibit_shared_flags/ram", 0xFFFF
 SELECTOR, SELECTOR_HOME, SELECTOR_JK78C = "accelerator_pedal_pair_selector/fn", 0x6EC68, 0x8D384
 SPEC = {"kind": "spec", "path": "tools/kb/SPEC.md", "note": "section 7.4"}
 
+_DERIVED_MODELS: dict[tuple[Path, str], Any] = {}
 
-@pytest.fixture(scope="module")
-def preserved_full_models(reuse_kb_source_parses):
-    held = {}
-    base_issues = {}
-    original = write._base_issues
 
-    def cached_base_issues(model):
-        key = id(model)
-        if key in held:
-            if key not in base_issues:
-                base_issues[key] = original(model)
-            return base_issues[key]
-        return original(model)
+def found_search(home, layout, method="masked-match", address=None, evidence=None):
+    """Build a synthetic `match.Search` with zero or one candidate."""
+    candidates = {}
+    if address is not None:
+        item = TABLE_EVIDENCE if evidence is None else evidence
+        candidates[address] = match.Candidate(address, item)
+    return match.Search(home, layout, method, candidates)
 
-    with mock.patch.object(write, "_base_issues", side_effect=cached_base_issues):
-        yield held
-    for cls, model, before, document in held.values():
-        assert convert.dump(model) == before
-        assert getattr(cls, "held", None) == document
+
+def _derived(base, tag, builder):
+    key = (base.root, tag)
+    if key not in _DERIVED_MODELS:
+        _DERIVED_MODELS[key] = builder(base)
+    return _DERIVED_MODELS[key]
+
+
+def _base_word_overlay():
+    return {
+        BASE_WORD_FILE: store.render(
+            "ram",
+            {
+                "summary": "Controlled self-base word.",
+                "width": 16,
+                "signed": False,
+                "symbol": [
+                    {"layout": "7mfk", "address": f"{BASE_WORD_HOME:08x}", "evidence": [SPEC]}
+                ],
+                "link": [
+                    {
+                        "type": "base",
+                        "to": "probe_base_word/ram",
+                        "offset": 0x12,
+                        "evidence": [SPEC],
+                    }
+                ],
+            },
+        )
+    }
+
+
+def _build_merge_model(base):
+    evaluator = "knock_slice_evaluator/fn"
+    capuchin = "vivid-capuchin/fn"
+    fox = "heavenly-fox/fn"
+    marmot = "sturdy-marmot/fn"
+    boobook = "ruby-boobook/fn"
+    hook_path = store.path_of("hook", "knock_margin_latch")
+    files = {
+        name: store.path_of("fn", name.partition("/")[0])
+        for name in (evaluator, capuchin, fox, marmot, boobook)
+    }
+    eval_sym = {"layout": "7mfk", "address": "0004a238", "evidence": [SPEC]}
+    jk00c_sym = {"layout": "jk00c", "address": "0004b27c", "evidence": [SPEC]}
+    fox_1me3b = {
+        "layout": "1me3b",
+        "address": "00072920",
+        "name": "heavenly-fox",
+        "evidence": [SPEC],
+    }
+    fox_jk00d = {
+        "layout": "jk00d",
+        "address": "00072922",
+        "name": "aboriginal-chupacabra",
+        "evidence": [SPEC],
+    }
+    boobook_1nd = {
+        "layout": "1nd",
+        "address": "0006ea18",
+        "name": "ruby-boobook",
+        "evidence": [SPEC],
+    }
+    merged_eval = {"symbol": [eval_sym, jk00c_sym]}
+    split_eval = {"symbol": [eval_sym]}
+    jk00c_ev = [{"kind": "l0", "at": "jk00c:0004b27c"}]
+    merged_hook = {
+        "link": [
+            {"type": "target", "to": evaluator, "evidence": [*jk00c_ev]},
+            {"type": "target", "to": fox, "evidence": [{"kind": "l0", "at": "1me3b:00072920"}]},
+            {"type": "target", "to": boobook, "evidence": [{"kind": "l0", "at": "1nd:0006ea18"}]},
+        ]
+    }
+    split_hook = {
+        "link": [
+            {"type": "target", "to": fox, "evidence": [{"kind": "l0", "at": "1me3b:00072920"}]},
+            {"type": "target", "to": boobook, "evidence": [{"kind": "l0", "at": "1nd:0006ea18"}]},
+            {"type": "target", "to": capuchin, "evidence": [*jk00c_ev]},
+        ]
+    }
+    fox_doc = {"home": "1me3b", "symbol": [fox_jk00d, fox_1me3b]}
+    boobook_doc = {"home": "1nd", "symbol": [boobook_1nd]}
+    capuchin_doc = {
+        "symbol": [
+            {
+                "layout": "jk00c",
+                "address": "0004b27c",
+                "name": "vivid-capuchin",
+                "evidence": [*jk00c_ev],
+            }
+        ]
+    }
+    marmot_doc = {"symbol": [{**fox_1me3b, "name": "sturdy-marmot", "note": "probe"}]}
+    overrides = {
+        files[evaluator]: store.render("fn", split_eval),
+        files[capuchin]: store.render("fn", capuchin_doc),
+        files[fox]: store.render("fn", fox_doc),
+        files[boobook]: store.render("fn", boobook_doc),
+        files[marmot]: store.render("fn", marmot_doc),
+        hook_path: store.render("hook", split_hook),
+    }
+    model = kb_compile.build(base.root, overrides, order=cast("Any", (file_adapter,)))
+    return {
+        "model": model,
+        "fox_symbols": {entry["layout"]: entry for entry in fox_doc["symbol"]},
+        "tree": {
+            files[evaluator]: store.render("fn", merged_eval),
+            hook_path: store.render("hook", merged_hook),
+        },
+    }
+
+
+def _build_link_model(base):
+    model = kb_compile.build(base.root, _base_word_overlay(), order=cast("Any", (file_adapter,)))
+    assert write._issues(model) == {}
+    return model
+
+
+def _build_move_model(base):
+    wrong = THROTTLE_JK78C + 2
+    doc = store.load(base.root, THROTTLE_FILE)
+    doc["symbol"] = [entry for entry in doc["symbol"] if entry["layout"] != "jk78c"]
+    doc["symbol"].append(
+        {
+            "layout": "jk78c",
+            "address": f"{wrong:08x}",
+            "note": f"probe of [[{THROTTLE}/jk78c-{wrong:08x}]]",
+            "evidence": [SPEC],
+        }
+    )
+    overrides = {
+        THROTTLE_FILE: store.render("ram", doc),
+        store.path_of("ram", "absolute_throttle"): store.render(
+            "ram",
+            {
+                "home": "jk78c",
+                "symbol": [{"layout": "jk78c", "address": "ffff107b", "evidence": [SPEC]}],
+            },
+        ),
+    }
+    model = kb_compile.build(base.root, overrides, order=cast("Any", (file_adapter,)))
+    assert write._issues(model) == {}
+    return model
+
+
+def _build_move_meaning_model(base):
+    wrong = f"{INHIBIT}/jk78c-{THROTTLE_JK78C:08x}"
+    inhibit_doc = store.load(base.root, INHIBIT_FILE)
+    inhibit_doc["symbol"].append(
+        {"layout": "jk78c", "address": f"{THROTTLE_JK78C:08x}", "evidence": [SPEC]}
+    )
+    inhibit_doc["note"] = f"probe of [[{wrong}]] and [[{INHIBIT}/jk78c]]"
+    throttle_doc = store.load(base.root, THROTTLE_FILE)
+    throttle_doc["symbol"] = [
+        entry for entry in throttle_doc["symbol"] if entry["layout"] != "jk78c"
+    ]
+    overrides = {
+        INHIBIT_FILE: store.render("ram", inhibit_doc),
+        THROTTLE_FILE: store.render("ram", throttle_doc),
+        store.path_of("fn", "amber-ibex"): store.render(
+            "fn",
+            {
+                "home": "jk78c",
+                "symbol": [
+                    {
+                        "layout": "jk78c",
+                        "address": "00021000",
+                        "name": "amber-ibex",
+                        "evidence": [SPEC],
+                    }
+                ],
+            },
+        ),
+        store.path_of("fn", "cobalt-ferret"): store.render(
+            "fn",
+            {
+                "home": "jk78c",
+                "symbol": [
+                    {
+                        "layout": "jk78c",
+                        "address": "00021004",
+                        "name": "cobalt-ferret",
+                        "evidence": [SPEC],
+                    },
+                    {
+                        "layout": "jk00c",
+                        "address": "00022000",
+                        "name": "amber-marmot",
+                        "evidence": [SPEC],
+                    },
+                ],
+            },
+        ),
+    }
+    model = kb_compile.build(base.root, overrides, order=cast("Any", (file_adapter,)))
+    assert write._issues(model) == {}
+    return model
 
 
 @pytest.fixture(scope="module")
@@ -106,6 +281,51 @@ def isolated_model(reuse_kb_source_parses, tmp_path_factory):
 
 
 @pytest.fixture(scope="module")
+def isolated_plan_model(reuse_kb_source_parses, isolated_model):
+    base, _ = isolated_model
+    table_doc = store.load(base.root, TABLE_FILE)
+    table_doc["symbol"] = [entry for entry in table_doc["symbol"] if entry["layout"] != "jk00c"]
+    selector_doc = store.load(base.root, SELECTOR_FILE)
+    [selector_home] = [entry for entry in selector_doc["symbol"] if entry["layout"] == "7mfk"]
+    selector_home["former"] = [
+        *selector_home.get("former", ()),
+        f"probe-heron/fn/7mfk-{SELECTOR_HOME:08x}",
+        f"probe-otter/fn/7mfk-{SELECTOR_HOME:08x}",
+    ]
+    selector_doc["symbol"] = [selector_home]
+    branch_doc = {
+        "summary": "Controlled shared inhibit flags.",
+        "width": 16,
+        "signed": False,
+        "symbol": [{"layout": "7mfk", "address": f"{BRANCH_HOME:08x}", "evidence": [SPEC]}],
+        "status": [
+            {
+                "layout": "1nd",
+                "state": "unresolved",
+                "method": "masked-match",
+                "target": f"7mfk:{BRANCH_HOME:08x}",
+                "count": 0,
+                "l0": match.search_digest("1nd", base.root),
+                "note": "Controlled held note.",
+            }
+        ],
+    }
+    model = kb_compile.build(
+        base.root,
+        {
+            TABLE_FILE: store.render("tbl", table_doc),
+            SELECTOR_FILE: store.render("fn", selector_doc),
+            BRANCH_FILE: store.render("ram", branch_doc),
+        },
+        order=cast("Any", (file_adapter,)),
+    )
+    assert model.stash["ledger_rows"] and write._issues(model) == {}
+    before = convert.dump(model)
+    yield model
+    assert convert.dump(model) == before
+
+
+@pytest.fixture(scope="module")
 def isolated_feature_model(reuse_kb_source_parses, isolated_model):
     base, _ = isolated_model
     probe_doc = {
@@ -114,9 +334,13 @@ def isolated_feature_model(reuse_kb_source_parses, isolated_model):
             {"layout": "jk00c", "status": "planned", "basis": {"maps": "stock", "timing": "stock"}}
         ],
     }
+    telemetry_doc = {"target": [{"layout": "jk00c", "status": "planned", "mailbox_index": 26}]}
     model = kb_compile.build(
         base.root,
-        {PROBE_FILE: store.render("feature", probe_doc)},
+        {
+            PROBE_FILE: store.render("feature", probe_doc),
+            TELEMETRY_FILE: store.render("feature", telemetry_doc),
+        },
         order=cast("Any", (file_adapter,)),
     )
     assert model.stash["ledger_rows"] and write._issues(model) == {}
@@ -126,27 +350,33 @@ def isolated_feature_model(reuse_kb_source_parses, isolated_model):
 
 
 @pytest.fixture
-def source_order(request, monkeypatch, preserved_full_models):
+def source_order(request, monkeypatch):
     instance = request.instance
     if instance is None:
         return
     cls = type(instance)
-    if hasattr(cls, "base") and id(cls.base) not in preserved_full_models:
-        preserved_full_models[id(cls.base)] = (
-            cls,
-            cls.base,
-            convert.dump(cls.base),
-            copy.deepcopy(getattr(cls, "held", None)),
-        )
-    if (cls.__name__, request.node.name) not in ISOLATED_CASES:
+    if cls.__name__ not in ISOLATED_MODEL_CLASSES:
         return
     monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
     model, held = request.getfixturevalue("isolated_model")
-    if cls.__name__ == "SetTest":
+    if cls.__name__ == "PlanTest":
+        model = request.getfixturevalue("isolated_plan_model")
+    elif cls.__name__ == "SetTest":
         model = request.getfixturevalue("isolated_feature_model")
-    monkeypatch.setattr(instance, "base", model)
+    elif cls.__name__ == "MergeTest":
+        bundle = _derived(model, "merge", _build_merge_model)
+        model = bundle["model"]
+        monkeypatch.setattr(instance, "fox_symbols", bundle["fox_symbols"], raising=False)
+        monkeypatch.setattr(instance, "tree", bundle["tree"], raising=False)
+    elif cls.__name__ in ("LinkTest", "RenameMeaningTest"):
+        model = _derived(model, "link", _build_link_model)
+    elif cls.__name__ == "MoveTest":
+        model = _derived(model, "move", _build_move_model)
+    elif cls.__name__ == "MoveMeaningTest":
+        model = _derived(model, "move_meaning", _build_move_meaning_model)
+    monkeypatch.setattr(instance, "base", model, raising=False)
     if cls.__name__ == "LinkTest":
-        monkeypatch.setattr(instance, "held", copy.deepcopy(held))
+        monkeypatch.setattr(instance, "held", copy.deepcopy(held), raising=False)
 
 
 def bind(meaning, symbol, **keys):

@@ -84,9 +84,14 @@ def test_pyproject_enforces_fast_test_limits():
     assert "tools.pytest_timeout_guard" in addopts
     timeout = float(opts.get("fast_test_timeout", 0))
     budget = float(opts.get("fast_test_budget", 0))
+    graph_timeout = float(opts.get("graph_test_timeout", 0))
     assert 0 < timeout <= 180, f"fast_test_timeout should stay bounded (<=180s), got {timeout}"
     assert 0 < budget <= timeout, (
         f"fast_test_budget ({budget}) must be positive and <= timeout ({timeout})"
+    )
+    assert timeout <= graph_timeout <= 600, (
+        f"graph_test_timeout ({graph_timeout}) must be between "
+        f"fast_test_timeout ({timeout}) and 600s"
     )
 
 

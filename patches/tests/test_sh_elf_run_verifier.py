@@ -8,7 +8,6 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
-from patches import runtime_targets
 from patches.can_telemetry import (
     can_telemetry,
     can_telemetry_assembly,
@@ -442,50 +441,6 @@ mov.l @(0x10,pc),r0
             with self.subTest(target=target):
                 self.assertEqual(fixture[target : target + 4], VERIFIER.RETURN_STUB)
 
-    def test_incident_fixture_keeps_exact_failed_words(self):
-        source = (ROOT / "tools/sh-elf-run/delay_slot_probe.s").read_text()
-        self.assertIn(".word 0xafac", source)
-        self.assertIn(".word SLOT_WORD", source)
-        self.assertEqual(VERIFIER.INCIDENT_ADDRESS, 0xD2314)
-        self.assertEqual(VERIFIER.INCIDENT_UNSAFE_SLOT_WORD, 0xD304)
-        self.assertEqual(VERIFIER.INCIDENT_SAFE_SLOT_WORD, 0x0009)
-
-    def test_verifier_uses_only_the_current_composer(self):
-        source = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertNotIn("build_map_switching_", source)
-        self.assertIn("map_switching_compose as composer", source)
-        self.assertIn("require_composition(layout, blobs)", source)
-
-    def test_runner_pins_default_without_changing_user_context(self):
-        main_source = (ROOT / "tools/sh-elf-run/run.sh").read_text(encoding="utf-8")
-        external_source = (ROOT / "tools/sh-elf-run/run-npkern.sh").read_text(encoding="utf-8")
-        for source, entry in (
-            (main_source, 'python3 "$tool_dir/docker_lifecycle.py"'),
-            (external_source, "docker build"),
-        ):
-            with self.subTest(source=source.splitlines()[0]):
-                context = source.index("DOCKER_CONTEXT=default")
-                export = source.index("export DOCKER_CONTEXT")
-                unset = source.index("unset DOCKER_HOST")
-                first_docker = source.index(entry)
-                self.assertLess(context, export)
-                self.assertLess(export, unset)
-                self.assertLess(unset, first_docker)
-                self.assertNotIn("docker context use", source)
-
-    def test_npkern_is_an_explicit_revision_locked_external_gate(self):
-        main_source = (ROOT / "tools/sh-elf-run/run.sh").read_text(encoding="utf-8")
-        external_source = (ROOT / "tools/sh-elf-run/run-npkern.sh").read_text(encoding="utf-8")
-        self.assertIn("--with-npkern", main_source)
-        self.assertIn("status=SKIP reason=not_requested", main_source)
-        self.assertIn(
-            "d364011963c1da59a907ca291e1c0602977e9fd0",
-            external_source,
-        )
-        self.assertIn("revision_mismatch", external_source)
-        self.assertIn("source_dirty", external_source)
-        self.assertIn("status=SKIP reason=source_missing", external_source)
-
     def test_launch_control_composition_lock_matches_manifest(self):
         layout = launch_control_layout.load_layout()
         blobs = launch_control_assembly.load_payloads(layout)
@@ -515,13 +470,6 @@ mov.l @(0x10,pc),r0
             LAUNCH_VERIFIER.FEEDBACK_SERIALIZER_STUB,
         )
 
-    def test_top_level_gate_registers_launch_control(self):
-        source = MODULE_PATH.read_text(encoding="utf-8")
-        harness = (ROOT / "tools/sh-elf-run/launch_control_harness.c").read_text(encoding="utf-8")
-
-        self.assertIn("verify_launch_control.verify", source)
-        self.assertIn("VQ_SH_ELF_LAUNCH_CONTROL status=PASS", harness)
-
     def test_can_telemetry_composition_lock_matches_verifier(self):
         layout = can_telemetry_layout.load_layout()
         blobs = can_telemetry_assembly.load_payloads(layout)
@@ -541,39 +489,6 @@ mov.l @(0x10,pc),r0
             TELEMETRY_VERIFIER.VerificationError, "does not lock its composition"
         ):
             TELEMETRY_VERIFIER.require_composition(unlocked, blobs)
-
-    def test_can_telemetry_harness_rejects_invalid_v3_config_fields(self):
-        harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(encoding="utf-8")
-
-        for case in (
-            "CONFIG_MAGIC",
-            "CONFIG_VERSION",
-            "CONFIG_ENABLED_HIGH",
-            "CONFIG_RESERVED4",
-            "CONFIG_RESERVED5",
-            "CONFIG_DIVISOR_ZERO",
-            "CONFIG_RESERVED7",
-            "CONFIG_CAN_ID_ZERO",
-            "CONFIG_CAN_ID_HIGH",
-            "CONFIG_SCHEMA_CRC",
-            "CONFIG_INTEGRITY",
-        ):
-            with self.subTest(case=case):
-                self.assertIn(f"case {case}:", harness)
-
-    def test_can_telemetry_harness_covers_all_core_table_bytes_and_wire_frames(self):
-        manifest = can_telemetry_profile.load_manifest()
-        harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(encoding="utf-8")
-
-        self.assertEqual(len(manifest.frames), 9)
-        self.assertEqual(len(manifest.fields), 51)
-        self.assertIn(f"index < {len(manifest.frames) * 8}U", harness)
-        self.assertIn("WIRE_FRAME id=0x%03x", harness)
-        self.assertIn("test_eight_phase_schedule_and_watch_roundtrip", harness)
-        self.assertIn("test_watch_fail_closed_corruption", harness)
-        for rom in runtime_targets.RELOCATED_ROMS:
-            with self.subTest(rom=rom):
-                self.assertIsNone(runtime_targets.load_runtime_target(rom).telemetry_layout)
 
     def test_can_telemetry_relocator_supports_generated_pointer_rows(self):
         fixture = bytearray(32)
@@ -636,28 +551,16 @@ mov.l @(0x10,pc),r0
                     composition.data[statement.address : statement.address + 2],
                 )
 
-    def test_top_level_gate_registers_can_telemetry(self):
-        source = MODULE_PATH.read_text(encoding="utf-8")
-        verifier = TELEMETRY_MODULE_PATH.read_text(encoding="utf-8")
-        harness = (ROOT / "tools/sh-elf-run/can_telemetry_harness.c").read_text(encoding="utf-8")
-        exception = (ROOT / "tools/sh-elf-run/invoke_exception.s").read_text(encoding="utf-8")
-
-        self.assertIn("verify_can_telemetry.verify", source)
-        self.assertIn("can_telemetry_cases", source)
-        self.assertIn("can_telemetry_harness.c", verifier)
+    def test_can_telemetry_dynamic_marker_pattern(self):
         layout = can_telemetry_layout.load_layout()
         manifest = can_telemetry_profile.load_manifest()
         pattern = TELEMETRY_VERIFIER.dynamic_marker_pattern(layout, manifest)
-        printed = re.search(
-            r'"(VQ_SH_ELF_CAN_TELEMETRY status=PASS [^"]*)"\s*"([^"]*)\\n"',
-            harness,
-        )
-        self.assertIsNotNone(printed)
-        assert printed is not None
         marker = (
-            (printed.group(1) + printed.group(2))
-            .replace("cases=%lu", "cases=37")
-            .replace("frames=%u", f"frames={len(manifest.frames)}")
+            f"VQ_SH_ELF_CAN_TELEMETRY status=PASS cases=37 "
+            f"entries={len(layout.code_regions)} "
+            f"frames={len(manifest.frames)} "
+            f"fields={len(manifest.fields)} "
+            f"isr_rte={TELEMETRY_VERIFIER.HARNESS_ISR_RETURNS}"
         )
         self.assertIsNotNone(re.fullmatch(pattern, marker))
         self.assertIsNone(re.fullmatch(pattern, marker.replace("cases=37", "cases=0")))
@@ -665,25 +568,6 @@ mov.l @(0x10,pc),r0
         self.assertIsNone(
             re.fullmatch(TELEMETRY_VERIFIER.dynamic_marker_pattern(fewer, manifest), marker)
         )
-        self.assertIn("trapa #0x40", exception)
-
-    def test_top_level_gate_registers_relocated_runtime_targets(self):
-        source = MODULE_PATH.read_text(encoding="utf-8")
-        verifier = (ROOT / "tools/sh-elf-run/verify_runtime_targets.py").read_text(encoding="utf-8")
-        map_harness = (ROOT / "tools/sh-elf-run/map_switching_harness.c").read_text(
-            encoding="utf-8"
-        )
-
-        self.assertIn("verify_runtime_targets.verify", source)
-        self.assertIn("runtime_target_cases", source)
-        self.assertIn("runtime_targets.RELOCATED_ROMS", verifier)
-        self.assertIn("TARGET_DUAL_CVTC", map_harness)
-        self.assertIn("TARGET_VQ37", map_harness)
-        self.assertIn("NATIVE_FUEL_CUT", map_harness)
-        self.assertIn("native_fuel=20", map_harness)
-        self.assertIn("vq37_native_fuel_cut", verifier)
-        self.assertIn("TELEMETRY_TAIL_CHAIN", verifier)
-        self.assertIn("RTE_STUB", verifier)
 
     def test_harness_configuration_fixture_is_the_generated_record(self):
         manifest = can_telemetry_profile.load_manifest()

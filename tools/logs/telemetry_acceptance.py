@@ -14,7 +14,12 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import can_telemetry, peak_trc_audit, trc_to_mlg  # noqa: E402
+from tools.logs import (  # noqa: E402
+    can_telemetry,
+    can_telemetry_schema,
+    peak_trc_audit,
+    trc_to_mlg,
+)
 from tools.logs.map_selection_audit import MapSelectionAudit  # noqa: E402
 from tools.logs.telemetry_acceptance_checks import (  # noqa: E402
     COUNTERS,
@@ -95,7 +100,7 @@ def audit_capture(  # noqa: PLR0913
     bitrate: int | None = None,
     baseline: Path | str | None = None,
     cadence_tolerance_ms: float | None = None,
-    can_id: int = 0x6F0,
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     tick_divisor: int = 1,
     timezone: str = "Asia/Vladivostok",
     schema_path: Path | str = can_telemetry.DEFAULT_SCHEMA,
@@ -285,7 +290,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--bitrate", type=int)
     parser.add_argument("--baseline", type=Path)
     parser.add_argument("--cadence-tolerance-ms", type=float)
-    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--can-id", type=lambda value: int(value, 0), default=can_telemetry_schema.MAX_BASE_CAN_ID
+    )
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument("--timezone", default="Asia/Vladivostok")
     parser.add_argument("--trc-source", choices=("auto", "pcan-view"), default="auto")

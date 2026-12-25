@@ -448,6 +448,7 @@ class DependencyTest(unittest.TestCase):
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 class InterpolationIdentityTest(unittest.TestCase):
     ENTRIES = (0x26740, 0x26984, 0x26A60, 0x26AF8, 0x26B84, 0x26C1C)
 
@@ -507,6 +508,7 @@ class InterpolationIdentityTest(unittest.TestCase):
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 class MailboxIdentityTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):

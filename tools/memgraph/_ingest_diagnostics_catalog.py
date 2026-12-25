@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from kb import instance as kb_instance
+
 ROOT = Path(__file__).resolve().parents[2]
 DIAGNOSTICS = ROOT / "refs" / "diagnostics"
 if str(ROOT) not in sys.path:
@@ -26,7 +28,7 @@ from tools.diagnostics.catalog import (  # noqa: E402
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
-BOLT = "bolt://localhost:7687"
+BOLT = f"bolt://localhost:{kb_instance.compose(ROOT).port}"
 GRAPH_SCOPE = "vq-diagnostics-v1"
 LEGACY_DATASET_IDS = ("obd2ools-d27c9a2",)
 DTC_RE = re.compile(r"^[PBCU][0-9A-F]{4}$")

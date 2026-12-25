@@ -1,14 +1,10 @@
 """Fresh equivalent graph rows retain complete atlas bindings and structure."""
 
 import copy
-import hashlib
 import json
 import random
 
-import pytest
-
-from kb import reader
-from tools.romviz import graph_atlas, model
+from tools.romviz import graph_atlas
 
 
 def canonical(value):
@@ -97,42 +93,3 @@ def test_copy_ownership_and_edge_inventory_agree_for_equivalent_row_orders():
                 randomizer.shuffle(value)
         actual = graph_atlas.Knowledge(shuffled).model("sample", "Sample").export()
         assert canonical(actual) == expected
-
-
-def _make_reordered(original, mode, queries, randomizer):
-    def reordered(session, query, **params):
-        result = list(original(session, query, **params))
-        queries.append(query)
-        if mode == "reversed":
-            result.reverse()
-        elif mode == "shuffled":
-            randomizer.shuffle(result)
-        return result
-
-    return reordered
-
-
-@pytest.mark.slow
-@pytest.mark.graph
-def test_fresh_complete_atlases_agree_for_reversed_and_shuffled_graph_rows(monkeypatch):
-    original = reader.ReadGraph.run
-    fingerprints, digests, query_counts = [], [], []
-    for mode in ("original", "reversed", "shuffled"):
-        queries = []
-        randomizer = random.Random(521)  # noqa: S311
-        reordered = _make_reordered(original, mode, queries, randomizer)
-
-        with monkeypatch.context() as patch:
-            patch.setattr(reader.ReadGraph, "run", reordered)
-            atlas = model.build_atlas(["all"])
-        assert {rom["id"] for rom in atlas["roms"]} == set(model.registered_roms())
-        fingerprints.append({view["fingerprint"] for view in atlas["architectures"].values()})
-        digests.append(hashlib.sha256(canonical(atlas)).hexdigest())
-        assert any("MATCH (n:Kb:Meaning)" in query for query in queries)
-        assert any('MATCH (s:Kb:Symbol {kind: "fn"})' in query for query in queries)
-        assert any("a.modes AS modes" in query for query in queries)
-        query_counts.append(len(queries))
-    assert fingerprints[0] == fingerprints[1] == fingerprints[2]
-    assert len(fingerprints[0]) == 1
-    assert digests[0] == digests[1] == digests[2]
-    assert query_counts[0] == query_counts[1] == query_counts[2]

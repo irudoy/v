@@ -26,35 +26,6 @@ from tools.kb.tests import selector_sources
 
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
 
-ISOLATED_CASES = {
-    "test_unique_exact_repeat_is_idempotent_in_one_batch_and_on_the_result",
-    "test_symbol_references_select_the_meanings_home_ledger_row",
-    "test_a_late_refusal_writes_no_file_or_graph",
-    "test_an_offset_must_match_the_canonical_relation",
-    "test_final_batch_refuses_a_relation_replaced_without_its_selected_claim",
-    "test_final_batch_refuses_marker_removal_and_incompatible_replacement",
-    "test_final_batch_refuses_unlink_even_when_the_source_had_no_selector",
-    "test_refuses_an_incompatible_or_duplicate_selected_claim",
-    "test_refuses_claims_without_a_projected_dependency_column",
-    "test_refuses_invalid_vocabulary_and_role_direction_mappings",
-    "test_refuses_missing_and_ambiguous_native_relations",
-    "test_refuses_missing_duplicate_and_incompatible_owned_markers",
-    "test_refuses_noninteger_native_base_offsets_that_compare_equal_to_zero",
-    "test_refuses_unknown_keys_missing_keys_and_wrong_value_types",
-    "test_select_cannot_create_a_marker_or_adopt_one_from_an_earlier_operation",
-    "test_the_native_relation_must_hold_each_claiming_end",
-    "test_zero_base_offset_selects_one_relation_and_normalizes_duplicate_identity",
-}
-
-
-@pytest.fixture(scope="module")
-def preserved_full_models(reuse_kb_source_parses):
-    held = {}
-    yield held
-    for cls, model, before, documents in held.values():
-        assert convert.dump(model) == before
-        assert cls.documents == documents
-
 
 @pytest.fixture(scope="module")
 def isolated_model(reuse_kb_source_parses, tmp_path_factory):
@@ -75,26 +46,18 @@ def isolated_model(reuse_kb_source_parses, tmp_path_factory):
 
 
 @pytest.fixture
-def source_order(request, monkeypatch, preserved_full_models):
+def source_order(request, monkeypatch):
     instance = request.instance
     if not isinstance(instance, SelectTest):
         return
     cls = type(instance)
-    if id(cls.base) not in preserved_full_models:
-        preserved_full_models[id(cls.base)] = (
-            cls,
-            cls.base,
-            convert.dump(cls.base),
-            copy.deepcopy(cls.documents),
-        )
-    if request.node.name in ISOLATED_CASES:
-        monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
-        model, documents = request.getfixturevalue("isolated_model")
-        monkeypatch.setattr(instance, "base", model)
-        monkeypatch.setattr(instance, "documents", copy.deepcopy(documents))
-        monkeypatch.setattr(
-            instance, "model", lambda documents: cls.model(documents, root=model.root)
-        )
+    monkeypatch.setattr(adapters, "ADAPTERS", (file_adapter,))
+    model, documents = request.getfixturevalue("isolated_model")
+    monkeypatch.setattr(instance, "base", model, raising=False)
+    monkeypatch.setattr(instance, "documents", copy.deepcopy(documents), raising=False)
+    monkeypatch.setattr(
+        instance, "model", lambda documents: cls.model(documents, root=model.root), raising=False
+    )
 
 
 STATE, FUNCTION = "knock_timing_state/ram", "knock_function/fn"
@@ -133,22 +96,11 @@ OPS: list[dict[str, Any]] = [
 UNLINK = {"cmd": "unlink", "meaning": STATE, "type": "writer", "to": FUNCTION}
 
 
-class SelectTest(unittest.TestCase):
-    """Public planning over owned documents; no file or graph writes."""
+class _SelectBase(unittest.TestCase):
+    """Shared planning helpers over owned documents; no file or graph writes."""
 
-    @classmethod
-    def setUpClass(cls):
-        cls.documents = {path: store.load(repo.ROOT, path) for path in (STATE_PATH, FUNCTION_PATH)}
-        for path, op in zip((STATE_PATH, FUNCTION_PATH), OPS, strict=True):
-            [marker] = [
-                entry
-                for entry in cls.documents[path]["ledger"]
-                if entry["registry"] == op["registry"] and entry["order"] == op["order"]
-            ]
-            marker["dependency"] = [
-                entry for entry in marker.get("dependency", ()) if entry != op["dependency"]
-            ]
-        cls.base = cls.model(cls.documents)
+    base: Any
+    documents: dict[Any, Any]
 
     @staticmethod
     def model(documents, root=repo.ROOT):
@@ -184,7 +136,30 @@ class SelectTest(unittest.TestCase):
             if entry["type"] == "writer" and entry["to"] == FUNCTION
         )
 
-    @pytest.mark.slow
+
+@pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
+class SelectFullTest(_SelectBase):
+    """Real-KB smoke check for `select` ledger projection."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.documents = {path: store.load(repo.ROOT, path) for path in (STATE_PATH, FUNCTION_PATH)}
+        for path, op in zip((STATE_PATH, FUNCTION_PATH), OPS, strict=True):
+            [marker] = [
+                entry
+                for entry in cls.documents[path]["ledger"]
+                if entry["registry"] == op["registry"] and entry["order"] == op["order"]
+            ]
+            marker["dependency"] = [
+                entry for entry in marker.get("dependency", ()) if entry != op["dependency"]
+            ]
+        cls.base = cls.model(cls.documents)
+
+    @classmethod
+    def tearDownClass(cls):
+        del cls.base
+
     def test_both_claiming_ends_add_only_the_exact_selected_claims(self):
         change, texts, result = self.plan(*OPS)
         self.assertEqual(set(texts), {STATE_PATH, FUNCTION_PATH})
@@ -205,6 +180,10 @@ class SelectTest(unittest.TestCase):
             with self.subTest(registry=registry):
                 self.assertNotIn(token, old[address]["evidence"])
                 self.assertIn(token, new[address]["evidence"])
+
+
+class SelectTest(_SelectBase):
+    """Isolated planning tests over controlled native sources."""
 
     def test_unique_exact_repeat_is_idempotent_in_one_batch_and_on_the_result(self):
         _, texts, result = self.plan(*OPS, *OPS)

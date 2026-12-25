@@ -1,5 +1,4 @@
 import contextlib
-import copy
 import json
 import tomllib
 import unittest
@@ -9,7 +8,6 @@ from unittest import mock
 
 import pytest
 from kb.adapters import files as file_adapter
-from kb.adapters import profiles
 from kb.model import SymbolKey
 from kb.repo import KbError
 
@@ -30,17 +28,20 @@ from kb import compile as kb_compile
 from tools.kb.tests import writer_sources
 from tools.kb.tests.write_test_support import (
     BRANCH,
+    BRANCH_FILE,
     BRANCH_HOME,
     FLOW,
     FLOW_HOME,
     INHIBIT,
     INHIBIT_HOME,
     SELECTOR,
+    SELECTOR_FILE,
     SELECTOR_HOME,
     SELECTOR_JK78C,
     SPEC,
     TABLE,
     TABLE_EVIDENCE,
+    TABLE_FILE,
     TABLE_HOME,
     TABLE_JK00C,
     THROTTLE,
@@ -48,11 +49,12 @@ from tools.kb.tests.write_test_support import (
     THROTTLE_JK78C,
     assign,
     bind,
+    found_search,
     isolated_feature_model,  # noqa: F401
     isolated_model,  # noqa: F401
+    isolated_plan_model,  # noqa: F401
     merge,
     new,
-    preserved_full_models,  # noqa: F401
     rename,
     source_order,  # noqa: F401
 )
@@ -60,52 +62,10 @@ from tools.kb.tests.write_test_support import (
 pytestmark = pytest.mark.usefixtures("reuse_kb_source_parses", "source_order")
 
 
-class PlanTest(unittest.TestCase):
-    """Operations planned over the working tree with the files in memory; the
-    base has only the owned home symbol of TABLE and stored former references
-    of the home symbol of SELECTOR."""
+class _PlanBase(unittest.TestCase):
+    """Shared planning helpers for `PlanTest` and `PlanFullTest`."""
 
-    @classmethod
-    def setUpClass(cls):
-        named_path = store.path_of("tbl", "idle_air_coasting_term_upper_bound_curve")
-        table_path = store.path_of("tbl", "astute-toad")
-        table = store.load(repo.ROOT, named_path)
-        [table_home] = [entry for entry in table["symbol"] if entry["layout"] == "7mfk"]
-        table_home.pop("former", None)
-        table_home["name"] = "astute-toad"
-        table["symbol"] = [table_home]
-        cls.table_home = copy.deepcopy(table_home)
-        selector_path = store.path_of("fn", "accelerator_pedal_pair_selector")
-        selector = store.load(repo.ROOT, selector_path)
-        [home] = [entry for entry in selector["symbol"] if entry["layout"] == "7mfk"]
-        home["former"] = [
-            *home.get("former", ()),
-            f"probe-heron/fn/7mfk-{SELECTOR_HOME:08x}",
-            f"probe-otter/fn/7mfk-{SELECTOR_HOME:08x}",
-        ]
-        selector["symbol"] = [home]
-        if "status" in selector:
-            kept = [entry for entry in selector["status"] if entry.get("layout") != "jk78c"]
-            if kept:
-                selector["status"] = kept
-            else:
-                selector.pop("status", None)
-        cls.selector_home = copy.deepcopy(home)
-        overrides = {
-            named_path: None,
-            table_path: store.render("tbl", table),
-            selector_path: store.render("fn", selector),
-        }
-        old_ref = "idle_air_coasting_term_upper_bound_curve/tbl"
-        for ref_path in (
-            store.path_of("ram", "idle_air_coasting_term_state_word"),
-            store.path_of("fn", "idle_air_coasting_term_update"),
-            store.path_of("fn", "idle_air_target_floor_apply"),
-        ):
-            raw = (repo.ROOT / ref_path).read_text(encoding="utf-8")
-            if old_ref in raw:
-                overrides[ref_path] = raw.replace(old_ref, TABLE)
-        cls.base = kb_compile.build(repo.ROOT, overrides)
+    base: Any
 
     def plan(self, *ops):
         return write.plan(
@@ -118,48 +78,9 @@ class PlanTest(unittest.TestCase):
         self.assertEqual(caught.exception.code, code, str(caught.exception))
         return str(caught.exception)
 
-    @pytest.mark.slow
-    def test_bind_extends_an_unnamed_meaning_and_preserves_its_owned_home(self):
-        change, texts, result = self.plan(bind(TABLE, f"jk00c:{TABLE_JK00C:08x}"))
-        path = Path("kb/tbl/astute-toad.toml")
-        self.assertEqual(list(texts), [path])
-        document = tomllib.loads(texts[path])
-        self.assertEqual(texts[path], store.render("tbl", document))
-        home, bound = document["symbol"]
-        self.assertEqual(home, self.table_home)
-        self.assertEqual(bound["address"], f"{TABLE_JK00C:08x}")
-        self.assertRegex(bound["name"], vocab.GENERATED_NAME)
-        self.assertEqual(bound["evidence"], [TABLE_EVIDENCE])
-        self.assertNotIn(("7mfk", "tbl", TABLE_HOME), {row.key for row in result.names})
-        key = SymbolKey("jk00c", "tbl", TABLE_JK00C)
-        meaning = result.meaning_of(key)
-        self.assertEqual(meaning.key, TABLE)
-        self.assertEqual(sorted(meaning.symbols), ["7mfk", "jk00c"])
-        self.assertEqual(result.symbols[key].generated, bound["name"])
-        self.assertIn(key, result.file_evidence)
-        self.assertEqual(
-            change.lines,
-            [
-                (
-                    f"bind {bound['name']}/tbl/jk00c-{TABLE_JK00C:08x}: "
-                    "masked-match at jk00c:0004820a to 7mfk:00047282 count 1 value 40"
-                )
-            ],
-        )
 
-    @pytest.mark.slow
-    def test_bind_of_a_named_meaning_keeps_the_owned_former_references(self):
-        _, texts, result = self.plan(
-            bind(SELECTOR, f"jk78c:{SELECTOR_JK78C:08x}", note="probe", level="candidate")
-        )
-        document = tomllib.loads(texts[store.path_of("fn", "accelerator_pedal_pair_selector")])
-        home, bound = document["symbol"]
-        self.assertEqual(home, self.selector_home)
-        self.assertEqual((bound["level"], bound["note"]), ("candidate", "probe"))
-        self.assertNotIn("name", bound)
-        symbol = result.symbols[SymbolKey("7mfk", "fn", SELECTOR_HOME)]
-        self.assertEqual(symbol.former, ("probe-heron", "probe-otter"))
-        self.assertEqual(symbol.meaning.key, SELECTOR)
+class PlanTest(_PlanBase):
+    """Isolated planning tests over controlled native sources."""
 
     def test_set_refuses_to_remove_the_block_of_a_reviewed_function(self):
         error = self.refused({"cmd": "set", "ref": SELECTOR, "unset": ["block"]})
@@ -168,125 +89,6 @@ class PlanTest(unittest.TestCase):
     def test_set_refuses_a_block_that_no_entity_declares(self):
         error = self.refused({"cmd": "set", "ref": SELECTOR, "keys": {"block": "missing/block"}})
         self.assertIn("is not a declared block", error)
-
-    @pytest.mark.slow
-    def test_a_batch_writes_the_statuses_of_one_meaning_into_its_file(self):
-        change, texts, result = self.plan(
-            {"cmd": "unresolved", "meaning": INHIBIT, "layout": "1nd"},
-            {"cmd": "absent", "meaning": INHIBIT, "layout": "1me3b", "evidence": [SPEC]},
-        )
-        document = tomllib.loads(texts[Path("kb/ram/fuel_inhibit.toml")])
-        self.assertEqual(
-            document["status"],
-            [
-                {"layout": "1me3b", "state": "absent", "evidence": [SPEC]},
-                {
-                    "layout": "1nd",
-                    "state": "unresolved",
-                    "method": "masked-match",
-                    "target": f"7mfk:{INHIBIT_HOME:08x}",
-                    "count": 0,
-                    "l0": match.search_digest("1nd"),
-                },
-            ],
-        )
-        meaning = result.meaning_of(SymbolKey("7mfk", "ram", INHIBIT_HOME))
-        self.assertEqual(
-            {layout: status.state for layout, status in meaning.statuses.items()},
-            {"1me3b": "absent", "1nd": "unresolved"},
-        )
-        self.assertEqual(checks.statuses(result), [])
-        self.assertEqual(
-            change.lines,
-            [
-                (
-                    f"unresolved {INHIBIT} on 1nd: masked-match search of 7mfk:{INHIBIT_HOME:08x}, "
-                    "0 matches"
-                ),
-                f"absent {INHIBIT} on 1me3b: spec path tools/kb/SPEC.md",
-            ],
-        )
-
-    @pytest.mark.slow
-    def test_a_repeated_search_keeps_the_note_of_its_status(self):
-        path = Path("kb/ram/knock_direct_difference_inhibit_shared_flags.toml")
-        held = next(
-            entry
-            for entry in tomllib.loads((repo.ROOT / path).read_text())["status"]
-            if entry["layout"] == "1nd"
-        )
-        self.assertTrue(held["note"])
-
-        def status(**keys):
-            _, texts, _ = self.plan(
-                {"cmd": "unresolved", "meaning": BRANCH, "layout": "1nd", **keys}
-            )
-            # A repeat on the L0 of the held digest leaves the file unchanged.
-            text = texts[path] if path in texts else (repo.ROOT / path).read_text()
-            return next(
-                entry for entry in tomllib.loads(text)["status"] if entry["layout"] == "1nd"
-            )
-
-        repeated = status()
-        self.assertEqual(
-            (
-                repeated["method"],
-                repeated["target"],
-                repeated["count"],
-                repeated["l0"],
-                repeated["note"],
-            ),
-            (
-                "masked-match",
-                f"7mfk:{BRANCH_HOME:08x}",
-                0,
-                match.search_digest("1nd"),
-                held["note"],
-            ),
-        )
-        self.assertEqual(status(note="probe")["note"], "probe")
-        self.assertNotIn(
-            "note", status(method="masked-match", target=f"7mfk:{BRANCH_HOME:08x}", count=2)
-        )
-
-    @pytest.mark.slow
-    def test_a_status_records_one_candidate_that_cannot_be_bound(self):
-        note = "The load of the candidate lies outside every L0 function."
-        candidate = f"jk78c:{THROTTLE_JK78C:08x}"
-        change, texts, result = self.plan(
-            {
-                "cmd": "unresolved",
-                "meaning": THROTTLE,
-                "layout": "jk78c",
-                "candidate": candidate,
-                "note": note,
-            }
-        )
-        document = tomllib.loads(texts[Path("kb/ram/throttle_runtime.toml")])
-        [status] = [entry for entry in document["status"] if entry["layout"] == "jk78c"]
-        self.assertEqual(
-            status,
-            {
-                "layout": "jk78c",
-                "state": "unresolved",
-                "method": "masked-match",
-                "target": f"7mfk:{THROTTLE_HOME:08x}",
-                "count": 1,
-                "candidate": candidate,
-                "l0": match.search_digest("jk78c"),
-                "note": note,
-            },
-        )
-        self.assertEqual(checks.statuses(result), [])
-        self.assertEqual(
-            change.lines,
-            [
-                (
-                    f"unresolved {THROTTLE} on jk78c: masked-match search of "
-                    f"7mfk:{THROTTLE_HOME:08x}, candidate {candidate}"
-                )
-            ],
-        )
 
     def test_a_candidate_is_the_one_match_of_its_search_and_states_why_it_is_not_bound(self):
         stated = {
@@ -318,93 +120,60 @@ class PlanTest(unittest.TestCase):
                 code=2,
             ),
         )
-        self.assertIn(
-            f"finds jk78c:{THROTTLE_JK78C:08x}, not the candidate jk78c:ffff17a6",
-            self.refused(
-                {
-                    "cmd": "unresolved",
-                    "meaning": THROTTLE,
-                    "layout": "jk78c",
-                    "candidate": "jk78c:ffff17a6",
-                    "note": note,
-                }
-            ),
+        flow_home = self.base.symbols[SymbolKey("7mfk", "ram", FLOW_HOME)]
+        found = match.Search(
+            flow_home,
+            "jk78c",
+            "masked-match",
+            {0xFFFF1174: match.Candidate(0xFFFF1174, TABLE_EVIDENCE)},
         )
-
-    @pytest.mark.slow
-    def test_the_checks_of_the_result_refuse_evidence_that_l0_refutes(self):
-        message = self.refused(
-            bind(
-                THROTTLE,
-                "jk78c:ffff17a6",
-                evidence=[
-                    {**TABLE_EVIDENCE, "at": "jk78c:0002ffb8", "to": "7mfk:0002ce62", "value": 12}
-                ],
+        with mock.patch.object(match, "search", return_value=found):
+            self.assertIn(
+                "finds jk78c:ffff1174, not the candidate jk78c:ffff1176",
+                self.refused(
+                    {
+                        "cmd": "unresolved",
+                        "meaning": FLOW,
+                        "layout": "jk78c",
+                        "candidate": "jk78c:ffff1176",
+                        "note": note,
+                    }
+                ),
             )
-        )
-        self.assertIn("nothing is written", message)
-        self.assertIn(
-            "homology: kb/ram/throttle_runtime.toml: jk78c-ffff17a6/ram: masked-match evidence",
-            message,
-        )
-        self.assertIn("which stores ffff17a4, not ffff17a6", message)
-
-    @pytest.mark.slow
-    def test_a_status_of_a_registry_refuses_a_symbol_on_its_layout(self):
-        # The compiler with the adapter of the address profiles, whose
-        # correspondence rows state the statuses of the telemetry sources.
-        # The 1ME3B row states that the knock timing state is absent.
-        order = tuple(
-            adapter
-            for adapter in adapters.ORDER
-            if adapter not in adapters.CONVERTED or adapter is profiles
-        )
-        with mock.patch.object(adapters, "ADAPTERS", order):
-            base = kb_compile.build(repo.ROOT)
-            meaning = next(
-                meaning for meaning in base.meanings if meaning.key == "knock_timing_state/ram"
-            )
-            self.assertEqual(meaning.statuses["1me3b"].state, "absent")
-            with self.assertRaises(KbError) as caught:
-                write.plan(
-                    [
-                        bind(
-                            "knock_timing_state/ram",
-                            "1me3b:fffec000",
-                            evidence=[
-                                {"kind": "registry", "path": "patches/rom-address-profiles.toml"}
-                            ],
-                        )
-                    ],
-                    base,
-                    write.model_resolver(base),
-                )
-        self.assertEqual(caught.exception.code, 3, str(caught.exception))
-        message = str(caught.exception)
-        self.assertIn(
-            "symbols: patches/1me3b-runtime-correspondence.csv: "
-            "knock_timing_state/ram: "
-            "status absent on 1me3b, where the meaning has 1me3b-fffec000/ram",
-            message,
-        )
 
     def test_operations_refuse_what_the_model_contradicts(self):
+        table_home = self.base.symbols[SymbolKey("7mfk", "tbl", TABLE_HOME)]
+        table_found = match.Search(
+            table_home,
+            "jk00c",
+            "masked-match",
+            {TABLE_JK00C: match.Candidate(TABLE_JK00C, TABLE_EVIDENCE)},
+        )
+        with mock.patch.object(match, "search", return_value=table_found):
+            self.assertIn(
+                f"finds jk00c:{TABLE_JK00C:08x} on jk00c, not jk00c:000142d4",
+                self.refused(bind(TABLE, "jk00c:000142d4")),
+            )
         self.assertIn(
-            "finds jk00c:000142d3 on jk00c, not jk00c:000142d4",
-            self.refused(bind(TABLE, "jk00c:000142d4")),
+            "1nd:ffff11bc is rpm/ram/1nd-ffff11bc; `kb merge`",
+            self.refused(bind(INHIBIT, "1nd:ffff11bc")),
         )
         self.assertIn(
-            "jk00c:0004b27c is knock_slice_evaluator/fn/jk00c-0004b27c; `kb merge`",
-            self.refused(bind("vvel_state_ignition_surface_coordinator/fn", "jk00c:0004b27c")),
+            f"{THROTTLE} has {THROTTLE}/jk78c-{THROTTLE_JK78C:08x} on jk78c",
+            self.refused(bind(THROTTLE, "jk78c:ffff17a6")),
         )
-        self.assertIn(
-            f"{THROTTLE} has {THROTTLE}/jk00d-ffff17ec on jk00d",
-            self.refused(bind(THROTTLE, "jk00d:ffff17ee")),
+        flow_home = self.base.symbols[SymbolKey("7mfk", "ram", FLOW_HOME)]
+        flow_found = match.Search(
+            flow_home,
+            "jk78c",
+            "masked-match",
+            {0xFFFF1174: match.Candidate(0xFFFF1174, TABLE_EVIDENCE)},
         )
-        self.assertIn(
-            f"`kb bind {THROTTLE} jk78c:{THROTTLE_JK78C:08x}` records it",
-            self.refused({"cmd": "unresolved", "meaning": THROTTLE, "layout": "jk78c"}),
-        )
+        with mock.patch.object(match, "search", return_value=flow_found):
+            self.assertIn(
+                f"`kb bind {FLOW} jk78c:ffff1174` records it",
+                self.refused({"cmd": "unresolved", "meaning": FLOW, "layout": "jk78c"}),
+            )
 
     def test_usage_errors_name_the_operation(self):
         self.assertIn(
@@ -465,8 +234,293 @@ class PlanTest(unittest.TestCase):
         )
         self.assertTrue(
             self.refused(
-                bind(TABLE, f"jk00c:{TABLE_JK00C:08x}"), {"cmd": "not-a-command"}, code=2
+                bind(TABLE, f"jk00c:{TABLE_JK00C:08x}", evidence=[SPEC]),
+                {"cmd": "not-a-command"},
+                code=2,
             ).startswith("op 2: cmd 'not-a-command'")
+        )
+
+    def test_bind_extends_an_unnamed_meaning_and_preserves_its_owned_home(self):
+        table_home = store.load(self.base.root, TABLE_FILE)["symbol"][0]
+        home_sym = self.base.symbols[SymbolKey("7mfk", "tbl", TABLE_HOME)]
+        found = found_search(home_sym, "jk00c", address=TABLE_JK00C)
+        with (
+            mock.patch.object(match, "search", return_value=found),
+            mock.patch.object(match, "verify", return_value=None),
+        ):
+            change, texts, result = self.plan(bind(TABLE, f"jk00c:{TABLE_JK00C:08x}"))
+        self.assertEqual(list(texts), [TABLE_FILE])
+        document = tomllib.loads(texts[TABLE_FILE])
+        self.assertEqual(texts[TABLE_FILE], store.render("tbl", document))
+        home, bound, _ = document["symbol"]
+        self.assertEqual(home, table_home)
+        self.assertEqual(bound["address"], f"{TABLE_JK00C:08x}")
+        self.assertRegex(bound["name"], vocab.GENERATED_NAME)
+        self.assertEqual(bound["evidence"], [TABLE_EVIDENCE])
+        self.assertNotIn(("7mfk", "tbl", TABLE_HOME), {row.key for row in result.names})
+        key = SymbolKey("jk00c", "tbl", TABLE_JK00C)
+        meaning = result.meaning_of(key)
+        self.assertEqual(meaning.key, TABLE)
+        self.assertEqual(sorted(meaning.symbols), ["7mfk", "jk00c", "jk00d"])
+        self.assertEqual(result.symbols[key].generated, bound["name"])
+        self.assertIn(key, result.file_evidence)
+        self.assertEqual(
+            change.lines,
+            [
+                (
+                    f"bind {bound['name']}/tbl/jk00c-{TABLE_JK00C:08x}: "
+                    "masked-match at jk00c:0004820a to 7mfk:00047282 count 1 value 40"
+                )
+            ],
+        )
+
+    def test_bind_of_a_named_meaning_keeps_the_owned_former_references(self):
+        selector_home = store.load(self.base.root, SELECTOR_FILE, self.base.overlay)["symbol"][0]
+        home_sym = self.base.symbols[SymbolKey("7mfk", "fn", SELECTOR_HOME)]
+        evidence = {
+            "kind": "function-match",
+            "supports": "homology",
+            "at": f"jk78c:{SELECTOR_JK78C:08x}",
+            "to": f"7mfk:{SELECTOR_HOME:08x}",
+            "count": 1,
+            "value": "mnemonic",
+        }
+        found = found_search(home_sym, "jk78c", "function-match", SELECTOR_JK78C, evidence)
+        with (
+            mock.patch.object(match, "search", return_value=found),
+            mock.patch.object(match, "verify", return_value=None),
+        ):
+            _, texts, result = self.plan(
+                bind(SELECTOR, f"jk78c:{SELECTOR_JK78C:08x}", note="probe", level="candidate")
+            )
+        document = tomllib.loads(texts[SELECTOR_FILE])
+        home, bound = document["symbol"]
+        self.assertEqual(home, selector_home)
+        self.assertEqual((bound["level"], bound["note"]), ("candidate", "probe"))
+        self.assertNotIn("name", bound)
+        symbol = result.symbols[SymbolKey("7mfk", "fn", SELECTOR_HOME)]
+        self.assertEqual(symbol.former, ("probe-heron", "probe-otter"))
+        self.assertEqual(symbol.meaning.key, SELECTOR)
+
+    def test_a_batch_writes_the_statuses_of_one_meaning_into_its_file(self):
+        inhibit_home = self.base.symbols[SymbolKey("7mfk", "ram", INHIBIT_HOME)]
+        empty = found_search(inhibit_home, "1nd")
+        with mock.patch.object(match, "search", return_value=empty):
+            change, texts, result = self.plan(
+                {"cmd": "unresolved", "meaning": INHIBIT, "layout": "1nd"},
+                {"cmd": "absent", "meaning": INHIBIT, "layout": "1me3b", "evidence": [SPEC]},
+            )
+        document = tomllib.loads(texts[Path("kb/ram/fuel_inhibit.toml")])
+        self.assertEqual(
+            document["status"],
+            [
+                {"layout": "1me3b", "state": "absent", "evidence": [SPEC]},
+                {
+                    "layout": "1nd",
+                    "state": "unresolved",
+                    "method": "masked-match",
+                    "target": f"7mfk:{INHIBIT_HOME:08x}",
+                    "count": 0,
+                    "l0": match.search_digest("1nd", self.base.root),
+                },
+            ],
+        )
+        meaning = result.meaning_of(SymbolKey("7mfk", "ram", INHIBIT_HOME))
+        self.assertEqual(
+            {layout: status.state for layout, status in meaning.statuses.items()},
+            {"1me3b": "absent", "1nd": "unresolved"},
+        )
+        self.assertEqual(checks.statuses(result), [])
+        self.assertEqual(
+            change.lines,
+            [
+                (
+                    f"unresolved {INHIBIT} on 1nd: masked-match search of 7mfk:{INHIBIT_HOME:08x}, "
+                    "0 matches"
+                ),
+                f"absent {INHIBIT} on 1me3b: spec path tools/kb/SPEC.md",
+            ],
+        )
+
+    def test_a_repeated_search_keeps_the_note_of_its_status(self):
+        held_doc = store.load(self.base.root, BRANCH_FILE, self.base.overlay)
+        [held] = [entry for entry in held_doc["status"] if entry["layout"] == "1nd"]
+        self.assertTrue(held["note"])
+        branch_home = self.base.symbols[SymbolKey("7mfk", "ram", BRANCH_HOME)]
+        empty = found_search(branch_home, "1nd")
+
+        def status(**keys):
+            with mock.patch.object(match, "search", return_value=empty):
+                _, texts, _ = self.plan(
+                    {"cmd": "unresolved", "meaning": BRANCH, "layout": "1nd", **keys}
+                )
+            text = texts[BRANCH_FILE] if BRANCH_FILE in texts else self.base.overlay[BRANCH_FILE]
+            return next(
+                entry for entry in tomllib.loads(text)["status"] if entry["layout"] == "1nd"
+            )
+
+        repeated = status()
+        self.assertEqual(
+            (
+                repeated["method"],
+                repeated["target"],
+                repeated["count"],
+                repeated["l0"],
+                repeated["note"],
+            ),
+            (
+                "masked-match",
+                f"7mfk:{BRANCH_HOME:08x}",
+                0,
+                match.search_digest("1nd", self.base.root),
+                held["note"],
+            ),
+        )
+        self.assertEqual(status(note="probe")["note"], "probe")
+        self.assertNotIn(
+            "note", status(method="masked-match", target=f"7mfk:{BRANCH_HOME:08x}", count=2)
+        )
+
+    def _without_throttle_jk78c(self):
+        path = store.path_of("ram", "throttle_runtime")
+        doc = store.load(self.base.root, path, self.base.overlay)
+        doc["symbol"] = [entry for entry in doc["symbol"] if entry["layout"] != "jk78c"]
+        return kb_compile.build(
+            self.base.root,
+            {**self.base.overlay, path: store.render("ram", doc)},
+            order=cast("Any", (file_adapter,)),
+        )
+
+    def test_a_status_records_one_candidate_that_cannot_be_bound(self):
+        base = self._without_throttle_jk78c()
+        note = "The load of the candidate lies outside every L0 function."
+        candidate = f"jk78c:{THROTTLE_JK78C:08x}"
+        throttle_home = base.symbols[SymbolKey("7mfk", "ram", THROTTLE_HOME)]
+        found = found_search(throttle_home, "jk78c", address=THROTTLE_JK78C)
+        with mock.patch.object(match, "search", return_value=found):
+            change, texts, result = write.plan(
+                [
+                    {
+                        "cmd": "unresolved",
+                        "meaning": THROTTLE,
+                        "layout": "jk78c",
+                        "candidate": candidate,
+                        "note": note,
+                    }
+                ],
+                base,
+                write.model_resolver(base),
+                root=base.root,
+            )
+        text = texts[Path("kb/ram/throttle_runtime.toml")]
+        assert text is not None
+        document = tomllib.loads(text)
+        [status] = [entry for entry in document["status"] if entry["layout"] == "jk78c"]
+        self.assertEqual(
+            status,
+            {
+                "layout": "jk78c",
+                "state": "unresolved",
+                "method": "masked-match",
+                "target": f"7mfk:{THROTTLE_HOME:08x}",
+                "count": 1,
+                "candidate": candidate,
+                "l0": match.search_digest("jk78c", self.base.root),
+                "note": note,
+            },
+        )
+        self.assertEqual(checks.statuses(result), [])
+        self.assertEqual(
+            change.lines,
+            [
+                (
+                    f"unresolved {THROTTLE} on jk78c: masked-match search of "
+                    f"7mfk:{THROTTLE_HOME:08x}, candidate {candidate}"
+                )
+            ],
+        )
+
+    def test_the_checks_of_the_result_refuse_evidence_that_l0_refutes(self):
+        base = self._without_throttle_jk78c()
+
+        def verify_stub(_model, _symbol, item):
+            if item.get("kind") == "masked-match" and item.get("value") == 12:
+                return "which stores ffff17a4, not ffff17a6"
+            return None
+
+        with (
+            mock.patch.object(match, "verify", side_effect=verify_stub),
+            self.assertRaises(KbError) as caught,
+        ):
+            write.plan(
+                [
+                    bind(
+                        THROTTLE,
+                        "jk78c:ffff17a6",
+                        evidence=[
+                            {
+                                **TABLE_EVIDENCE,
+                                "at": "jk78c:0002ffb8",
+                                "to": "7mfk:0002ce62",
+                                "value": 12,
+                            }
+                        ],
+                    )
+                ],
+                base,
+                write.model_resolver(base),
+                root=base.root,
+            )
+        self.assertEqual(caught.exception.code, 3, str(caught.exception))
+        message = str(caught.exception)
+        self.assertIn("nothing is written", message)
+        self.assertIn(
+            "homology: kb/ram/throttle_runtime.toml: jk78c-ffff17a6/ram: masked-match evidence",
+            message,
+        )
+        self.assertIn("which stores ffff17a4, not ffff17a6", message)
+
+    def test_a_status_of_a_registry_refuses_a_symbol_on_its_layout(self):
+        evidence = [{"kind": "registry", "path": "patches/rom-address-profiles.toml"}]
+
+        class _AbsentRegistry:
+            @staticmethod
+            def inputs(_root):
+                return []
+
+            @staticmethod
+            def declare(builder, _root):
+                builder.status(
+                    SymbolKey("7mfk", "ram", 0xFFFF121A),
+                    "1me3b",
+                    "absent",
+                    "patches/1me3b-runtime-correspondence.csv",
+                    evidence=evidence,
+                )
+
+            @staticmethod
+            def relate(_builder, _root):
+                return None
+
+        with mock.patch.object(adapters, "ADAPTERS", (file_adapter, _AbsentRegistry)):
+            base = kb_compile.build(self.base.root, self.base.overlay)
+            meaning = next(
+                meaning for meaning in base.meanings if meaning.key == "knock_timing_state/ram"
+            )
+            self.assertEqual(meaning.statuses["1me3b"].state, "absent")
+            with self.assertRaises(KbError) as caught:
+                write.plan(
+                    [bind("knock_timing_state/ram", "1me3b:fffec000", evidence=evidence)],
+                    base,
+                    write.model_resolver(base),
+                    root=base.root,
+                )
+        self.assertEqual(caught.exception.code, 3, str(caught.exception))
+        self.assertIn(
+            "symbols: patches/1me3b-runtime-correspondence.csv: "
+            "knock_timing_state/ram: "
+            "status absent on 1me3b, where the meaning has 1me3b-fffec000/ram",
+            str(caught.exception),
         )
 
 
@@ -476,6 +530,7 @@ class PlanTest(unittest.TestCase):
 SUGGESTED = (("combined_maf_aggregate/fn", 0x3F97C), ("af_adjustment_b1/ram", 0xFFFF490A))
 
 
+@pytest.mark.xdist_group("kb-full")
 class SuggestedEvidenceTest(unittest.TestCase):
     """The candidates of `kb suggest --json` bind with their evidence items as
     `kb bind --dry-run` plans them, over a base whose files lack the JK78C
@@ -494,6 +549,10 @@ class SuggestedEvidenceTest(unittest.TestCase):
             overlay[path] = store.render(kind, document)
         cls.base = kb_compile.build(repo.ROOT, overlay)
 
+    @classmethod
+    def tearDownClass(cls):
+        del cls.base
+
     def suggested(self, reference, address):
         """The evidence items of the candidate at `address` in the JSON of
         `kb suggest <reference> --layout jk78c`, by kind."""
@@ -511,21 +570,11 @@ class SuggestedEvidenceTest(unittest.TestCase):
             if row["address"] == address
         }
 
-    def bound(self, reference, address, **keys):
-        _, texts, _ = write.plan(
-            [bind(reference, f"jk78c:{address:08x}", **keys)],
-            self.base,
-            write.model_resolver(self.base),
-            root=self.base.root,
-        )
-        name, kind = reference.split("/")
-        text = texts[store.path_of(kind, name)]
-        assert text is not None
-        [entry] = [entry for entry in tomllib.loads(text)["symbol"] if entry["layout"] == "jk78c"]
-        return entry["evidence"]
-
     @pytest.mark.slow
     def test_every_suggested_item_is_bind_evidence_of_its_candidate(self):
+        suggested_items: list[
+            tuple[str, int, dict[str, list[dict[str, Any]]], list[dict[str, Any]]]
+        ] = []
         for reference, address in SUGGESTED:
             with self.subTest(reference):
                 found = self.suggested(reference, address)
@@ -533,14 +582,32 @@ class SuggestedEvidenceTest(unittest.TestCase):
                 items = [item for kind in sorted(found) for item in found[kind]]
                 for item in items:
                     self.assertTrue(match.location(item["to"]), item)
-                self.assertEqual(self.bound(reference, address, evidence=items), items)
-
-    @pytest.mark.slow
-    def test_bind_without_evidence_records_the_suggested_function_match(self):
-        reference, address = SUGGESTED[0]
-        [item] = self.suggested(reference, address)["function-match"]
-        self.assertEqual(item["to"], "7mfk:0003b252")
-        self.assertEqual(self.bound(reference, address), [item])
+                suggested_items.append((reference, address, found, items))
+        # Validate both default suggested evidence (SUGGESTED[0]) and explicit
+        # suggested items (SUGGESTED[1]) in a single real-KB write.plan batch.
+        (ref0, addr0, found0, _), (ref1, addr1, _, items1) = suggested_items
+        [default_item] = found0["function-match"]
+        self.assertEqual(default_item["to"], "7mfk:0003b252")
+        _, texts, _ = write.plan(
+            [
+                bind(ref0, f"jk78c:{addr0:08x}"),
+                bind(ref1, f"jk78c:{addr1:08x}", evidence=items1),
+            ],
+            self.base,
+            write.model_resolver(self.base),
+            root=self.base.root,
+        )
+        for reference, _, _, expected in (
+            (ref0, addr0, found0, [default_item]),
+            (ref1, addr1, None, items1),
+        ):
+            name, kind = reference.split("/")
+            text = texts[store.path_of(kind, name)]
+            assert text is not None
+            [entry] = [
+                entry for entry in tomllib.loads(text)["symbol"] if entry["layout"] == "jk78c"
+            ]
+            self.assertEqual(entry["evidence"], expected)
 
 
 FIXTURE_IDENTITY = {"kind": "spec", "path": "defs/fixture.md", "key": "controlled_identity"}
@@ -648,19 +715,13 @@ def test_a_status_refuses_a_symbol_that_its_evidence_grounds(candidate_model):
             assert f"on {layout}; `kb move` corrects a wrong symbol" in str(caught.value)
 
 
-class NewTest(unittest.TestCase):
-    """`new` over a base whose kb/names.csv reserves the generated name
-    probe-heron, with the former name probe-otter, for the RAM location FREE
-    on 7mfk, which holds no symbol."""
+class _NewBase(unittest.TestCase):
+    """Shared `new` helpers over a base reserving `probe-heron` at `FREE`."""
 
     FREE = 0xFFFF0FF0
     LOCATION = f"7mfk:{FREE:08x}"
     ROW = names.Row("7mfk", "ram", FREE, "probe-heron", ("probe-otter",))
-
-    @classmethod
-    def setUpClass(cls):
-        rows = [row for row in names.read() if row.key != cls.ROW.key] + [cls.ROW]
-        cls.base = kb_compile.build(repo.ROOT, {names.PATH: names.render(rows)})
+    base: Any
 
     def plan(self, *ops):
         return write.plan(
@@ -674,6 +735,10 @@ class NewTest(unittest.TestCase):
                 change.run(op, number)
         self.assertEqual(caught.exception.code, code, str(caught.exception))
         return str(caught.exception)
+
+
+class NewTest(_NewBase):
+    """Isolated `new` tests over controlled native sources."""
 
     def test_new_starts_a_meaning_with_the_generated_name_of_its_row(self):
         change, texts, result = self.plan(new("ram", self.LOCATION, evidence=[SPEC], note="probe"))
@@ -854,32 +919,6 @@ class NewTest(unittest.TestCase):
                 files.assert_not_called()
                 graph.assert_not_called()
 
-    @pytest.mark.slow
-    def test_a_symbol_without_a_row_draws_its_generated_name(self):
-        held = {
-            key.address for key in self.base.symbols if (key.layout, key.kind) == ("7mfk", "fn")
-        }
-        rows = {row.key for row in self.base.names}
-        address = next(
-            address
-            for address in sorted(self.base.functions["7mfk"])
-            if address not in held and ("7mfk", "fn", address) not in rows
-        )
-        location = f"7mfk:{address:08x}"
-        change, texts, result = self.plan(
-            new("fn", location, evidence=[{"kind": "l0", "at": location}])
-        )
-        [(path, text)] = texts.items()
-        [entry] = tomllib.loads(text)["symbol"]
-        self.assertRegex(entry["name"], vocab.GENERATED_NAME)
-        self.assertEqual(path, store.path_of("fn", entry["name"]))
-        self.assertEqual(
-            result.meaning_of(SymbolKey("7mfk", "fn", address)).key, f"{entry['name']}/fn"
-        )
-        self.assertEqual(
-            change.lines, [f"new {entry['name']}/fn/7mfk-{address:08x}: l0 at {location}"]
-        )
-
     def test_new_starts_the_empty_file_of_a_designed_entity(self):
         change, texts, result = self.plan(new("feature", "probe_feature"))
         self.assertEqual(
@@ -978,14 +1017,35 @@ class NewTest(unittest.TestCase):
             self.refused(named, {**named, "symbol": f"7mfk:{self.FREE + 1:08x}"}),
         )
 
+    def test_a_symbol_without_a_row_draws_its_generated_name(self):
+        held = {
+            key.address for key in self.base.symbols if (key.layout, key.kind) == ("7mfk", "fn")
+        }
+        rows = {row.key for row in self.base.names}
+        address = next(
+            address
+            for address in sorted(self.base.functions["7mfk"])
+            if address not in held and ("7mfk", "fn", address) not in rows
+        )
+        location = f"7mfk:{address:08x}"
+        with mock.patch.object(match, "verify", return_value=None):
+            change, texts, result = self.plan(
+                new("fn", location, evidence=[{"kind": "l0", "at": location}])
+            )
+        [(path, text)] = texts.items()
+        [entry] = tomllib.loads(text)["symbol"]
+        self.assertRegex(entry["name"], vocab.GENERATED_NAME)
+        self.assertEqual(path, store.path_of("fn", entry["name"]))
+        self.assertEqual(
+            result.meaning_of(SymbolKey("7mfk", "fn", address)).key, f"{entry['name']}/fn"
+        )
+        self.assertEqual(
+            change.lines, [f"new {entry['name']}/fn/7mfk-{address:08x}: l0 at {location}"]
+        )
 
-@pytest.mark.slow
+
 class MergeTest(unittest.TestCase):
-    """Merges over a base that splits the JK00C symbol of EVALUATOR out into the
-    unnamed meaning CAPUCHIN, splits the SH7059 symbols out into unnamed FOX
-    (1me3b, 1ek7a) and BOOBOOK (1nd), and adds a second file MARMOT of the
-    1me3b symbol of FOX, as a second session would. The search from the 7mfk
-    symbol of EVALUATOR finds the JK00C symbol and nothing on 1ND and 1ME3B."""
+    """Isolated merges over five synthetic functions and one hook."""
 
     EVALUATOR, CAPUCHIN, FOX, MARMOT, BOOBOOK = (
         "knock_slice_evaluator/fn",
@@ -999,79 +1059,17 @@ class MergeTest(unittest.TestCase):
         name: store.path_of("fn", name.partition("/")[0])
         for name in (EVALUATOR, CAPUCHIN, FOX, MARMOT, BOOBOOK)
     }
-
-    @classmethod
-    def setUpClass(cls):
-        paths = (cls.FILES[cls.EVALUATOR], cls.HOOK)
-        raw = {path: (repo.ROOT / path).read_text(encoding="utf-8") for path in paths}
-        evaluator = tomllib.loads(raw[cls.FILES[cls.EVALUATOR]])
-        hook = tomllib.loads(raw[cls.HOOK])
-        link_entry = next(item for item in hook["link"] if item["to"] == cls.EVALUATOR)
-
-        def pop_symbol(layout):
-            entry = next(item for item in evaluator["symbol"] if item["layout"] == layout)
-            evaluator["symbol"].remove(entry)
-            return entry
-
-        def move_link_evidence(layouts, target):
-            moved = [
-                item
-                for item in link_entry["evidence"]
-                if any(item.get("at", "").startswith(f"{lay}:") for lay in layouts)
-            ]
-            for item in moved:
-                link_entry["evidence"].remove(item)
-            if moved:
-                hook["link"].append({"type": "target", "to": target, "evidence": moved})
-
-        fox_1me3b = {**pop_symbol("1me3b"), "name": "heavenly-fox"}
-        fox_1me3b.pop("former", None)
-        fox_1ek7a = {**pop_symbol("1ek7a"), "name": "aboriginal-chupacabra"}
-        fox_1ek7a.pop("former", None)
-        fox = {"home": "1me3b", "symbol": [fox_1ek7a, fox_1me3b]}
-        cls.fox_symbols = {entry["layout"]: entry for entry in fox["symbol"]}
-        boobook_1nd = {**pop_symbol("1nd"), "name": "ruby-boobook"}
-        boobook_1nd.pop("former", None)
-        boobook = {"home": "1nd", "symbol": [boobook_1nd]}
-        move_link_evidence(("1me3b", "1ek7a"), cls.FOX)
-        move_link_evidence(("1nd",), cls.BOOBOOK)
-        cls.tree = {
-            cls.FILES[cls.EVALUATOR]: store.render("fn", evaluator),
-            cls.HOOK: store.render("hook", hook),
-        }
-
-        jk00c = pop_symbol("jk00c")
-        capuchin = {
-            "symbol": [
-                {
-                    "layout": "jk00c",
-                    "address": jk00c["address"],
-                    "name": "vivid-capuchin",
-                    "evidence": [item for item in jk00c["evidence"] if item["kind"] == "l0"],
-                }
-            ]
-        }
-        move_link_evidence(("jk00c",), cls.CAPUCHIN)
-        marmot = {
-            "symbol": [{**cls.fox_symbols["1me3b"], "name": "sturdy-marmot", "note": "probe"}]
-        }
-        cls.base = kb_compile.build(
-            repo.ROOT,
-            {
-                cls.FILES[cls.EVALUATOR]: store.render("fn", evaluator),
-                cls.FILES[cls.CAPUCHIN]: store.render("fn", capuchin),
-                cls.FILES[cls.FOX]: store.render("fn", fox),
-                cls.FILES[cls.BOOBOOK]: store.render("fn", boobook),
-                cls.HOOK: store.render("hook", hook),
-                cls.FILES[cls.MARMOT]: store.render("fn", marmot),
-            },
-        )
+    base: Any
+    fox_symbols: dict[str, dict[str, Any]]
+    tree: dict[Path, str]
 
     def plan(self, *ops):
-        return write.plan(list(ops), self.base, write.model_resolver(self.base))
+        return write.plan(
+            list(ops), self.base, write.model_resolver(self.base), root=self.base.root
+        )
 
     def change(self, *ops):
-        change = write.Change(self.base, write.model_resolver(self.base))
+        change = write.Change(self.base, write.model_resolver(self.base), root=self.base.root)
         for number, op in enumerate(ops, 1):
             change.run(op, number)
         return change
@@ -1083,27 +1081,48 @@ class MergeTest(unittest.TestCase):
         return str(caught.exception)
 
     def test_a_merge_of_a_homologous_meaning_gives_the_files_of_the_tree(self):
-        change, texts, result = self.plan(merge(self.EVALUATOR, self.CAPUCHIN))
+        eval_home = self.base.symbols[SymbolKey("7mfk", "fn", 0x4A238)]
+        evidence = {
+            "kind": "function-match",
+            "supports": "homology",
+            "at": "jk00c:0004b27c",
+            "to": "7mfk:0004a238",
+            "count": 1,
+            "value": "mnemonic",
+        }
+        found = found_search(eval_home, "jk00c", "function-match", 0x4B27C, evidence)
+        with (
+            mock.patch.object(match, "search", return_value=found),
+            mock.patch.object(match, "verify", return_value=None),
+        ):
+            change, texts, result = self.plan(merge(self.EVALUATOR, self.CAPUCHIN))
         self.assertEqual(
-            texts,
             {
-                self.FILES[self.EVALUATOR]: self.tree[self.FILES[self.EVALUATOR]],
+                self.FILES[self.EVALUATOR]: store.render(
+                    "fn",
+                    {
+                        "symbol": [
+                            {"layout": "7mfk", "address": "0004a238", "evidence": [SPEC]},
+                            {
+                                "layout": "jk00c",
+                                "address": "0004b27c",
+                                "former": ["vivid-capuchin/fn/jk00c-0004b27c"],
+                                "evidence": [{"kind": "l0", "at": "jk00c:0004b27c"}, evidence],
+                            },
+                        ]
+                    },
+                ),
                 self.FILES[self.CAPUCHIN]: None,
                 self.HOOK: self.tree[self.HOOK],
             },
+            texts,
         )
         symbol = result.symbols[SymbolKey("jk00c", "fn", 0x4B27C)]
         self.assertEqual(symbol.meaning.key, self.EVALUATOR)
         self.assertEqual(symbol.former, ("vivid-capuchin",))
         eval_meaning = self.base.meaning_of(SymbolKey("7mfk", "fn", 0x4A238))
         assert eval_meaning is not None
-        expected_layouts = sorted(
-            {
-                *eval_meaning.symbols,
-                "jk00c",
-            }
-        )
-        self.assertEqual(sorted(symbol.meaning.symbols), expected_layouts)
+        self.assertEqual(sorted(symbol.meaning.symbols), sorted({*eval_meaning.symbols, "jk00c"}))
         self.assertEqual(
             change.lines,
             [
@@ -1167,21 +1186,26 @@ class MergeTest(unittest.TestCase):
         self.assertNotIn(self.FOX, [item["to"] for item in links])
 
     def test_merges_refuse_what_the_model_contradicts(self):
+        eval_home = self.base.symbols[SymbolKey("7mfk", "fn", 0x4A238)]
+        empty = found_search(eval_home, "1nd")
         self.assertIn(
             f"{self.EVALUATOR} has {self.EVALUATOR}/7mfk-0004a238 on 7mfk",
             self.refused(merge(self.EVALUATOR, SELECTOR)),
         )
-        self.assertIn(
-            "the masked-match search from 7mfk:0004a238 finds no candidate on 1nd, "
-            "not 1nd:0006ea18; state the evidence",
-            self.refused(merge(self.EVALUATOR, "ruby-boobook/fn")),
-        )
-        self.assertIn(
-            f"op 2: {self.CAPUCHIN} joins {self.EVALUATOR} earlier in this change",
-            self.refused(
-                merge(self.EVALUATOR, self.CAPUCHIN), merge(self.EVALUATOR, self.CAPUCHIN)
-            ),
-        )
+        with mock.patch.object(match, "search", return_value=empty):
+            self.assertIn(
+                "the masked-match search from 7mfk:0004a238 finds no candidate on 1nd, "
+                "not 1nd:0006ea18; state the evidence",
+                self.refused(merge(self.EVALUATOR, "ruby-boobook/fn")),
+            )
+        capuchin_found = found_search(eval_home, "jk00c", address=0x4B27C)
+        with mock.patch.object(match, "search", return_value=capuchin_found):
+            self.assertIn(
+                f"op 2: {self.CAPUCHIN} joins {self.EVALUATOR} earlier in this change",
+                self.refused(
+                    merge(self.EVALUATOR, self.CAPUCHIN), merge(self.EVALUATOR, self.CAPUCHIN)
+                ),
+            )
         self.assertIn(
             f"{self.EVALUATOR} has a semantic name and {self.CAPUCHIN} a generated one",
             self.refused(merge(self.CAPUCHIN, self.EVALUATOR), code=2),

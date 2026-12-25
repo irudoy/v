@@ -27,7 +27,6 @@ from tools.kb.tests.write_test_support import (
     move,
     new,
     planned,
-    preserved_full_models,  # noqa: F401
     probe,
     source_order,  # noqa: F401
     stored,

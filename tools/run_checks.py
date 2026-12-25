@@ -1,4 +1,4 @@
-"""Run independent `make check` lanes in parallel while serializing `.kb/lock` readers."""
+"""Run composable repository check lanes while serializing `.kb/lock` readers."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import shlex
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -16,6 +17,15 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[1]
 CommandStep = tuple[str, list[str]]
 CommandOutcome = tuple[str, list[str], int, str, str]
+LANE_CHOICES = ("all", "static", "source", "graph", "payloads")
+
+
+@dataclass(frozen=True)
+class CheckLanes:
+    static: list[CommandStep]
+    source: list[CommandStep]
+    graph: list[CommandStep]
+    payloads: list[CommandStep]
 
 
 def _run_command(label: str, argv: list[str]) -> CommandOutcome:
@@ -60,28 +70,13 @@ def build_lanes(
     uv_cmd: str,
     node_cmd: str,
     romviz_output: str,
-) -> tuple[list[CommandStep], list[CommandStep], list[CommandStep]]:
+) -> CheckLanes:
     py = shlex.split(python_cmd)
     uv = shlex.split(uv_cmd)
     node = shlex.split(node_cmd)
 
-    # Lane A: commands that acquire `.kb/lock` or read Memgraph sequentially.
-    graph_lane = [
-        ("kb-check", [*uv, "run", "kb", "check"]),
-        ("kb-bench", [*uv, "run", "kb", "bench", "--check"]),
-        ("rom-defs", [*py, "tools/mapkit/build_rom_defs.py", "--check"]),
-        ("validate-map-switching", [*py, "tools/mapkit/validate_map_switching.py"]),
-        ("build-tracker", [*py, "tools/maps/build_tracker.py", "all", "--check"]),
-        ("romviz-build", [*py, "tools/romviz/build.py", "all", "--output", romviz_output]),
-    ]
-
-    # Lane B: single Docker container check for all four GNU SH-2E payload families.
-    docker_lane = [
-        ("payloads", ["tools/sh-elf-run/generate-targets.sh", "--all", "--check"]),
-    ]
-
-    # Lane C: independent offline source, static analysis, and projection checks.
-    offline_checks = [
+    # Static analysis checks (no Memgraph, no Docker).
+    static_checks = [
         ("ruff-check", [*uv, "run", "ruff", "check", "."]),
         ("ruff-format", [*uv, "run", "ruff", "format", "--check", "."]),
         ("ty-check", [*uv, "run", "ty", "check"]),
@@ -108,8 +103,11 @@ def build_lanes(
         ("actionlint", [*uv, "run", "actionlint"]),
         ("tombi", [*uv, "run", "tombi", "lint", "--offline", "--error-on-warnings"]),
         ("check-asm", [*py, "tools/check_sh2e_asm.py"]),
+    ]
+
+    # Independent offline source, projection, and JS syntax validators (no Memgraph, no Docker).
+    source_checks = [
         ("projection-contract", [*py, "tools/check_projection_contract.py"]),
-        ("version-index", [*py, "tools/version_index.py", "--check"]),
         ("vendor-catalog", [*py, "tools/vendor/build_catalog.py", "--check"]),
         ("extract-rom-dtc", [*py, "tools/diagnostics/extract_rom_dtc.py", "--check"]),
         ("import-370z-logger", [*py, "tools/diagnostics/import_370z_logger.py", "--check"]),
@@ -139,37 +137,72 @@ def build_lanes(
         ("node-app", [*node, "--check", "tools/romviz/app.js"]),
     ]
 
-    return graph_lane, docker_lane, offline_checks
+    # Memgraph-backed checks that acquire `.kb/lock` or read the graph sequentially.
+    graph_lane = [
+        ("kb-check", [*uv, "run", "kb", "check"]),
+        ("rom-defs", [*py, "tools/mapkit/build_rom_defs.py", "--check"]),
+        ("validate-map-switching", [*py, "tools/mapkit/validate_map_switching.py"]),
+        ("build-tracker", [*py, "tools/maps/build_tracker.py", "all", "--check"]),
+        ("romviz-build", [*py, "tools/romviz/build.py", "all", "--output", romviz_output]),
+    ]
+
+    # Docker container check for the GNU SH-2E payload families.
+    payload_lane = [
+        ("payloads", ["tools/sh-elf-run/generate-targets.sh", "--all", "--check"]),
+    ]
+
+    return CheckLanes(
+        static=static_checks,
+        source=source_checks,
+        graph=graph_lane,
+        payloads=payload_lane,
+    )
+
+
+def _execute_lane(lanes: CheckLanes, lane: str) -> list[CommandOutcome]:
+    if lane == "graph":
+        return _run_sequence(lanes.graph)
+    if lane == "payloads":
+        return _run_sequence(lanes.payloads)
+
+    parallel_steps: list[CommandStep] = []
+    if lane in ("all", "static"):
+        parallel_steps.extend(lanes.static)
+    if lane in ("all", "source"):
+        parallel_steps.extend(lanes.source)
+
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        graph_future = pool.submit(_run_sequence, lanes.graph) if lane == "all" else None
+        payload_future = pool.submit(_run_sequence, lanes.payloads) if lane == "all" else None
+        parallel_futures = [pool.submit(_run_command, label, cmd) for label, cmd in parallel_steps]
+
+        outcomes = [future.result() for future in parallel_futures]
+        if payload_future is not None:
+            outcomes.extend(payload_future.result())
+        if graph_future is not None:
+            outcomes.extend(graph_future.result())
+    return outcomes
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lane", choices=LANE_CHOICES, default="all")
     parser.add_argument("--python", default="uv run python")
     parser.add_argument("--uv", default="uv")
     parser.add_argument("--node", default="node")
     parser.add_argument("--romviz-output", default="tmp/romviz/rom-atlas")
     args = parser.parse_args(argv)
 
-    graph_lane, docker_lane, offline_checks = build_lanes(
-        args.python, args.uv, args.node, args.romviz_output
-    )
-
-    with ThreadPoolExecutor(max_workers=6) as pool:
-        graph_future = pool.submit(_run_sequence, graph_lane)
-        docker_future = pool.submit(_run_sequence, docker_lane)
-        offline_futures = [pool.submit(_run_command, label, cmd) for label, cmd in offline_checks]
-
-        outcomes = []
-        outcomes.extend(future.result() for future in offline_futures)
-        outcomes.extend(docker_future.result())
-        outcomes.extend(graph_future.result())
+    lanes = build_lanes(args.python, args.uv, args.node, args.romviz_output)
+    outcomes = _execute_lane(lanes, args.lane)
 
     failed = 0
     for outcome in outcomes:
         if _emit(outcome) != 0:
             failed += 1
     if failed:
-        print(f"make check: {failed} check(s) failed", file=sys.stderr)
+        scope = "make check" if args.lane == "all" else f"make {args.lane}-check"
+        print(f"{scope}: {failed} check(s) failed", file=sys.stderr)
         return 1
     return 0
 

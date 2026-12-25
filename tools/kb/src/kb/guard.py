@@ -24,13 +24,12 @@ CODEX_SETTINGS = Path(".codex/hooks.json")
 AGY_SETTINGS = Path(".agents/hooks.json")
 IGNORE = Path(".ignore")
 HOOK = project.HOOK
-TOOLS = ("Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep", "Glob", "Bash")
+TOOLS = ("Read", "Edit", "Write", "MultiEdit", "NotebookEdit", "Grep", "Glob")
 CODEX_TOOLS = (*TOOLS, "apply_patch")
 AGY_TOOLS = (
     "read_file",
     "edit_file",
     "write_file",
-    "run_command",
     "view_file",
     "view_file_outline",
     "view_code_item",

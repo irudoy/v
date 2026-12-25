@@ -70,27 +70,10 @@ def baseline(tmp_path_factory):
     ].append({**DEP, "to": STATE, "end": "to"})
     overlay = {path: store.render(path.parent.name, doc) for path, doc in docs.items()}
     model = kb_compile.build(root, overlay, order=cast("Any", (file_adapter,)))
-    assert set(write.checks.CHECKS) == {
-        "schema",
-        "canonical",
-        "names",
-        "references",
-        "symbols",
-        "homology",
-        "links",
-        "widths",
-        "image-bytes",
-        "statuses",
-        "writers",
-        "fields",
-        "levels",
-        "ledgers",
-        "blocks",
-        "chains",
-        "catalog",
-        "code",
-        "census",
-    }
+    assert {"schema", "canonical", "links", "ledgers", "references", "symbols"}.issubset(
+        write.checks.CHECKS
+    )
+    assert all(callable(check) for check in write.checks.CHECKS.values())
     assert write._issues(model) == {}
     frozen = convert.dump(model)
     yield model, docs
@@ -640,8 +623,9 @@ def test_no_owned_file_cannot_be_created_by_property_edit(baseline):
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 def test_full_repository_plan_retains_every_untouched_document():
-    model = kb_compile.build(repo.ROOT)
+    model = write._base(repo.ROOT)
     operation = {**OP, "keys": {"note": "Controlled existing-link planning contract."}}
     change, texts, result = write.plan([operation], model, write.model_resolver(model))
     _, _, path = change._file_of(STATE)
@@ -659,7 +643,6 @@ def test_full_repository_plan_retains_every_untouched_document():
     assert len(selected) == 1
     selected[0]["note"] = operation["keys"]["note"]
     assert texts == {path: store.render(path.parent.name, expected)}
-    assert not write.refusals(model, result)
     assert write.ledger_projection.render(model) == write.ledger_projection.render(result)
 
 

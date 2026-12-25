@@ -20,6 +20,22 @@ def test_waits_on_a_blocked_child():
     )
 """
 
+BLOCKED_GRAPH = """
+import subprocess
+import sys
+
+import pytest
+
+
+@pytest.mark.slow
+@pytest.mark.graph
+def test_graph_waits_on_a_blocked_child():
+    subprocess.run(
+        [sys.executable, "-c", "import time; time.sleep(20)"],
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )
+"""
+
 BOUNDED = """
 import time
 
@@ -32,7 +48,12 @@ def test_returns_within_the_limit():
 
 @pytest.mark.slow
 def test_slow_check_has_no_limit():
-    time.sleep(3)
+    time.sleep(2)
+
+
+@pytest.mark.graph
+def test_graph_check_uses_graph_timeout():
+    time.sleep(1.5)
 """
 
 
@@ -98,24 +119,41 @@ def test_a_blocked_fast_test_prints_its_stack_and_ends_the_run(tmp_path):
     assert "in test_waits_on_a_blocked_child" in result.stderr
 
 
+def test_a_blocked_graph_test_prints_its_stack_and_ends_the_run(tmp_path):
+    result, elapsed = run(tmp_path, BLOCKED_GRAPH, "-o", "graph_test_timeout=1")
+    assert result.returncode == 1
+    assert elapsed < 15
+    assert "Timeout (0:00:01)!" in result.stderr
+    assert "test_probe.py" in result.stderr
+    assert "in test_graph_waits_on_a_blocked_child" in result.stderr
+
+
 def test_a_slow_check_and_a_prompt_test_pass_under_the_limit(tmp_path):
-    result, _elapsed = run(tmp_path, BOUNDED, "-o", "fast_test_timeout=1")
-    assert result.returncode == 0, result.stdout + result.stderr
-    assert "2 passed" in result.stdout
-    assert "Timeout" not in result.stderr
-
-
-def test_the_limit_refuses_the_faulthandler_timeout(tmp_path):
     result, _elapsed = run(
         tmp_path,
         BOUNDED,
         "-o",
         "fast_test_timeout=1",
         "-o",
-        "faulthandler_timeout=5",
+        "graph_test_timeout=5",
     )
-    assert result.returncode == 4
-    assert "both arm the one faulthandler watchdog" in result.stderr
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "3 passed" in result.stdout
+    assert "Timeout" not in result.stderr
+
+
+def test_the_limit_refuses_the_faulthandler_timeout(tmp_path):
+    for option in ("fast_test_timeout=1", "graph_test_timeout=1"):
+        result, _elapsed = run(
+            tmp_path,
+            BOUNDED,
+            "-o",
+            option,
+            "-o",
+            "faulthandler_timeout=5",
+        )
+        assert result.returncode == 4
+        assert "both arm the one faulthandler watchdog" in result.stderr
 
 
 def test_fast_test_budget_fails_only_unmarked_slow_calls(tmp_path):

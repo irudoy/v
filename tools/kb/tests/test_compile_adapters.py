@@ -1268,6 +1268,7 @@ class ArchitectureAdapterTest(unittest.TestCase):
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 class StageTwoChecksTest(unittest.TestCase):
     def test_every_symbol_has_a_name_and_names_are_stable(self):
         first, second = kb_compile.build(), kb_compile.build()

@@ -13,5 +13,6 @@ isolated_compiler_cache
 isolated_feature_model
 isolated_literal_pair_cache
 isolated_match_cache
+isolated_plan_model
 reuse_kb_source_parses
 source_order

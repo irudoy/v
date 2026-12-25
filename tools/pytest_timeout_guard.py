@@ -1,15 +1,18 @@
-"""End a pytest run whose fast test blocks, with the stack of every thread.
+"""Enforce per-test hang watchdogs and fast-test call budgets.
 
-Each test without the ``slow`` marker arms the faulthandler watchdog for
-``fast_test_timeout`` seconds. When a test exceeds it, the watchdog thread
-writes the traceback of every Python thread, which names the test file and
-function, to the original standard error and ends the process with status 1.
-The watchdog is a C thread and does not need the GIL, so it also fires while
-the test waits in a system call, such as on a blocked child process.
+Each test without ``slow`` or ``graph`` arms the faulthandler watchdog for
+``fast_test_timeout`` seconds and fails cleanly if its call phase exceeds
+``fast_test_budget`` seconds. Tests marked ``graph`` are exempt from
+``fast_test_budget`` (to allow live Memgraph queries and session atlas setup)
+but arm the faulthandler watchdog for ``graph_test_timeout`` seconds so a
+blocked query or Bolt socket dumps every thread stack instead of hanging.
 
-The ``slow`` integration checks of the full tier keep no limit. The process
-has one faulthandler watchdog, which the pytest faulthandler plugin arms when
-``faulthandler_timeout`` is set; that setting therefore excludes this one.
+When either watchdog expires, the C watchdog thread writes the traceback of
+every Python thread to the original standard error and ends the process with
+status 1 without needing the GIL. Offline ``slow`` integration checks (without
+``graph``) keep no limit. The process has one faulthandler watchdog, which the
+pytest faulthandler plugin arms when ``faulthandler_timeout`` is set; that
+setting therefore excludes this plugin's watchdogs.
 """
 
 from __future__ import annotations
@@ -27,6 +30,7 @@ if TYPE_CHECKING:
     from collections.abc import Generator
 
 TIMEOUT = pytest.StashKey[float]()
+GRAPH_TIMEOUT = pytest.StashKey[float]()
 BUDGET = pytest.StashKey[float]()
 STDERR = pytest.StashKey[int]()
 
@@ -34,7 +38,13 @@ STDERR = pytest.StashKey[int]()
 def pytest_addoption(parser: pytest.Parser) -> None:
     parser.addini(
         "fast_test_timeout",
-        "seconds after which a test without the slow marker dumps every thread "
+        "seconds after which a test without the slow or graph marker dumps every thread "
+        "stack and ends the run with status 1; 0 disables the limit",
+        default="0",
+    )
+    parser.addini(
+        "graph_test_timeout",
+        "seconds after which a test with the graph marker dumps every thread "
         "stack and ends the run with status 1; 0 disables the limit",
         default="0",
     )
@@ -50,20 +60,26 @@ def pytest_configure(config: pytest.Config) -> None:
     timeout = float(config.getini("fast_test_timeout") or 0)
     if timeout < 0:
         raise pytest.UsageError("fast_test_timeout must not be negative")
+    graph_timeout = float(config.getini("graph_test_timeout") or 0)
+    if graph_timeout < 0:
+        raise pytest.UsageError("graph_test_timeout must not be negative")
     budget = float(config.getini("fast_test_budget") or 0)
     if budget < 0:
         raise pytest.UsageError("fast_test_budget must not be negative")
-    if timeout and float(config.getini("faulthandler_timeout") or 0):
+    if (timeout or graph_timeout) and float(config.getini("faulthandler_timeout") or 0):
         raise pytest.UsageError(
-            "fast_test_timeout and faulthandler_timeout both arm the one "
-            "faulthandler watchdog of the process; set one of them to 0"
+            "fast_test_timeout/graph_test_timeout and faulthandler_timeout both arm "
+            "the one faulthandler watchdog of the process; set one of them to 0"
         )
     config.stash[TIMEOUT] = timeout
+    config.stash[GRAPH_TIMEOUT] = graph_timeout
     config.stash[BUDGET] = budget
-    if timeout:
+    if timeout or graph_timeout:
         stderr = sys.__stderr__
         if stderr is None:
-            raise pytest.UsageError("fast_test_timeout requires an attached stderr stream")
+            raise pytest.UsageError(
+                "fast_test_timeout/graph_test_timeout requires an attached stderr stream"
+            )
         # Output capture replaces descriptor 2 during a test, and the watchdog
         # ends the process without restoring it, so it writes to a copy.
         config.stash[STDERR] = os.dup(stderr.fileno())
@@ -118,8 +134,13 @@ def pytest_runtest_call(item: pytest.Item) -> Generator[None, object, object]:
 
 @pytest.hookimpl(wrapper=True)
 def pytest_runtest_protocol(item: pytest.Item) -> Generator[None, object, object]:
-    timeout = item.config.stash.get(TIMEOUT, 0)
-    if not timeout or item.get_closest_marker("slow") is not None:
+    if item.get_closest_marker("graph") is not None:
+        timeout = item.config.stash.get(GRAPH_TIMEOUT, 0)
+    elif item.get_closest_marker("slow") is not None:
+        timeout = 0
+    else:
+        timeout = item.config.stash.get(TIMEOUT, 0)
+    if not timeout:
         return (yield)
     faulthandler.dump_traceback_later(timeout, file=item.config.stash[STDERR], exit=True)
     try:

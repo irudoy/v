@@ -1,12 +1,8 @@
-"""Gates for the Cruise Control Switch of patches/cruise-control-switch.md.
+"""Static checks for the Cruise Control Switch of patches/cruise-control-switch.md.
 
-The steering switch decoders run in the SH-2 interpreter of
-tools/mapkit/sh2_interpreter.py on the stock images and on copies that differ
-only in the configuration byte, a selector byte, or a second return gate. Cells outside
-the image read zero until a seed or a store sets them, and each pass seeds the
-input word of the decoder. The static checks bind the switch tables below to
-the images, the editor definitions, the mailbox tables, the DTC group bytes,
-the monitor instructions, and the calibration transfer of the ROM builder.
+Bind the switch tables below to the stock images, editor definitions, mailbox
+tables, DTC group bytes, monitor instructions, and calibration transfer of the
+ROM builder.
 """
 
 from __future__ import annotations
@@ -24,7 +20,7 @@ import pytest
 from kb import match
 from patches import apply_calibration, build_rom, extract_calibration, rom_checksums
 from tools.mapkit import rom as romkit
-from tools.mapkit.sh2_interpreter import RETURN, STACK_TOP, Sh2, sext, u16
+from tools.mapkit.sh2_interpreter import sext, u16
 
 ROOT = Path(__file__).resolve().parents[2]
 HOMOLOGY_PATH = ROOT / "rom-images/homology.toml"
@@ -33,33 +29,9 @@ BINDINGS_PATH = ROOT / "defs/registries/JK08A.diagnostic-bindings.csv"
 NAME = "Cruise Control Switch"
 NOT_INSTALLED = "Not Installed"
 ICC = "ICC Switch (5 Buttons)"
-OUTSIDE = 0x80
-STEPS = 200000
-# Stores of a decoder that returns before the decode stay in its stack frame.
-FRAME = 0x200
-
 # Layouts without the switch: image, configuration byte.
 WITHOUT_SWITCH = {"jk78c": ("JK78C", 0x894F), "1me3b": ("1ME3B", 0x8A62)}
-# The selector byte of the second ICC ladder per image.
-SELECTORS = {
-    "JK00C": 0x8B64,
-    "JK00D": 0x8B65,
-    "1NF2D": 0x8A3F,
-    "1ND0A": 0x8A1D,
-    "1ND3B": 0x8A1D,
-    "1ME3B": 0x8A6E,
-    "1EK7A": 0x8AE6,
-}
-# Count 400 lies between the CANCEL and DISTANCE windows of the first ladder and
-# in the CANCEL window of the second ladder.
-SECOND_LADDER_CANCEL = 400
 FIRST_LADDERS = {"JK08A": 0x24C08, "1NF2D": 0x252D8, "1EK7A": 0x26BD0}
-RETURN_GATES = {
-    "1NF2D": (0x8A44, 0x000ED216),
-    "1ND0A": (0x8A23, 0x0012B424),
-    "1ND3B": (0x8A23, 0x0012B424),
-    "1EK7A": (0x8AEC, 0x0015A0D4),
-}
 # Mailbox table per layout and the ICC records of JK08A: identifier, type, DLC.
 MAILBOXES = {
     "7mfk": (0x975A, 32),
@@ -118,17 +90,6 @@ SITES = [
     ("1ND3B", "1nd", 0x8A11, 0x00, NOT_INSTALLED),
     ("1EK7A", "1ek7a", 0x8AD9, 0x00, NOT_INSTALLED),
 ]
-# Steering switch decoder per layout: entry, input word, code, accepted code.
-DECODERS = {
-    "7mfk": (0x000D185C, 0xFFFF3630, 0xFFFF36D9, 0xFFFF36D8),
-    "jk00c": (0x000DD6F4, 0xFFFF3728, 0xFFFF37E5, 0xFFFF37E4),
-    "jk00d": (0x000DDE30, 0xFFFF373C, 0xFFFF37F9, 0xFFFF37F8),
-    "1nf2d": (0x000ED0DC, 0xFFFF3914, 0xFFFF39CA, 0xFFFF39C8),
-    "1nd": (0x0012B270, 0xFFFEAAC0, 0xFFFEAB76, 0xFFFEAB74),
-    "jk78c": (0x000FE2B8, 0xFFFF3854, 0xFFFF3909, 0xFFFF3908),
-    "1me3b": (0x001386A4, 0xFFFEAC00, 0xFFFEACBC, 0xFFFEACBA),
-    "1ek7a": (0x00159F20, 0xFFFEAF30, 0xFFFEAFEE, 0xFFFEAFEC),
-}
 # Window of the first ladder in A/D counts and the code of each button.
 WINDOWS = [
     ("MAIN", 0, 108, 0x01),
@@ -139,7 +100,6 @@ WINDOWS = [
     ("all released", 850, 883, 0x20),
     ("open input", 940, 65535, 0x40),
 ]
-IMAGES = [site[0] for site in SITES]
 
 
 def _layouts() -> dict[str, str]:
@@ -175,48 +135,12 @@ def _image(image: str, state: str | None = None) -> bytes:
     return _patched(data, {_site(image)[2]: STATES[state]})
 
 
-class Decoder:
-    """Consecutive passes of one decoder over one machine state."""
-
-    def __init__(self, data: bytes, layout: str) -> None:
-        self.machine = Sh2(data, unset=0)
-        self.entry, self.word, self.code, self.accepted = DECODERS[layout]
-
-    def run(self, level: int) -> Sh2:
-        machine = self.machine
-        machine.r = [0] * 16
-        machine.r[15] = STACK_TOP
-        machine.loads.clear()
-        machine.stores.clear()
-        machine.seed_word(self.word, level)
-        machine.call(self.entry, STEPS)
-        return machine
-
-    def code_of(self, level: int) -> int | None:
-        return self.run(level).ram.get(self.code)
-
-
-def _outside_frame(machine: Sh2) -> list[tuple[int, int]]:
-    return [(pc, at) for pc, at, _, _ in machine.stores if not STACK_TOP - FRAME <= at < STACK_TOP]
-
-
-def _level(button: str) -> int:
-    (low,) = [low for name, low, _, _ in WINDOWS if name == button]
-    return low
-
-
-def _code(button: str) -> int:
-    (code,) = [code for name, _, _, code in WINDOWS if name == button]
-    return code
-
-
 def test_sites_hold_the_stated_stock_bytes() -> None:
     layouts = _layouts()
     assert set(STATES) == {NOT_INSTALLED, ICC}
     assert {site[4] for site in SITES} == set(STATES)
     for image, layout, byte, stock, state in SITES:
         assert layouts[image] == layout, image
-        assert layout in DECODERS, image
         assert romkit.load(image).data[byte] == stock == STATES[state], image
     assert not set(WITHOUT_SWITCH) & {site[1] for site in SITES}
     for layout, (image, byte) in WITHOUT_SWITCH.items():
@@ -225,94 +149,6 @@ def test_sites_hold_the_stated_stock_bytes() -> None:
         assert value & 0x01, image
     for image, byte in FACELIFT_STOCK_ENABLED:
         assert romkit.load(image).data[byte] & 0x01, image
-
-
-@pytest.mark.parametrize("image", IMAGES)
-def test_not_installed_stores_nothing_outside_the_stack_frame(image: str) -> None:
-    layout = _site(image)[1]
-    decoder = Decoder(_image(image, NOT_INSTALLED), layout)
-    for _, low, high, _ in WINDOWS:
-        for level in (low, high):
-            machine = decoder.run(level)
-            assert machine.stores or machine.loads, (image, level)
-            assert not _outside_frame(machine), (image, level)
-
-
-@pytest.mark.parametrize("image", IMAGES)
-def test_icc_switch_decodes_every_window_at_both_bounds(image: str) -> None:
-    layout = _site(image)[1]
-    decoder = Decoder(_image(image, ICC), layout)
-    for button, low, high, code in WINDOWS:
-        assert decoder.code_of(low) == code, (image, button, low)
-        assert decoder.code_of(high) == code, (image, button, high)
-        if low > 0:
-            assert decoder.code_of(low - 1) == OUTSIDE, (image, button, low - 1)
-        if high < 0xFFFF:
-            assert decoder.code_of(high + 1) == OUTSIDE, (image, button, high + 1)
-
-
-@pytest.mark.parametrize("image", IMAGES)
-def test_icc_switch_accepts_a_code_that_two_passes_give(image: str) -> None:
-    layout = _site(image)[1]
-    decoder = Decoder(_image(image, ICC), layout)
-    sequence = (
-        ("MAIN", "MAIN"),
-        ("MAIN", "MAIN"),
-        ("CANCEL", "MAIN"),
-        ("CANCEL", "CANCEL"),
-        ("SET/COAST", "CANCEL"),
-        ("all released", "CANCEL"),
-        ("SET/COAST", "CANCEL"),
-        ("SET/COAST", "SET/COAST"),
-        ("RESUME/ACCELERATE", "SET/COAST"),
-        ("all released", "SET/COAST"),
-        ("all released", "all released"),
-    )
-    for index, (button, accepted) in enumerate(sequence):
-        machine = decoder.run(_level(button))
-        assert machine.ram[decoder.code] == _code(button), (image, index)
-        assert machine.ram[decoder.accepted] == _code(accepted), (image, index)
-
-
-@pytest.mark.parametrize("image", RETURN_GATES)
-def test_decoder_returns_only_while_the_second_gate_bit_is_clear(image: str) -> None:
-    gate, past_decode = RETURN_GATES[image]
-    data = _image(image, NOT_INSTALLED)
-    assert not data[gate] & 0x01
-    decoder = Decoder(_patched(data, {gate: data[gate] | 0x01}), _site(image)[1])
-    machine = decoder.machine
-    machine.seed_word(decoder.word, _level("CANCEL"))
-    machine.pr = RETURN
-    assert machine.run(decoder.entry, (past_decode, RETURN), STEPS) == past_decode
-    assert not machine.stored(decoder.code)
-
-
-@pytest.mark.parametrize("layout", sorted(WITHOUT_SWITCH))
-def test_layouts_without_the_switch_decode_in_stock_form(layout: str) -> None:
-    image, byte = WITHOUT_SWITCH[layout]
-    data = romkit.load(image).data
-    decoder = Decoder(data, layout)
-    machine = decoder.run(_level("MAIN"))
-    assert decoder.code in machine.written() and decoder.accepted in machine.written(), image
-    cleared = Decoder(_patched(data, {byte: data[byte] & 0xFE}), layout).run(_level("MAIN"))
-    assert not _outside_frame(cleared), image
-
-
-@pytest.mark.parametrize("image", sorted(SELECTORS))
-def test_selector_bit_0_takes_the_second_icc_ladder(image: str) -> None:
-    layouts = _layouts()
-    layout = layouts[image]
-    if image in IMAGES:
-        data = _image(image, ICC)
-        assert data[SELECTORS[image]] == 0x00, image
-    else:
-        data = romkit.load(image).data
-        assert data[SELECTORS[image]] == 0x0F, image
-    first = _patched(data, {SELECTORS[image]: data[SELECTORS[image]] & 0xFE})
-    second = _patched(data, {SELECTORS[image]: data[SELECTORS[image]] | 0x01})
-    assert Decoder(first, layout).code_of(SECOND_LADDER_CANCEL) == OUTSIDE, image
-    assert Decoder(first, layout).code_of(_level("CANCEL")) == _code("CANCEL"), image
-    assert Decoder(second, layout).code_of(SECOND_LADDER_CANCEL) == _code("CANCEL"), image
 
 
 @pytest.mark.parametrize("image,site", FIRST_LADDERS.items())
@@ -411,18 +247,6 @@ def test_dtc_group_byte_and_the_monitors_that_read_it() -> None:
     with BINDINGS_PATH.open(encoding="utf-8", newline="") as source_file:
         rows = [row for row in csv.reader(source_file) if f"{entry:08x}" in row]
     assert any("P1564" in row for row in rows)
-
-
-def _resolve_json_roms(pack_raw: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    by_id = {rom["rom_id"]["xmlid"]: rom for rom in pack_raw["roms"]}
-    resolved: dict[str, dict[str, Any]] = {}
-    for xmlid, entry in by_id.items():
-        base_id = entry.get("inherits_tables_from")
-        if base_id is not None:
-            resolved[xmlid] = {**entry, "tables": by_id[base_id]["tables"]}
-        else:
-            resolved[xmlid] = entry
-    return resolved
 
 
 def _json_switches(

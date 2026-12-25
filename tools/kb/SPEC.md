@@ -1930,7 +1930,7 @@ its last pass and the files that it read beyond those it states in advance.
 | `chains` | Required metadata is nonempty text, and named specifications are repository files; every step resolves; `effect` and `sign` are in their vocabularies; a step note is text and matches the arithmetic grammar of `tools/kb/config.toml`; `output` is the `to` of a step |
 | `fields` | Every field names a source of its origin, and every `ecu_ram` field a signal; an `ecu_ram` field carries no semantic scale, allowing only the explicit `raw count` storage view, and its source is a `7mfk` `ram` or `reg` symbol outside the RAM that a feature allocates; on every layout that a feature targets, each source meaning of its fields has a symbol or a status, or a symbol fills the role of the field in the target, and the `signed` of the field agrees with the symbol that it reads where the symbol states one; a field of another origin carries its scale, and its source is the allocation named after the field without `_raw` inside a region of its origin that the feature of the allocation owns |
 | `projections` | Every registered path matches tracked files that no other projection claims; its inputs, consumers, and generator paths exist; a projection of a `kb` function that applies equals its rendering; every tracked file outside `kb/` and `l0/` whose first six lines declare it generated is registered |
-| `guard` | `.claude/settings.json`, `.codex/hooks.json`, and `.agents/hooks.json` are tracked and run `tools/kb/hook.py` synchronously before every guarded tool, including the Codex `apply_patch` and the Antigravity file, search, and shell tools; `.ignore` lists the guarded trees and the guarded projections that apply; the hook refuses a read and an edit in every tree, an edit of every projection that applies, and a read of every guarded projection that applies |
+| `guard` | `.claude/settings.json`, `.codex/hooks.json`, and `.agents/hooks.json` are tracked and run `tools/kb/hook.py` synchronously before every guarded file, search, and patch tool, including Codex `apply_patch` and the Antigravity file and search tools; `.ignore` lists the guarded trees and the guarded projections that apply; the hook refuses a read and an edit in every tree, an edit of every projection that applies, and a read of every guarded projection that applies |
 
 A write command runs the model checks on its result and refuses the issues
 that the result adds to those of the working tree ([Write
@@ -2030,46 +2030,27 @@ The guard keeps agents on `kb` for knowledge that has an owner file under
 security boundary: the gates validate every file whatever wrote it.
 
 - The tracked `.claude/settings.json` registers a PreToolUse hook for `Read`,
-  `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Grep`, `Glob`, and `Bash`.
-  The tracked `.codex/hooks.json` registers the same tools and `apply_patch`;
-  Codex sends shell calls as `Bash` and patches as `apply_patch`, with the
-  command in `tool_input.command`. The tracked `.agents/hooks.json` registers
-  an enabled `kb-guard` PreToolUse hook for Antigravity (`read_file`,
-  `edit_file`, `write_file`, `run_command`, `view_file`, `view_file_outline`,
-  `view_code_item`, `write_to_file`, `replace_file_content`,
-  `multi_replace_file_content`, `grep_search`, `find_by_name`, and
-  `list_dir`). Antigravity sends camelCase `toolCall` payloads with
-  `conversationId` and runs hook commands from the `.agents` directory.
-  The hook command resolves the git root so
-  that starting a session in a subdirectory preserves the hook location.
-  Project hooks require a trusted Codex project layer and review of their
-  exact definition through `/hooks`, as specified by the
+  `Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `Grep`, and `Glob`.
+  The tracked `.codex/hooks.json` registers the same tools and `apply_patch`,
+  with the patch payload in `tool_input.command`. The tracked
+  `.agents/hooks.json` registers an enabled `kb-guard` PreToolUse hook for
+  Antigravity file and search tools (`read_file`, `edit_file`, `write_file`,
+  `view_file`, `view_file_outline`, `view_code_item`, `write_to_file`,
+  `replace_file_content`, `multi_replace_file_content`, `grep_search`,
+  `find_by_name`, and `list_dir`). Antigravity sends camelCase `toolCall`
+  payloads with `conversationId` and runs hook commands from the `.agents`
+  directory. The hook command resolves the git root so that starting a session
+  in a subdirectory preserves the hook location. Project hooks require a
+  trusted Codex project layer and review of their exact definition through
+  `/hooks`, as specified by the
   [Codex hook contract](https://learn.chatgpt.com/docs/hooks).
   The hook runs `tools/kb/hook.py` with the Python of the working tree's
   `.venv`, or `python3` without it. The hook uses only the Python standard
   library and reads its path lists from `[guard]` of `tools/kb/config.toml`
-  and from `tools/kb/projections.toml`, and the stage from
-  `tools/kb/bench.toml`. Python older than 3.11 or missing `tomllib` produces
-  a deliberate denial that names the required interpreter. Any other
-  failure denies the call with exit status 2 and a reason that names the
-  error and `KB_GUARD=off`.
-- Claude Code cancels a command hook that reaches its timeout, 600 s by
-  default, and discards its output. A `PreToolUse` call whose hook times out
-  continues through the normal permission flow unless the hook sets
-  `onFailure: "block"` (Claude Code 2.1.295 or later); a hook that fails to
-  start, or exits with a status other than 0 or 2, also lets the call
-  proceed. These rules follow the
-  [Claude Code hook contract](https://code.claude.com/docs/en/hooks). The
-  tracked hook sets neither `timeout` nor `onFailure`, so the guard bounds
-  its own decision: a decision checks at most `PATH_BUDGET` (10,000) shell
-  paths, counting each literal operand and each match of a file pattern, or
-  the pattern itself when it matches nothing, and runs for at most
-  `DECISION_SECONDS` (5 s). A call that exceeds either budget is denied with
-  a reason that names the budget. In the main thread of the hook, with no
-  other real-time timer, `SIGALRM` interrupts the decision at its time
-  budget. Elsewhere the decision checks its deadline at each shell path and
-  at its end: a call that runs past the deadline is denied, but a slow step
-  runs to its end.
+  and from `tools/kb/projections.toml`. Python older than 3.11 or missing
+  `tomllib` produces a deliberate denial that names the required interpreter.
+  Any other failure denies the call with exit status 2 and a reason that names
+  the error and `KB_GUARD=off`.
 - The hook denies Claude Code and Codex calls with `permissionDecision = "deny"`
   inside `hookSpecificOutput`, and Antigravity calls with top-level
   `decision = "deny"` and `reason`; an allowed call writes no standard output
@@ -2083,138 +2064,16 @@ security boundary: the gates validate every file whatever wrote it.
 | `Read`, `read_file`, `view_file`, `view_file_outline`, `view_code_item` under `l0/` | Deny | `kb at`, `kb code`, and `kb cypher` |
 | `Read`, `read_file`, `view_file`, `view_file_outline`, `view_code_item` of a guarded projection | Deny | `kb show`, `kb where`, or `kb find` |
 | `Grep`, `Glob`, `grep_search`, `find_by_name`, or `list_dir` whose path lies in a guarded tree or file | Deny | `kb find` |
-| `Bash` or `run_command` that reads or searches a guarded operand, or edits a guarded tree or projection, outside a trusted runner | Deny | The matching `kb` command |
 
-- The git allow list covers `status`, `add`, `commit`, `diff`, `log`,
-  `show`, `restore`, `checkout`, `switch`, `stash`, `rebase`, `merge`,
-  `mv`, and `rm`, so diffs stay reviewable. Explicit blob reads, commit message
-  files, `grep`, `diff --no-index`, output files and worktree file edits receive
-  their file checks before that allow list applies. Index-only operations
-  retain their access. Repository scripts read their inputs as the gates do.
-  Make options and alternate makefiles are refused; other arguments retain
-  conservative file checks. At the repository root, literal
-  `CORRESPONDENCE_SOURCE_EXPORT` and `CORRESPONDENCE_TARGET_EXPORT` argv
-  assignments of `rom-correspondence` and `census-homology` keep their native
-  runner input-directory role, including L0 exports. A value starting with `-`
-  is refused. Use `./` before a dash-prefixed directory name. No other target,
-  output variable, recipe override or dynamic Make expression receives this role.
-- Recursive grep checks its complete scope for protected trees and guarded
-  projections. This covers `-r`, `-R`, `--recursive`, `-d recurse` and
-  `--directories=recurse`. Ordinary directory scopes stay available. Scopes in
-  or above protected paths receive a refusal naming `uv run kb find`.
-  Git grep has its own closed option/pattern grammar, including `--cached`,
-  `--untracked`, `-W` and boolean operators. Its pattern files receive read
-  checks. Revisions precede `--`, and explicit pathspecs follow it. Without
-  pathspecs its scope is cwd. Every Git grep scope receives the same protected
-  scope checks, since it does not obey `.ignore`. Potential revisions before
-  `--` do not narrow that scope. Complex pathspec magic and indirect command
-  forms are refused.
-- Shell inspection preserves quoted data, actual operators and here-document
-  bodies. It checks redirections and active command substitutions before
-  trusted runners. Absolute glob operands retain their root and symbolic links
-  resolve to their targets. A subshell restores its parent working directory
-  and variables. Bare tree operands are paths, while search patterns and
-  literal draft bodies are data. Known codex-messaging scripts treat `--text`
-  as data and `--file` as a file operand. Literal pipeline data becomes file
-  operands when `xargs` invokes a command that can access files. Python program
-  arguments receive operand checks separately from the program text. Known
-  shell variables expand before path checks. An unresolved absolute operand
-  whose fixed prefix is outside the repository and its ancestors stays open;
-  the prefix resolves symbolic links before that decision.
-  Bounded literal `for` lists check every iteration value without executing the
-  commands. Unknown lists keep their iteration values unresolved and are data
-  apart from their patterns, which receive read checks. Reserved words such as
-  `do` and `then` and wrappers such as `timeout` and `env` leave the decision
-  to the command they precede; wrapper options that take a value check it as an
-  operand.
-  The `gh issue` and `gh pr` operations `create`, `view`, `comment`, `close`,
-  `reopen` and `edit` treat issue numbers, URLs, branches and text options
-  such as `--comment`, `--body` and `--title` as data; `--body-file` (`-F`),
-  `--template` (`-T`) and `--recover` remain read operands. `gh api` treats its endpoint and field values as data;
-  `--input` and `-F` values that start with `@` remain read operands, and an
-  unresolved `-F` value receives the operand check. Redirections and active
-  substitutions retain their checks before these option roles apply.
-  `jq` treats its program text, the values of `--arg`, `--argjson` and
-  `--indent`, and the operands after `--args` or `--jsonargs` as data; its
-  input files, the files of `--slurpfile`, `--rawfile` and `--argfile`, and
-  the program file of `-f` remain read operands. A jq program, or the text
-  of a program file, that holds an `import`, `include` or `modulemeta` token,
-  a program file that cannot be read, `-L`, and a program that a shell
-  expansion supplies are denied. `exit` and `return` take no file operands.
-  A relative `ln` target resolves against the directory of its link, and
-  every word after `--` is an `ln` operand.
-  A brace pattern in an operand expands to at most 256 alternatives, and an
-  operand with more is denied, as is an operand with a brace sequence such
-  as `{0..9}`. A value with whitespace is a quoted or document value, which
-  no shell or Python call brace-expands, so it is checked as written; a
-  shell word with an unquoted brace expands even where an alternative holds
-  a quoted space.
-- Inline Python inspection accepts finite literal file operations and metadata
-  transformations over captured responses. File paths support literals,
-  unique simple bindings and path joins; a name that any other form also
-  binds, such as a loop, tuple, walrus, annotated or augmented assignment
-  target, a match capture or an import, has no literal value, and a known
-  call whose name the program binds is an unknown operation; known string
-  and metadata operations keep literal source headers as data. `Path` joins all of its arguments.
-  `csv` reads and writes only the file objects that `open` checks, and a
-  `replace` call with two or more arguments on a value other than a module
-  is string replacement. In a program that names a protected reference, a
-  dynamic file operand and namespace access such as `sys.modules`,
-  `__dict__` or `__builtins__` are denied: a dynamic path may reach a
-  guarded file through a link or a rebound namespace. Unknown operations
-  involving protected references are conservatively denied. The hook does not execute Python
-  programs or provide general Python analysis. Unknown shell operations use
-  conservative checks of their possible file operands.
-- The guard decides before the call runs and from the call text alone, so
-  forms that hide a protected path or create it during the call lie outside
-  the convenience boundary. The guard admits:
-  - a Python program without a protected constant that builds a protected
-    path at run time, such as
-    `open(''.join(['k', 'b', '/names.csv']))`;
-  - a Python script file such as `python3 tmp/script.py`, whose text the
-    guard does not read;
-  - a link that Python creates with a relative target, which resolves
-    against the link directory while the guard checks it against the working
-    directory, such as `os.symlink('../kb/names.csv', 'tmp/zz.txt')`;
-  - the value of a long option that holds a brace pattern, such as
-    `base64 --input=l{x,0}/7mfk/funcs.csv`, since such a value is not
-    checked as a path;
-  - a jq program file that the decision reads before the call writes it:
-    `jq -f /dev/stdin` with a here-document reads the empty standard input
-    of the hook, and a program file that the same command rewrites is
-    checked in its prior state;
-  - the combined GNU form `ln -st <directory> <target>`, since only a
-    separate `-t` names the target directory;
-  - a link that an earlier part of the same compound command moves or
-    reaches through another link, such as
-    `ln -s ../kb/names.csv tmp/x/zz.txt && mv tmp/x/zz.txt tmp/zz.txt && cat tmp/zz.txt`
-    or `ln -s .. tmp/up && ln -s up/kb/names.csv tmp/zz.txt && cat tmp/zz.txt`,
-    since the link does not exist when the guard resolves the later operand.
-  These command contracts inspect visible argv and declared path boundaries,
-  not external executable implementations or their complete configuration
-  languages. Recursive scope checks do not enumerate nested directory-link
-  targets. Git configuration, aliases and historic tree contents are not
-  interpreted as new filesystem operations. Make recipe/environment semantics
-  and dynamically constructed Make expressions are not executed or generally
-  modeled; only the named literal export assignments have a runner contract.
-  Nonalphabetic option-cluster dialects and indirect forms outside a command's
-  declared subset retain this convenience limit. The source and qualification
-  gates validate the result independently of how a command produced it.
 - An edit of a file with a marked section is an edit of the projection when
   it changes the section or its markers.
 - A Codex patch checks every source and move destination. For an update of
   a marked projection it reconstructs the file without writing it and
   compares the generated section. A patch whose operations or required
-  context cannot be inspected is denied. A Codex shell call uses its
-  `workdir` when supplied, otherwise the session working directory.
+  context cannot be inspected is denied.
 - A directory above the guarded trees and projections stays open to reads
-  and ignore-aware searches. Recursive grep and Git grep inspect ancestor
-  search scopes separately and refuse protected descendants. Directory
-  mutations (`rm -r`/`-R`/`-d`, `mv`, and `cp -R`/`-a`) check protected edit
-  scopes across all guarded trees and projections, allow operations outside
-  protected scopes (including paths outside the repository), and inspect
-  overwritten targets when recursive `cp` merges into an existing repository
-  directory.
+  and ignore-aware searches. The source and qualification gates validate the
+  repository state independently of how a command produced it.
 - `.ignore` excludes the root trees `kb/` and `l0/` and guarded projections
   from ripgrep, so a repository-wide `Grep` does not return their contents.
 - The Memgraph MCP server and Memgraph Lab stay open for exploring the main

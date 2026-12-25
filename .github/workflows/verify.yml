@@ -29,29 +29,27 @@ jobs:
     timeout-minutes: 5
     outputs:
       firmware: ${{ steps.filter.outputs.firmware }}
+      graph: ${{ steps.filter.outputs.graph }}
+      pin_tracer: ${{ steps.filter.outputs.pin_tracer }}
+      has_offline: ${{ steps.filter.outputs.has_offline }}
+      offline_matrix: ${{ steps.filter.outputs.offline_matrix }}
     steps:
       - uses: actions/checkout@v7
-        if: github.event_name == 'pull_request'
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
           persist-credentials: false
       - id: filter
-        name: Check whether firmware paths changed
+        name: Classify changed paths
         env:
           EVENT_NAME: ${{ github.event_name }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          if [ "$EVENT_NAME" != "pull_request" ]; then
-            echo "firmware=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          changed=$(git diff --name-only "$BASE_SHA...$HEAD_SHA")
-          if grep -Eq '^(patches/|tools/sh-elf-run/|rom-images/|\.github/actions/gate-image/|tools/hitachi_flasher/(eep_kernel/|eep_kernel_payload\.py$|crypto\.py$)|tools/logs/(can_telemetry|live_tuning_protocol)|tools/mapkit/(vq37_native_fuel_cut|native_targets|rom)\.py$|defs/registries/vq37-native-fuel-cut\.toml$|tools/(rom_homology|_rom_homology_audit)\.py$|Makefile$|\.github/workflows/verify\.yml$)' <<< "$changed"; then
-            echo "firmware=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "firmware=false" >> "$GITHUB_OUTPUT"
-          fi
+          python3 tools/ci/route_verify.py \
+            --event "$EVENT_NAME" \
+            --base "$BASE_SHA" \
+            --head "$HEAD_SHA" \
+            --github-output "$GITHUB_OUTPUT"
 
   static-analysis:
     name: Static analysis
@@ -70,6 +68,26 @@ jobs:
       - name: make static-check
         run: make static-check
 
+  source-checks:
+    name: Source checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.12.19"
+          enable-cache: true
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Install the locked environment
+        run: uv sync --frozen
+      - name: make source-check
+        run: make source-check
+
   firmware:
     name: Firmware gate
     needs: changes
@@ -83,6 +101,11 @@ jobs:
       - uses: ./.github/actions/gate-image
         with:
           image: ${{ env.GATE_IMAGE }}
+      - name: Verify payload locks
+        env:
+          VQ_SH_ELF_IMAGE: ${{ env.GATE_IMAGE }}
+          VQ_SH_ELF_SKIP_BUILD: "1"
+        run: tools/sh-elf-run/generate-targets.sh --all --check
       - name: make verify-firmware
         env:
           VQ_SH_ELF_IMAGE: ${{ env.GATE_IMAGE }}
@@ -97,9 +120,11 @@ jobs:
           if-no-files-found: ignore
 
   checks:
-    name: Source checks and graph tests
+    name: Graph checks and tests
+    needs: changes
+    if: needs.changes.outputs.graph == 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 35
     steps:
       # kb check reads the research sources of the chains from earlier commits.
       - uses: actions/checkout@v7
@@ -110,12 +135,6 @@ jobs:
         with:
           version: "0.12.19"
           enable-cache: true
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-      - uses: ./.github/actions/gate-image
-        with:
-          image: ${{ env.GATE_IMAGE }}
       - name: Install the locked environment
         run: uv sync --frozen
       - id: match-cache
@@ -154,14 +173,11 @@ jobs:
       - id: sync
         name: kb sync
         run: uv run kb sync
-      # Every check runs on a synced graph, so one run reports every failure.
+      # Every graph check runs on a synced graph, so one run reports every failure.
       - id: check
-        name: make check
+        name: make graph-check
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
-        env:
-          VQ_SH_ELF_IMAGE: ${{ env.GATE_IMAGE }}
-          VQ_SH_ELF_SKIP_BUILD: "1"
-        run: make check
+        run: make graph-check
       - name: Graph-backed tests
         if: ${{ !cancelled() && steps.sync.outcome == 'success' }}
         env:
@@ -219,32 +235,14 @@ jobs:
 
   tests-offline:
     name: Offline tests (${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.has_offline == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - shard: kb-core
-            paths: tools/kb/tests --ignore=tools/kb/tests/test_write.py --ignore=tools/kb/tests/test_write_ops.py --ignore=tools/kb/tests/test_write_probe.py --ignore=tools/kb/tests/test_architecture_write.py
-            workers: "auto"
-            run_js: false
-            need_match_cache: true
-          - shard: kb-write
-            paths: tools/kb/tests/test_write.py tools/kb/tests/test_write_ops.py tools/kb/tests/test_write_probe.py tools/kb/tests/test_architecture_write.py
-            workers: "2"
-            run_js: false
-            need_match_cache: true
-          - shard: patches
-            paths: patches/tests
-            workers: "auto"
-            run_js: false
-            need_match_cache: false
-          - shard: tools
-            paths: tools/tests tools/mapkit/tests tools/maps/tests tools/memgraph/tests tools/diagnostics/tests tools/logs/tests tools/hitachi_flasher/tests tools/romviz/tests
-            workers: "auto"
-            run_js: true
-            need_match_cache: false
+        include: ${{ fromJSON(needs.changes.outputs.offline_matrix) }}
     steps:
       # Tests that inspect git history need full history.
       - uses: actions/checkout@v7
@@ -255,10 +253,6 @@ jobs:
         with:
           version: "0.12.19"
           enable-cache: true
-      - uses: actions/setup-node@v7
-        if: matrix.run_js
-        with:
-          node-version: "24"
       - name: Install the locked environment
         run: uv sync --frozen
       - name: Restore KB match index
@@ -270,8 +264,31 @@ jobs:
           restore-keys: kb-match-v2-
       - name: Offline Python tests
         env:
+          EVENT_NAME: ${{ github.event_name }}
+          SHARD_WORKERS: ${{ matrix.workers }}
+          SHARD_PATHS: ${{ matrix.paths }}
           PYTEST_ADDOPTS: -rs --durations=15 --durations-min=2.0
-        run: uv run pytest -q -n ${{ matrix.workers }} --dist loadgroup -m "not graph and not hardware_record" ${{ matrix.paths }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            expr="not graph and not slow and not hardware_record"
+          else
+            expr="not graph and not hardware_record"
+          fi
+          # shellcheck disable=SC2086
+          uv run pytest -q -n "$SHARD_WORKERS" --dist loadgroup -m "$expr" $SHARD_PATHS
+
+  pin-tracer:
+    name: Pin-tracer JS tests
+    needs: changes
+    if: needs.changes.outputs.pin_tracer == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
       - name: make test-js
-        if: matrix.run_js
         run: make test-js

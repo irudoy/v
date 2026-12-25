@@ -319,7 +319,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("input", type=Path, help="checksum-valid complete Rolling Launch ROM")
     parser.add_argument("--output", type=Path, help="output path beside INPUT")
     parser.add_argument("--enabled", action="store_true")
-    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--can-id", type=lambda value: int(value, 0), default=can_telemetry.MAX_BASE_CAN_ID
+    )
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument(
         "--verify-only",

@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from tools.logs import peak_trc_audit  # noqa: E402
+from tools.logs import can_telemetry_schema, peak_trc_audit  # noqa: E402
 from tools.logs.telemetry_model import DashboardModel, FrameRecord  # noqa: E402
 from tools.mapkit import rom as romkit  # noqa: E402
 
@@ -190,7 +190,7 @@ def audit_trace(
     source: Path,
     *,
     rom: str = "JK08A",
-    can_id: int = 0x6F0,
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     tick_divisor: int = 1,
 ) -> TraceLoadAudit:
     source = Path(source)
@@ -256,7 +256,9 @@ def _format_errors(label: str, summary: ErrorSummary) -> str:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="+", type=Path)
-    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--can-id", type=lambda value: int(value, 0), default=can_telemetry_schema.MAX_BASE_CAN_ID
+    )
     parser.add_argument("--tick-divisor", type=int, default=1)
     args = parser.parse_args(argv)
     if not 1 <= args.can_id <= 0x7FF:

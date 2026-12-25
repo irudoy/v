@@ -54,6 +54,7 @@ addopts = ["--import-mode=importlib", "-p", "tools.pytest_timeout_guard"]
 pythonpath = ["."]
 fast_test_timeout = 120
 fast_test_budget = 60
+graph_test_timeout = 300
 markers = [
     "slow: integration checks included by full test entry points",
     "graph: tests that require a running synced Memgraph instance",
@@ -207,13 +208,7 @@ known_first_party = [
     "tools",
     # Standalone script sibling modules imported via sys.path in tools/kb/hook.py,
     # tools/sh-elf-run/, tools/memgraph/, tools/mapkit/, and top-level tools/.
-    "_hook_bash",
-    "_hook_commands",
-    "_hook_diagnostics",
-    "_hook_lang",
     "_hook_patch",
-    "_hook_search",
-    "_hook_shell",
     "_generate_runtime_targets_locks",
     "_verify_can_telemetry_coverage",
     "_verify_live_tuning_1me3b_asm",

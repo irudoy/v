@@ -209,226 +209,31 @@ importing KB. `AGENTS.md#kb` and `.ignore` are projected directly by `kb project
 (`kb.project:agents` and `kb.project:ignore`). Each generated section has one
 generator and one consistency check.
 
-The access guard directs protected data and projection operations to KB.
-A refusal names the supported command. Diagnose the prescribed path; a failed
-operation does not authorize a guard override or another writer.
+The access guard (`tools/kb/hook.py`, SPEC section 15) directs protected data
+and projection operations to KB. It is a convenience boundary registered for
+file, search, and patch tools in `.claude/settings.json`, `.codex/hooks.json`,
+and `.agents/hooks.json`; the source and qualification gates validate the
+repository state independently of how a file was produced.
 
-Shell checks distinguish file operands from literal draft, here-document and
-message text. Redirections and active command substitutions are checked before
-trusted commands run. Absolute patterns retain their root, symbolic links use
-their targets, and subshell directory changes stay in their scope. Git review
-commands remain available; blob reads, message-file reads and worktree writes
-still receive the corresponding file checks.
-`xargs` accepts direct native KB, repository-runner and literal-formatting
-commands, with an optional `--` and no other xargs options. Filesystem and Git
-commands, unknown commands, wrappers, interpreters, file lists and replacement
-modes are refused because their runtime operand roles are not bounded. Make is
-also refused: stdin can supply a makefile option. This subset follows
-the installed `man 1 xargs`; the no-command form invokes `echo`.
-Python program arguments receive conservative file checks for each literal
-word, including dash-prefixed words, and its path-like parts.
-Filesystem profiles resolve known variables whose values remain one literal
-argument; unresolved or splitting expansions are refused. The generic path
-checker permits an unresolved operand with an absolute prefix outside the
-repository and its ancestors.
-Bounded literal `for` lists check each possible value, including nested lists;
-unknown iteration values retain conservative operand checks. Other `for` lists
-contain data; a pattern in them receives read checks. Reserved words such as
-`do` and `then` and wrappers such as `timeout` and `env` leave the decision to
-the command they precede.
-For `gh issue` and `gh pr` create, view, comment, close, reopen and edit
-operations, issue numbers, URLs, branches and text options contain data;
-`--body-file` (`-F`), `--template` (`-T`) and `--recover` remain read
-operands.
-For `gh api`, the endpoint and field values contain data; `--input` and `-F`
-values that start with `@` remain read operands, and an unresolved `-F` value
-receives the operand check.
+The hook uses only the Python standard library, reads its guarded paths from
+`[guard]` in `tools/kb/config.toml` and from `tools/kb/projections.toml`, and
+requires Python 3.11+ with `tomllib` (an unsuitable fallback interpreter
+returns a deliberate denial):
 
-Process diagnostics have explicit argument contracts. Quoted patterns and
-formats are data, even when they name a KB tree; they do not read that tree.
-
-| Diagnostic | Data arguments | Protected file operands |
-|---|---|---|
-| `pgrep`, `pkill` | Process patterns, IDs, users, groups, signals and delimiters; `pkill -e` / `--echo`, `pgrep -r` / `--runstates` | `-F` / `--pidfile`, including attached and clustered short options; `--pid`; `-t` / `--terminal` device paths |
-| `ps` | Process selectors, output fields and headers, sorting and display options; BSD `aux` / `ax` forms | `-n`, `-N`, `--namelist`; `-t` / `--tty` device paths |
-| `lsof` | `-c` command patterns, `-d` descriptors, `-p` / `-u` selectors, bounded field, socket and numeric display forms | Positional paths, `+d` / `+D` directories, `-A` / `-k` / `-m` / `+m` source files, `-e` / `+e` paths and `-D` cache paths |
-| `docker ps`, `docker container ls` / `ps` | Filters, output templates and display options | Explicit global configuration and TLS file paths, before or after the subcommand |
-| `docker stats`, `docker container stats` | Container names, output templates and display options | The same global configuration and TLS file paths |
-| `kb instance status` | Native KB command arguments | The existing trusted KB command contract applies |
-
-Diagnostic exceptions require literal arguments without active parameter,
-command, brace or pathname expansion. Quote a regular expression or template
-that contains shell metacharacters. Unknown options and unsupported forms of
-these diagnostics receive a refusal instead of a data exception. Other Docker
-subcommands and cross-dialect `ps -C` / `-M` forms have no diagnostic exception.
-Inline scripts retain their conservative checks; `xargs` uses the direct-command
-subset above. Shell
-redirections, active substitutions, executable paths and symbolic links retain
-their file checks. The hook classifies knowledge-file access; a permitted
-`pkill` operand does not authorize sending a signal.
-
-The closed subset uses these dialect baselines:
-
-- procps-ng [3.3.17](https://gitlab.com/procps-ng/procps/-/tree/v3.3.17)
-  and [4.0.4](https://gitlab.com/procps-ng/procps/-/tree/v4.0.4) option tables,
-  and the [upstream manuals](https://gitlab.com/procps-ng/procps/-/tree/master/man);
-- the BSD-derived `pgrep`, `pkill` and `ps` manuals shipped with macOS 27.2
-  and Apple's [process-tool sources](https://github.com/apple-oss-distributions/adv_cmds);
-- the local lsof 4.91 manual and the upstream
-  [lsof 4.99.0 manual](https://lsof.readthedocs.io/en/stable/manpage/);
-- Docker CLI 29.9.2 `ps` / `stats` help and the
-  [Docker CLI reference](https://docs.docker.com/reference/cli/docker/).
-
-When extending a process grammar, inventory file options across the dialect
-baselines and check every accepted long data or flag name against them.
-`getopt_long` accepts unique prefixes: a name that is an exact data option in
-one version can abbreviate a file option in another. Such names retain file
-checks or stay unsupported. In procps-ng 3.3.17 and 4.0.4, `--pid` abbreviates
-`--pidfile`; the guard checks it as a file operand on every version. Numeric
-values such as `--pid 42` pass unless the possible file resolves to a protected
-path; dynamic arguments remain refused.
-Numeric file names retain path and symbolic-link checks; a numeric PID or
-count is data only in a command position whose grammar identifies it as data.
-Terminal selectors retain device-path checks for each comma-separated item,
-including absolute paths and `/dev` lookup paths with parent traversal.
-The regression invariant covers the accepted names and every long-file-option
-prefix, in separate-value and `=` forms.
-
-Filesystem commands use the closed subsets in `filesystem_profiles()` of
-`hook.py`; `find_paths()` separates starting paths from metadata predicates.
-Other options precede filenames. A terminator preserves later filenames,
-including a leading dash or an equals sign. Unknown options and abbreviations
-receive a refusal. A terminator or option after the first filename is refused
-outside the `find` predicate grammar because option permutation differs
-between utilities.
-
-Each contract uses the installed macOS 27.2 documentation below. The pager
-manuals describe less 668; `xxd -v` identifies the 2025-08-24 implementation.
-The accepted forms are a conservative subset of these manuals.
-
-| Command | File and data boundaries | Local source |
-|---|---|---|
-| `cat` | Input files; documented display flags; `-` reads stdin | `man 1 cat` |
-| `head` | Input files; explicit byte/line counts, their documented long names and initial `-number` | `man 1 head` |
-| `tail` | Input files; block/byte/line counts, initial `-number` and display/follow flags | `man 1 tail` |
-| `cut` | Input files; literal byte, character, field and delimiter values | `man 1 cut` |
-| `sort` | Input files; key, buffer and separator data; output and temporary paths receive edit checks | `man 1 sort` |
-| `wc` | Input files and count flags | `man 1 wc` |
-| `ls` | Input paths and display flags; default cwd is checked; recursive and nested-link traversal flags are absent | `man 1 ls` |
-| `find` | Starting paths receive read checks; `-name`, `-iname`, `-path`, `-type`, `-maxdepth`, `-mindepth` and `-print` form a metadata-only subset; use `./` before a starting name beginning with `-` | `man 1 find` |
-| `less` | Input files and display flags; startup commands, logging, key and tag files are refused | `man 1 less`, `less -V` |
-| `more` | Input filenames without options or startup commands | `man 1 more` |
-| `od` | Input files; address, skip, length and representation data | `man 1 od` |
-| `xxd` | First file is input, second is output; output receives edit checks; canonical short options and values are separate words | `man 1 xxd`, `xxd -v` |
-| `strings` | Input files, representation data and documented initial `-number`; response files and archive-member syntax are refused | `man 1 strings` |
-| `cmp` | Input files receive read checks; byte limits and offsets are option data; positional offsets conservatively retain path checks | `man 1 cmp` |
-| `diff` | Individual input files and `-X` / `--exclude-from` pattern files receive read checks; labels and comparison/output-format settings are data; directory comparisons, recursion and pagers are refused | `man 1 diff` |
-| `cp` | Sources and destinations receive edit checks; destination directories also check every constructed filename; `-R` and `-a` accept literal directory sources outside protected edit scopes and check overwritten entries inside existing repository targets (`-r` and recursive `-L` are refused) | `man 1 cp` |
-| `mv` | Sources, destinations and constructed filenames receive edit checks; literal directory sources check protected edit scopes | `man 1 mv` |
-| `rm` | File operands receive edit checks; `-r`, `-R` and `-d` also check protected edit scopes for every operand and fixed glob prefix | `man 1 rm` |
-| `tee` | Output files receive edit checks | `man 1 tee` |
-| `touch` | Targets and reference files receive conservative edit checks; time adjustments remain literal data | `man 1 touch` |
-| `truncate` | Targets and reference files receive conservative edit checks; sizes remain literal data | `man 1 truncate` |
-| `install` | Sources, targets and constructed filenames receive edit checks; mode, owner and group remain literal data | `man 1 install` |
-
-The pager subset requires empty option, filter, key, history and compatibility
-environment controls (`PAGER_ENV` in `hook.py`); these controls can introduce
-files or commands outside the visible argv. `sort` checks `TMPDIR` as a
-potential output directory, including inherited values. Prefix assignments
-receive the same checks as the inherited environment.
-
-Copy, move and install sources are literal paths without glob or brace
-patterns; non-recursive `cp` and `install` refuse directory sources. Recursive
-`cp` (`-R`, `-a`), `mv`, and recursive/directory `rm` (`-r`, `-R`, `-d`) check
-that neither source nor destination lies in or above any guarded tree or
-projection (including open-read and marked-section projections); recursive `cp`
-merging into an existing repository directory also checks each overwritten
-destination within `PATH_BUDGET`, and refuses `-r` and recursive `-L` because
-BSD dereferences symlinks during traversal. Backup, metadata-log,
-external-program and indirect file-list options are absent. `@` arguments and
-pager startup commands are refused. A file operand `-` is accepted only for the
-documented `cat` and `xxd` stream forms; use `./-` for an actual filename.
-Symbolic links and constructed destinations retain the ordinary path checks and
-budgets. Explicit executable paths receive read checks before command-name
-trust, including both the `uv` executable and its invoked program.
-
-`sed`, `awk` and `gawk` use a closed editor subset from the installed
-`man 1 sed` and `man 1 awk`. A positional program closes option parsing;
-options after it or after an input filename are refused. An explicit `--`
-preserves later filenames, and the marker itself receives a path check
-because BSD sed can read it as a filename. Sed supports its local display
-flags, `-e` program text and `-f` program files; `-i` and `-I` require an empty
-backup suffix. The awk subset supports `-F`, `-v` and `-f`. Program files
-retain path checks, inline program text retains its embedded-I/O checks, and
-unsupported or dynamic option data receives a refusal.
-
-`grep`, `egrep`, `fgrep` and `rg` use the closed search subsets in
-`search_profile()`, from the installed `man 1 grep` and `rg --help`. Short
-clusters retain the value boundary of `-e` and `-f`: pattern text is data,
-pattern files receive read checks, and explicit patterns preserve every
-positional input. The grep subset requires options before positional arguments;
-rg permits option permutation. `--` ends option parsing. Grep color values are
-attached only, so a following filename is never consumed as color data.
-`--files` is a mode only before the terminator. `--ignore-file` is an rg input
-file. Unknown options, dynamic arguments, external preprocessors and explicit
-link-following options are refused. Nonempty `GREP_OPTIONS` and
-`RIPGREP_CONFIG_PATH` are refused because they can add hidden file inputs.
-Other search dialects have conservative path checks without a pattern exemption.
-
-Recursive grep (`-r`, `-R`, `--recursive`, `-d recurse` and
-`--directories=recurse`) checks its scope for protected trees and guarded
-projections. These searches do not consume `.ignore`. A scope in or above a
-protected path receives a refusal naming `uv run kb find`. Recursion inside
-an ordinary directory remains available. Scope checks use declared paths and
-fixed glob prefixes without reading the protected files. A directory containing
-any guarded projection requires a narrower scope even if its other files are
-ordinary code.
-
-`git grep` has a separate closed subset from the installed `man 1 git-grep`.
-It accepts its cached/untracked modes, display and context flags, `-e`/`-f`
-patterns and boolean operators. Pattern files receive read checks. Revisions
-precede `--`; pathspecs follow it, as in `git grep pattern HEAD -- tools/kb`.
-Without explicit pathspecs, its search scope is cwd. All Git grep scopes receive
-the same protected scope checks, including index and revision searches.
-Potential revisions before `--` cannot narrow that scope. Pathspec magic,
-submodule recursion, text conversion and external pagers are refused.
-
-Unknown commands, including Make, receive conservative read and edit checks for
-every word, including words beginning with `-`, plus their path-like parts.
-Every possible short-cluster value tail and each file reference after `@` also
-receive checks, within the decision's expansion budget. They have no
-data-option exemptions: BSD utilities can interpret dash-prefixed words as
-input or output files after their option boundary.
-
-Make options and alternate makefiles are refused. At the repository root,
-`make rom-correspondence` and `make census-homology` give the literal argv
-assignments `CORRESPONDENCE_SOURCE_EXPORT` and `CORRESPONDENCE_TARGET_EXPORT`
-the input-directory role of their trusted runners, including L0 exports.
-Only these two targets and export variables receive that role. Other targets,
-working directories, outputs, additional arguments and recipe overrides retain
-the conservative checks. Export values must be literal directory paths without
-Make expressions, shell syntax, whitespace or dynamic expansions. A value
-starting with `-` is refused. Use `./` before a dash-prefixed directory name.
-The documented Make entry points keep their runner input access without
-admitting `-f` or recipe injection.
-
-The guard does not interpret external executable implementations, nested
-directory links, repository Git configuration or the full Make language. These
-limits and same-command filesystem changes are part of the convenience boundary
-in SPEC section 15; explicit native KB operations and source gates remain the
-knowledge authority.
-
-An option extension requires local documentation of its argument role, a
-review of dialect ambiguity and long-option prefixes, and regressions through
-the complete Guard decision for allowed and refused forms. Fixtures inspect
-synthetic guarded paths without executing filesystem commands or reading
-guarded content.
-
-Inline Python inspection supports literal file paths, simple path bindings and
-captured-response metadata transformations. It conservatively refuses unknown
-operations involving protected references. It does not execute the program or
-provide general Python analysis. The hook requires Python 3.11 with `tomllib`;
-an unsuitable fallback interpreter returns a deliberate denial.
+- Direct read and search tools (`Read`, `Grep`, `Glob`, `read_file`,
+  `grep_search`, `find_by_name`, `list_dir`, and Antigravity view tools) are
+  denied under `kb/`, `l0/`, and guarded projections, with a reason naming the
+  matching `kb` command (`kb show`, `kb raw`, `kb at`, `kb code`, `kb find`).
+- Direct edit tools (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`, `edit_file`,
+  `write_file`, and Codex `apply_patch`) are denied under `kb/`, `l0/`, and on
+  any projection (including edits that touch a marked projection section or its
+  markers), naming the write command or generator.
+- Directories above guarded trees stay open to reads and ignore-aware searches;
+  `.ignore` excludes `kb/`, `l0/`, and guarded projections from ripgrep.
+- For maintenance, `uv run kb guard off --session <id>` records a local
+  session override (`on` re-enables, `status` inspects); without a session
+  override, `KB_GUARD=off` disables the hook. A failed operation does not
+  authorize a guard override or another writer.
 
 ## Implementation
 
@@ -454,7 +259,7 @@ split is needed only if that run exceeds three minutes.
 Graph integration tests use the isolated instance selected by `KB_TEST_BOLT`
 and clear that instance. Run them against a dedicated test graph.
 
-`make check` runs `kb bench --check` against the synchronized graph: every
+`kb bench --check` runs on demand against the synchronized graph: every
 question of `bench.toml` without `needs` must exit successfully, state its
 required content, and fit its budget. The check omits the baselines, which run
 external search tools, and lists each question that `needs` a capability

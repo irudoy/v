@@ -63,8 +63,9 @@ VQ35HR, VQ37VHR on Renesas SH7058/SH7059 SH-2E). Active target: owned
 
 ## Gates and commits
 
-- Gates (`make help` lists all targets): `make check`, `make test`,
-  `make test-changed`, `make test-full`, `make verify-firmware`, `make verify`.
+- Gates (`make help` lists all targets): `make static-check`, `make source-check`,
+  `make graph-check`, `make check`, `make test`, `make test-full`,
+  `make verify-firmware`, `make verify`.
   Changes to instruction bytes, address profiles, or runtime allocation require
   `make verify` for acceptance; full checks also run before track closure.
   Local commits record source state, not acceptance.

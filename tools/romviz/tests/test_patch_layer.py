@@ -9,7 +9,7 @@ from tools.romviz import model, patch_layer
 
 @pytest.mark.slow
 @pytest.mark.graph
-def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, architecture_cache):
+def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, knowledge):
     rom = rom_models["JK08A"]
     layer = rom["patchLayer"]
     by_node = {node["id"]: node for node in layer["nodes"]}
@@ -112,7 +112,6 @@ def test_jk08a_patch_layer_acceptance_objects_and_explicit_links(rom_models, arc
     assert "0x012718" in bank_links[0]["binding"]
 
     # Stock DFCO Entry RPM Threshold remains an independent stock node.
-    knowledge = architecture_cache["_knowledge"]
     stock_arch = knowledge.model("7mfk", "JK08A")
     assert "map:00012718" in stock_arch.nodes
     assert "map:00012718" not in by_node

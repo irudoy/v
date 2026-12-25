@@ -8,11 +8,18 @@ import json
 import math
 import re
 import statistics
+import sys
 import warnings
 from collections import defaultdict
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.logs import can_telemetry_schema  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Sequence
@@ -522,7 +529,7 @@ def _load_audit(frames: Sequence[Frame], duration_ms: float, bitrate: int) -> Lo
 def audit_trace(
     trace: Trace,
     *,
-    candidate_id: int = 0x6F0,
+    candidate_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     bitrate: int | None = None,
 ) -> TraceAudit:
     if not 0 <= candidate_id <= 0x1FFFFFFF:
@@ -624,7 +631,11 @@ def _json_data(audit: TraceAudit) -> dict[str, Any]:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("traces", nargs="+", type=Path)
-    parser.add_argument("--candidate-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--candidate-id",
+        type=lambda value: int(value, 0),
+        default=can_telemetry_schema.MAX_BASE_CAN_ID,
+    )
     parser.add_argument(
         "--bitrate",
         type=int,

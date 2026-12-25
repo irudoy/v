@@ -5,13 +5,11 @@ from typing import cast
 import pytest
 
 from kb import graph, reader, repo
-from tools.romviz import graph_atlas
 
 
 @pytest.mark.slow
 @pytest.mark.graph
-def test_current_snapshot_retains_every_renderable_source_call():
-    knowledge = graph_atlas.snapshot()
+def test_current_snapshot_retains_every_renderable_source_call(knowledge):
     keys = knowledge.symbol_keys
     with reader.graph_session(repo.ROOT) as session:
         meta = graph.meta(cast("graph.Graph", session))

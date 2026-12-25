@@ -452,7 +452,7 @@ KB_ANCHORS = (
 @pytest.mark.graph
 @pytest.mark.parametrize(("rom_id", "function", "function_name", "table", "table_name"), KB_ANCHORS)
 def test_ledgerless_models_carry_kb_functions_and_hidden_tables(
-    rom_id, function, function_name, table, table_name, rom_models, architecture_cache
+    rom_id, function, function_name, table, table_name, rom_models, knowledge
 ):
     rom = rom_models[rom_id]
     by_id = {item["id"]: item for item in rom["objects"]}
@@ -466,7 +466,7 @@ def test_ledgerless_models_carry_kb_functions_and_hidden_tables(
     assert hidden["binding"]["meaning"] == f"{table_name}/tbl"
     assert not any("Reviewed function annotations" in item for item in rom["warnings"])
 
-    functions, tables, axes = kb_expected(architecture_cache["_knowledge"], rom)
+    functions, tables, axes = kb_expected(knowledge, rom)
     kinds = [item["kind"] for item in rom["objects"]]
     assert rom["reviewedFunctions"] == functions
     assert kinds.count("kb-map") == tables
@@ -936,14 +936,22 @@ def test_build_bundle_files_deduplicates_shared_functions_per_layout():
 
 @pytest.mark.slow
 @pytest.mark.graph
-def test_generated_bundle_uses_lazy_script_chunks(tmp_path):
+def test_generated_bundle_uses_lazy_script_chunks(tmp_path, atlas):
+    jk08a_rom = next(rom for rom in atlas["roms"] if rom["id"] == "JK08A")
+    jk08a_atlas = {
+        **atlas,
+        "roms": [jk08a_rom],
+        "architectures": {"JK08A": atlas["architectures"]["JK08A"]},
+    }
     output = tmp_path / "rom-atlas"
-    written, atlas = build.write_atlas(["JK08A"], output)
+    html_text, files, _ = build.build_bundle_files(jk08a_atlas, asset_prefix="")
+    build._write_directory_bundle(output, "index.html", html_text, files)
+    written = output
     entry = written / "index.html"
     text = entry.read_text(encoding="utf-8")
 
     assert written == output
-    assert atlas["roms"][0]["id"] == "JK08A"
+    assert jk08a_rom["id"] == "JK08A"
     assert "__ROMVIZ_ASSET_PREFIX__" not in text
     assert "__ROMVIZ_MANIFEST_SRC__" not in text
     assert 'id="atlas-preloader"' in text
@@ -978,7 +986,7 @@ def test_generated_bundle_uses_lazy_script_chunks(tmp_path):
     assert shared_functions
     shared_ids = {item["id"] for item in shared_functions}
     assert not any(item["id"] in shared_ids for item in rom_payload["objects"])
-    assert _reconstruct_objects(rom_payload, shared_functions) == atlas["roms"][0]["objects"]
+    assert _reconstruct_objects(rom_payload, shared_functions) == jk08a_rom["objects"]
 
 
 @pytest.mark.slow

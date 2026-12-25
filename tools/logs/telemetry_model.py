@@ -68,7 +68,7 @@ from tools.logs.telemetry_model_values import _DashboardValuesMixin
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
-DEFAULT_CAN_ID = 0x6F0
+DEFAULT_CAN_ID = can_telemetry_schema.MAX_BASE_CAN_ID
 
 __all__ = [
     "ASCD_BUTTON_CODES",

@@ -464,7 +464,7 @@ def test_manifest_architecture_table_is_validated():
 
 @pytest.mark.slow
 @pytest.mark.graph
-def test_a_manifest_cannot_borrow_another_layout(tmp_path):
+def test_a_manifest_cannot_borrow_another_layout(tmp_path, architecture_cache):
     manifest = model.ROOT / "tools" / "romviz" / "roms" / "JK00A.toml"
     text = manifest.read_text(encoding="utf-8")
     broken = tmp_path / manifest.name
@@ -473,7 +473,7 @@ def test_a_manifest_cannot_borrow_another_layout(tmp_path):
         encoding="utf-8",
     )
     with pytest.raises(model.ModelError, match="belongs to 7mfk, not to jk78c"):
-        model.build_rom_model(broken)
+        model.build_rom_model(broken, architecture_cache)
 
 
 def test_an_unavailable_graph_refuses_the_atlas_without_a_legacy_fallback(monkeypatch):

@@ -18,7 +18,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches.map_switching.map_switching_layout import load_layout  # noqa: E402
-from tools.logs import can_telemetry, peak_trc_audit  # noqa: E402
+from tools.logs import can_telemetry, can_telemetry_schema, peak_trc_audit  # noqa: E402
 from tools.logs.cvtc_target_audit import (  # noqa: E402
     explicit_axis_position,
     scaled_rpm_axis_position,
@@ -573,7 +573,7 @@ def audit_trace(  # noqa: PLR0913
     rom: str = "JK08A",
     calibration_image: Path | None = None,
     profile: str = "tuning",
-    can_id: int = 0x6F0,
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     tick_divisor: int = 1,
     source_lags: tuple[int, ...] = (0, 1, 2),
 ) -> TraceIgnitionAudit:
@@ -660,7 +660,9 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         help="exact full ROM image whose active ignition slots should be replayed",
     )
-    parser.add_argument("--can-id", type=lambda value: int(value, 0), default=0x6F0)
+    parser.add_argument(
+        "--can-id", type=lambda value: int(value, 0), default=can_telemetry_schema.MAX_BASE_CAN_ID
+    )
     parser.add_argument("--tick-divisor", type=int, default=1)
     parser.add_argument(
         "--source-lags",

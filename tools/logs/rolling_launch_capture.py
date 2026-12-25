@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 from patches.launch_control import launch_control as rolling_launch
 from tools.logs import (
     can_telemetry,
+    can_telemetry_schema,
     mlg_relation_audit,
     mlg_retime,
     peak_trc_audit,
@@ -583,7 +584,7 @@ def read_trc(
     path: Path,
     *,
     profile: str = "tuning",
-    can_id: int = 0x6F0,
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     tick_divisor: int = 1,
     watch_session: WatchSession | None = None,
 ) -> Capture:
@@ -647,7 +648,7 @@ def read_capture(
     path: Path,
     *,
     profile: str = "tuning",
-    can_id: int = 0x6F0,
+    can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
     tick_divisor: int = 1,
     watch_session: WatchSession | None = None,
 ) -> Capture:

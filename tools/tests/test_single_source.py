@@ -1,4 +1,4 @@
-"""Executable constants and registry bindings use machine owners."""
+"""Registry bindings and execution image pins stay aligned with machine owners."""
 
 import subprocess
 
@@ -7,28 +7,24 @@ import pytest
 from tools import single_source
 
 
-def test_new_non_ignored_sources_are_checked_before_staging(tmp_path, monkeypatch):
+def test_new_non_ignored_registry_files_are_listed_before_staging(tmp_path, monkeypatch):
     subprocess.run(["git", "init", "-q", str(tmp_path)], check=True, capture_output=True)
-    (tmp_path / "tracked.py").write_text("VALUE = 1\n")
-    (tmp_path / ".gitignore").write_text("ignored.py\n")
-    (tmp_path / "new.py").write_text("DEFAULT_CAN_ID = 0x6F2\n")
-    (tmp_path / "ignored.py").write_text("DEFAULT_CAN_ID = 0x6F2\n")
+    manifests = tmp_path / "tools" / "romviz" / "roms"
+    manifests.mkdir(parents=True)
+    (manifests / "JK08A.toml").write_text('rom = "JK08A"\n')
+    (manifests / "UNTRACKED.toml").write_text('rom = "UNTRACKED"\n')
+    (manifests / "IGNORED.toml").write_text('rom = "IGNORED"\n')
+    (tmp_path / ".gitignore").write_text("IGNORED.toml\n")
     subprocess.run(
-        ["git", "-C", str(tmp_path), "add", "tracked.py", ".gitignore"],
+        ["git", "-C", str(tmp_path), "add", "tools/romviz/roms/JK08A.toml", ".gitignore"],
         check=True,
         capture_output=True,
     )
     monkeypatch.setattr(single_source, "ROOT", tmp_path)
-    monkeypatch.setattr(single_source, "telemetry_can_id", lambda: 0x6F0)
-    assert list(single_source._tracked(".py")) == ["new.py", "tracked.py"]
-    with pytest.raises(single_source.SourceError, match="new.py defaults"):
-        single_source.check_can_id()
-    subprocess.run(["git", "-C", str(tmp_path), "add", "new.py"], check=True, capture_output=True)
-    assert list(single_source._tracked(".py")) == ["new.py", "tracked.py"]
-    with pytest.raises(single_source.SourceError, match="new.py defaults"):
-        single_source.check_can_id()
-    (tmp_path / "new.py").write_text("DEFAULT_CAN_ID = 0x6F0\n")
-    single_source.check_can_id()
+    assert list(single_source._tracked_under("tools/romviz/roms", ".toml")) == [
+        "tools/romviz/roms/JK08A.toml",
+        "tools/romviz/roms/UNTRACKED.toml",
+    ]
 
 
 def _drift(monkeypatch, path, old, new):
@@ -76,40 +72,40 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
     "check, path, old, new",
     [
         (
-            single_source.check_graph_endpoint,
-            "tools/memgraph/docker-compose.yml",
-            '"127.0.0.1:7687:7687"',
-            '"127.0.0.1:7688:7687"',
+            single_source.check_execution_image,
+            "tools/sh-elf-run/run.sh",
+            "vq-sh-elf-run:16.3",
+            "vq-sh-elf-run:15.2",
         ),
         (
-            single_source.check_can_id,
-            "tools/logs/telemetry_model.py",
-            "DEFAULT_CAN_ID = 0x6F0",
-            "DEFAULT_CAN_ID = 0x6F2",
+            single_source.check_execution_image,
+            "tools/sh-elf-run/generate-targets.sh",
+            "vq-sh-elf-run:16.3",
+            "vq-sh-elf-run:15.2",
         ),
         (
-            single_source.check_dashboard_import_boundary,
-            "tools/logs/trc_to_mlg.py",
-            "from tools.logs.telemetry_model import DashboardModel, FrameRecord",
-            "from tools.can_dashboard.model import DashboardModel, FrameRecord",
+            single_source.check_shared_constants,
+            "tools/kb/src/kb/l0.py",
+            "~/tools/ghidra-projects",
+            "~/other/ghidra-projects",
         ),
         (
-            single_source.check_dashboard_import_boundary,
-            "tools/logs/trc_to_mlg.py",
-            "from tools.logs.telemetry_model import DashboardModel, FrameRecord",
-            "from ..can_dashboard.model import DashboardModel, FrameRecord",
+            single_source.check_shared_constants,
+            "tools/ghidra/decompile.py",
+            "~/tools/ghidra-projects",
+            "~/other/ghidra-projects",
         ),
         (
-            single_source.check_dashboard_import_boundary,
-            "tools/mapkit/definition_projections.py",
-            "from tools.logs import can_telemetry",
-            "from tools import can_dashboard",
+            single_source.check_shared_constants,
+            "tools/logs/can_telemetry_schema.py",
+            "MAX_BASE_CAN_ID = 0x6F0",
+            "MAX_BASE_CAN_ID = 0x6F2",
         ),
         (
-            single_source.check_dashboard_import_boundary,
-            "tools/mapkit/definition_projections.py",
-            "from tools.logs import can_telemetry",
-            "import can_dashboard.model",
+            single_source.check_shared_constants,
+            "tools/nulz_vq_plugin/protocols.py",
+            "VQ_DEFAULT_CAN_ID = 0x6F0",
+            "VQ_DEFAULT_CAN_ID = 0x6F2",
         ),
         (
             single_source.check_rom_registries,
@@ -155,33 +151,6 @@ def test_parked_rom_requires_no_atlas_manifest_or_family(monkeypatch):
     assert "PK01A" not in single_source.registered_labels()
     assert "PK01A" in single_source.registered_labels(include_parked=True)
     assert single_source.check_rom_registries() == len(single_source.registered_labels())
-
-
-def test_dashboard_import_boundary_resolves_package_init_relative_imports():
-    assert (
-        single_source._imports_can_dashboard(
-            "tools/logs/__init__.py", "from ..can_dashboard import model\n"
-        )
-        is not None
-    )
-    assert (
-        single_source._imports_can_dashboard("tools/__init__.py", "from . import can_dashboard\n")
-        is not None
-    )
-    assert (
-        single_source._imports_can_dashboard(
-            "tools/logs/tests/__init__.py", "from ...can_dashboard import model\n"
-        )
-        is not None
-    )
-    # Relative import inside tools/logs/tests/__init__.py with level=2 targets
-    # tools.logs.can_dashboard, not tools.can_dashboard.
-    assert (
-        single_source._imports_can_dashboard(
-            "tools/logs/tests/__init__.py", "from ..can_dashboard import model\n"
-        )
-        is None
-    )
 
 
 @pytest.mark.parametrize(

@@ -7,20 +7,21 @@ from dataclasses import dataclass
 from typing import Self
 
 from patches.can_telemetry import can_telemetry_profile
+from tools.logs import can_telemetry_schema
 
 CONFIG_MAGIC = 0x4354
 CONFIG_VERSION = 3
 CONFIG_INTEGRITY = 0x54454C33
 CONFIG_SIZE = 16
 STOCK_MAILBOX_RECORD = bytes.fromhex("05000000")
-MAX_BASE_CAN_ID = 0x6F0
-CONTROL_CAN_ID_OFFSET = 0x0F
+MAX_BASE_CAN_ID = can_telemetry_schema.MAX_BASE_CAN_ID
+CONTROL_CAN_ID_OFFSET = can_telemetry_schema.CONTROL_CAN_ID_OFFSET
 
 
 @dataclass(frozen=True)
 class Configuration:
     enabled: bool = False
-    can_id: int = 0x6F0
+    can_id: int = MAX_BASE_CAN_ID
     tick_divisor: int = 1
 
     def is_valid(self, manifest: can_telemetry_profile.Manifest | None = None) -> bool:

@@ -226,6 +226,7 @@ def native_model():
 
 
 @pytest.mark.slow
+@pytest.mark.xdist_group("kb-full")
 def test_native_selected_positive_negative_and_restored_results_match(native_model):
     symbol = next(
         symbol
