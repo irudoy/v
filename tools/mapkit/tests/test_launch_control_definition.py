@@ -76,11 +76,13 @@ class LaunchControlDefinitionTest(unittest.TestCase):
             result.pedal_requirement_address,
             f"{self.base + projection_module.ROLLING_PEDAL_REQUIREMENT_OFFSET:08x}",
         )
-        # Trim controls reference refresh_launch_control.py; timing floor uses deg BTDC.
+        # Trim controls reference build_rom.py --refresh-launch-control; timing floor: deg BTDC.
         for index in range(1, contract.SLOT_COUNT + 1):
             for field in ("stationary_trim", "rolling_trim"):
                 addr = result.address(f"map_{index}_{field}")
-                self.assertIn("refresh_launch_control.py", result.maps[addr]["note"])
+                self.assertIn(
+                    "patches/build_rom.py --refresh-launch-control", result.maps[addr]["note"]
+                )
             floor_addr = result.address(f"map_{index}_floor_command")
             self.assertEqual(result.maps[floor_addr]["units"], "deg BTDC")
             self.assertEqual(result.maps[floor_addr]["scale_expr"], "110-x")

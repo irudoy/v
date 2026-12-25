@@ -7,10 +7,10 @@ from types import SimpleNamespace
 from typing import Any, cast
 
 from kb.model import Meaning, Symbol, SymbolKey
+from romcore import rom_homology
 
 from kb import checks, graph, match, repo, sites
 from kb import compile as kb_compile
-from tools import rom_homology
 
 
 def _put_u16(buf: bytearray, addr: int, word: int):

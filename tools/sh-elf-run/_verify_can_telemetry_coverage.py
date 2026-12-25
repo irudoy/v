@@ -10,8 +10,8 @@ import verify_map_switching as base_verifier
 
 from patches.launch_control import launch_control_layout
 from patches.map_switching import map_switching_assembly, map_switching_layout
-from tools.logs import can_telemetry as host_decoder
-from tools.logs import can_telemetry_schema
+from tools.protocols import can_telemetry as host_decoder
+from tools.protocols import can_telemetry_schema
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

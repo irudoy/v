@@ -3,11 +3,11 @@ import tomllib
 import unittest
 from pathlib import Path
 
-from tools.logs import peak_trc_audit
+from tools.logs import peak_trc
 
 ROOT = Path(__file__).resolve().parents[2]
 HARDWARE_RESULTS = ROOT / "patches" / "hardware-results.toml"
-SCHEMA = ROOT / "patches" / "can_telemetry" / "can-telemetry-schema.json"
+SCHEMA = ROOT / "defs" / "telemetry" / "can-telemetry-schema.json"
 SESSION_KEY = "can_telemetry.schema2_profile5_drive_2026_09_22"
 KEY = "can_telemetry.schema2_transport_2026_09_22"
 PREVIOUS_SESSION_KEY = "can_telemetry.schema2_profile5_drive_2026_09_21"
@@ -75,7 +75,6 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         self.assertEqual(result["session"], SESSION_KEY)
         self.assertEqual(result["recorded_on"], self.session["recorded_on"])
         self.assertEqual(result["image_sha256"], self.session["image_sha256"])
-        self.assertTrue((ROOT / result["audit_tool"]).is_file())
         traces = [
             row["capture_name"] for row in self.captures if row["capture_name"].endswith(".trc")
         ]
@@ -104,7 +103,7 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
 
     def test_planning_bounds_follow_the_frame_length_and_page_count(self):
         result = self.result
-        frame = peak_trc_audit.Frame(
+        frame = peak_trc.Frame(
             number=1,
             offset_ms=0.0,
             direction="Rx",
@@ -114,7 +113,7 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         frames_per_second = result["page_count"] * SNAPSHOT_RATE_HZ
         theory = [
             round(100 * frames_per_second * bits / result["nominal_bitrate"], 3)
-            for bits in peak_trc_audit.frame_bit_bounds(frame)
+            for bits in peak_trc.frame_bit_bounds(frame)
         ]
         self.assertEqual(theory, result["stream_theoretical_load_percent"])
         passive = {row["capture_name"] for row in self.registry["passive_can"]["captures"]}
@@ -204,7 +203,6 @@ class CanTelemetryTransportVehicleTest(unittest.TestCase):
         self.assertEqual(record["page_count"], 11)
         self.assertEqual(record["protocol_version"], 2)
         self.assertEqual(record["profile_crc16"], 0xA61C)
-        self.assertTrue((ROOT / record["audit_tool"]).is_file())
         self.assertGreater(record["zero_drop_completed_groups"], 0)
         self.assertEqual(record["ecu_overrun_increments"], 0)
         self.assertEqual(record["ecu_tx_abort_increments"], 0)

@@ -6,8 +6,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from romcore import rom_homology
 
-from tools import rom_homology, rom_supersessions
+from tools import rom_supersessions
 
 ROOT = Path(__file__).resolve().parents[2]
 

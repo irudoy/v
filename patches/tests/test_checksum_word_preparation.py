@@ -4,9 +4,8 @@ import hashlib
 from unittest import mock
 
 import pytest
-
-from patches import rom_checksums as checksums
-from tools import rom_homology
+from romcore import rom_checksums as checksums
+from romcore import rom_homology
 
 
 def scalar(data, start, end, width, excluded):

@@ -7,8 +7,8 @@ import struct
 from pathlib import Path
 
 import pytest
+from romcore import rom_checksums
 
-from patches import rom_checksums
 from tools import consult_dat
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -76,7 +76,7 @@ def test_roundtrip_real_stock_rom_through_dat(
     assert dec.checksum_report.valid
     assert dec.checksum_report.registered_rom == rom_key
 
-    # Double-check directly with patches.rom_checksums
+    # Double-check directly with romcore.rom_checksums
     layout = rom_checksums.layout_for_rom(rom_key, for_build=True)
     assert rom_checksums.verify(dec.image, layout).valid
 

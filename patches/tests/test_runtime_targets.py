@@ -663,7 +663,7 @@ def test_unsupported_runtime_target_rejects_without_loading_images(monkeypatch):
 def test_rom_homology_image_cache_invalidates_on_file_mutation(tmp_path, monkeypatch):
     import hashlib
 
-    from tools import rom_homology
+    from romcore import rom_homology
 
     isolated_cache: dict[object, str] = {}
     monkeypatch.setattr(rom_homology, "_SHA256_CACHE", isolated_cache)

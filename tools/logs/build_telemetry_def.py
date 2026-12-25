@@ -1,6 +1,6 @@
 """Build ``defs/telemetry/vq-telemetry-def.json`` (``nulz.telemetry.v1``).
 
-Combines the ECU wire contract (``patches/can_telemetry/can-telemetry-schema.json``) with the
+Combines the ECU wire contract (``defs/telemetry/can-telemetry-schema.json``) with the
 declarative stock Nissan CAN, signal metadata, derived formulas, and variants
 source (``defs/telemetry/nissan-stock-can.toml``), then validates the result
 through ``nulz_telemetry.load_telemetry_def`` (including exact ``schema_crc16``).
@@ -20,7 +20,7 @@ from nulz_telemetry import TELEMETRY_DEF_SCHEMA, compute_wire_crc16, load_teleme
 
 ROOT = Path(__file__).resolve().parents[2]
 
-DEFAULT_WIRE_SCHEMA = ROOT / "patches" / "can_telemetry" / "can-telemetry-schema.json"
+DEFAULT_WIRE_SCHEMA = ROOT / "defs" / "telemetry" / "can-telemetry-schema.json"
 DEFAULT_STOCK_SOURCE = ROOT / "defs" / "telemetry" / "nissan-stock-can.toml"
 DEFAULT_OUTPUT = ROOT / "defs" / "telemetry" / "vq-telemetry-def.json"
 GENERATOR_CMD = "uv run python tools/logs/build_telemetry_def.py"

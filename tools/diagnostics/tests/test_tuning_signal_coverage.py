@@ -27,6 +27,28 @@ def test_catalog_covers_every_current_tuning_field():
     assert owners["exhaust_cvtc_actual_b1_raw"] == "exhaust_cvtc_actual"
 
 
+def test_catalog_fields_match_profile_ram_sources_and_non_tuning_partition():
+    catalog = tuning_signal_coverage.load_catalog()
+    manifest = can_telemetry_profile.load_manifest()
+    by_name = {field.name: field for field in manifest.fields}
+
+    for signal in catalog.signals:
+        for field_name in signal.current_fields:
+            field = by_name[field_name]
+            assert signal.contains_range(field.source, field.width), (
+                f"{signal.signal_id}: field {field_name!r} "
+                f"({field.source:#x}, width={field.width}) lies outside declared sources"
+            )
+
+    expected_tuning = (
+        {field.name for field in manifest.fields if field.kind == "ecu_ram"}
+        | {"knock_count_latched", "knock_channel_mask_latched"}
+        | {f"knock_margin_min_ch{channel}_raw" for channel in (1, 2, 4, 6)}
+    )
+    expected_non_tuning = {field.name for field in manifest.fields} - expected_tuning
+    assert expected_non_tuning == tuning_signal_coverage.NON_TUNING_TELEMETRY_FIELDS
+
+
 def test_catalog_separates_stream_coverage_from_external_measurement():
     catalog = tuning_signal_coverage.load_catalog()
     assert catalog.by_id["pressure_context"].coverage == "absent"

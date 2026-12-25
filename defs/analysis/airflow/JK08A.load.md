@@ -149,9 +149,9 @@ exact ROM. Its recorded result belongs to capture SHA-256
   comparisons and within one code for 34,367 samples, with maximum absolute
   error 8 codes.
 
-The current `tools/logs/load_axis_audit.py` uses the schema contract accepted
-by `tools/logs/can_telemetry.py`. That decoder does not accept the historical
-schema-1 capture, so the current tool does not replay this recorded analysis.
+The current schema-3 decoder in `tools/protocols/can_telemetry.py` does not
+accept the historical schema-1 capture, so this recorded analysis is retained as
+a historical boundary rather than a live replay target.
 
 The improved previous-snapshot alignment is consistent with the code-proven
 scheduler copy and producer order. Residual differences can include

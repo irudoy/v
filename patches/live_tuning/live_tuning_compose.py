@@ -10,8 +10,9 @@ from itertools import pairwise
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from patches import byte_diff, runtime_targets  # noqa: E402
 from patches.can_telemetry import can_telemetry, can_telemetry_compose  # noqa: E402
@@ -20,7 +21,7 @@ from patches.map_switching import map_switching_assembly as assembly_common  # n
 from patches.map_switching import map_switching_compose  # noqa: E402
 from patches.map_switching import map_switching_layout as common  # noqa: E402
 from patches.rotational_idle import rotational_idle_compose  # noqa: E402
-from tools.logs import live_tuning_protocol  # noqa: E402
+from tools.protocols import live_tuning_protocol  # noqa: E402
 
 TELEMETRY_BASE_ID_ADDRESS = 0x000D4E08
 HCAN1_MAILBOX_TABLE_START = 0x0000975A

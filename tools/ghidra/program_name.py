@@ -22,9 +22,10 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from romcore import rom
+
 from kb import ghidra_preparation as preparation
 from kb import repo
-from tools.mapkit import rom
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

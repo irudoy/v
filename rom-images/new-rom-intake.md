@@ -147,7 +147,7 @@ Three measurements select the branch. Run all three before proposing scope.
 ### Whole-image homology
 
 ```bash
-uv run python tools/rom_homology.py
+uv run python tools/romcore/src/romcore/rom_homology.py
 ```
 
 The tool rewrites `homology.csv` for all anchor-to-anchor pairs and all

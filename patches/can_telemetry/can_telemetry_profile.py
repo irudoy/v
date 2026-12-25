@@ -24,11 +24,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from patches.can_telemetry import can_telemetry_watch_catalog  # noqa: E402
-from tools.logs import can_telemetry, can_telemetry_schema  # noqa: E402
+from tools.protocols import can_telemetry, can_telemetry_schema  # noqa: E402
 
 DEFAULT_SOURCE = Path(__file__).with_name("can-telemetry-profile.toml")
 DEFAULT_TABLES = Path(__file__).with_name("can-telemetry-tables.s")
-DEFAULT_SCHEMA = Path(__file__).with_name("can-telemetry-schema.json")
+DEFAULT_SCHEMA = ROOT / "defs" / "telemetry" / "can-telemetry-schema.json"
 DEFAULT_IDENTITY = Path(__file__).with_name("can-telemetry-identity.h")
 DEFAULT_WATCH_CATALOG = can_telemetry_watch_catalog.DEFAULT_OUTPUT
 DEFAULT_SPECIFICATION = Path(__file__).with_name("can-telemetry.md")

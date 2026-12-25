@@ -85,6 +85,7 @@ NOT_COMPILER = frozenset(
         "arithmetic.py",
         "research.py",
         "reader.py",
+        "census.py",
         "family.py",
         "publication.py",
         "adapters/_native_core.py",

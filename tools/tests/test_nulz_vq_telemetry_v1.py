@@ -12,12 +12,12 @@ from typing import Any
 import pytest
 from nulz_telemetry import compute_wire_crc16, load_telemetry_def
 
-from tools.logs import build_telemetry_def, telemetry_model
+from tools.logs import build_telemetry_def
 from tools.nulz_vq_plugin import build_plugin_zip, data_pack
 from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs
 
 ROOT = Path(__file__).resolve().parents[2]
-WIRE_SCHEMA_PATH = ROOT / "patches" / "can_telemetry" / "can-telemetry-schema.json"
+WIRE_SCHEMA_PATH = ROOT / "defs" / "telemetry" / "can-telemetry-schema.json"
 TELEMETRY_DEF_PATH = ROOT / "defs" / "telemetry" / "vq-telemetry-def.json"
 
 
@@ -274,27 +274,31 @@ def test_plugin_zip_bundles_vq_telemetry_def_and_watch(tmp_path: Path) -> None:
     assert compute_wire_crc16(tdef) == 0x94E7
 
 
-def test_demo_generator_stock_and_ecu_parity_with_telemetry_model(
+def test_demo_generator_stock_and_ecu_frames_decode_derived_channels(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from dataclasses import dataclass
+
     _watch, protocols = _load_plugin_telemetry_modules(monkeypatch)
-    gen = telemetry_model.DemoGenerator()
-    dash = telemetry_model.DashboardModel()
+
+    @dataclass(frozen=True)
+    class _FrameRecord:
+        arbitration_id: int
+        data: bytes
+        timestamp: float | None = None
+        is_extended_id: bool = False
+        dlc: int | None = None
+
+    monkeypatch.setattr(sys.modules["nulz.sdk"], "FrameRecord", _FrameRecord, raising=False)
+    demo = importlib.import_module("tools.nulz_vq_plugin.demo")
+    provider = demo.VqDemoSourceProvider()
     dec = protocols.VqCanFrameDecoder()
 
-    for tick in range(1, 20):
-        t = 1.0 + tick * telemetry_model.BASE_TICK_SECONDS
-        ws_frames = (
-            telemetry_model.FrameRecord(
-                0x284, struct.pack(">HHH", 12000, 12000, 6000), timestamp=t
-            ),
-            telemetry_model.FrameRecord(0x285, struct.pack(">HH", 12240, 12240), timestamp=t),
-        )
-        for frame in (*gen.stock_context(tick, t), *ws_frames, *gen.group(tick, t)):
-            dash.process_frame(frame, now=t)
+    for tick in range(20):
+        t = 1.0 + tick * demo.VQ_DEMO_INTERVAL_SECONDS
+        for frame in provider.step(t, demo.VQ_DEMO_INTERVAL_SECONDS):
             dec.decode_frame(frame.arbitration_id, bytes(frame.data), timestamp=t)
 
-    assert dash.schema_verified is True
     assert dec.schema_verified is True
     for key in (
         "rpm",
@@ -310,7 +314,20 @@ def test_demo_generator_stock_and_ecu_parity_with_telemetry_model(
         "idc_b2_pct",
         "rear_wheel_slip_pct",
     ):
-        assert dec._latest_values[key] == pytest.approx(dash.value(key), abs=1e-3), key
+        assert key in dec._latest_values, key
+        assert dec._latest_values[key] is not None, key
+    assert dec._latest_values["total_fuel_trim_b1_pct"] == pytest.approx(
+        dec._latest_values["stft_b1"] + dec._latest_values["ltft_b1"], abs=1e-3
+    )
+    assert dec._latest_values["total_fuel_trim_b2_pct"] == pytest.approx(
+        dec._latest_values["stft_b2"] + dec._latest_values["ltft_b2"], abs=1e-3
+    )
+    assert dec._latest_values["idc_b1_pct"] == pytest.approx(
+        dec._latest_values["injection_0"] * dec._latest_values["rpm"] / 1200.0, abs=1e-3
+    )
+    assert dec._latest_values["idc_b2_pct"] == pytest.approx(
+        dec._latest_values["injection_1"] * dec._latest_values["rpm"] / 1200.0, abs=1e-3
+    )
 
 
 def _install_presets_and_events_stubs(monkeypatch: pytest.MonkeyPatch) -> None:

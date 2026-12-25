@@ -8,7 +8,7 @@ exact JK08A firmware producer. The firmware, generated source-pointer table,
 strict host decoder, dashboard, MLVLG recorder, ROM builder, and GNU SH-2E
 executable gate share the same schema identity.
 
-The generated host schema (`patches/can_telemetry/can-telemetry-schema.json`) contains only
+The generated host schema (`defs/telemetry/can-telemetry-schema.json`) contains only
 transport layout, field semantics, host presentation, and wire identity. It
 contains no ROM name, producer RAM address, physical mailbox, or patch
 location. Host tools load that file directly and do not import the JK08A
@@ -353,14 +353,14 @@ per `10.24 ms` tick. Frame `0x6F8` byte 6 (`watch_state`) echoes
 
 ### Watch catalog and sidecars
 
-`patches/can_telemetry/can-telemetry-watch-catalog.json` is auto-generated from the KB RAM
+`defs/telemetry/can-telemetry-watch-catalog.json` is auto-generated from the KB RAM
 meanings and runtime state records (`can_telemetry_profile.py`), exposing the
 full verified RAM parameter catalog and six starter presets (`rl_regulator`,
 `rl_inputs`, `knock_deep`, `throttle_detail`, `cvtc_detail`, `fuel_trim_audit`).
 Recordings with an active Dynamic Watch session store a companion `.watch.json`
-sidecar beside the TRC/MLG file so offline tools (`trc_to_mlg.py`,
-`telemetry_acceptance.py`, `rolling_launch_audit.py`, `tcm_shift_audit.py`,
-replay) decode `0x6F9` frames deterministically.
+sidecar beside the TRC/MLG file so offline tools (`tools/logs/trc_to_mlg.py`,
+`tools/logs/telemetry_acceptance.py`, and `tools/protocols/can_telemetry.py`)
+decode `0x6F9` frames deterministically.
 
 ## Free stock CAN bus signals
 
@@ -419,9 +419,9 @@ make verify-firmware
 | Artifact | Responsibility |
 | --- | --- |
 | `can-telemetry-profile.toml` | authoritative v3 wire fields and exact JK08A producer bindings |
-| `can_telemetry_profile.py` | validator and generator of the pointer table, `can-telemetry-schema.json`, `can-telemetry-watch-catalog.json`, `can-telemetry-identity.h`, and the slot table in this document |
-| `can-telemetry-schema.json` | generated ROM-neutral v3 host wire contract |
-| `can-telemetry-watch-catalog.json` | generated on-chip RAM Dynamic Watch catalog and starter presets |
+| `can_telemetry_profile.py` | validator and generator of the pointer table, `defs/telemetry/can-telemetry-schema.json`, `defs/telemetry/can-telemetry-watch-catalog.json`, `can-telemetry-identity.h`, and the slot table in this document |
+| `../../defs/telemetry/can-telemetry-schema.json` | generated ROM-neutral v3 host wire contract |
+| `../../defs/telemetry/can-telemetry-watch-catalog.json` | generated on-chip RAM Dynamic Watch catalog and starter presets |
 | `can-telemetry-identity.h` | generated protocol version, schema version, frame count, CRC-16, and harness configuration record |
 | `can-telemetry-layout.toml` | ROM, RAM, hook, configuration, reserve, and SHA-256 unit lock contract |
 | `can-telemetry-*.s` | wrappers, capture, Multi-ID bank builder, `0x6FF` control/Dynamic Watch handler, SLE1 ISR, and generated tables |
@@ -431,7 +431,7 @@ make verify-firmware
 | `can_telemetry_compose.py` | deterministic non-flashable composition |
 | `apply_can_telemetry.py` | checksum-closing application stage |
 | `../build_rom.py` | complete three-runtime image composition |
-| `../../tools/logs/can_telemetry.py` | strict v3 Multi-ID and Dynamic Watch decoder |
+| `../../tools/protocols/can_telemetry.py` | strict v3 Multi-ID and Dynamic Watch decoder |
 | `../../tools/logs/trc_to_mlg.py` | PEAK TRC to MLVLG converter (with `.watch.json` sidecar support) |
 | `../../tools/nulz_vq_plugin/` | external `nulz.vq` plugin for [`nulz`](https://github.com/nulz-org/studio) providing CAN v3 decoding, Dynamic Watch configuration, Live Tuning, and bundled VQ data packs |
 | `../../tools/sh-elf-run/verify_can_telemetry.py` | executable instruction gate |

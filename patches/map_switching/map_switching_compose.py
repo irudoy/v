@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
 from patches import byte_diff  # noqa: E402
 from patches.map_switching import map_switching_assembly as assembly_model  # noqa: E402
@@ -34,7 +35,7 @@ from patches.map_switching import map_switching_layout as layout_model  # noqa: 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-    from tools.mapkit import rom as romkit
+    from romcore import rom as romkit
 
 BlobInput = bytes | bytearray | memoryview | str | Path
 

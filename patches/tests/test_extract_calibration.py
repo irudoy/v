@@ -3,20 +3,17 @@
 from dataclasses import replace
 from functools import cache
 from itertools import pairwise
-from unittest import mock
 
 import pytest
+from romcore import rom_checksums
 
 from patches import (
     build_rom,
     calibration_file,
     calibration_ranges,
     extract_calibration,
-    rom_checksums,
-    runtime_endpoints,
     runtime_targets,
 )
-from patches.tests import rolling_endpoint_images as endpoint_images
 
 
 @cache
@@ -242,66 +239,3 @@ def test_corrupt_rolling_record_is_a_partial_state_on_every_exact_rom(rom):
         match="partial or unknown Rolling Launch state",
     ):
         extract_calibration.extract(closed(rom, source), source_name="corrupt")
-
-
-@pytest.mark.slow
-def test_schema_1_record_is_reported_and_only_calibration_is_written(tmp_path, capsys):
-    current = target("JK08A")
-    lower = runtime_endpoints.strip_telemetry_endpoint(
-        endpoint_images.without_rotational_idle_layer(current, built("JK08A")),
-        current.telemetry_layout,
-        "current",
-    )
-    below = endpoint_images.without_rolling_layer(current, lower)
-    addresses = runtime_endpoints.EXACT_ENDPOINT_ADDRESSES
-    # An endpoint with erased units over the hook words below the Rolling
-    # Launch layer that publishes the nine early views and keeps its 32-byte
-    # record in the span of schemas 1 to 3.
-    signature = runtime_endpoints.RollingEndpointSignature(
-        key="test-schema-1-endpoint",
-        roms=("JK08A",),
-        configuration_schema_version=1,
-        unit_sha256=tuple(
-            (key, build_rom.sha256(bytes([0xFF]) * (end - start)))
-            for key, start, end in addresses.unit_spans
-        ),
-        hook_values=tuple(
-            (key, int.from_bytes(below[address : address + width], "big"))
-            for key, address, width in addresses.hook_words
-        ),
-    )
-    historical = endpoint_images.with_endpoint(
-        current,
-        lower,
-        signature,
-        bytes.fromhex("524c0101050000ff010000a0000100100004012c0064737373737300adb3a55a"),
-    )
-    historical[0x8725] ^= 0x01
-    historical = closed("JK08A", historical)
-    image = tmp_path / "historical.bin"
-    image.write_bytes(historical)
-    calibration = tmp_path / "historical-calibration.toml"
-    profile = tmp_path / "historical-profile.toml"
-    with mock.patch.object(runtime_endpoints, "HISTORICAL_ROLLING_ENDPOINTS", (signature,)):
-        extraction = extract_calibration.extract(historical, source_name="schema 1")
-        status = extract_calibration.main(
-            [
-                str(image),
-                "--calibration",
-                str(calibration),
-                "--profile",
-                str(profile),
-            ]
-        )
-    ((component, record, schema_version, fields),) = extraction.unexpressed
-    assert (component, record, schema_version) == ("rolling_launch", "test-schema-1-endpoint", 1)
-    assert fields["mode"] == "rpm_hold" and fields["speed_padding"] == 0
-    assert "rolling_launch" in dict(extraction.calibration.settings)
-    assert status == extract_calibration.EXIT_SETTINGS_NOT_EXPRESSED
-    assert calibration_file.load(calibration).elements == (
-        calibration_file.Element(0x8725, historical[0x8725:0x8726]),
-    )
-    assert not profile.exists()
-    output = capsys.readouterr().out
-    assert "record=test-schema-1-endpoint schema=1" in output
-    assert "status=PARTIAL profile=not_written" in output

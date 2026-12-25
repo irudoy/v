@@ -16,8 +16,11 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
+
+from romcore import rom as romkit  # noqa: E402
 
 from patches.map_switching import map_switching_cruise_free as cruise_free_model  # noqa: E402
 from patches.map_switching import map_switching_eeprom as eeprom_model  # noqa: E402
@@ -64,7 +67,6 @@ from patches.map_switching._map_switching_layout_types import (  # noqa: E402
     compatible_protected_ranges,
 )
 from patches.map_switching._map_switching_layout_validate import validate_structure  # noqa: E402
-from tools.mapkit import rom as romkit  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping

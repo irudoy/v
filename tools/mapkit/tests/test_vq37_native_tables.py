@@ -1,9 +1,9 @@
 import hashlib
 
 import pytest
+from romcore import rom as romkit
 
 from tools.mapkit import build_rom_defs, definition_model, vq37_native_tables
-from tools.mapkit import rom as romkit
 
 TARGETS = ("JK78C", "1ND0A", "1ND3B", "JU66B", "1ME3B")
 # The registry also holds the 8MFK targets, which carry the end-of-injection

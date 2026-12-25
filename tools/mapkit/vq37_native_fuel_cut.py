@@ -11,8 +11,9 @@ from functools import cache
 from pathlib import Path
 from typing import Any
 
+from romcore import rom as romkit
+
 from tools.mapkit import native_targets
-from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_REGISTRY = ROOT / "defs" / "registries" / "vq37-native-fuel-cut.toml"

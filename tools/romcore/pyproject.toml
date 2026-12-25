@@ -1,0 +1,13 @@
+[project]
+name = "romcore"
+version = "0.1.0"
+description = "Layer 0 ROM primitives: image loading, checksums, homology, and definition pack parsing"
+requires-python = ">=3.11,<3.12"
+dependencies = []
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.deptry]
+known_first_party = ["romcore"]

@@ -28,7 +28,7 @@ from patches.live_tuning._live_tuning_specs import (
     derive_session_key,
     normalize_rom,
 )
-from tools.logs.live_tuning_protocol import (
+from tools.protocols.live_tuning_protocol import (
     CAP_AXIS_MONO_CHECK,
     CAP_DUAL_MAF,
     CAP_MSCF_PRESENT,

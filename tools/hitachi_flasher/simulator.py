@@ -21,7 +21,7 @@ import struct
 from collections import deque
 from dataclasses import dataclass, field
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     CAL_END,
     CAL_START,
     FEISTEL_KEY_OFFSET,
@@ -32,7 +32,7 @@ from tools.hitachi_flasher.crypto import (
     has_valid_tail_magic,
     verify_dual_sum16,
 )
-from tools.hitachi_flasher.isotp import (
+from .isotp import (
     DEFAULT_RX_ID,
     DEFAULT_TX_ID,
     FS_CTS,
@@ -48,8 +48,8 @@ from tools.hitachi_flasher.isotp import (
     encode_fc,
     pad_frame,
 )
-from tools.hitachi_flasher.simulator_bootloader import _HitachiBootloaderMixin
-from tools.hitachi_flasher.simulator_eep import (
+from .simulator_bootloader import _HitachiBootloaderMixin
+from .simulator_eep import (
     EepKernelSimulator,
     HitachiEepHandoffBus,
 )

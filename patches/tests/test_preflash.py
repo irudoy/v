@@ -15,8 +15,9 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 import pytest
+from romcore import rom_checksums
 
-from patches import build_rom, preflash, rom_checksums, runtime_targets
+from patches import build_rom, preflash, runtime_targets
 from patches.launch_control import launch_control as rolling_launch
 from patches.live_tuning import live_tuning
 from patches.map_switching import map_switching_cruise_free, map_switching_eeprom
@@ -348,7 +349,7 @@ def test_trim_efficiency_that_differs_from_the_image_is_refused(field):
         # The F point of a trim of 20 APC counts.
         edit = (build_rom.TRIM_TABLE_ADDRESS + 7, 0x01)
     data = edited("JK08A", trimmed_map_4(), [edit])
-    with pytest.raises(preflash.PreflashError, match="refresh_launch_control.py"):
+    with pytest.raises(preflash.PreflashError, match="--refresh-launch-control"):
         preflash.check_image(data, "JK08A")
 
 
@@ -604,6 +605,14 @@ def test_dirty_firmware_worktree_is_refused():
     status_cmd = runner.commands[0]
     assert status_cmd[:4] == ["git", "status", "--porcelain", "--untracked-files=no"]
     assert tuple(status_cmd[5:]) == preflash.FIRMWARE_PATHS
+    assert {
+        "defs/telemetry/",
+        "defs/rom-supersessions.toml",
+        "defs/registries/vq37-native-fuel-cut.toml",
+        "tools/romcore/",
+        "tools/protocols/",
+        "tools/rom_supersessions.py",
+    } <= set(preflash.FIRMWARE_PATHS)
 
 
 @pytest.fixture

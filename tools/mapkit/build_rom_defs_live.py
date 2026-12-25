@@ -8,12 +8,12 @@ from typing import Any
 from patches import runtime_targets
 from patches.live_tuning import live_tuning as live_tuning_patch
 from patches.map_switching import map_switching_layout
-from tools.logs import live_tuning_protocol
 from tools.mapkit import (
     definition_model,
     editor_ranges,
     vq37_native_tables,
 )
+from tools.protocols import live_tuning_protocol
 
 _LIVE_TUNING_PROTOCOL = "vq_ramtune_v1"
 _DUAL_MAF_BANK1_ADDR = 0x00014274

@@ -5,16 +5,54 @@ import unittest
 from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
+from tools.logs import mlg_bindings as recording
 from tools.logs import mlvlg, trc_to_mlg
-from tools.logs import telemetry_model as model
-from tools.logs import telemetry_recording as recording
+from tools.protocols import can_telemetry, can_telemetry_schema
+
+
+def _synthetic_frames(
+    tick: int,
+    schema: dict[str, Any],
+    *,
+    base_can_id: int = can_telemetry_schema.MAX_BASE_CAN_ID,
+) -> list[tuple[int, bytes]]:
+    seq8 = tick & 0xFF
+    phase = seq8 & 7
+    frames: list[tuple[int, bytes]] = [
+        (0x180, struct.pack(">H", 2400 * 8) + bytes(6)),
+        (0x280, struct.pack(">HHH", 0, 0, 6000) + bytes(2)),
+    ]
+    for idx in schema["_phase_frames"][phase]:
+        payload = bytearray(8)
+        if idx == 0:
+            payload[0] = seq8
+        for field in schema["_fields_by_frame"][idx]:
+            name = field["name"]
+            if name == "seq8":
+                continue
+            if name == "protocol_version":
+                val = int(schema["protocol_version"])
+            elif name == "schema_crc16":
+                val = int(schema["_crc16"])
+            else:
+                val = (tick + idx * 17 + field["offset"]) & ((1 << (8 * field["width"])) - 1)
+                if field["signed"] and val >= (1 << (8 * field["width"] - 1)):
+                    val = 0
+            offset = field["offset"]
+            width = field["width"]
+            payload[offset : offset + width] = int(val).to_bytes(
+                width, "big", signed=field["signed"]
+            )
+        frames.append((base_can_id + idx, bytes(payload)))
+    return frames
 
 
 def write_trace(path, ticks=range(1, 9)):
-    generator = model.DemoGenerator()
+    schema = can_telemetry.load_schema()
     lines = [
         ";$FILEVERSION=1.1",
         ";$STARTTIME=46251.0734343518",
@@ -24,16 +62,10 @@ def write_trace(path, ticks=range(1, 9)):
     number = 1
     offset_ms = 1000.0
     for index, tick in enumerate(ticks, start=1):
-        elapsed = tick * model.BASE_TICK_SECONDS
-        frames = (
-            *generator.stock_context(tick, elapsed),
-            *generator.group(tick, elapsed),
-        )
-        for frame in frames:
-            payload = " ".join(f"{value:02X}" for value in frame.data)
+        for can_id, data in _synthetic_frames(tick, schema):
+            payload = " ".join(f"{value:02X}" for value in data)
             lines.append(
-                f"{number:7d}) {offset_ms:12.4f} Rx   "
-                f"{frame.arbitration_id:04X}  {len(frame.data)}  {payload}"
+                f"{number:7d}) {offset_ms:12.4f} Rx   {can_id:04X}  {len(data)}  {payload}"
             )
             number += 1
             offset_ms += 0.1

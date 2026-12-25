@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from romcore import rom_defs_pack
 
-from tools.mapkit import build_rom_defs, rom_defs_pack
+from tools.mapkit import build_rom_defs
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"

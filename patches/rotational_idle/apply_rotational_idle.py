@@ -13,10 +13,13 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
+    if str(_path) not in sys.path:
+        sys.path.insert(0, str(_path))
 
-from patches import byte_diff, rom_checksums  # noqa: E402
+from romcore import rom_checksums  # noqa: E402
+
+from patches import byte_diff  # noqa: E402
 from patches import jk08a_checksums as canonical_checksums  # noqa: E402
 from patches.can_telemetry import can_telemetry, can_telemetry_assembly, can_telemetry_layout  # noqa: E402
 from patches.rotational_idle import (  # noqa: E402

@@ -10,10 +10,11 @@ image of its ROM and the tracked firmware sources are covered by a green CI
   settings and calibration reproduces the image byte for byte;
 - its Launch Control record enables no map while the target layout lacks the
   hold actuator, and its efficiency table matches the image's F table;
-- no tracked file under ``FIRMWARE_PATHS`` (``patches/``, ``tools/sh-elf-run/``,
-  ``rom-images/``) has uncommitted edits, and a green GitHub Actions ``Verify``
-  run covers the latest commit touching those paths (unrelated worktree edits
-  in dashboard, KB, or mapkit tools do not block qualification).
+- no tracked file under ``FIRMWARE_PATHS`` (``patches/``, ``tools/romcore/``,
+  ``tools/protocols/``, ``tools/sh-elf-run/``, ``rom-images/``) has uncommitted
+  edits, and a green GitHub Actions ``Verify`` run covers the latest commit
+  touching those paths (unrelated worktree edits in dashboard, KB, or mapkit
+  tools do not block qualification).
 
 Pass ``--image-only`` for the fast offline binary rebuild check alone, or
 ``--local-gates`` to additionally re-run the ROM patch tests and GNU SH-2E gate
@@ -33,15 +34,18 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+ROMCORE_SRC = ROOT / "tools" / "romcore" / "src"
+for _path in (str(ROMCORE_SRC), str(ROOT)):
+    if _path not in sys.path:
+        sys.path.insert(0, _path)
+
+from romcore import rom_checksums  # noqa: E402
 
 from patches import (  # noqa: E402
     apply_calibration,
     build_rom,
     byte_diff,
     extract_calibration,
-    rom_checksums,
     runtime_targets,
 )
 from patches.can_telemetry import can_telemetry  # noqa: E402
@@ -55,7 +59,17 @@ if TYPE_CHECKING:
 WORKFLOW = "Verify"
 GATE = ROOT / "tools/sh-elf-run/run.sh"
 # Tracked paths whose changes can affect built ROM bytes or firmware gates.
-FIRMWARE_PATHS = ("patches/", "tools/sh-elf-run/", "rom-images/")
+FIRMWARE_PATHS = (
+    "patches/",
+    "defs/telemetry/",
+    "defs/rom-supersessions.toml",
+    "defs/registries/vq37-native-fuel-cut.toml",
+    "tools/romcore/",
+    "tools/protocols/",
+    "tools/rom_supersessions.py",
+    "tools/sh-elf-run/",
+    "rom-images/",
+)
 # Patch tests of the builder, calibration transfer, checksums, runtime
 # targets, and CAN telemetry; `--rom` deselects the cases of other ROMs.
 TESTS = (
@@ -208,8 +222,8 @@ def require_trim_efficiency(
     if data[span.start : span.end] != expected:
         raise PreflashError(
             "Launch Control trim efficiency table differs from the F table of "
-            "the image; run uv run python patches/launch_control/refresh_launch_control.py "
-            "INPUT --output OUTPUT"
+            "the image; run uv run python patches/build_rom.py INPUT "
+            "--refresh-launch-control --output OUTPUT"
         )
 
 
@@ -227,7 +241,7 @@ def check_image(data: bytes | bytearray, rom: str) -> ImageReport:
     except extract_calibration.ExtractionError as error:
         raise PreflashError(
             f"{error}; for editor changes to Launch Control, run "
-            "uv run python patches/launch_control/refresh_launch_control.py INPUT --output OUTPUT"
+            "uv run python patches/build_rom.py INPUT --refresh-launch-control --output OUTPUT"
         ) from error
     if extraction.unexpressed:
         raise PreflashError(

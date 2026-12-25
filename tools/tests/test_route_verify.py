@@ -23,7 +23,12 @@ def _module_index() -> dict[str, str]:
         ROOT / "tools" / "mapkit",
         ROOT / "tools" / "logs",
     }
-    for base in (ROOT / "tools", ROOT / "patches", ROOT / "tools" / "kb" / "src"):
+    for base in (
+        ROOT / "tools",
+        ROOT / "patches",
+        ROOT / "tools" / "kb" / "src",
+        ROOT / "tools" / "romcore" / "src",
+    ):
         for path in base.rglob("*.py"):
             if "__pycache__" in path.parts:
                 continue
@@ -45,7 +50,7 @@ def _import_closure(roots: list[str], index: dict[str, str]) -> set[str]:
         current = queue.pop()
         tree = ast.parse((ROOT / current).read_text(encoding="utf-8"), filename=current)
         pkg = current.rsplit("/", 1)[0].replace("/", ".")
-        pkg = pkg.removeprefix("tools.kb.src.")
+        pkg = pkg.removeprefix("tools.kb.src.").removeprefix("tools.romcore.src.")
         modules: set[str] = set()
         for node in ast.walk(tree):
             if isinstance(node, ast.Import):
@@ -175,7 +180,17 @@ def test_non_python_dependencies_and_docs_routing():
         ["tools/ghidra/EmulateMapSwitchingComposition.java"]
     ).patches_tests
     assert route_verify.route_paths(["patches/hardware-results.toml"]).tools_tests
-    assert route_verify.route_paths(["tools/logs/can_telemetry_wire.py"]).graph
+    assert route_verify.route_paths(["tools/protocols/can_telemetry_wire.py"]).graph
+    for layer0_path in (
+        "tools/romcore/src/romcore/rom.py",
+        "tools/protocols/live_tuning_protocol.py",
+        "defs/telemetry/can-telemetry-schema.json",
+    ):
+        decision = route_verify.route_paths([layer0_path])
+        assert decision.firmware, layer0_path
+        assert decision.graph, layer0_path
+        assert decision.patches_tests, layer0_path
+        assert decision.tools_tests, layer0_path
 
     docs = route_verify.route_paths(["README.md", "docs/notes.md"])
     assert not docs.firmware

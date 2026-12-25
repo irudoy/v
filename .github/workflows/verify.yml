@@ -142,7 +142,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/romcore/src/romcore/*.py', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
           restore-keys: kb-match-v2-
       - id: l0-normal-cache
         name: Restore L0 normal-form cache
@@ -215,7 +215,7 @@ jobs:
         uses: actions/cache/save@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/romcore/src/romcore/*.py', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
       - name: Cache L0 normal-form cache
         if: ${{ !cancelled() && steps.check.outcome == 'success' && steps.l0-normal-cache.outputs.cache-hit != 'true' }}
         uses: actions/cache/save@v6
@@ -260,7 +260,7 @@ jobs:
         uses: actions/cache/restore@v6
         with:
           path: .kb/cache/match
-          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
+          key: kb-match-v2-${{ hashFiles('l0/**', 'defs/registries/*.interp.csv', 'tools/kb/config.toml', 'tools/romcore/src/romcore/*.py', 'tools/kb/src/kb/match.py', 'tools/kb/src/kb/_match_*.py', 'tools/kb/src/kb/derive.py', 'tools/kb/src/kb/sh2.py', 'tools/kb/src/kb/_sh2_disasm.py', 'tools/kb/src/kb/sites.py', 'tools/kb/src/kb/_sites_ledger.py', 'tools/kb/src/kb/l0.py', 'tools/kb/src/kb/_l0_*.py', 'tools/kb/src/kb/l0_store.py', 'tools/kb/src/kb/_l0_store_*.py', 'tools/kb/src/kb/repo.py', 'tools/kb/src/kb/reconciliation.py', 'tools/kb/src/kb/l0graph.py', 'tools/kb/src/kb/values.py', 'tools/kb/src/kb/bitmasks.py') }}
           restore-keys: kb-match-v2-
       - name: Offline Python tests
         env:

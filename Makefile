@@ -33,7 +33,7 @@ CORRESPONDENCE_ARGS ?=
 PROFILE_OPTION = $(if $(strip $(PROFILE)),--profile "$(PROFILE)",)
 CALIBRATION_OPTION = $(if $(strip $(CALIBRATION)),--calibration "$(CALIBRATION)",)
 
-.PHONY: help setup check static-check source-check graph-check payload-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml check-asm hooks-install
+.PHONY: help setup check static-check source-check graph-check payload-check lint format-check typecheck check-deps check-deadcode check-file-limits check-shell check-workflows check-toml check-asm check-architecture hooks-install
 .PHONY: test-python test-js test verify-firmware verify vendor-catalog
 .PHONY: test-python-fast test-full test-hardware-records
 .PHONY: romviz defs-generate runtime-targets-generate telemetry-update rom-correspondence census-homology rom-verify rom-build rom-extract rom-calibrate preflash flash-kit
@@ -49,7 +49,7 @@ help:
 		'                    payload locks, and the firmware architecture model, and rebuild' \
 		'                    the ROM atlas from them.' \
 		'  static-check      Run ruff, ruff format, ty, deptry, vulture, file limits, shellcheck,' \
-		'                    actionlint, tombi, and SH-2E assembly lint.' \
+		'                    actionlint, tombi, SH-2E assembly lint, and architecture gate.' \
 		'  source-check      Run offline source, projection, and JS syntax validators (no Memgraph or Docker).' \
 		'  graph-check       Run Memgraph-backed KB, definition, tracker, and ROM atlas checks.' \
 		'  payload-check     Verify GNU SH-2E payload locks in the Docker toolchain image.' \
@@ -63,6 +63,7 @@ help:
 		'  check-workflows   Run actionlint (with shellcheck) on GitHub Actions workflows.' \
 		'  check-toml        Run tombi lint across tracked TOML files.' \
 		'  check-asm         Run offline static SH-2E assembly lint on tracked .s/.S files.' \
+		'  check-architecture  Enforce layered package boundaries and acyclicity.' \
 		'  hooks-install     Install the local pre-commit hooks from .pre-commit-config.yaml.' \
 		'  test-python       Run the complete Python test contract.' \
 		'  test-python-fast  Run offline Python tests without the slow or graph markers.' \
@@ -129,6 +130,7 @@ typecheck:
 check-deps:
 	$(UV) run deptry .
 	$(UV) run deptry --config tools/kb/pyproject.toml tools/kb/src
+	$(UV) run deptry --config tools/romcore/pyproject.toml tools/romcore/src
 
 check-deadcode:
 	$(UV) run vulture
@@ -147,6 +149,9 @@ check-toml:
 
 check-asm:
 	$(PYTHON) tools/check_sh2e_asm.py
+
+check-architecture:
+	$(PYTHON) tools/check_architecture.py
 
 static-check:
 	$(PYTHON) tools/run_checks.py --lane static --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"

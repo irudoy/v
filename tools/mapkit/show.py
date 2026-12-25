@@ -16,16 +16,14 @@ from __future__ import annotations
 import ast
 import operator
 import sys
-from pathlib import Path
 from typing import TYPE_CHECKING, Any
+
+from romcore import rom as romkit
 
 from kb import reader
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from mapkit import rom as romkit
 
 _BIN_OPS: dict[type[ast.operator], Callable[[int | float, int | float], int | float]] = {
     ast.Add: operator.add,

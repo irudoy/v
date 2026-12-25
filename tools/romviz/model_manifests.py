@@ -13,9 +13,9 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from patches import rom_address_profiles, rom_checksums, runtime_targets
-from tools import rom_homology
-from tools.mapkit import rom_defs_pack
+from romcore import rom_checksums, rom_defs_pack, rom_homology
+
+from patches import rom_address_profiles, runtime_targets
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence

@@ -1,6 +1,7 @@
 from dataclasses import replace
 
-from tools.mapkit.rom import load
+from romcore.rom import load
+
 from tools.mapkit.throttle_limiter import (
     ThrottleLimiterCalibration,
     ThrottleLimiterInput,

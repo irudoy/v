@@ -25,7 +25,7 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | Definitions | Project reviewed facts into `defs/rom-defs/` and the map ledger | [`mapkit/README.md`](mapkit/README.md) |
 | Diagnostics | Build, validate, ingest, and query factory and community diagnostic evidence | [`diagnostics/README.md`](diagnostics/README.md) |
 | SH-2E execution | Independently assemble exact patch bytes and execute firmware behavior fixtures | [`sh-elf-run/README.md`](sh-elf-run/README.md) |
-| Logs | Audit PEAK CAN traces and convert CONSULT-style CSV recordings to MegaLogViewer MLG | [`logs/README.md`](logs/README.md) |
+| Logs | Convert PEAK CAN traces to MegaLogViewer MLG, restamp/retime MLG files, validate telemetry acceptance, and build `vq-telemetry-def.json` | [`logs/README.md`](logs/README.md) |
 | nulz VQ plugin | External `nulz.vq` platform plugin for the standalone [`nulz`](https://github.com/nulz-org/studio) workbench | [`nulz_vq_plugin/README.md`](nulz_vq_plugin/README.md) |
 | Hitachi CAN flasher | Transport-agnostic SH7058/SH7059 native CAN flashing library and ECU simulator (`10 FA`/`10 FB` read, `10 85`/`34 81-82` write & recovery) | [`hitachi_flasher/README.md`](hitachi_flasher/README.md) |
 | Pin tracer | Record reviewed ECM terminal-to-board-to-MCU continuity observations | [`pin-tracer/README.md`](pin-tracer/README.md) |
@@ -57,7 +57,9 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | `sh-elf-run/run.sh` | Repository-contained instruction execution gate |
 | `romviz/build.py` | Self-contained interactive ROM address-space atlas generator |
 | `romviz/architecture.py` | Firmware architecture gate, model export, and block, impact, path, and chain queries |
-| `rom_homology.py` | Validate declared ROM families and regenerate pairwise homology measurements |
+| `romcore/src/romcore/` | Layer 0 stdlib ROM primitives: image resolution (`rom.py`), checksum algorithms (`rom_checksums.py`), ROM family homology (`rom_homology.py`), and packed definitions I/O (`rom_defs_pack.py`) |
+| `protocols/` | Layer 0 stdlib CAN wire protocols: CRC-16 (`crc16.py`), telemetry v3 schema/wire/decoder (`can_telemetry*.py`), and Live Tuning v1 codec (`live_tuning_protocol.py`) |
+| `check_architecture.py` | AST-based package-layer dependency, cycle, and plugin isolation gate |
 | `rom_triage.py` | Triage candidate stock ROMs: identity, checksum audit, `O(N*K)` anchor homology, interpolation-kernel relocation, and DTC probing |
 | `consult_dat.py` | Parse, verify, decrypt, and convert Nissan CONSULT-III Plus `.dat` reprogramming files (Hitachi CAN ECM, Bosch MPC555 5AT TCM, and Renesas M32186 5AT/7AT TCM) into raw `.bin` images |
 | `consult_kb.py` | Build and query a local SQLite + FTS5 factory diagnostic knowledge base (`~/tools/consult-kb/c3p_v202.sqlite`) from extracted CONSULT-III Plus assets and reprogramming catalogs |

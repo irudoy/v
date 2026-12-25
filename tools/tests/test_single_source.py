@@ -97,7 +97,7 @@ def test_benchmark_needs_name_known_capabilities_in_the_source_gate(monkeypatch,
         ),
         (
             single_source.check_shared_constants,
-            "tools/logs/can_telemetry_schema.py",
+            "tools/protocols/can_telemetry_schema.py",
             "MAX_BASE_CAN_ID = 0x6F0",
             "MAX_BASE_CAN_ID = 0x6F2",
         ),

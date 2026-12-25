@@ -21,7 +21,9 @@ from functools import cache
 from itertools import chain
 from typing import TYPE_CHECKING
 
-from patches import rom_checksums, runtime_targets
+from romcore import rom_checksums
+
+from patches import runtime_targets
 from patches.can_telemetry import can_telemetry_compose
 from patches.launch_control import launch_control_compose
 from patches.live_tuning import live_tuning_compose

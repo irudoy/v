@@ -16,13 +16,29 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches.can_telemetry import can_telemetry_profile  # noqa: E402
 from tools.diagnostics import sid22_inventory  # noqa: E402
+from tools.protocols import can_telemetry_wire  # noqa: E402
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Iterable, Mapping, Sequence
 
 DEFAULT_SOURCE = ROOT / "defs" / "registries" / "JK08A.tuning-signals.toml"
+DEFAULT_TELEMETRY_SCHEMA = can_telemetry_wire.DEFAULT_SCHEMA
+NON_TUNING_TELEMETRY_FIELDS = frozenset(
+    {
+        "active_map_index",
+        "cmd_status",
+        "protocol_version",
+        "rolling_launch_abort_reason",
+        "rolling_launch_phase",
+        "schema_crc16",
+        "seq8",
+        "snapshot_overrun_count",
+        "telemetry_status",
+        "tx_abort_count",
+        "watch_state",
+    }
+)
 ALLOWED_PRIORITIES = {"core", "high", "medium", "research"}
 ALLOWED_COVERAGE = {
     "fixed",
@@ -184,9 +200,9 @@ def _parse_signal(raw: object, index: int) -> Signal:
 
 def _validate_signal_fields_membership(
     signal: Signal,
-    all_fields: dict[str, can_telemetry_profile.Field],
-    fixed: dict[str, can_telemetry_profile.Field],
-    rotating: dict[str, can_telemetry_profile.Field],
+    all_fields: Mapping[str, Mapping[str, Any]],
+    fixed: Mapping[str, Mapping[str, Any]],
+    rotating: Mapping[str, Mapping[str, Any]],
     owners: dict[str, str],
 ) -> None:
     for name in signal.current_fields:
@@ -198,30 +214,33 @@ def _validate_signal_fields_membership(
             )
         owners[name] = signal.signal_id
         field = all_fields[name]
-        if not signal.contains_range(field.source, field.width):
-            raise ValueError(f"{signal.signal_id}: field {name!r} lies outside declared sources")
+        width = int(field["width"])
+        if not any(len(span) >= width for span in signal.source_ranges):
+            raise ValueError(f"{signal.signal_id}: field {name!r} exceeds declared source widths")
         if signal.coverage in {"fixed", "latched"} and name not in fixed:
             raise ValueError(f"{signal.signal_id}: {name!r} is not fixed-rate")
         if signal.coverage == "rotating" and name not in rotating:
             raise ValueError(f"{signal.signal_id}: {name!r} is not sub-rate")
 
 
-def _validate_profile_coverage(catalog: Catalog, manifest: can_telemetry_profile.Manifest) -> None:
-    by_frame = manifest.frame_by_index
-    fixed = {field.name: field for field in manifest.fields if by_frame[field.frame].rate_div == 1}
+def _validate_schema_coverage(catalog: Catalog, schema: Mapping[str, Any]) -> None:
+    by_frame = {int(frame["frame"]): frame for frame in schema["frames"]}
+    fixed = {
+        str(field["name"]): field
+        for field in schema["fields"]
+        if int(by_frame[int(field["frame"])]["rate_div"]) == 1
+    }
     rotating = {
-        field.name: field for field in manifest.fields if by_frame[field.frame].rate_div > 1
+        str(field["name"]): field
+        for field in schema["fields"]
+        if int(by_frame[int(field["frame"])]["rate_div"]) > 1
     }
     all_fields = fixed | rotating
     owners: dict[str, str] = {}
     for signal in catalog.signals:
         _validate_signal_fields_membership(signal, all_fields, fixed, rotating, owners)
 
-    tuning_fields = (
-        {field.name for field in manifest.fields if field.kind == "ecu_ram"}
-        | {"knock_count_latched", "knock_channel_mask_latched"}
-        | {f"knock_margin_min_ch{channel}_raw" for channel in (1, 2, 4, 6)}
-    )
+    tuning_fields = set(all_fields) - NON_TUNING_TELEMETRY_FIELDS
     missing = sorted(tuning_fields - set(owners))
     if missing:
         raise ValueError(f"current tuning fields lack catalog owners: {missing}")
@@ -299,8 +318,8 @@ def load_catalog(path: Path | str = DEFAULT_SOURCE) -> Catalog:
         rotating_divisor=raw["rotating_divisor"],
         signals=signals,
     )
-    manifest = can_telemetry_profile.load_manifest()
-    _validate_profile_coverage(catalog, manifest)
+    schema = can_telemetry_wire.load_schema(DEFAULT_TELEMETRY_SCHEMA)
+    _validate_schema_coverage(catalog, schema)
     _validate_dids(catalog, sid22_inventory.read_inventory())
     return catalog
 

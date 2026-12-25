@@ -72,11 +72,17 @@ def ensure_hitachi_flasher_log_bridge() -> logging.Logger:
 def _import_hitachi_flasher() -> ModuleType:
     """Resolve the bundled ``hitachi_flasher`` package cleanly in zip, dir, or repo mode."""
     pkg = __package__
-    candidates: tuple[str, ...] = (
-        (f"{pkg}.hitachi_flasher", "hitachi_flasher", "tools.hitachi_flasher")
-        if pkg is not None and pkg
-        else ("hitachi_flasher", "tools.hitachi_flasher")
-    )
+    if pkg is not None and pkg:
+        if pkg.startswith("tools."):
+            candidates: tuple[str, ...] = (
+                f"{pkg}.hitachi_flasher",
+                "tools.hitachi_flasher",
+                "hitachi_flasher",
+            )
+        else:
+            candidates = (f"{pkg}.hitachi_flasher", "hitachi_flasher", "tools.hitachi_flasher")
+    else:
+        candidates = ("hitachi_flasher", "tools.hitachi_flasher")
     for mod_name in candidates:
         try:
             return importlib.import_module(mod_name)

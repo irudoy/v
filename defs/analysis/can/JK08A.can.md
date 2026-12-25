@@ -369,9 +369,7 @@ gates and bounds. The normal command path writes `110 - s8[0xFFFF11D4]` to
 `0xFFFF2022`. The shared throttle request uses the separate status and word-B
 path above.
 
-The road audit `tools/logs/tcm_shift_audit.py`, recorded under
-`transmission_interface.vehicle_2026_09_22` in
-`../../../patches/hardware-results.toml`, checks the exact image's TCM ingress
+The 2026-09-22 road-session audit checks the exact image's TCM ingress
 and shared-request instruction windows and replays two Map 3 captures with 49
 shift events through gears 1..5 in D and in M1..M5; the burst-to-torque
 divergence figures measure timing relationships in those captures:

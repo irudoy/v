@@ -128,13 +128,18 @@ class HardwareTest(unittest.TestCase):
             )
 
         self.assertEqual(messages(model_of(declare("immo.developer_flag"))), {})
-        found = [issue.message for issue in levels.check(model_of(declare("map_switching.marker")))]
+        found = [
+            issue.message
+            for issue in levels.check(
+                model_of(declare("map_switching.feedback_vehicle_2026_09_21"))
+            )
+        ]
         self.assertEqual(
             found,
             [
                 (
-                    "hardware evidence names map_switching.marker, whose hardware_status is None, "
-                    "not 'pass'"
+                    "hardware evidence names map_switching.feedback_vehicle_2026_09_21, "
+                    "whose hardware_status is None, not 'pass'"
                 ),
                 "the identity level silicon lacks grounding: its evidence grounds no level",
             ],

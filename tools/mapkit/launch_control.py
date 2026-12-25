@@ -5,7 +5,7 @@ per-map enable masks, and five map slots into the definition model
 (`defs/rom-defs/`) backed by
 patches/launch_control/launch-control-layout.toml.
 The efficiency table E[0..40] derived from stock F and reserved bytes stay hidden;
-refresh E after editing F with patches/launch_control/refresh_launch_control.py.
+refresh E after editing F with patches/build_rom.py --refresh-launch-control.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ class Control:
 SPEED_NOTE = (
     "The runtime reads the vehicle-speed word 0xFFFF113C (0.1 km/h units) populated from CAN 0x284."
 )
-TRIM_REFRESH_TOOL = "patches/launch_control/refresh_launch_control.py"
+TRIM_REFRESH_TOOL = "patches/build_rom.py --refresh-launch-control"
 TRIM_NOTE = (
     " The trim is latched at activation. The hidden efficiency table E[0..40] "
     "derives from stock F; after editing F, refresh it with "

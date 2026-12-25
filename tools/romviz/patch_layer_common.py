@@ -11,8 +11,9 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict
 
+from romcore import rom_defs_pack
+
 from patches import rom_address_profiles, runtime_targets
-from tools.mapkit import rom_defs_pack
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence

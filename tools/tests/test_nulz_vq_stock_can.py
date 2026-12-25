@@ -5,10 +5,22 @@ from __future__ import annotations
 import importlib
 import struct
 import sys
+import tomllib
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from tools.logs import telemetry_model
 from tools.tests.test_nulz_vq_dtc import _install_nulz_diag_stubs, _StubModule
+
+ROOT = Path(__file__).resolve().parents[2]
+STOCK_CAN_TOML = ROOT / "defs" / "telemetry" / "nissan-stock-can.toml"
+
+
+def _load_stock_enum(frame_id: str, signal_key: str) -> dict[int, str]:
+    doc = tomllib.loads(STOCK_CAN_TOML.read_text(encoding="utf-8"))
+    frame = next(row for row in doc["stock_frames"] if row["id"] == frame_id)
+    signal = next(row for row in frame["signals"] if row["key"] == signal_key)
+    return {int(code): str(label) for code, label in signal["codec"]["values"].items()}
+
 
 if TYPE_CHECKING:
     import pytest
@@ -82,21 +94,23 @@ def test_0x180_rpm_uses_raw_div_8_scale_matching_telemetry_model(
         assert "0.125" in presets.VQ_CHANNEL_DESCRIPTIONS[key]
 
 
-def test_0x239_ascd_and_0x421_selector_match_telemetry_model(
+def test_0x239_ascd_and_0x421_selector_match_stock_can_spec(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     protocols, _presets = _load_plugin_modules(monkeypatch)
+    ascd_codes = _load_stock_enum("stock_0x239_ascd_button", "ascd_button")
+    prnd_codes = _load_stock_enum("stock_0x421_selector", "gear")
 
     # 0x239 byte 3 carries the one-hot steering-switch code (JK08A.can.md).
-    for code, expected in telemetry_model.ASCD_BUTTON_CODES.items():
+    for code, expected in ascd_codes.items():
         frame = bytes((0x00, 0x00, 0x00, code, 0x00))
         assert protocols.decode_stock_nissan_frame(0x239, frame) == {"ascd_button": expected}
 
     # Short <4 byte 0x239 frames must not misread byte 0.
     assert protocols.decode_stock_nissan_frame(0x239, bytes((0x08,))) == {}
 
-    # 0x421 byte 0 matches telemetry_model.PRND_CODES including manual M1..M5.
-    for code, expected in telemetry_model.PRND_CODES.items():
+    # 0x421 byte 0 matches nissan-stock-can.toml PRND enum including manual M1..M5.
+    for code, expected in prnd_codes.items():
         assert protocols.decode_stock_nissan_frame(0x421, bytes((code, 0x00))) == {"gear": expected}
     assert protocols.decode_stock_nissan_frame(0x421, bytes((0x00,))) == {"gear": "TRANSITION"}
     assert protocols.decode_stock_nissan_frame(0x421, bytes((0xFF,))) == {"gear": "0xFF"}

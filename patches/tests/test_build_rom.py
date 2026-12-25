@@ -11,15 +11,16 @@ from typing import Any
 from unittest import mock
 
 import pytest
+from romcore import rom_checksums, rom_homology
 
-from patches import build_rom, rom_checksums, runtime_targets
+from patches import build_rom, runtime_targets
 from patches import jk08a_checksums as checksums
 from patches.can_telemetry import can_telemetry, can_telemetry_layout
 from patches.launch_control import launch_control, launch_control_layout
 from patches.live_tuning import live_tuning, live_tuning_layout
 from patches.map_switching import map_switching_layout
 from patches.rotational_idle import rotational_idle_layout
-from tools import rom_homology, rom_supersessions
+from tools import rom_supersessions
 
 ROOT = Path(__file__).resolve().parents[2]
 STOCK = ROOT / "rom-images" / "23710-JK08A" / "1JK08A-20260726-stock.bin"

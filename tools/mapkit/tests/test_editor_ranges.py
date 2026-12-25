@@ -4,10 +4,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from romcore import rom as romkit
+from romcore import rom_checksums
 
-from patches import rom_checksums
 from tools.mapkit import definition_targets, editor_ranges
-from tools.mapkit import rom as romkit
 
 ROOT = Path(__file__).resolve().parents[3]
 
@@ -167,7 +167,7 @@ def test_editor_without_runtime_uses_stock_checksum_domain():
 
 @pytest.fixture(scope="module")
 def rom_defs_pack():
-    from tools.mapkit import rom_defs_pack as _rdp
+    from romcore import rom_defs_pack as _rdp
 
     return _rdp.load_resolved_pack(ROOT / "defs/rom-defs")
 

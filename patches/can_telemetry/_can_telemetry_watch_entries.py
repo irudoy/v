@@ -9,7 +9,7 @@ from pathlib import Path
 
 from patches.launch_control import launch_control
 from patches.rotational_idle import rotational_idle
-from tools.logs import can_telemetry_schema
+from tools.protocols import can_telemetry_schema
 
 _PATCHES_ROOT = Path(__file__).resolve().parents[1]
 LAUNCH_CONTROL_LAYOUT = _PATCHES_ROOT / "launch_control" / "launch-control-layout.toml"

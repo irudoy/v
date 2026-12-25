@@ -5,6 +5,7 @@ requires-python = "==3.11.*"
 [manifest]
 members = [
     "kb",
+    "romcore",
     "vq-hr-ecu-tuning",
 ]
 
@@ -133,6 +134,7 @@ dependencies = [
     { name = "coolname" },
     { name = "neo4j" },
     { name = "rapidfuzz" },
+    { name = "romcore" },
     { name = "tomlkit" },
 ]
 
@@ -141,6 +143,7 @@ requires-dist = [
     { name = "coolname", specifier = ">=2.2,<3" },
     { name = "neo4j", specifier = ">=5.28,<7" },
     { name = "rapidfuzz", specifier = ">=3.9,<4" },
+    { name = "romcore", editable = "tools/romcore" },
     { name = "tomlkit", specifier = ">=0.13,<1" },
 ]
 
@@ -337,6 +340,11 @@ wheels = [
 ]
 
 [[package]]
+name = "romcore"
+version = "0.1.0"
+source = { editable = "tools/romcore" }
+
+[[package]]
 name = "ruff"
 version = "0.17.8"
 source = { registry = "https://pypi.org/simple" }
@@ -471,6 +479,7 @@ dependencies = [
     { name = "kb" },
     { name = "neo4j" },
     { name = "nulz-telemetry" },
+    { name = "romcore" },
 ]
 
 [package.dev-dependencies]
@@ -493,6 +502,7 @@ requires-dist = [
     { name = "kb", editable = "tools/kb" },
     { name = "neo4j", specifier = ">=5.28,<7" },
     { name = "nulz-telemetry", url = "https://github.com/nulz-org/telemetry/releases/download/v0.1.1/nulz_telemetry-0.1.1-py3-none-any.whl" },
+    { name = "romcore", editable = "tools/romcore" },
 ]
 
 [package.metadata.requires-dev]

@@ -9,8 +9,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from patches import rom_address_profiles
-from tools.logs import can_telemetry
 from tools.mapkit import build_rom_defs, definition_model, definition_projections
+from tools.protocols import can_telemetry
 
 _BIN_OPS: dict[type[ast.operator], Callable[[float, float], float]] = {
     ast.Add: operator.add,
@@ -116,7 +116,7 @@ def stream_fields():
 
 
 def load_resolved_pack():
-    from tools.mapkit import rom_defs_pack
+    from romcore import rom_defs_pack
 
     return rom_defs_pack.load_resolved_pack(ROOT / "defs" / "rom-defs")
 

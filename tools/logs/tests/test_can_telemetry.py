@@ -9,8 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from patches.can_telemetry import can_telemetry_profile
-from tools.logs import can_telemetry, can_telemetry_schema
+from tools.logs import mlg_bindings
+from tools.protocols import can_telemetry, can_telemetry_schema, can_telemetry_wire
 
 
 def build_tick_frames(
@@ -22,8 +22,9 @@ def build_tick_frames(
     health_valid: bool = True,
 ) -> list[tuple[int, bytes]]:
     """Build one v3 Multi-ID tick's exact wire frames for ``seq8``."""
-    manifest = can_telemetry_profile.load_manifest()
     schema = can_telemetry.load_schema()
+    protocol_version = int(schema["protocol_version"])
+    expected_crc16 = int(schema["_crc16"])
     phase = seq8 & 7
     due = schema["_phase_frames"][phase]
     overrides = dict(overrides or {})
@@ -39,9 +40,9 @@ def build_tick_frames(
             if name in overrides:
                 val = overrides[name]
             elif name == "protocol_version":
-                val = manifest.protocol_version
+                val = protocol_version
             elif name == "schema_crc16":
-                val = manifest.schema_crc16 ^ (1 if not health_valid else 0)
+                val = expected_crc16 ^ (1 if not health_valid else 0)
             else:
                 val = (idx * 17 + field["offset"] + 1) & ((1 << (8 * field["width"])) - 1)
                 if field["signed"] and val >= (1 << (8 * field["width"] - 1)):
@@ -287,9 +288,9 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             capture = Path(directory) / "drive.trc"
             capture.write_text("", encoding="ascii")
-            sidecar = can_telemetry.save_watch_sidecar(capture, session)
+            sidecar = can_telemetry_wire.save_watch_sidecar(capture, session)
             self.assertTrue(sidecar.is_file())
-            loaded = can_telemetry.load_watch_sidecar(capture)
+            loaded = can_telemetry_wire.load_watch_sidecar(capture)
             self.assertEqual(loaded, session)
 
     def test_watch_pack_rejects_unaligned_and_overflow(self):
@@ -321,19 +322,18 @@ class DynamicWatchAndControlTest(unittest.TestCase):
         self.assertTrue(decoded[-1]["schema_verified"])
 
     def test_total_fuel_trim_uses_v3_zero_centered_schema(self):
-        from tools.logs import telemetry_model as tm
+        import struct
 
-        model = tm.DashboardModel()
+        tracker = mlg_bindings.TelemetryStreamTracker()
         # Drive a full 8-tick cycle so schema identity (frame 8) and
         # STFT/LTFT (frames 6 & 7) decode.
         # 0x6400 = 25600 -> 25600/256 - 100 = 0.0% (nominal zero correction).
         # 0x6700 = 26368 -> +3.0%; 0x66CC = 26316 -> +2.796875%.
         # 0x6500 = 25856 -> +1.0%; 0x65B3 = 26035 -> +1.69921875%.
-        f8_ident = (3, 0x94E7, 0x20, 0, 0, 0, 0)
+        schema = tracker.decoder.schema
+        f8_ident = (schema["protocol_version"], schema["_crc16"], 0x20, 0, 0, 0, 0)
 
         def feed_cycle(stft1_raw, stft2_raw, ltft1_raw, ltft2_raw, base_tick):
-            import struct
-
             for t in range(8):
                 seq8 = (base_tick + t) & 0xFF
                 phase = seq8 & 7
@@ -349,42 +349,32 @@ class DynamicWatchAndControlTest(unittest.TestCase):
                     8: struct.pack(">BHBBBBB", *f8_ident),
                 }
                 ts = (base_tick + t) * 0.01
-                for offset in model.decoder._phase_frames[phase]:
-                    model.process_frame_raw(0x6F0 + offset, frames[offset], ts, False, ts)
+                for offset in tracker.decoder._phase_frames[phase]:
+                    tracker.process_frame(0x6F0 + offset, frames[offset], ts)
 
         feed_cycle(0x6400, 0x6400, 0x6400, 0x6400, 0)
         feed_cycle(0x6400, 0x6400, 0x6400, 0x6400, 8)
-        self.assertTrue(model.schema_verified)
-        stft_b1 = model.engineering["stft_b1"]
-        ltft_b1 = model.engineering["ltft_b1"]
+        self.assertTrue(tracker.schema_verified)
+        stft_b1 = tracker._eng("stft_b1")
+        ltft_b1 = tracker._eng("ltft_b1")
         assert isinstance(stft_b1, float)
         assert isinstance(ltft_b1, float)
         self.assertAlmostEqual(stft_b1, 0.0, places=4)
         self.assertAlmostEqual(ltft_b1, 0.0, places=4)
-        assert model.total_fuel_trim_b1_pct is not None
-        assert model.total_fuel_trim_b2_pct is not None
-        self.assertAlmostEqual(model.total_fuel_trim_b1_pct, 0.0, places=4)
-        self.assertAlmostEqual(model.total_fuel_trim_b2_pct, 0.0, places=4)
-        derived_nom = model.derived_values()
-        self.assertAlmostEqual(derived_nom["total_fuel_trim_b1_pct"], 0.0, places=4)
-        self.assertAlmostEqual(derived_nom["total_fuel_trim_b2_pct"], 0.0, places=4)
+        trim_b1 = tracker.attribute_value("total_fuel_trim_b1_pct")
+        trim_b2 = tracker.attribute_value("total_fuel_trim_b2_pct")
+        assert isinstance(trim_b1, float)
+        assert isinstance(trim_b2, float)
+        self.assertAlmostEqual(trim_b1, 0.0, places=4)
+        self.assertAlmostEqual(trim_b2, 0.0, places=4)
 
         feed_cycle(0x6700, 0x6500, 0x66CC, 0x65B3, 16)
-        assert model.total_fuel_trim_b1_pct is not None
-        assert model.total_fuel_trim_b2_pct is not None
-        self.assertAlmostEqual(
-            model.total_fuel_trim_b1_pct, 3.0 + (0x66CC / 256.0 - 100.0), places=4
-        )
-        self.assertAlmostEqual(
-            model.total_fuel_trim_b2_pct, 1.0 + (0x65B3 / 256.0 - 100.0), places=4
-        )
-        derived_pos = model.derived_values()
-        self.assertAlmostEqual(
-            derived_pos["total_fuel_trim_b1_pct"], model.total_fuel_trim_b1_pct, places=4
-        )
-        self.assertAlmostEqual(
-            derived_pos["total_fuel_trim_b2_pct"], model.total_fuel_trim_b2_pct, places=4
-        )
+        trim_b1 = tracker.attribute_value("total_fuel_trim_b1_pct")
+        trim_b2 = tracker.attribute_value("total_fuel_trim_b2_pct")
+        assert isinstance(trim_b1, float)
+        assert isinstance(trim_b2, float)
+        self.assertAlmostEqual(trim_b1, 3.0 + (0x66CC / 256.0 - 100.0), places=4)
+        self.assertAlmostEqual(trim_b2, 1.0 + (0x65B3 / 256.0 - 100.0), places=4)
 
 
 if __name__ == "__main__":

@@ -8,8 +8,9 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from romcore import rom_checksums
+
 from patches import jk08a_checksums as canonical_checksums
-from patches import rom_checksums
 from patches._runtime_endpoints_catalog import (
     CRUISE_FREE_HOOK_KEYS,
     CRUISE_FREE_UNIT_KEYS,
@@ -28,13 +29,8 @@ from patches._runtime_endpoints_catalog import (
     _byte_order,
     _erased,
     _expected_pointer_table,
-    historical_endpoints,
     read_integer,
     sha256,
-)
-from patches._runtime_endpoints_historical import (
-    _matches_historical,
-    configuration_record,
 )
 from patches.can_telemetry import can_telemetry
 from patches.launch_control import launch_control
@@ -57,17 +53,28 @@ if TYPE_CHECKING:
 ImageBytes = bytes | bytearray | memoryview
 
 
+def configuration_record(
+    source: ImageBytes,
+    layout: launch_control_layout.Layout,
+    state: str,
+) -> bytes:
+    """Return the Rolling Launch configuration record for the current endpoint."""
+    if state != "current":
+        raise EndpointError(f"unsupported Rolling Launch endpoint {state!r}")
+    span = layout.configuration
+    return bytes(source[span.start : span.end])
+
+
 def require_coherent_rolling_endpoint(  # noqa: PLR0913
     source: ImageBytes,
     layout: launch_control_layout.Layout,
     payloads: Mapping[str, bytes],
     context: str,
-    rom: str,
+    rom: str,  # noqa: ARG001
     *,
     alternate_stock_hooks: Mapping[int, int] | None = None,
 ) -> str:
-    """Accept only an absent, current, or registered historical endpoint of
-    the ROM."""
+    """Accept only an absent or current Launch Control endpoint."""
     expected_units = set(layout.assembly_unit_by_key)
     if set(payloads) != expected_units:
         raise EndpointError("internal Rolling Launch payload set differs from the layout")
@@ -130,12 +137,6 @@ def require_coherent_rolling_endpoint(  # noqa: PLR0913
             current_efficiency = False
         if current_units and current_configuration and current_efficiency:
             return "current"
-
-    for endpoint in historical_endpoints(rom):
-        if _matches_historical(
-            source, layout, endpoint, alternate_stock_hooks=alternate_stock_hooks
-        ):
-            return endpoint.key
 
     raise EndpointError(f"{context}: partial or unknown Rolling Launch state")
 
@@ -412,21 +413,16 @@ def _validate_map_hooks(  # noqa: PLR0913
     source: ImageBytes,
     map_layout: map_switching_layout.Layout,
     launch_layout: launch_control_layout.Layout | None,
-    rom: str,
     context: str,
     *,
     legacy_pre_cf: bool,
     legacy_pre_eeprom: bool,
 ) -> None:
-    # A Rolling Launch layer may own a map hook word: the current layer with
-    # its replacement, or a registered historical endpoint with its value.
+    # A Rolling Launch layer may own a map hook word with its replacement value.
     rolling_hook_values: dict[int, set[int]] = {}
     if launch_layout is not None:
         for hook in launch_layout.hooks:
             rolling_hook_values.setdefault(hook.address, set()).add(hook.replacement)
-        for endpoint in historical_endpoints(rom):
-            for hook in endpoint.hooks:
-                rolling_hook_values.setdefault(hook.address, set()).add(hook.value)
     for hook in map_layout.hooks:
         actual = read_integer(source, hook.address, hook.width, map_layout.byte_order)
         if (legacy_pre_cf and hook.key in CRUISE_FREE_HOOK_KEYS | EEPROM_HOOK_KEYS) or (
@@ -485,7 +481,6 @@ def require_complete_map_endpoint(  # noqa: PLR0913, PLR0917
         source,
         map_layout,
         launch_layout,
-        rom,
         context,
         legacy_pre_cf=legacy_pre_cf,
         legacy_pre_eeprom=legacy_pre_eeprom,

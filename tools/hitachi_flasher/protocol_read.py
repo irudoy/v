@@ -5,7 +5,7 @@ from __future__ import annotations
 import contextlib
 from typing import TYPE_CHECKING, cast
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     CAL_END,
     CAL_START,
     CODE_START,
@@ -14,12 +14,12 @@ from tools.hitachi_flasher.crypto import (
     KNOWN_ROM_SIZES,
     LOW_ROM_IMMUTABLE_END,
 )
-from tools.hitachi_flasher.isotp import (
+from .isotp import (
     TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
 )
-from tools.hitachi_flasher.protocol_types import (
+from .protocol_types import (
     CODE_FINGERPRINT_PROBE_LEN,
     EEPROM_VIRTUAL_BASE_SH7058,
     EEPROM_VIRTUAL_BASE_SH7059,
@@ -48,9 +48,9 @@ from tools.hitachi_flasher.protocol_types import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tools.hitachi_flasher.isotp import PduTransport
-    from tools.hitachi_flasher.protocol import HitachiCanFlasher
-    from tools.hitachi_flasher.protocol_types import HitachiFlasherConfig
+    from .isotp import PduTransport
+    from .protocol import HitachiCanFlasher
+    from .protocol_types import HitachiFlasherConfig
 
 
 def _is_probe_covered(addr: int, length: int, regions: list[tuple[int, int, str]]) -> bool:
@@ -351,7 +351,7 @@ class _HitachiReadMixin:
             )
 
         if want_kernel:
-            from tools.hitachi_flasher.eep_kernel_client import (  # noqa: PLC0415
+            from .eep_kernel_client import (  # noqa: PLC0415
                 RamKernelUnavailableError,
                 run_flash_kernel_read,
             )

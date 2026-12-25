@@ -19,7 +19,7 @@ Supported container formats:
 
 The bootloader below the application start address is never sent in the
 reprogramming file. Final SH7058/SH7059 ECM checksums are verified through
-patches.rom_checksums and tools.rom_triage.audit_checksums.
+romcore.rom_checksums and tools.rom_triage.audit_checksums.
 """
 
 from __future__ import annotations
@@ -37,7 +37,8 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from patches import rom_checksums  # noqa: E402
+from romcore import rom_checksums  # noqa: E402
+
 from tools import rom_triage  # noqa: E402
 from tools._consult_dat_codec import (  # noqa: E402
     _CRC16_X25_TABLE,
@@ -321,7 +322,7 @@ def verify_rom_checksums(
     rom: str | None = None,
     has_bootloader: bool = False,
 ) -> RomChecksumReport:
-    """Verify ROM checksums using patches.rom_checksums or tools.rom_triage."""
+    """Verify ROM checksums using romcore.rom_checksums or tools.rom_triage."""
     _layouts, by_rom = rom_checksums.load_registry()
     if rom is not None and rom in by_rom:
         layout = rom_checksums.layout_for_rom(rom, for_build=has_bootloader)

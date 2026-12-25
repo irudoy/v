@@ -33,7 +33,7 @@ class _SourceModel(Protocol):
 
 MODULES = (
     "tools/rom_sources.py",
-    "tools/mapkit/rom.py",
+    "tools/romcore/src/romcore/rom.py",
     "tools/memgraph/load_maps.py",
     "tools/memgraph/_load_maps_catalog.py",
     "tools/memgraph/load_code.py",

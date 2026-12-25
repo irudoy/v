@@ -15,8 +15,9 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from romcore import rom as romkit
+
 from tools.mapkit import native_targets
-from tools.mapkit import rom as romkit
 from tools.mapkit.vq37_native_tables_parser import (
     AXIS_KINDS,
     EVIDENCE_LEVELS,

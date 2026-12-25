@@ -55,7 +55,7 @@ speeds (`0x284`/`0x285`), steering angle (`0x002`), lateral G and yaw rate
 state (`0x551`). Additional diagnostic or subsystem variables (such as Rolling
 Launch regulator internals, bank 1 LTFT summands, secondary TPS, or per-channel
 knock diagnostics) are attached on demand via Dynamic Watch presets in
-`patches/can_telemetry/can-telemetry-watch-catalog.json`.
+`defs/telemetry/can-telemetry-watch-catalog.json`.
 
 ## Closed control-loop coverage
 
@@ -112,10 +112,10 @@ sums `FUN_00057B26` forms from the selected learned cell and the adjustment
 term of each bank, limited or neutralized as
 [`JK08A.fuel.md`](../fuel/JK08A.fuel.md#long-term-trim-publication-and-neutralization)
 describes. Context tag 0 carries the bank 1 summands, learned cell `FFFF2306`
-and adjustment term `FFFF5648`, and `tools/logs/ltft_publication_audit.py`
-compares each bank 1 word with them. The bank 2 summands `FFFF2308` and
-`FFFF564A` are not streamed, so a neutral bank 2 word does not distinguish a
-neutralized publication from neutral summands.
+and adjustment term `FFFF5648`, so offline captures can compare each bank 1
+word directly with them. The bank 2 summands `FFFF2308` and `FFFF564A` are not
+streamed, so a neutral bank 2 word does not distinguish a neutralized
+publication from neutral summands.
 
 The reviewed code and diagnostic layers do not establish a fuel-pressure
 source or confirm that this ECU has a pressure sensor represented in software.
@@ -181,7 +181,8 @@ via `AUTOSTART_ON` (`0301000000004786`) and `AUTOSTART_OFF` (`03000000000066A7`)
 `START` (`01000000000032F4`) and `STOP` (`0200000000005796`) override streaming
 until reset.
 
-The dashboard, strict decoder, TRC converter, and MLVLG recorder implement v3
-exclusively. The SH-2E firmware and executable gate pass completely; bounded
-vehicle validation of v3 on `23710-JK08A` is pending before porting v3 to the
-relocated non-`7mfk` targets (`planned`).
+The strict decoder (`tools/protocols/can_telemetry.py`), TRC converter, and
+`nulz.vq` telemetry plugin implement v3 exclusively. The SH-2E firmware and
+executable gate pass completely; bounded vehicle validation of v3 on
+`23710-JK08A` is pending before porting v3 to the relocated non-`7mfk` targets
+(`planned`).

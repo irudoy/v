@@ -6,19 +6,19 @@ import contextlib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from tools.hitachi_flasher.crypto import (
+from .crypto import (
     CAL_END,
     CAL_START,
     TRANSFER_BLOCK_SIZE,
     append_crc16_f0b8,
     feistel_encrypt,
 )
-from tools.hitachi_flasher.isotp import (
+from .isotp import (
     TransportDisconnectedError,
     TransportError,
     TransportTimeoutError,
 )
-from tools.hitachi_flasher.protocol_types import (
+from .protocol_types import (
     NRC_CONDITIONS_NOT_CORRECT,
     NRC_INCORRECT_LENGTH,
     NRC_SECURITY_ACCESS_DENIED,
@@ -46,8 +46,8 @@ from tools.hitachi_flasher.protocol_types import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from tools.hitachi_flasher.isotp import PduTransport
-    from tools.hitachi_flasher.protocol_types import (
+    from .isotp import PduTransport
+    from .protocol_types import (
         HitachiFlasherConfig,
         VoltageCallback,
         VoltageReader,

@@ -36,7 +36,7 @@ def test_hygiene_gate_rejects_reverse_engineering_proof_tokens(bad_text, expecte
 
 
 def test_every_json_table_parameter_and_axis_has_clean_calibrator_description():
-    from tools.mapkit import rom_defs_pack
+    from romcore import rom_defs_pack
 
     pack = rom_defs_pack.load_resolved_pack(DEFS / "rom-defs")
     roms = list(pack.values())

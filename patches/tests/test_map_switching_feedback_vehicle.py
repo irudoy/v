@@ -55,9 +55,9 @@ def _runs(flags):
 
 def _trace_feedback(path):
     """Measure the selections and pulses of a TRC from frames 0x239 and 0x551."""
-    from tools.logs import peak_trc_audit
+    from tools.logs import peak_trc
 
-    frames = peak_trc_audit.load_trace(path).frames
+    frames = peak_trc.load_trace(path).frames
     buttons = [(f.offset_ms, f.data[3]) for f in frames if f.can_id == 0x239 and len(f.data) >= 4]
     dashboard = [(f.offset_ms, f.data[5]) for f in frames if f.can_id == 0x551 and len(f.data) >= 6]
     codes = [code for _, code in buttons]
@@ -113,9 +113,9 @@ def _trace_feedback(path):
 
 def _trace_switch(path):
     """The offset, byte 2, and switch code of each frame 0x239 of a TRC."""
-    from tools.logs import peak_trc_audit
+    from tools.logs import peak_trc
 
-    frames = peak_trc_audit.load_trace(path).frames
+    frames = peak_trc.load_trace(path).frames
     return [
         (frame.offset_ms, frame.data[2], frame.data[3])
         for frame in frames

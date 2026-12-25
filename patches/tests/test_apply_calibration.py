@@ -5,13 +5,13 @@ from dataclasses import replace
 from functools import cache
 
 import pytest
+from romcore import rom_checksums
 
 from patches import (
     apply_calibration,
     build_rom,
     calibration_file,
     extract_calibration,
-    rom_checksums,
     runtime_targets,
 )
 from patches.launch_control import launch_control as rolling_launch

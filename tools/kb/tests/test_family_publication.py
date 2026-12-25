@@ -18,6 +18,7 @@ from types import SimpleNamespace
 import pytest
 from kb.adapters import interp
 from kb.repo import KbError
+from romcore import rom_homology
 
 from kb import (
     cli,
@@ -32,7 +33,7 @@ from kb import (
     write,
 )
 from kb import compile as kb_compile
-from tools import census_homology, rom_homology
+from tools import census_homology
 
 REPORT = Path("rom-images/homology.csv")
 METADATA = {
@@ -333,7 +334,7 @@ def test_post_publication_report_refusal_retains_recovery(sources, monkeypatch):
 def test_standalone_report_check_retains_its_regeneration_advice(sources, monkeypatch, capsys):
     monkeypatch.setattr(rom_homology, "build_report", lambda: "expected report\n")
     assert rom_homology.main(["--check", "--output", str(sources.root / REPORT)]) == 2
-    assert "regenerate with tools/rom_homology.py" in capsys.readouterr().err
+    assert "regenerate with tools/romcore/src/romcore/rom_homology.py" in capsys.readouterr().err
     assert not publication.pending(sources.root)
 
 
@@ -421,7 +422,7 @@ import os, signal, sys
 from pathlib import Path
 import pytest
 from kb import graph, publication
-from tools import rom_homology
+from romcore import rom_homology
 from tools.kb.tests.test_family_publication import _case, _configure, run
 root, operation, phase = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
 def killed(*args):

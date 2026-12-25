@@ -16,13 +16,14 @@ from patches.can_telemetry import can_telemetry_profile
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from patches import rom_checksums
+    from romcore import rom as romkit
+    from romcore import rom_checksums
+
     from patches.can_telemetry import can_telemetry_layout
     from patches.launch_control import launch_control_layout
     from patches.live_tuning.live_tuning_layout import Layout as LiveTuningLayout
     from patches.map_switching import map_switching_layout
     from patches.rotational_idle.rotational_idle_layout import Layout as RotationalIdleLayout
-    from tools.mapkit import rom as romkit
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")
