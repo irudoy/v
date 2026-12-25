@@ -136,7 +136,7 @@ def test_detects_retired_apply_cli_core_boundary_and_private_facade_imports(
     )
     _write(
         tmp_path,
-        "tools/sh-elf-run/verify_bad.py",
+        "tools/sh_elf_run/verify_bad.py",
         "from patches.can_telemetry import can_telemetry_layout\n",
     )
     _write(
@@ -158,6 +158,6 @@ def test_detects_retired_apply_cli_core_boundary_and_private_facade_imports(
         "patches/rotational_idle/rotational_idle_compose.py",
         "patches-core-boundary",
     ) in by_path
-    assert ("tools/sh-elf-run/verify_bad.py", "patches-public-facade") in by_path
+    assert ("tools/sh_elf_run/verify_bad.py", "patches-public-facade") in by_path
     assert ("tools/mapkit/bad_consumer.py", "patches-public-facade") in by_path
     assert all(v.path != "tools/romviz/good_consumer.py" for v in violations)

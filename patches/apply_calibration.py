@@ -21,19 +21,13 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
+from romcore import rom_checksums
 
-from romcore import rom_checksums  # noqa: E402
-
-from patches import (  # noqa: E402
+from patches import (
     build_rom,
     byte_diff,
     calibration_file,
@@ -41,15 +35,15 @@ from patches import (  # noqa: E402
     extract_calibration,
     runtime_targets,
 )
-from patches.can_telemetry import can_telemetry  # noqa: E402
-from patches.core import publish  # noqa: E402
-from patches.launch_control import launch_control  # noqa: E402
-from patches.live_tuning import live_tuning  # noqa: E402
-from patches.map_switching import (  # noqa: E402
+from patches.can_telemetry import can_telemetry
+from patches.core import publish
+from patches.launch_control import launch_control
+from patches.live_tuning import live_tuning
+from patches.map_switching import (
     map_switching_cruise_free,
     map_switching_eeprom,
 )
-from patches.rotational_idle import rotational_idle  # noqa: E402
+from patches.rotational_idle import rotational_idle
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

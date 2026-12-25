@@ -451,7 +451,7 @@ class _ArchitectureLoaderMixin:
         if unplaced:
             self._error(
                 "place each reviewed function in one block; "
-                "`uv run python tools/romviz/architecture.py suggest` ranks candidate blocks"
+                "`uv run python -m tools.romviz.architecture suggest` ranks candidate blocks"
             )
         for block in self.blocks:
             if (

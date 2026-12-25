@@ -12,23 +12,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import sys
 from dataclasses import dataclass
 from itertools import chain, pairwise
-from pathlib import Path
 from typing import TYPE_CHECKING
+
+from patches import byte_diff, map_switching
+from patches.core import layout as core_layout
+from patches.launch_control import launch_control, launch_control_assembly, launch_control_layout
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import byte_diff, map_switching  # noqa: E402
-from patches.core import layout as core_layout  # noqa: E402
-from patches.launch_control import launch_control, launch_control_assembly, launch_control_layout  # noqa: E402
 
 TRIM_TABLE_ADDRESS = 0x00011D24
 TRIM_AXIS_ADDRESS = 0x0001199E

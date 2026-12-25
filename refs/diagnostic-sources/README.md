@@ -14,8 +14,8 @@ is parsed as text; source-project code is not executed.
 `make check` compares every CSV/JSONL output through the production importers:
 
 ```bash
-uv run python tools/diagnostics/import_370z_logger.py --check
-uv run python tools/diagnostics/import_ecudocs.py --check
+uv run python -m tools.diagnostics.import_370z_logger --check
+uv run python -m tools.diagnostics.import_ecudocs --check
 ```
 
 Remove `--check` to regenerate a projection from the same retained source. An

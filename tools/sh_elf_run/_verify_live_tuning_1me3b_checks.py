@@ -8,10 +8,9 @@ import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
-import verify_map_switching as base_verifier
-from _verify_live_tuning_1me3b_asm import VerificationError
-
 from patches.core import assembly as core_assembly
+from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run._verify_live_tuning_1me3b_asm import VerificationError
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

@@ -10,9 +10,9 @@ The script does not use a local intermediate archive:
 6. publishes the set with an atomic rename within the SMB share.
 
 Invocation:
-  python3 tools/memgraph/backup.py --status
-  python3 tools/memgraph/backup.py --if-due
-  python3 tools/memgraph/backup.py --force
+  python3 -m tools.memgraph.backup --status
+  python3 -m tools.memgraph.backup --if-due
+  python3 -m tools.memgraph.backup --force
 """
 
 from __future__ import annotations

@@ -12,16 +12,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from _verify_map_switching_consumers import (
+from patches.core import assembly as core_assembly
+from tools.sh_elf_run._verify_map_switching_consumers import (
     RETURN_STUB,
     STARTUP_TRAMPOLINE,
     THROTTLE_CLUSTER_BOUNDARY,
     THROTTLE_CLUSTER_WINDOWS,
     VerificationError,
 )
-from execution_report import stage
-
-from patches.core import assembly as core_assembly
+from tools.sh_elf_run.execution_report import stage
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -596,7 +595,7 @@ def _stage_launch_control(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_launch_control  # noqa: PLC0415
+            from tools.sh_elf_run import verify_launch_control  # noqa: PLC0415
 
             with stage("launch_control"):
                 result = verify_launch_control.verify(verbose=verbose, check_toolchain=False)
@@ -612,7 +611,7 @@ def _stage_can_telemetry(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_can_telemetry  # noqa: PLC0415
+            from tools.sh_elf_run import verify_can_telemetry  # noqa: PLC0415
 
             with stage("can_telemetry"):
                 result = verify_can_telemetry.verify(verbose=verbose, check_toolchain=False)
@@ -628,7 +627,7 @@ def _stage_rotational_idle(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_rotational_idle  # noqa: PLC0415
+            from tools.sh_elf_run import verify_rotational_idle  # noqa: PLC0415
 
             with stage("rotational_idle"):
                 result = verify_rotational_idle.verify(verbose=verbose, check_toolchain=False)
@@ -646,7 +645,7 @@ def _stage_live_tuning(*, verbose: bool) -> tuple[dict[str, int], str]:
     buffer = io.StringIO()
     with redirect_stdout(buffer):
         try:
-            import verify_live_tuning  # noqa: PLC0415
+            from tools.sh_elf_run import verify_live_tuning  # noqa: PLC0415
 
             with stage("live_tuning"):
                 result = verify_live_tuning.verify(verbose=verbose, check_toolchain=False)
@@ -664,10 +663,10 @@ def _can_parallelize_native_stages() -> bool:
     if (os.cpu_count() or 1) <= 1:
         return False
     for name in (
-        "verify_launch_control",
-        "verify_can_telemetry",
-        "verify_rotational_idle",
-        "verify_live_tuning",
+        "tools.sh_elf_run.verify_launch_control",
+        "tools.sh_elf_run.verify_can_telemetry",
+        "tools.sh_elf_run.verify_rotational_idle",
+        "tools.sh_elf_run.verify_live_tuning",
     ):
         module = cast("object", sys.modules.get(name))
         if module is not None and not isinstance(module, types.ModuleType):

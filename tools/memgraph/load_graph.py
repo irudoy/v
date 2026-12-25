@@ -5,21 +5,19 @@
 # tools/ghidra/symbols/<layout>.csv and FUN_<addr> otherwise. Repeated runs for the same ROM
 # are idempotent because its nodes are recreated.
 #
-# Invocation: uv run python tools/memgraph/load_graph.py \
+# Invocation: uv run python -m tools.memgraph.load_graph \
 #           <l0_dir> <rom_label>
 # Defaults: l0_dir = the L0 of the ROM's layout, rom = 1ND0A.
 from __future__ import annotations
 
 import contextlib
 import csv
-import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from neo4j.exceptions import Neo4jError
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import rom_sources
+from tools import rom_sources
 
 if TYPE_CHECKING:
     from collections.abc import Iterator, Mapping, Sequence

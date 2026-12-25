@@ -10,11 +10,7 @@ import tempfile
 import tomllib
 from pathlib import Path
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._extract_esm_items import (  # noqa: E402
+from tools.diagnostics._extract_esm_items import (
     data_monitor_row_groups,
     first_column_names,
     first_column_rows,
@@ -28,7 +24,7 @@ from tools.diagnostics._extract_esm_items import (  # noqa: E402
     unit_value,
     valid_item_name,
 )
-from tools.diagnostics._extract_esm_layout import (  # noqa: E402
+from tools.diagnostics._extract_esm_layout import (
     bullet_column_positions,
     clean_semantic_value,
     first_following_cell_positions,
@@ -43,7 +39,7 @@ from tools.diagnostics._extract_esm_layout import (  # noqa: E402
     semantic_text_is_terminal,
     table_layout,
 )
-from tools.diagnostics._extract_esm_pages import (  # noqa: E402
+from tools.diagnostics._extract_esm_pages import (
     can_signals,
     canonical_ecu_key,
     carry_kind,
@@ -64,12 +60,12 @@ from tools.diagnostics._extract_esm_pages import (  # noqa: E402
     table_of_contents_page,
     title_score,
 )
-from tools.diagnostics._extract_esm_paragraphs import (  # noqa: E402
+from tools.diagnostics._extract_esm_paragraphs import (
     closest_row_group,
     semantic_column_paragraphs,
     status_reference_paragraphs,
 )
-from tools.diagnostics._extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (
     CAN_FIELDS,
     DATASET_ID,
     DEFAULT_PACK,
@@ -106,7 +102,7 @@ from tools.diagnostics._extract_esm_schema import (  # noqa: E402
     strip_page_sidebar,
     validate_inventory,
 )
-from tools.diagnostics._extract_esm_sections import (  # noqa: E402
+from tools.diagnostics._extract_esm_sections import (
     diagnostic_operations,
     diagnostic_parameters,
     leading_structured_section,
@@ -115,8 +111,8 @@ from tools.diagnostics._extract_esm_sections import (  # noqa: E402
     structured_section,
     structured_sections,
 )
-from tools.diagnostics._extract_esm_semantic import semantic_table_rows  # noqa: E402
-from tools.diagnostics.catalog import (  # noqa: E402
+from tools.diagnostics._extract_esm_semantic import semantic_table_rows
+from tools.diagnostics.catalog import (
     REFS,
     ROOT,
     CatalogError,

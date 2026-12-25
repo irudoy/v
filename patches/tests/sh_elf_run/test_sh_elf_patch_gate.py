@@ -1,6 +1,5 @@
 """Patch-only orchestration, dependency boundaries and literal-consumer fixtures."""
 
-import importlib
 import subprocess
 import sys
 from pathlib import Path
@@ -9,19 +8,26 @@ from types import SimpleNamespace
 import pytest
 
 from patches.core import assembly as core_assembly
+from tools import sh_elf_run as sh_elf_run_pkg
+from tools.sh_elf_run import (
+    execution_report,
+    verify_ignition_consumers,
+    verify_live_tuning_1me3b,
+    verify_map_switching,
+    verify_simulator_irq,
+)
 
 ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
-def driver(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "tools/sh-elf-run"))
-    return importlib.import_module("verify_map_switching")
+def driver():
+    return verify_map_switching
 
 
 @pytest.fixture
-def consumers(driver):
-    return importlib.import_module("verify_ignition_consumers")
+def consumers():
+    return verify_ignition_consumers
 
 
 @pytest.fixture
@@ -104,9 +110,9 @@ def pipeline(driver, monkeypatch, tmp_path):
         "verify_live_tuning_1me3b",
         "verify_runtime_targets",
     ):
-        monkeypatch.setitem(
-            sys.modules, name, SimpleNamespace(verify=lambda name=name, **kw: invoke(name, **kw))
-        )
+        stub = SimpleNamespace(verify=lambda name=name, **kw: invoke(name, **kw))
+        monkeypatch.setitem(sys.modules, f"tools.sh_elf_run.{name}", stub)
+        monkeypatch.setattr(sh_elf_run_pkg, name, stub, raising=False)
     return driver, events
 
 
@@ -114,10 +120,9 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
     driver, events = pipeline
     driver.verify()
     report = capsys.readouterr().out
-    execution = importlib.import_module("execution_report")
     assert [
         (row["start"]["kind"], row["start"]["name"])
-        for row in execution.read(report, require_complete=True)
+        for row in execution_report.read(report, require_complete=True)
     ] == [
         ("pipeline", "toolchain"),
         ("pipeline", "simulator_memory"),
@@ -150,8 +155,7 @@ def test_default_gate_runs_each_patch_stage_without_stock_or_receipt_modules(pip
 
 
 def _stages(report):
-    execution = importlib.import_module("execution_report")
-    return [row["start"]["name"] for row in execution.read(report, require_complete=True)]
+    return [row["start"]["name"] for row in execution_report.read(report, require_complete=True)]
 
 
 def test_exact_rom_scope_runs_the_native_stages_only(pipeline, capsys):
@@ -185,7 +189,7 @@ def test_failed_launch_control_prevents_telemetry_and_target_execution(
     def fail(**kwargs):
         raise driver.VerificationError("controlled launch control failure")
 
-    monkeypatch.setattr(sys.modules["verify_launch_control"], "verify", fail)
+    monkeypatch.setattr(sys.modules["tools.sh_elf_run.verify_launch_control"], "verify", fail)
     assert driver.main([]) == 1
     assert not {
         "verify_can_telemetry",
@@ -194,8 +198,7 @@ def test_failed_launch_control_prevents_telemetry_and_target_execution(
         "verify_runtime_targets",
         "verify_live_tuning_1me3b",
     } & set(events)
-    execution = importlib.import_module("execution_report")
-    rows = execution.read(capsys.readouterr().out)
+    rows = execution_report.read(capsys.readouterr().out)
     assert rows[-1]["start"]["name"] == "launch_control"
     assert rows[-1]["finish"] is not None
     assert rows[-1]["finish"]["status"] == "failed"
@@ -209,7 +212,7 @@ def test_relocated_rom_scope_runs_its_target_only(pipeline, monkeypatch, capsys)
         requested.append(kwargs["roms"])
         return [{"dynamic_cases": 31}]
 
-    monkeypatch.setattr(sys.modules["verify_runtime_targets"], "verify", runtime)
+    monkeypatch.setattr(sys.modules["tools.sh_elf_run.verify_runtime_targets"], "verify", runtime)
     assert driver.main(["--rom", "JK00D"]) == 0
     report = capsys.readouterr().out
     assert _stages(report) == [
@@ -235,7 +238,7 @@ def test_1me3b_rom_scope_runs_runtime_target_and_live_tuning_1me3b(pipeline, mon
         requested.append(kwargs["roms"])
         return [{"dynamic_cases": 31}]
 
-    monkeypatch.setattr(sys.modules["verify_runtime_targets"], "verify", runtime)
+    monkeypatch.setattr(sys.modules["tools.sh_elf_run.verify_runtime_targets"], "verify", runtime)
     assert driver.main(["--rom", "1ME3B"]) == 0
     report = capsys.readouterr().out
     assert _stages(report) == [
@@ -271,7 +274,9 @@ def test_simulator_memory_wrapper_preserves_the_probe_failure(driver, monkeypatc
     def fail():
         raise RuntimeError("controlled memory probe failure")
 
-    monkeypatch.setitem(sys.modules, "verify_simulator_memory", SimpleNamespace(verify=fail))
+    stub = SimpleNamespace(verify=fail)
+    monkeypatch.setitem(sys.modules, "tools.sh_elf_run.verify_simulator_memory", stub)
+    monkeypatch.setattr(sh_elf_run_pkg, "verify_simulator_memory", stub, raising=False)
     with pytest.raises(driver.VerificationError, match="simulator memory gate failed") as error:
         driver.verify_simulator_memory()
     assert isinstance(error.value.__cause__, RuntimeError)
@@ -288,8 +293,7 @@ def test_failed_simulator_memory_probe_prevents_patch_execution(pipeline, monkey
     assert events == []
     report = capsys.readouterr().out
     assert "VQ_SH_ELF_VERIFY status=PASS" not in report
-    execution = importlib.import_module("execution_report")
-    rows = execution.read(report)
+    rows = execution_report.read(report)
     assert rows[-1]["start"]["name"] == "simulator_memory"
     assert rows[-1]["finish"] is not None
     assert rows[-1]["finish"]["status"] == "failed"
@@ -298,7 +302,7 @@ def test_failed_simulator_memory_probe_prevents_patch_execution(pipeline, monkey
 def test_irq_probe_environment_is_disabled_by_default(driver, monkeypatch):
     import os
 
-    simulator = importlib.import_module("verify_simulator_irq")
+    simulator = verify_simulator_irq
     for name in simulator.VARIABLES:
         monkeypatch.setenv(name, "inherited request")
     child = simulator.environment()
@@ -320,7 +324,9 @@ def test_irq_wrapper_preserves_the_original_probe_failure(driver, monkeypatch):
     def fail():
         raise RuntimeError("controlled IRQ probe failure")
 
-    monkeypatch.setitem(sys.modules, "verify_simulator_irq", SimpleNamespace(verify=fail))
+    stub = SimpleNamespace(verify=fail)
+    monkeypatch.setitem(sys.modules, "tools.sh_elf_run.verify_simulator_irq", stub)
+    monkeypatch.setattr(sh_elf_run_pkg, "verify_simulator_irq", stub, raising=False)
     with pytest.raises(driver.VerificationError, match="simulator IRQ gate failed") as error:
         driver.verify_simulator_irq()
     assert isinstance(error.value.__cause__, RuntimeError)
@@ -337,8 +343,7 @@ def test_failed_irq_probe_prevents_patch_execution(pipeline, monkeypatch, capsys
     assert not events
     report = capsys.readouterr().out
     assert "VQ_SH_ELF_VERIFY status=PASS" not in report
-    execution = importlib.import_module("execution_report")
-    rows = execution.read(report)
+    rows = execution_report.read(report)
     assert rows[-1]["start"]["name"] == "simulator_irq"
     assert rows[-1]["finish"] is not None
     assert rows[-1]["finish"]["status"] == "failed"
@@ -385,7 +390,7 @@ def test_any_failed_patch_stage_prevents_the_gate_pass(pipeline, stage, monkeypa
     def fail(**kwargs):
         raise ValueError("controlled execution failure")
 
-    monkeypatch.setattr(sys.modules[stage], "verify", fail)
+    monkeypatch.setattr(sys.modules[f"tools.sh_elf_run.{stage}"], "verify", fail)
     assert driver.main([]) == 1
     assert "VQ_SH_ELF_VERIFY status=PASS" not in capsys.readouterr().out
 
@@ -414,15 +419,22 @@ def test_patch_entrypoint_rejects_stock_proof_modes(driver, monkeypatch, option)
 def test_patch_gate_import_and_profile_loading_need_no_knowledge_package(load_targets):
     script = f"""
 import importlib.abc,sys
-sys.path[:0]=[{str(ROOT)!r},{str(ROOT / "tools/sh-elf-run")!r}]
+sys.path[:0]=[{str(ROOT)!r},{str(ROOT / "tools/romcore/src")!r}]
 class NoKnowledge(importlib.abc.MetaPathFinder):
  def find_spec(self,fullname,path=None,target=None):
   if fullname=='kb' or fullname.startswith('kb.'):
    raise AssertionError('patch gate imports '+fullname)
 sys.meta_path.insert(0,NoKnowledge())
-import docker_lifecycle,verify_map_switching,verify_launch_control,verify_can_telemetry
-import verify_live_tuning,verify_live_tuning_1me3b
-import verify_runtime_targets,verify_ignition_consumers
+from tools.sh_elf_run import (
+ docker_lifecycle,
+ verify_can_telemetry,
+ verify_ignition_consumers,
+ verify_launch_control,
+ verify_live_tuning,
+ verify_live_tuning_1me3b,
+ verify_map_switching,
+ verify_runtime_targets,
+)
 if {load_targets!r}:
  targets=verify_runtime_targets.runtime_targets
  locks=targets.load_payload_locks()
@@ -630,8 +642,8 @@ def test_consumer_process_refuses_failed_or_changed_execution(consumers, consume
 
 
 @pytest.fixture
-def lt_1me3b(driver):
-    return importlib.import_module("verify_live_tuning_1me3b")
+def lt_1me3b():
+    return verify_live_tuning_1me3b
 
 
 @pytest.mark.parametrize(

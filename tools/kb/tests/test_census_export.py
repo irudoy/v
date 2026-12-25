@@ -5,7 +5,6 @@ apply, and the projection then hold one registry (SPEC section 8.4)."""
 import contextlib
 import csv
 import io
-import sys
 from pathlib import Path
 
 import pytest
@@ -143,8 +142,7 @@ def ghidra(sessions):
 def maps_reader(root, model, tmp_path):
     """The census validation of the graph loader of the maps of 1me3b over the
     registry that `model` renders: the boundary of a graph refresh."""
-    sys.path.insert(0, str(repo.ROOT / "tools"))
-    from memgraph import load_maps
+    from tools.memgraph import load_maps
 
     registry = tmp_path / Path(REGISTRY).name
     registry.write_text(interp.render_registries(model)[REGISTRY], encoding="utf-8")

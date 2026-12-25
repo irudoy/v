@@ -17,12 +17,9 @@ from typing import TYPE_CHECKING, cast
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-ROOT = Path(__file__).resolve().parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
+from romcore import rom_checksums
 
-from romcore import rom_checksums  # noqa: E402
+ROOT = Path(__file__).resolve().parents[1]
 
 SCHEMA_VERSION = 1
 DEFAULT_REGISTRY = ROOT / "defs/rom-supersessions.toml"

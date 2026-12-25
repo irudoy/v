@@ -10,22 +10,17 @@ from __future__ import annotations
 
 import argparse
 import copy
-import sys
 from dataclasses import dataclass
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+from romcore import rom as romkit
+from romcore import rom_checksums
 
-from romcore import rom as romkit  # noqa: E402
-from romcore import rom_checksums  # noqa: E402
-
-from patches import launch_control, map_switching, rom_address_profiles, runtime_targets  # noqa: E402
-from tools.mapkit import vq37_native_fuel_cut, vq37_native_tables  # noqa: E402
-from tools.mapkit.definition_projections_registry import (  # noqa: E402
+from patches import launch_control, map_switching, rom_address_profiles, runtime_targets
+from tools.mapkit import vq37_native_fuel_cut, vq37_native_tables
+from tools.mapkit.definition_projections_registry import (
     ADDRESS_FIELDS,
     ADDRESS_RE,
     DEFAULT_REGISTRY,
@@ -45,7 +40,7 @@ from tools.mapkit.definition_projections_registry import (  # noqa: E402
     projection_for_rom,
     verify_image_binding,
 )
-from tools.protocols import can_telemetry  # noqa: E402
+from tools.protocols import can_telemetry
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence

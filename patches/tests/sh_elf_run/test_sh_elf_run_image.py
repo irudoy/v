@@ -10,18 +10,17 @@ from pathlib import Path
 
 import pytest
 
+from tools.sh_elf_run import image_inputs as image_inputs_mod
+
 ROOT = Path(__file__).resolve().parents[3]
-TOOL = ROOT / "tools/sh-elf-run"
+TOOL = ROOT / "tools/sh_elf_run"
 SNAPSHOT = re.compile(r"\d{8}T\d{6}Z")
 EXACT = re.compile(r"[0-9][0-9A-Za-z.+:~-]*")
 
 
 @pytest.fixture
-def image_inputs(monkeypatch):
-    monkeypatch.syspath_prepend(str(TOOL))
-    import image_inputs
-
-    return image_inputs
+def image_inputs():
+    return image_inputs_mod
 
 
 def instructions():
@@ -102,6 +101,15 @@ def test_toolchain_and_python_install_exact_versions():
         "python3.13",
     }
     assert all(EXACT.fullmatch(version) for version in pins.values())
+
+
+def test_dockerfile_sets_module_pythonpath_and_entrypoint():
+    rows = instructions()
+    assert ("ENV", 'PYTHONPATH="/workspace:/workspace/tools/romcore/src"') in rows
+    assert (
+        "ENTRYPOINT",
+        '["python3", "-m", "tools.sh_elf_run.verify_map_switching"]',
+    ) in rows
 
 
 def test_image_inputs_cover_every_local_build_source(image_inputs):
@@ -192,9 +200,10 @@ def test_runtime_generation_runs_the_verified_image_as_the_invoking_user(tmp_pat
     assert run[:2] == ["run", "--rm"]
     assert run[run.index("--user") + 1] == f"{os.getuid()}:{os.getgid()}"
     assert f"type=bind,src={ROOT},dst=/workspace" in run
-    assert run[-3:] == [
+    assert run[-4:] == [
         "sha256:" + "d" * 64,
-        "tools/sh-elf-run/generate_runtime_targets.py",
+        "-m",
+        "tools.sh_elf_run.generate_runtime_targets",
         "--check",
     ]
 
@@ -215,9 +224,10 @@ def test_runtime_generation_without_a_build_runs_the_verified_existing_image(
     assert result.returncode == 0, result.stderr
     assert inspect == IMAGE_INSPECTION
     assert run[:2] == ["run", "--rm"]
-    assert run[-3:] == [
+    assert run[-4:] == [
         "sha256:" + "d" * 64,
-        "tools/sh-elf-run/generate_runtime_targets.py",
+        "-m",
+        "tools.sh_elf_run.generate_runtime_targets",
         "--check",
     ]
 

@@ -1,13 +1,12 @@
 """High-RAM probe collisions are rejected before any simulator execution."""
 
-import importlib
 from pathlib import Path
 
 import pytest
 
 from patches.tests.sh_elf_run.test_sh_elf_storage_layout import image
-
-TOOL = Path(__file__).resolve().parents[3] / "tools/sh-elf-run"
+from tools.sh_elf_run import elf_storage_layout as storage
+from tools.sh_elf_run import verify_simulator_memory as verifier
 
 
 @pytest.mark.parametrize("address", (0x01000000, 0x0100FFFF, 0x01010000))
@@ -17,9 +16,6 @@ def test_probe_checks_alias_window_and_canary_before_execution(
     address,
     kind,
 ):
-    monkeypatch.syspath_prepend(str(TOOL))
-    verifier = importlib.import_module("verify_simulator_memory")
-    storage = importlib.import_module("elf_storage_layout")
     if kind in ("data", "bss"):
         blob = image(section=(address, 4, 8 if kind == "bss" else 1, 2))
     else:

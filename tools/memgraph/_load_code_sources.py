@@ -3,16 +3,11 @@
 from __future__ import annotations
 
 import csv
-import sys
 from collections import Counter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.memgraph.provenance import (  # noqa: E402
+from tools.memgraph.provenance import (
     ADDR_RE,
     CATALOG_ROLES,
     EDGE_ROLES,

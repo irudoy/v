@@ -23,24 +23,16 @@ import argparse
 import hashlib
 import re
 import subprocess
-import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-TOOL_DIR = Path(__file__).resolve().parent
-if str(TOOL_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOL_DIR))
-
-ROOT = TOOL_DIR.parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-import verify_can_telemetry  # noqa: E402
-import verify_map_switching as base_verifier  # noqa: E402
-from _verify_live_tuning_1me3b_asm import (  # noqa: E402
+from patches import live_tuning
+from patches.core import assembly as core_assembly
+from tools.sh_elf_run import verify_can_telemetry
+from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run._verify_live_tuning_1me3b_asm import (
     HCAN_INIT_SENTINEL,
     LT_1ME3B_HELPERS_ASM,
     PROTECTED_UNSTUBBED_RANGES,
@@ -64,7 +56,7 @@ from _verify_live_tuning_1me3b_asm import (  # noqa: E402
     _install_stubs,
     require_no_hcan_reg_movl,
 )
-from _verify_live_tuning_1me3b_checks import (  # noqa: E402
+from tools.sh_elf_run._verify_live_tuning_1me3b_checks import (
     ALLOWED_SINGLE_OUTCOME_BRANCHES,
     CONDITIONAL_BRANCH_MNEMONICS,
     CONDITIONAL_DELAYED_MNEMONICS,
@@ -77,10 +69,7 @@ from _verify_live_tuning_1me3b_checks import (  # noqa: E402
     _sim_memory_args,
     _verify_branch_outcomes,
 )
-from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
-
-from patches import live_tuning  # noqa: E402
-from patches.core import assembly as core_assembly  # noqa: E402
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -133,6 +122,7 @@ __all__ = [
     "verify",
 ]
 
+TOOL_DIR = Path(__file__).resolve().parent
 HARNESS_SOURCE = TOOL_DIR / "live_tuning_1me3b_harness.c"
 MIN_INSTRUCTION_COVERAGE = 0.99
 MIN_UNIT_COVERAGE = {

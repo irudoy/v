@@ -13,7 +13,7 @@
 # A name is the only information available from a ProECU tree screenshot, so it is a quotation.
 # All analysis goes into separate columns and no entry is discarded.
 #
-# Run: uv run python tools/vendor/build_catalog.py
+# Run: uv run python -m tools.vendor.build_catalog
 from __future__ import annotations
 
 import argparse

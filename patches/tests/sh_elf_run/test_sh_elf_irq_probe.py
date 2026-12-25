@@ -1,21 +1,15 @@
 """An injected exception cannot write its frame into allocated ELF storage."""
 
-import importlib
-from pathlib import Path
-
 import pytest
 
 from patches.tests.sh_elf_run.test_sh_elf_storage_layout import image
-
-TOOL = Path(__file__).resolve().parents[3] / "tools/sh-elf-run"
+from tools.sh_elf_run import elf_storage_layout as storage
+from tools.sh_elf_run import verify_simulator_irq as verifier
 
 
 @pytest.mark.parametrize("kind", ("data", "bss", "virtual", "physical"))
 @pytest.mark.parametrize("offset", (-16, -1))
 def test_irq_stack_collision_stops_before_an_enabled_run(monkeypatch, kind, offset):
-    monkeypatch.syspath_prepend(str(TOOL))
-    verifier = importlib.import_module("verify_simulator_irq")
-    storage = importlib.import_module("elf_storage_layout")
     sp = 0x00170030
     address = sp + offset
     if kind in ("data", "bss"):

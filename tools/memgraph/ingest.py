@@ -7,7 +7,7 @@ Node-owner order is fixed:
 The code structure is the tracked L0 of the ROM's layout in l0/<layout>/.
 
 Invocation:
-  uv run python tools/memgraph/ingest.py JK08A
+  uv run python -m tools.memgraph.ingest JK08A
 """
 
 from __future__ import annotations
@@ -19,14 +19,9 @@ import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, NoReturn
 
-ROOT = Path(__file__).resolve().parents[2]
-MEMGRAPH = Path(__file__).resolve().parent
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools import rom_sources  # noqa: E402
-from tools.memgraph import load_code, load_diagnostic_bindings, load_maps  # noqa: E402
-from tools.memgraph.provenance import ProvenanceError, analyze_claims  # noqa: E402
+from tools import rom_sources
+from tools.memgraph import load_code, load_diagnostic_bindings, load_maps
+from tools.memgraph.provenance import ProvenanceError, analyze_claims
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -308,20 +303,21 @@ def commands(
 ) -> list[list[str]]:
     python = sys.executable
     result = [
-        [python, str(MEMGRAPH / "load_graph.py"), str(l0_dir), rom],
-        [python, str(MEMGRAPH / "load_xrefs.py"), str(l0_dir), rom],
+        [python, "-m", "tools.memgraph.load_graph", str(l0_dir), rom],
+        [python, "-m", "tools.memgraph.load_xrefs", str(l0_dir), rom],
         [
             python,
-            str(MEMGRAPH / "load_maps.py"),
+            "-m",
+            "tools.memgraph.load_maps",
             str(l0_dir),
             rom,
             str(registry),
             str(paths["Map"]),
             str(paths["Axis"]),
         ],
-        [python, str(MEMGRAPH / "load_code.py"), rom],
-        [python, str(MEMGRAPH / "load_diagnostic_bindings.py"), rom],
-        [python, str(MEMGRAPH / "provenance_report.py"), "audit", rom],
+        [python, "-m", "tools.memgraph.load_code", rom],
+        [python, "-m", "tools.memgraph.load_diagnostic_bindings", rom],
+        [python, "-m", "tools.memgraph.provenance_report", "audit", rom],
     ]
     if strict:
         result[-1].append("--strict")

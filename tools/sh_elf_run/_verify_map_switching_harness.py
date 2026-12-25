@@ -6,18 +6,17 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from _verify_map_switching_consumers import NM, OBJCOPY, VerificationError
-from elf_storage_layout import require_separate_storage
+from tools.sh_elf_run._verify_map_switching_consumers import NM, OBJCOPY, VerificationError
+from tools.sh_elf_run.elf_storage_layout import require_separate_storage
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Mapping, Sequence
     from pathlib import Path
     from subprocess import CompletedProcess
 
-    from _verify_map_switching_consumers import _RunCommandFn
-
     from patches import map_switching
     from patches.core import assembly as core_assembly
+    from tools.sh_elf_run._verify_map_switching_consumers import _RunCommandFn
 
 
 @dataclass(frozen=True)

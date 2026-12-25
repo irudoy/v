@@ -4,7 +4,7 @@
 # regions and names come from the Renesas datasheet. Finally, prints immo candidates
 # (CAN/SCI communication functions and RXPR readers).
 #
-# Invocation: uv run python tools/memgraph/load_xrefs.py \
+# Invocation: uv run python -m tools.memgraph.load_xrefs \
 #           <l0_dir> <rom_label>
 # Defaults: l0_dir = the L0 of the ROM's layout, rom = 1ND0A.
 from __future__ import annotations

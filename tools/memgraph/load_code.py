@@ -6,22 +6,16 @@
 # This loader must run after load_graph.py, load_xrefs.py, and load_maps.py. Each owns its
 # nodes and recreates them with DETACH DELETE.
 #
-# Invocation: uv run python tools/memgraph/load_code.py [rom]
+# Invocation: uv run python -m tools.memgraph.load_code [rom]
 # Default ROM: JK08A.
 from __future__ import annotations
 
-import sys
 from collections import Counter
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools import rom_sources  # noqa: E402
-from tools.memgraph._load_code_sources import (  # noqa: E402
+from tools import rom_sources
+from tools.memgraph._load_code_sources import (
     AXIS_FIELDS,
     CAN_OFFS,
     CODE_LABELS,
@@ -48,7 +42,7 @@ from tools.memgraph._load_code_sources import (  # noqa: E402
     resolve_dependencies,
     source_claims,
 )
-from tools.memgraph.provenance import (  # noqa: E402
+from tools.memgraph.provenance import (
     ADDR_RE,
     CATALOG_ROLES,
     EDGE_ROLES,
@@ -68,6 +62,7 @@ from tools.memgraph.provenance import (  # noqa: E402
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
     from contextlib import AbstractContextManager
+    from pathlib import Path
 
 
 class _Runner(Protocol):

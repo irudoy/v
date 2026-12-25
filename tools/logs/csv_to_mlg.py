@@ -14,12 +14,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools.logs import mlvlg  # noqa: E402
-from tools.logs.csv_to_mlg_scan import (  # noqa: E402
+from tools.logs import mlvlg
+from tools.logs.csv_to_mlg_scan import (
     DATE_PREFIX,
     MLG_DATE,
     MLG_F32,
@@ -94,6 +90,8 @@ __all__ = [
     "scan_csv",
     "validate_mlg",
 ]
+
+ROOT = Path(__file__).resolve().parents[2]
 
 if TYPE_CHECKING:
     from collections.abc import Iterator

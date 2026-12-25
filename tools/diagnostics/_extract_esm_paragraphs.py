@@ -3,15 +3,9 @@
 from __future__ import annotations
 
 import re
-import sys
 from dataclasses import dataclass
-from pathlib import Path
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._extract_esm_layout import (  # noqa: E402
+from tools.diagnostics._extract_esm_layout import (
     clean_semantic_value,
     semantic_cell_text,
     semantic_keywords,
@@ -19,7 +13,7 @@ from tools.diagnostics._extract_esm_layout import (  # noqa: E402
     semantic_text_continues,
     semantic_text_is_terminal,
 )
-from tools.diagnostics._extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_schema import (
     HEADER_NAMES,
     join_table_text,
     row_int,

@@ -1,10 +1,10 @@
 """Read-only audit of weakest links and reverse impact in Memgraph.
 
 Invocation:
-  uv run python tools/memgraph/provenance_report.py audit JK08A
-  uv run python tools/memgraph/provenance_report.py \
+  uv run python -m tools.memgraph.provenance_report audit JK08A
+  uv run python -m tools.memgraph.provenance_report \
       weakest JK08A Func 00021ce0 confidence
-  uv run python tools/memgraph/provenance_report.py \
+  uv run python -m tools.memgraph.provenance_report \
       impact JK08A Map 0001495a structural
 """
 
@@ -12,17 +12,11 @@ from __future__ import annotations
 
 import argparse
 import sys
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from kb import reader
-
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools import rom_sources  # noqa: E402
-from tools.memgraph.load_code import (  # noqa: E402
+from tools import rom_sources
+from tools.memgraph.load_code import (
     AXIS_FIELDS,
     FUNC_FIELDS,
     MAP_FIELDS,
@@ -35,7 +29,7 @@ from tools.memgraph.load_code import (  # noqa: E402
     resolve_dependencies,
     source_claims,
 )
-from tools.memgraph.provenance import (  # noqa: E402
+from tools.memgraph.provenance import (
     STRUCTURAL,
     ClaimKey,
     Dependency,

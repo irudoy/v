@@ -5,11 +5,10 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-import verify_map_switching as base
-from elf_storage_layout import require_separate_storage
-
 from patches import ignition_literal_consumers as contract
 from patches import rom_address_profiles, runtime_targets
+from tools.sh_elf_run import verify_map_switching as base
+from tools.sh_elf_run.elf_storage_layout import require_separate_storage
 
 TOOL_DIR = Path(__file__).resolve().parent
 HEADER = "ignition-consumer-cases.h"

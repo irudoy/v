@@ -18,7 +18,7 @@ from kb import repo
 from kb.repo import KbError
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping
+    from collections.abc import Callable, Iterable, Mapping, Sequence
     from types import ModuleType
 
 PATH = Path("tools/kb/projections.toml")
@@ -29,6 +29,113 @@ READ = ("guarded", "open")
 # A tracked file whose first lines say this declares itself generated.
 GENERATED = re.compile(r"(?i)generated (?:by|from)|do not edit|not survive the next run")
 HEAD_LINES = 6
+_PYTHON_NO_ARG_FLAGS = frozenset("BEIOPqsuSv")
+_WORKSPACE_SRC_ROOTS = (
+    Path("tools/romcore/src"),
+    Path("tools/kb/src"),
+)
+
+
+def _is_python_command(word: str) -> bool:
+    stem = Path(word).name
+    return stem == "python" or stem.startswith("python3")
+
+
+def _is_python_flag(word: str) -> bool:
+    return (
+        len(word) >= 2
+        and word.startswith("-")
+        and not word.startswith("--")
+        and all(ch in _PYTHON_NO_ARG_FLAGS for ch in word[1:])
+    )
+
+
+def _resolve_script_path(script_text: str, root: Path) -> Path | None:
+    script = Path(script_text)
+    if script.is_absolute() or ".." in script.parts:
+        return None
+    candidate = root / script
+    if not candidate.is_file() or not candidate.resolve().is_relative_to(root.resolve()):
+        return None
+    return candidate
+
+
+def _resolve_module_path(module: str, root: Path, *, via_uv: bool) -> Path | None:
+    parts = module.split(".")
+    if not module or any(not part.isidentifier() for part in parts):
+        return None
+    resolved_root = root.resolve()
+    source_roots = (root, *(root / rel for rel in _WORKSPACE_SRC_ROOTS)) if via_uv else (root,)
+    for base in source_roots:
+        for candidate in (
+            base.joinpath(*parts[:-1], f"{parts[-1]}.py"),
+            base.joinpath(*parts, "__main__.py"),
+        ):
+            if candidate.is_file() and candidate.resolve().is_relative_to(resolved_root):
+                return candidate
+    return None
+
+
+_INVALID_PRODUCER = "generator must name one repository script or python -m module"
+
+
+def _validate_python_producer(
+    producer: Sequence[str],
+    index: int,
+    root: Path,
+    *,
+    via_uv: bool,
+) -> tuple[int, tuple[str, str] | None]:
+    while index < len(producer) and _is_python_flag(producer[index]):
+        index += 1
+    if index >= len(producer):
+        return index, ("", _INVALID_PRODUCER)
+    if producer[index] == "-m":
+        if index + 1 >= len(producer):
+            return index + 1, ("", _INVALID_PRODUCER)
+        module = producer[index + 1]
+        problem = (
+            None
+            if _resolve_module_path(module, root, via_uv=via_uv) is not None
+            else (module, f"producer module {module!r} is absent or outside the repository")
+        )
+        return index + 2, problem
+    script = producer[index]
+    if not script.endswith(".py"):
+        return index + 1, ("", _INVALID_PRODUCER)
+    problem = (
+        None
+        if _resolve_script_path(script, root) is not None
+        else (script, "producer script is absent or outside the repository")
+    )
+    return index + 1, problem
+
+
+def validate_command_producer(
+    producer: Sequence[str],
+    root: Path,
+) -> tuple[int, tuple[str, str] | None]:
+    """Validate a command projection's producer target left-to-right.
+
+    Returns ``(arg_start, error)`` where ``arg_start`` indexes the first
+    generator argument after the producer target and ``error`` is
+    ``(target, reason)`` on failure or ``None`` when valid.
+    """
+    via_uv = len(producer) >= 2 and producer[0] == "uv" and producer[1] == "run"
+    index = 2 if via_uv else 0
+    if index >= len(producer):
+        return index, ("", _INVALID_PRODUCER)
+    if _is_python_command(producer[index]):
+        return _validate_python_producer(producer, index + 1, root, via_uv=via_uv)
+    script = producer[index]
+    if via_uv or not script.endswith((".py", ".sh")):
+        return index + 1, ("", _INVALID_PRODUCER)
+    problem = (
+        None
+        if _resolve_script_path(script, root) is not None
+        else (script, "producer script is absent or outside the repository")
+    )
+    return index + 1, problem
 
 
 def load(root: Path = repo.ROOT) -> list[dict[str, Any]]:
@@ -225,6 +332,31 @@ def _check_rendered_entry(  # noqa: PLR0913, PLR0917
     return []
 
 
+def _check_command_entry(
+    root: Path,
+    entry: Mapping[str, Any],
+    where: str,
+    fix: str,
+    files: list[str],
+) -> list[str]:
+    try:
+        producer = shlex.split(str(entry["generator"]))
+    except ValueError:
+        return [f"{where}: invalid generator command {fix}"]
+    failures: list[str] = []
+    arg_start, problem = validate_command_producer(producer, root)
+    if problem is not None:
+        target, reason = problem
+        detail = f"generator names {target}, which does not exist" if target else reason
+        failures.append(f"{where}: {detail} {fix}")
+    words = [word for word in producer[arg_start:] if "/" in word and not word.startswith("-")]
+    failures.extend(
+        f"{where}: generator names {item}, which does not exist {fix}"
+        for item in _paths(root, words, files)
+    )
+    return failures
+
+
 def _check_entry(  # noqa: PLR0913, PLR0917
     root: Path,
     index: int,
@@ -260,13 +392,7 @@ def _check_entry(  # noqa: PLR0913, PLR0917
     if rendered(entry):
         failures.extend(_check_rendered_entry(root, entry, where, fix, file, section, found))
     else:
-        words = [
-            word for word in entry["generator"].split() if "/" in word and not word.startswith("-")
-        ]
-        failures.extend(
-            f"{where}: generator names {item}, which does not exist {fix}"
-            for item in _paths(root, words, files)
-        )
+        failures.extend(_check_command_entry(root, entry, where, fix, files))
     return failures
 
 

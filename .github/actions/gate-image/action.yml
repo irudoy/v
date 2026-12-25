@@ -13,7 +13,7 @@ runs:
       name: Identify the image inputs
       shell: bash
       run: |
-        label=$(python3 tools/sh-elf-run/image_inputs.py)
+        label=$(python3 -m tools.sh_elf_run.image_inputs)
         echo "label=$label" >> "$GITHUB_OUTPUT"
         echo "key=sh-elf-run-${label##*sha256:}" >> "$GITHUB_OUTPUT"
     - id: cache
@@ -33,7 +33,7 @@ runs:
         IMAGE: ${{ inputs.image }}
         LABEL: ${{ steps.inputs.outputs.label }}
       run: |
-        docker build --tag "$IMAGE" --label "$LABEL" tools/sh-elf-run
+        docker build --tag "$IMAGE" --label "$LABEL" tools/sh_elf_run
         docker save "$IMAGE" | zstd -T0 -q -o "$RUNNER_TEMP/sh-elf-run-image.tar.zst"
     - name: Cache the gate image
       if: steps.cache.outputs.cache-hit != 'true'

@@ -12,18 +12,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-TOOL_DIR = Path(__file__).resolve().parent
-if str(TOOL_DIR) not in sys.path:
-    sys.path.insert(0, str(TOOL_DIR))
-
-ROOT = TOOL_DIR.parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-import verify_launch_control as launch_verifier  # noqa: E402
-import verify_map_switching as base_verifier  # noqa: E402
-from _verify_can_telemetry_coverage import (  # noqa: E402
+from patches import can_telemetry, launch_control, map_switching
+from patches.core import assembly as core_assembly
+from tools.sh_elf_run import verify_launch_control as launch_verifier
+from tools.sh_elf_run import verify_map_switching as base_verifier
+from tools.sh_elf_run._verify_can_telemetry_coverage import (
     CAN_COVERAGE_UNITS,
     CAPTURE_MEASURED_REGIONS,
     COMPLETION_MEASURED_REGIONS,
@@ -40,10 +33,10 @@ from _verify_can_telemetry_coverage import (  # noqa: E402
     require_wrapper_coverage,
     require_wrapper_instruction_bytes,
 )
-from elf_storage_layout import ELFStorageError, require_separate_storage  # noqa: E402
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
-from patches import can_telemetry, launch_control, map_switching  # noqa: E402
-from patches.core import assembly as core_assembly  # noqa: E402
+TOOL_DIR = Path(__file__).resolve().parent
+ROOT = TOOL_DIR.parents[1]
 
 if TYPE_CHECKING:
     import subprocess

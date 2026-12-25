@@ -74,6 +74,129 @@ def test_a_symlink_cannot_select_an_external_producer(tmp_path, entry):
         contract.commands(tmp_path, [entry])
 
 
+def test_python_module_producers_validate_module_and_workspace_src_paths(tmp_path):
+    mod = tmp_path / "tools" / "pkg" / "build.py"
+    mod.parent.mkdir(parents=True)
+    mod.write_text("fixture\n", encoding="utf-8")
+    main_pkg = tmp_path / "tools" / "runner" / "__main__.py"
+    main_pkg.parent.mkdir(parents=True)
+    main_pkg.write_text("fixture\n", encoding="utf-8")
+    romcore_mod = tmp_path / "tools" / "romcore" / "src" / "romcore" / "sample.py"
+    romcore_mod.parent.mkdir(parents=True)
+    romcore_mod.write_text("fixture\n", encoding="utf-8")
+    shell_script = tmp_path / "tools" / "gen.sh"
+    shell_script.write_text("#!/bin/sh\n", encoding="utf-8")
+
+    entries = [
+        {
+            "path": "a.csv",
+            "generator": "uv run python -m tools.pkg.build --write",
+            "check": ["uv", "run", "python", "-m", "tools.pkg.build", "--check"],
+        },
+        {
+            "path": "b.csv",
+            "generator": "python3 -m tools.runner",
+            "check": ["python3", "-m", "tools.runner", "--check"],
+        },
+        {
+            "path": "c.csv",
+            "generator": "uv run python -m romcore.sample",
+            "check": ["uv", "run", "python", "-m", "romcore.sample", "--check"],
+        },
+        {
+            "path": "d.csv",
+            "generator": "uv run python -u -m tools.pkg.build --output tools/pkg/out.py -m fast",
+            "check": [
+                "uv",
+                "run",
+                "python",
+                "-u",
+                "-m",
+                "tools.pkg.build",
+                "--output",
+                "tools/pkg/out.py",
+                "-m",
+                "fast",
+                "--check",
+            ],
+        },
+        {
+            "path": "e.csv",
+            "generator": "tools/gen.sh -m fast",
+            "check": ["tools/gen.sh", "-m", "fast", "--check"],
+        },
+    ]
+    assert contract.commands(tmp_path, entries) == [
+        (item["path"], item["check"]) for item in entries
+    ]
+
+
+@pytest.mark.parametrize(
+    ("generator", "check", "pattern"),
+    [
+        (
+            "uv run python -m tools.missing",
+            ["uv", "run", "python", "-m", "tools.missing", "--check"],
+            "absent or outside",
+        ),
+        (
+            "uv run python -m ../escape",
+            ["uv", "run", "python", "-m", "../escape", "--check"],
+            "absent or outside",
+        ),
+        (
+            "python3 -m romcore.sample",
+            ["python3", "-m", "romcore.sample", "--check"],
+            "absent or outside",
+        ),
+        (
+            "uv run python -m",
+            ["uv", "run", "python", "-m", "--check"],
+            "python -m module",
+        ),
+        (
+            "uv run echo -m tools.pkg.build",
+            ["uv", "run", "echo", "-m", "tools.pkg.build", "--check"],
+            "python -m module",
+        ),
+        (
+            "uv run python tools/gen.sh",
+            ["uv", "run", "python", "tools/gen.sh", "--check"],
+            "python -m module",
+        ),
+    ],
+)
+def test_invalid_python_module_producers_are_refused(tmp_path, generator, check, pattern):
+    mod = tmp_path / "tools" / "pkg" / "build.py"
+    mod.parent.mkdir(parents=True)
+    mod.write_text("fixture\n", encoding="utf-8")
+    romcore_mod = tmp_path / "tools" / "romcore" / "src" / "romcore" / "sample.py"
+    romcore_mod.parent.mkdir(parents=True)
+    romcore_mod.write_text("fixture\n", encoding="utf-8")
+    (tmp_path / "tools" / "gen.sh").write_text("#!/bin/sh\n", encoding="utf-8")
+    with pytest.raises(contract.ContractError, match=pattern):
+        contract.commands(tmp_path, [{"path": "out.csv", "generator": generator, "check": check}])
+
+
+def test_a_symlinked_module_cannot_escape_the_repository(tmp_path):
+    outside = tmp_path.parent / (tmp_path.name + "-outside-mod.py")
+    outside.write_text("fixture\n", encoding="utf-8")
+    mod = tmp_path / "tools" / "pkg" / "escaped.py"
+    mod.parent.mkdir(parents=True)
+    mod.symlink_to(outside)
+    with pytest.raises(contract.ContractError, match="outside"):
+        contract.commands(
+            tmp_path,
+            [
+                {
+                    "path": "out.csv",
+                    "generator": "uv run python -m tools.pkg.escaped",
+                    "check": ["uv", "run", "python", "-m", "tools.pkg.escaped", "--check"],
+                }
+            ],
+        )
+
+
 @pytest.mark.parametrize("entries", [None, {}, [None], [{"generator": None}]])
 def test_malformed_entries_are_refused(tmp_path, monkeypatch, entries):
     monkeypatch.setattr(contract.project, "load", lambda root: entries)

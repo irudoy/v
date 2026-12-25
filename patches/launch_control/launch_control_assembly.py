@@ -4,22 +4,16 @@ for JK08A Launch Control (LCCF v1).
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from patches import map_switching, target_symbols
+from patches.core import assembly as common
+from patches.core import layout as core_layout
+from patches.launch_control import launch_control_layout as layout_model
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import map_switching, target_symbols  # noqa: E402
-from patches.core import assembly as common  # noqa: E402
-from patches.core import layout as core_layout  # noqa: E402
-from patches.launch_control import launch_control_layout as layout_model  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("launch-control-payloads.toml")
 ALLOWED_MNEMONICS = common.SH7058S_SH2E_MNEMONICS | {"bsr"}

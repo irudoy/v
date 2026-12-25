@@ -16,16 +16,14 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from patches import registry
+from patches.can_telemetry import can_telemetry_watch_catalog
+from tools.protocols import can_telemetry, can_telemetry_schema
+
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
 ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from patches import registry  # noqa: E402
-from patches.can_telemetry import can_telemetry_watch_catalog  # noqa: E402
-from tools.protocols import can_telemetry, can_telemetry_schema  # noqa: E402
 
 DEFAULT_SOURCE = Path(__file__).with_name("can-telemetry-profile.toml")
 DEFAULT_TABLES = Path(__file__).with_name("can-telemetry-tables.s")
@@ -34,7 +32,7 @@ DEFAULT_IDENTITY = Path(__file__).with_name("can-telemetry-identity.h")
 DEFAULT_WATCH_CATALOG = can_telemetry_watch_catalog.DEFAULT_OUTPUT
 DEFAULT_SPECIFICATION = Path(__file__).with_name("can-telemetry.md")
 SPECIFICATION_SECTION = "telemetry-slots"
-GENERATE_COMMAND = "uv run python patches/can_telemetry/can_telemetry_profile.py"
+GENERATE_COMMAND = "uv run python -m patches.can_telemetry.can_telemetry_profile"
 RESERVATIONS = Path(__file__).resolve().parents[1] / "jk08a-runtime-reservations.toml"
 RUNTIME_STATE_OWNERS = registry.RUNTIME_STATE_OWNERS
 SOURCE_LABELS = {"ecu_ram": "ECU RAM", "rom_configuration": "ROM configuration"}

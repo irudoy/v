@@ -4,22 +4,16 @@ for JK08A Rotational Idle.
 
 from __future__ import annotations
 
-import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from patches import target_symbols
+from patches.core import assembly as common
+from patches.core import layout as core_layout
+from patches.rotational_idle import rotational_idle_layout as layout_model
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import target_symbols  # noqa: E402
-from patches.core import assembly as common  # noqa: E402
-from patches.core import layout as core_layout  # noqa: E402
-from patches.rotational_idle import rotational_idle_layout as layout_model  # noqa: E402
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("rotational-idle-payloads.toml")
 

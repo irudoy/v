@@ -4,28 +4,22 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import sys
 from dataclasses import dataclass
 from itertools import chain, pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
-if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping, Sequence
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import byte_diff, launch_control  # noqa: E402
-from patches.can_telemetry import (  # noqa: E402
+from patches import byte_diff, launch_control
+from patches.can_telemetry import (
     can_telemetry,
     can_telemetry_assembly,
     can_telemetry_layout,
     can_telemetry_profile,
 )
-from patches.core import layout as common  # noqa: E402
+from patches.core import layout as common
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Mapping, Sequence
 
 _SH7058_ROMS = frozenset({"JK08A", "JK00C", "JK00D", "JK78C"})
 _SH7059_ROMS = frozenset({"1EK7A", "1ND0A", "1ND3B", "1ME3B", "JU66B"})

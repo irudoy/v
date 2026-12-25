@@ -2318,7 +2318,7 @@
       ]
     }
   ],
-  "generated_by": "uv run python tools/logs/build_telemetry_def.py",
+  "generated_by": "uv run python -m tools.logs.build_telemetry_def",
   "id": "nulz.vq.can_v3",
   "schema": "nulz.telemetry.v1",
   "transport": "can",

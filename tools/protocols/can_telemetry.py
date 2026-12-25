@@ -10,12 +10,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools.protocols import can_telemetry_schema  # noqa: E402
-from tools.protocols.can_telemetry_wire import (  # noqa: E402
+from tools.protocols import can_telemetry_schema
+from tools.protocols.can_telemetry_wire import (
     _CATALOG_CACHE,
     _SCHEMA_CACHE,
     DASHBOARD_KEYS,
@@ -95,6 +91,8 @@ __all__ = [
     "watch_calibrations",
     "watch_sidecar_path",
 ]
+
+ROOT = Path(__file__).resolve().parents[2]
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

@@ -14,14 +14,9 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import rom_address_profiles, runtime_bindings  # noqa: E402
-from patches.can_telemetry import can_telemetry_layout  # noqa: E402
-from patches.map_switching import map_switching_layout  # noqa: E402
+from patches import rom_address_profiles, runtime_bindings
+from patches.can_telemetry import can_telemetry_layout
+from patches.map_switching import map_switching_layout
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

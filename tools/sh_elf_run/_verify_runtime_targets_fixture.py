@@ -8,11 +8,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict
 
-import verify_can_telemetry as can_verifier
-import verify_map_switching as base_verifier
-
 from patches import can_telemetry, map_switching, runtime_targets
 from tools.mapkit import vq37_native_fuel_cut
+from tools.sh_elf_run import verify_can_telemetry as can_verifier
+from tools.sh_elf_run import verify_map_switching as base_verifier
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

@@ -33,14 +33,10 @@ from collections import Counter
 from pathlib import Path
 from typing import NotRequired, TypedDict
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
+from romcore import rom_checksums
 
-from romcore import rom_checksums  # noqa: E402
-
-from tools import rom_triage  # noqa: E402
-from tools._consult_dat_codec import (  # noqa: E402
+from tools import rom_triage
+from tools._consult_dat_codec import (
     _CRC16_X25_TABLE,
     FLASH_2MB_SIZE,
     FORMAT_ECM_CAN,

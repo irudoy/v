@@ -22,12 +22,8 @@ from collections import defaultdict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools import rom_sources  # noqa: E402
-from tools.memgraph.ingest_diagnostics import collect_projection, load_catalog  # noqa: E402
+from tools import rom_sources
+from tools.memgraph.ingest_diagnostics import collect_projection, load_catalog
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

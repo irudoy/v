@@ -9,7 +9,7 @@ before extraction; the source and generated diagnostic rows retain the
 Validate the source and every CSV/JSONL projection without replacing outputs:
 
 ```bash
-uv run python tools/diagnostics/import_nissan_datatable.py --check
+uv run python -m tools.diagnostics.import_nissan_datatable --check
 ```
 
 Regenerate with the same command without `--check`. Restore a missing source

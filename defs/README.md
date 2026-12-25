@@ -166,5 +166,5 @@ uv run pytest -q tools/mapkit/tests tools/memgraph/tests
 ```
 
 Regenerating `defs/rom-defs/` requires a synced Memgraph projection
-(`uv run kb sync`). Use `uv run python tools/mapkit/build_rom_defs.py --check`
+(`uv run kb sync`). Use `uv run python -m tools.mapkit.build_rom_defs --check`
 to verify the tracked pack matches current sources without rewriting it.

@@ -100,7 +100,7 @@ inputs = [
 consumers = [
     "tools/mapkit/vq37_native_fuel_cut.py",
     "tools/mapkit/definition_projections.py",
-    "tools/sh-elf-run/verify_runtime_targets.py",
+    "tools/sh_elf_run/verify_runtime_targets.py",
     "patches/tests/",
     "tools/mapkit/tests/",
 ]
@@ -173,7 +173,7 @@ consumers = [
     "tools/mapkit/definition_model.py",
     "tools/romviz/model.py",
     "tools/single_source.py",
-    "tools/sh-elf-run/verify_runtime_targets.py",
+    "tools/sh_elf_run/verify_runtime_targets.py",
     "patches/tests/",
     "tools/mapkit/tests/",
     "tools/memgraph/tests/test_periodic_scheduler_table.py",
@@ -222,7 +222,7 @@ consumers = [
     "patches/rom_address_profiles.py",
     "patches/runtime_targets.py",
     "tools/diagnostics/tuning_signal_coverage.py",
-    "tools/sh-elf-run/verify_can_telemetry.py",
+    "tools/sh_elf_run/verify_can_telemetry.py",
     "tools/single_source.py",
     "patches/tests/",
     "tools/diagnostics/tests/test_tuning_signal_coverage.py",
@@ -342,8 +342,8 @@ read = "guarded"
 
 [[projection]]
 path = "defs/registries/{JK00C,JK00D,JK78C,1ND0A,1ND3B,JU66B,1ME3B,1EK7A}.dtc.csv"
-generator = "uv run python tools/mapkit/dtc_projection.py --write"
-check = ["uv","run","python","tools/mapkit/dtc_projection.py","--check"]
+generator = "uv run python -m tools.mapkit.dtc_projection --write"
+check = ["uv", "run", "python", "-m", "tools.mapkit.dtc_projection", "--check"]
 inputs = ["defs/registries/JK08A.dtc.csv", "rom-images/", "tools/mapkit/dtc_projection.py", "tools/romcore/src/romcore/rom.py", "tools/rom_sources.py", "tools/kb/src/kb/"]
 consumers = [
     "tools/mapkit/definition_model.py",
@@ -355,8 +355,8 @@ read = "open"
 
 [[projection]]
 path = "defs/registries/JK08A.maps.csv"
-generator = "uv run python tools/maps/build_tracker.py all"
-check = ["uv","run","python","tools/maps/build_tracker.py","all","--check"]
+generator = "uv run python -m tools.maps.build_tracker all"
+check = ["uv", "run", "python", "-m", "tools.maps.build_tracker", "all", "--check"]
 inputs = [
     "kb/",
     "l0/",
@@ -375,8 +375,8 @@ read = "open"
 
 [[projection]]
 path = "defs/registries/1ND0A-1ME3B.census-correspondence.csv"
-generator = "uv run python tools/census_homology.py"
-check = ["uv","run","python","tools/census_homology.py","--check"]
+generator = "uv run python -m tools.census_homology"
+check = ["uv", "run", "python", "-m", "tools.census_homology", "--check"]
 inputs = [
     "l0/1nd/",
     "l0/1me3b/",
@@ -397,8 +397,8 @@ read = "open"
 
 [[projection]]
 path = "defs/registries/1ME3B-1EK7A.census-correspondence.csv"
-generator = "uv run python tools/census_homology.py --source 1ME3B --target 1EK7A"
-check = ["uv","run","python","tools/census_homology.py","--source","1ME3B","--target","1EK7A","--check"]
+generator = "uv run python -m tools.census_homology --source 1ME3B --target 1EK7A"
+check = ["uv", "run", "python", "-m", "tools.census_homology", "--source", "1ME3B", "--target", "1EK7A", "--check"]
 inputs = [
     "l0/1me3b/",
     "l0/1ek7a/",
@@ -417,8 +417,8 @@ read = "open"
 
 [[projection]]
 path = "rom-images/homology.csv"
-generator = "uv run python tools/romcore/src/romcore/rom_homology.py"
-check = ["uv","run","python","tools/romcore/src/romcore/rom_homology.py","--check"]
+generator = "uv run python -m romcore.rom_homology"
+check = ["uv", "run", "python", "-m", "romcore.rom_homology", "--check"]
 inputs = [
     "rom-images/roms.csv",
     "rom-images/homology.toml",
@@ -432,16 +432,16 @@ read = "open"
 
 [[projection]]
 path = "refs/vendor/catalog.csv"
-generator = "uv run python tools/vendor/build_catalog.py"
-check = ["uv","run","python","tools/vendor/build_catalog.py","--check"]
+generator = "uv run python -m tools.vendor.build_catalog"
+check = ["uv", "run", "python", "-m", "tools.vendor.build_catalog", "--check"]
 inputs = ["refs/vendor/{proecu,uprev}-maps.csv", "tools/vendor/build_catalog.py"]
 consumers = ["tools/memgraph/load_vendor.py"]
 read = "open"
 
 [[projection]]
 path = "patches/can_telemetry/can-telemetry-{tables.s,identity.h}"
-generator = "uv run python patches/can_telemetry/can_telemetry_profile.py"
-check = ["uv","run","python","patches/can_telemetry/can_telemetry_profile.py","--check"]
+generator = "uv run python -m patches.can_telemetry.can_telemetry_profile"
+check = ["uv", "run", "python", "-m", "patches.can_telemetry.can_telemetry_profile", "--check"]
 inputs = [
     "patches/can_telemetry/can-telemetry-profile.toml",
     "patches/can_telemetry/can-telemetry-layout.toml",
@@ -465,15 +465,15 @@ consumers = [
     "patches/can_telemetry/can-telemetry-capture.s",
     "patches/can_telemetry/can-telemetry-control.s",
     "patches/runtime_targets.py",
-    "tools/sh-elf-run/verify_can_telemetry.py",
-    "tools/sh-elf-run/can_telemetry_harness.c",
+    "tools/sh_elf_run/verify_can_telemetry.py",
+    "tools/sh_elf_run/can_telemetry_harness.c",
 ]
 read = "open"
 
 [[projection]]
 path = "defs/telemetry/can-telemetry-{schema.json,watch-catalog.json}"
-generator = "uv run python patches/can_telemetry/can_telemetry_profile.py"
-check = ["uv","run","python","patches/can_telemetry/can_telemetry_profile.py","--check"]
+generator = "uv run python -m patches.can_telemetry.can_telemetry_profile"
+check = ["uv", "run", "python", "-m", "patches.can_telemetry.can_telemetry_profile", "--check"]
 inputs = [
     "patches/can_telemetry/can-telemetry-profile.toml",
     "patches/can_telemetry/can-telemetry-layout.toml",
@@ -504,8 +504,8 @@ read = "open"
 
 [[projection]]
 path = "patches/can_telemetry/can-telemetry.md#telemetry-slots"
-generator = "uv run python patches/can_telemetry/can_telemetry_profile.py"
-check = ["uv","run","python","patches/can_telemetry/can_telemetry_profile.py","--check"]
+generator = "uv run python -m patches.can_telemetry.can_telemetry_profile"
+check = ["uv", "run", "python", "-m", "patches.can_telemetry.can_telemetry_profile", "--check"]
 inputs = [
     "patches/can_telemetry/can-telemetry-profile.toml",
     "patches/jk08a-runtime-reservations.toml",
@@ -516,8 +516,8 @@ read = "open"
 
 [[projection]]
 path = "patches/can_telemetry/can-telemetry-payloads.toml"
-generator = "tools/sh-elf-run/generate-targets.sh --telemetry"
-check = ["tools/sh-elf-run/generate-targets.sh","--telemetry","--check"]
+generator = "tools/sh_elf_run/generate-targets.sh --telemetry"
+check = ["tools/sh_elf_run/generate-targets.sh", "--telemetry", "--check"]
 inputs = [
     "patches/can_telemetry/can-telemetry-layout.toml",
     "patches/can_telemetry/can-telemetry-*.s",
@@ -540,10 +540,10 @@ inputs = [
     "tools/protocols/",
     "tools/romcore/",
     "tools/rom_sources.py",
-    "tools/sh-elf-run/Dockerfile",
-    "tools/sh-elf-run/generate-targets.sh",
-    "tools/sh-elf-run/generate_runtime_targets.py",
-    "tools/sh-elf-run/verify_map_switching.py",
+    "tools/sh_elf_run/Dockerfile",
+    "tools/sh_elf_run/generate-targets.sh",
+    "tools/sh_elf_run/generate_runtime_targets.py",
+    "tools/sh_elf_run/verify_map_switching.py",
     "tools/kb/src/kb/",
     "kb/",
     "l0/",
@@ -554,14 +554,14 @@ consumers = [
     "patches/can_telemetry/can_telemetry_stage.py",
     "patches/build_rom.py",
     "patches/runtime_targets.py",
-    "tools/sh-elf-run/verify_can_telemetry.py",
+    "tools/sh_elf_run/verify_can_telemetry.py",
 ]
 read = "open"
 
 [[projection]]
 path = "patches/runtime-target-payloads.toml"
-generator = "tools/sh-elf-run/generate-targets.sh"
-check = ["tools/sh-elf-run/generate-targets.sh","--check"]
+generator = "tools/sh_elf_run/generate-targets.sh"
+check = ["tools/sh_elf_run/generate-targets.sh", "--check"]
 inputs = [
     "patches/rom-address-profiles.toml",
     "patches/*-runtime-correspondence.csv",
@@ -585,10 +585,10 @@ inputs = [
     "kb/const/",
     "patches/runtime_targets.py",
     "tools/kb/src/kb/targets.py",
-    "tools/sh-elf-run/generate_runtime_targets.py",
-    "tools/sh-elf-run/Dockerfile",
-    "tools/sh-elf-run/generate-targets.sh",
-    "tools/sh-elf-run/verify_map_switching.py",
+    "tools/sh_elf_run/generate_runtime_targets.py",
+    "tools/sh_elf_run/Dockerfile",
+    "tools/sh_elf_run/generate-targets.sh",
+    "tools/sh_elf_run/verify_map_switching.py",
     "patches/features.toml",
     "patches/*.py",
     "patches/core/*.py",
@@ -612,15 +612,15 @@ inputs = [
 consumers = [
     "patches/runtime_targets.py",
     "patches/build_rom.py",
-    "tools/sh-elf-run/verify_runtime_targets.py",
+    "tools/sh_elf_run/verify_runtime_targets.py",
     "patches/tests/core/test_runtime_targets.py",
 ]
 read = "open"
 
 [[projection]]
 path = "refs/diagnostics/nissan-esm-2007-g35-sedan/{*.csv,fragments.jsonl}"
-generator = "uv run python tools/diagnostics/extract_esm.py refs/nissan-esm-2007-g35-sedan"
-check = ["uv","run","python","tools/diagnostics/extract_esm.py","refs/nissan-esm-2007-g35-sedan","--check"]
+generator = "uv run python -m tools.diagnostics.extract_esm refs/nissan-esm-2007-g35-sedan"
+check = ["uv", "run", "python", "-m", "tools.diagnostics.extract_esm", "refs/nissan-esm-2007-g35-sedan", "--check"]
 inputs = [
     "refs/nissan-esm-2007-g35-sedan/",
     "refs/diagnostics/nissan-esm-2007-g35-sedan/source_pack.toml",
@@ -632,8 +632,8 @@ read = "open"
 
 [[projection]]
 path = "refs/diagnostics/nissan-esm-2013-g37-sedan/{*.csv,fragments.jsonl}"
-generator = "uv run python tools/diagnostics/extract_esm.py refs/nissan-esm-2013-g37-sedan --pack refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml"
-check = ["uv","run","python","tools/diagnostics/extract_esm.py","refs/nissan-esm-2013-g37-sedan","--pack","refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml","--check"]
+generator = "uv run python -m tools.diagnostics.extract_esm refs/nissan-esm-2013-g37-sedan --pack refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml"
+check = ["uv", "run", "python", "-m", "tools.diagnostics.extract_esm", "refs/nissan-esm-2013-g37-sedan", "--pack", "refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml", "--check"]
 inputs = [
     "refs/nissan-esm-2013-g37-sedan/",
     "refs/diagnostics/nissan-esm-2013-g37-sedan/source_pack.toml",
@@ -645,8 +645,8 @@ read = "open"
 
 [[projection]]
 path = "refs/diagnostics/rom-dtc/{*.csv,fragments.jsonl}"
-generator = "uv run python tools/diagnostics/extract_rom_dtc.py"
-check = ["uv","run","python","tools/diagnostics/extract_rom_dtc.py","--check"]
+generator = "uv run python -m tools.diagnostics.extract_rom_dtc"
+check = ["uv", "run", "python", "-m", "tools.diagnostics.extract_rom_dtc", "--check"]
 inputs = [
     "refs/diagnostics/rom-dtc/layouts.toml",
     "rom-images/",
@@ -660,8 +660,8 @@ read = "open"
 
 [[projection]]
 path = "refs/diagnostics/public/370z-can-logger/{*.csv,fragments.jsonl}"
-generator = "uv run python tools/diagnostics/import_370z_logger.py"
-check = ["uv","run","python","tools/diagnostics/import_370z_logger.py","--check"]
+generator = "uv run python -m tools.diagnostics.import_370z_logger"
+check = ["uv", "run", "python", "-m", "tools.diagnostics.import_370z_logger", "--check"]
 inputs = [
     "refs/diagnostic-sources/370z-can-logger/",
     "refs/diagnostics/public/370z-can-logger/source_pack.toml",
@@ -675,8 +675,8 @@ read = "open"
 
 [[projection]]
 path = "refs/diagnostics/public/obd2tools/{*.csv,fragments.jsonl}"
-generator = "uv run python tools/diagnostics/import_obd2tools.py <checkout>"
-check = ["uv","run","python","tools/diagnostics/import_obd2tools.py","{VQ_OBD2TOOLS_SOURCE}","--check"]
+generator = "uv run python -m tools.diagnostics.import_obd2tools <checkout>"
+check = ["uv", "run", "python", "-m", "tools.diagnostics.import_obd2tools", "{VQ_OBD2TOOLS_SOURCE}", "--check"]
 inputs = [
     "refs/diagnostics/public/obd2tools/source_pack.toml",
     "tools/diagnostics/import_obd2tools.py",
@@ -689,8 +689,8 @@ read = "open"
 
 [[projection]]
 path = "refs/diagnostics/public/ecudocs-p32m/{*.csv,fragments.jsonl}"
-generator = "uv run python tools/diagnostics/import_ecudocs.py"
-check = ["uv","run","python","tools/diagnostics/import_ecudocs.py","--check"]
+generator = "uv run python -m tools.diagnostics.import_ecudocs"
+check = ["uv", "run", "python", "-m", "tools.diagnostics.import_ecudocs", "--check"]
 inputs = [
     "refs/diagnostic-sources/ecudocs/",
     "refs/diagnostics/public/ecudocs-p32m/source_pack.toml",
@@ -704,8 +704,8 @@ read = "open"
 
 [[projection]]
 path = "refs/diagnostics/public/nissan-datatable/{*.csv,fragments.jsonl}"
-generator = "uv run python tools/diagnostics/import_nissan_datatable.py"
-check = ["uv","run","python","tools/diagnostics/import_nissan_datatable.py","--check"]
+generator = "uv run python -m tools.diagnostics.import_nissan_datatable"
+check = ["uv", "run", "python", "-m", "tools.diagnostics.import_nissan_datatable", "--check"]
 inputs = [
     "refs/nissan-datatable/",
     "refs/diagnostics/public/nissan-datatable/source_pack.toml",
@@ -731,8 +731,8 @@ read = "open"
 
 [[projection]]
 path = "defs/rom-defs/*.json"
-generator = "uv run python tools/mapkit/build_rom_defs.py"
-check = ["uv","run","python","tools/mapkit/build_rom_defs.py","--check"]
+generator = "uv run python -m tools.mapkit.build_rom_defs"
+check = ["uv", "run", "python", "-m", "tools.mapkit.build_rom_defs", "--check"]
 inputs = [
     "kb/",
     "l0/",
@@ -777,16 +777,16 @@ read = "open"
 
 [[projection]]
 path = "tools/hitachi_flasher/eep_kernel_payload.py"
-generator = "tools/sh-elf-run/generate-targets.sh --eep-kernel"
-check = ["tools/sh-elf-run/generate-targets.sh", "--eep-kernel", "--check"]
+generator = "tools/sh_elf_run/generate-targets.sh --eep-kernel"
+check = ["tools/sh_elf_run/generate-targets.sh", "--eep-kernel", "--check"]
 inputs = [
     "tools/hitachi_flasher/eep_kernel/",
     "tools/hitachi_flasher/crypto.py",
-    "tools/sh-elf-run/Dockerfile",
-    "tools/sh-elf-run/generate-targets.sh",
-    "tools/sh-elf-run/generate_runtime_targets.py",
-    "tools/sh-elf-run/verify_eep_kernel.py",
-    "tools/sh-elf-run/eep_kernel_harness.c",
+    "tools/sh_elf_run/Dockerfile",
+    "tools/sh_elf_run/generate-targets.sh",
+    "tools/sh_elf_run/generate_runtime_targets.py",
+    "tools/sh_elf_run/verify_eep_kernel.py",
+    "tools/sh_elf_run/eep_kernel_harness.c",
 ]
 consumers = [
     "tools/hitachi_flasher/eep_kernel_client.py",
@@ -797,8 +797,8 @@ read = "open"
 
 [[projection]]
 path = "defs/telemetry/vq-telemetry-def.json"
-generator = "uv run python tools/logs/build_telemetry_def.py"
-check = ["uv", "run", "python", "tools/logs/build_telemetry_def.py", "--check"]
+generator = "uv run python -m tools.logs.build_telemetry_def"
+check = ["uv", "run", "python", "-m", "tools.logs.build_telemetry_def", "--check"]
 inputs = [
     "defs/telemetry/can-telemetry-schema.json",
     "defs/telemetry/nissan-stock-can.toml",

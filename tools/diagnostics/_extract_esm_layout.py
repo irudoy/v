@@ -3,16 +3,10 @@
 from __future__ import annotations
 
 import re
-import sys
 from itertools import pairwise
-from pathlib import Path
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics._extract_esm_items import repeated_section_heading  # noqa: E402
-from tools.diagnostics._extract_esm_schema import (  # noqa: E402
+from tools.diagnostics._extract_esm_items import repeated_section_heading
+from tools.diagnostics._extract_esm_schema import (
     HEADER_NAMES,
     MODE_HEADING_RE,
     TABLE_COLUMN_PATTERNS,

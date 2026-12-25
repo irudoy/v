@@ -10,14 +10,9 @@ atlases read actual symbols and relations from kb through `graph_atlas.py`.
 
 from __future__ import annotations
 
-import sys
 import tomllib
 from collections import defaultdict
-from pathlib import Path
 from typing import TYPE_CHECKING
-
-if __package__ in (None, ""):
-    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from kb import compile as kb_compile
 from kb import repo
@@ -94,6 +89,7 @@ from tools.romviz.architecture_schema import (
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
+    from pathlib import Path
 
 __all__ = [
     "ADDRESS_RE",

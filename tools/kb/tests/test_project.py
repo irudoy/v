@@ -561,6 +561,48 @@ read = "open"
             ],
         )
 
+    def test_python_module_generators_require_existing_repository_modules(self):
+        entries = """\
+[[projection]]
+path = "AGENTS.md#kb"
+generator = "kb.project:agents"
+inputs = ["tools/kb/contracts.toml", "tools/kb/bench.toml"]
+consumers = []
+read = "open"
+
+[[projection]]
+path = "defs/JK08A.xml"
+generator = "uv run python -m tools.defs.build"
+inputs = ["defs/source.toml"]
+consumers = ["tools/defs/"]
+read = "open"
+
+[[projection]]
+path = "defs/missing.xml"
+generator = "uv run python -m tools.defs.missing_mod"
+inputs = ["defs/source.toml"]
+consumers = []
+read = "open"
+"""
+        root = self.repo(
+            "module-gen",
+            {
+                "tools/kb/projections.toml": entries,
+                "defs/missing.xml": "fixture\n",
+            },
+        )
+        project.write(root)
+        self.assertEqual(
+            project.check(root),
+            [
+                (
+                    "tools/kb/projections.toml: projection defs/missing.xml: "
+                    "generator names tools.defs.missing_mod, which does not exist "
+                    "(fix: edit tools/kb/projections.toml)"
+                )
+            ],
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

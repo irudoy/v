@@ -46,7 +46,7 @@ def test_lanes_partition_static_source_graph_and_payload_checks():
         "romviz-build",
     ]
     assert lanes.payloads == [
-        ("payloads", ["tools/sh-elf-run/generate-targets.sh", "--all", "--check"]),
+        ("payloads", ["tools/sh_elf_run/generate-targets.sh", "--all", "--check"]),
     ]
 
     # Lanes must stay mutually disjoint and exclude retired gates.

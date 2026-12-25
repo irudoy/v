@@ -115,16 +115,16 @@ def inputs(root: Path = repo.ROOT) -> list[str]:
 
 def modules(root: Path = repo.ROOT) -> dict[str, ModuleType]:
     """Import the repository-contained builders without opening a connection."""
-    tools_path = str(root / "tools")
-    if tools_path not in sys.path:
-        sys.path.insert(0, tools_path)
+    root_path = str(root)
+    if root_path not in sys.path:
+        sys.path.append(root_path)
     return {
-        "diagnostics": importlib.import_module("memgraph.ingest_diagnostics"),
-        "code": importlib.import_module("memgraph.load_code"),
-        "bindings": importlib.import_module("memgraph.load_diagnostic_bindings"),
-        "maps": importlib.import_module("memgraph.load_maps"),
-        "vendor": importlib.import_module("memgraph.load_vendor"),
-        "sources": importlib.import_module("rom_sources"),
+        "diagnostics": importlib.import_module("tools.memgraph.ingest_diagnostics"),
+        "code": importlib.import_module("tools.memgraph.load_code"),
+        "bindings": importlib.import_module("tools.memgraph.load_diagnostic_bindings"),
+        "maps": importlib.import_module("tools.memgraph.load_maps"),
+        "vendor": importlib.import_module("tools.memgraph.load_vendor"),
+        "sources": importlib.import_module("tools.rom_sources"),
     }
 
 

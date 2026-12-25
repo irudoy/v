@@ -1,37 +1,23 @@
-import importlib.util
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import patch
 
 from patches import runtime_targets
 from patches.map_switching import map_switching_assembly as assembly_model
 from patches.map_switching import map_switching_compose
 from patches.map_switching import map_switching_layout as layout_model
-
-ROOT = Path(__file__).resolve().parents[3]
-
-
-def _load_verifier(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-VERIFIER = _load_verifier(
-    "verify_map_switching_sh_elf", ROOT / "tools/sh-elf-run/verify_map_switching.py"
+from tools.sh_elf_run import (
+    verify_can_telemetry,
+    verify_map_switching,
+    verify_runtime_targets,
 )
-TELEMETRY_VERIFIER = _load_verifier(
-    "verify_can_telemetry_sh_elf", ROOT / "tools/sh-elf-run/verify_can_telemetry.py"
-)
-RUNTIME_VERIFIER = _load_verifier(
-    "verify_runtime_targets_sh_elf", ROOT / "tools/sh-elf-run/verify_runtime_targets.py"
-)
+
+VERIFIER = verify_map_switching
+TELEMETRY_VERIFIER = verify_can_telemetry
+RUNTIME_VERIFIER = verify_runtime_targets
 
 
 class ShElfRunCoverageTest(unittest.TestCase):
@@ -455,7 +441,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                             "simulator changes CAN wrapper control literal",
                         ):
                             TELEMETRY_VERIFIER.build_and_run_dynamic_harness(
-                                changed,
+                                bytes(changed),
                                 Path(directory),
                                 layout=layout,
                                 parsed_by_unit=parsed,
@@ -662,7 +648,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                             "simulator changes CAN wrapper control literal",
                         ):
                             TELEMETRY_VERIFIER.build_and_run_dynamic_harness(
-                                changed,
+                                bytes(changed),
                                 Path(directory),
                                 layout=layout,
                                 parsed_by_unit=parsed,
@@ -813,7 +799,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                 self.assertRaisesRegex(VERIFIER.VerificationError, "throttle-cluster simulator"),
             ):
                 VERIFIER.build_dynamic_fixture(
-                    SimpleNamespace(data=before),
+                    cast("Any", SimpleNamespace(data=before)),
                     layout,
                     {},
                     throttle_reconstruction=reconstructed,
@@ -1179,7 +1165,7 @@ class ShElfRunCoverageTest(unittest.TestCase):
                     f"{rom} map coverage requires typed/composed/fixture context",
                 ):
                     RUNTIME_VERIFIER._compile_and_run(
-                        target,
+                        cast("Any", target),
                         "map-switching",
                         Path("source.c"),
                         Path("rom.o"),
@@ -1200,7 +1186,11 @@ class ShElfRunCoverageTest(unittest.TestCase):
         with patch.object(VERIFIER, "run_command") as command:
             with self.assertRaisesRegex(VERIFIER.VerificationError, "map ROM control pool differs"):
                 VERIFIER.build_and_run_dynamic_harness(
-                    changed, Path(), parsed_by_unit=parsed, composed_image=image, layout=layout
+                    bytes(changed),
+                    Path(),
+                    parsed_by_unit=parsed,
+                    composed_image=image,
+                    layout=cast("Any", layout),
                 )
             command.assert_not_called()
 
@@ -1247,7 +1237,11 @@ class ShElfRunCoverageTest(unittest.TestCase):
                     ),
                 ):
                     RUNTIME_VERIFIER._run_harnesses(
-                        target, b"fixture", Path(), map_parsed={}, composed_image=b"fixture"
+                        cast("Any", target),
+                        b"fixture",
+                        Path(),
+                        map_parsed={},
+                        composed_image=b"fixture",
                     )
 
     @patch.object(VERIFIER, "PC_COVERAGE_UNITS", ("startup_wrapper", "limiter_commit"))

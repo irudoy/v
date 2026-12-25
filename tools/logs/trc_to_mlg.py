@@ -12,17 +12,13 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-ROOT = Path(__file__).resolve().parents[2]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from tools.logs import peak_trc  # noqa: E402
-from tools.logs.mlg_bindings import (  # noqa: E402
+from tools.logs import peak_trc
+from tools.logs.mlg_bindings import (
     TelemetryMlgRecorder,
     TelemetryStreamTracker,
     load_watch_sidecar,
 )
-from tools.protocols import can_telemetry, can_telemetry_schema  # noqa: E402
+from tools.protocols import can_telemetry, can_telemetry_schema
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

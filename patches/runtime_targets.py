@@ -19,15 +19,10 @@ from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
+from romcore import rom as romkit
+from romcore import rom_checksums, rom_homology
 
-from romcore import rom as romkit  # noqa: E402
-from romcore import rom_checksums, rom_homology  # noqa: E402
-
-from patches import (  # noqa: E402
+from patches import (
     can_telemetry,
     launch_control,
     live_tuning,
@@ -37,14 +32,14 @@ from patches import (  # noqa: E402
     rotational_idle,
     runtime_bindings,
 )
-from patches._runtime_targets_project_map import _project_map  # noqa: E402
-from patches._runtime_targets_render import (  # noqa: E402
+from patches._runtime_targets_project_map import _project_map
+from patches._runtime_targets_render import (
     _address_mapping,
     can_dynamic_window_overrides,
     render_target_text,
     resolve_patch_source,
 )
-from patches._runtime_targets_types import (  # noqa: E402
+from patches._runtime_targets_types import (
     ASCD_STATE,
     BANK_PAGE_BYTES,
     BIT_MOVE_REACH,
@@ -89,7 +84,7 @@ from patches._runtime_targets_types import (  # noqa: E402
     load_payload_locks,
     map_hook_keys,
 )
-from patches._runtime_targets_validate import (  # noqa: E402
+from patches._runtime_targets_validate import (
     _aligned_literal_sites,
     _project_can,
     _validate_ignition_state_pool,
@@ -97,11 +92,13 @@ from patches._runtime_targets_validate import (  # noqa: E402
     _validate_state_dispatch_coordinator,
     _validate_vq37_ignition_halves,
 )
-from patches.can_telemetry import can_telemetry_assembly  # noqa: E402
-from patches.map_switching import map_switching_assembly  # noqa: E402
+from patches.can_telemetry import can_telemetry_assembly
+from patches.map_switching import map_switching_assembly
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
+
+ROOT = Path(__file__).resolve().parents[1]
 
 __all__ = [
     "ASCD_STATE",

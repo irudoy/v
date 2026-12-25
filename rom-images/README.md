@@ -55,7 +55,7 @@ The layout, names, registries, generated homology report, and MD5 sidecars are
 checked with:
 
 ```bash
-uv run python tools/romcore/src/romcore/rom_homology.py --check
+uv run python -m romcore.rom_homology --check
 uv run pytest -q tools/tests/test_rom_images_layout.py
 ```
 

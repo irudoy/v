@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 import tomllib
 from dataclasses import dataclass
 from functools import cache
@@ -10,14 +9,9 @@ from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches.core import layout as common  # noqa: E402
-from patches.core import romviz_export as rv  # noqa: E402
-from patches.live_tuning import live_tuning  # noqa: E402
+from patches.core import layout as common
+from patches.core import romviz_export as rv
+from patches.live_tuning import live_tuning
 
 if TYPE_CHECKING:
     from collections.abc import Iterable

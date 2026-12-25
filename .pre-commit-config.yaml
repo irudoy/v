@@ -13,7 +13,7 @@ repos:
         types: [python]
       - id: file-limits
         name: file line limits
-        entry: uv run python tools/check_file_limits.py
+        entry: uv run python -m tools.check_file_limits
         language: system
         types: [python]
       - id: shellcheck
@@ -35,6 +35,6 @@ repos:
         exclude: ^(kb|defs/analysis)/
       - id: sh2e-asm-lint
         name: SH-2E assembly lint
-        entry: uv run python tools/check_sh2e_asm.py
+        entry: uv run python -m tools.check_sh2e_asm
         language: system
         files: \.[sS]$

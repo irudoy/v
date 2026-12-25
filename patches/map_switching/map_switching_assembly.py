@@ -8,17 +8,11 @@ module owns the map-switching ABI, literal, and tracked payload-bundle checks.
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches import target_symbols  # noqa: E402
-from patches.core.assembly import (  # noqa: E402
+from patches import target_symbols
+from patches.core.assembly import (
     ALLOWED_REGISTERS,
     CONTROL_RE,
     DEFINE_RE,
@@ -51,13 +45,13 @@ from patches.core.assembly import (  # noqa: E402
     validate_source_blob,
     word_literals,
 )
-from patches.core.layout import load_blob_overrides as _load_blob_overrides  # noqa: E402
-from patches.core.layout import load_toml_payloads, resolve_unit_source  # noqa: E402
-from patches.core.publish import PatchError  # noqa: E402
-from patches.map_switching._map_switching_assembly_literals import (  # noqa: E402
+from patches.core.layout import load_blob_overrides as _load_blob_overrides
+from patches.core.layout import load_toml_payloads, resolve_unit_source
+from patches.core.publish import PatchError
+from patches.map_switching._map_switching_assembly_literals import (
     _expected_long_literals,
 )
-from patches.map_switching._map_switching_assembly_units import (  # noqa: E402
+from patches.map_switching._map_switching_assembly_units import (
     _validate_cruise_free_feedback,
     _validate_cruise_free_menu,
     _validate_cruise_free_selector,
@@ -71,7 +65,7 @@ from patches.map_switching._map_switching_assembly_units import (  # noqa: E402
     _validate_selector_host,
     _validate_startup_wrapper,
 )
-from patches.map_switching.map_switching_layout import (  # noqa: E402
+from patches.map_switching.map_switching_layout import (
     DEFAULT_MANIFEST,
     VQ37_VARIANTS,
     AssemblyUnit,
@@ -82,6 +76,8 @@ from patches.map_switching.map_switching_layout import (  # noqa: E402
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
+
+ROOT = Path(__file__).resolve().parents[2]
 
 DEFAULT_PAYLOADS = Path(__file__).with_name("map-switching-payloads.toml")
 _validate_delay_slots = validate_delay_slots

@@ -1,14 +1,12 @@
 """Storage intersections fail before execution, including uninitialized sections."""
 
 import struct
-import sys
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "tools/sh-elf-run"))
-from elf_storage_layout import ELFStorageError, require_separate_storage
+from tools.sh_elf_run.elf_storage_layout import ELFStorageError, require_separate_storage
 
 RAM = 0x01000000
 
@@ -136,15 +134,15 @@ def test_feature_runners_inspect_the_linked_elf_before_simulator(
     from types import SimpleNamespace
 
     modules = {
-        "map": "verify_map_switching",
-        "telemetry": "verify_can_telemetry",
-        "relocated-sh7058": "verify_runtime_targets",
-        "relocated-sh7059": "verify_runtime_targets",
-        "relocated-jk00c": "verify_runtime_targets",
-        "relocated-jk00d": "verify_runtime_targets",
-        "relocated-jk78c": "verify_runtime_targets",
-        "relocated-1nd0a": "verify_runtime_targets",
-        "relocated-1nd3b": "verify_runtime_targets",
+        "map": "tools.sh_elf_run.verify_map_switching",
+        "telemetry": "tools.sh_elf_run.verify_can_telemetry",
+        "relocated-sh7058": "tools.sh_elf_run.verify_runtime_targets",
+        "relocated-sh7059": "tools.sh_elf_run.verify_runtime_targets",
+        "relocated-jk00c": "tools.sh_elf_run.verify_runtime_targets",
+        "relocated-jk00d": "tools.sh_elf_run.verify_runtime_targets",
+        "relocated-jk78c": "tools.sh_elf_run.verify_runtime_targets",
+        "relocated-1nd0a": "tools.sh_elf_run.verify_runtime_targets",
+        "relocated-1nd3b": "tools.sh_elf_run.verify_runtime_targets",
     }
     module = importlib.import_module(modules[route])
     base = module if route == "map" else module.base_verifier
@@ -337,7 +335,7 @@ def test_simulator_env_scrubs_and_pins_m95320_and_high_ram_vars(tmp_path):
     import importlib
     from types import SimpleNamespace
 
-    module = importlib.import_module("verify_runtime_targets")
+    module = importlib.import_module("tools.sh_elf_run.verify_runtime_targets")
     trace_path = str(tmp_path / "t.trace")
     dirty = {
         "PATH": "/usr/bin",
@@ -379,8 +377,8 @@ def test_delay_slot_and_unmeasured_routes_scrub_conflicting_parent_env(tmp_path,
     import importlib
     from types import SimpleNamespace
 
-    map_mod = importlib.import_module("verify_map_switching")
-    rt_mod = importlib.import_module("verify_runtime_targets")
+    map_mod = importlib.import_module("tools.sh_elf_run.verify_map_switching")
+    rt_mod = importlib.import_module("tools.sh_elf_run.verify_runtime_targets")
     for key, value in (
         ("VQ_SH_HIGH_RAM_BASE", "0x00100000"),
         ("VQ_SH_HIGH_RAM_LAYOUT", "sh7059-mmio"),

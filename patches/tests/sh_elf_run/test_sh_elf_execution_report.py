@@ -1,6 +1,5 @@
 """Ordinary tracebacks, flushed interruption evidence and checked stage coverage."""
 
-import importlib
 import json
 import os
 import signal
@@ -10,13 +9,14 @@ from pathlib import Path
 
 import pytest
 
+from tools.sh_elf_run import execution_report
+
 ROOT = Path(__file__).resolve().parents[3]
 
 
 @pytest.fixture
-def report(monkeypatch):
-    monkeypatch.syspath_prepend(str(ROOT / "tools/sh-elf-run"))
-    return importlib.import_module("execution_report")
+def report():
+    return execution_report
 
 
 @pytest.mark.parametrize("fault", ["duration-bool", "duration-nan", "unfinished", "name", "status"])
@@ -42,7 +42,7 @@ def test_malformed_or_unfinished_stage_never_becomes_complete(report, capsys, fa
 
 
 def test_original_python_traceback_is_complete_and_exception_propagates(report):
-    source = """from execution_report import stage
+    source = """from tools.sh_elf_run.execution_report import stage
 def controlled_failure():
     raise RuntimeError('controlled diagnostic terminal')
 with stage('controlled_failure'):
@@ -50,7 +50,7 @@ with stage('controlled_failure'):
 """
     terminal = subprocess.run(
         [sys.executable, "-c", source],
-        env={**os.environ, "PYTHONPATH": str(ROOT / "tools/sh-elf-run")},
+        env={**os.environ, "PYTHONPATH": str(ROOT)},
         text=True,
         capture_output=True,
         timeout=10,
@@ -68,14 +68,14 @@ with stage('controlled_failure'):
 
 
 def test_killed_process_leaves_flushed_start_and_no_success(report):
-    source = """from execution_report import stage
+    source = """from tools.sh_elf_run.execution_report import stage
 import signal
 with stage('controlled_abrupt_loss'):
     signal.pause()
 """
     process = subprocess.Popen(
         [sys.executable, "-c", source],
-        env={**os.environ, "PYTHONPATH": str(ROOT / "tools/sh-elf-run")},
+        env={**os.environ, "PYTHONPATH": str(ROOT)},
         text=True,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,

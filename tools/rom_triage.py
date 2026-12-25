@@ -25,13 +25,11 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+from romcore import rom_homology
+
+from tools.mapkit import dtc_projection
+
 ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
-
-from romcore import rom_homology  # noqa: E402
-
-from tools.mapkit import dtc_projection  # noqa: E402
 
 KB_CONFIG = ROOT / "tools" / "kb" / "config.toml"
 

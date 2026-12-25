@@ -16,7 +16,7 @@
 # image contains thousands of 16-bit words in many ranges. Results are candidates;
 # disassembly at each site decides (tools/ghidra/DumpListing.java).
 #
-# Usage: uv run python tools/mapkit/ptrscan.py [<rom>] <addr> [<addr_hi>]
+# Usage: uv run python -m tools.mapkit.ptrscan [<rom>] <addr> [<addr_hi>]
 from __future__ import annotations
 
 import sys

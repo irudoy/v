@@ -1338,9 +1338,9 @@ lock records a fallback of 300 seconds. Version 1 journals without a recorded
 timeout remain recoverable and use the same fallback; version 2 records it.
 File replacements and journal updates use temporary files, renames and fsync.
 The publication holds the ordinary lock. Generated-name writes during its
-graph sync join the journal before modifying their file. The native batch and
-legacy reservation move remove the journal only after synchronization returns
-successfully. Family onboarding keeps its registry, homology CSV and nested
+graph sync join the journal before modifying their file. The native batch
+removes the journal only after synchronization returns successfully. Family
+onboarding keeps its registry, homology CSV and nested
 name enrollment in one publication through report validation and synchronization.
 A standalone store write completes its own file phase.
 
@@ -1629,22 +1629,6 @@ Ordinary native writes:
 
 `--dry-run` stops after step 3 and prints the diff of the change; a write
 draws its generated names anew.
-
-The reservation-only `kb move --legacy-reservation` is a narrow structural
-repair operation. Its corrected legacy registries and verified L0 already
-hold an explicit, non-implicit function at the new entry, omit the old
-entry, and preserve the old fragment under a registered seed/merge pair.
-A dependency-only symbol does not establish a corrected function owner.
-Under the same writer lock it compiles current
-sources before graph synchronization, plans one existing reservation-key
-change, and refuses an occupied destination, entity ownership, changed
-symbol or meaning facts, or new model issues. The generated name and former
-names stay unchanged, and the old full named reference resolves to the
-current symbol. It creates no entity document and draws no generated name.
-Its dry run writes nothing and does not sync. Source correction, accepted
-L0, reservation writing, and graph synchronization are distinct operations;
-this mode does not provide a multi-file/graph transaction. Generic move
-arguments and a reservation-only batch are not part of this contract.
 
 The file of a meaning that has none starts with the entry of its home symbol,
 which joins the file with the registries that state the meaning. A symbol

@@ -1,12 +1,10 @@
-import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[3]
-sys.path.insert(0, str(ROOT / "tools"))
+from tools import rom_sources
 
-import rom_sources
+ROOT = Path(__file__).resolve().parents[3]
 
 
 class RomSourcesTest(unittest.TestCase):

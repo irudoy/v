@@ -20,19 +20,13 @@ expose those transfer stages for an explicit local workflow.
 from __future__ import annotations
 
 import argparse
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeVar
 
-ROOT = Path(__file__).resolve().parents[1]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
+from romcore import rom_checksums
 
-from romcore import rom_checksums  # noqa: E402
-
-from patches import (  # noqa: E402
+from patches import (
     calibration_file,
     can_telemetry,
     launch_control,
@@ -42,12 +36,12 @@ from patches import (  # noqa: E402
     rotational_idle,
     runtime_targets,
 )
-from patches._build_rom_profile import (  # noqa: E402
+from patches._build_rom_profile import (
     load_profile,
     parse_profile,
     profile_text,
 )
-from patches._build_rom_types import (  # noqa: E402
+from patches._build_rom_types import (
     AUTO_ROM,
     CANONICAL_ROM,
     DISABLED_PROFILE_NAME,
@@ -89,7 +83,7 @@ from patches._build_rom_types import (  # noqa: E402
     sha256,
     write_efficiency_table,
 )
-from patches._build_rom_workflows import (  # noqa: E402
+from patches._build_rom_workflows import (
     RefreshError,
     _format_checksums,
     artifact_contents,
@@ -101,7 +95,9 @@ from patches._build_rom_workflows import (  # noqa: E402
     write_artifacts,
     write_refresh_artifacts,
 )
-from patches.core import publish  # noqa: E402
+from patches.core import publish
+
+ROOT = Path(__file__).resolve().parents[1]
 
 if TYPE_CHECKING:
     from collections.abc import Sequence

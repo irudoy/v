@@ -49,7 +49,7 @@ Setup    Open the repository in a coding agent, or run `make setup && uv run kb 
 | **Live Tuning (real-time RAM tuning)** | Dynamic [RamTune](patches/live_tuning/live-tuning.md) runtime for editing calibration tables and scalars in ECU RAM over CAN while the engine is running, integrated directly with [`nulz studio`](https://github.com/nulz-org/studio) |
 | **Launch Control & Rotational Idle** | Spark-only [Launch Control](patches/launch_control/launch-control.md) (Stationary and Rolling modes) and [Rotational Idle](patches/rotational_idle/rotational-idle.md) layered cleanly on top of Map Switching |
 | **Custom CAN telemetry** | High-rate [custom CAN telemetry](patches/can_telemetry/can-telemetry.md) integrated with the [`nulz.vq` platform plugin](tools/nulz_vq_plugin/README.md) for [`nulz studio`](https://github.com/nulz-org/studio) (Windows and macOS) and [`nulz-org/08it`](https://github.com/nulz-org/08it) MFD |
-| **GNU SH-2E firmware simulator** | Instruction-level [GNU SH-2E simulator](tools/sh-elf-run/README.md) binding exact ROM patch bytes to independently assembled fixtures across branch outcomes, delay slots, and call/return paths |
+| **GNU SH-2E firmware simulator** | Instruction-level [GNU SH-2E simulator](tools/sh_elf_run/README.md) binding exact ROM patch bytes to independently assembled fixtures across branch outcomes, delay slots, and call/return paths |
 
 ## ECU and vehicle support
 
@@ -127,7 +127,7 @@ It rebuilds the image byte for byte in memory from the matching stock ROM and
 verifies that tracked firmware paths (`patches/`, `defs/telemetry/`,
 `defs/rom-supersessions.toml`, `defs/registries/vq37-native-fuel-cut.toml`,
 `tools/romcore/`, `tools/protocols/`, `tools/rom_supersessions.py`,
-`tools/sh-elf-run/`, `rom-images/`) are clean. Pass `PREFLASH_ARGS=--local-gates` to run the ROM
+`tools/sh_elf_run/`, `rom-images/`) are clean. Pass `PREFLASH_ARGS=--local-gates` to run the ROM
 patch tests and SH-2E simulator gate locally, or `PREFLASH_ARGS=--image-only`
 for the offline binary check alone (by default, `preflash` checks the latest
 green `Verify` CI run via `gh` when authenticated). Actual flashing uses a
@@ -167,7 +167,7 @@ checks.
 | Check outside the standard CI run | Where to run it |
 | --- | --- |
 | Tests that use local road captures or images | Local `make verify` with the matching inputs |
-| `tools/check_projection_contract.py --run` | Manual run with all registered sources, including `VQ_OBD2TOOLS_SOURCE` |
+| `uv run python -m tools.check_projection_contract --run` | Manual run with all registered sources, including `VQ_OBD2TOOLS_SOURCE` |
 
 ## Release artifacts
 
@@ -184,13 +184,13 @@ The definitions ZIP preserves the `defs/` directory and includes its README and
 `defs/vq-rom-defs.json`.
 `VERSION.txt` records the source commit and `MANIFEST.json` lists the SHA-256
 of each archived payload. Build the same ZIP locally with
-`uv run python tools/ci/package_defs.py --output tmp/defs.zip`.
+`uv run python -m tools.ci.package_defs --output tmp/defs.zip`.
 
 The `nulz.vq` plugin archive packages VQ HR telemetry, the Hitachi CAN flasher,
 ROM checksums, Live Tuning, workspace presets, and the bundled VQ data pack for
 the standalone [`nulz studio`](https://github.com/nulz-org/studio) workbench.
 Build the same archive and checksum manifest locally with
-`uv run python tools/nulz_vq_plugin/build_plugin_zip.py --output tmp/nulz-plugin`.
+`uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output tmp/nulz-plugin`.
 
 ## Repository map
 
@@ -200,7 +200,7 @@ Build the same archive and checksum manifest locally with
 | [`patches/`](patches/rom-builder.md) | SH-2E patch specifications, Map Switching, Launch Control, Live Tuning, Rotational Idle, CAN telemetry, ROM builder, and hardware test records |
 | [`rom-images/`](rom-images/README.md) | Stock ROM catalog (`roms.csv`), provenance records, support matrix, intake guide, and homology data |
 | [`refs/`](refs/README.md) | Reference manuals, diagnostic cross-checks, and extraction provenance |
-| [`tools/`](tools/README.md) | Knowledge base CLI (`kb`), `mapkit`, `romviz` atlas, `nulz.vq` plugin builder, GNU SH-2E simulator (`sh-elf-run/`), Memgraph loaders, and log tools |
+| [`tools/`](tools/README.md) | Knowledge base CLI (`kb`), `mapkit`, `romviz` atlas, `nulz.vq` plugin builder, GNU SH-2E simulator (`sh_elf_run/`), Memgraph loaders, and log tools |
 | [`Makefile`](Makefile) | Entry points for setup, ROM build/preflash/flash-kit, checks, test tiers, and full verification |
 
 ## Contributing

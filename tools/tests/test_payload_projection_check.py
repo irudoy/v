@@ -1,15 +1,11 @@
 """Read-only manifest gates retain independent GNU reconstruction and locks."""
 
-import sys
-from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
-TOOL_DIR = Path(__file__).resolve().parents[1] / "sh-elf-run"
-sys.path.insert(0, str(TOOL_DIR))
-import generate_runtime_targets as generator
+from tools.sh_elf_run import generate_runtime_targets as generator
 
 CONTENT = '# payload fixture\nschema_version = 1\n[units]\nentry = "0009000b"\n'
 

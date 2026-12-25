@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import sys
 import tomllib
 from dataclasses import dataclass
 from functools import cache
@@ -10,17 +9,12 @@ from itertools import pairwise
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from patches.core import layout as common
+from patches.core import romviz_export as rv
+from patches.rotational_idle import rotational_idle
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
-
-ROOT = Path(__file__).resolve().parents[2]
-for _path in (ROOT / "tools" / "romcore" / "src", ROOT):
-    if str(_path) not in sys.path:
-        sys.path.insert(0, str(_path))
-
-from patches.core import layout as common  # noqa: E402
-from patches.core import romviz_export as rv  # noqa: E402
-from patches.rotational_idle import rotational_idle  # noqa: E402
 
 DEFAULT_MANIFEST = Path(__file__).with_name("rotational-idle-layout.toml")
 

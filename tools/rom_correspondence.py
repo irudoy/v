@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import sys
 from collections import Counter
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -12,11 +11,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
-ROOT = Path(__file__).resolve().parents[1]
-if str(ROOT) not in sys.path:
-    sys.path.insert(0, str(ROOT))
 
-from tools._rom_correspondence_entities import (  # noqa: E402
+from tools._rom_correspondence_entities import (
     _operand_sites,
     _operand_specs,
     _ordered_site_groups,
@@ -27,7 +23,7 @@ from tools._rom_correspondence_entities import (  # noqa: E402
     match_exact_storage,
     match_storage_accessors,
 )
-from tools._rom_correspondence_models import (  # noqa: E402
+from tools._rom_correspondence_models import (
     ADDRESS_RE,
     CALL_FIELDS,
     ENTITY_FIELDS,
@@ -63,7 +59,7 @@ from tools._rom_correspondence_models import (  # noqa: E402
     read_interp_correspondence,
     read_signatures,
 )
-from tools._rom_correspondence_structural import (  # noqa: E402
+from tools._rom_correspondence_structural import (
     _accessor_contract_rows,
     _add_mapping,
     _contract_call_signature,

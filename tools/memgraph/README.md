@@ -27,7 +27,7 @@ The service and port index is in [`../README.md`](../README.md#local-services-an
 macOS deployment uses the `desktop-linux` context; Linux can use its configured
 Docker daemon without a context of that name. Keep instance management on the
 same daemon. The GNU firmware gate has a separate fixed `default` context,
-described in [`../sh-elf-run/README.md`](../sh-elf-run/README.md#run-the-patch-gate).
+described in [`../sh_elf_run/README.md`](../sh_elf_run/README.md#run-the-patch-gate).
 
 Persistent snapshots and WAL live in the gitignored `tools/memgraph/data/`
 bind mount. Do not edit or replace this directory during normal ingestion.
@@ -53,7 +53,7 @@ curated name is `FUN_<addr>` in the graph.
 Validate all tracked diagnostic source packs without changing the graph:
 
 ```bash
-uv run python tools/memgraph/ingest_diagnostics.py --dry-run
+uv run python -m tools.memgraph.ingest_diagnostics --dry-run
 ```
 
 `uv run kb sync` replaces and audits the diagnostic scope before rebuilding
@@ -65,7 +65,7 @@ in `../diagnostics/README.md`.
 Preflight one ROM without graph writes:
 
 ```bash
-uv run python tools/memgraph/ingest.py JK08A --strict --dry-run
+uv run python -m tools.memgraph.ingest JK08A --strict --dry-run
 ```
 
 `uv run kb sync` builds the diagnostic corpus, then each catalog ROM in the fixed
@@ -119,9 +119,9 @@ confidence is computed from these claims and their `RESTS_ON` dependencies; it
 is not written back as a second authority.
 
 ```bash
-uv run python tools/memgraph/provenance_report.py audit JK08A --strict
-uv run python tools/memgraph/provenance_report.py weakest JK08A Func 00021ce0 confidence
-uv run python tools/memgraph/provenance_report.py impact JK08A Map 0001495a structural
+uv run python -m tools.memgraph.provenance_report audit JK08A --strict
+uv run python -m tools.memgraph.provenance_report weakest JK08A Func 00021ce0 confidence
+uv run python -m tools.memgraph.provenance_report impact JK08A Map 0001495a structural
 ```
 
 The first command checks the complete stored projection against tracked
@@ -152,13 +152,13 @@ the bundle, and publishes it atomically.
 After a task changes graph data or schema, check the interval:
 
 ```bash
-python3 tools/memgraph/backup.py --status
+python3 -m tools.memgraph.backup --status
 ```
 
 If `due=true`, create one interval-controlled backup:
 
 ```bash
-python3 tools/memgraph/backup.py --if-due
+python3 -m tools.memgraph.backup --if-due
 ```
 
 Use `--force` only for an explicit immediate-backup request. Forced mode

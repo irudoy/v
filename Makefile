@@ -116,7 +116,7 @@ setup:
 	$(UV) run kb sync
 
 check:
-	$(PYTHON) tools/run_checks.py --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
+	$(PYTHON) -m tools.run_checks --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
 
 lint:
 	$(UV) run ruff check .
@@ -136,10 +136,10 @@ check-deadcode:
 	$(UV) run vulture
 
 check-file-limits:
-	$(PYTHON) tools/check_file_limits.py
+	$(PYTHON) -m tools.check_file_limits
 
 check-shell:
-	$(UV) run shellcheck tools/ghidra/*.sh tools/sh-elf-run/*.sh
+	$(UV) run shellcheck tools/ghidra/*.sh tools/sh_elf_run/*.sh
 
 check-workflows:
 	$(UV) run actionlint
@@ -148,22 +148,22 @@ check-toml:
 	$(UV) run tombi lint --offline --error-on-warnings
 
 check-asm:
-	$(PYTHON) tools/check_sh2e_asm.py
+	$(PYTHON) -m tools.check_sh2e_asm
 
 check-architecture:
-	$(PYTHON) tools/check_architecture.py
+	$(PYTHON) -m tools.check_architecture
 
 static-check:
-	$(PYTHON) tools/run_checks.py --lane static --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
+	$(PYTHON) -m tools.run_checks --lane static --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
 
 source-check:
-	$(PYTHON) tools/run_checks.py --lane source --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
+	$(PYTHON) -m tools.run_checks --lane source --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
 
 graph-check:
-	$(PYTHON) tools/run_checks.py --lane graph --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
+	$(PYTHON) -m tools.run_checks --lane graph --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)" --romviz-output "$(ROMVIZ_OUTPUT)"
 
 payload-check:
-	$(PYTHON) tools/run_checks.py --lane payloads --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
+	$(PYTHON) -m tools.run_checks --lane payloads --python "$(PYTHON)" --uv "$(UV)" --node "$(NODE)"
 
 hooks-install:
 	$(UV) run pre-commit install
@@ -186,10 +186,10 @@ test: test-python-fast test-js
 test-full: test-python test-js
 
 verify-firmware:
-	tools/sh-elf-run/run.sh --verbose
+	tools/sh_elf_run/run.sh --verbose
 
 vendor-catalog:
-	$(PYTHON) tools/vendor/build_catalog.py
+	$(PYTHON) -m tools.vendor.build_catalog
 
 verify:
 	+$(MAKE) verify-firmware
@@ -198,61 +198,61 @@ verify:
 
 romviz:
 	@test -n "$(strip $(ROMVIZ_OUTPUT))" || { printf '%s\n' 'ROMVIZ_OUTPUT is required' >&2; exit 2; }
-	$(PYTHON) tools/romviz/build.py $(ROMS) --output "$(ROMVIZ_OUTPUT)"
+	$(PYTHON) -m tools.romviz.build $(ROMS) --output "$(ROMVIZ_OUTPUT)"
 
 defs-generate:
-	$(PYTHON) tools/mapkit/dtc_projection.py --write
-	$(PYTHON) tools/mapkit/build_rom_defs.py
-	$(PYTHON) tools/maps/build_tracker.py all
-	$(PYTHON) tools/mapkit/validate_map_switching.py
+	$(PYTHON) -m tools.mapkit.dtc_projection --write
+	$(PYTHON) -m tools.mapkit.build_rom_defs
+	$(PYTHON) -m tools.maps.build_tracker all
+	$(PYTHON) -m tools.mapkit.validate_map_switching
 
 runtime-targets-generate:
-	tools/sh-elf-run/generate-targets.sh
+	tools/sh_elf_run/generate-targets.sh
 
 telemetry-update:
 	@$(UV) run kb project --check patches/can_telemetry/can-telemetry-profile.toml || { printf '%s\n' 'regenerate it with uv run kb project patches/can_telemetry/can-telemetry-profile.toml' >&2; exit 1; }
-	$(PYTHON) patches/can_telemetry/can_telemetry_profile.py --check
-	tools/sh-elf-run/generate-targets.sh --telemetry --update
-	tools/sh-elf-run/generate-targets.sh
+	$(PYTHON) -m patches.can_telemetry.can_telemetry_profile --check
+	tools/sh_elf_run/generate-targets.sh --telemetry --update
+	tools/sh_elf_run/generate-targets.sh
 
 rom-correspondence:
 	@test -n "$(strip $(CORRESPONDENCE_SOURCE_EXPORT))" || { printf '%s\n' 'CORRESPONDENCE_SOURCE_EXPORT is required' >&2; exit 2; }
 	@test -n "$(strip $(CORRESPONDENCE_TARGET_EXPORT))" || { printf '%s\n' 'CORRESPONDENCE_TARGET_EXPORT is required' >&2; exit 2; }
-	$(PYTHON) tools/rom_correspondence.py \
+	$(PYTHON) -m tools.rom_correspondence \
 		"$(CORRESPONDENCE_SOURCE_EXPORT)" \
 		"$(CORRESPONDENCE_TARGET_EXPORT)" $(if $(strip $(CORRESPONDENCE_OUTPUT)),--output "$(CORRESPONDENCE_OUTPUT)",) $(CORRESPONDENCE_ARGS)
 
 census-homology:
-	$(PYTHON) tools/census_homology.py$(if $(strip $(CORRESPONDENCE_SOURCE_EXPORT)), --source-export "$(CORRESPONDENCE_SOURCE_EXPORT)",)$(if $(strip $(CORRESPONDENCE_TARGET_EXPORT)), --target-export "$(CORRESPONDENCE_TARGET_EXPORT)",)
+	$(PYTHON) -m tools.census_homology$(if $(strip $(CORRESPONDENCE_SOURCE_EXPORT)), --source-export "$(CORRESPONDENCE_SOURCE_EXPORT)",)$(if $(strip $(CORRESPONDENCE_TARGET_EXPORT)), --target-export "$(CORRESPONDENCE_TARGET_EXPORT)",)
 
 rom-verify:
 	@test -n "$(strip $(INPUT))" || { printf '%s\n' 'INPUT is required' >&2; exit 2; }
-	$(PYTHON) patches/build_rom.py "$(INPUT)" --rom "$(ROM)" $(PROFILE_OPTION) --verify-only
+	$(PYTHON) -m patches.build_rom "$(INPUT)" --rom "$(ROM)" $(PROFILE_OPTION) --verify-only
 
 rom-build:
 	@test -n "$(strip $(INPUT))" || { printf '%s\n' 'INPUT is required' >&2; exit 2; }
 	@test -n "$(strip $(OUTPUT))" || { printf '%s\n' 'OUTPUT is required' >&2; exit 2; }
-	$(PYTHON) patches/build_rom.py "$(INPUT)" --rom "$(ROM)" $(PROFILE_OPTION) --output "$(OUTPUT)"$(if $(strip $(UPGRADE)), --upgrade,)$(if $(strip $(DISABLE_LAUNCH_CONTROL)), --disable-launch-control,)
+	$(PYTHON) -m patches.build_rom "$(INPUT)" --rom "$(ROM)" $(PROFILE_OPTION) --output "$(OUTPUT)"$(if $(strip $(UPGRADE)), --upgrade,)$(if $(strip $(DISABLE_LAUNCH_CONTROL)), --disable-launch-control,)
 
 rom-extract:
 	@test -n "$(strip $(INPUT))" || { printf '%s\n' 'INPUT is required' >&2; exit 2; }
-	$(PYTHON) patches/extract_calibration.py "$(INPUT)" --rom "$(ROM)" $(CALIBRATION_OPTION) $(PROFILE_OPTION)
+	$(PYTHON) -m patches.extract_calibration "$(INPUT)" --rom "$(ROM)" $(CALIBRATION_OPTION) $(PROFILE_OPTION)
 
 rom-calibrate:
 	@test -n "$(strip $(INPUT))" || { printf '%s\n' 'INPUT is required' >&2; exit 2; }
 	@test -n "$(strip $(CALIBRATION))" || { printf '%s\n' 'CALIBRATION is required' >&2; exit 2; }
 	@test -n "$(strip $(OUTPUT))" || { printf '%s\n' 'OUTPUT is required' >&2; exit 2; }
-	$(PYTHON) patches/apply_calibration.py "$(INPUT)" --calibration "$(CALIBRATION)" --output "$(OUTPUT)"$(if $(strip $(REPLACE_SETTINGS)), --replace-settings,)
+	$(PYTHON) -m patches.apply_calibration "$(INPUT)" --calibration "$(CALIBRATION)" --output "$(OUTPUT)"$(if $(strip $(REPLACE_SETTINGS)), --replace-settings,)
 
 preflash:
 	@test -n "$(strip $(INPUT))" || { printf '%s\n' 'INPUT is required' >&2; exit 2; }
 	@test "$(ROM)" != auto || { printf '%s\n' 'ROM must name the exact ROM of the image' >&2; exit 2; }
-	$(PYTHON) patches/preflash.py "$(INPUT)" --rom "$(ROM)" --pytest "$(PYTEST)" $(PREFLASH_ARGS)
+	$(PYTHON) -m patches.preflash "$(INPUT)" --rom "$(ROM)" --pytest "$(PYTEST)" $(PREFLASH_ARGS)
 
 flash-kit:
 	@test -n "$(strip $(OUTPUT_DIR))" || { printf '%s\n' 'OUTPUT_DIR is required' >&2; exit 2; }
 	@test "$(ROM)" != auto || { printf '%s\n' 'ROM must name the exact ROM of the kit' >&2; exit 2; }
-	$(PYTHON) patches/flash_kit.py --rom "$(ROM)" --output-dir "$(OUTPUT_DIR)" \
+	$(PYTHON) -m patches.flash_kit --rom "$(ROM)" --output-dir "$(OUTPUT_DIR)" \
 		$(if $(strip $(NAME)),--name "$(NAME)",) \
 		$(PROFILE_OPTION) \
 		$(CALIBRATION_OPTION) \

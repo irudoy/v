@@ -17,7 +17,7 @@ from patches.map_switching import map_switching_assembly
 ROOT = Path(__file__).resolve().parents[3]
 
 VERIFIER_SPEC = importlib.util.spec_from_file_location(
-    "verify_map_switching_sym", ROOT / "tools/sh-elf-run/verify_map_switching.py"
+    "verify_map_switching_sym", ROOT / "tools/sh_elf_run/verify_map_switching.py"
 )
 assert VERIFIER_SPEC is not None and VERIFIER_SPEC.loader is not None
 VERIFIER = importlib.util.module_from_spec(VERIFIER_SPEC)
@@ -57,14 +57,22 @@ def test_target_symbols_loads_without_kb_or_site_packages():
         "        if fullname == 'kb' or fullname.startswith('kb.'):\n"
         "            raise AssertionError('target_symbols imports ' + fullname)\n"
         "sys.meta_path.insert(0, NoKnowledgeImports())\n"
-        "sys.path.insert(0, sys.argv[1])\n"
+        "sys.path[:0] = sys.argv[1:]\n"
         "from patches import target_symbols\n"
         "for rom in target_symbols.SUPPORTED_ROMS:\n"
         "    hdr = target_symbols.render_equ_header(rom)\n"
         "    assert '.equ MS_SELECTOR_STATE,' in hdr\n"
     )
     res = subprocess.run(
-        [sys.executable, "-I", "-S", "-c", probe, str(ROOT)],
+        [
+            sys.executable,
+            "-I",
+            "-S",
+            "-c",
+            probe,
+            str(ROOT),
+            str(ROOT / "tools/romcore/src"),
+        ],
         capture_output=True,
         text=True,
         check=False,

@@ -55,5 +55,5 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
 uv run pytest -q tools/hitachi_flasher/tests tools/tests/test_nulz_vq_flashers.py
 
 # Build the self-contained nulz.vq plugin archive for nulz studio
-uv run python tools/nulz_vq_plugin/build_plugin_zip.py --output tmp/nulz-plugin-vq
+uv run python -m tools.nulz_vq_plugin.build_plugin_zip --output tmp/nulz-plugin-vq
 ```

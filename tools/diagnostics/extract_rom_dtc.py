@@ -10,11 +10,7 @@ import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-_REPO_ROOT = Path(__file__).resolve().parents[2]
-if str(_REPO_ROOT) not in sys.path:
-    sys.path.insert(0, str(_REPO_ROOT))
-
-from tools.diagnostics.catalog import (  # noqa: E402
+from tools.diagnostics.catalog import (
     REFS,
     ROM_IMAGES,
     ROOT,
@@ -25,7 +21,7 @@ from tools.diagnostics.catalog import (  # noqa: E402
     write_csv,
     write_jsonl,
 )
-from tools.diagnostics.check_projection import check as check_projection  # noqa: E402
+from tools.diagnostics.check_projection import check as check_projection
 
 if TYPE_CHECKING:
     from collections.abc import Mapping

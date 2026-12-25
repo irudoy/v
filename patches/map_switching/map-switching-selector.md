@@ -32,7 +32,7 @@ and cross-ROM stock evidence.
 ## Status and scope
 
 Software verification is tracked per ROM and composition through
-`tools/sh-elf-run/` and the repository verification gates; executable acceptance
+`tools/sh_elf_run/` and the repository verification gates; executable acceptance
 and board results remain independent. Vehicle capture of `JK08A` firmware
 `1.11` confirms Map 2 and Map 3 commits, serialized pulse counts, and selected
 calibration effects. That firmware emits ASCD display state 6 during the ON
@@ -488,8 +488,8 @@ persistence. Active extension RAM covers `[0xFFFF6000, 0xFFFF6060)`.
 | `map_switching_stage.py` | isolated diagnostic application |
 | `../build_rom.py` | production composition and checksum closure |
 | `../../tools/ghidra/EmulateMapSwitching*.java` | canonical `7MFK` SH-2E p-code execution |
-| `../../tools/sh-elf-run/verify_map_switching.py` | canonical `7MFK` GNU SH-2E executable gate |
-| `../../tools/sh-elf-run/verify_runtime_targets.py` | relocated targets GNU SH-2E executable gate |
+| `../../tools/sh_elf_run/verify_map_switching.py` | canonical `7MFK` GNU SH-2E executable gate |
+| `../../tools/sh_elf_run/verify_runtime_targets.py` | relocated targets GNU SH-2E executable gate |
 | `../../tools/mapkit/` | primary JSON definitions and ledger projections |
 | `../hardware-results.toml` | immutable hardware-result registry |
 

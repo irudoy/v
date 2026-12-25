@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_WIRE_SCHEMA = ROOT / "defs" / "telemetry" / "can-telemetry-schema.json"
 DEFAULT_STOCK_SOURCE = ROOT / "defs" / "telemetry" / "nissan-stock-can.toml"
 DEFAULT_OUTPUT = ROOT / "defs" / "telemetry" / "vq-telemetry-def.json"
-GENERATOR_CMD = "uv run python tools/logs/build_telemetry_def.py"
+GENERATOR_CMD = "uv run python -m tools.logs.build_telemetry_def"
 
 _DISPLAY_UNITS: dict[str, str] = {"percent": "%", "ratio": "", "count": "cnt"}
 

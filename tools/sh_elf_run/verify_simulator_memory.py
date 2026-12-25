@@ -7,8 +7,8 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-import verify_map_switching as base
-from elf_storage_layout import require_separate_storage
+from tools.sh_elf_run import verify_map_switching as base
+from tools.sh_elf_run.elf_storage_layout import require_separate_storage
 
 SOURCE = Path(__file__).with_name("harness-simulator-high-ram.c")
 VARIABLE = "VQ_SH_HIGH_RAM_BASE"

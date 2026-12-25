@@ -1,11 +1,10 @@
-import importlib.util
 import re
-import sys
 import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, cast
 from unittest.mock import patch
 
 from patches.can_telemetry import (
@@ -23,30 +22,17 @@ from patches.launch_control import (
 )
 from patches.map_switching import map_switching_assembly as assembly_model
 from patches.map_switching import map_switching_layout as layout_model
+from tools.sh_elf_run import (
+    verify_can_telemetry,
+    verify_launch_control,
+    verify_map_switching,
+    verify_runtime_targets,
+)
 
-ROOT = Path(__file__).resolve().parents[3]
-
-
-def _load_verifier(name, path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    assert spec is not None and spec.loader is not None
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules[name] = mod
-    spec.loader.exec_module(mod)
-    return mod
-
-
-MODULE_PATH = ROOT / "tools/sh-elf-run/verify_map_switching.py"
-VERIFIER = _load_verifier("verify_map_switching_sh_elf", MODULE_PATH)
-
-LAUNCH_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_launch_control.py"
-LAUNCH_VERIFIER = _load_verifier("verify_launch_control_sh_elf", LAUNCH_MODULE_PATH)
-
-TELEMETRY_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_can_telemetry.py"
-TELEMETRY_VERIFIER = _load_verifier("verify_can_telemetry_sh_elf", TELEMETRY_MODULE_PATH)
-
-RUNTIME_MODULE_PATH = ROOT / "tools/sh-elf-run/verify_runtime_targets.py"
-RUNTIME_VERIFIER = _load_verifier("verify_runtime_targets_sh_elf", RUNTIME_MODULE_PATH)
+VERIFIER = verify_map_switching
+LAUNCH_VERIFIER = verify_launch_control
+TELEMETRY_VERIFIER = verify_can_telemetry
+RUNTIME_VERIFIER = verify_runtime_targets
 
 
 class ShElfRunVerifierTest(unittest.TestCase):
@@ -203,7 +189,9 @@ mov.l @(0x10,pc),r0
                 VERIFIER.VerificationError, "simulator fixture changes instructions"
             ),
         ):
-            VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
+            VERIFIER.build_dynamic_fixture(
+                cast("Any", SimpleNamespace(data=bytes(composed))), layout, {}
+            )
 
     def test_throttle_scalar_invoke_binding_rejects_changed_or_missing_helper(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -354,7 +342,9 @@ mov.l @(0x10,pc),r0
                 VERIFIER.VerificationError, "simulator fixture changes instructions"
             ),
         ):
-            VERIFIER.build_dynamic_fixture(SimpleNamespace(data=bytes(composed)), layout, {})
+            VERIFIER.build_dynamic_fixture(
+                cast("Any", SimpleNamespace(data=bytes(composed))), layout, {}
+            )
 
     def test_ram_relocation_changes_only_declared_long_data(self):
         fixture = bytearray(32)
@@ -397,7 +387,7 @@ mov.l @(0x10,pc),r0
         )
         layout = SimpleNamespace(families=(family,))
 
-        changed = VERIFIER.differentiate_map_copies(fixture, layout)
+        changed = VERIFIER.differentiate_map_copies(fixture, cast("Any", layout))
 
         self.assertEqual(changed, 8)
         self.assertEqual(fixture[4:8], original[4:8])

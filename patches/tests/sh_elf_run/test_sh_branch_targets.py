@@ -47,7 +47,7 @@ def test_backward_bf_receipt_example_targets_120_instead_of_320():
 
 def test_firmware_gate_objdump_consumers_request_only_elf_metadata():
     found = set()
-    for path in (ROOT / "tools/sh-elf-run").glob("*.py"):
+    for path in (ROOT / "tools/sh_elf_run").glob("*.py"):
         tree = ast.parse(path.read_text(), filename=str(path))
         for call in ast.walk(tree):
             if not isinstance(call, ast.Call) or not call.args:

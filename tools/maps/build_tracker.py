@@ -16,7 +16,7 @@ The vals column is the cell range measured from the exact image. It
 partitions open work: an all-zero or all-0xFF table requires different analysis
 from a populated surface.
 
-Usage: uv run python tools/maps/build_tracker.py \
+Usage: uv run python -m tools.maps.build_tracker \
           [<rom>|all|--all] [<output.csv>]
 """
 
@@ -31,6 +31,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
 from kb import reader
+from tools import diagnostic_context, projection_check, rom_sources
+from tools.mapkit import definition_targets
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -41,11 +43,6 @@ class _GraphSession(Protocol):
 
 
 ROOT_PATH = Path(__file__).resolve().parents[2]
-ROOT = str(ROOT_PATH)
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
-from tools import diagnostic_context, projection_check, rom_sources  # noqa: E402
-from tools.mapkit import definition_targets  # noqa: E402
 
 FIELDS = [
     "table",

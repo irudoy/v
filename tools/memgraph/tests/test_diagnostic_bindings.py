@@ -1,12 +1,8 @@
-import sys
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-
-import load_diagnostic_bindings as bindings
-import rom_sources
+from tools import rom_sources
+from tools.memgraph import load_diagnostic_bindings as bindings
 
 
 class BindingSourceTest(unittest.TestCase):

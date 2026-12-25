@@ -1,15 +1,9 @@
 """The telemetry update derives the layout locks with the payload manifest."""
 
-import sys
 from dataclasses import replace
 from functools import cache
-from pathlib import Path
 
 import pytest
-
-TOOL_DIR = Path(__file__).resolve().parents[1] / "sh-elf-run"
-sys.path.insert(0, str(TOOL_DIR))
-import generate_runtime_targets as generator
 
 from patches.can_telemetry import (
     can_telemetry_assembly,
@@ -17,6 +11,7 @@ from patches.can_telemetry import (
     can_telemetry_locks,
     can_telemetry_profile,
 )
+from tools.sh_elf_run import generate_runtime_targets as generator
 
 
 @cache
@@ -91,7 +86,7 @@ def test_the_strict_path_refuses_stale_locks_and_names_the_update():
         can_telemetry_locks.LockError,
         match=r"tables\.expected_sha256, tables\.data_bytes, "
         r"expected_composition_sha256; after an intentional change run "
-        r"tools/sh-elf-run/generate-targets\.sh --telemetry --update",
+        r"tools/sh_elf_run/generate-targets\.sh --telemetry --update",
     ):
         generator._checked_telemetry(changed, assembler(blobs))
 
