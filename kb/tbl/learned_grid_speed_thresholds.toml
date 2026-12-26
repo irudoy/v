@@ -1,6 +1,9 @@
 summary = "Eight byte thresholds of the learned-grid speed-byte search."
 level = "code"
 block = "fuel_closed_loop/block"
+cols = 8
+rows = 1
+storage = "uint8"
 unit = "RPM"
 scale = "x*50"
 to_raw = "x/50"
@@ -10,6 +13,8 @@ layout = "7mfk"
 address = "000126dc"
 level = "code"
 storage = "uint8"
+cols = 8
+rows = 1
 note = """
 The bounded software domain, storage footprint and reader interpretation do \
 not establish producer semantics, physical units, hardware permission or \
