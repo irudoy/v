@@ -1,0 +1,584 @@
+# Silicon-verified 34-layout DTC group_enable BitwiseSwitch publication policy.
+#
+# Every layout entry binds the exact ROM descriptor table, attribute pointer
+# table, and group_enable enable-bitmap span verified against stock ROM bytes
+# and SH-2E Mode-07 / monitor reader dataflow across all 34 layouts (187 ROMs).
+schema_version = 1
+
+# Category C1: clearing this bit bypasses emergency engine overtemperature
+# fuel-cut protection (engine_overtemperature_fuel_inhibit) on all 34 layouts.
+[[hard_block]]
+byte_offset = 0x01
+bit = 0
+code = "P1217"
+category = "C1_CRITICAL_HARD_BLOCK"
+reason = "Clearing +0x01.bit0 bypasses engine_overtemperature_fuel_inhibit, disabling emergency overheat fuel-cut protection."
+
+# Category C3: disables catalyst-coupled rear-O2 sub-feedback A/F trim where
+# stock=1; allowed with explicit warning.
+[[warn]]
+byte_offset = 0x06
+bit = 6
+code = "P0420"
+scope = "all"
+tag = "CAUTION: rear-O2 A/F trim"
+reason = "Clearing +0x06.bit6 (P0420) disables Bank 1 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where stock=1."
+
+[[warn]]
+byte_offset = 0x06
+bit = 5
+code = "P0430"
+scope = "all"
+tag = "CAUTION: rear-O2 A/F trim"
+reason = "Clearing +0x06.bit5 (P0430) disables Bank 2 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where stock=1."
+
+# Category C2: on the 16 post-1nd SH7059 layouts, clearing BOTH P0011 and
+# P0021 shifts the VVEL bank-diff / LTFT threshold from 428 to 367.
+[[warn]]
+byte_offset = 0x37
+bit = 3
+code = "P0011"
+scope = "cat_c2_vvel_ltft"
+tag = "CAUTION: VVEL/LTFT shift if both P0011 & P0021 off"
+reason = "Clearing BOTH +0x37.bit3 (P0011) and +0x37.bit2 (P0021) shifts the VVEL bank-diff / LTFT threshold from 428 to 367."
+
+[[warn]]
+byte_offset = 0x37
+bit = 2
+code = "P0021"
+scope = "cat_c2_vvel_ltft"
+tag = "CAUTION: VVEL/LTFT shift if both P0011 & P0021 off"
+reason = "Clearing BOTH +0x37.bit3 (P0011) and +0x37.bit2 (P0021) shifts the VVEL bank-diff / LTFT threshold from 428 to 367."
+
+# Partial suppression note on 22 layouts where unlisted +0x26.bit7=1 is OR-ed
+# with +0x25.bit7 in ROM checksum/CVN verifiers.
+[[warn]]
+byte_offset = 0x25
+bit = 7
+code = "P0605"
+scope = "unlisted_0x26_bit7"
+tag = "NOTE: OR-ed with unlisted +0x26.bit7"
+reason = "Unlisted +0x26.bit7 is stock=1 and OR-ed with +0x25.bit7 in periodic ROM checksum/CVN verifiers (preserved untouched); clearing +0x25.bit7 alone does not disable periodic checksum verification."
+
+# Category B: universal untested bits (0 runtime monitor reads outside Mode 07)
+# excluded from BitwiseSwitch; master-bit notes attach to the controlling bit.
+[[exclude_untested]]
+byte_offset = 0x00
+bit = 1
+code = "P1211"
+reason = "No runtime monitor reads +0x00.bit1 outside Mode 07 (legacy ABS/TCS slot)."
+
+[[exclude_untested]]
+byte_offset = 0x05
+bit = 5
+code = "P0306"
+master_byte_offset = 0x06
+master_bit = 7
+master_code = "P0300"
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+
+[[exclude_untested]]
+byte_offset = 0x05
+bit = 4
+code = "P0305"
+master_byte_offset = 0x06
+master_bit = 7
+master_code = "P0300"
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+
+[[exclude_untested]]
+byte_offset = 0x05
+bit = 3
+code = "P0304"
+master_byte_offset = 0x06
+master_bit = 7
+master_code = "P0300"
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+
+[[exclude_untested]]
+byte_offset = 0x05
+bit = 2
+code = "P0303"
+master_byte_offset = 0x06
+master_bit = 7
+master_code = "P0300"
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+
+[[exclude_untested]]
+byte_offset = 0x05
+bit = 1
+code = "P0302"
+master_byte_offset = 0x06
+master_bit = 7
+master_code = "P0300"
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+
+[[exclude_untested]]
+byte_offset = 0x05
+bit = 0
+code = "P0301"
+master_byte_offset = 0x06
+master_bit = 7
+master_code = "P0300"
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+
+[[exclude_untested]]
+byte_offset = 0x06
+bit = 2
+code = "P0170"
+reason = "Untested dead slot (stock=0 across all 34 layouts)."
+
+[[exclude_untested]]
+byte_offset = 0x07
+bit = 6
+code = "P0335"
+reason = "Untested dead slot (stock=0 across all 34 layouts)."
+
+[[exclude_untested]]
+byte_offset = 0x07
+bit = 2
+code = "P0173"
+reason = "Untested dead slot (stock=0 across all 34 layouts)."
+
+[[exclude_untested]]
+byte_offset = 0x0F
+bit = 0
+code = "P0455"
+master_byte_offset = 0x39
+master_bit = 7
+master_code = "P0456"
+reason = "EVAP gross leak P0455 (+0x0F.bit0) is untested; monitor gates via P0456 (+0x39.bit7)."
+
+[[exclude_untested]]
+byte_offset = 0x1B
+bit = 1
+code = "P0605"
+master_byte_offset = 0x1B
+master_bit = 6
+master_code = "P0605"
+reason = "Untested P0605 secondary slot (+0x1B.bit1); controlled by P0605 (+0x1B.bit6)."
+
+[[exclude_untested]]
+byte_offset = 0x26
+bit = 4
+code = "P0605"
+master_byte_offset = 0x25
+master_bit = 6
+master_code = "P0605"
+reason = "Untested P0605 secondary slot (+0x26.bit4); controlled by P0605 (+0x25.bit6)."
+
+[[exclude_untested]]
+byte_offset = 0x39
+bit = 3
+code = "P0505"
+reason = "Untested dead slot (stock=0 across all 34 layouts)."
+
+[[exclude_untested]]
+byte_offset = 0x3C
+bit = 5
+code = "P1127"
+reason = "Untested dead slot (stock=0 across all 34 layouts)."
+
+[[exclude_untested]]
+byte_offset = 0x3C
+bit = 3
+code = "P1129"
+reason = "Untested dead slot (stock=0 across all 34 layouts)."
+
+[[exclude_untested]]
+byte_offset = 0x64
+bit = 4
+code = "P0101"
+master_byte_offset = 0x64
+master_bit = 6
+master_code = "P0101"
+reason = "Untested Bank 1 MAF range secondary slot (+0x64.bit4, stock=1 on USDM 2013-2018 SH7059 incl. 1pn5a siblings); controlled by P0101 (+0x64.bit6)."
+
+[[exclude_untested]]
+byte_offset = 0x64
+bit = 3
+code = "P010B"
+master_byte_offset = 0x64
+master_bit = 5
+master_code = "P010B"
+reason = "Untested Bank 2 MAF range secondary slot (+0x64.bit3, stock=1 on USDM 2013-2018 SH7059 incl. 1pn5a siblings); controlled by P010B (+0x64.bit5)."
+
+[layout.1ba0a]
+rom = "1BA0A"
+mcu = "SH7058"
+descriptor_start = 0x1CA88
+descriptor_count = 294
+pointer_start = 0x1D850
+group_enable_start = 0x1BBDC
+group_enable_length = 76
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.1bf0a]
+rom = "1BF0A"
+mcu = "SH7058"
+descriptor_start = 0x1CB24
+descriptor_count = 294
+pointer_start = 0x1D8EC
+group_enable_start = 0x1BC78
+group_enable_length = 76
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = true
+
+[layout.1bu4a]
+rom = "1BU4A"
+mcu = "SH7059"
+descriptor_start = 0x1C2AC
+descriptor_count = 334
+pointer_start = 0x1D254
+group_enable_start = 0x1B308
+group_enable_length = 90
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.1ca4a]
+rom = "1CA4A"
+mcu = "SH7058"
+descriptor_start = 0x1D084
+descriptor_count = 306
+pointer_start = 0x1DEDC
+group_enable_start = 0x1C1D8
+group_enable_length = 90
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.1cj0c]
+rom = "1CJ0C"
+mcu = "SH7058"
+descriptor_start = 0x1D098
+descriptor_count = 306
+pointer_start = 0x1DEF0
+group_enable_start = 0x1C1EC
+group_enable_length = 90
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.1cj1b]
+rom = "1CJ1B"
+mcu = "SH7058"
+descriptor_start = 0x1D098
+descriptor_count = 306
+pointer_start = 0x1DEF0
+group_enable_start = 0x1C1EC
+group_enable_length = 90
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.1ek7a]
+rom = "1EK7A"
+mcu = "SH7059"
+descriptor_start = 0x1C998
+descriptor_count = 355
+pointer_start = 0x1DA3C
+group_enable_start = 0x1B9E0
+group_enable_length = 107
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.1mb6a]
+rom = "1MB6A"
+mcu = "SH7058"
+descriptor_start = 0x1227C
+descriptor_count = 294
+pointer_start = 0x13044
+group_enable_start = 0x11C68
+group_enable_length = 105
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = true
+
+[layout.1me3b]
+rom = "1ME3B"
+mcu = "SH7059"
+descriptor_start = 0x1BF58
+descriptor_count = 334
+pointer_start = 0x1CF00
+group_enable_start = 0x1AFB4
+group_enable_length = 90
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.1mh2a]
+rom = "1MH2A"
+mcu = "SH7059"
+descriptor_start = 0x1C00C
+descriptor_count = 334
+pointer_start = 0x1CFB4
+group_enable_start = 0x1B060
+group_enable_length = 90
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.1my2a]
+rom = "1MY2A"
+mcu = "SH7059"
+descriptor_start = 0x1CA98
+descriptor_count = 352
+pointer_start = 0x1DB18
+group_enable_start = 0x1BAE4
+group_enable_length = 105
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.1nb0a]
+rom = "1NB0A"
+mcu = "SH7058"
+descriptor_start = 0x1C4A8
+descriptor_count = 294
+pointer_start = 0x1D270
+group_enable_start = 0x1B600
+group_enable_length = 76
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.1nd]
+rom = "1ND0A"
+mcu = "SH7059"
+descriptor_start = 0x1BE00
+descriptor_count = 331
+pointer_start = 0x1CD84
+group_enable_start = 0x1AEDC
+group_enable_length = 90
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = true
+
+[layout.1nf2d]
+rom = "1NF2D"
+mcu = "SH7058"
+descriptor_start = 0x12880
+descriptor_count = 294
+pointer_start = 0x13648
+group_enable_start = 0x1226C
+group_enable_length = 105
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = true
+
+[layout.1nh0c]
+rom = "1NH0C"
+mcu = "SH7058"
+descriptor_start = 0x1227C
+descriptor_count = 294
+pointer_start = 0x13044
+group_enable_start = 0x11C68
+group_enable_length = 105
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = true
+
+[layout.1nh0d]
+rom = "1NH0D"
+mcu = "SH7058"
+descriptor_start = 0x12880
+descriptor_count = 294
+pointer_start = 0x13648
+group_enable_start = 0x1226C
+group_enable_length = 105
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = true
+
+[layout.1nk6a]
+rom = "1NK6A"
+mcu = "SH7059"
+descriptor_start = 0x1BF6C
+descriptor_count = 334
+pointer_start = 0x1CF14
+group_enable_start = 0x1AFBC
+group_enable_length = 90
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.1pn5a]
+rom = "1PN5A"
+mcu = "SH7059"
+descriptor_start = 0x1C9A0
+descriptor_count = 357
+pointer_start = 0x1DA5C
+group_enable_start = 0x1B9E4
+group_enable_length = 107
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.1ww3b]
+rom = "1WW3B"
+mcu = "SH7059"
+descriptor_start = 0x1BF58
+descriptor_count = 334
+pointer_start = 0x1CF00
+group_enable_start = 0x1AFA8
+group_enable_length = 90
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.3wj0c]
+rom = "3WJ0C"
+mcu = "SH7059"
+descriptor_start = 0x1D06C
+descriptor_count = 357
+pointer_start = 0x1E128
+group_enable_start = 0x1C0AC
+group_enable_length = 107
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+extra_excluded_bits = [[0x46, 0]]
+
+[layout.6ga0b]
+rom = "6GA0B"
+mcu = "SH7059"
+descriptor_start = 0x1D1D4
+descriptor_count = 357
+pointer_start = 0x1E290
+group_enable_start = 0x1C20C
+group_enable_length = 107
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+extra_excluded_bits = [[0x46, 0]]
+
+[layout.6gc0b]
+rom = "6GC0B"
+mcu = "SH7059"
+descriptor_start = 0x1D288
+descriptor_count = 359
+pointer_start = 0x1E35C
+group_enable_start = 0x1C2C0
+group_enable_length = 126
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+extra_excluded_bits = [[0x46, 0]]
+
+[layout.6ge0c]
+rom = "6GE0C"
+mcu = "SH7059"
+descriptor_start = 0x1D848
+descriptor_count = 381
+pointer_start = 0x1EA24
+group_enable_start = 0x1C850
+group_enable_length = 175
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+extra_excluded_bits = [[0x46, 0]]
+
+[layout.6gg0c]
+rom = "6GG0C"
+mcu = "SH7059"
+descriptor_start = 0x1DB18
+descriptor_count = 396
+pointer_start = 0x1EDA8
+group_enable_start = 0x1CB18
+group_enable_length = 175
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+extra_excluded_bits = [[0x46, 0], [0x55, 7], [0x55, 6]]
+
+[layout.6wa0b]
+rom = "6WA0B"
+mcu = "SH7059"
+descriptor_start = 0x1D1E8
+descriptor_count = 357
+pointer_start = 0x1E2A4
+group_enable_start = 0x1C220
+group_enable_length = 107
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+extra_excluded_bits = [[0x46, 0]]
+
+[layout.7mfk]
+rom = "JK08A"
+mcu = "SH7058"
+descriptor_start = 0x19360
+descriptor_count = 297
+pointer_start = 0x1A14C
+group_enable_start = 0x186C8
+group_enable_length = 76
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.ey00e]
+rom = "EY00E"
+mcu = "SH7059"
+descriptor_start = 0x1C4C8
+descriptor_count = 354
+pointer_start = 0x1D560
+group_enable_start = 0x1B514
+group_enable_length = 107
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
+
+[layout.jk00c]
+rom = "JK00C"
+mcu = "SH7058"
+descriptor_start = 0x1C4E0
+descriptor_count = 295
+pointer_start = 0x1D2B4
+group_enable_start = 0x1B638
+group_enable_length = 84
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.jk00d]
+rom = "JK00D"
+mcu = "SH7058"
+descriptor_start = 0x1C500
+descriptor_count = 295
+pointer_start = 0x1D2D4
+group_enable_start = 0x1B658
+group_enable_length = 84
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.jk71b]
+rom = "JK71B"
+mcu = "SH7058"
+descriptor_start = 0x1B9B0
+descriptor_count = 304
+pointer_start = 0x1C7F0
+group_enable_start = 0x1AA90
+group_enable_length = 86
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.jk75c]
+rom = "JK75C"
+mcu = "SH7058"
+descriptor_start = 0x1BA04
+descriptor_count = 305
+pointer_start = 0x1C850
+group_enable_start = 0x1AAE4
+group_enable_length = 86
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.jk78c]
+rom = "JK78C"
+mcu = "SH7058"
+descriptor_start = 0x1B7AC
+descriptor_count = 304
+pointer_start = 0x1C5EC
+group_enable_start = 0x1A88C
+group_enable_length = 86
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.jl20a]
+rom = "JL20A"
+mcu = "SH7058"
+descriptor_start = 0x19360
+descriptor_count = 297
+pointer_start = 0x1A14C
+group_enable_start = 0x186C8
+group_enable_length = 76
+has_cat_c2_vvel_ltft = false
+has_unlisted_0x26_bit7 = false
+
+[layout.jl26b]
+rom = "JL26B"
+mcu = "SH7059"
+descriptor_start = 0x1CB88
+descriptor_count = 352
+pointer_start = 0x1DC08
+group_enable_start = 0x1BBD4
+group_enable_length = 105
+has_cat_c2_vvel_ltft = true
+has_unlisted_0x26_bit7 = true
