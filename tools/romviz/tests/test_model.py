@@ -528,9 +528,7 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
     immobilizer = next(item for item in rom["objects"] if item["label"] == "Developer Immobilizer")
     assert immobilizer["start"] == 0x8671
     running_duration = next(
-        item
-        for item in rom["objects"]
-        if item["label"] == "VVEL Duration Target - Running [stored count]"
+        item for item in rom["objects"] if item["label"] == "VVEL Duration Target - Running"
     )
     assert running_duration["start"] == 0x17276
     assert running_duration["source"] == "defs/rom-defs"
