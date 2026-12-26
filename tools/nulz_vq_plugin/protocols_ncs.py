@@ -59,6 +59,24 @@ from .protocols_ncs_codec import (
     opt_int,
     validate_mem_span,
 )
+from .protocols_ncs_services import (
+    NISSAN_IO_CONCURRENT_GROUP1_LIDS,
+    NISSAN_IO_CONTROL_RETURN_TO_ECU,
+    NISSAN_IO_CONTROL_SHORT_TERM,
+    NISSAN_IO_CONTROL_STATUS,
+    NISSAN_ROUTINE_POLL,
+    NISSAN_ROUTINE_START,
+    NISSAN_ROUTINE_STATUS_ABORTED,
+    NISSAN_ROUTINE_STATUS_COMPLETE,
+    NISSAN_ROUTINE_STATUS_IN_PROGRESS,
+    NISSAN_WORK_SUPPORT_VIN_LID,
+    NissanDiagnosticCapabilities,
+    NissanKeepaliveLoop,
+    _NissanNcsServicesMixin,
+    check_io_control_conflict,
+    decode_support_bitmap_bank,
+    nissan_active_procedure_guard,
+)
 
 _clean_ascii = clean_ascii
 _decode_kwp_dtc_status_label = decode_kwp_dtc_status_label
@@ -67,7 +85,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
 
-class NissanNcsSession(UdsSession):
+class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
     """Nissan NCS / KWP2000 diagnostic & fast-poll session built on ``UdsSession``."""
 
     protocol_id = NISSAN_NCS_PROTOCOL_ID
@@ -105,6 +123,8 @@ class NissanNcsSession(UdsSession):
         self.protocol_id = NISSAN_NCS_PROTOCOL_ID
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
         self._nissan_active_lid: int | None = None
+        self._active_io_lids: set[int] = set()
+        self._active_rids: set[int] = set()
         self._ram_window: tuple[int, int] = (int(ram_window[0]), int(ram_window[1]))
         # Re-index parameters under "ncs:" prefix.
         self._specs_by_key = {}
@@ -116,6 +136,8 @@ class NissanNcsSession(UdsSession):
         super()._invalidate_session_cache()
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
         self._nissan_active_lid = None
+        self._active_io_lids = set()
+        self._active_rids = set()
 
     def close(self) -> None:
         with self._lock:
@@ -126,9 +148,19 @@ class NissanNcsSession(UdsSession):
                 and not getattr(self.connection.config, "listen_only", True)
             )
             if was_extended:
+                for lid in sorted(self._active_io_lids):
+                    with contextlib.suppress(Exception):
+                        self.uds_request(
+                            0x30, bytes((lid, NISSAN_IO_CONTROL_RETURN_TO_ECU)), timeout_s=0.25
+                        )
+                for rid in sorted(self._active_rids):
+                    with contextlib.suppress(Exception):
+                        self.uds_request(0x32, bytes((rid, 0x00)), timeout_s=0.25)
                 with contextlib.suppress(Exception):
                     self.uds_request(0x10, bytes((NISSAN_NCS_SESSION_DEFAULT,)), timeout_s=0.25)
             self._nissan_active_lid = None
+            self._active_io_lids = set()
+            self._active_rids = set()
             super().close()
             self._active_session = NISSAN_NCS_SESSION_DEFAULT
 
@@ -141,6 +173,8 @@ class NissanNcsSession(UdsSession):
         sess = NISSAN_NCS_SESSION_EXTENDED if session_type is None else int(session_type)
         body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
         self._nissan_active_lid = None
+        self._active_io_lids = set()
+        self._active_rids = set()
         return bytes(body)
 
     def tester_present(
@@ -490,51 +524,6 @@ class NissanNcsSession(UdsSession):
             pos += sp.length
         return out
 
-    def nissan_io_control(
-        self,
-        lid: int,
-        control_option: int,
-        state: bytes = b"",
-        *,
-        timeout_s: float = 1.0,
-    ) -> bytes:
-        with self._lock:
-            if getattr(self.connection.config, "listen_only", False):
-                raise ProtocolError("cannot run Active Test (0x30) in listen-only mode")
-            req = bytes([int(lid) & 0xFF, int(control_option) & 0xFF]) + bytes(state)
-            return bytes(self.uds_request(0x30, req, timeout_s=timeout_s))
-
-    def nissan_work_support(
-        self,
-        lid: int,
-        value: int = 0,
-        control: int = NISSAN_WORK_SUPPORT_APPLY,
-        *,
-        timeout_s: float = 1.0,
-    ) -> bytes:
-        with self._lock:
-            if getattr(self.connection.config, "listen_only", False):
-                raise ProtocolError("cannot access Work Support (0x3B) in listen-only mode")
-            lid_byte = int(lid) & 0xFF
-            if lid_byte == 0x00:
-                body = self.uds_request(0x3B, b"\x00", timeout_s=timeout_s)
-                if not body or body[0] != 0x00:
-                    raise ProtocolError(f"unexpected 0x3B 0x00 response: {body.hex(' ')}")
-                return bytes(body[1:])
-            ctrl_byte = int(control)
-            if ctrl_byte not in (
-                NISSAN_WORK_SUPPORT_APPLY,
-                NISSAN_WORK_SUPPORT_STORE,
-                NISSAN_WORK_SUPPORT_FINISH,
-            ):
-                raise ProtocolError(f"invalid Work Support control byte 0x{ctrl_byte:X}")
-            body = self.uds_request(
-                0x3B, bytes([lid_byte, int(value) & 0xFF, ctrl_byte]), timeout_s=timeout_s
-            )
-            if not body or body[0] != lid_byte:
-                raise ProtocolError(f"unexpected 0x3B response for LID 0x{lid_byte:02X}")
-            return bytes(body[1:])
-
     def _enter_after_sales_session_best_effort(self, *, timeout_s: float = 1.0) -> None:
         if self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT):
             return
@@ -761,17 +750,32 @@ __all__ = [
     "NISSAN_DYNAMIC_MODE_MEMORY_ADDR",
     "NISSAN_DYNAMIC_TXM_CONTINUOUS",
     "NISSAN_DYNAMIC_TXM_SINGLE",
+    "NISSAN_IO_CONCURRENT_GROUP1_LIDS",
+    "NISSAN_IO_CONTROL_RETURN_TO_ECU",
+    "NISSAN_IO_CONTROL_SHORT_TERM",
+    "NISSAN_IO_CONTROL_STATUS",
     "NISSAN_NCS_PROTOCOL_ID",
     "NISSAN_NCS_SESSION_DEFAULT",
     "NISSAN_NCS_SESSION_ENGINEERING",
     "NISSAN_NCS_SESSION_EXTENDED",
     "NISSAN_NCS_STANDARD_DIDS",
+    "NISSAN_ROUTINE_POLL",
+    "NISSAN_ROUTINE_START",
+    "NISSAN_ROUTINE_STATUS_ABORTED",
+    "NISSAN_ROUTINE_STATUS_COMPLETE",
+    "NISSAN_ROUTINE_STATUS_IN_PROGRESS",
     "NISSAN_SH7058_RAM_WINDOW",
     "NISSAN_SH7059_RAM_WINDOW",
     "NISSAN_WORK_SUPPORT_APPLY",
     "NISSAN_WORK_SUPPORT_FINISH",
     "NISSAN_WORK_SUPPORT_STORE",
+    "NISSAN_WORK_SUPPORT_VIN_LID",
+    "NissanDiagnosticCapabilities",
+    "NissanKeepaliveLoop",
     "NissanNcsProtocol",
     "NissanNcsSession",
+    "check_io_control_conflict",
     "decode_kwp_dtc_records",
+    "decode_support_bitmap_bank",
+    "nissan_active_procedure_guard",
 ]

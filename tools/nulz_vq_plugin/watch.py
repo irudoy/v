@@ -4,28 +4,32 @@ from __future__ import annotations
 
 import contextlib
 import time
-from collections.abc import Callable, Mapping, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from nulz_telemetry import (
-    BitmaskCodec,
-    ChannelDef,
-    DynamicBinding,
     DynamicSignalCatalog,
     DynamicSignalDef,
     DynamicWatchCapabilities,
     DynamicWatchPlan,
-    DynamicWatchPreset,
     DynamicWatchStatus,
-    EnumCodec,
-    LinearCodec,
-    PackedCodec,
-    ValueCodec,
     decode_watch_group_payload,
     pack_dynamic_groups,
 )
 
 from .data_pack import VqDataPack, discover_default_data_pack
+from .watch_catalog import (
+    SH7058_RAM_WINDOW as _SH7058_RAM_WINDOW,
+)
+from .watch_catalog import (
+    build_ncs_layout_watch_catalog,
+    load_vq_watch_catalog,
+    resolve_ncs_watch_layout,
+)
+from .watch_catalog import catalog_matches_ecu as _catalog_matches_ecu
+from .watch_catalog import parse_ram_window as _parse_ram_window
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Mapping, Sequence
 
 VQ_WATCH_V3_PROVIDER_ID = "vq.watch_v3"
 NISSAN_NCS_0X2C_PROVIDER_ID = "nissan.ncs_0x2c"
@@ -37,9 +41,6 @@ _WATCH_DIVIDER_TO_POW2: dict[int, int] = {1: 0, 2: 1, 4: 2, 8: 3}
 _BASE_TICK_HZ = 20_000_000.0 / 204800.0
 _CONTROL_OFFSET = 0x0F
 _DEFAULT_INTER_FRAME_DELAY_S = 0.025
-_SH7058_RAM_WINDOW: tuple[int, int] = (0xFFFF0000, 0xFFFFBFFF)
-_SH705X_ONCHIP_RAM_MAX = 0xFFFFBFFF
-_DISPLAY_UNITS: dict[str, str] = {"percent": "%", "ratio": "", "count": "cnt"}
 
 
 def _crc16_ccitt_false(data: bytes) -> int:
@@ -55,185 +56,6 @@ def _build_control_frame(opcode: int, args: tuple[int, ...] = ()) -> bytes:
     padded = (*args, 0, 0, 0, 0, 0)[:5]
     body = bytes((opcode & 0xFF, *(arg & 0xFF for arg in padded)))
     return body + _crc16_ccitt_false(body).to_bytes(2, "big")
-
-
-def _codec_from_watch_entry(entry: Mapping[str, Any]) -> ValueCodec:
-    if "field" in entry and "bits" in entry:
-        packed = entry["field"]
-        sub_codec: ValueCodec
-        if "values" in packed:
-            sub_codec = EnumCodec(
-                values=tuple((int(it["value"]), str(it["name"])) for it in packed["values"]),
-                default="0x{raw:02X}",
-            )
-        else:
-            conv = packed.get("conversion") or {}
-            sub_codec = LinearCodec(
-                factor=float(conv.get("factor", 1.0)),
-                offset=float(conv.get("offset", 0.0)),
-            )
-        return PackedCodec(
-            low=int(packed["low"]),
-            high=int(packed["high"]),
-            field_codec=sub_codec,
-            bits=tuple((int(it["bit"]), str(it["name"])) for it in entry["bits"]),
-        )
-    if "values" in entry:
-        return EnumCodec(
-            values=tuple((int(it["value"]), str(it["name"])) for it in entry["values"]),
-            default="0x{raw:02X}",
-        )
-    if "bits" in entry:
-        return BitmaskCodec(
-            bits=tuple((int(it["bit"]), str(it["name"])) for it in entry["bits"]),
-            zero_label="NONE",
-            separator=" | ",
-        )
-    conv = entry.get("conversion")
-    if isinstance(conv, Mapping):
-        return LinearCodec(
-            factor=float(conv.get("factor", 1.0)),
-            offset=float(conv.get("offset", 0.0)),
-        )
-    return LinearCodec(factor=1.0, offset=0.0)
-
-
-_LAYOUT_ROM_IDS: dict[str, tuple[str, ...]] = {
-    "7mfk": ("JK08A", "JK00A", "JK03A", "JK03B"),
-}
-
-
-def _parse_ram_window(
-    raw_catalog: Mapping[str, Any] | None,
-    *,
-    default: tuple[int, int] = _SH7058_RAM_WINDOW,
-) -> tuple[int, int]:
-    """Return inclusive ``(lo, hi)`` on-chip RAM bounds from a watch catalog."""
-    if not isinstance(raw_catalog, Mapping):
-        return default
-    rw = raw_catalog.get("ram_window")
-    if not isinstance(rw, Mapping):
-        return default
-    raw_start = rw.get("start")
-    raw_end = rw.get("end")
-    if raw_start is None or raw_end is None:
-        return default
-    start = int(raw_start, 0) if isinstance(raw_start, str) else int(raw_start)
-    end_excl = int(raw_end, 0) if isinstance(raw_end, str) else int(raw_end)
-    hi = min(end_excl - 1, _SH705X_ONCHIP_RAM_MAX)
-    if start < 0xFFFE0000 or hi < start:
-        return default
-    return (start, hi)
-
-
-def _rom_id_matches(rom_val: str, allowed_roms: set[str]) -> bool:
-    if not allowed_roms:
-        return True
-    if rom_val in allowed_roms:
-        return True
-    tail = rom_val.rsplit("-", 1)[-1]
-    if tail in allowed_roms:
-        return True
-    for allowed in allowed_roms:
-        if len(allowed) >= 4 and tail.endswith(allowed) and len(tail) <= len(allowed) + 2:
-            return True
-    return False
-
-
-def _catalog_matches_ecu(
-    catalog: DynamicSignalCatalog,
-    ecu_identity: Mapping[str, Any] | None,
-) -> bool:
-    if ecu_identity is None or not ecu_identity:
-        return True
-    layout_val = (
-        str(ecu_identity.get("layout") or ecu_identity.get("ecu_family") or "").strip().lower()
-    )
-    rom_val = str(ecu_identity.get("rom_id") or ecu_identity.get("cal_id") or "").strip().lower()
-    if not layout_val and not rom_val:
-        return True
-    allowed_fams = {f.lower() for f in catalog.ecu_families}
-    allowed_roms = {r.lower() for r in catalog.rom_ids}
-    if layout_val and layout_val not in allowed_fams:
-        return False
-    return not (rom_val and not _rom_id_matches(rom_val, allowed_roms))
-
-
-def load_vq_watch_catalog(raw_catalog: Mapping[str, Any]) -> DynamicSignalCatalog:
-    """Convert ``can-telemetry-watch-catalog.json`` into a ``DynamicSignalCatalog``."""
-    layout = str(raw_catalog.get("layout") or "7mfk").strip()
-    signals: list[DynamicSignalDef] = []
-    signal_keys_present: set[str] = set()
-    for item in raw_catalog.get("parameters", ()):
-        if not isinstance(item, Mapping) or "name" not in item or "address" not in item:
-            continue
-        key = str(item["name"]).strip()
-        raw_addr = item["address"]
-        addr = int(raw_addr, 0) if isinstance(raw_addr, str) else int(raw_addr)
-        width = int(item.get("width", 1))
-        signed = bool(item.get("signed", False))
-        codec = _codec_from_watch_entry(item)
-        raw_unit = str(item.get("unit") or "")
-        unit = _DISPLAY_UNITS.get(raw_unit, raw_unit)
-        kind = codec.kind if codec.kind in ("enum", "bitmask", "packed") else "numeric"
-        ch = ChannelDef(
-            key=key,
-            label=str(item.get("label") or key),
-            unit=unit,
-            group=str(item.get("group") or "Watch"),
-            digits=int(item.get("digits", 0)),
-            kind=kind,  # type: ignore[arg-type]
-            description=str(item.get("description") or ""),
-        )
-        binding = DynamicBinding(
-            kind="ram",
-            address=addr,
-            width=width,
-            signed=signed,
-            byte_order="big",
-        )
-        safety = "candidate" if bool(item.get("candidate", False)) else "safe"
-        signals.append(
-            DynamicSignalDef(
-                channel=ch,
-                codec=codec,
-                binding=binding,
-                read_safety=safety,
-                origin=str(item.get("origin") or "ecu_ram"),
-            )
-        )
-        signal_keys_present.add(key)
-
-    presets: list[DynamicWatchPreset] = []
-    for raw_preset in raw_catalog.get("presets", ()):
-        if not isinstance(raw_preset, Mapping):
-            continue
-        pid = str(raw_preset.get("id") or "").strip()
-        raw_slots = raw_preset.get("slots") or ()
-        slots = tuple(
-            str(s).strip()
-            for s in raw_slots
-            if str(s).strip() and str(s).strip() in signal_keys_present
-        )
-        if not pid or not slots:
-            continue
-        presets.append(
-            DynamicWatchPreset(
-                preset_id=pid,
-                name=str(raw_preset.get("label") or pid).strip(),
-                signal_keys=slots,
-                description=str(raw_preset.get("description") or "").strip(),
-                default_divider=int(raw_preset.get("divider", 1)),
-            )
-        )
-
-    return DynamicSignalCatalog(
-        catalog_id=f"vq.{layout}",
-        ecu_families=(layout,),
-        rom_ids=_LAYOUT_ROM_IDS.get(layout.lower(), ()),
-        signals=tuple(signals),
-        presets=tuple(presets),
-    )
 
 
 class VqDynamicWatchProvider:
@@ -573,6 +395,7 @@ class NissanNcsDynamicWatchProvider:
         self._active_lid: int = self.lid
         self._mode: str = "0x2c"
         self._catalog_cache: DynamicSignalCatalog | None = None
+        self._layout_catalogs: dict[str, DynamicSignalCatalog] = {}
         self._ram_window: tuple[int, int] | None = None
         self._active_plan: DynamicWatchPlan | None = None
         self._confirmed: bool = False
@@ -581,7 +404,22 @@ class NissanNcsDynamicWatchProvider:
     def set_data_pack(self, data_pack: VqDataPack) -> None:
         self._data_pack = data_pack
         self._catalog_cache = None
+        self._layout_catalogs.clear()
         self._ram_window = None
+
+    def _load_7mfk_catalog(self) -> DynamicSignalCatalog | None:
+        if self._catalog_cache is None:
+            raw = self._data_pack.load_watch_catalog()
+            if raw is not None:
+                self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
+                self._catalog_cache = load_vq_watch_catalog(raw)
+            else:
+                self._ram_window = _SH7058_RAM_WINDOW
+                self._catalog_cache = build_ncs_layout_watch_catalog("7mfk")
+        else:
+            raw = self._data_pack.load_watch_catalog()
+            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
+        return self._catalog_cache
 
     def _current_ram_window(self) -> tuple[int, int]:
         if self._ram_window is None:
@@ -606,15 +444,30 @@ class NissanNcsDynamicWatchProvider:
     def catalog_for(
         self, ecu_identity: Mapping[str, Any] | None = None
     ) -> DynamicSignalCatalog | None:
-        if self._catalog_cache is None:
-            raw = self._data_pack.load_watch_catalog()
-            if raw is None:
-                return None
-            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
-            self._catalog_cache = load_vq_watch_catalog(raw)
-        if not _catalog_matches_ecu(self._catalog_cache, ecu_identity):
+        if (
+            ecu_identity is None
+            or not ecu_identity
+            or (
+                not ecu_identity.get("layout")
+                and not ecu_identity.get("ecu_family")
+                and not ecu_identity.get("rom_id")
+                and not ecu_identity.get("cal_id")
+            )
+        ):
+            return self._load_7mfk_catalog()
+        prof = resolve_ncs_watch_layout(ecu_identity)
+        if prof is None:
             return None
-        return self._catalog_cache
+        if prof.layout == "7mfk":
+            return self._load_7mfk_catalog()
+        cat = self._layout_catalogs.get(prof.layout)
+        if cat is None:
+            cat = build_ncs_layout_watch_catalog(prof.layout)
+            if cat is None:
+                return None
+            self._layout_catalogs[prof.layout] = cat
+        self._ram_window = prof.ram_window
+        return cat
 
     def plan(self, signals: Sequence[DynamicSignalDef], *, divider: int = 1) -> DynamicWatchPlan:
         return pack_dynamic_groups(
