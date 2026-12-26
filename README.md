@@ -30,24 +30,22 @@ Platform capabilities for Nissan and Infiniti VQ25HR, VQ35HR, and VQ37VHR Hitach
 | Feature | Status | What you can do |
 | --- | :---: | --- |
 | [**Map Switching**](patches/map_switching/map-switching-selector.md) | ✅ | Switch between 5 calibration slots using steering wheel buttons or pedals, with dashboard feedback and optional persistence across ignition cycles. |
-| [**ECU Maps & Parameters**](defs/README.md) | ✅ | Edit factory engine maps, calibration parameters, configuration switches, and individual DTC controls. |
+| [**ECU Maps & Parameters**](defs/README.md) | ✅ | Edit factory engine maps (fuel, ignition, CVTC/VVEL, throttle, idle, torque, cooling fan PWM and relay staging, gear ratios and final drive), calibration parameters, configuration switches, and individual DTC controls. |
 | [**Live Tuning**](patches/live_tuning/live-tuning.md) | ✅ | Edit maps and parameters in ECU RAM while the engine is running, without reflashing. |
 | [**High-Speed Telemetry**](patches/can_telemetry/can-telemetry.md) | ✅ | Monitor and log high-rate engine data and custom memory watches in real time as you tune. |
 | [**Launch Control**](patches/launch_control/launch-control.md) | ✅ | Set stationary two-step RPM from the steering wheel with tachometer feedback, or hold a target speed for a rolling launch. |
 | [**Rotational Idle**](patches/rotational_idle/rotational-idle.md) | ✅ | Enable rotating cylinder fuel-cut idle per map with configurable target RPM, idle airflow addition, and fixed ignition timing. |
 | [**ECU Flashing, Cloning & Immobilizer**](tools/hitachi_flasher/README.md) | ✅ | Read, write, and recover full ECU ROMs and 4 KiB Serial EEPROM over CAN for ECU cloning, plus toggle the factory [Developer Immobilizer](patches/immo-off-developer-flag.md) flag. |
 | [**nulz studio integration**](tools/nulz_vq_plugin/README.md) | ✅ | Edit maps, tune live, log telemetry, diagnose faults across vehicle modules, and flash the ECU in one app via [`nulz studio`](https://github.com/nulz-org/studio). |
+| [**Service Functions (Work Support & Active Tests)**](defs/analysis/diagnostics/service-procedures-34-layouts.md) | ✅ | Factory CAN `0x3B` Work Support (idle air volume learn, self-learn reset, VIN write), `0x30` Active Tests (power balance, cooling fan, CVTC), and `0x31`/`0x32` Routine Control protocol layer and 34-layout specification. |
 | [**5AT TCM Read**](tools/nulz_vq_plugin/README.md) | 🛠️ | Read RE5R05A Bosch MPC555 5AT transmission control module flash and diagnostics over K-Line. |
 | **ECU Logic Builder** | ⏳ | Build custom ECU functions by connecting available signals, conditions, maps, and actions. |
 | **Custom ROM Builder** | ⏳ | Choose firmware features and build a custom ROM directly in `nulz studio`. |
 | **Configurable ECU I/O** | ⏳ | Assign spare ECU pins or repurpose existing inputs and outputs for external sensors and actuators. |
 | **Boost & Shift Torque Control** | ⏳ | Control turbocharger boost pressure through the factory ECU and adjust torque and boost during gear changes. |
 | **Per-Gear Rev and Boost Limits** | ⏳ | Configure separate rev limits and boost limits for each gear. |
-| **Gear Ratio Calibration** | ⏳ | Adjust gear ratio tables for SyncroRev Match and gear/speed calculations after final-drive changes. |
 | **Simplified Ignition Module** | ⏳ | Set base ignition timing in degrees and adjust timing corrections directly. |
-| **Cooling Fan Control** | ⏳ | Set cooling fan speed and relay staging by coolant temperature and vehicle speed. |
 | **MT Swap** | ⏳ | Adapt a factory automatic-transmission ECU for a manual transmission swap. |
-| **Service Functions (Work Support & Active Tests)** | ⏳ | Run factory diagnostic procedures (idle air volume learn, self-learn reset, power balance, actuator tests) directly from `nulz studio`. |
 | **Gauge Hijack** | ⏳ | Drive factory instrument cluster gauges with live ECU telemetry channels. |
 
 ## ECU and vehicle support

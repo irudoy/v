@@ -34,15 +34,6 @@ class DtcGroupEnableError(ValueError):
 
 
 @dataclass(frozen=True)
-class HardBlockRule:
-    byte_offset: int
-    bit: int
-    code: str
-    category: str
-    reason: str
-
-
-@dataclass(frozen=True)
 class WarnRule:
     byte_offset: int
     bit: int
@@ -88,7 +79,6 @@ class LayoutDtcPolicy:
 
 @dataclass(frozen=True)
 class DtcGroupEnablePolicy:
-    hard_blocks: Mapping[tuple[int, int], HardBlockRule]
     warns: Mapping[tuple[int, int], WarnRule]
     excludes: Mapping[tuple[int, int], ExcludeRule]
     layouts: Mapping[str, LayoutDtcPolicy]
@@ -104,24 +94,6 @@ def load_ecm_dtc_titles(catalog_path: Path = CATALOG_PATH) -> Mapping[str, str]:
     if not isinstance(ecm, dict) or not ecm:
         raise DtcGroupEnableError(f"{catalog_path}: missing targets['nissan.vq.ecm']")
     return {str(code).strip().upper(): str(title).strip() for code, title in ecm.items()}
-
-
-def _parse_hard_blocks(
-    raw_items: Sequence[Mapping[str, Any]],
-) -> dict[tuple[int, int], HardBlockRule]:
-    out: dict[tuple[int, int], HardBlockRule] = {}
-    for item in raw_items:
-        coord = (int(item["byte_offset"]), int(item["bit"]))
-        if coord in out:
-            raise DtcGroupEnableError(f"duplicate hard_block rule for {coord}")
-        out[coord] = HardBlockRule(
-            byte_offset=coord[0],
-            bit=coord[1],
-            code=str(item["code"]).strip().upper(),
-            category=str(item["category"]).strip(),
-            reason=str(item["reason"]).strip(),
-        )
-    return out
 
 
 def _parse_warns(raw_items: Sequence[Mapping[str, Any]]) -> dict[tuple[int, int], WarnRule]:
@@ -199,7 +171,6 @@ def load_policy(policy_path: Path = POLICY_PATH) -> DtcGroupEnablePolicy:
     raw = tomllib.loads(policy_path.read_text(encoding="utf-8"))
     if raw.get("schema_version") != 1:
         raise DtcGroupEnableError(f"{policy_path}: unsupported schema_version")
-    hard_blocks = _parse_hard_blocks(raw.get("hard_block") or ())
     warns = _parse_warns(raw.get("warn") or ())
     excludes = _parse_excludes(raw.get("exclude_untested") or ())
     raw_layouts = raw.get("layout") or {}
@@ -223,7 +194,6 @@ def load_policy(policy_path: Path = POLICY_PATH) -> DtcGroupEnablePolicy:
             extra_excluded_bits=extra,
         )
     return DtcGroupEnablePolicy(
-        hard_blocks=hard_blocks,
         warns=warns,
         excludes=excludes,
         layouts=layouts,
@@ -320,22 +290,10 @@ def _exclusion_note_for_descriptor(  # noqa: PLR0913
     *,
     pol: DtcGroupEnablePolicy,
     lp: LayoutDtcPolicy,
-    hard_block_codes: set[str],
     seen_extra: set[tuple[int, int]],
 ) -> tuple[bool, str | None]:
     """Return ``(excluded, optional_note)`` for one descriptor under policy rules."""
     _byte_off, bit = coord
-    if coord in pol.hard_blocks:
-        hb = pol.hard_blocks[coord]
-        if hb.code != code:
-            raise DtcGroupEnableError(
-                f"{rom}[{index}]: hard_block {coord} expected {hb.code}, found {code}"
-            )
-        return True, f"EXCLUDED ({hb.code} bit {bit}): {hb.reason}"
-    if code in hard_block_codes:
-        raise DtcGroupEnableError(
-            f"{rom}[{index}]: hard-blocked DTC {code} moved to unexpected coord {coord}"
-        )
     if coord in pol.excludes:
         ex = pol.excludes[coord]
         if ex.code != code:
@@ -363,7 +321,6 @@ def _partition_descriptors_by_byte(
 ) -> tuple[dict[int, list[tuple[int, int, str]]], dict[int, list[str]]]:
     by_byte: dict[int, list[tuple[int, int, str]]] = {}
     excluded_by_byte: dict[int, list[str]] = {}
-    hard_block_codes = {rule.code for rule in pol.hard_blocks.values()}
     seen_extra: set[tuple[int, int]] = set()
     for index, byte_off, bit, code in descriptors:
         if code not in ecm_titles:
@@ -375,7 +332,6 @@ def _partition_descriptors_by_byte(
             code,
             pol=pol,
             lp=lp,
-            hard_block_codes=hard_block_codes,
             seen_extra=seen_extra,
         )
         if excluded:
@@ -509,7 +465,6 @@ def check_all_roms() -> tuple[int, int, int]:
             f"policy layouts {sorted(pol.layouts)} != active layouts {sorted(active_layouts)}"
         )
 
-    hard_block_codes = {rule.code for rule in pol.hard_blocks.values()}
     canonical_switches_by_layout: dict[str, list[dict[str, Any]]] = {}
     total_bits = 0
     for layout_id, lp in sorted(pol.layouts.items()):
@@ -518,12 +473,6 @@ def check_all_roms() -> tuple[int, int, int]:
             lp.rom, img, layout_id=layout_id, policy=pol, titles=titles
         )
         for sw in switches:
-            for bit in sw["bit"]:
-                code = str(bit["name"]).split(" ", 1)[0]
-                if code in hard_block_codes:
-                    raise DtcGroupEnableError(
-                        f"{lp.rom}: hard-blocked {code} leaked into {sw['name']}"
-                    )
             names = [bit["name"] for bit in sw["bit"]]
             if len(names) != len(set(names)):
                 raise DtcGroupEnableError(f"{lp.rom}: duplicate bit names in {sw['name']}")
