@@ -10,9 +10,11 @@ ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 - **Protocols (`protocol`)**:
   - `vq-telemetry-v3` - High-rate CAN Telemetry v3 (`0x6F0..0x6F9`) plus stock
     Nissan powertrain/chassis CAN frames.
-  - `nissan_ncs` - Nissan NCS / KWP2000 over ISO-TP CAN (`0x10 0xC0`, `0x22`
-    DIDs, `0x21` LIDs, `0x2C` Dynamic LID fast-poll (`0xE0..0xEF`), `0x30` Active Tests,
-    `0x3B` Work Support, `0x17`/`0x18`/`0x19`/`0x14` DTCs).
+  - `nissan_ncs` - Nissan NCS / KWP2000 over ISO-TP CAN (`0x10 0xC0`, 72
+    verified `0x22` DIDs, `0x21` LIDs, `0x2C` Dynamic LID fast-poll
+    (`0xE0..0xEF`) across 9 SH7058/SH7059 layouts, `0x30` Active Tests,
+    `0x31`/`0x32` Routine Control, `0x3B` Work Support incl. `3B 81` VIN
+    write, `0x17`/`0x18`/`0x19`/`0x14` DTCs).
   - `nissan-tcm-kline` - Nissan RE5R05A Bosch MPC555 5AT TCM K-Line KWP2000
     diagnostics (`target 0x18`, `0x18`/`0x17` Read DTC, `0x14` Clear DTC,
     `0x1A` ECU ID).
@@ -101,7 +103,8 @@ This creates two deterministic release artifacts:
   package bundling the Python plugin modules, relocatable `hitachi_flasher/`,
   relocatable `vq_protocols/` (`crc16.py`, `live_tuning_protocol.py`), and
   `data/` (`pack.toml`, `can-telemetry-schema.json`, `vq-telemetry-def.json`,
-  `can-telemetry-watch-catalog.json`, `rom-defs/*.romdef.json`).
+  `can-telemetry-watch-catalog.json`, `vq-dtc-catalog.json`,
+  `rom-defs/*.romdef.json`).
 - `dist/nulz-plugin-vq/SHA256SUMS.txt` - Fail-closed SHA-256 manifest required
   by the `nulz` plugin catalog installer.
 

@@ -36,34 +36,38 @@ def test_check_all_roms_passes_across_34_layouts_and_187_roms():
     assert total_bits > 10_000
 
 
-def test_p1217_hard_blocked_and_all_descriptions_hygienic_on_every_layout():
+def test_p1217_published_with_warning_and_all_descriptions_hygienic_on_every_layout():
     policy = dtc_group_enable.load_policy()
     titles = dtc_group_enable.load_ecm_dtc_titles()
     for layout_id, lp in sorted(policy.layouts.items()):
         switches = dtc_group_enable.build_dtc_bitwise_switches(
             lp.rom, romkit.load(lp.rom), layout_id=layout_id, policy=policy, titles=titles
         )
-        all_bit_names = [bit["name"] for sw in switches for bit in sw["bit"]]
-        assert not any("P1217" in name for name in all_bit_names), f"{layout_id}: leaked P1217"
         by_addr = {int(sw["address"], 16): sw for sw in switches}
-        # Byte +0x01 contains only P1217 across all 34 layouts, so it is omitted completely.
-        assert lp.group_enable_start + 0x01 not in by_addr
+        byte_01 = by_addr[lp.group_enable_start + 0x01]
+        p1217_bit = next(b for b in byte_01["bit"] if b["position"] == 0)
+        assert p1217_bit["name"].startswith("P1217 - ")
+        assert "CAUTION: disables overheat fuel-cut" in p1217_bit["name"]
+        assert "WARNING:" in byte_01["description"]
         for sw in switches:
             violations = calibrator_descriptions.find_hygiene_violations(sw["description"])
             assert not violations, f"{layout_id} {sw['name']}: {violations}"
 
 
-def test_p1217_moved_to_another_coordinate_fails_closed():
+def test_warn_code_mismatch_fails_closed():
     policy = dtc_group_enable.load_policy()
     titles = dtc_group_enable.load_ecm_dtc_titles()
     lp = policy.layouts["7mfk"]
-    with pytest.raises(dtc_group_enable.DtcGroupEnableError, match="hard-blocked DTC P1217"):
-        dtc_group_enable._partition_descriptors_by_byte(
+    with pytest.raises(dtc_group_enable.DtcGroupEnableError, match="expected P1217, found P0420"):
+        dtc_group_enable._build_byte_switch(
             "JK08A",
-            [(0, 0x02, 5, "P1217")],
-            policy,
-            lp,
-            titles,
+            0x01,
+            [(0, 0, "P0420")],
+            lp=lp,
+            pol=policy,
+            ecm_titles=titles,
+            master_notes_map={},
+            excluded_reasons=(),
         )
 
 

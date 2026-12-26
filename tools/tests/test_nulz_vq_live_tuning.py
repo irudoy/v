@@ -429,8 +429,6 @@ def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
         if tbl["type"] == "BitwiseSwitch" and tbl["category"] == "Diagnostics / DTC"
     }
     assert len(jk_dtcs) >= 50
-    all_bit_names = [bit["name"] for tbl in jk_dtcs.values() for bit in tbl["bits"]]
-    assert not any("P1217" in name for name in all_bit_names)
     for tbl in jk_dtcs.values():
         assert tbl["storage_type"] == "uint8"
         assert tbl["size_x"] == 1 and tbl["size_y"] == 1
@@ -438,6 +436,10 @@ def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
         assert len(tbl["bits"]) >= 1
 
     by_addr = {tbl["address"]: tbl for tbl in jk_dtcs.values()}
+    byte_01 = by_addr[0x186C8 + 0x01]
+    bits_01 = {bit["position"]: bit["name"] for bit in byte_01["bits"]}
+    assert "P1217" in bits_01[0] and "CAUTION: disables overheat fuel-cut" in bits_01[0]
+    assert "WARNING:" in byte_01["description"]
     # Byte +0x05 (P0301..P0306) is excluded as untested; P0300 (+0x06 bit 7) is master.
     assert 0x186C8 + 0x05 not in by_addr
     byte_06 = by_addr[0x186C8 + 0x06]

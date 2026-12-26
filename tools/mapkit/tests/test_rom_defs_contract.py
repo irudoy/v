@@ -95,4 +95,6 @@ def test_json_dtc_switches_are_native_group_enable_bitwise_switches(rom, rom_def
         bit_positions = [b["position"] for b in bits]
         assert len(bit_names) == len(set(bit_names)), f"{rom}: duplicate bit in {table['name']}"
         assert len(bit_positions) == len(set(bit_positions))
-        assert all(not name.startswith("P1217 ") for name in bit_names)
+        for name in bit_names:
+            if name.startswith("P1217 "):
+                assert "CAUTION: disables overheat fuel-cut" in name

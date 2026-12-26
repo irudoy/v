@@ -135,7 +135,8 @@ entries into `defs/rom-defs/`, preserving exact-code sibling deduplication
 across all 34 layout bases.
 
 - **Safety policy:** `P1217` (`+0x01.bit0`, emergency overtemperature fuel-cut
-  inhibit) is hard-blocked on all 34 layouts; `P0011`/`P0021` (`+0x37.bit3/2`,
+  inhibit) is published on all 34 layouts with an explicit warning;
+  `P0011`/`P0021` (`+0x37.bit3/2`,
   VVEL/LTFT threshold shift `428 -> 367` if both cleared) carry explicit
   warnings on the 16 affected post-`1nd` SH7059 layouts; `P0420`/`P0430`
   (`+0x06.bit6/5`, rear-O2 sub-feedback A/F trim) carry explicit warnings on

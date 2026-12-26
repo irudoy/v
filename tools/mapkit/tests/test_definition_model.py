@@ -482,15 +482,18 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             any(bit["position"] == 7 and "P0300" in bit["name"] for bit in byte_06["bits"])
         )
 
-    def test_p1217_is_hard_blocked_from_dtc_bitwise_switches(self):
+    def test_p1217_is_published_with_warning_in_dtc_bitwise_switches(self):
         dtc_bw = definition_model.dtc_group_enable.build_dtc_bitwise_switches(
             "JK08A", romkit.load("JK08A")
         )
         switches = build_rom_defs._build_json_dtc_bitwise_switches(
             dtc_bw, lt_ctx=None, next_id=lambda addr, name: f"0x{addr:05X}:{name}"
         )
-        all_bits = [bit["name"] for sw in switches for bit in sw["bits"]]
-        self.assertFalse(any("P1217" in name for name in all_bits))
+        p1217_bits = [
+            bit["name"] for sw in switches for bit in sw["bits"] if bit["name"].startswith("P1217 ")
+        ]
+        self.assertEqual(len(p1217_bits), 1)
+        self.assertIn("CAUTION: disables overheat fuel-cut", p1217_bits[0])
 
     def test_tracked_json_contains_exact_generated_dtc_bitwise_switches(self):
         switches = {table["name"]: table for table in self.tables if table["type"] == "Switch"}

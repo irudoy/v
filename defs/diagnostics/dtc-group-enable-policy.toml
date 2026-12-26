@@ -5,14 +5,16 @@
 # and SH-2E Mode-07 / monitor reader dataflow across all 34 layouts (187 ROMs).
 schema_version = 1
 
-# Category C1: clearing this bit bypasses emergency engine overtemperature
-# fuel-cut protection (engine_overtemperature_fuel_inhibit) on all 34 layouts.
-[[hard_block]]
+# Category C1 (Control coupling): clearing this bit also bypasses emergency
+# engine overtemperature fuel-cut protection (engine_overtemperature_fuel_inhibit)
+# on all 34 layouts; published with an explicit warning.
+[[warn]]
 byte_offset = 0x01
 bit = 0
 code = "P1217"
-category = "C1_CRITICAL_HARD_BLOCK"
-reason = "Clearing group 0x01 bit 0 bypasses engine overtemperature fuel inhibit, disabling emergency overheat fuel-cut protection."
+scope = "all"
+tag = "CAUTION: disables overheat fuel-cut"
+reason = "Clearing P1217 (group 0x01 bit 0) also bypasses engine overtemperature fuel inhibit, disabling emergency overheat fuel-cut protection."
 
 # Category C3: disables catalyst-coupled rear-O2 sub-feedback A/F trim where
 # stock=1; allowed with explicit warning.
