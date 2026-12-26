@@ -3,6 +3,9 @@ Eight byte thresholds of the unsigned learned-grid load search, scaled by \
 256."""
 level = "code"
 block = "fuel_closed_loop/block"
+cols = 8
+rows = 1
+storage = "uint8"
 unit = "ms"
 scale = "x/8"
 to_raw = "x*8"
@@ -12,6 +15,8 @@ layout = "7mfk"
 address = "00012592"
 level = "code"
 storage = "uint8"
+cols = 8
+rows = 1
 note = """
 The bounded software domain, storage footprint and reader interpretation do \
 not establish producer semantics, physical units, hardware permission or \
