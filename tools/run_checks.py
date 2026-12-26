@@ -130,6 +130,7 @@ def build_lanes(
         ("runtime-targets", [*py, "-m", "patches.runtime_targets", "--check"]),
         ("dtc-group-enable", [*py, "-m", "tools.mapkit.dtc_group_enable", "--check"]),
         ("factory-switches", [*py, "-m", "tools.mapkit.factory_switches", "--check"]),
+        ("stock-calibrations", [*py, "-m", "tools.mapkit.stock_calibrations", "--check"]),
         ("definition-projections", [*py, "-m", "tools.mapkit.definition_projections", "--check"]),
         ("presentation-audit", [*py, "-m", "tools.mapkit.presentation_audit", "--check"]),
         ("census-homology-1me3b", [*py, "-m", "tools.census_homology", "--check"]),

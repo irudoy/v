@@ -24,6 +24,7 @@ from tools.mapkit import (
     definition_model,
     definition_targets,
     editor_ranges,
+    stock_calibrations,
 )
 from tools.mapkit.build_rom_defs_live import (
     LiveTableCandidate,
@@ -435,6 +436,18 @@ def build_rom_entry(
     image_obj = getattr(getattr(model, "target", None), "image", None)
     image_bytes = getattr(image_obj, "data", None)
     tables = _fold_mirrored_tables(tables, rom_name=model.rom, image_bytes=image_bytes)
+    if image_obj is not None:
+        existing_spans = stock_calibrations.collect_table_spans(tables)
+        tables.extend(
+            stock_calibrations.build_json_tables(
+                model.rom,
+                image_obj,
+                existing_spans=existing_spans,
+                lt_ctx=lt_ctx,
+                next_id=_next_id,
+                strict_descriptions=strict_descriptions,
+            )
+        )
     if lt_ctx is not None:
         _annotate_live_tuning(tables, lt_ctx)
 

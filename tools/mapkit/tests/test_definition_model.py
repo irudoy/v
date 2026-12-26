@@ -9,6 +9,7 @@ from tools.mapkit import (
     definition_model,
     presentation,
     presentation_audit,
+    stock_calibrations,
 )
 from tools.mapkit import launch_control as launch_projection
 
@@ -538,6 +539,9 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
                 for slot in range(1, 6)
                 for name, category in SLOT_TABLES.items()
             }
+        )
+        expected.update(
+            {spec.name: spec.category for spec in stock_calibrations.tables_for_layout("7mfk")}
         )
         self.assertEqual(set(tuner_items), set(expected))
         for name, category in expected.items():

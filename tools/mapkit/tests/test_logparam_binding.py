@@ -446,10 +446,13 @@ class TrackedDefinitionChannelTest(unittest.TestCase):
             address = f"{ax['address']:08x}"
             with self.subTest(table=table["name"], axis=address):
                 self.assertIsNone(ax["logparam"])
-                self.assertEqual(
-                    ax["channel_key"],
-                    definition_model.axis_channel(self.axes[address], self.overrides),
-                )
+                if address in self.axes:
+                    self.assertEqual(
+                        ax["channel_key"],
+                        definition_model.axis_channel(self.axes[address], self.overrides),
+                    )
+                else:
+                    self.assertIsNone(ax["channel_key"])
             checked += 1
         self.assertGreater(checked, 0)
 
