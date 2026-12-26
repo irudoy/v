@@ -25,6 +25,35 @@ from nulz_studio_sdk import (
     decode_j2012_dtc,
 )
 
+from .protocols_ncs_codec import (
+    NISSAN_DYNAMIC_ALLOWED_DID_HIGH,
+    NISSAN_DYNAMIC_LID,
+    NISSAN_DYNAMIC_LID_MAX,
+    NISSAN_DYNAMIC_LID_MAX_BYTES,
+    NISSAN_DYNAMIC_LID_MIN,
+    NISSAN_DYNAMIC_MODE_CLEAR,
+    NISSAN_DYNAMIC_MODE_COMMON_ID,
+    NISSAN_DYNAMIC_MODE_LOCAL_ID,
+    NISSAN_DYNAMIC_MODE_MEMORY_ADDR,
+    NISSAN_DYNAMIC_TXM_CONTINUOUS,
+    NISSAN_DYNAMIC_TXM_SINGLE,
+    NISSAN_NCS_PROTOCOL_ID,
+    NISSAN_NCS_SESSION_DEFAULT,
+    NISSAN_NCS_SESSION_ENGINEERING,
+    NISSAN_NCS_SESSION_EXTENDED,
+    NISSAN_NCS_STANDARD_DIDS,
+    NISSAN_SH7058_RAM_WINDOW,
+    NISSAN_SH7059_RAM_WINDOW,
+    NISSAN_SID23_MAX_CHUNK,
+    NISSAN_WORK_SUPPORT_APPLY,
+    NISSAN_WORK_SUPPORT_FINISH,
+    NISSAN_WORK_SUPPORT_STORE,
+    build_0x2c_clear_request,
+    build_0x2c_did_requests,
+    build_0x2c_memory_requests,
+    coalesce_ram_spans,
+)
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
 
@@ -41,20 +70,6 @@ def _opt_float(options: Mapping[str, object], key: str, default: float) -> float
     if isinstance(val, (int, float, str)) and not isinstance(val, bool):
         return float(val)
     return float(default)
-
-
-NISSAN_NCS_PROTOCOL_ID = "nissan_ncs"
-
-NISSAN_NCS_SESSION_DEFAULT = 0x81
-NISSAN_NCS_SESSION_EXTENDED = 0xC0
-NISSAN_NCS_SESSION_ENGINEERING = 0xFB
-NISSAN_DYNAMIC_LID = 0x81
-NISSAN_DYNAMIC_LID_MAX_BYTES = 62
-NISSAN_DYNAMIC_TXM_SINGLE = 0x04
-NISSAN_DYNAMIC_TXM_CONTINUOUS = 0x06
-NISSAN_WORK_SUPPORT_APPLY = 0x00
-NISSAN_WORK_SUPPORT_STORE = 0x55
-NISSAN_WORK_SUPPORT_FINISH = 0xFF
 
 
 def _clean_ascii(raw: bytes) -> str:
@@ -108,190 +123,6 @@ def decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
     return out
 
 
-NISSAN_NCS_STANDARD_DIDS: tuple[UdsDidSpec, ...] = (
-    UdsDidSpec(
-        "rpm",
-        "Engine Speed",
-        "Nissan NCS / Engine",
-        "RPM",
-        0,
-        did=0x1201,
-        length=2,
-        scale=12.5,
-        logparam="P8",
-    ),
-    UdsDidSpec(
-        "coolant",
-        "Coolant Temperature",
-        "Nissan NCS / Temperatures",
-        "degC",
-        1,
-        did=0x1101,
-        length=1,
-        scale=1.0,
-        offset=-50.0,
-        logparam="P2",
-    ),
-    UdsDidSpec(
-        "vss",
-        "Vehicle Speed",
-        "Nissan NCS / Vehicle",
-        "km/h",
-        1,
-        did=0x1102,
-        length=1,
-        scale=2.0,
-        logparam="P9",
-    ),
-    UdsDidSpec(
-        "battery_voltage",
-        "Battery Voltage",
-        "Nissan NCS / Electrical",
-        "V",
-        2,
-        did=0x1103,
-        length=1,
-        scale=0.08,
-        logparam="P17",
-    ),
-    UdsDidSpec(
-        "iat",
-        "Intake Air Temperature",
-        "Nissan NCS / Temperatures",
-        "degC",
-        1,
-        did=0x1106,
-        length=1,
-        scale=1.0,
-        offset=-50.0,
-        logparam="P11",
-    ),
-    UdsDidSpec(
-        "ignition_timing",
-        "Ignition Timing",
-        "Nissan NCS / Ignition",
-        "degBTDC",
-        1,
-        did=0x110A,
-        length=1,
-        decoder=lambda b: 110.0 - float(b[0]),
-        logparam="P10",
-    ),
-    UdsDidSpec(
-        "stft_b1",
-        "STFT Bank 1",
-        "Nissan NCS / Fuel",
-        "%",
-        1,
-        did=0x1123,
-        length=1,
-        scale=1.0,
-        offset=-100.0,
-        logparam="P3",
-    ),
-    UdsDidSpec(
-        "stft_b2",
-        "STFT Bank 2",
-        "Nissan NCS / Fuel",
-        "%",
-        1,
-        did=0x1124,
-        length=1,
-        scale=1.0,
-        offset=-100.0,
-        logparam="P5",
-    ),
-    UdsDidSpec(
-        "ltft_b1",
-        "LTFT Bank 1",
-        "Nissan NCS / Fuel",
-        "%",
-        1,
-        did=0x1125,
-        length=1,
-        scale=1.0,
-        offset=-100.0,
-        logparam="P4",
-    ),
-    UdsDidSpec(
-        "ltft_b2",
-        "LTFT Bank 2",
-        "Nissan NCS / Fuel",
-        "%",
-        1,
-        did=0x1126,
-        length=1,
-        scale=1.0,
-        offset=-100.0,
-        logparam="P6",
-    ),
-    UdsDidSpec(
-        "exhaust_cvtc_b1",
-        "Exhaust CVTC B1",
-        "Nissan NCS / Valve Timing",
-        "degCA",
-        1,
-        did=0x1164,
-        length=1,
-        scale=0.5,
-        offset=-64.0,
-    ),
-    UdsDidSpec(
-        "exhaust_cvtc_b2",
-        "Exhaust CVTC B2",
-        "Nissan NCS / Valve Timing",
-        "degCA",
-        1,
-        did=0x1165,
-        length=1,
-        scale=0.5,
-        offset=-64.0,
-    ),
-    UdsDidSpec(
-        "exhaust_cvtc_target",
-        "Exhaust CVTC Target",
-        "Nissan NCS / Valve Timing",
-        "degCA",
-        1,
-        did=0x1166,
-        length=1,
-        scale=0.5,
-        offset=-64.0,
-    ),
-    UdsDidSpec(
-        "maf_total",
-        "Mass Air Flow",
-        "Nissan NCS / Airflow",
-        "g/s",
-        2,
-        did=0x1209,
-        length=2,
-        scale=0.01,
-        logparam="P12",
-    ),
-    UdsDidSpec(
-        "exhaust_vtc_duty_b1",
-        "Exhaust VTC Duty B1",
-        "Nissan NCS / Valve Timing",
-        "%",
-        1,
-        did=0x122F,
-        length=2,
-        scale=100.0 / 1024.0,
-    ),
-    UdsDidSpec(
-        "exhaust_vtc_duty_b2",
-        "Exhaust VTC Duty B2",
-        "Nissan NCS / Valve Timing",
-        "%",
-        1,
-        did=0x1230,
-        length=2,
-        scale=100.0 / 1024.0,
-    ),
-)
-
-
 class NissanNcsSession(UdsSession):
     """Nissan NCS / KWP2000 diagnostic & fast-poll session built on ``UdsSession``."""
 
@@ -330,6 +161,7 @@ class NissanNcsSession(UdsSession):
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
         self._nissan_lid_configured_sig: tuple[tuple[str, int | None, int | None, int], ...] = ()
         self._nissan_lid_supported: bool | None = None
+        self._nissan_active_lid: int | None = None
         # Re-index parameters under "ncs:" prefix.
         self._specs_by_key = {}
         for spec in eff_dids:
@@ -349,6 +181,7 @@ class NissanNcsSession(UdsSession):
                     self.uds_request(0x10, bytes((NISSAN_NCS_SESSION_DEFAULT,)), timeout_s=0.25)
             self._nissan_lid_configured_sig = ()
             self._nissan_lid_supported = None
+            self._nissan_active_lid = None
             super().close()
             self._active_session = NISSAN_NCS_SESSION_DEFAULT
 
@@ -362,6 +195,7 @@ class NissanNcsSession(UdsSession):
         body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
         self._nissan_lid_configured_sig = ()
         self._nissan_lid_supported = None
+        self._nissan_active_lid = None
         return bytes(body)
 
     def tester_present(
@@ -409,6 +243,49 @@ class NissanNcsSession(UdsSession):
                 )
             return bytes(body[1:])
 
+    def _read_memory_chunk(
+        self,
+        address: int,
+        size: int,
+        *,
+        addr_bytes: int,
+        size_bytes: int,
+        timeout_s: float,
+    ) -> bytes:
+        req = address.to_bytes(addr_bytes, "big") + size.to_bytes(size_bytes, "big")
+        return bytes(self.uds_request(0x23, req, timeout_s=timeout_s))
+
+    def _read_memory_via_engineering_session(  # noqa: PLR0913
+        self,
+        address: int,
+        size: int,
+        *,
+        addr_bytes: int,
+        size_bytes: int,
+        timeout_s: float,
+        original_exc: NegativeResponseError,
+    ) -> bytes:
+        prev_session = self._active_session
+        try:
+            self.start_diagnostic_session(
+                NISSAN_NCS_SESSION_ENGINEERING,
+                timeout_s=min(timeout_s, 1.0),
+            )
+        except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+            raise original_exc from None
+        try:
+            return self._read_memory_chunk(
+                address,
+                size,
+                addr_bytes=addr_bytes,
+                size_bytes=size_bytes,
+                timeout_s=timeout_s,
+            )
+        finally:
+            if prev_session != NISSAN_NCS_SESSION_ENGINEERING:
+                with contextlib.suppress(Exception):
+                    self.start_diagnostic_session(prev_session, timeout_s=min(timeout_s, 0.5))
+
     def read_memory_by_address(  # noqa: PLR0913
         self,
         address: int,
@@ -417,6 +294,7 @@ class NissanNcsSession(UdsSession):
         addr_bytes: int = 4,
         size_bytes: int | None = None,
         use_alfid: bool = False,
+        allow_engineering_fallback: bool = False,
         timeout_s: float = 1.0,
     ) -> bytes:
         if use_alfid:
@@ -435,44 +313,189 @@ class NissanNcsSession(UdsSession):
             size_i = int(size)
             if not (1 <= addr_bytes <= 4) or not (1 <= eff_size_bytes <= 4):
                 raise ProtocolError("addr_bytes and size_bytes must be in 1..4")
-            req = addr_i.to_bytes(addr_bytes, "big") + size_i.to_bytes(eff_size_bytes, "big")
-            return bytes(self.uds_request(0x23, req, timeout_s=timeout_s))
+            if size_i <= 0:
+                raise ProtocolError(f"size must be positive, got {size_i}")
+            out = bytearray()
+            offset = 0
+            while offset < size_i:
+                chunk_len = min(NISSAN_SID23_MAX_CHUNK, size_i - offset)
+                try:
+                    chunk = self._read_memory_chunk(
+                        addr_i + offset,
+                        chunk_len,
+                        addr_bytes=addr_bytes,
+                        size_bytes=eff_size_bytes,
+                        timeout_s=timeout_s,
+                    )
+                except NegativeResponseError as exc:
+                    if (
+                        allow_engineering_fallback
+                        and exc.nrc == 0x22
+                        and self._active_session != NISSAN_NCS_SESSION_ENGINEERING
+                    ):
+                        chunk = self._read_memory_via_engineering_session(
+                            addr_i + offset,
+                            chunk_len,
+                            addr_bytes=addr_bytes,
+                            size_bytes=eff_size_bytes,
+                            timeout_s=timeout_s,
+                            original_exc=exc,
+                        )
+                    else:
+                        raise
+                out.extend(chunk)
+                offset += chunk_len
+            return bytes(out)
 
     def nissan_define_dynamic_lid(
         self,
         addresses: Sequence[int],
         *,
         lid: int = NISSAN_DYNAMIC_LID,
+        ram_window: tuple[int, int] = NISSAN_SH7059_RAM_WINDOW,
+        timeout_s: float = 1.0,
+    ) -> int:
+        """Define CAN ``0x2C`` mode-``0x03`` dynamic LID over RAM bytes (chaining ``0xE0..0xEF``).
+
+        Returns the final active LID to read with ``nissan_read_dynamic_lid()``.
+        """
+        with self._lock:
+            spans = coalesce_ram_spans(addresses, ram_window=ram_window)
+            steps = build_0x2c_memory_requests(spans, start_lid=int(lid) & 0xFF)
+            self._nissan_lid_configured_sig = ()
+            self._nissan_active_lid = None
+            active_lid = NISSAN_DYNAMIC_LID
+            for step_lid, req in steps:
+                body = self.uds_request(0x2C, req, timeout_s=timeout_s)
+                if not body or body[0] != step_lid:
+                    raise ProtocolError(
+                        f"unexpected 0x2C response for LID 0x{step_lid:02X}: {body.hex(' ')}"
+                    )
+                active_lid = step_lid
+            self._nissan_active_lid = active_lid
+            return active_lid
+
+    def nissan_define_dynamic_lid_by_dids(
+        self,
+        did_entries: Sequence[tuple[int, int]],
+        *,
+        lid: int = NISSAN_DYNAMIC_LID,
+        timeout_s: float = 1.0,
+    ) -> int:
+        """Define CAN ``0x2C`` mode-``0x02`` dynamic LID over common DIDs (``0x11/12/13/15``)."""
+        with self._lock:
+            steps = build_0x2c_did_requests(did_entries, start_lid=int(lid) & 0xFF)
+            self._nissan_lid_configured_sig = ()
+            self._nissan_active_lid = None
+            active_lid = NISSAN_DYNAMIC_LID
+            for step_lid, req in steps:
+                body = self.uds_request(0x2C, req, timeout_s=timeout_s)
+                if not body or body[0] != step_lid:
+                    raise ProtocolError(
+                        f"unexpected 0x2C response for LID 0x{step_lid:02X}: {body.hex(' ')}"
+                    )
+                active_lid = step_lid
+            self._nissan_active_lid = active_lid
+            return active_lid
+
+    def nissan_clear_dynamic_lid(
+        self,
+        *,
+        lid: int | None = None,
         timeout_s: float = 1.0,
     ) -> None:
+        """Clear CAN ``0x2C`` dynamic LID via exact 2-byte ``2C <lid> 04``."""
         with self._lock:
-            if not addresses:
-                raise ProtocolError("nissan_define_dynamic_lid requires at least one byte address")
-            if len(addresses) > NISSAN_DYNAMIC_LID_MAX_BYTES:
+            eff_lid = (
+                self._nissan_active_lid
+                if lid is None and self._nissan_active_lid is not None
+                else (NISSAN_DYNAMIC_LID if lid is None else int(lid) & 0xFF)
+            )
+            req = build_0x2c_clear_request(eff_lid)
+            body = self.uds_request(0x2C, req, timeout_s=timeout_s)
+            if not body or body[0] != eff_lid:
                 raise ProtocolError(
-                    f"Nissan dynamic LID supports at most {NISSAN_DYNAMIC_LID_MAX_BYTES} bytes"
+                    f"unexpected 0x2C clear response for LID 0x{eff_lid:02X}: {body.hex(' ')}"
                 )
-            lid_byte = int(lid) & 0xFF
-            req = bytearray([lid_byte])
-            for addr in addresses:
-                req.append(0x83)
-                req.extend(struct.pack(">I", int(addr)))
+            self._nissan_active_lid = None
             self._nissan_lid_configured_sig = ()
-            body = self.uds_request(0xAC, bytes(req), timeout_s=timeout_s)
-            if not body or body[0] != lid_byte:
-                raise ProtocolError(f"unexpected 0xAC response: {body.hex(' ')}")
+            self._dddi_configured_sig = ()
 
     def nissan_read_dynamic_lid(
         self,
         *,
-        lid: int = NISSAN_DYNAMIC_LID,
-        txm: int = NISSAN_DYNAMIC_TXM_SINGLE,
-        nrs: int = 1,
+        lid: int | None = None,
         timeout_s: float = 1.0,
     ) -> bytes:
-        return self.read_data_by_local_identifier(
-            lid, bytes([int(txm) & 0xFF, int(nrs) & 0xFF]), timeout_s=timeout_s
+        """Read active CAN dynamic LID via exact 2-byte ``21 <lid>`` (no trailing txm/nrs)."""
+        eff_lid = (
+            self._nissan_active_lid
+            if lid is None and self._nissan_active_lid is not None
+            else (NISSAN_DYNAMIC_LID if lid is None else int(lid) & 0xFF)
         )
+        return self.read_data_by_local_identifier(eff_lid, b"", timeout_s=timeout_s)
+
+    def _configure_dddi(
+        self,
+        specs: Sequence[tuple[str, UdsDidSpec]],
+        spec_sig: tuple[tuple[str, int | None, int | None, int], ...],
+        *,
+        timeout_s: float,
+    ) -> bool:
+        total_bytes = sum(sp.length for _k, sp in specs)
+        if not (1 <= total_bytes <= NISSAN_DYNAMIC_LID_MAX_BYTES):
+            return False
+        if all(
+            sp.did is not None and ((int(sp.did) >> 8) & 0xFF) in NISSAN_DYNAMIC_ALLOWED_DID_HIGH
+            for _k, sp in specs
+        ):
+            did_entries = [(int(sp.did), sp.length) for _k, sp in specs if sp.did is not None]
+            self.nissan_define_dynamic_lid_by_dids(did_entries, timeout_s=timeout_s)
+            self._dddi_configured_sig = spec_sig
+            return True
+        if all(sp.ram_address is not None for _k, sp in specs):
+            addrs: list[int] = []
+            for _k, sp in specs:
+                if sp.ram_address is not None:
+                    addrs.extend(int(sp.ram_address) + off for off in range(sp.length))
+            self.nissan_define_dynamic_lid(addrs, timeout_s=timeout_s)
+            self._dddi_configured_sig = spec_sig
+            return True
+        return False
+
+    def _poll_via_dddi(
+        self,
+        specs: Sequence[tuple[str, UdsDidSpec]],
+        *,
+        timeout_s: float,
+    ) -> dict[str, float] | None:
+        spec_sig = tuple((k, sp.did, sp.ram_address, sp.length) for k, sp in specs)
+        total_bytes = sum(sp.length for _k, sp in specs)
+
+        was_cached = self._dddi_configured_sig == spec_sig and self._nissan_active_lid is not None
+        if not was_cached and not self._configure_dddi(specs, spec_sig, timeout_s=timeout_s):
+            return None
+        try:
+            raw = self.nissan_read_dynamic_lid(timeout_s=timeout_s)
+        except NegativeResponseError:
+            if not was_cached:
+                raise
+            self._dddi_configured_sig = ()
+            self._nissan_active_lid = None
+            if not self._configure_dddi(specs, spec_sig, timeout_s=timeout_s):
+                return None
+            raw = self.nissan_read_dynamic_lid(timeout_s=timeout_s)
+        if len(raw) < total_bytes:
+            raise ProtocolError(
+                f"CAN dynamic LID 0x{(self._nissan_active_lid or NISSAN_DYNAMIC_LID):02X} "
+                f"returned {len(raw)} bytes (expected {total_bytes})"
+            )
+        out: dict[str, float] = {}
+        pos = 0
+        for key, sp in specs:
+            out[key] = sp.decode(raw[pos : pos + sp.length])
+            pos += sp.length
+        return out
 
     def nissan_io_control(
         self,
@@ -694,7 +717,7 @@ class NissanNcsProtocol(UdsProtocol):
     """ProtocolProvider for Nissan NCS / KWP2000 over ISO-TP CAN."""
 
     protocol_id = NISSAN_NCS_PROTOCOL_ID
-    display_name = "Nissan NCS / KWP2000 (0x10 0xC0 / 0x22 / 0x21 / 0xAC)"
+    display_name = "Nissan NCS / KWP2000 (0x10 0xC0 / 0x22 / 0x21 / 0x2C)"
     capabilities = ProtocolCapabilities(
         live_polling=True,
         fast_poll=True,
@@ -731,3 +754,31 @@ class NissanNcsProtocol(UdsProtocol):
             fast_poll_mode=str(options.get("fast_poll_mode", "auto")),
             tester_present_interval_s=_opt_float(options, "tester_present_interval_s", 2.0),
         )
+
+
+__all__ = [
+    "NISSAN_DYNAMIC_ALLOWED_DID_HIGH",
+    "NISSAN_DYNAMIC_LID",
+    "NISSAN_DYNAMIC_LID_MAX",
+    "NISSAN_DYNAMIC_LID_MAX_BYTES",
+    "NISSAN_DYNAMIC_LID_MIN",
+    "NISSAN_DYNAMIC_MODE_CLEAR",
+    "NISSAN_DYNAMIC_MODE_COMMON_ID",
+    "NISSAN_DYNAMIC_MODE_LOCAL_ID",
+    "NISSAN_DYNAMIC_MODE_MEMORY_ADDR",
+    "NISSAN_DYNAMIC_TXM_CONTINUOUS",
+    "NISSAN_DYNAMIC_TXM_SINGLE",
+    "NISSAN_NCS_PROTOCOL_ID",
+    "NISSAN_NCS_SESSION_DEFAULT",
+    "NISSAN_NCS_SESSION_ENGINEERING",
+    "NISSAN_NCS_SESSION_EXTENDED",
+    "NISSAN_NCS_STANDARD_DIDS",
+    "NISSAN_SH7058_RAM_WINDOW",
+    "NISSAN_SH7059_RAM_WINDOW",
+    "NISSAN_WORK_SUPPORT_APPLY",
+    "NISSAN_WORK_SUPPORT_FINISH",
+    "NISSAN_WORK_SUPPORT_STORE",
+    "NissanNcsProtocol",
+    "NissanNcsSession",
+    "decode_kwp_dtc_records",
+]

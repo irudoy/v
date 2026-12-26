@@ -11,7 +11,7 @@ TCMs).
   - `vq-telemetry-v3` - High-rate CAN Telemetry v3 (`0x6F0..0x6F9`) plus stock
     Nissan powertrain/chassis CAN frames.
   - `nissan_ncs` - Nissan NCS / KWP2000 over ISO-TP CAN (`0x10 0xC0`, `0x22`
-    DIDs, `0x21` LIDs, `0xAC` Dynamic LID fast-poll, `0x30` Active Tests,
+    DIDs, `0x21` LIDs, `0x2C` Dynamic LID fast-poll (`0xE0..0xEF`), `0x30` Active Tests,
     `0x3B` Work Support, `0x17`/`0x18`/`0x19`/`0x14` DTCs).
   - `nissan-tcm-kline` - Nissan RE5R05A Bosch MPC555 5AT TCM K-Line KWP2000
     diagnostics (`target 0x18`, `0x18`/`0x17` Read DTC, `0x14` Clear DTC,

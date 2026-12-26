@@ -1,4 +1,4 @@
-"""Dynamic Watch providers for VQ HR CAN Telemetry v3 (0x6FF/0x6F9) and Nissan NCS 0xAC."""
+"""Dynamic Watch providers for VQ HR CAN Telemetry v3 (0x6FF/0x6F9) and Nissan NCS 0x2C."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from nulz_telemetry import (
 from .data_pack import VqDataPack, discover_default_data_pack
 
 VQ_WATCH_V3_PROVIDER_ID = "vq.watch_v3"
-NISSAN_NCS_0XAC_PROVIDER_ID = "nissan.ncs_0xac"
+NISSAN_NCS_0X2C_PROVIDER_ID = "nissan.ncs_0x2c"
 
 _OPCODE_WATCH_CLEAR = 0x10
 _OPCODE_WATCH_SLOT = 0x11
@@ -553,19 +553,20 @@ class VqDynamicWatchProvider:
 
 
 class NissanNcsDynamicWatchProvider:
-    """``DynamicWatchProvider`` using Nissan KWP2000 ``0xAC`` Dynamic LID (up to 62 B)."""
+    """``DynamicWatchProvider`` using Nissan CAN ``0x2C`` Dynamic LID (62 B, ``0xE0..0xEF``)."""
 
-    provider_id: str = NISSAN_NCS_0XAC_PROVIDER_ID
-    display_name: str = "Nissan NCS / KWP2000 Dynamic LID (0xAC / 0x21 0x81)"
+    provider_id: str = NISSAN_NCS_0X2C_PROVIDER_ID
+    display_name: str = "Nissan NCS / CAN Dynamic LID (0x2C / 0x21 0xE0..0xEF)"
 
     def __init__(
         self,
         *,
         data_pack: VqDataPack | None = None,
-        lid: int = 0x81,
+        lid: int = 0xE0,
     ) -> None:
         self._data_pack = data_pack or discover_default_data_pack()
         self.lid = int(lid) & 0xFF
+        self._active_lid: int = self.lid
         self._catalog_cache: DynamicSignalCatalog | None = None
         self._ram_window: tuple[int, int] | None = None
         self._active_plan: DynamicWatchPlan | None = None
@@ -626,34 +627,38 @@ class NissanNcsDynamicWatchProvider:
     ) -> tuple[int, ...]:
         if len(plan.groups) != 1:
             raise ValueError(
-                f"Nissan 0xAC Dynamic LID requires exactly 1 group, got {len(plan.groups)}"
+                f"Nissan 0x2C Dynamic LID requires exactly 1 group, got {len(plan.groups)}"
             )
         addr_lo, addr_hi = address_range
         addrs: list[int] = []
         for sig in plan.groups[0]:
             if sig.binding.kind != "ram":
                 raise ValueError(
-                    f"Nissan 0xAC signal {sig.channel.key!r} requires RAM binding, "
+                    f"Nissan 0x2C signal {sig.channel.key!r} requires RAM binding, "
                     f"got {sig.binding.kind!r}"
                 )
             if sig.binding.width not in (1, 2, 4):
                 raise ValueError(
-                    f"Nissan 0xAC signal {sig.channel.key!r} width {sig.binding.width} "
+                    f"Nissan 0x2C signal {sig.channel.key!r} width {sig.binding.width} "
                     "not in (1, 2, 4)"
                 )
             addr = sig.binding.address
             if addr < addr_lo or (addr + sig.binding.width - 1) > addr_hi:
                 raise ValueError(
-                    f"Nissan 0xAC signal {sig.channel.key!r} address "
+                    f"Nissan 0x2C signal {sig.channel.key!r} address "
                     f"0x{addr:08X} ({sig.binding.width} B) "
                     f"outside RAM window 0x{addr_lo:08X}..0x{addr_hi:08X}"
                 )
             addrs.extend(addr + off for off in range(sig.binding.width))
         if not (1 <= len(addrs) <= 62):
             raise ValueError(
-                f"Nissan 0xAC Dynamic LID byte count must be in 1..62, got {len(addrs)}"
+                f"Nissan 0x2C Dynamic LID byte count must be in 1..62, got {len(addrs)}"
             )
         return tuple(addrs)
+
+    @property
+    def active_lid(self) -> int:
+        return self._active_lid
 
     def apply(self, connection: object, plan: DynamicWatchPlan) -> DynamicWatchStatus:
         define_fn = getattr(connection, "nissan_define_dynamic_lid", None)
@@ -662,10 +667,11 @@ class NissanNcsDynamicWatchProvider:
             raise TypeError(self._last_error)
         try:
             byte_addrs = self.expand_byte_addresses(plan, address_range=self._current_ram_window())
-            define_fn(byte_addrs, lid=self.lid)
+            returned_lid = define_fn(byte_addrs, lid=self.lid)
         except Exception as exc:
             self._last_error = str(exc)
             raise
+        self._active_lid = int(returned_lid) & 0xFF if isinstance(returned_lid, int) else self.lid
         self._active_plan = plan
         self._confirmed = True
         self._last_error = ""
@@ -682,9 +688,45 @@ class NissanNcsDynamicWatchProvider:
             key_prefix="watch:",
         )
 
+    def read_sample(
+        self,
+        connection: object,
+        *,
+        allow_bench_fallback: bool = True,
+    ) -> dict[str, Any]:
+        """Read one sample via ``21 <active_lid>`` (with optional ``0x23`` in ``0xFB`` fallback)."""
+        plan = self._active_plan
+        if plan is None or not plan.groups:
+            return {}
+        read_lid_fn = getattr(connection, "nissan_read_dynamic_lid", None)
+        if callable(read_lid_fn):
+            try:
+                raw = read_lid_fn(lid=self._active_lid)
+                return self.decode_lid_response(raw)
+            except Exception as exc:
+                if not allow_bench_fallback or getattr(exc, "nrc", None) != 0x22:
+                    raise
+        read_mem_fn = getattr(connection, "read_memory_by_address", None)
+        if not callable(read_mem_fn):
+            raise TypeError("NissanNcsDynamicWatchProvider.read_sample expects a NissanNcsSession")
+        buf = bytearray()
+        for sig in plan.groups[0]:
+            buf.extend(
+                read_mem_fn(
+                    sig.binding.address,
+                    sig.binding.width,
+                    allow_engineering_fallback=True,
+                )
+            )
+        return self.decode_lid_response(buf)
+
     def clear(self, connection: object) -> DynamicWatchStatus:
-        del connection
+        clear_fn = getattr(connection, "nissan_clear_dynamic_lid", None)
+        if callable(clear_fn) and self._active_plan is not None:
+            with contextlib.suppress(Exception):
+                clear_fn(lid=self._active_lid)
         self._active_plan = None
+        self._active_lid = self.lid
         self._confirmed = False
         self._last_error = ""
         return self.status()
@@ -705,7 +747,7 @@ class NissanNcsDynamicWatchProvider:
 
 
 __all__ = [
-    "NISSAN_NCS_0XAC_PROVIDER_ID",
+    "NISSAN_NCS_0X2C_PROVIDER_ID",
     "VQ_WATCH_V3_PROVIDER_ID",
     "NissanNcsDynamicWatchProvider",
     "VqDynamicWatchProvider",

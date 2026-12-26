@@ -465,7 +465,7 @@ class VqMcpExtensionProvider(McpExtensionProvider):
         return (
             "Active platform plugin: Nissan/Infiniti VQ HR (Hitachi SH7058/SH7059) "
             "with CAN Telemetry v3 (0x6F0..0x6F9 + stock Nissan CAN), Nissan NCS/KWP2000 "
-            "diagnostics (0x10 0xC0 / 0x22 / 0x21 / 0xAC / 0x3B), dual-bank fuel/MAF/CVTC "
+            "diagnostics (0x10 0xC0 / 0x22 / 0x21 / 0x2C / 0x3B), dual-bank fuel/MAF/CVTC "
             "calibration tables, and SH705x checksums. Never claim an image was flashed "
             "unless explicitly confirmed by hardware verification."
         )

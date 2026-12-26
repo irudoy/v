@@ -43,6 +43,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "presets.py",
     "events.py",
     "protocols.py",
+    "protocols_ncs_codec.py",
     "protocols_ncs.py",
     "protocols_tcm.py",
     "watch.py",
