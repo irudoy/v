@@ -187,3 +187,187 @@ def test_build_and_query_synthetic_kb(tmp_path: Path, capsys: pytest.CaptureFixt
     assert len(repros) == 1
     assert repros[0]["dat_exists"] == 1
     assert repros[0]["dat_size"] == 16
+
+
+def _lp_ascii(text: str) -> bytes:
+    raw = text.encode("ascii")
+    return struct.pack("<I", len(raw)) + raw
+
+
+def _lp_sentinel(tag: bytes) -> bytes:
+    return b"\x00\x00\x00\x00" + tag
+
+
+def _make_structural_ext_obj(ev_id: int, family_id: int, proto: str) -> bytes:
+    buf = bytearray()
+    buf.extend(struct.pack("<I", 7) + b"VERSION")
+    buf.extend(b"\x00" * (39 - len(buf)))
+    for field in (str(ev_id), str(family_id), "1029", proto):
+        buf.extend(_lp_ascii(field))
+
+    emty = b"E\x00M\x00T\x00Y\x00"
+    null = b"N\x00U\x00L\x00L\x00"
+
+    def _add_complex(
+        op_code: str,
+        support: str,
+        tid: str,
+        tmpl: str,
+        dll: str,
+        cmd_indices: tuple[int, ...],
+    ) -> None:
+        buf.extend(b"\x67\x00\x00\x00" + struct.pack("<I", 100))
+        buf.extend(_lp_ascii(support))
+        buf.extend(_lp_ascii(op_code))
+        buf.extend(struct.pack("<3I", 1, 0, 0))
+        buf.extend(b"\xdf\x00\x00\x00" + struct.pack("<I", 101) + _lp_ascii(tid))
+        buf.extend(_lp_ascii(tmpl) + _lp_sentinel(null) + _lp_ascii("Complex"))
+        buf.extend(struct.pack("<I", 3) + b"\xa5\x00\x00\x00" + struct.pack("<I", 102))
+        buf.extend(_lp_ascii(dll))
+        for cid in cmd_indices:
+            buf.extend(b"\xd4\x01\x00\x00" + struct.pack("<I", 200))
+            buf.extend(_lp_ascii(op_code) + struct.pack("<I", 0x0B))
+            buf.extend(_lp_sentinel(null) + _lp_sentinel(null))
+            buf.extend(struct.pack("<2I", 1, 0))
+            buf.extend(_lp_sentinel(emty) + _lp_sentinel(emty))
+            buf.extend(struct.pack("<3I", 0, 0, cid))
+
+    def _add_service(cmd_idx: int, service_name: str, params: tuple[tuple[str, str], ...]) -> None:
+        buf.extend(b"\xff\xff\xff\xff" + (b"\x00" * 44) + b"\x4a\x00\x00\x00")
+        buf.extend(struct.pack("<5I", 300, cmd_idx, 0x93, 301, len(params)))
+        for pname, pval in params:
+            buf.extend(b"\xe9\x00\x00\x00" + struct.pack("<I", 302))
+            buf.extend(_lp_sentinel(emty) + _lp_sentinel(null) + _lp_sentinel(null))
+            buf.extend(_lp_ascii(pname) + _lp_ascii(pval))
+        buf.extend(_lp_ascii(service_name))
+
+    _add_complex(
+        "WSRB04",
+        "((MAS_SRBLID_01_08&0x10)== 0x10)?1:0",
+        "64490",
+        "WS_3_64",
+        "CSI_WS_3_64_2.dll",
+        (931, 973),
+    )
+    _add_complex(
+        "W015",
+        "",
+        "64500",
+        "WS_VIN",
+        "CSI_WS_VIN.dll",
+        (1043,),
+    )
+    _add_complex(
+        "DC057_2",
+        "(MAS_SRBLID_11_18&128==128)?1:0",
+        "24471",
+        "DTCWS_01",
+        "CSI_DTCWS_BA01_CAN.dll",
+        (953,),
+    )
+    _add_service(931, "DS_StartRoutineByLocalIdentifier", (("StartRoutineLocalID_SpecA", "4"),))
+    _add_service(973, "DS_StopRoutineByLocalIdentifier", (("StopRoutineLocalID_SpecA", "4"),))
+    _add_service(953, "DS_StartRoutineByLocalIdentifier", (("StartRoutineLocalID_SpecA", "17"),))
+    _add_service(1043, "DS_WriteDataByLocalID", (("Common_Identifier", "129"),))
+    return bytes(buf)
+
+
+def _make_synthetic_odx_int(entries: tuple[tuple[str, str, str], ...]) -> bytes:
+    buf = bytearray(b"\x00" * 16)
+    for idx, (val, key, proto) in enumerate(entries, start=1):
+        buf.extend(b"\x42\x02\x00\x00" + struct.pack("<I", idx) + _lp_ascii(val))
+        buf.extend(b"\xc6\x00\x00\x00" + struct.pack("<3I", idx + 10, 0, 0))
+        buf.extend(b"\xb3\x02\x00\x00" + struct.pack("<I", idx + 20))
+        buf.extend(_lp_ascii(key) + _lp_ascii(proto))
+    return bytes(buf)
+
+
+def test_structural_c3p_obj_odx_int_and_atws_gui_parsers(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    raw_obj = _make_structural_ext_obj(147, 1, "PR_DiagOnCANSpecA")
+    svcs = consult_kb.parse_ext_obj_services(raw_obj)
+    assert svcs[931].sid == 0x31 and svcs[931].lid_or_rid == 4
+    assert svcs[973].sid == 0x32 and svcs[973].lid_or_rid == 4
+    assert svcs[953].sid == 0x31 and svcs[953].lid_or_rid == 17
+    assert svcs[1043].sid == 0x3B and svcs[1043].lid_or_rid == 129
+
+    can_int = _make_synthetic_odx_int(
+        (
+            ("2024", "CP_PhysicalCANRxId", "CPS_DiagOnCAN"),
+            ("2016", "CP_PhysicalCANTxId", "CPS_DiagOnCAN"),
+        )
+    )
+    info_can = consult_kb.parse_odx_int_obj(can_int)
+    assert info_can.protocol_spec == "CPS_DiagOnCAN"
+    assert info_can.can_tx_id == 0x7E0
+    assert info_can.can_rx_id == 0x7E8
+    assert info_can.ecu_address is None
+
+    ddl2_int = _make_synthetic_odx_int((("16", "CP_PhysicalECUAddress", "CPS_DDL2"),))
+    info_ddl2 = consult_kb.parse_odx_int_obj(ddl2_int)
+    assert info_ddl2.protocol_spec == "CPS_DDL2"
+    assert info_ddl2.ecu_address == 0x10
+
+    gui_raw = (
+        b"\x00\x00"
+        + _lp_ascii("XButton3_0")
+        + _lp_ascii("PREREQUEST_MESSAGE3")
+        + _lp_ascii("STATUS==1?1:STATUS==2?2:255")
+        + _lp_ascii("47296")
+    )
+    gui_spec = consult_kb.parse_atws_gui_dat(gui_raw)
+    assert gui_spec.controls == ("XButton3_0", "PREREQUEST_MESSAGE3")
+    assert gui_spec.expressions == ("STATUS==1?1:STATUS==2?2:255",)
+    assert gui_spec.text_ids == (47296,)
+
+    # End-to-end build_kb + commands query joins atws_commands with ecu_transport.
+    c3p = tmp_path / "Consult4"
+    ext = c3p / "System" / "Middleware" / "Nissan" / "DTool" / "PDX_Package" / "ExternalFiles"
+    bindata = tmp_path / "bindata"
+    ext.mkdir(parents=True)
+    bindata.mkdir(parents=True)
+    (ext / "147.Obj").write_bytes(raw_obj)
+    (bindata / "INT_147.Obj").write_bytes(can_int)
+    db_path = tmp_path / "structural.sqlite"
+    counts = consult_kb.build_kb(c3p_root=c3p, output_db=db_path, bindata_dir=bindata)
+    assert counts["atws"] == 3
+    assert counts["atws_commands"] == 4
+    assert counts["ecu_transport"] == 1
+
+    assert consult_kb.main(["commands", "WSRB04", "--db", str(db_path), "--json"]) == 0
+    rows = json.loads(capsys.readouterr().out)
+    assert len(rows) == 2
+    assert {(r["sid_hex"], r["lid_or_rid"]) for r in rows} == {("0x31", 4), ("0x32", 4)}
+    assert rows[0]["can_tx_id"] == 0x7E0 and rows[0]["can_rx_id"] == 0x7E8
+
+    assert consult_kb.main(["commands", "0x3B", "--db", str(db_path), "--json"]) == 0
+    rows_3b = json.loads(capsys.readouterr().out)
+    assert len(rows_3b) == 1
+    assert rows_3b[0]["op_code"] == "W015" and rows_3b[0]["lid_or_rid"] == 129
+
+
+def test_crc16_ccitt_false_and_x25_vin_helpers() -> None:
+    import pytest
+
+    from tools.protocols import crc16
+
+    assert crc16.crc16_ccitt_false(b"123456789") == 0x29B1
+    assert crc16.crc16_x25(b"123456789") == 0x906E
+    assert crc16.crc16_x25(b"123456789").to_bytes(2, "little") == b"\x6e\x90"
+
+    vin = "jn1cv61e07m123456"
+    payload = crc16.vin_write_payload(vin)
+    assert len(payload) == 19
+    assert payload[:17] == b"JN1CV61E07M123456"
+    assert payload[17:] == crc16.crc16_x25(b"JN1CV61E07M123456").to_bytes(2, "little")
+
+    decoded_vin, ok = crc16.verify_vin_readback(payload)
+    assert decoded_vin == "JN1CV61E07M123456" and ok is True
+    _, bad_ok = crc16.verify_vin_readback(payload[:-1] + bytes([payload[-1] ^ 0xFF]))
+    assert bad_ok is False
+
+    with pytest.raises(ValueError, match="17"):
+        crc16.vin_write_payload("SHORTVIN")
+    with pytest.raises(ValueError, match="uppercase ASCII"):
+        crc16.vin_write_payload("JN1CV61E-7M123456")

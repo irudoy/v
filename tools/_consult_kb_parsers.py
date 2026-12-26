@@ -7,6 +7,13 @@ import struct
 import xml.etree.ElementTree as ET
 from typing import TYPE_CHECKING
 
+from tools._consult_kb_obj import (
+    AtwsCommandRow,
+    C3pComplexOp,
+    link_ext_obj_atws_commands,
+    parse_ext_obj_complex_ops,
+)
+
 if TYPE_CHECKING:
     from pathlib import Path
 
@@ -538,6 +545,34 @@ def _parse_ext_atws(
     return atws_rows
 
 
+def _structural_atws_rows(
+    ops: list[C3pComplexOp],
+    hdr: ExtObjHeader,
+    en: dict[int, str],
+    ru: dict[int, str],
+) -> list[AtwsRow]:
+    ev_id, family_id, _sub_id, protocol = hdr
+    rows: list[AtwsRow] = []
+    for op in ops:
+        tid = op.text_id
+        rows.append(
+            (
+                ev_id,
+                family_id,
+                protocol,
+                op.kind,
+                op.template or op.op_code,
+                op.dll_name,
+                tid,
+                " ".join(en.get(tid, "").split()) if tid is not None else "",
+                " ".join(ru.get(tid, "").split()) if tid is not None else "",
+                op.formula,
+                op.unit_code,
+            )
+        )
+    return rows
+
+
 def parse_ext_obj(
     data: bytes,
     en: dict[int, str],
@@ -550,8 +585,30 @@ def parse_ext_obj(
         return None, [], []
     display_by_pid = _parse_ext_display_blocks(data)
     monitors = _parse_ext_monitors(data, hdr, display_by_pid, (en, ru, unit_map))
-    atws_rows = _parse_ext_atws(data, hdr, en, ru)
+    ops = parse_ext_obj_complex_ops(data)
+    atws_rows = (
+        _structural_atws_rows(ops, hdr, en, ru) if ops else _parse_ext_atws(data, hdr, en, ru)
+    )
     return hdr, monitors, atws_rows
+
+
+def parse_ext_obj_full(
+    data: bytes,
+    en: dict[int, str],
+    ru: dict[int, str],
+    unit_map: dict[str, str],
+) -> tuple[ExtObjHeader | None, list[MonitorRow], list[AtwsRow], list[AtwsCommandRow]]:
+    """Extract monitors, structural AT/WS/DTC_WS rows, and linked 0x4a wire commands."""
+    hdr = parse_ext_obj_header(data)
+    if hdr is None:
+        return None, [], [], []
+    display_by_pid = _parse_ext_display_blocks(data)
+    monitors = _parse_ext_monitors(data, hdr, display_by_pid, (en, ru, unit_map))
+    ops, cmd_rows = link_ext_obj_atws_commands(data, hdr, en)
+    atws_rows = (
+        _structural_atws_rows(ops, hdr, en, ru) if ops else _parse_ext_atws(data, hdr, en, ru)
+    )
+    return hdr, monitors, atws_rows, cmd_rows
 
 
 def parse_odx_dtcs(  # noqa: PLR0913, PLR0917

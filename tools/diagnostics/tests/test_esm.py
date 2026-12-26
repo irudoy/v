@@ -1060,6 +1060,115 @@ class EsmCatalogTest(unittest.TestCase):
             {row["name"] for row in cruise},
         )
 
+    def test_2013_esm_fixes_recover_vq37_work_support_tcm_dtcs_and_dtc_ws(self) -> None:
+        def load_labels(corpus: Path, labels: set[str]) -> dict[str, dict[str, object]]:
+            found: dict[str, dict[str, object]] = {}
+            with (corpus / "fragments.jsonl").open(encoding="utf-8") as source:
+                for line in source:
+                    row = json.loads(line)
+                    lbl = str(row.get("page_label") or "")
+                    if lbl in labels and lbl not in found:
+                        found[lbl] = row
+            return found
+
+        g37 = load_labels(
+            VQ37_DIAGNOSTICS,
+            {"EC-156", "EC-157", "EC-165", "EC-739", "TM-245", "TM-246", "MWI-73", "WCS-33"},
+        )
+        g35 = load_labels(DIAGNOSTICS, {"EC-122"})
+
+        # Fix A: mixed-case overview rows on EC-156 do not corrupt carry_kind into EC-157,
+        # and SELF-DIAG RESULT MODE cleanly terminates the 9 VQ37VHR Work Support operations.
+        self.assertEqual(
+            ["freeze_frame", "work_support"],
+            extract_esm.explicit_kinds(str(g37["EC-156"]["text"])),
+        )
+        self.assertEqual(
+            "work_support",
+            extract_esm.carry_kind("work_support", str(g37["EC-157"]["text"]), 1),
+        )
+        ec157_ops = extract_esm.diagnostic_operations(dict(g37["EC-157"], kind="work_support"))
+        self.assertEqual(
+            {
+                "CLSD THL POS LEARN",
+                "EVAP SYSTEM CLOSE*2",
+                "FUEL PRESSURE RELEASE",
+                "IDLE AIR VOL LEARN",
+                "SELF-LEARNING CONT",
+                "TARGET IDLE RPM ADJ*1",
+                "TARGET IGN TIM ADJ*1",
+                "VIN REGISTRATION",
+                "VVEL POS SEN ADJ PREP",
+            },
+            {str(row["name"]) for row in ec157_ops},
+        )
+        # Fix A: 0-DTC 1-line "Refer to XX-NN, DTC Index" pointers emit no dtc_index kind.
+        self.assertEqual([], extract_esm.explicit_kinds(str(g37["MWI-73"]["text"])))
+        self.assertEqual([], extract_esm.explicit_kinds(str(g37["WCS-33"]["text"])))
+
+        # Fix B: TCM mid-line column-separated DTCs on TM-245/TM-246 (+32 total).
+        tm245 = extract_esm.dtc_definitions(g37["TM-245"])
+        tm246 = extract_esm.dtc_definitions(g37["TM-246"])
+        self.assertEqual(20, len(tm245))
+        self.assertEqual(12, len(tm246))
+        self.assertIn("P0615", {row["code"] for row in tm245})
+        self.assertIn("P1815", {row["code"] for row in tm246})
+
+        # Fix C: 4-column DTC WORK SUPPORT Mode emits distinct kind="dtc_work_support"
+        # while validate_inventory() keeps expected_operations scoped to active_test/work_support.
+        for label, frag, expected in (
+            ("EC-165", dict(g37["EC-165"], kind="work_support"), 14),
+            ("EC-739", dict(g37["EC-739"], kind="work_support"), 10),
+            ("EC-122", dict(g35["EC-122"], kind="work_support"), 14),
+        ):
+            with self.subTest(label=label):
+                ops = extract_esm.diagnostic_operations(frag)
+                dws = [row for row in ops if row["kind"] == "dtc_work_support"]
+                self.assertEqual(expected, len(dws))
+                self.assertTrue(all(str(row["conditions"]) for row in dws))
+
+    def test_orphan_page_bottom_heading_suppressed_when_next_page_parses(self) -> None:
+        from unittest import mock
+
+        pack = extract_esm.SourcePack(
+            path=DIAGNOSTICS / "source_pack.toml",
+            dataset_id="fixture-v1",
+            vehicle_id=extract_esm.VEHICLE_ID,
+            expected_documents=1,
+            expected_counts=(("expected_operations", 1),),
+        )
+        pages = [
+            "DIAGNOSIS SYSTEM (ECM)\nWORK SUPPORT MODE\nWork Item\nRevision: 2012 August  EC-1\n",
+            (
+                "DIAGNOSIS SYSTEM (ECM)\n"
+                " WORK ITEM                         CONDITION                     USAGE\n"
+                " IDLE AIR VOL LEARN                Warm idle                     Learn idle\n"
+                "SELF-DIAG RESULT MODE\n"
+                "Revision: 2012 August  EC-2\n"
+            ),
+        ]
+        catalog: dict[str, list[dict[str, object]]] = {
+            "documents": [],
+            "discovery": [],
+            "fragments": [],
+            "dtc_definitions": [],
+            "diagnostic_parameters": [],
+            "diagnostic_operations": [],
+            "can_signals": [],
+            "unparsed": [],
+        }
+        with (
+            mock.patch.object(extract_esm, "pdf_pages", return_value=pages),
+            mock.patch.object(extract_esm, "pdf_page_count", return_value=2),
+            mock.patch.object(extract_esm, "sha256_file", return_value="0" * 64),
+        ):
+            extract_esm._extract_document(Path("ENGINE CONTROL SYSTEM.pdf"), pack, catalog)
+        self.assertEqual(1, len(catalog["diagnostic_operations"]))
+        self.assertEqual([], catalog["unparsed"])
+        # dtc_work_support rows do not skew expected_operations inventory validation.
+        catalog["diagnostic_operations"].append({"id": "extra-dws", "kind": "dtc_work_support"})
+        extract_esm.validate_inventory(pack, catalog)
+
 
 if __name__ == "__main__":
     unittest.main()

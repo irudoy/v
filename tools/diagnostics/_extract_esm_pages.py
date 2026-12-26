@@ -51,25 +51,95 @@ def table_of_contents_page(text: str) -> bool:
     return leader_rows >= 3
 
 
-def explicit_kinds(text: str) -> list[str]:
-    matches = []
-    for kind, pattern in KIND_PATTERNS.items():
-        match = pattern.search(text)
-        if match:
-            matches.append((match.start(), kind))
-    result = [kind for _position, kind in sorted(matches)]
-    if not result:
-        dtcs = extract_dtc_codes(text)
-        if (
-            dtcs
-            and not table_of_contents_page(text)
-            and re.search(
-                r"(?i)\b(?:DTC Logic|Diagnosis Procedure|Possible Cause|"
-                r"Confirmation Procedure|Component Diagnosis)\b",
-                text,
-            )
+_OVERVIEW_TABLE_RE = re.compile(r"(?i)\b(?:Diagnostic test mode|Diagnosis mode)\b")
+_DTC_INDEX_PTR_RE = re.compile(
+    r'(?i)^Refer to [A-Z]{1,4}-\d{1,4},\s*["\u201c]DTC Index["\u201d]\.?$'
+)
+_TCM_DTC_TABLE_RE = re.compile(r"(?i)(?:CONSULT screen terms|DTC Logic)")
+
+
+def _is_overview_row(lines: list[str], line_idx: int, overview_lines: list[int]) -> bool:
+    line_text = lines[line_idx].strip()
+    if not line_text or line_text.isupper():
+        return False
+    return any(0 < (line_idx - ov) <= 18 for ov in overview_lines)
+
+
+def _is_dtc_index_pointer_only(lines: list[str], line_idx: int) -> bool:
+    body_lines: list[str] = []
+    for raw in lines[line_idx + 1 :]:
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("Revision:"):
+            continue
+        if re.fullmatch(r"[A-Z]{1,4}", stripped):
+            continue
+        body_lines.append(stripped)
+        if len(body_lines) > 2:
+            return False
+    return bool(body_lines) and all(_DTC_INDEX_PTR_RE.match(ln) for ln in body_lines)
+
+
+def _line_for_offset(line_offsets: list[int], pos: int) -> int:
+    lo, hi = 0, len(line_offsets) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if line_offsets[mid] <= pos:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return max(0, hi)
+
+
+def _last_valid_kind_pos(
+    text: str,
+    kind: str,
+    pattern: re.Pattern[str],
+    context: tuple[list[str], list[int], list[int], list[str]],
+) -> int | None:
+    lines, line_offsets, overview_lines, page_dtcs = context
+    last_valid: int | None = None
+    for match in pattern.finditer(text):
+        matched_text = match.group(0)
+        content_pos = match.start() + (len(matched_text) - len(matched_text.lstrip()))
+        line_idx = _line_for_offset(line_offsets, content_pos)
+        if kind in {"work_support", "active_test", "data_monitor"} and _is_overview_row(
+            lines, line_idx, overview_lines
         ):
-            result.append("dtc_detail")
+            continue
+        if kind == "dtc_index" and not page_dtcs and _is_dtc_index_pointer_only(lines, line_idx):
+            continue
+        last_valid = content_pos
+    return last_valid
+
+
+def explicit_kinds(text: str) -> list[str]:
+    lines = text.splitlines()
+    line_offsets: list[int] = []
+    offset = 0
+    for line in lines:
+        line_offsets.append(offset)
+        offset += len(line) + 1
+    overview_lines = [i for i, line in enumerate(lines) if _OVERVIEW_TABLE_RE.search(line)]
+    page_dtcs = extract_dtc_codes(text)
+    context = (lines, line_offsets, overview_lines, page_dtcs)
+
+    matches: list[tuple[int, str]] = []
+    for kind, pattern in KIND_PATTERNS.items():
+        pos = _last_valid_kind_pos(text, kind, pattern, context)
+        if pos is not None:
+            matches.append((pos, kind))
+    result = [kind for _position, kind in sorted(matches)]
+    if (
+        not result
+        and page_dtcs
+        and not table_of_contents_page(text)
+        and re.search(
+            r"(?i)\b(?:DTC Logic|Diagnosis Procedure|Possible Cause|"
+            r"Confirmation Procedure|Component Diagnosis)\b",
+            text,
+        )
+    ):
+        result.append("dtc_detail")
     return result
 
 
@@ -342,10 +412,26 @@ def _collect_dtc_code_candidates(
     return found
 
 
+def _tcm_midline_dtc_title(line: str) -> str:
+    if not re.search(r"\b[A-Z]{1,4}-\d{1,4}\b", line):
+        return ""
+    cols = [c.strip() for c in re.split(r"\s{2,}", line.strip()) if c.strip()]
+    if (
+        len(cols) >= 3
+        and not extract_dtc_codes(cols[0])
+        and re.search(r"[A-Z]{2,}", cols[0])
+        and not any(ch.islower() for ch in cols[0])
+    ):
+        return str(cols[0][:120])
+    return ""
+
+
 def dtc_definitions(fragment: Mapping[str, object]) -> list[dict[str, object]]:
     if fragment["kind"] != "dtc_index":
         return []
-    lines = str(fragment["text"]).splitlines()
+    full_text = str(fragment["text"])
+    tcm_table = bool(_TCM_DTC_TABLE_RE.search(full_text))
+    lines = full_text.splitlines()
     headings = [
         index
         for index, line in enumerate(lines)
@@ -367,6 +453,10 @@ def dtc_definitions(fragment: Mapping[str, object]) -> list[dict[str, object]]:
             for match in re.finditer(r"\[([PBCU][0-9A-F]{4})\]", line, re.IGNORECASE)
         }
         if not starts_with_code and not suffix_codes:
+            title = _tcm_midline_dtc_title(line) if tcm_table else ""
+            if title:
+                for code in line_codes:
+                    candidates[code].append(("", title))
             continue
         for code in line_codes:
             candidates[code].extend(

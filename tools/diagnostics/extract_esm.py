@@ -99,12 +99,14 @@ from tools.diagnostics._extract_esm_schema import (
     load_pack,
     page_sidebar_start,
     page_vehicle_id,
+    row_int,
     strip_page_sidebar,
     validate_inventory,
 )
 from tools.diagnostics._extract_esm_sections import (
     diagnostic_operations,
     diagnostic_parameters,
+    dtc_work_support_rows,
     leading_structured_section,
     leading_table_kind,
     service_setting_rows,
@@ -171,6 +173,7 @@ __all__ = [
     "diagnostic_parameters",
     "dtc_definitions",
     "dtc_first_column_text",
+    "dtc_work_support_rows",
     "explicit_kinds",
     "first_column_names",
     "first_column_rows",
@@ -290,6 +293,72 @@ def pdf_pages(path: Path) -> list[str]:
     return [page.rstrip() + "\n" for page in pages]
 
 
+_EXPECTED_ROW_KINDS = frozenset(
+    {"dtc_index", "data_monitor", "active_test", "work_support", "can_signal_matrix"}
+)
+
+
+def _extract_page_fragments(  # noqa: PLR0913, PLR0917
+    page_info: tuple[int, str, str, str, str],
+    kinds: list[str],
+    page_start_kind: str,
+    pack: SourcePack,
+    catalog: dict[str, list[dict[str, object]]],
+    tracker: tuple[set[tuple[int, str]], list[dict[str, object]]],
+) -> int:
+    pdf_page, text, label, document_id, stem = page_info
+    parsed_page_kinds, doc_unparsed = tracker
+    vehicle_id = page_vehicle_id(text, pack, f"{stem} page {pdf_page}")
+    info_match = INFOID_RE.search(text)
+    info_id = info_match.group(1) if info_match else ""
+    for kind in kinds:
+        fid = fragment_id(document_id, pdf_page, kind)
+        fragment: dict[str, object] = {
+            "id": fid,
+            "dataset_id": pack.dataset_id,
+            "document_id": document_id,
+            "pdf_page": pdf_page,
+            "page_label": label,
+            "info_id": info_id,
+            "kind": kind,
+            "heading": page_heading(text),
+            "ecu_id": infer_ecu_id(stem, text, vehicle_id),
+            "vehicle_id": vehicle_id,
+            **({"page_start_kind": page_start_kind} if page_start_kind else {}),
+            "dtc_codes": extract_dtc_codes(text),
+            "text_sha256": sha256_text(text),
+            "text": text,
+        }
+        catalog["fragments"].append(fragment)
+        parsed_dtcs = dtc_definitions(fragment)
+        parsed_parameters = diagnostic_parameters(fragment)
+        parsed_operations = diagnostic_operations(fragment)
+        parsed_signals = can_signals(fragment)
+        catalog["dtc_definitions"].extend(parsed_dtcs)
+        catalog["diagnostic_parameters"].extend(parsed_parameters)
+        catalog["diagnostic_operations"].extend(parsed_operations)
+        catalog["can_signals"].extend(parsed_signals)
+        parsed_count = (
+            len(parsed_dtcs) + len(parsed_parameters) + len(parsed_operations) + len(parsed_signals)
+        )
+        if parsed_count > 0:
+            parsed_page_kinds.add((pdf_page, kind))
+        elif kind in _EXPECTED_ROW_KINDS:
+            doc_unparsed.append(
+                {
+                    "id": f"{fid}:unparsed",
+                    "dataset_id": pack.dataset_id,
+                    "document_id": document_id,
+                    "pdf_page": pdf_page,
+                    "page_label": label,
+                    "kind": kind,
+                    "reason": "recognized section produced no structured rows",
+                    "source_fragment_id": fid,
+                }
+            )
+    return len(kinds)
+
+
 def _extract_document(
     path: Path,
     pack: SourcePack,
@@ -320,6 +389,8 @@ def _extract_document(
     fragment_count = 0
     previous_kind = ""
     previous_page = 0
+    parsed_page_kinds: set[tuple[int, str]] = set()
+    doc_unparsed: list[dict[str, object]] = []
     for pdf_page, text in enumerate(pages, 1):
         explicit = explicit_kinds(text)
         page_start_kind = (
@@ -339,62 +410,20 @@ def _extract_document(
         elif not kinds:
             previous_kind = ""
             previous_page = 0
-        vehicle_id = page_vehicle_id(text, pack, f"{path.name} page {pdf_page}")
-        for kind in kinds:
-            fid = fragment_id(document_id, pdf_page, kind)
-            info_match = INFOID_RE.search(text)
-            fragment: dict[str, object] = {
-                "id": fid,
-                "dataset_id": pack.dataset_id,
-                "document_id": document_id,
-                "pdf_page": pdf_page,
-                "page_label": labels[pdf_page - 1],
-                "info_id": info_match.group(1) if info_match else "",
-                "kind": kind,
-                "heading": page_heading(text),
-                "ecu_id": infer_ecu_id(path.stem, text, vehicle_id),
-                "vehicle_id": vehicle_id,
-                **({"page_start_kind": page_start_kind} if page_start_kind else {}),
-                "dtc_codes": extract_dtc_codes(text),
-                "text_sha256": sha256_text(text),
-                "text": text,
-            }
-            catalog["fragments"].append(fragment)
-            fragment_count += 1
-            parsed_dtcs = dtc_definitions(fragment)
-            parsed_parameters = diagnostic_parameters(fragment)
-            parsed_operations = diagnostic_operations(fragment)
-            parsed_signals = can_signals(fragment)
-            catalog["dtc_definitions"].extend(parsed_dtcs)
-            catalog["diagnostic_parameters"].extend(parsed_parameters)
-            catalog["diagnostic_operations"].extend(parsed_operations)
-            catalog["can_signals"].extend(parsed_signals)
-            expected_rows = kind in {
-                "dtc_index",
-                "data_monitor",
-                "active_test",
-                "work_support",
-                "can_signal_matrix",
-            }
-            parsed_count = (
-                len(parsed_dtcs)
-                + len(parsed_parameters)
-                + len(parsed_operations)
-                + len(parsed_signals)
-            )
-            if expected_rows and parsed_count == 0:
-                catalog["unparsed"].append(
-                    {
-                        "id": f"{fid}:unparsed",
-                        "dataset_id": pack.dataset_id,
-                        "document_id": document_id,
-                        "pdf_page": pdf_page,
-                        "page_label": labels[pdf_page - 1],
-                        "kind": kind,
-                        "reason": "recognized section produced no structured rows",
-                        "source_fragment_id": fid,
-                    }
-                )
+        fragment_count += _extract_page_fragments(
+            (pdf_page, text, labels[pdf_page - 1], document_id, path.stem),
+            kinds,
+            page_start_kind,
+            pack,
+            catalog,
+            (parsed_page_kinds, doc_unparsed),
+        )
+    # Suppress page-bottom orphan headings whose table starts and parses on page N+1.
+    catalog["unparsed"].extend(
+        row
+        for row in doc_unparsed
+        if (row_int(row, "pdf_page") + 1, str(row["kind"])) not in parsed_page_kinds
+    )
     catalog["discovery"].append(
         {
             "document_id": document_id,

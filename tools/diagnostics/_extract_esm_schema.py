@@ -96,6 +96,9 @@ def validate_inventory(pack: SourcePack, catalog: dict[str, list[dict[str, objec
     expected = dict(pack.expected_counts)
     expected["expected_documents"] = pack.expected_documents
     counts = {key: len(rows) for key, rows in catalog.items()}
+    counts["diagnostic_operations"] = sum(
+        1 for row in catalog["diagnostic_operations"] if row.get("kind") != "dtc_work_support"
+    )
     counts["ecm_dtc"] = len(
         {row["code"] for row in catalog["dtc_definitions"] if str(row["ecu_id"]).endswith(":ecm")}
     )
@@ -396,7 +399,8 @@ TABLE_MARKERS = {
 }
 MODE_HEADING_RE = re.compile(
     r"^\s*(DATA (?:MONITOR|MIONITOR)(?: MODE)?|ACTIVE TEST(?: MODE)?|"
-    r"(?:DTC )?WORK SUPPORT(?: MODE)?)\s*(?:[A-Z]{1,4})?\s*$",
+    r"(?:DTC )?WORK SUPPORT(?: MODE)?|SELF-DIAG(?:NOSTIC)? RESULT(?:S)? MODE)"
+    r"\s*(?:[A-Z]{1,4})?\s*$",
     re.IGNORECASE,
 )
 

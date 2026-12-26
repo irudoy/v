@@ -25,6 +25,12 @@ import sqlite3
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from tools._consult_kb_obj import (
+    parse_atws_gui_dat,
+    parse_ext_obj_complex_ops,
+    parse_ext_obj_services,
+    parse_odx_int_obj,
+)
 from tools._consult_kb_parsers import (
     _ATWS_RE,
     _C3P_ENC_INV,
@@ -41,6 +47,7 @@ from tools._consult_kb_parsers import (
     load_c3p_dictionaries,
     parse_ecu_families,
     parse_ext_obj,
+    parse_ext_obj_full,
     parse_ext_obj_header,
     parse_odx_dtcs,
     parse_repro_csvs,
@@ -51,6 +58,7 @@ from tools._consult_kb_parsers import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
+    from tools._consult_kb_obj import AtwsCommandRow, EcuTransportRow
     from tools._consult_kb_parsers import (
         AtwsRow,
         DtcRow,
@@ -77,10 +85,15 @@ __all__ = [
     "extract_pe_string_table",
     "load_c3p_dictionaries",
     "main",
+    "parse_atws_gui_dat",
     "parse_ecu_families",
     "parse_ext_obj",
+    "parse_ext_obj_complex_ops",
+    "parse_ext_obj_full",
     "parse_ext_obj_header",
+    "parse_ext_obj_services",
     "parse_odx_dtcs",
+    "parse_odx_int_obj",
     "parse_repro_csvs",
     "parse_units",
     "parse_vehicles",
@@ -214,6 +227,34 @@ CREATE VIRTUAL TABLE atws_fts USING fts5(
     content='atws', content_rowid='id'
 );
 
+CREATE TABLE atws_commands (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ev_id INTEGER NOT NULL,
+    family_id INTEGER NOT NULL,
+    protocol TEXT NOT NULL,
+    op_code TEXT NOT NULL,
+    kind TEXT NOT NULL,
+    text_id INTEGER,
+    name_en TEXT NOT NULL,
+    support_expr TEXT NOT NULL,
+    cmd_idx INTEGER NOT NULL,
+    service_name TEXT NOT NULL,
+    sid_hex TEXT NOT NULL,
+    lid_or_rid INTEGER,
+    params_json TEXT NOT NULL
+);
+CREATE INDEX idx_atws_cmd_ev ON atws_commands(ev_id);
+CREATE INDEX idx_atws_cmd_op ON atws_commands(op_code);
+CREATE INDEX idx_atws_cmd_sid ON atws_commands(sid_hex, lid_or_rid);
+
+CREATE TABLE ecu_transport (
+    ev_id INTEGER PRIMARY KEY,
+    protocol_spec TEXT NOT NULL,
+    can_tx_id INTEGER,
+    can_rx_id INTEGER,
+    ecu_address INTEGER
+);
+
 CREATE TABLE repro_entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     source_csv TEXT NOT NULL,
@@ -243,16 +284,25 @@ def _collect_ext_rows(
     en: dict[int, str],
     ru: dict[int, str],
     unit_map: dict[str, str],
-) -> tuple[list[EvRow], list[MonitorRow], list[AtwsRow], list[DtcRow]]:
+) -> tuple[
+    list[EvRow],
+    list[MonitorRow],
+    list[AtwsRow],
+    list[AtwsCommandRow],
+    list[DtcRow],
+    list[EcuTransportRow],
+]:
     ev_rows: list[EvRow] = []
     dm_rows: list[MonitorRow] = []
     atws_rows: list[AtwsRow] = []
+    cmd_rows: list[AtwsCommandRow] = []
     dtc_rows: list[DtcRow] = []
+    transport_rows: list[EcuTransportRow] = []
     if not ext_dir.is_dir():
-        return ev_rows, dm_rows, atws_rows, dtc_rows
+        return ev_rows, dm_rows, atws_rows, cmd_rows, dtc_rows, transport_rows
     for obj_path in sorted(ext_dir.glob("*.Obj")):
         raw = obj_path.read_bytes()
-        hdr, mons, atws = parse_ext_obj(raw, en, ru, unit_map)
+        hdr, mons, atws, cmds = parse_ext_obj_full(raw, en, ru, unit_map)
         if hdr is None:
             continue
         ev_id, fam_id, sub_id, proto = hdr
@@ -261,9 +311,17 @@ def _collect_ext_rows(
         ev_rows.append((ev_id, fam_id, sub_id, proto, len(raw), odx_sz))
         dm_rows.extend(mons)
         atws_rows.extend(atws)
+        cmd_rows.extend(cmds)
         if odx_path and odx_path.is_file():
             dtc_rows.extend(parse_odx_dtcs(odx_path, ev_id, fam_id, proto, en, ru))
-    return ev_rows, dm_rows, atws_rows, dtc_rows
+        int_path = bindata_dir / f"INT_{ev_id}.Obj" if bindata_dir else None
+        if int_path and int_path.is_file():
+            info = parse_odx_int_obj(int_path.read_bytes())
+            if info.can_tx_id is not None or info.ecu_address is not None:
+                transport_rows.append(
+                    (ev_id, info.protocol_spec, info.can_tx_id, info.can_rx_id, info.ecu_address)
+                )
+    return ev_rows, dm_rows, atws_rows, cmd_rows, dtc_rows, transport_rows
 
 
 def build_kb(
@@ -288,7 +346,7 @@ def build_kb(
     ext_dir = (
         c3p_root / "System" / "Middleware" / "Nissan" / "DTool" / "PDX_Package" / "ExternalFiles"
     )
-    ev_rows, dm_rows, atws_rows, dtc_rows = _collect_ext_rows(
+    ev_rows, dm_rows, atws_rows, cmd_rows, dtc_rows, transport_rows = _collect_ext_rows(
         ext_dir, bindata_dir, en, ru, unit_map
     )
     repro_rows = parse_repro_csvs(repro_dir) if repro_dir else []
@@ -323,6 +381,17 @@ def build_kb(
             atws_rows,
         )
         conn.executemany(
+            "INSERT INTO atws_commands (ev_id, family_id, protocol, op_code, kind, text_id, "
+            "name_en, support_expr, cmd_idx, service_name, sid_hex, lid_or_rid, params_json) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            cmd_rows,
+        )
+        conn.executemany(
+            "INSERT INTO ecu_transport (ev_id, protocol_spec, can_tx_id, can_rx_id, ecu_address) "
+            "VALUES (?, ?, ?, ?, ?)",
+            transport_rows,
+        )
+        conn.executemany(
             "INSERT INTO repro_entries (source_csv, record_type, source_pn, target_pn, dat_file, "
             "script_ini, description, dat_exists, dat_size) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
             repro_rows,
@@ -343,9 +412,11 @@ def build_kb(
             "data_monitors": len(dm_rows),
             "dtcs": len(dtc_rows),
             "atws": len(atws_rows),
+            "atws_commands": len(cmd_rows),
+            "ecu_transport": len(transport_rows),
             "repro_entries": len(repro_rows),
         }
-        meta_rows = [("schema_version", "1"), *((f"count_{k}", str(v)) for k, v in counts.items())]
+        meta_rows = [("schema_version", "2"), *((f"count_{k}", str(v)) for k, v in counts.items())]
         conn.executemany("INSERT INTO meta VALUES (?, ?)", meta_rows)
         conn.commit()
     finally:
@@ -445,9 +516,16 @@ def _build_parser(default_db: Path) -> argparse.ArgumentParser:
     p_atws = sub.add_parser("atws", help="Search Active Tests and Work Supports")
     p_atws.add_argument("query")
     p_atws.add_argument("--family", type=int, default=None)
-    p_atws.add_argument("--kind", choices=("AT", "WS"), default=None)
+    p_atws.add_argument("--kind", choices=("AT", "WS", "DTC_WS", "SYS"), default=None)
     p_atws.add_argument("--limit", type=int, default=30)
     add_db_flags(p_atws)
+
+    p_cmd = sub.add_parser("commands", help="Look up structural AT/WS wire commands (SID/LID/RID)")
+    p_cmd.add_argument("query", help="Operation code (e.g. WSRB04, W015) or SID hex (0x31)")
+    p_cmd.add_argument("--ev", type=int, default=None)
+    p_cmd.add_argument("--family", type=int, default=None)
+    p_cmd.add_argument("--limit", type=int, default=30)
+    add_db_flags(p_cmd)
 
     p_repro = sub.add_parser("repro", help="Search ReproProgramming upgrade catalog")
     p_repro.add_argument(
@@ -565,6 +643,32 @@ def _query_atws(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqli
     return _fetchall_rows(conn, sql, params)
 
 
+def _query_commands(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    q = args.query.strip()
+    sql = (
+        "SELECT c.ev_id, c.family_id, c.protocol, c.op_code, c.kind, c.name_en, "
+        "c.support_expr, c.cmd_idx, c.service_name, c.sid_hex, c.lid_or_rid, "
+        "t.can_tx_id, t.can_rx_id, t.ecu_address "
+        "FROM atws_commands c LEFT JOIN ecu_transport t ON t.ev_id = c.ev_id WHERE "
+    )
+    params: list[object] = []
+    if re.fullmatch(r"0[xX][0-9A-Fa-f]{2}", q):
+        sql += "UPPER(c.sid_hex) = ?"
+        params.append(q.upper())
+    else:
+        sql += "(UPPER(c.op_code) LIKE ? OR UPPER(c.name_en) LIKE ?)"
+        params.extend([f"%{q.upper()}%", f"%{q.upper()}%"])
+    if args.ev is not None:
+        sql += " AND c.ev_id = ?"
+        params.append(args.ev)
+    if args.family is not None:
+        sql += " AND c.family_id = ?"
+        params.append(args.family)
+    sql += " ORDER BY c.ev_id, c.op_code, c.cmd_idx LIMIT ?"
+    params.append(args.limit)
+    return _fetchall_rows(conn, sql, params)
+
+
 def _query_repro(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
     sql = (
         "SELECT r.source_csv, r.source_pn, r.target_pn, r.dat_file, r.script_ini, "
@@ -595,6 +699,7 @@ _QUERY_HANDLERS: dict[
     "monitor": _query_monitor,
     "dtc": _query_dtc,
     "atws": _query_atws,
+    "commands": _query_commands,
     "repro": _query_repro,
     "vehicle": _query_vehicle,
 }
