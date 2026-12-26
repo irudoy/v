@@ -114,30 +114,21 @@ def _parse_static_values(values: Iterable[object]) -> list[float | str]:
     return parsed
 
 
-_STATIC_AXIS_UNIT_MARKERS: tuple[tuple[str, str], ...] = (
-    ("[deg C]", "degC"),
-    ("[degC]", "degC"),
-    ("[RPM]", "RPM"),
-    ("[V, cand]", "V"),
-    ("[V]", "V"),
-    ("(Normalized BFS [%])", "Normalized BFS [%]"),
-    ("[%]", "%"),
-    ("[km/h]", "km/h"),
-    ("[kPa]", "kPa"),
-    ("[deg]", "deg"),
-    ("[degCA]", "degCA"),
-    ("[ms]", "ms"),
-    ("[AFR]", "AFR"),
-)
-
-
-def _infer_static_axis_units(name: str, explicit_units: str | None = None) -> str:
-    if explicit_units is not None and explicit_units.strip():
-        return explicit_units.strip()
-    for marker, unit in _STATIC_AXIS_UNIT_MARKERS:
-        if marker in name:
-            return unit
-    return "raw"
+def _resolve_static_axis_units(
+    o: dict[str, Any],
+    ovr: dict[str, Any],
+    *,
+    units_key: str = "static_axis_units",
+) -> str | None:
+    explicit = o.get(units_key)
+    if isinstance(explicit, str) and explicit.strip():
+        return str(explicit).strip()
+    operand = o.get("static_axis_operand") if units_key == "static_axis_units" else None
+    if isinstance(operand, str):
+        binding = definition_model.channel_bindings(ovr).get(operand)
+        if binding is not None and binding.units is not None and binding.units.strip():
+            return str(binding.units).strip()
+    return None
 
 
 def _build_static_axis(
@@ -150,7 +141,7 @@ def _build_static_axis(
 ) -> dict[str, Any]:
     parsed_values = _parse_static_values(values)
     scaling = _default_scaling()
-    scaling["units"] = _infer_static_axis_units(str(name), units)
+    scaling["units"] = units.strip() if units is not None and units.strip() else "raw"
     return {
         "kind": "static",
         "name": str(name),
@@ -229,6 +220,7 @@ def _build_2d_table_axes(
             _build_static_axis(
                 o["static_axis_y"],
                 o.get("static_axis_y_name", "Y Axis"),
+                units=_resolve_static_axis_units(o, ovr, units_key="static_axis_y_units"),
                 strict_descriptions=strict_descriptions,
             ),
         )
@@ -236,11 +228,13 @@ def _build_2d_table_axes(
         _build_static_axis(
             o["static_axis_x"],
             o.get("static_axis_x_name", "X Axis"),
+            units=_resolve_static_axis_units(o, ovr, units_key="static_axis_x_units"),
             strict_descriptions=strict_descriptions,
         ),
         _build_static_axis(
             o["static_axis_y"],
             o.get("static_axis_y_name", "Y Axis"),
+            units=_resolve_static_axis_units(o, ovr, units_key="static_axis_y_units"),
             strict_descriptions=strict_descriptions,
         ),
     )
@@ -265,6 +259,7 @@ def _build_1d_table_axes(
                 _build_static_axis(
                     o["static_axis"],
                     o.get("static_axis_name", "X Axis"),
+                    units=_resolve_static_axis_units(o, ovr),
                     channel_key=definition_model.static_axis_channel(m, o, ovr),
                     strict_descriptions=strict_descriptions,
                 ),
@@ -283,6 +278,7 @@ def _build_1d_table_axes(
         _build_static_axis(
             o["static_axis"],
             o.get("static_axis_name", "Selector"),
+            units=_resolve_static_axis_units(o, ovr),
             strict_descriptions=strict_descriptions,
         ),
         None,

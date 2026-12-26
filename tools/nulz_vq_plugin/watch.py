@@ -38,7 +38,6 @@ _BASE_TICK_HZ = 20_000_000.0 / 204800.0
 _CONTROL_OFFSET = 0x0F
 _DEFAULT_INTER_FRAME_DELAY_S = 0.025
 _SH7058_RAM_WINDOW: tuple[int, int] = (0xFFFF0000, 0xFFFFBFFF)
-_SH705X_NCS_RAM_WINDOW: tuple[int, int] = (0xFFFE8000, 0xFFFFBFFF)
 _SH705X_ONCHIP_RAM_MAX = 0xFFFFBFFF
 _DISPLAY_UNITS: dict[str, str] = {"percent": "%", "ratio": "", "count": "cnt"}
 
@@ -564,9 +563,15 @@ class NissanNcsDynamicWatchProvider:
         data_pack: VqDataPack | None = None,
         lid: int = 0xE0,
     ) -> None:
+        lid_i = int(lid)
+        if lid_i != 0xE0:
+            raise ValueError(
+                f"Nissan CAN 0x2C Dynamic LID must start at 0xE0 (0xE0..0xEF), got 0x{lid_i:02X}"
+            )
         self._data_pack = data_pack or discover_default_data_pack()
-        self.lid = int(lid) & 0xFF
+        self.lid = lid_i
         self._active_lid: int = self.lid
+        self._mode: str = "0x2c"
         self._catalog_cache: DynamicSignalCatalog | None = None
         self._ram_window: tuple[int, int] | None = None
         self._active_plan: DynamicWatchPlan | None = None
@@ -581,7 +586,7 @@ class NissanNcsDynamicWatchProvider:
     def _current_ram_window(self) -> tuple[int, int]:
         if self._ram_window is None:
             raw = self._data_pack.load_watch_catalog()
-            self._ram_window = _parse_ram_window(raw, default=_SH705X_NCS_RAM_WINDOW)
+            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
         return self._ram_window
 
     def capabilities(self) -> DynamicWatchCapabilities:
@@ -605,7 +610,7 @@ class NissanNcsDynamicWatchProvider:
             raw = self._data_pack.load_watch_catalog()
             if raw is None:
                 return None
-            self._ram_window = _parse_ram_window(raw, default=_SH705X_NCS_RAM_WINDOW)
+            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
             self._catalog_cache = load_vq_watch_catalog(raw)
         if not _catalog_matches_ecu(self._catalog_cache, ecu_identity):
             return None
@@ -623,7 +628,7 @@ class NissanNcsDynamicWatchProvider:
     def expand_byte_addresses(
         plan: DynamicWatchPlan,
         *,
-        address_range: tuple[int, int] = _SH705X_NCS_RAM_WINDOW,
+        address_range: tuple[int, int] = _SH7058_RAM_WINDOW,
     ) -> tuple[int, ...]:
         if len(plan.groups) != 1:
             raise ValueError(
@@ -660,19 +665,51 @@ class NissanNcsDynamicWatchProvider:
     def active_lid(self) -> int:
         return self._active_lid
 
-    def apply(self, connection: object, plan: DynamicWatchPlan) -> DynamicWatchStatus:
+    @property
+    def mode(self) -> str:
+        return self._mode
+
+    def _reset_active_state(self, error: str = "") -> None:
+        self._active_plan = None
+        self._active_lid = self.lid
+        self._mode = "0x2c"
+        self._confirmed = False
+        self._last_error = error
+
+    def apply(
+        self,
+        connection: object,
+        plan: DynamicWatchPlan,
+        *,
+        allow_bench_fallback: bool = True,
+    ) -> DynamicWatchStatus:
         define_fn = getattr(connection, "nissan_define_dynamic_lid", None)
         if not callable(define_fn):
-            self._last_error = "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
+            self._reset_active_state(
+                "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
+            )
             raise TypeError(self._last_error)
+        ram_win = self._current_ram_window()
         try:
-            byte_addrs = self.expand_byte_addresses(plan, address_range=self._current_ram_window())
-            returned_lid = define_fn(byte_addrs, lid=self.lid)
+            byte_addrs = self.expand_byte_addresses(plan, address_range=ram_win)
         except Exception as exc:
-            self._last_error = str(exc)
+            self._reset_active_state(str(exc))
+            raise
+        try:
+            returned_lid = define_fn(byte_addrs, lid=self.lid, ram_window=ram_win)
+        except Exception as exc:
+            if allow_bench_fallback and getattr(exc, "nrc", None) == 0x22:
+                self._active_lid = self.lid
+                self._active_plan = plan
+                self._mode = "0x23_fb"
+                self._confirmed = True
+                self._last_error = ""
+                return self.status()
+            self._reset_active_state(str(exc))
             raise
         self._active_lid = int(returned_lid) & 0xFF if isinstance(returned_lid, int) else self.lid
         self._active_plan = plan
+        self._mode = "0x2c"
         self._confirmed = True
         self._last_error = ""
         return self.status()
@@ -694,40 +731,39 @@ class NissanNcsDynamicWatchProvider:
         *,
         allow_bench_fallback: bool = True,
     ) -> dict[str, Any]:
-        """Read one sample via ``21 <active_lid>`` (with optional ``0x23`` in ``0xFB`` fallback)."""
+        """Read one sample via ``21 <active_lid>`` (or batched ``0x23`` in ``0xFB`` on bench)."""
         plan = self._active_plan
         if plan is None or not plan.groups:
             return {}
-        read_lid_fn = getattr(connection, "nissan_read_dynamic_lid", None)
-        if callable(read_lid_fn):
-            try:
-                raw = read_lid_fn(lid=self._active_lid)
-                return self.decode_lid_response(raw)
-            except Exception as exc:
-                if not allow_bench_fallback or getattr(exc, "nrc", None) != 0x22:
-                    raise
+        if self._mode == "0x2c":
+            read_lid_fn = getattr(connection, "nissan_read_dynamic_lid", None)
+            if callable(read_lid_fn):
+                try:
+                    raw = read_lid_fn(lid=self._active_lid)
+                    return self.decode_lid_response(raw)
+                except Exception as exc:
+                    if not allow_bench_fallback or getattr(exc, "nrc", None) != 0x22:
+                        raise
+                    self._mode = "0x23_fb"
+        spans = [(sig.binding.address, sig.binding.width) for sig in plan.groups[0]]
+        read_spans_fn = getattr(connection, "read_memory_spans", None)
+        if callable(read_spans_fn):
+            chunks = read_spans_fn(spans, allow_engineering_fallback=True)
+            return self.decode_lid_response(b"".join(chunks))
         read_mem_fn = getattr(connection, "read_memory_by_address", None)
         if not callable(read_mem_fn):
             raise TypeError("NissanNcsDynamicWatchProvider.read_sample expects a NissanNcsSession")
         buf = bytearray()
-        for sig in plan.groups[0]:
-            buf.extend(
-                read_mem_fn(
-                    sig.binding.address,
-                    sig.binding.width,
-                    allow_engineering_fallback=True,
-                )
-            )
+        for addr, width in spans:
+            buf.extend(read_mem_fn(addr, width, allow_engineering_fallback=True))
         return self.decode_lid_response(buf)
 
     def clear(self, connection: object) -> DynamicWatchStatus:
         clear_fn = getattr(connection, "nissan_clear_dynamic_lid", None)
-        if callable(clear_fn) and self._active_plan is not None:
+        if callable(clear_fn) and self._active_plan is not None and self._mode == "0x2c":
             with contextlib.suppress(Exception):
                 clear_fn(lid=self._active_lid)
-        self._active_plan = None
-        self._active_lid = self.lid
-        self._confirmed = False
+        self._reset_active_state("")
         self._last_error = ""
         return self.status()
 

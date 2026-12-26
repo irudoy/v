@@ -39,6 +39,7 @@ from .protocol_types import (
     FlashWriteReport,
     ProgressCallback,
     WriteMode,
+    is_synthetic_donor_prefix,
     log,
     validate_write_image,
 )
@@ -595,17 +596,9 @@ class _HitachiNersMixin:
         if mode == "cal_only" and not options.cal_only_live_verified:
             self._verify_live_cal_only_match(raw, rom_checksum_layout=options.rom_checksum_layout)
 
-        if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
-            log.warning(
-                "Target image Feistel key 0x%08X differs from live ECU low-ROM key 0x%08X; "
-                "low-ROM [0x0000..0x81FF] is immutable, encrypting %s blocks with live ECU key",
-                img_key32,
-                ident.key32_5fe0,
-                "34 81" if mode == "cal_only" else "34 82",
-            )
-        key32 = ident.key32_5fe0 if ident.key32_5fe0 is not None else img_key32
-        a_val = ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else img_a
-        c_val = ident.sec27_c_ners if ident.sec27_c_ners is not None else img_c_ners
+        key32, a_val, c_val = self._resolve_ners_keys(
+            raw, mode, ident, (img_key32, img_a, img_c_ners)
+        )
 
         if options.cancel_check is not None and options.cancel_check():
             raise FlashCancelledError("write cancelled after preflight")
@@ -616,6 +609,33 @@ class _HitachiNersMixin:
             a_val=a_val,
             c_val=c_val,
             v_start=v_start,
+        )
+
+    @staticmethod
+    def _resolve_ners_keys(
+        raw: bytes,
+        mode: WriteMode,
+        ident: EcuIdentity,
+        img_keys: tuple[int, int, int],
+    ) -> tuple[int, int, int]:
+        img_key32, img_a, img_c_ners = img_keys
+        if ident.key32_5fe0 is None and is_synthetic_donor_prefix(raw):
+            raise FlashSafetyViolationError(
+                "live ECU did not return low-ROM key32@0x5FE0 and target image carries "
+                "synthetic 1PN5A/1UX0A donor prefix; refusing fallback to synthetic image keys"
+            )
+        if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
+            log.warning(
+                "Target image Feistel key 0x%08X differs from live ECU low-ROM key 0x%08X; "
+                "low-ROM [0x0000..0x81FF] is immutable, encrypting %s blocks with live ECU key",
+                img_key32,
+                ident.key32_5fe0,
+                "34 81" if mode == "cal_only" else "34 82",
+            )
+        return (
+            ident.key32_5fe0 if ident.key32_5fe0 is not None else img_key32,
+            ident.sec27_a_6f2e if ident.sec27_a_6f2e is not None else img_a,
+            ident.sec27_c_ners if ident.sec27_c_ners is not None else img_c_ners,
         )
 
     def _enter_and_unlock_ners(

@@ -18,11 +18,11 @@ from nulz_studio_sdk import (
     NegativeResponseError,
     ProtocolCapabilities,
     ProtocolError,
+    ProtocolSample,
     TransportConnection,
     UdsDidSpec,
     UdsProtocol,
     UdsSession,
-    decode_j2012_dtc,
 )
 
 from .protocols_ncs_codec import (
@@ -51,76 +51,20 @@ from .protocols_ncs_codec import (
     build_0x2c_clear_request,
     build_0x2c_did_requests,
     build_0x2c_memory_requests,
+    clean_ascii,
     coalesce_ram_spans,
+    decode_kwp_dtc_records,
+    decode_kwp_dtc_status_label,
+    opt_float,
+    opt_int,
+    validate_mem_span,
 )
 
+_clean_ascii = clean_ascii
+_decode_kwp_dtc_status_label = decode_kwp_dtc_status_label
+
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping, Sequence
-
-
-def _opt_int(options: Mapping[str, object], key: str, default: int) -> int:
-    val = options.get(key, default)
-    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
-        return int(val)
-    return int(default)
-
-
-def _opt_float(options: Mapping[str, object], key: str, default: float) -> float:
-    val = options.get(key, default)
-    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
-        return float(val)
-    return float(default)
-
-
-def _clean_ascii(raw: bytes) -> str:
-    return bytes(b for b in raw if 0x20 <= b <= 0x7E).decode("ascii", errors="ignore").strip()
-
-
-_KWP_STORAGE_LABELS: dict[int, str] = {
-    0x03: "active",
-    0x02: "confirmed",
-    0x01: "pending",
-}
-
-
-def _decode_kwp_dtc_status_label(status_byte: int) -> str:
-    """Decode ISO 14230-3 KWP2000 statusOfDTC (with UDS low-bit fallback)."""
-    st = int(status_byte) & 0xFF
-    storage = (st >> 5) & 0x03
-    if storage == 0x03:
-        return "active"
-    if storage == 0x02 or (st & 0x80):
-        return "confirmed"
-    if storage in _KWP_STORAGE_LABELS:
-        return _KWP_STORAGE_LABELS[storage]
-    for mask, label in ((0x08, "confirmed"), (0x04, "pending"), (0x01, "active")):
-        if st & mask:
-            return label
-    return "stored"
-
-
-def decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
-    if not body:
-        return []
-    count = min(body[0], len(body[1:]) // 3)
-    records = body[1:]
-    out: list[DtcEntry] = []
-    for idx in range(count):
-        off = idx * 3
-        raw16 = (records[off] << 8) | records[off + 1]
-        code = decode_j2012_dtc(raw16)
-        if code is None:
-            continue
-        st = records[off + 2]
-        out.append(
-            DtcEntry(
-                code=code,
-                raw_code=raw16,
-                status=_decode_kwp_dtc_status_label(st),
-                status_byte=st,
-            )
-        )
-    return out
+    from collections.abc import Callable, Sequence
 
 
 class NissanNcsSession(UdsSession):
@@ -140,6 +84,7 @@ class NissanNcsSession(UdsSession):
         dddi_id: int = UDS_DDDI_DEFAULT_ID,
         fast_poll_mode: str = "auto",
         tester_present_interval_s: float = 2.0,
+        ram_window: tuple[int, int] = NISSAN_SH7058_RAM_WINDOW,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
     ) -> None:
@@ -159,14 +104,18 @@ class NissanNcsSession(UdsSession):
         )
         self.protocol_id = NISSAN_NCS_PROTOCOL_ID
         self._active_session = NISSAN_NCS_SESSION_DEFAULT
-        self._nissan_lid_configured_sig: tuple[tuple[str, int | None, int | None, int], ...] = ()
-        self._nissan_lid_supported: bool | None = None
         self._nissan_active_lid: int | None = None
+        self._ram_window: tuple[int, int] = (int(ram_window[0]), int(ram_window[1]))
         # Re-index parameters under "ncs:" prefix.
         self._specs_by_key = {}
         for spec in eff_dids:
             param = spec.to_parameter(prefix="ncs")
             self._specs_by_key[param.key] = (spec, param)
+
+    def _invalidate_session_cache(self) -> None:
+        super()._invalidate_session_cache()
+        self._active_session = NISSAN_NCS_SESSION_DEFAULT
+        self._nissan_active_lid = None
 
     def close(self) -> None:
         with self._lock:
@@ -179,8 +128,6 @@ class NissanNcsSession(UdsSession):
             if was_extended:
                 with contextlib.suppress(Exception):
                     self.uds_request(0x10, bytes((NISSAN_NCS_SESSION_DEFAULT,)), timeout_s=0.25)
-            self._nissan_lid_configured_sig = ()
-            self._nissan_lid_supported = None
             self._nissan_active_lid = None
             super().close()
             self._active_session = NISSAN_NCS_SESSION_DEFAULT
@@ -193,8 +140,6 @@ class NissanNcsSession(UdsSession):
     ) -> bytes:
         sess = NISSAN_NCS_SESSION_EXTENDED if session_type is None else int(session_type)
         body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
-        self._nissan_lid_configured_sig = ()
-        self._nissan_lid_supported = None
         self._nissan_active_lid = None
         return bytes(body)
 
@@ -253,38 +198,77 @@ class NissanNcsSession(UdsSession):
         timeout_s: float,
     ) -> bytes:
         req = address.to_bytes(addr_bytes, "big") + size.to_bytes(size_bytes, "big")
-        return bytes(self.uds_request(0x23, req, timeout_s=timeout_s))
+        chunk = bytes(self.uds_request(0x23, req, timeout_s=timeout_s))
+        if len(chunk) != size:
+            raise ProtocolError(
+                f"SID 0x23 read at 0x{address:08X} returned {len(chunk)} bytes (expected {size})"
+            )
+        return chunk
 
-    def _read_memory_via_engineering_session(  # noqa: PLR0913
+    def read_memory_spans(
         self,
-        address: int,
-        size: int,
+        spans: Sequence[tuple[int, int]],
         *,
-        addr_bytes: int,
-        size_bytes: int,
-        timeout_s: float,
-        original_exc: NegativeResponseError,
-    ) -> bytes:
-        prev_session = self._active_session
-        try:
-            self.start_diagnostic_session(
-                NISSAN_NCS_SESSION_ENGINEERING,
-                timeout_s=min(timeout_s, 1.0),
-            )
-        except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
-            raise original_exc from None
-        try:
-            return self._read_memory_chunk(
-                address,
-                size,
-                addr_bytes=addr_bytes,
-                size_bytes=size_bytes,
-                timeout_s=timeout_s,
-            )
-        finally:
-            if prev_session != NISSAN_NCS_SESSION_ENGINEERING:
-                with contextlib.suppress(Exception):
-                    self.start_diagnostic_session(prev_session, timeout_s=min(timeout_s, 0.5))
+        addr_bytes: int = 4,
+        size_bytes: int | None = None,
+        allow_engineering_fallback: bool = False,
+        timeout_s: float = 1.0,
+    ) -> list[bytes]:
+        """Read multiple ``(address, size)`` spans with at most one ``0x10 0xFB`` session switch."""
+        with self._lock:
+            eff_sb = 2 if size_bytes is None else int(size_bytes)
+            validated = [
+                validate_mem_span(a, s, addr_bytes=addr_bytes, size_bytes=eff_sb) for a, s in spans
+            ]
+            if not validated:
+                return []
+            prev_session = self._active_session
+            switched_to_fb = False
+            results: list[bytes] = []
+            try:
+                for addr_i, size_i in validated:
+                    out, offset = bytearray(), 0
+                    while offset < size_i:
+                        clen = min(NISSAN_SID23_MAX_CHUNK, size_i - offset)
+                        try:
+                            chunk = self._read_memory_chunk(
+                                addr_i + offset,
+                                clen,
+                                addr_bytes=addr_bytes,
+                                size_bytes=eff_sb,
+                                timeout_s=timeout_s,
+                            )
+                        except NegativeResponseError as exc:
+                            can_fb = (
+                                allow_engineering_fallback
+                                and exc.nrc == 0x22
+                                and not switched_to_fb
+                                and self._active_session != NISSAN_NCS_SESSION_ENGINEERING
+                            )
+                            if not can_fb:
+                                raise
+                            try:
+                                self.start_diagnostic_session(
+                                    NISSAN_NCS_SESSION_ENGINEERING, timeout_s=min(timeout_s, 1.0)
+                                )
+                            except (NegativeResponseError, ProtocolError, IsoTpTimeoutError):
+                                raise exc from None
+                            switched_to_fb = True
+                            chunk = self._read_memory_chunk(
+                                addr_i + offset,
+                                clen,
+                                addr_bytes=addr_bytes,
+                                size_bytes=eff_sb,
+                                timeout_s=timeout_s,
+                            )
+                        out.extend(chunk)
+                        offset += clen
+                    results.append(bytes(out))
+            finally:
+                if switched_to_fb and prev_session != NISSAN_NCS_SESSION_ENGINEERING:
+                    with contextlib.suppress(Exception):
+                        self.start_diagnostic_session(prev_session, timeout_s=min(timeout_s, 0.5))
+            return results
 
     def read_memory_by_address(  # noqa: PLR0913
         self,
@@ -307,73 +291,55 @@ class NissanNcsSession(UdsSession):
                     timeout_s=timeout_s,
                 )
             )
-        with self._lock:
-            eff_size_bytes = 2 if size_bytes is None else int(size_bytes)
-            addr_i = int(address)
-            size_i = int(size)
-            if not (1 <= addr_bytes <= 4) or not (1 <= eff_size_bytes <= 4):
-                raise ProtocolError("addr_bytes and size_bytes must be in 1..4")
-            if size_i <= 0:
-                raise ProtocolError(f"size must be positive, got {size_i}")
-            out = bytearray()
-            offset = 0
-            while offset < size_i:
-                chunk_len = min(NISSAN_SID23_MAX_CHUNK, size_i - offset)
-                try:
-                    chunk = self._read_memory_chunk(
-                        addr_i + offset,
-                        chunk_len,
-                        addr_bytes=addr_bytes,
-                        size_bytes=eff_size_bytes,
-                        timeout_s=timeout_s,
+        return self.read_memory_spans(
+            [(address, size)],
+            addr_bytes=addr_bytes,
+            size_bytes=size_bytes,
+            allow_engineering_fallback=allow_engineering_fallback,
+            timeout_s=timeout_s,
+        )[0]
+
+    def _send_0x2c_step(self, step_lid: int, req: bytes, *, timeout_s: float) -> None:
+        body = self.uds_request(0x2C, req, timeout_s=timeout_s)
+        if not body or body[0] != step_lid:
+            raise ProtocolError(
+                f"unexpected 0x2C response for LID 0x{step_lid:02X}: {body.hex(' ')}"
+            )
+
+    def _send_0x2c_steps(self, steps: Sequence[tuple[int, bytes]], *, timeout_s: float) -> int:
+        self._dddi_configured_sig = ()
+        self._nissan_active_lid = None
+        last_defined: int | None = None
+        try:
+            for step_lid, req in steps:
+                self._send_0x2c_step(step_lid, req, timeout_s=timeout_s)
+                last_defined = step_lid
+                self._nissan_active_lid = step_lid
+        except Exception:
+            if last_defined is not None:
+                with contextlib.suppress(Exception):
+                    self.uds_request(
+                        0x2C, build_0x2c_clear_request(last_defined), timeout_s=min(timeout_s, 0.5)
                     )
-                except NegativeResponseError as exc:
-                    if (
-                        allow_engineering_fallback
-                        and exc.nrc == 0x22
-                        and self._active_session != NISSAN_NCS_SESSION_ENGINEERING
-                    ):
-                        chunk = self._read_memory_via_engineering_session(
-                            addr_i + offset,
-                            chunk_len,
-                            addr_bytes=addr_bytes,
-                            size_bytes=eff_size_bytes,
-                            timeout_s=timeout_s,
-                            original_exc=exc,
-                        )
-                    else:
-                        raise
-                out.extend(chunk)
-                offset += chunk_len
-            return bytes(out)
+                    self._nissan_active_lid = None
+            raise
+        assert last_defined is not None  # noqa: S101
+        return last_defined
 
     def nissan_define_dynamic_lid(
         self,
         addresses: Sequence[int],
         *,
         lid: int = NISSAN_DYNAMIC_LID,
-        ram_window: tuple[int, int] = NISSAN_SH7059_RAM_WINDOW,
+        ram_window: tuple[int, int] | None = None,
         timeout_s: float = 1.0,
     ) -> int:
-        """Define CAN ``0x2C`` mode-``0x03`` dynamic LID over RAM bytes (chaining ``0xE0..0xEF``).
-
-        Returns the final active LID to read with ``nissan_read_dynamic_lid()``.
-        """
+        """Define CAN ``0x2C`` mode-``0x03`` dynamic LID over RAM bytes (``0xE0..0xEF``)."""
         with self._lock:
-            spans = coalesce_ram_spans(addresses, ram_window=ram_window)
+            eff_window = self._ram_window if ram_window is None else ram_window
+            spans = coalesce_ram_spans(addresses, ram_window=eff_window)
             steps = build_0x2c_memory_requests(spans, start_lid=int(lid) & 0xFF)
-            self._nissan_lid_configured_sig = ()
-            self._nissan_active_lid = None
-            active_lid = NISSAN_DYNAMIC_LID
-            for step_lid, req in steps:
-                body = self.uds_request(0x2C, req, timeout_s=timeout_s)
-                if not body or body[0] != step_lid:
-                    raise ProtocolError(
-                        f"unexpected 0x2C response for LID 0x{step_lid:02X}: {body.hex(' ')}"
-                    )
-                active_lid = step_lid
-            self._nissan_active_lid = active_lid
-            return active_lid
+            return self._send_0x2c_steps(steps, timeout_s=timeout_s)
 
     def nissan_define_dynamic_lid_by_dids(
         self,
@@ -385,55 +351,80 @@ class NissanNcsSession(UdsSession):
         """Define CAN ``0x2C`` mode-``0x02`` dynamic LID over common DIDs (``0x11/12/13/15``)."""
         with self._lock:
             steps = build_0x2c_did_requests(did_entries, start_lid=int(lid) & 0xFF)
-            self._nissan_lid_configured_sig = ()
-            self._nissan_active_lid = None
-            active_lid = NISSAN_DYNAMIC_LID
-            for step_lid, req in steps:
-                body = self.uds_request(0x2C, req, timeout_s=timeout_s)
-                if not body or body[0] != step_lid:
-                    raise ProtocolError(
-                        f"unexpected 0x2C response for LID 0x{step_lid:02X}: {body.hex(' ')}"
-                    )
-                active_lid = step_lid
-            self._nissan_active_lid = active_lid
-            return active_lid
+            return self._send_0x2c_steps(steps, timeout_s=timeout_s)
 
-    def nissan_clear_dynamic_lid(
-        self,
-        *,
-        lid: int | None = None,
-        timeout_s: float = 1.0,
-    ) -> None:
+    def _resolve_active_lid(self, lid: int | None) -> int:
+        if lid is not None:
+            return int(lid) & 0xFF
+        return NISSAN_DYNAMIC_LID if self._nissan_active_lid is None else self._nissan_active_lid
+
+    def nissan_clear_dynamic_lid(self, *, lid: int | None = None, timeout_s: float = 1.0) -> None:
         """Clear CAN ``0x2C`` dynamic LID via exact 2-byte ``2C <lid> 04``."""
         with self._lock:
-            eff_lid = (
-                self._nissan_active_lid
-                if lid is None and self._nissan_active_lid is not None
-                else (NISSAN_DYNAMIC_LID if lid is None else int(lid) & 0xFF)
-            )
-            req = build_0x2c_clear_request(eff_lid)
-            body = self.uds_request(0x2C, req, timeout_s=timeout_s)
+            eff_lid = self._resolve_active_lid(lid)
+            body = self.uds_request(0x2C, build_0x2c_clear_request(eff_lid), timeout_s=timeout_s)
             if not body or body[0] != eff_lid:
                 raise ProtocolError(
                     f"unexpected 0x2C clear response for LID 0x{eff_lid:02X}: {body.hex(' ')}"
                 )
             self._nissan_active_lid = None
-            self._nissan_lid_configured_sig = ()
             self._dddi_configured_sig = ()
 
-    def nissan_read_dynamic_lid(
-        self,
-        *,
-        lid: int | None = None,
-        timeout_s: float = 1.0,
-    ) -> bytes:
+    def nissan_read_dynamic_lid(self, *, lid: int | None = None, timeout_s: float = 1.0) -> bytes:
         """Read active CAN dynamic LID via exact 2-byte ``21 <lid>`` (no trailing txm/nrs)."""
-        eff_lid = (
-            self._nissan_active_lid
-            if lid is None and self._nissan_active_lid is not None
-            else (NISSAN_DYNAMIC_LID if lid is None else int(lid) & 0xFF)
-        )
-        return self.read_data_by_local_identifier(eff_lid, b"", timeout_s=timeout_s)
+        with self._lock:
+            return self.read_data_by_local_identifier(
+                self._resolve_active_lid(lid), b"", timeout_s=timeout_s
+            )
+
+    def define_dddi_by_identifiers(
+        self,
+        entries: Sequence[tuple[int, int, int]],
+        *,
+        dddi: int | None = None,
+        clear_first: bool = True,
+        timeout_s: float = 1.0,
+    ) -> int:
+        """Route inherited ISO 14229 DDDI-by-ID calls onto Nissan CAN ``0x2C`` mode ``0x02``."""
+        _ = (dddi, clear_first)
+        did_entries: list[tuple[int, int]] = []
+        for did, pos_in_src, size in entries:
+            if int(pos_in_src) != 1:
+                raise ProtocolError(
+                    f"Nissan CAN 0x2C mode 0x02 requires position=1, got {pos_in_src}"
+                )
+            did_entries.append((int(did), int(size)))
+        return self.nissan_define_dynamic_lid_by_dids(did_entries, timeout_s=timeout_s)
+
+    def define_dddi_by_memory_addresses(  # noqa: PLR0913
+        self,
+        entries: Sequence[tuple[int, int]],
+        *,
+        dddi: int | None = None,
+        addr_bytes: int = 4,
+        size_bytes: int = 1,
+        clear_first: bool = True,
+        timeout_s: float = 1.0,
+    ) -> int:
+        """Route inherited ISO 14229 DDDI-by-memory calls onto Nissan CAN ``0x2C`` mode ``0x03``."""
+        _ = (dddi, addr_bytes, size_bytes, clear_first)
+        addrs: list[int] = []
+        for addr, size in entries:
+            if int(size) <= 0:
+                raise ProtocolError(f"DDDI memory span size must be positive, got {size}")
+            addrs.extend(int(addr) + off for off in range(int(size)))
+        return self.nissan_define_dynamic_lid(addrs, timeout_s=timeout_s)
+
+    def clear_dddi(self, dddi: int | None = None, *, timeout_s: float = 1.0) -> None:
+        """Route inherited ISO 14229 DDDI clear onto Nissan CAN ``2C <lid> 04``."""
+        _ = dddi
+        self.nissan_clear_dynamic_lid(timeout_s=timeout_s)
+
+    def poll_once(self, *, timeout_s: float = 1.0) -> ProtocolSample:
+        with self._lock:
+            if not self._is_listen_only():
+                self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
+        return super().poll_once(timeout_s=timeout_s)
 
     def _configure_dddi(
         self,
@@ -445,6 +436,8 @@ class NissanNcsSession(UdsSession):
         total_bytes = sum(sp.length for _k, sp in specs)
         if not (1 <= total_bytes <= NISSAN_DYNAMIC_LID_MAX_BYTES):
             return False
+        if not self._is_listen_only():
+            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
         if all(
             sp.did is not None and ((int(sp.did) >> 8) & 0xFF) in NISSAN_DYNAMIC_ALLOWED_DID_HIGH
             for _k, sp in specs
@@ -458,7 +451,7 @@ class NissanNcsSession(UdsSession):
             for _k, sp in specs:
                 if sp.ram_address is not None:
                     addrs.extend(int(sp.ram_address) + off for off in range(sp.length))
-            self.nissan_define_dynamic_lid(addrs, timeout_s=timeout_s)
+            self.nissan_define_dynamic_lid(addrs, ram_window=self._ram_window, timeout_s=timeout_s)
             self._dddi_configured_sig = spec_sig
             return True
         return False
@@ -668,7 +661,7 @@ class NissanNcsSession(UdsSession):
             saw_reply = True
             if len(body) < 2 or struct.unpack(">H", body[:2])[0] != did:
                 continue
-            val = _clean_ascii(body[2:])
+            val = clean_ascii(body[2:])
             if not val:
                 continue
             if field_name == "vin":
@@ -689,7 +682,7 @@ class NissanNcsSession(UdsSession):
             try:
                 raw_id = self.read_data_by_local_identifier(0x10, timeout_s=timeout_s)
                 saw_reply = True
-                part_number = _clean_ascii(raw_id) or raw_id.hex().upper()
+                part_number = clean_ascii(raw_id) or raw_id.hex().upper()
                 ecu_id = part_number
             except NegativeResponseError:
                 saw_reply = True
@@ -745,14 +738,14 @@ class NissanNcsProtocol(UdsProtocol):
         )
         return NissanNcsSession(
             connection,
-            tx_id=_opt_int(options, "tx_id", UDS_DEFAULT_TX_ID),
-            rx_id=_opt_int(options, "rx_id", UDS_DEFAULT_RX_ID),
+            tx_id=opt_int(options, "tx_id", UDS_DEFAULT_TX_ID),
+            rx_id=opt_int(options, "rx_id", UDS_DEFAULT_RX_ID),
             is_extended_id=bool(options.get("is_extended_id", False)),
             use_hardware_isotp=use_hw,
             dids=dids,
-            dddi_id=_opt_int(options, "dddi_id", UDS_DDDI_DEFAULT_ID),
+            dddi_id=opt_int(options, "dddi_id", UDS_DDDI_DEFAULT_ID),
             fast_poll_mode=str(options.get("fast_poll_mode", "auto")),
-            tester_present_interval_s=_opt_float(options, "tester_present_interval_s", 2.0),
+            tester_present_interval_s=opt_float(options, "tester_present_interval_s", 2.0),
         )
 
 

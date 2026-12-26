@@ -101,6 +101,7 @@ class TriageResult:
     ecuid: str
     part_suffix: str | None
     software_ids: tuple[str, ...]
+    app_software_id: str | None
     hieolpg: str | None
     checksum: ChecksumAudit
     best_homology: AnchorHomology | None
@@ -438,6 +439,7 @@ def triage_image(  # noqa: PLR0913
     ecuid = cal_id[:6] if cal_id else ""
     part_suffix = ecuid[1:6] if len(ecuid) == 6 and ecuid.startswith("1") else None
     software_ids = _extract_software_ids(data) if sz >= 0x7020 else ()
+    app_software_id = rom_homology.extract_app_software_id(data)
     mcu_match = MCU_RE.search(data[: min(sz, 0x8200)])
     mcu_string = mcu_match.group(0).decode("ascii") if mcu_match else None
     hieolpg = _decode_hieolpg(data)
@@ -522,6 +524,7 @@ def triage_image(  # noqa: PLR0913
         ecuid=ecuid,
         part_suffix=part_suffix,
         software_ids=software_ids,
+        app_software_id=app_software_id,
         hieolpg=hieolpg,
         checksum=checksum,
         best_homology=best_homology,
@@ -594,6 +597,34 @@ def _format_table(results: list[TriageResult]) -> str:
     return "\n".join(lines)
 
 
+def _print_triage_detail(results: list[TriageResult]) -> None:
+    print()
+    for r in results:
+        print(f"[{r.ecuid or Path(r.path).name}] Branch {r.branch}: {r.branch_reason}")
+        if r.hieolpg is not None:
+            print(f"  HIEOLPG: {r.hieolpg}  MCU string: {r.mcu_string or '-'}")
+        if r.app_software_id is not None:
+            print(f"  app SWID (DATABASE-0x11): {r.app_software_id}")
+        if r.checksum.runtime_b_end is not None:
+            print(f"  runtime_b: 0x2040c..{r.checksum.runtime_b_end:#x}")
+        if r.checksum.vector_sum16_retained:
+            print("  note: vector_sum16 mismatch retained (known 2FZ35YN21 factory pattern)")
+
+
+def _emit_triage_output(results: list[TriageResult], args: argparse.Namespace) -> None:
+    if args.json_output is not None:
+        payload = json.dumps([asdict(r) for r in results], indent=2)
+        if args.json_output == "-":
+            print(payload)
+        else:
+            Path(args.json_output).write_text(payload + "\n", encoding="utf-8")
+            print(_format_table(results))
+    else:
+        print(_format_table(results))
+        if args.detail:
+            _print_triage_detail(results)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", nargs="*", help="Stock .bin files or directories to scan.")
@@ -649,28 +680,7 @@ def main(argv: list[str] | None = None) -> int:
         )
         for p in paths
     ]
-
-    if args.json_output is not None:
-        payload = json.dumps([asdict(r) for r in results], indent=2)
-        if args.json_output == "-":
-            print(payload)
-        else:
-            Path(args.json_output).write_text(payload + "\n", encoding="utf-8")
-            print(_format_table(results))
-    else:
-        print(_format_table(results))
-        if args.detail:
-            print()
-            for r in results:
-                print(f"[{r.ecuid or Path(r.path).name}] Branch {r.branch}: {r.branch_reason}")
-                if r.hieolpg is not None:
-                    print(f"  HIEOLPG: {r.hieolpg}  MCU string: {r.mcu_string or '-'}")
-                if r.checksum.runtime_b_end is not None:
-                    print(f"  runtime_b: 0x2040c..{r.checksum.runtime_b_end:#x}")
-                if r.checksum.vector_sum16_retained:
-                    print(
-                        "  note: vector_sum16 mismatch retained (known 2FZ35YN21 factory pattern)"
-                    )
+    _emit_triage_output(results, args)
     return 0
 
 

@@ -141,8 +141,15 @@ def _row_stage(row: Mapping[str, str | None]) -> str:
     return (row.get("stage") or "").strip() or STAGE_ACTIVE
 
 
+def _is_rom_row(row: Mapping[str, str | None], *, include_parked: bool = False) -> bool:
+    rom = (row.get("rom") or "").strip()
+    if not rom:
+        return False
+    return include_parked or _row_stage(row) != STAGE_PARKED
+
+
 def active_catalog_bytes(data: bytes) -> bytes:
-    """Canonical catalog bytes excluding parked ROM rows.
+    """Canonical catalog bytes excluding parked and non-ROM catalog rows.
 
     Arbitrary non-catalog fixture bytes are returned unchanged so boundary
     tests keep direct sensitivity to catalog file mutations.
@@ -159,7 +166,7 @@ def active_catalog_bytes(data: bytes) -> bytes:
     writer = csv.DictWriter(out, fieldnames=fieldnames, lineterminator="\n")
     writer.writeheader()
     for row in reader:
-        if _row_stage(row) == STAGE_PARKED:
+        if not _is_rom_row(row, include_parked=False):
             continue
         writer.writerow({key: row.get(key, "") for key in fieldnames})
     return out.getvalue().encode("utf-8")
@@ -169,12 +176,10 @@ def active_catalog_bytes(data: bytes) -> bytes:
 def _images_from_bytes(root: Path, data: bytes, *, include_parked: bool) -> dict[str, Image]:
     found: dict[str, Image] = {}
     for row in csv.DictReader(io.StringIO(data.decode("utf-8"))):
+        if not _is_rom_row(row, include_parked=include_parked):
+            continue
         rom = (row.get("rom") or "").strip()
-        if not rom:
-            continue
         stage = _row_stage(row)
-        if not include_parked and stage == STAGE_PARKED:
-            continue
         found[rom] = Image(rom, root / "rom-images" / row["path"], row["sha256"], stage)
     return found
 

@@ -260,6 +260,7 @@ class RomTriageUnitTest(unittest.TestCase):
         parsed = json.loads(buf.getvalue())
         self.assertEqual(len(parsed), 1)
         self.assertEqual(parsed[0]["ecuid"], "1JK08A")
+        self.assertEqual(parsed[0]["app_software_id"], "7MFKAVN86")
         self.assertTrue(parsed[0]["checksum"]["valid"])
         self.assertTrue(parsed[0]["dtc"]["ok"])
 

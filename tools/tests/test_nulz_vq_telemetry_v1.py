@@ -233,7 +233,8 @@ def test_nissan_ncs_dynamic_watch_provider_expands_bytes_and_decodes() -> None:
     cleared: list[int] = []
 
     class _FakeNcsSession:
-        def nissan_define_dynamic_lid(self, addresses, *, lid=0xE0):
+        def nissan_define_dynamic_lid(self, addresses, *, lid=0xE0, ram_window=None):
+            _ = ram_window
             defined.append((tuple(addresses), lid))
             return lid
 
@@ -291,22 +292,47 @@ def test_nissan_ncs_0x2c_wire_framing_chaining_dddi_and_bench_fallback() -> None
     class _MockNcsSession(protocols.NissanNcsSession):
         def __init__(self) -> None:
             self._lock = __import__("threading").RLock()
-            self._active_session = protocols.NISSAN_NCS_SESSION_EXTENDED
-            self._nissan_lid_configured_sig = ()
-            self._nissan_lid_supported = None
+            self._active_session = protocols.NISSAN_NCS_SESSION_DEFAULT
             self._nissan_active_lid = None
+            self._ram_window = protocols.NISSAN_SH7058_RAM_WINDOW
             self._dddi_configured_sig = ()
             self.dddi_id = 0xF200
+            self.connection = type(
+                "_Conn", (), {"config": type("_Cfg", (), {"listen_only": False})()}
+            )()
             self.nats_locked_0x23 = False
+            self.nats_locked_0x2c = False
+            self.short_chunk_0x23 = False
 
-        def start_diagnostic_session(self, session_type=None, *, timeout_s=1.0):
-            sent.append((0x10, bytes((int(session_type),))))
-            self._active_session = int(session_type)
-            return bytes((int(session_type),))
+        def start_diagnostic_session(
+            self,
+            session_type: int | None = None,
+            *,
+            timeout_s: float = 1.0,
+        ) -> bytes:
+            _ = timeout_s
+            sess = (
+                protocols.NISSAN_NCS_SESSION_EXTENDED if session_type is None else int(session_type)
+            )
+            sent.append((0x10, bytes((sess,))))
+            self._active_session = sess
+            self._nissan_active_lid = None
+            self._dddi_configured_sig = ()
+            return bytes((sess,))
 
-        def uds_request(self, sid: int, data: bytes = b"", *, timeout_s: float = 1.0) -> bytes:
+        def uds_request(
+            self,
+            sid: int,
+            data: bytes = b"",
+            *,
+            timeout_s: float = 1.0,
+            pending_timeout_s: float = 5.0,
+        ) -> bytes:
+            _ = (timeout_s, pending_timeout_s)
             sent.append((sid, bytes(data)))
             if sid == 0x2C:
+                if self.nats_locked_0x2c:
+                    raise NegativeResponseError(0x2C, 0x22)
                 return bytes((data[0],))
             if sid == 0x21:
                 assert len(data) == 1  # strict CAN len==1 (no txm/nrs trailer)
@@ -315,7 +341,7 @@ def test_nissan_ncs_0x2c_wire_framing_chaining_dddi_and_bench_fallback() -> None
                 if self.nats_locked_0x23 and self._active_session != 0xFB:
                     raise NegativeResponseError(0x23, 0x22)
                 sz = struct.unpack(">H", data[4:6])[0]
-                return bytes(range(sz))
+                return bytes(range(sz - 1)) if self.short_chunk_0x23 else bytes(range(sz))
             raise AssertionError(f"unexpected SID 0x{sid:02X}")
 
     sess = _MockNcsSession()
@@ -328,7 +354,14 @@ def test_nissan_ncs_0x2c_wire_framing_chaining_dddi_and_bench_fallback() -> None
     sess.nissan_clear_dynamic_lid()
     assert sent[-1] == (0x2C, b"\xe1\x04")
 
-    # 4. DDDI polling override uses CAN 0x2C mode 0x02 + 21 E0 (not ISO 14229 2C 01 F2 00).
+    # 3b. _invalidate_session_cache() restores Nissan default 0x81 and clears active LID.
+    sess._active_session = protocols.NISSAN_NCS_SESSION_EXTENDED
+    sess._nissan_active_lid = 0xE1
+    sess._invalidate_session_cache()
+    assert sess._active_session == protocols.NISSAN_NCS_SESSION_DEFAULT
+    assert sess._nissan_active_lid is None
+
+    # 4. DDDI polling auto-enters 0x10 0xC0 from 0x81 and uses CAN 0x2C mode 0x02 + 21 E0.
     sent.clear()
     specs = [
         ("ncs:rpm", UdsDidSpec("rpm", "RPM", "Engine", "RPM", 0, did=0x1201, length=2, scale=12.5)),
@@ -336,16 +369,60 @@ def test_nissan_ncs_0x2c_wire_framing_chaining_dddi_and_bench_fallback() -> None
     ]
     polled = sess._poll_via_dddi(specs, timeout_s=1.0)
     assert polled == {"ncs:rpm": 2500.0, "ncs:ect": 70.0}
-    assert sent[0][0] == 0x2C and sent[0][1][0] == 0xE0 and sent[0][1][1] == 0x02
-    assert sent[1] == (0x21, b"\xe0")
+    assert sent[0] == (0x10, b"\xc0")
+    assert sent[1][0] == 0x2C and sent[1][1][0] == 0xE0 and sent[1][1][1] == 0x02
+    assert sent[2] == (0x21, b"\xe0")
 
-    # 5. SID 0x23 chunks >63B reads and falls back to 0x10 0xFB on NRC 0x22.
+    # 4b. Inherited ISO 14229 DDDI methods route to Nissan 0x2C (never 2C 01 F2 00).
+    sent.clear()
+    assert sess.define_dddi_by_identifiers([(0x1201, 1, 2)], dddi=0xF200) == 0xE0
+    assert sent[0][0] == 0x2C and sent[0][1][0] == 0xE0 and sent[0][1][1] == 0x02
+    sess.clear_dddi(0xF200)
+    assert sent[-1] == (0x2C, b"\xe0\x04")
+
+    # 5. SID 0x23 chunks >63B reads in a SINGLE 0x10 0xFB window (no per-chunk thrashing)
+    #    and fails closed on out-of-range addresses or truncated responses.
     sent.clear()
     sess.nats_locked_0x23 = True
     mem = sess.read_memory_by_address(0xFFFF1000, 70, allow_engineering_fallback=True)
     assert len(mem) == 70
-    assert (0x10, b"\xfb") in sent
+    assert sent.count((0x10, b"\xfb")) == 1
+    assert sent.count((0x10, b"\xc0")) == 1
     assert sess._active_session == protocols.NISSAN_NCS_SESSION_EXTENDED
+    with pytest.raises(ProtocolError, match="out of range"):
+        sess.read_memory_by_address(0xFFFFFFFF, 4)
+    sess.short_chunk_0x23 = True
+    with pytest.raises(ProtocolError, match="expected 4"):
+        sess.read_memory_by_address(0xFFFF1000, 4, allow_engineering_fallback=True)
+    sess.short_chunk_0x23 = False
+
+    # 6. Watch provider rejects lid != 0xE0, latches 0x23_fb on 0x2C NRC 0x22,
+    #    and reads all signals in ONE 0xFB session switch without futile 0x21.
+    with pytest.raises(ValueError, match="0xE0"):
+        watch.NissanNcsDynamicWatchProvider(lid=0xE1)
+    bench_prov = watch.NissanNcsDynamicWatchProvider()
+    catalog = bench_prov.catalog_for()
+    assert catalog is not None
+    sig_a = catalog.get("calculated_load")
+    sig_b = catalog.get("etc_airflow_compensation_word_1218")
+    assert sig_a is not None and sig_b is not None
+    bench_plan = bench_prov.plan([sig_a, sig_b])
+    sent.clear()
+    sess.nats_locked_0x2c = True
+    st_fb = bench_prov.apply(sess, bench_plan)
+    assert st_fb.active is True and st_fb.confirmed is True
+    assert bench_prov.mode == "0x23_fb"
+    sent.clear()
+    sample = bench_prov.read_sample(sess)
+    assert "watch:calculated_load" in sample
+    assert all(sid != 0x21 for sid, _ in sent)
+    assert sent.count((0x10, b"\xfb")) == 1
+    assert sent.count((0x10, b"\xc0")) == 1
+    # Non-0x22 error in apply() resets prior active state cleanly.
+    sess.nats_locked_0x2c = False
+    with pytest.raises(ValueError, match="1 group"):
+        bench_prov.apply(sess, watch.DynamicWatchPlan(groups=(), divider=1, generation=1))
+    assert bench_prov.status().active is False and bench_prov.status().confirmed is False
 
 
 def test_plugin_zip_bundles_vq_telemetry_def_and_watch(tmp_path: Path) -> None:
@@ -557,7 +634,12 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds() ->
         binding=DynamicBinding(kind="ram", address=0xFFFE8000, width=2),
     )
     sh7059_plan = watch.DynamicWatchPlan(groups=((sh7059_sig,),), divider=1, generation=1)
-    assert watch.NissanNcsDynamicWatchProvider.expand_byte_addresses(sh7059_plan) == (
+    with pytest.raises(ValueError, match="RAM window"):
+        watch.NissanNcsDynamicWatchProvider.expand_byte_addresses(sh7059_plan)
+    assert watch.NissanNcsDynamicWatchProvider.expand_byte_addresses(
+        sh7059_plan,
+        address_range=protocols.NISSAN_SH7059_RAM_WINDOW,
+    ) == (
         0xFFFE8000,
         0xFFFE8001,
     )

@@ -294,6 +294,7 @@ class ParkedCatalogFingerprintTest(unittest.TestCase):
                     parked_csv + ("eeprom.bin,,," + "c" * 64 + ",external SPI EEPROM\n").encode()
                 )
                 (root / "rom-images/roms.csv").write_bytes(eeprom_csv)
+                self.assertEqual(fingerprint.compute(root).value, before.value)
                 self.assertNotIn("", repo.images(root))
                 self.assertNotIn("", repo.images(root, include_parked=True))
 
