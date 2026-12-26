@@ -1165,9 +1165,20 @@ class EsmCatalogTest(unittest.TestCase):
             extract_esm._extract_document(Path("ENGINE CONTROL SYSTEM.pdf"), pack, catalog)
         self.assertEqual(1, len(catalog["diagnostic_operations"]))
         self.assertEqual([], catalog["unparsed"])
-        # dtc_work_support rows do not skew expected_operations inventory validation.
+        # dtc_work_support rows do not skew expected_operations in either validator.
         catalog["diagnostic_operations"].append({"id": "extra-dws", "kind": "dtc_work_support"})
         extract_esm.validate_inventory(pack, catalog)
+        from kb import diagnostics_corpus
+
+        ds = diagnostics_corpus.Dataset(
+            directory=DIAGNOSTICS,
+            pack={"id": "fixture-v1", "expected_documents": 1, "expected_operations": 1},
+            collections={
+                "documents": list(catalog["documents"]),
+                "diagnostic_operations": list(catalog["diagnostic_operations"]),
+            },
+        )
+        diagnostics_corpus.validate_expected(ds)
 
 
 if __name__ == "__main__":

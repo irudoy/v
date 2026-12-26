@@ -22,7 +22,7 @@ from .protocols_ncs_dids import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Generator
+    from collections.abc import Callable, Collection, Generator
 
 
 class _Crc16Module(Protocol):
@@ -148,15 +148,22 @@ class NissanKeepaliveLoop:
 
     def _run(self) -> None:
         while not self._stop.wait(self._interval_s):
+            if not getattr(self._session, "is_open", True):
+                break
             try:
                 self._session.tester_present(suppress_response=False, timeout_s=self._timeout_s)
                 self.sent_count += 1
             except Exception as exc:  # noqa: BLE001
+                if not getattr(self._session, "is_open", True):
+                    break
                 self.last_error = str(exc)
 
     def start(self) -> None:
         if self._thread is not None and self._thread.is_alive():
             return
+        reg = getattr(self._session, "_register_keepalive", None)
+        if callable(reg):
+            reg(self)
         self._stop.clear()
         self._thread = threading.Thread(target=self._run, name="nissan-ncs-keepalive", daemon=True)
         self._thread.start()
@@ -164,8 +171,12 @@ class NissanKeepaliveLoop:
     def stop(self) -> None:
         self._stop.set()
         if self._thread is not None:
-            self._thread.join(timeout=max(0.5, self._interval_s + 0.5))
+            if self._thread is not threading.current_thread():
+                self._thread.join(timeout=max(0.5, self._interval_s + 0.5))
             self._thread = None
+        unreg = getattr(self._session, "_unregister_keepalive", None)
+        if callable(unreg):
+            unreg(self)
 
     def __enter__(self) -> Self:
         self.start()
@@ -200,8 +211,12 @@ class _NissanNcsServicesMixin:
         _active_session: int
         _active_io_lids: set[int]
         _active_rids: set[int]
+        _keepalives: list[NissanKeepaliveLoop]
+        _keepalives_lock: threading.Lock
+        _sleep: Callable[[float], None]
 
         def _is_listen_only(self) -> bool: ...
+        def _invalidate_session_cache(self) -> None: ...
         def _enter_after_sales_session_best_effort(self, *, timeout_s: float = ...) -> None: ...
         def uds_request(self, sid: int, data: bytes = ..., *, timeout_s: float = ...) -> bytes: ...
         def read_data_by_local_identifier(
@@ -228,6 +243,7 @@ class _NissanNcsServicesMixin:
         """Execute CAN SID ``0x30`` IO Control with Group-0/Group-1 conflict guard."""
         with self._lock:
             self._require_writable("Active Test (0x30)")
+            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             lid_b, opt_b = int(lid) & 0xFF, int(control_option) & 0xFF
             conflicts = (
                 check_io_control_conflict(self._active_io_lids, lid_b)
@@ -264,6 +280,7 @@ class _NissanNcsServicesMixin:
         """Execute CAN SID ``0x3B`` Work Support (bitmap banks 0..3, u8 LIDs, Bank 3 LID 0x63)."""
         with self._lock:
             self._require_writable("Work Support (0x3B)")
+            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             lid_byte = int(lid) & 0xFF
             if lid_byte in (0x00, 0x20, 0x40, 0x60):
                 body = self.uds_request(0x3B, bytes((lid_byte,)), timeout_s=timeout_s)
@@ -321,6 +338,7 @@ class _NissanNcsServicesMixin:
         """Poll running CAN SID ``0x31`` routine status via ``31 <RID> 01`` (no CAN 0x33)."""
         with self._lock:
             self._require_writable("Routine Control poll (0x31)")
+            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             rid_b = int(rid) & 0xFF
             if rid_b == 0x00:
                 raise ProtocolError("cannot poll routine status on bitmap RID 0x00")
@@ -338,6 +356,7 @@ class _NissanNcsServicesMixin:
         """Stop CAN SID ``0x32`` routine via ``32 <RID> 00``."""
         with self._lock:
             self._require_writable("Stop Routine (0x32)")
+            self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             rid_b = int(rid) & 0xFF
             if rid_b == 0x00:
                 raise ProtocolError("cannot stop bitmap RID 0x00")
@@ -395,6 +414,8 @@ class _NissanNcsServicesMixin:
             try:
                 body = self.uds_request(sid, bytes((base,)), timeout_s=timeout_s)
             except NegativeResponseError as exc:
+                if exc.nrc == 0x80:
+                    raise
                 if exc.nrc == 0x22 and idx == 0:
                     nats_locked = True
                 break
@@ -419,7 +440,11 @@ class _NissanNcsServicesMixin:
             base_did = (family_hi << 8) | (bank * 0x20)
             try:
                 body = self.read_data_by_identifier([base_did], timeout_s=timeout_s)
-            except (NegativeResponseError, ProtocolError):
+            except NegativeResponseError as exc:
+                if exc.nrc == 0x80:
+                    raise
+                break
+            except ProtocolError:
                 break
             if len(body) < 6 or ((body[0] << 8) | body[1]) != base_did:
                 break
@@ -488,13 +513,36 @@ class _NissanNcsServicesMixin:
                 nats_locked=nats30 or nats3b,
             )
 
+    def _stop_routine_with_retry(
+        self,
+        rid: int,
+        *,
+        timeout_s: float,
+        stop_retries: int,
+        stop_retry_delay_s: float,
+    ) -> None:
+        for attempt in range(max(1, int(stop_retries))):
+            try:
+                self.nissan_stop_routine(rid, option=0x00, timeout_s=timeout_s)
+            except NegativeResponseError as exc:
+                if exc.nrc != 0x23 or attempt + 1 >= max(1, int(stop_retries)):
+                    return
+                if stop_retry_delay_s > 0.0:
+                    self._sleep(stop_retry_delay_s)
+            except Exception:  # noqa: BLE001
+                return
+            else:
+                return
+
     def release_active_procedures(
         self,
         *,
         return_default_session: bool = False,
         timeout_s: float = 0.5,
+        stop_retries: int = 5,
+        stop_retry_delay_s: float = 0.02,
     ) -> None:
-        """Best-effort release of all tracked ``0x30`` IOLIDs and ``0x31`` routines."""
+        """Best-effort release of tracked ``0x30`` IOLIDs and ``0x31`` routines."""
         with self._lock:
             for lid in sorted(self._active_io_lids):
                 with contextlib.suppress(Exception):
@@ -506,14 +554,34 @@ class _NissanNcsServicesMixin:
                         timeout_s=timeout_s,
                     )
             for rid in sorted(self._active_rids):
-                with contextlib.suppress(Exception):
-                    self.nissan_stop_routine(rid, option=0x00, timeout_s=timeout_s)
-            self._active_io_lids.clear()
-            self._active_rids.clear()
+                self._stop_routine_with_retry(
+                    rid,
+                    timeout_s=timeout_s,
+                    stop_retries=stop_retries,
+                    stop_retry_delay_s=stop_retry_delay_s,
+                )
             if return_default_session:
                 with contextlib.suppress(Exception):
                     self.uds_request(0x10, b"\x81", timeout_s=timeout_s)
-                    self._active_session = 0x81
+                    self._invalidate_session_cache()
+
+    def _register_keepalive(self, loop: NissanKeepaliveLoop) -> None:
+        with self._keepalives_lock:
+            if loop not in self._keepalives:
+                self._keepalives.append(loop)
+
+    def _unregister_keepalive(self, loop: NissanKeepaliveLoop) -> None:
+        with self._keepalives_lock:
+            if loop in self._keepalives:
+                self._keepalives.remove(loop)
+
+    def _stop_attached_keepalives(self) -> None:
+        with self._keepalives_lock:
+            loops = list(self._keepalives)
+            self._keepalives.clear()
+        for loop in loops:
+            with contextlib.suppress(Exception):
+                loop.stop()
 
     def nissan_keepalive(
         self, *, interval_s: float = 1.5, timeout_s: float = 0.5

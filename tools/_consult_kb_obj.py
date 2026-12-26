@@ -381,6 +381,23 @@ def _parse_single_complex_op(data: bytes, start: int, end: int) -> C3pComplexOp 
     )
 
 
+_COMPLEX_MARKER = b"\x07\x00\x00\x00Complex"
+
+
+def _match_complex_op_header(data: bytes, hit: int) -> int | None:
+    """Validate a candidate ``0x67`` Complex op header and return the offset after ``Complex``."""
+    sup_res = _read_c3p_str(data, hit + 8, max_len=1024)
+    if sup_res is None:
+        return None
+    op_res = _read_c3p_str(data, sup_res[1], max_len=64)
+    if op_res is None or not op_res[0] or not re.fullmatch(r"[A-Za-z0-9_.-]{2,48}", op_res[0]):
+        return None
+    cpx_abs = data.find(_COMPLEX_MARKER, op_res[1], min(len(data), hit + 1024))
+    if cpx_abs == -1:
+        return None
+    return cpx_abs + len(_COMPLEX_MARKER)
+
+
 def parse_ext_obj_complex_ops(data: bytes) -> list[C3pComplexOp]:
     """Parse all ``0x67`` Complex AT/WS/DTC_WS operation records from an ``ExternalFiles/*.Obj``."""
     starts: list[int] = []
@@ -389,10 +406,12 @@ def parse_ext_obj_complex_ops(data: bytes) -> list[C3pComplexOp]:
         hit = data.find(b"\x67\x00\x00\x00", pos)
         if hit == -1:
             break
-        # Quick pre-filter: a real Complex operation has "Complex" within 1024 bytes.
-        if b"\x07\x00\x00\x00Complex" in data[hit : hit + 1024]:
+        after_cpx = _match_complex_op_header(data, hit)
+        if after_cpx is not None:
             starts.append(hit)
-        pos = hit + 4
+            pos = after_cpx
+        else:
+            pos = hit + 4
 
     ops: list[C3pComplexOp] = []
     seen: set[tuple[str, int | None, str]] = set()

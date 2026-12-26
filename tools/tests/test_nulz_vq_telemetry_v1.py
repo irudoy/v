@@ -347,7 +347,7 @@ def test_nissan_ncs_0x2c_wire_framing_chaining_dddi_and_bench_fallback() -> None
     sess = _MockNcsSession()
     active = sess.nissan_define_dynamic_lid(disjoint)
     assert active == 0xE1
-    assert [s for s, _ in sent] == [0x2C, 0x2C]
+    assert [s for s, _ in sent] == [0x10, 0x2C, 0x2C]
     raw = sess.nissan_read_dynamic_lid()
     assert sent[-1] == (0x21, b"\xe1")
     assert len(raw) == 3

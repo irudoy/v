@@ -21,6 +21,9 @@ from .watch_catalog import (
     SH7058_RAM_WINDOW as _SH7058_RAM_WINDOW,
 )
 from .watch_catalog import (
+    SH7059_RAM_WINDOW as _SH7059_RAM_WINDOW,
+)
+from .watch_catalog import (
     build_ncs_layout_watch_catalog,
     load_vq_watch_catalog,
     resolve_ncs_watch_layout,
@@ -384,6 +387,7 @@ class NissanNcsDynamicWatchProvider:
         *,
         data_pack: VqDataPack | None = None,
         lid: int = 0xE0,
+        ram_window: tuple[int, int] | None = None,
     ) -> None:
         lid_i = int(lid)
         if lid_i != 0xE0:
@@ -396,7 +400,11 @@ class NissanNcsDynamicWatchProvider:
         self._mode: str = "0x2c"
         self._catalog_cache: DynamicSignalCatalog | None = None
         self._layout_catalogs: dict[str, DynamicSignalCatalog] = {}
-        self._ram_window: tuple[int, int] | None = None
+        self._explicit_ram_window: tuple[int, int] | None = (
+            (int(ram_window[0]), int(ram_window[1])) if ram_window is not None else None
+        )
+        self._ram_window: tuple[int, int] | None = self._explicit_ram_window
+        self._plan_windows: dict[DynamicWatchPlan, tuple[int, int]] = {}
         self._active_plan: DynamicWatchPlan | None = None
         self._confirmed: bool = False
         self._last_error: str = ""
@@ -405,20 +413,16 @@ class NissanNcsDynamicWatchProvider:
         self._data_pack = data_pack
         self._catalog_cache = None
         self._layout_catalogs.clear()
-        self._ram_window = None
+        self._plan_windows.clear()
+        self._ram_window = self._explicit_ram_window
 
     def _load_7mfk_catalog(self) -> DynamicSignalCatalog | None:
         if self._catalog_cache is None:
             raw = self._data_pack.load_watch_catalog()
             if raw is not None:
-                self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
                 self._catalog_cache = load_vq_watch_catalog(raw)
             else:
-                self._ram_window = _SH7058_RAM_WINDOW
                 self._catalog_cache = build_ncs_layout_watch_catalog("7mfk")
-        else:
-            raw = self._data_pack.load_watch_catalog()
-            self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
         return self._catalog_cache
 
     def _current_ram_window(self) -> tuple[int, int]:
@@ -427,7 +431,28 @@ class NissanNcsDynamicWatchProvider:
             self._ram_window = _parse_ram_window(raw, default=_SH7058_RAM_WINDOW)
         return self._ram_window
 
-    def capabilities(self) -> DynamicWatchCapabilities:
+    def ram_window_for(self, ecu_identity: Mapping[str, Any] | None = None) -> tuple[int, int]:
+        """Return the on-chip RAM window for ``ecu_identity`` without mutating provider state."""
+        prof = resolve_ncs_watch_layout(ecu_identity)
+        if prof is not None:
+            return prof.ram_window
+        return self._current_ram_window()
+
+    def capabilities(
+        self,
+        ecu_identity: Mapping[str, Any] | None = None,
+        *,
+        ram_window: tuple[int, int] | None = None,
+    ) -> DynamicWatchCapabilities:
+        eff_window = (
+            (int(ram_window[0]), int(ram_window[1]))
+            if ram_window is not None
+            else (
+                self.ram_window_for(ecu_identity)
+                if ecu_identity is not None
+                else self._current_ram_window()
+            )
+        )
         return DynamicWatchCapabilities(
             supported_binding_kinds=frozenset({"ram"}),
             max_groups=1,
@@ -438,7 +463,7 @@ class NissanNcsDynamicWatchProvider:
             supports_live_reconfigure=True,
             requires_active_tx=True,
             address_alignment_required=False,
-            address_range=self._current_ram_window(),
+            address_range=eff_window,
         )
 
     def catalog_for(
@@ -466,16 +491,50 @@ class NissanNcsDynamicWatchProvider:
             if cat is None:
                 return None
             self._layout_catalogs[prof.layout] = cat
-        self._ram_window = prof.ram_window
         return cat
 
-    def plan(self, signals: Sequence[DynamicSignalDef], *, divider: int = 1) -> DynamicWatchPlan:
-        return pack_dynamic_groups(
+    def _infer_plan_window(
+        self,
+        signals: Sequence[DynamicSignalDef],
+        *,
+        ecu_identity: Mapping[str, Any] | None,
+        ram_window: tuple[int, int] | None,
+    ) -> tuple[int, int]:
+        if ram_window is not None:
+            return (int(ram_window[0]), int(ram_window[1]))
+        if ecu_identity is not None:
+            return self.ram_window_for(ecu_identity)
+        if self._explicit_ram_window is not None:
+            return self._explicit_ram_window
+        if any(
+            sig.origin == "ecu_ram_sid22"
+            and _SH7059_RAM_WINDOW[0] <= sig.binding.address < _SH7058_RAM_WINDOW[0]
+            for sig in signals
+        ):
+            return _SH7059_RAM_WINDOW
+        return self._current_ram_window()
+
+    def plan(
+        self,
+        signals: Sequence[DynamicSignalDef],
+        *,
+        divider: int = 1,
+        ecu_identity: Mapping[str, Any] | None = None,
+        ram_window: tuple[int, int] | None = None,
+    ) -> DynamicWatchPlan:
+        eff_window = self._infer_plan_window(
+            signals, ecu_identity=ecu_identity, ram_window=ram_window
+        )
+        built = pack_dynamic_groups(
             signals,
-            self.capabilities(),
+            self.capabilities(ram_window=eff_window),
             divider=divider,
             generation=1,
         )
+        if len(self._plan_windows) >= 64:
+            self._plan_windows.pop(next(iter(self._plan_windows)))
+        self._plan_windows[built] = eff_window
+        return built
 
     @staticmethod
     def expand_byte_addresses(
@@ -529,11 +588,34 @@ class NissanNcsDynamicWatchProvider:
         self._confirmed = False
         self._last_error = error
 
+    def _resolve_apply_window(
+        self,
+        connection: object,
+        plan: DynamicWatchPlan,
+        explicit: tuple[int, int] | None,
+    ) -> tuple[int, int]:
+        if explicit is not None:
+            return (int(explicit[0]), int(explicit[1]))
+        conn_win = getattr(connection, "ram_window", None)
+        if (
+            isinstance(conn_win, (tuple, list))
+            and len(conn_win) == 2
+            and isinstance(conn_win[0], int)
+            and isinstance(conn_win[1], int)
+            and _SH7059_RAM_WINDOW[0] <= conn_win[0] <= conn_win[1] <= _SH7059_RAM_WINDOW[1]
+        ):
+            return (conn_win[0], conn_win[1])
+        plan_win = self._plan_windows.get(plan)
+        if plan_win is not None:
+            return plan_win
+        return self._current_ram_window()
+
     def apply(
         self,
         connection: object,
         plan: DynamicWatchPlan,
         *,
+        ram_window: tuple[int, int] | None = None,
         allow_bench_fallback: bool = True,
     ) -> DynamicWatchStatus:
         define_fn = getattr(connection, "nissan_define_dynamic_lid", None)
@@ -542,7 +624,7 @@ class NissanNcsDynamicWatchProvider:
                 "NissanNcsDynamicWatchProvider.apply expects a NissanNcsSession"
             )
             raise TypeError(self._last_error)
-        ram_win = self._current_ram_window()
+        ram_win = self._resolve_apply_window(connection, plan, ram_window)
         try:
             byte_addrs = self.expand_byte_addresses(plan, address_range=ram_win)
         except Exception as exc:

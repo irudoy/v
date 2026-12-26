@@ -145,7 +145,7 @@ def test_nine_layout_watch_catalog_and_ram_windows() -> None:
         assert cat is not None
         assert len(cat.signals) >= 58
         lo, hi = prof.ram_window
-        assert ncs_prov.capabilities().address_range == (lo, hi)
+        assert ncs_prov.capabilities({"layout": layout}).address_range == (lo, hi)
         for sig in cat.signals:
             assert lo <= sig.binding.address <= hi
             assert sig.binding.address + sig.binding.width - 1 <= hi
@@ -154,9 +154,12 @@ def test_nine_layout_watch_catalog_and_ram_windows() -> None:
         else:
             assert vq_prov.catalog_for({"layout": layout}) is None
 
-    # ROM ID resolution and mismatch rejection.
+    # catalog_for() is read-only and does not clobber default SH7058 capabilities or SH7059 plans.
     assert ncs_prov.catalog_for({"cal_id": "23710-1EK7A"}) is not None
-    assert ncs_prov.capabilities().address_range == watch_catalog.SH7059_RAM_WINDOW
+    assert ncs_prov.capabilities({"cal_id": "23710-1EK7A"}).address_range == (
+        watch_catalog.SH7059_RAM_WINDOW
+    )
+    assert ncs_prov.capabilities().address_range == watch_catalog.SH7058_RAM_WINDOW
     assert ncs_prov.catalog_for({"rom_id": "JU66B"}) is not None
     assert ncs_prov.catalog_for({"layout": "1ek7a", "rom_id": "JK08A"}) is None
     assert ncs_prov.catalog_for({"layout": "unknown_layout"}) is None
@@ -341,6 +344,81 @@ def test_end_to_end_0x2c_sh7059_watch_and_nats_bench_0x23_fallback() -> None:
     assert sample_fb["watch:rpm"] == pytest.approx(2400.0)
     assert sample_fb["watch:coolant"] == pytest.approx(88.0)
     assert sim.session == 0xC0  # session restored after 0xFB read
+
+
+def test_session_transitions_ram_window_retry_keepalive_and_cache_invalidation() -> None:
+    sim = HitachiEcuSimulator(
+        build_synthetic_rom(rom_size=0x180000),
+        part_number=b"11EK7A00000",
+        gen2=True,
+        four_bank_3b=True,
+    )
+    conn = _SimTransportConnection(sim)
+
+    # 1. create_session forwards and validates ram_window.
+    with pytest.raises(ProtocolError, match="ram_window"):
+        protocols.NissanNcsProtocol().create_session(conn, ram_window=(0x00008000, 0xFFFFBFFF))
+    sess = protocols.NissanNcsProtocol().create_session(
+        conn, use_hardware_isotp=False, ram_window=protocols.NISSAN_SH7059_RAM_WINDOW
+    )
+    assert sess.ram_window == protocols.NISSAN_SH7059_RAM_WINDOW
+    sess.open()
+
+    # 2. Starting from 0x81, 0xDA, or 0xFB auto-enters 0xC0 for 0x30/0x3B/0x2C/discovery.
+    sess.nissan_io_control(0x4E, protocols.NISSAN_IO_CONTROL_SHORT_TERM, bytes((25,)))
+    assert sim.session == 0xC0 and 0x4E in sim.diag_active_io
+    sess.nissan_io_control(0x4E, protocols.NISSAN_IO_CONTROL_RETURN_TO_ECU)
+
+    sess.start_diagnostic_session(0xDA)
+    caps_from_da = sess.nissan_discover_capabilities()
+    assert 0x01 in caps_from_da.work_support_lids and sim.session == 0xC0
+
+    sess.start_diagnostic_session(0xFB)
+    sess.nissan_work_support(0x01, 0xFF, protocols.NISSAN_WORK_SUPPORT_APPLY)
+    assert sim.session == 0xC0
+
+    # 3. Temporary 0xC0 -> 0xFB -> 0xC0 in read_memory_spans preserves active 0x30 tracking.
+    sess.nissan_io_control(0x4E, protocols.NISSAN_IO_CONTROL_SHORT_TERM, bytes((50,)))
+    sim.diag_app_ram[0xFFFE809D] = 140
+    chunks = sess.read_memory_spans([(0xFFFE809D, 1)], allow_engineering_fallback=True)
+    assert chunks == [bytes((140,))]
+    assert 0x4E in sess._active_io_lids and sim.session == 0xC0
+
+    # 4. Guard retries NRC 0x23 on 0x32 stop and invalidates session/DDDI cache on 10 81.
+    sess.nissan_start_routine(0x04)
+    sim.diag_routine_stop_busy_left = 2
+    sess.nissan_define_dynamic_lid([0xFFFE809D])
+    assert sess._nissan_active_lid == 0xE0
+    sess.release_active_procedures(return_default_session=True, stop_retry_delay_s=0.0)
+    assert sim.diag_active_io == {}
+    assert sim.diag_active_routine is None
+    assert sess._active_rids == set()
+    assert sess._nissan_active_lid is None
+    assert sess._dddi_configured_sig == ()
+    assert sim.session == 0x81
+
+    # 5. SH7059 watch plan survives subsequent 7mfk catalog_for() and fresh provider apply().
+    prov = watch.NissanNcsDynamicWatchProvider()
+    cat_1ek = prov.catalog_for({"layout": "1ek7a"})
+    assert cat_1ek is not None
+    rpm_sig = cat_1ek.get("rpm")
+    assert rpm_sig is not None
+    plan_1ek = prov.plan([rpm_sig])
+    assert prov.catalog_for({"layout": "7mfk"}) is not None
+    st1 = prov.apply(sess, plan_1ek)
+    assert st1.active is True and sim.session == 0xC0
+    fresh = watch.NissanNcsDynamicWatchProvider()
+    st2 = fresh.apply(sess, plan_1ek)
+    assert st2.active is True
+
+    # 6. Attached keepalive loop stops cleanly without deadlock on sess.close().
+    ka = sess.nissan_keepalive(interval_s=0.02)
+    ka.start()
+    time.sleep(0.05)
+    sess.close()
+    assert ka._thread is None
+    assert ka.last_error == ""
+    assert sim.session == 0x81
 
 
 def test_plugin_zip_v170_bundles_new_modules_self_contained(tmp_path: Path) -> None:
