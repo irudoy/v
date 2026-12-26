@@ -30,6 +30,8 @@ IDENTITY_REGISTRY = "defs/rom-identities.toml"
 HOMOLOGY_REGISTRY = "rom-images/homology.toml"
 CHECKSUM_REGISTRY = "patches/checksum-layouts.toml"
 SUPERSESSION_REGISTRY = "defs/rom-supersessions.toml"
+DTC_POLICY_REGISTRY = "defs/diagnostics/dtc-group-enable-policy.toml"
+DTC_CATALOG_REGISTRY = "defs/diagnostics/vq-dtc-catalog.json"
 ATLAS_MANIFESTS = "tools/romviz/roms/"
 KB_BENCH = "tools/kb/bench.toml"
 EXPORT_OWNER = "tools/rom_sources.py"
@@ -260,23 +262,34 @@ def _check_supersessions(
             )
 
 
-def _check_dtc_projections(labels: frozenset[str], canonical_inheritors: frozenset[str]) -> None:
+def _check_dtc_projections(
+    labels: frozenset[str],
+    canonical_inheritors: frozenset[str],
+) -> None:
+    del labels, canonical_inheritors
     registries = frozenset(
         Path(path).name.removesuffix(".dtc.csv") for path in _tracked_under("defs", ".dtc.csv")
     )
-    projected = {dtc_projection.SOURCE_ROM, *dtc_projection.projected_roms()}
-    expected_dtc = labels - canonical_inheritors
-    if projected != expected_dtc:
+    expected_ledgers = frozenset({dtc_projection.SOURCE_ROM})
+    if registries != expected_ledgers:
         raise SourceError(
-            f"tools/mapkit/dtc_projection.py projects {sorted(projected)}, "
-            f"{IMAGE_REGISTRY} minus {HOMOLOGY_REGISTRY} canonical inheritors requires "
-            f"{sorted(expected_dtc)}"
+            f"defs holds DTC CSV registries for {sorted(registries)}, "
+            f"expected only canonical KB ledger {sorted(expected_ledgers)} "
+            f"(per-ROM DTC switches are generated from {DTC_POLICY_REGISTRY})"
         )
-    if registries != projected:
+    policy_layouts = frozenset(_toml(DTC_POLICY_REGISTRY).get("layout", ()))
+    homology_layouts = frozenset(
+        layout_id
+        for family in _toml(HOMOLOGY_REGISTRY)["family"].values()
+        for layout_id in (family.get("layouts") or {})
+    )
+    if policy_layouts != homology_layouts:
         raise SourceError(
-            f"defs holds DTC registries for {sorted(registries)}, "
-            f"tools/mapkit/dtc_projection.py projects {sorted(projected)}"
+            f"{DTC_POLICY_REGISTRY} declares layouts {sorted(policy_layouts)}, "
+            f"{HOMOLOGY_REGISTRY} requires {sorted(homology_layouts)}"
         )
+    if not (ROOT / DTC_CATALOG_REGISTRY).is_file():
+        raise SourceError(f"missing {DTC_CATALOG_REGISTRY}")
 
 
 def check_rom_registries() -> int:

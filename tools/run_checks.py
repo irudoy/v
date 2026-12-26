@@ -128,7 +128,7 @@ def build_lanes(
         ("rom-supersessions", [*py, "-m", "tools.rom_supersessions", "--check"]),
         ("rom-address-profiles", [*py, "-m", "patches.rom_address_profiles", "--check"]),
         ("runtime-targets", [*py, "-m", "patches.runtime_targets", "--check"]),
-        ("dtc-projection", [*py, "-m", "tools.mapkit.dtc_projection", "--check"]),
+        ("dtc-group-enable", [*py, "-m", "tools.mapkit.dtc_group_enable", "--check"]),
         ("definition-projections", [*py, "-m", "tools.mapkit.definition_projections", "--check"]),
         ("presentation-audit", [*py, "-m", "tools.mapkit.presentation_audit", "--check"]),
         ("census-homology-1me3b", [*py, "-m", "tools.census_homology", "--check"]),

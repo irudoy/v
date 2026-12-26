@@ -128,6 +128,7 @@ INDEXES = (
     ("DtcDefinition", "id"),
     ("DtcDefinition", "dataset_id"),
     ("DiagnosticSection", "id"),
+    ("Rom", "id"),
     ("RomDtcDescriptor", "id"),
     ("RomDtcDescriptor", "dataset_id"),
     ("DiagnosticParameter", "id"),

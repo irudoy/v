@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import struct
+import tomllib
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -491,8 +493,99 @@ def _kb_diagnostic_objects(
     )
 
 
-def _dtc_objects(manifest: Mapping[str, Any], rom_size: int) -> list[dict[str, Any]]:
+def _decode_sae_dtc(record: bytes | bytearray) -> str:
+    high, low = record[6], record[7]
+    return "PCBU"[high >> 6] + f"{(high >> 4) & 3}{high & 0xF:X}{low >> 4:X}{low & 0xF:X}"
+
+
+def _dtc_objects_from_policy(
+    path: Path,
+    manifest: Mapping[str, Any],
+    rom_size: int,
+    image: bytes | bytearray,
+) -> list[dict[str, Any]]:
+    doc = tomllib.loads(path.read_text(encoding="utf-8"))
+    layout = str((manifest.get("architecture") or {}).get("layout") or "").strip()
+    lp = (doc.get("layout") or {}).get(layout)
+    if not isinstance(lp, dict):
+        raise ModelError(f"{path}: missing [layout.{layout}] for {manifest.get('rom')}")
+    desc_start = int(lp["descriptor_start"])
+    count = int(lp["descriptor_count"])
+    ptr_start = int(lp["pointer_start"])
+    ge_start = int(lp["group_enable_start"])
+    ge_len = int(lp["group_enable_length"])
+    source = f"{_display_path(path)}:[layout.{layout}]"
+    objects: list[dict[str, Any]] = []
+    if ge_start + ge_len > rom_size:
+        raise ModelError(f"{path}: group_enable range exceeds ROM")
+    objects.append(
+        _object(
+            _ObjectSpec(
+                object_id=f"dtc-group-enable:{ge_start:08x}",
+                layer="diagnostics",
+                kind="dtc-group-enable",
+                start=ge_start,
+                end=ge_start + ge_len,
+                label="DTC group_enable bitmap",
+                source=source,
+                description="OEM DTC monitor/reporting enable bitmap (group_enable).",
+                confidence="code",
+                role="dtc-group-enable",
+                tags=("dtc", "dtc-group-enable"),
+                meta=_meta(length=f"{ge_len} B"),
+            )
+        )
+    )
+    for index in range(count):
+        rec_addr = desc_start + index * 12
+        ptr_addr = ptr_start + index * 4
+        if rec_addr + 12 > rom_size or ptr_addr + 4 > rom_size:
+            raise ModelError(f"{path}: descriptor {index} exceeds ROM")
+        record = image[rec_addr : rec_addr + 12]
+        code = _decode_sae_dtc(record)
+        attr_addr = int(struct.unpack(">I", image[ptr_addr : ptr_addr + 4])[0])
+        if attr_addr + 2 > rom_size:
+            raise ModelError(f"{path}: attribute {index} ({attr_addr:#x}) exceeds ROM")
+        stock_attr = image[attr_addr : attr_addr + 2].hex().upper()
+        group = f"0x{record[0]:02x}.{record[1]}"
+        for kind, address, size, label in (
+            ("dtc-record", rec_addr, 12, f"{code} descriptor"),
+            ("dtc-attribute", attr_addr, 2, f"{code} attribute"),
+        ):
+            objects.append(
+                _object(
+                    _ObjectSpec(
+                        object_id=f"{kind}:{index}:{address:08x}",
+                        layer="diagnostics",
+                        kind=kind,
+                        start=address,
+                        end=address + size,
+                        label=label,
+                        source=source,
+                        description=f"{code} ({group})",
+                        confidence="code",
+                        role=group,
+                        tags=("dtc", kind, group, code),
+                        meta=_meta(
+                            index=str(index),
+                            stock_attribute=stock_attr if kind == "dtc-attribute" else "",
+                        ),
+                    )
+                )
+            )
+    return objects
+
+
+def _dtc_objects(
+    manifest: Mapping[str, Any],
+    rom_size: int,
+    image: bytes | bytearray | None = None,
+) -> list[dict[str, Any]]:
     path = _repo_path(manifest["dtc"])
+    if path.suffix == ".toml":
+        if image is None:
+            raise ModelError(f"{path}: ROM image bytes are required for policy-backed DTC objects")
+        return _dtc_objects_from_policy(path, manifest, rom_size, image)
     objects: list[dict[str, Any]] = []
     for row in _read_csv(path):
         record = _parse_address(row["record_addr"], f"{path}:{row['_line']}")

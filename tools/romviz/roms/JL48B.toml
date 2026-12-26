@@ -4,7 +4,7 @@ label = "23710-JL48B"
 annotation_source = "jl26b L0 kb bindings (exact-code sibling of JL26B), JK08A reviewed relocation projection, VQ37 native tables, and projected DTC registry"
 image_registry = "rom-images/roms.csv"
 identity_registry = "defs/rom-identities.toml"
-dtc = "defs/registries/JL48B.dtc.csv"
+dtc = "defs/diagnostics/dtc-group-enable-policy.toml"
 definition_pack = "defs/rom-defs"
 checksum_registry = "patches/checksum-layouts.toml"
 

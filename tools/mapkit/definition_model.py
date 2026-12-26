@@ -23,6 +23,7 @@ from tools.mapkit import definition_model_rules as _rules
 from tools.mapkit import (
     definition_projections,
     definition_targets,
+    dtc_group_enable,
     editor_ranges,
     launch_control,
     map_switching,
@@ -309,6 +310,7 @@ class TargetDefinitionModel:
     views_by_source: dict[str, list[dict[str, Any]]]
     native_switches: list[dict[str, Any]]
     native_bitwise_switches: list[dict[str, Any]]
+    dtc_bitwise_switches: list[dict[str, Any]]
     records: list[dict[str, Any]]
     switches: list[dict[str, Any]]
     address_projection: definition_projections.AppliedAddressProjection | None
@@ -479,12 +481,14 @@ def _load_switches_and_dtcs(
     native_switches = stock_state_first(raw_switches, target.image)
     native_bitwise_switches = bitwise_switches(ovr)
     dtc_rom = target.rom if target.definition_projection is not None else target.source
-    dtc_manifest = DEFS / "registries" / f"{dtc_rom}.dtc.csv"
-    records = dtc_records(target.rom, image=target.image, manifest_path=dtc_manifest)
+    try:
+        dtc_bw = dtc_group_enable.build_dtc_bitwise_switches(target.rom, target.image)
+    except dtc_group_enable.DtcGroupEnableError as error:
+        sys.exit(str(error))
     switches = list(native_switches)
     for index, entry in enumerate(switches, 1):
         validate_switch(entry, index)
-    return dtc_rom, native_switches, native_bitwise_switches, records, switches
+    return dtc_rom, native_switches, native_bitwise_switches, dtc_bw, switches
 
 
 def build_target_model(
@@ -544,7 +548,7 @@ def build_target_model(
     axes = editor_axes(rom, target.image, emit, axes, ovr)
 
     view_entries, views_by_source = masked_views(ovr, {m["addr"]: m for m in emit})
-    dtc_rom, native_switches, native_bitwise_switches, records, switches = _load_switches_and_dtcs(
+    dtc_rom, native_switches, native_bitwise_switches, dtc_bw, switches = _load_switches_and_dtcs(
         target, ovr, ovr_path.name
     )
 
@@ -569,7 +573,8 @@ def build_target_model(
         views_by_source=views_by_source,
         native_switches=native_switches,
         native_bitwise_switches=native_bitwise_switches,
-        records=records,
+        dtc_bitwise_switches=dtc_bw,
+        records=[],
         switches=switches,
         address_projection=address_projection,
         definition_projection=definition_projection,

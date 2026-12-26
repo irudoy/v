@@ -4,7 +4,7 @@ label = "23710-1CJ1A"
 annotation_source = "1ca4a L0 kb bindings, JK08A reviewed relocation projection, and projected DTC registry"
 image_registry = "rom-images/roms.csv"
 identity_registry = "defs/rom-identities.toml"
-dtc = "defs/registries/1CJ1A.dtc.csv"
+dtc = "defs/diagnostics/dtc-group-enable-policy.toml"
 definition_pack = "defs/rom-defs"
 checksum_registry = "patches/checksum-layouts.toml"
 

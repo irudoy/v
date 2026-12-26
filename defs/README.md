@@ -15,8 +15,9 @@ Editor outputs and top-level configuration files live directly in `defs/`.
 | `*.interp.csv` | Per-layout interpolation entries and recovered geometry | no, `kb` projection |
 | `1ND0A-1ME3B.census-correspondence.csv`, `1ME3B-1EK7A.census-correspondence.csv` | Table-level accessor census homology | no, regenerate |
 | `JK08A.tuning-signals.toml` | Tuning-observation coverage and gaps | no, `kb` projection |
-| `JK08A.dtc.csv` | Canonical `7mfk` DTC descriptor and attribute edit ranges | no, `kb` projection |
-| `<ROM>.dtc.csv` (relocated targets) | Relocated DTC edit ranges read from each target image | no, regenerate |
+| `JK08A.dtc.csv` | Canonical `7mfk` KB DTC descriptor ledger | no, `kb` projection |
+| `../diagnostics/dtc-group-enable-policy.toml` | Silicon-verified 34-layout OEM `group_enable` `BitwiseSwitch` policy | yes |
+| `../diagnostics/vq-dtc-catalog.json` | Single-source 306/306 ECM + adjacent-module DTC description catalog | yes |
 | `JK08A.overrides.toml` | Editor presentation, visibility, categories, views, switches, and checksum declarations | no, `kb` projection |
 | `calibrator-descriptions.toml` | Calibrator-oriented table, parameter, switch, and axis descriptions | yes |
 | `rom-identities.toml` | Target-specific ROM identity metadata | yes |
@@ -125,27 +126,27 @@ flashing until it also passes the builder and checksum gates in
 
 ## DTC controls
 
-`registries/JK08A.dtc.csv` carries exact twelve-byte descriptor, four-byte
-attribute pointer, and two-byte stock attribute `rom-bytes` evidence verified by
-`kb check --only image-bytes` across `7mfk` images. Each image's own pointer
-table locates its attribute addresses directly, so `tools/mapkit/dtc_projection.py`
-reads target bindings straight from the target binary and matches canonical
-records uniquely after masking the descriptor byte-8 calibration-policy bits
-(`BYTE8_POLICY_MASK = 0x14`: Mode 0A permanent-queue clearing and
-monitor-completion-gated healing).
+`defs/diagnostics/dtc-group-enable-policy.toml` and
+`defs/diagnostics/vq-dtc-catalog.json` own DTC publication for all 34 layouts
+(187 active ROMs). `tools/mapkit/dtc_group_enable.py` reads each layout's
+twelve-byte descriptor table and factory `group_enable` bitmap directly from
+the stock ROM and publishes pure native OEM `group_enable` `BitwiseSwitch`
+entries into `defs/rom-defs/`, preserving exact-code sibling deduplication
+across all 34 layout bases.
 
-`defs/rom-defs/` exposes atomic multi-segment switches covering both
-descriptor and attribute storage for each record (distinct paths with duplicate
-public codes stay separate; there is no implicit all-DTC switch). A descriptor
-and its attribute reach different readers of the same record index, so neither
-switch covers the readers of the other: in canonical `7mfk` code (`JK08A`),
-`FUN_0003614C` and `FUN_00036E2C` publish a record's code only while its
-attribute has bit 7 (`0x80`) set together with bit 2 or bit 3 of byte 2 of its
-runtime state at `0xFFFF5718 + 3*index`, whereas `FUN_00032C7C`,
-`FUN_0007FD10`, and `FUN_00098A18` select records by runtime state and read the
-descriptor without the attribute (`FUN_0008C366` walks the attribute pointer
-table at `0x1A14C` and clears stored-fault byte 1 bit 7 via `FUN_0008C348`
-where attribute bit 5 `0x20` is set).
+- **Safety policy:** `P1217` (`+0x01.bit0`, emergency overtemperature fuel-cut
+  inhibit) is hard-blocked on all 34 layouts; `P0011`/`P0021` (`+0x37.bit3/2`,
+  VVEL/LTFT threshold shift `428 -> 367` if both cleared) carry explicit
+  warnings on the 16 affected post-`1nd` SH7059 layouts; `P0420`/`P0430`
+  (`+0x06.bit6/5`, rear-O2 sub-feedback A/F trim) carry explicit warnings on
+  all 34 layouts; unlisted `+0x26.bit7` (periodic ROM checksum/CVN OR-ed with
+  `+0x25.bit7` on 22 layouts) is omitted from `bits` so it stays untouched; and
+  untested Category B slots (such as `P0301-P0306` on `+0x05`, gated by master
+  bit `P0300` at `+0x06.bit7`) are excluded with master-bit guidance in the
+  controlling byte's description.
+- `registries/JK08A.dtc.csv` remains the canonical `7mfk` KB descriptor ledger
+  (`kb.ledger_projection:dtc`) verified by `kb check --only image-bytes` and
+  used by `tools/rom_triage.py`.
 
 Definition-controlled data switches (rather than instruction patches) are
 documented beside the patch specs:

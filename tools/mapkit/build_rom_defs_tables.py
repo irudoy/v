@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
@@ -19,36 +18,6 @@ from tools.mapkit.build_rom_defs_live import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Sequence
-
-_DTC_SMALL_WORDS: frozenset[str] = frozenset(
-    {"or", "and", "of", "to", "in", "on", "by", "for", "the", "at", "with", "from"}
-)
-_DTC_ACRONYMS: frozenset[str] = frozenset(
-    {
-        "O2",
-        "EVAP",
-        "NATS",
-        "VTC",
-        "CVTC",
-        "VVEL",
-        "ECU",
-        "ECM",
-        "TCM",
-        "CAN",
-        "ABS",
-        "VDC",
-        "ASCD",
-        "DTC",
-        "MIL",
-        "MAF",
-        "MAP",
-        "TPS",
-        "APP",
-        "EGR",
-        "HO2S",
-        "A/F",
-    }
-)
 
 
 @dataclass(frozen=True)
@@ -316,39 +285,6 @@ def _normalize_mirror_addrs(primary: int, mirrors: Iterable[int] | None) -> list
     return sorted({int(addr) for addr in mirrors if int(addr) != primary})
 
 
-def _title_word(word: str, *, is_edge: bool) -> str:
-    if not word or word.isdigit():
-        return word
-    upper = word.upper()
-    if upper in _DTC_ACRONYMS or (len(word) == 1 and word.isalpha()):
-        return upper
-    if "/" in word:
-        return "/".join(_title_word(part, is_edge=True) for part in word.split("/"))
-    if "-" in word:
-        return "-".join(_title_word(part, is_edge=True) for part in word.split("-"))
-    low = word.lower()
-    if not is_edge and low in _DTC_SMALL_WORDS:
-        return low
-    return word[0].upper() + word[1:].lower()
-
-
-def _format_dtc_short_title(note: str, dtc_code: str) -> str:
-    """Build a concise English title fragment from a DTC note without repeating the code."""
-    cleaned = re.sub(
-        rf"\s*\({re.escape(dtc_code)}\)\s*$",
-        "",
-        " ".join((note or "").split()).rstrip("."),
-        flags=re.IGNORECASE,
-    ).strip()
-    if not cleaned:
-        return ""
-    tokens = cleaned.split()
-    last_idx = len(tokens) - 1
-    return " ".join(
-        _title_word(tok, is_edge=(idx in {0, last_idx})) for idx, tok in enumerate(tokens)
-    )
-
-
 def _build_json_native_switches(
     raw_switches: Sequence[dict[str, Any]],
     *,
@@ -397,114 +333,45 @@ def _build_json_native_switches(
     return entries
 
 
-def _build_json_dtc_switches(
-    records: Sequence[dict[str, Any]],
+def _build_json_dtc_bitwise_switches(
+    dtc_switches: Sequence[dict[str, Any]],
     *,
     lt_ctx: dict[str, Any] | None,
     next_id: Callable[[int, str], str],
 ) -> list[dict[str, Any]]:
-    """Serialize code-level DTC records directly into atomic multi-segment switches."""
+    """Serialize native OEM ``group_enable`` DTC switches into JSON ``BitwiseSwitch`` entries."""
     entries: list[dict[str, Any]] = []
-    used_dtc_titles: set[str] = set()
-    for record_info in records:
-        dtc_code = str(record_info["dtc"]).upper()
-        rec_index = record_info["index"]
-        record = record_info["record"]
-        stock_attribute = record_info["stock_attribute"]
-        disabled_attribute = record_info["disabled_attribute"]
-        desc_addr = int(record_info["record_addr"])
-        attr_addr = int(record_info["attribute_addr"])
-        has_attribute_switch = stock_attribute != disabled_attribute
-
-        short = _format_dtc_short_title(record_info["note"], dtc_code)
-        title = f"DTC {dtc_code} - {short}" if short else f"DTC {dtc_code} [index {rec_index}]"
-        if title in used_dtc_titles:
-            title = f"{title} [index {rec_index}]"
-        used_dtc_titles.add(title)
-
-        common_description = (
-            f"Internal DTC record {rec_index} ({record_info['group']}): {record_info['note']}. "
-        )
-        if has_attribute_switch:
-            desc = " ".join(
-                (
-                    common_description
-                    + "Atomically toggles both the DTC descriptor and attribute bytes. "
-                    + "DTC suppression does not disable the physical monitor."
-                ).split()
-            )
-            states: list[dict[str, Any]] = [
-                {
-                    "name": "Enabled (Stock)",
-                    "segments": [
-                        {
-                            "address": desc_addr,
-                            "data_hex": definition_model.hex_bytes(record),
-                        },
-                        {
-                            "address": attr_addr,
-                            "data_hex": definition_model.hex_bytes(stock_attribute),
-                        },
-                    ],
-                },
-                {
-                    "name": "Disabled",
-                    "segments": [
-                        {
-                            "address": desc_addr,
-                            "data_hex": definition_model.hex_bytes(
-                                bytes(definition_model.DTC_RECORD_SIZE)
-                            ),
-                        },
-                        {
-                            "address": attr_addr,
-                            "data_hex": definition_model.hex_bytes(disabled_attribute),
-                        },
-                    ],
-                },
-            ]
-            total_bytes = definition_model.DTC_RECORD_SIZE + len(stock_attribute)
-        else:
-            desc = " ".join(
-                (
-                    common_description
-                    + "The associated attribute is already disabled in stock. "
-                    + "DTC suppression does not disable the physical monitor."
-                ).split()
-            )
-            states = [
-                {
-                    "name": "Enabled (Stock)",
-                    "data_hex": definition_model.hex_bytes(record),
-                },
-                {
-                    "name": "Disabled",
-                    "data_hex": definition_model.hex_bytes(bytes(definition_model.DTC_RECORD_SIZE)),
-                },
-            ]
-            total_bytes = definition_model.DTC_RECORD_SIZE
-
-        switch_entry: dict[str, Any] = {
-            "id": next_id(desc_addr, title),
-            "type": "Switch",
-            "name": title,
-            "category": definition_model.DTC_CATEGORY,
-            "description": desc,
-            "address": desc_addr,
-            "storage_type": "uint8",
-            "endian": "big",
-            "size_x": total_bytes,
+    for entry in dtc_switches:
+        address = int(str(entry["address"]), 0)
+        name = str(entry["name"]).strip()
+        bits = [
+            {
+                "name": str(bit["name"]),
+                "position": int(bit["position"]),
+            }
+            for bit in entry["bit"]
+        ]
+        bitwise_entry: dict[str, Any] = {
+            "id": next_id(address, name),
+            "type": "BitwiseSwitch",
+            "name": name,
+            "category": _normalize_category(entry.get("category") or definition_model.DTC_CATEGORY),
+            "description": str(entry.get("description") or ""),
+            "address": address,
+            "storage_type": str(entry.get("storage") or "uint8"),
+            "endian": str(entry.get("endian") or "big"),
+            "size_x": 1,
             "size_y": 1,
             "bit_mask": None,
             "scaling": None,
             "x_axis": None,
             "y_axis": None,
-            "states": states,
-            "bits": None,
+            "states": None,
+            "bits": bits,
         }
         if lt_ctx is not None:
-            switch_entry["live_tuning"] = _live_table_meta("flash_only")
-        entries.append(switch_entry)
+            bitwise_entry["live_tuning"] = _live_table_meta("flash_only")
+        entries.append(bitwise_entry)
     return entries
 
 

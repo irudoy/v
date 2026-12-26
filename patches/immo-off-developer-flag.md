@@ -165,7 +165,7 @@ drives the engine inhibit without passing through this state.
 
 | Element | Static evidence |
 |---------|-----------------|
-| ECM DTC descriptors | 12-byte records from `0x1BE00`; P1610-P1615 at indices 42-47, `0x1BFF8..0x1C040`, group `0x0D`, bits 5..0, code words `0x1BFFE..0x1C03A`; BCM/NATS chain code `B2193` belongs to BCM diagnostics, not the ECM descriptor table (the bytes `0xA193` at `1ND0A:0x2742C` are an SH-2 `bra` instruction in application code, not a DTC record) |
+| ECM DTC descriptors | 12-byte records from `0x1BE00`; P1610-P1615 at indices 42-47, `0x1BFF8..0x1C040`, group `0x0D`, bits 5..0, code words `0x1BFFE..0x1C03A`; BCM/NATS chain code `B2193` belongs to BCM diagnostics, not the ECM descriptor table (the bytes `0xA193` at `1ND0A:0x2742C` are an OBD Mode 06 MID `0xA1` entry, not an ECM DTC record) |
 | `immo_dtc_status_engine` `FUN_000B741E` | 5,642-byte leaf; compares its condition with `0xFFFED298`; its tail touches CAN RAM `0xFFFEB844` and `0xFFFEBEFC`; the dispatcher `FUN_000B6988` handles monitor IDs `0x171` and `0x174` |
 | `immo_channel_evaluator` `FUN_000CD374` | compares count `0xFFFE9782`, level `0xFFFE80FC`, and conditioned signal `0xFFFE880C` with ROM thresholds reached through `PTR_000CD514`, `PTR_000CD51C`, `PTR_000CD538`, `PTR_000CD53C`, and `PTR_000CD834`, among them `0x8941` and `0x8AE5` |
 | `immo_registration` `FUN_000CCF08` | attempt counter `0xFFFEC7F7`/`0xFFFEC7F8` against `0x0B`; below it the registered bit tracks `0xFFFEA232.bit0`, set at `0x0CD012` and cleared at `0x0CCFFA`; at or above it the body is skipped; the eleven-entry event ring from `0xFFFEC7FA` is read by `FUN_000C4454`, `FUN_000C96E0`, `FUN_000CAF20`, `FUN_000CCCA0`, and `FUN_000F5CC8` |

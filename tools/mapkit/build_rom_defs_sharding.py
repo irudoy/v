@@ -87,7 +87,7 @@ def _deduplicate_exact_code_siblings(
     return deduped
 
 
-def _load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
+def load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
     """Map each ROM xmlid to its layout id from ``rom-images/homology.toml``."""
     path = ROOT / "rom-images" / "homology.toml" if homology_path is None else Path(homology_path)
     if not path.is_file():
@@ -110,6 +110,9 @@ def _load_rom_layout_map(homology_path: Path | None = None) -> dict[str, str]:
                 for member in members:
                     mapping[str(member)] = str(layout_id)
     return mapping
+
+
+_load_rom_layout_map = load_rom_layout_map
 
 
 def _dump_compact_json(payload: Mapping[str, Any]) -> str:

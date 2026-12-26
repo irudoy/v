@@ -8,7 +8,7 @@ from unittest.mock import mock_open, patch
 import pytest
 from romcore import rom as romkit
 
-from tools.mapkit import definition_model, dtc_projection
+from tools.mapkit import dtc_projection
 
 DEFS = Path(dtc_projection.DEFS)
 EXPECTED_CODE_COUNT = {
@@ -224,27 +224,22 @@ def test_canonical_attributes_come_from_the_pointer_table(source):
 
 
 @pytest.mark.parametrize("rom", sorted(EXPECTED_CODE_COUNT))
-def test_tracked_registry_matches_projection(rom, source):
+def test_projection_matches_expected_code_counts_and_attributes(rom, source):
     rows, data = source
-    projected, _ = dtc_projection.project(rom, source_rows=rows, source=data)
-    assert dtc_projection.read_registry(rom) == projected
+    target_data = romkit.load(rom).data
+    projected, _ = dtc_projection.project(rom, source_rows=rows, source=data, target=target_data)
     assert len(projected) == EXPECTED_CODE_COUNT[rom]
-
-
-@pytest.mark.parametrize("rom", sorted(EXPECTED_CODE_COUNT))
-def test_projected_records_hold_their_code_and_attribute(rom):
-    data = romkit.load(rom).data
     attributes = (
         {"0000", "00a0", "00a8", "00b8"}
         if rom in {"1EK7A", "1PN5A", "1PN5B", "1PP9A"}
         else ATTRIBUTE_ALPHABET
     )
-    for row in dtc_projection.read_registry(rom):
+    for row in projected:
         record_addr = int(row["record_addr"], 16)
-        record = data[record_addr : record_addr + dtc_projection.RECORD_SIZE]
+        record = target_data[record_addr : record_addr + dtc_projection.RECORD_SIZE]
         assert dtc_projection.dtc_code(record) == row["dtc"]
         attribute = int(row["attribute_addr"], 16)
-        assert data[attribute : attribute + 2].hex() == row["stock_attribute"]
+        assert target_data[attribute : attribute + 2].hex() == row["stock_attribute"]
         assert row["stock_attribute"] in attributes
 
 
@@ -367,22 +362,21 @@ def test_duplicate_source_match_keys_raise_value_error(source):
         dtc_projection.project("JK00D", source_rows=[row_a, row_b], source=mutated, target=data)
 
 
-def test_definition_model_preserves_target_byte8_stock_bytes_on_1ek7a():
+def test_projection_preserves_target_byte8_stock_bytes_on_1ek7a(source):
+    rows, data = source
     image = romkit.load("1EK7A")
-    records = {
-        (rec["dtc"], rec["index"]): rec
-        for rec in definition_model.dtc_records("1EK7A", image=image)
-    }
+    projected, _ = dtc_projection.project("1EK7A", source_rows=rows, source=data, target=image.data)
+    by_key = {(row["dtc"], int(row["index"], 10)): row for row in projected}
     expected_byte8 = {
         ("P0420", 17): 0x14,
         ("P0443", 48): 0x10,
         ("P0441", 203): 0x04,
     }
     for key, byte8 in expected_byte8.items():
-        rec = records[key]
-        addr = rec["record_addr"]
-        assert rec["record"] == image.data[addr : addr + dtc_projection.RECORD_SIZE]
-        assert rec["record"][8] == byte8
+        row = by_key[key]
+        addr = int(row["record_addr"], 16)
+        raw = image.data[addr : addr + dtc_projection.RECORD_SIZE]
+        assert raw[8] == byte8
 
 
 SH705828N_PARKED = (

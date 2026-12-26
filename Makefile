@@ -201,7 +201,7 @@ romviz:
 	$(PYTHON) -m tools.romviz.build $(ROMS) --output "$(ROMVIZ_OUTPUT)"
 
 defs-generate:
-	$(PYTHON) -m tools.mapkit.dtc_projection --write
+	$(PYTHON) -m tools.mapkit.dtc_group_enable --check
 	$(PYTHON) -m tools.mapkit.build_rom_defs
 	$(PYTHON) -m tools.mapkit.validate_map_switching
 
