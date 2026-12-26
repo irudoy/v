@@ -727,6 +727,8 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
         "checksum-field:vector_sum16",
         "checksum-field:runtime_a_sum",
         "checksum-field:runtime_a_xor",
+        "checksum-field:runtime_b_sum",
+        "checksum-field:runtime_b_xor",
     }
     assert checksum_domains == {
         "checksum-domain:sum16_a",
@@ -734,6 +736,7 @@ def test_1nd_models_include_definition_identity_and_all_checksum_fields(rom_id, 
         "checksum-domain:boot_sum16",
         "checksum-domain:vector_sum16",
         "checksum-domain:runtime_a",
+        "checksum-domain:runtime_b",
     }
 
 

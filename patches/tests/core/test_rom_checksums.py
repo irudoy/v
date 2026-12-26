@@ -23,6 +23,8 @@ EXPECTED = {
         sum16_b=0xB7DD,
         runtime_a_xor=0xE0F04D48,
         runtime_a_sum=0x7131B24A,
+        runtime_b_sum=0x67923FA8,
+        runtime_b_xor=0x78857C3A,
         extra=(("boot_sum16", 0xE629), ("vector_sum16", 0x41D8)),
     ),
     "1ND3B": rom_checksums.ChecksumValues(
@@ -30,6 +32,8 @@ EXPECTED = {
         sum16_b=0xB7DD,
         runtime_a_xor=0x5A01B3C1,
         runtime_a_sum=0xAB671F91,
+        runtime_b_sum=0x67923FA8,
+        runtime_b_xor=0x78857C3A,
         extra=(("boot_sum16", 0xE629), ("vector_sum16", 0x41D8)),
     ),
     "JU66B": rom_checksums.ChecksumValues(
@@ -37,6 +41,8 @@ EXPECTED = {
         sum16_b=0xB7DD,
         runtime_a_xor=0xBEA1A004,
         runtime_a_sum=0x567E07EE,
+        runtime_b_sum=0x67923FA8,
+        runtime_b_xor=0x78857C3A,
         extra=(("boot_sum16", 0xE629), ("vector_sum16", 0x41D8)),
     ),
     "JK00A": rom_checksums.ChecksumValues(
@@ -140,15 +146,34 @@ class RomChecksumsTest(unittest.TestCase):
     def test_sh7059_layout_covers_both_firmware_verifiers(self):
         layout = rom_checksums.layout_for_rom("1ND0A")
         self.assertEqual(layout, rom_checksums.layout_for_rom("1ND3B"))
-        self.assertEqual(len(layout.checksum_fields), 6)
+        self.assertEqual(len(layout.checksum_fields), 8)
+        self.assertEqual(layout.runtime_b_end, 0x22950)
+        self.assertEqual(layout.recalculation_order[0], "runtime_b")
         self.assertEqual(
             {domain.key for domain in layout.sum16_domains},
             {"sum16_a", "sum16_b", "boot_sum16", "vector_sum16"},
         )
         self.assertEqual(
+            {domain.key for domain in layout.runtime32_domains},
+            {"runtime_a", "runtime_b"},
+        )
+        self.assertEqual(
             layout.runtime_a_exclusions,
             frozenset({0x8200, 0x9610, 0x9618, 0x20000}),
         )
+
+    def test_all_sh7059_layouts_declare_and_verify_runtime_b_first(self):
+        layouts, _ = rom_checksums.load_registry()
+        sh7059_layouts = {k: v for k, v in layouts.items() if k.startswith("sh7059_")}
+        self.assertEqual(len(sh7059_layouts), 22)
+        for key, layout in sh7059_layouts.items():
+            with self.subTest(layout=key):
+                self.assertEqual(layout.recalculation_order[0], "runtime_b")
+                rt_b = next(d for d in layout.runtime32_domains if d.key == "runtime_b")
+                self.assertEqual(
+                    (rt_b.sum_field, rt_b.xor_field, rt_b.start), (0x20404, 0x20408, 0x2040C)
+                )
+                self.assertGreater(rt_b.end, 0x22000)
 
     def test_sh7059_lower_code_mutations_close_auxiliary_sum16_fields(self):
         layout = rom_checksums.layout_for_rom("1ND0A")

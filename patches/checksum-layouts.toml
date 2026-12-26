@@ -153,8 +153,8 @@ exclusions = []
 [layout.sh7059_1nd]
 roms = ["1ND0A", "1ND3B", "JU66B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Exact function 0x2c60 incrementally verifies the 0x8200 and 0x20000 SUM16 fields. Function 0x12604c independently verifies lower-code SUM16 fields at 0x5ffe/0x6efe and the full application XOR+SUM fields at 0x9610/0x9618. All three stock ROMs reproduce all six references."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact function 0x2c60 incrementally verifies the 0x8200 and 0x20000 SUM16 fields. Function 0x12604c independently verifies lower-code SUM16 fields at 0x5ffe/0x6efe and the full application XOR+SUM fields at 0x9610/0x9618. All three stock ROMs reproduce all six references. Secondary Runtime B verifies 0x2040c:0x022950 (descriptor at 0x22a08 with inclusive last word 0x2294c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [[layout.sh7059_1nd.sum16]]
 key = "sum16_a"
@@ -192,11 +192,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009610, 0x009618, 0x020000]
 
+[[layout.sh7059_1nd.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022950
+exclusions = []
+
 [layout.sh7059_1me3b]
 roms = ["1ME3B"]
 rom_size = 0x180000
 recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Function 0x2c60, byte-identical to the 1ND verifier, incrementally verifies the 0x8200 and 0x20000 SUM16 fields. Functions 0x21a78 and 0x21b8e accumulate the application XOR and SUM over 0x8200:0x180000 while skipping the 0x8200 word, both fields, and the 0x20000 word; 0x21c74 compares the accumulators with the fields at 0x96f4 and 0x96fc. Function 0x21e88 verifies the secondary Runtime B XOR and SUM over 0x2040c:0x229cc (bounds at 0x22a84=0x2040c and 0x22a88=0x229c8 inclusive last word, stored SUM at 0x20404 and XOR at 0x20408, verified against live 23710-1ME3B RAM 0xFFFE9BFC/0xFFFE9C00 where stale fields raise P0605). Function 0x13339c compares Runtime A and the 0x5ffe and 0x6efe SUM16 fields with independently computed values. The stock image reproduces all eight fields."
+evidence = "Function 0x2c60, byte-identical to the 1ND verifier, incrementally verifies the 0x8200 and 0x20000 SUM16 fields. Functions 0x21a78 and 0x21b8e accumulate the application XOR and SUM over 0x8200:0x180000 while skipping the 0x8200 word, both fields, and the 0x20000 word; 0x21c74 compares the accumulators with the fields at 0x96f4 and 0x96fc. Function 0x21e8a (immediately following delay slot 0x21e88) verifies the secondary Runtime B XOR and SUM over 0x2040c:0x229cc (bounds at 0x22a84=0x2040c and 0x22a88=0x229c8 inclusive last word, stored SUM at 0x20404 and XOR at 0x20408, verified against live 23710-1ME3B RAM 0xFFFE9BFC/0xFFFE9C00 where stale fields raise P0605). Function 0x13339c compares Runtime A and the 0x5ffe and 0x6efe SUM16 fields with independently computed values. The stock image reproduces all eight fields."
 
 [[layout.sh7059_1me3b.sum16]]
 key = "sum16_a"
@@ -245,8 +253,8 @@ exclusions = []
 [layout.sh7059_1ek7a]
 roms = ["1EK7A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870. Both fields and the calibration, application, and boot SUM16 fields reproduce on the cataloged image. Self-test 0x154458 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0x73da."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870. Both fields and the calibration, application, and boot SUM16 fields reproduce on the cataloged image. Self-test 0x154458 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0x73da. Secondary Runtime B verifies 0x2040c:0x022a60 (descriptor at 0x22b18 with inclusive last word 0x22a5c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1ek7a.build_stock_prefix]
 end = 0x008200
@@ -288,6 +296,14 @@ sum_field = 0x009870
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00986C, 0x009870, 0x020000]
+
+[[layout.sh7059_1ek7a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A60
+exclusions = []
 
 [layout.sh7058_7mfkatn841]
 roms = ["JL20A"]
@@ -335,8 +351,8 @@ roms = [
   "JK35C", "JK36C", "JK37C", "JK38C", "JK39C", "JK50C", "JK51C",
 ]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870 (pools 0x21d30/0x21d34). Both fields and the calibration, application, and boot SUM16 fields reproduce on 1PN5A and all 27 CONSULT .dat-converted 2013 MY USDM 3VQVEGN6 siblings sharing the pinned 1UX0A donor prefix 1PN5A[:0x8200]. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0x85ad."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870 (pools 0x21d30/0x21d34). Both fields and the calibration, application, and boot SUM16 fields reproduce on 1PN5A and all 27 CONSULT .dat-converted 2013 MY USDM 3VQVEGN6 siblings sharing the pinned 1UX0A donor prefix 1PN5A[:0x8200]. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0x85ad. Secondary Runtime B verifies 0x2040c:0x022a60 (descriptor at 0x22b18 with inclusive last word 0x22a5c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1pn5a.build_stock_prefix]
 end = 0x008200
@@ -379,11 +395,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00986C, 0x009870, 0x020000]
 
+[[layout.sh7059_1pn5a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A60
+exclusions = []
+
 [layout.sh7059_1pn5b]
 roms = ["1PN5B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Exact-code sibling of 1PN5A: application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870. Both fields and the calibration, application, and boot SUM16 fields reproduce on the cataloged 1PN5B image. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0xaff1."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1PN5A: application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870. Both fields and the calibration, application, and boot SUM16 fields reproduce on the cataloged 1PN5B image. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0xaff1. Secondary Runtime B verifies 0x2040c:0x022a60 (descriptor at 0x22b18 with inclusive last word 0x22a5c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1pn5b.build_stock_prefix]
 end = 0x008200
@@ -426,11 +450,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00986C, 0x009870, 0x020000]
 
+[[layout.sh7059_1pn5b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A60
+exclusions = []
+
 [layout.sh7059_1pp9a]
 roms = ["1PP9A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Exact-code sibling of 1PN5A: application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870. Both fields and the calibration, application, and boot SUM16 fields reproduce on the cataloged 1PP9A image. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0xab92."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1PN5A: application verifier 0x21be2 reads the XOR and SUM fields at 0x986c and 0x9870. Both fields and the calibration, application, and boot SUM16 fields reproduce on the cataloged 1PP9A image. Self-test 0x154524 compares the vector SUM16 over 0x6000:0x8200 against 0x6efe, skipping that word. The read stores 0x7c56; the verifier's range and exclusion calculate 0xab92. Secondary Runtime B verifies 0x2040c:0x022a60 (descriptor at 0x22b18 with inclusive last word 0x22a5c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1pp9a.build_stock_prefix]
 end = 0x008200
@@ -473,11 +505,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00986C, 0x009870, 0x020000]
 
+[[layout.sh7059_1pp9a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A60
+exclusions = []
+
 [layout.sh7059_1bu4a]
 roms = ["1BU4A", "1BU5A", "1WW2A", "1WW3A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Application verifier at 0x21af8/0x21afa reads the Runtime A XOR and SUM fields at 0x96c0 and 0x96c8 (pools 0x21cec/0x21cf0). All five domains (sum16_a, sum16_b, boot_sum16, vector_sum16, and runtime_a) reproduce identically across all four exact-code images 1BU4A, 1BU5A, 1WW2A, and 1WW3A."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Application verifier at 0x21af8/0x21afa reads the Runtime A XOR and SUM fields at 0x96c0 and 0x96c8 (pools 0x21cec/0x21cf0). All five domains (sum16_a, sum16_b, boot_sum16, vector_sum16, and runtime_a) reproduce identically across all four exact-code images 1BU4A, 1BU5A, 1WW2A, and 1WW3A. Secondary Runtime B verifies 0x2040c:0x0229cc (descriptor at 0x22a84 with inclusive last word 0x229c8, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [[layout.sh7059_1bu4a.sum16]]
 key = "sum16_a"
@@ -515,11 +555,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x0096C0, 0x0096C8, 0x020000]
 
+[[layout.sh7059_1bu4a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0229CC
+exclusions = []
+
 [layout.sh7059_1ww3b]
 roms = ["1WW3B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "SH7059 five-domain checksum layout for 1WW3B (2FZ35YN21): Runtime A XOR and SUM fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0xd88e because of the factory stamp in 0x7000..0x702f."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1WW3B (2FZ35YN21): Runtime A XOR and SUM fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0xd88e because of the factory stamp in 0x7000..0x702f. Secondary Runtime B verifies 0x2040c:0x0229e4 (descriptor at 0x22a9c with inclusive last word 0x229e0, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1ww3b.build_stock_prefix]
 end = 0x008200
@@ -562,11 +610,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009700, 0x009708, 0x020000]
 
+[[layout.sh7059_1ww3b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0229E4
+exclusions = []
+
 [layout.sh7059_3ev2a]
 roms = ["3EV2A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Exact-code sibling of 1WW3B: Runtime A fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 3EV2A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x2c15."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1WW3B: Runtime A fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 3EV2A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x2c15. Secondary Runtime B verifies 0x2040c:0x0229e4 (descriptor at 0x22a9c with inclusive last word 0x229e0, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_3ev2a.build_stock_prefix]
 end = 0x008200
@@ -609,11 +665,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009700, 0x009708, 0x020000]
 
+[[layout.sh7059_3ev2a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0229E4
+exclusions = []
+
 [layout.sh7059_3ev3a]
 roms = ["3EV3A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Exact-code sibling of 1WW3B: Runtime A fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 3EV3A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0xf81f."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1WW3B: Runtime A fields at 0x9700 and 0x9708, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 3EV3A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0xf81f. Secondary Runtime B verifies 0x2040c:0x0229e4 (descriptor at 0x22a9c with inclusive last word 0x229e0, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_3ev3a.build_stock_prefix]
 end = 0x008200
@@ -656,11 +720,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009700, 0x009708, 0x020000]
 
+[[layout.sh7059_3ev3a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0229E4
+exclusions = []
+
 [layout.sh7059_1my2a]
 roms = ["1MY2A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "SH7059 five-domain checksum layout for 1MY2A (2FZ35YN21): Runtime A XOR and SUM fields at 0x9874 and 0x987c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x85f7 because of the factory stamp in 0x7000..0x702f."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1MY2A (2FZ35YN21): Runtime A XOR and SUM fields at 0x9874 and 0x987c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x85f7 because of the factory stamp in 0x7000..0x702f. Secondary Runtime B verifies 0x2040c:0x022a94 (descriptor at 0x22b4c with inclusive last word 0x22a90, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1my2a.build_stock_prefix]
 end = 0x008200
@@ -703,11 +775,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009874, 0x00987C, 0x020000]
 
+[[layout.sh7059_1my2a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A94
+exclusions = []
+
 [layout.sh7059_1my3a]
 roms = ["1MY3A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "Exact-code sibling of 1MY2A: Runtime A fields at 0x9874 and 0x987c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 1MY3A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x95ca."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "Exact-code sibling of 1MY2A: Runtime A fields at 0x9874 and 0x987c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock 1MY3A image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x95ca. Secondary Runtime B verifies 0x2040c:0x022a94 (descriptor at 0x22b4c with inclusive last word 0x22a90, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1my3a.build_stock_prefix]
 end = 0x008200
@@ -749,6 +829,14 @@ sum_field = 0x00987C
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009874, 0x00987C, 0x020000]
+
+[[layout.sh7059_1my3a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A94
+exclusions = []
 
 [layout.sh7058_1ca4a]
 roms = ["1CA4A", "1CA5A", "1CJ0A", "1CJ1A", "1CL0A"]
@@ -933,8 +1021,8 @@ exclusions = []
 [layout.sh7059_1mh2a]
 roms = ["1MH2A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "SH7059 five-domain checksum layout for 1MH2A (1FZ3W9N11): Runtime A XOR and SUM fields at 0x9740 and 0x9748, plus sum16_a, sum16_b, boot_sum16, and vector_sum16 (0x18f7) all reproduce identically on the stock image."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1MH2A (1FZ3W9N11): Runtime A XOR and SUM fields at 0x9740 and 0x9748, plus sum16_a, sum16_b, boot_sum16, and vector_sum16 (0x18f7) all reproduce identically on the stock image. Secondary Runtime B verifies 0x2040c:0x022a34 (descriptor at 0x22aec with inclusive last word 0x22a30, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [[layout.sh7059_1mh2a.sum16]]
 key = "sum16_a"
@@ -972,11 +1060,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009740, 0x009748, 0x020000]
 
+[[layout.sh7059_1mh2a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A34
+exclusions = []
+
 [layout.sh7059_1nk6a]
 roms = ["1NK6A"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "SH7059 five-domain checksum layout for 1NK6A (2FZ35YN21): Runtime A XOR and SUM fields at 0x9714 and 0x971c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x6c5a because of the factory stamp in 0x7000..0x702f."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "SH7059 five-domain checksum layout for 1NK6A (2FZ35YN21): Runtime A XOR and SUM fields at 0x9714 and 0x971c, plus sum16_a, sum16_b, and boot_sum16 reproduce identically on the stock image. The vector SUM16 word at 0x6efe stores 0x7c56 while 0x6000:0x8200 calculates 0x6c5a because of the factory stamp in 0x7000..0x702f. Secondary Runtime B verifies 0x2040c:0x0229e4 (descriptor at 0x22a9c with inclusive last word 0x229e0, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_1nk6a.build_stock_prefix]
 end = 0x008200
@@ -1018,6 +1114,14 @@ sum_field = 0x00971C
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009714, 0x00971C, 0x020000]
+
+[[layout.sh7059_1nk6a.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x0229E4
+exclusions = []
 
 [layout.sh7058_jk71b]
 roms = ["JK71B"]
@@ -1166,8 +1270,8 @@ exclusions = []
 [layout.sh7059_ey00e]
 roms = ["1A45A", "1A46A", "1A46B", "1EH0D", "1EH1D", "1JT0E", "1JT1E", "1JT2E", "1JT3E", "1JT4E", "1JT5E", "1JT6E", "1TH0D", "1TH1D", "1VZ4E", "EY00E", "EY01E", "EY02E", "EY03E", "EY04E", "EY05E", "EY06E", "JJ78A", "JJ78B", "JJ79A", "JJ79B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 2FZ3Z6N9 (2012 MY USDM G37 + 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x982c / sum 0x9830) verify independently across all 26 members; vector_sum16 retains donor 0x7c56."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 2FZ3Z6N9 (2012 MY USDM G37 + 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x982c / sum 0x9830) verify independently across all 26 members; vector_sum16 retains donor 0x7c56. Secondary Runtime B verifies 0x2040c:0x022a68 (descriptor at 0x22b20 with inclusive last word 0x22a64, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_ey00e.build_stock_prefix]
 end = 0x008200
@@ -1210,11 +1314,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00982C, 0x009830, 0x020000]
 
+[[layout.sh7059_ey00e.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A68
+exclusions = []
+
 [layout.sh7059_jl26b]
 roms = ["1A44H", "1A45D", "1A45E", "1EW0E", "1NY4E", "1NY5E", "1TG0E", "1TG1E", "1TG2E", "1VU4E", "1VU5E", "3WN6C", "3WN7C", "3WN8C", "3WP4C", "3WP5C", "3WP6C", "3WP7E", "JL26B", "JL27B", "JL28B", "JL29B", "JL36B", "JL37B", "JL38B", "JL39B", "JL48B", "JL49B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 2FZ3Z5N212 (2011 MY USDM G37 + 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x989c / sum 0x98a4) verify independently across all 28 members; vector_sum16 retains donor 0x7c56."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 2FZ3Z5N212 (2011 MY USDM G37 + 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x989c / sum 0x98a4) verify independently across all 28 members; vector_sum16 retains donor 0x7c56. Secondary Runtime B verifies 0x2040c:0x022a90 (descriptor at 0x22b48 with inclusive last word 0x22a8c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_jl26b.build_stock_prefix]
 end = 0x008200
@@ -1257,11 +1369,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00989C, 0x0098A4, 0x020000]
 
+[[layout.sh7059_jl26b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A90
+exclusions = []
+
 [layout.sh7059_3wj0c]
 roms = ["1A45C", "1A46E", "1A47A", "1A47C", "3GM0C", "3GM1C", "3GM2C", "3GM3C", "3WJ0C", "3WJ1C", "3WJ2C", "3WJ3C", "3WJ4C", "3WJ5C", "3WJ6C", "3WK0C", "3WK1C", "3WK2C", "3WK3C", "3WK4C"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 4VQV15NA (2014 MY USDM Q60 + 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98dc / sum 0x98e0) verify independently across all 20 members; vector_sum16 retains donor 0x7c56."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 4VQV15NA (2014 MY USDM Q60 + 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98dc / sum 0x98e0) verify independently across all 20 members; vector_sum16 retains donor 0x7c56. Secondary Runtime B verifies 0x2040c:0x022a84 (descriptor at 0x25b4c with inclusive last word 0x22a80, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_3wj0c.build_stock_prefix]
 end = 0x008200
@@ -1304,11 +1424,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x0098DC, 0x0098E0, 0x020000]
 
+[[layout.sh7059_3wj0c.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A84
+exclusions = []
+
 [layout.sh7059_6wa0b]
 roms = ["1A47D", "6WA0B", "6WA1B", "6WA2B", "6WA3B", "6WA4B", "6WA5B", "6WA6B", "6WJ0B", "6WJ1B", "KK00B", "KK01B", "KK02B", "KK03B", "KK04B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 5VQV14N31 (2015 MY USDM Q40 + Q60) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98ec / sum 0x98f4 (+8 stride)) verify independently across all 15 members; vector_sum16 retains donor 0x7c56."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 5VQV14N31 (2015 MY USDM Q40 + Q60) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98ec / sum 0x98f4 (+8 stride)) verify independently across all 15 members; vector_sum16 retains donor 0x7c56. Secondary Runtime B verifies 0x2040c:0x022a80 (descriptor at 0x25b48 with inclusive last word 0x22a7c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_6wa0b.build_stock_prefix]
 end = 0x008200
@@ -1351,11 +1479,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x0098EC, 0x0098F4, 0x020000]
 
+[[layout.sh7059_6wa0b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A80
+exclusions = []
+
 [layout.sh7059_6ga0b]
 roms = ["6GA0B", "6GA1B", "6GA2B", "6GA3B", "6GA4B", "6GA5B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 5VQVUYN4 (2015 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98d8 / sum 0x98e0) verify independently across all 6 members; vector_sum16 retains donor 0x7c56."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 5VQVUYN4 (2015 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x98d8 / sum 0x98e0) verify independently across all 6 members; vector_sum16 retains donor 0x7c56. Secondary Runtime B verifies 0x2040c:0x022a80 (descriptor at 0x25b48 with inclusive last word 0x22a7c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_6ga0b.build_stock_prefix]
 end = 0x008200
@@ -1398,11 +1534,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x0098D8, 0x0098E0, 0x020000]
 
+[[layout.sh7059_6ga0b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A80
+exclusions = []
+
 [layout.sh7059_6gc0b]
 roms = ["6GC0B", "6GC1B", "6GC2A", "6GC3A", "6GC4A", "6GC5B"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 6VQVWFN1 (2016 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x991c / sum 0x9924) verify independently across all 6 members; vector_sum16 retains donor 0x7c56."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 6VQVWFN1 (2016 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x991c / sum 0x9924) verify independently across all 6 members; vector_sum16 retains donor 0x7c56. Secondary Runtime B verifies 0x2040c:0x022a40 (descriptor at 0x25b08 with inclusive last word 0x22a3c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_6gc0b.build_stock_prefix]
 end = 0x008200
@@ -1445,11 +1589,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x00991C, 0x009924, 0x020000]
 
+[[layout.sh7059_6gc0b.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022A40
+exclusions = []
+
 [layout.sh7059_6ge0c]
 roms = ["6GE0C", "6GE1C", "6GE2C", "6GE3C", "6GE4C", "6GE5C"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 7VQVAWN4 (2017 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x9a24 / sum 0x9a2c) verify independently across all 6 members; vector_sum16 retains donor 0x7c56."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 7VQVAWN4 (2017 MY USDM 370Z) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x9a24 / sum 0x9a2c) verify independently across all 6 members; vector_sum16 retains donor 0x7c56. Secondary Runtime B verifies 0x2040c:0x022b14 (descriptor at 0x25a00 with inclusive last word 0x22b10, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_6ge0c.build_stock_prefix]
 end = 0x008200
@@ -1492,11 +1644,19 @@ start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009A24, 0x009A2C, 0x020000]
 
+[[layout.sh7059_6ge0c.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022B14
+exclusions = []
+
 [layout.sh7059_6gg0c]
 roms = ["6GG0C", "6GG1C", "6GG2C", "6GG3C", "6GG4C", "6GG5C"]
 rom_size = 0x180000
-recalculation_order = ["runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
-evidence = "CONSULT .dat-converted 8VQVC2N3 (2018 MY USDM 370Z (blank 23710-1UX0E)) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x9ac4 / sum 0x9ad4) verify independently across all 6 members; vector_sum16 retains donor 0x7c56; blank 23710-1UX0E; synthetic 1UX0A low-ROM prefix for static analysis/definitions only; physical 1UX0E full dump required before flashing."
+recalculation_order = ["runtime_b", "runtime_a", "sum16_a", "sum16_b", "boot_sum16", "vector_sum16"]
+evidence = "CONSULT .dat-converted 8VQVC2N3 (2018 MY USDM 370Z (blank 23710-1UX0E)) images with pinned 1UX0A donor low-ROM prefix 1PN5A[:0x8200]: sum16_a, sum16_b, boot_sum16, and runtime_a (xor 0x9ac4 / sum 0x9ad4) verify independently across all 6 members; vector_sum16 retains donor 0x7c56; blank 23710-1UX0E; synthetic 1UX0A low-ROM prefix for static analysis/definitions only; physical 1UX0E full dump required before flashing. Secondary Runtime B verifies 0x2040c:0x022b10 (descriptor at 0x259fc with inclusive last word 0x22b0c, stored SUM at 0x20404 and XOR at 0x20408)."
 
 [layout.sh7059_6gg0c.build_stock_prefix]
 end = 0x008200
@@ -1538,3 +1698,11 @@ sum_field = 0x009AD4
 start = 0x008200
 end = 0x180000
 exclusions = [0x008200, 0x009AC4, 0x009AD4, 0x020000]
+
+[[layout.sh7059_6gg0c.runtime32]]
+key = "runtime_b"
+xor_field = 0x020408
+sum_field = 0x020404
+start = 0x02040C
+end = 0x022B10
+exclusions = []

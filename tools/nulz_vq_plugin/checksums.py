@@ -386,6 +386,19 @@ def _validate_layout_image(data: bytes | bytearray, layout: _ChecksumLayoutLike)
     _validate_stock_prefix(data, layout, sum16_by_key, field_ranges)
 
 
+_HITACHI_LOW_ROM_IMMUTABLE_END = 0x007000
+_HITACHI_LOW_ROM_PROTECTED_END = 0x008200
+
+
+def _is_unrewritable_vector_sum16(domain: _Sum16DomainLike) -> bool:
+    """Return True for SH7059 ``vector_sum16`` (immutable field <0x7000, mutable tail >=0x7000)."""
+    return (
+        domain.key == "vector_sum16"
+        and domain.field < _HITACHI_LOW_ROM_IMMUTABLE_END
+        and domain.end > _HITACHI_LOW_ROM_IMMUTABLE_END
+    )
+
+
 class HitachiSh705xChecksumProvider:
     """Authoritative Hitachi SH7058/SH7059 sum16 + runtime32 checksum provider."""
 
@@ -415,6 +428,11 @@ class HitachiSh705xChecksumProvider:
         for domain in layout.sum16_domains:
             stored = _read_u(image, domain.field, 2)
             calculated = _calc_sum16(image, domain.start, domain.end, domain.exclusions)
+            is_retained = (
+                domain.key == retained_key
+                if layout.build_stock_prefix is not None
+                else _is_unrewritable_vector_sum16(domain)
+            )
             statuses.append(
                 ChecksumDomainStatus(
                     key=domain.key,
@@ -422,7 +440,7 @@ class HitachiSh705xChecksumProvider:
                     field=domain.field,
                     stored=stored,
                     calculated=calculated,
-                    retained=(domain.key == retained_key),
+                    retained=is_retained,
                 )
             )
         for domain in layout.runtime32_domains:
@@ -459,7 +477,13 @@ class HitachiSh705xChecksumProvider:
             raise ChecksumError(f"{definition.rom_id.xmlid} has no Hitachi checksum layout")
         data = bytearray(image)
         _validate_layout_image(data, layout)
-        prefix_end = layout.build_stock_prefix.end if layout.build_stock_prefix is not None else 0
+        # CAN 34 81/82 never erases or writes [0x0000..0x81FF]; keep low-ROM
+        # fields read-only during recalculation while still verifying boot_sum16.
+        prefix_end = (
+            layout.build_stock_prefix.end
+            if layout.build_stock_prefix is not None
+            else _HITACHI_LOW_ROM_PROTECTED_END
+        )
         sum16_by_key = {domain.key: domain for domain in layout.sum16_domains}
         runtime32_by_key = {domain.key: domain for domain in layout.runtime32_domains}
 
