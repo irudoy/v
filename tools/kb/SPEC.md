@@ -91,8 +91,9 @@ Exclusions:
 
 ## 3. Layouts and families
 
-`rom-images/homology.toml` stays the owner of families and gains the layouts
-of each family:
+`rom-images/homology.toml` stays the owner of families and declares the layouts
+of each family (query `uv run kb brief` or `rom-images/support-matrix.md#feature-targets`
+for the live layout roster). Representative entries:
 
 | Layout | Family | Family kind | Images | L0 image |
 |---|---|---|---|---|
@@ -1895,7 +1896,7 @@ its last pass and the files that it read beyond those it states in advance.
 |---|---|
 | `l0` | Every manifest matches its files, digests, and row counts; the image digest matches the catalog; the Ghidra version matches the pin; the script digests match the scripts of `tools/ghidra/`; every file is in normal form; every join of `tools/ghidra/merges/<layout>.csv` holds: the entry is a function entry, the fragment is none, and the fragment lies in the body of the entry |
 | `census` | Every kernel entry that a row of an interpolation registry of the model plans for the census of a layout that reads the registry has its census file `accessors.<kernel>.csv` in `l0/<layout>/`. A write that plans a kernel without it is refused before any file changes; `tools/ghidra/export-l0.sh <layout> --batch <file>` exports the census of the change in the batch file first (section 8.4), and `kb apply <file>` then writes the change |
-| `sites` | Every `site:` token of a row of the function ledger `defs/registries/<image>.funcs.csv` of the L0 image of a layout that is an instruction of an L0 function lies in the body of the row's function, of a function the row names outside its prose columns, or of a function that the row's function calls, is called by, or continues into in sequence, or its instruction references the row's function |
+| `sites` | Every `site:` token of a function symbol on a layout that is an instruction of an L0 function lies in the body of the symbol's function, of a function the meaning names outside its prose columns, or of a function that the symbol's function calls, is called by, or continues into in sequence, or its instruction references the symbol's function |
 | `schema` | Every entity file and every adapted registry row has the keys, types, and vocabularies of its kind; each named bit of a meaning or a symbol has a number below the access width, a name, and a level of the vocabulary, and no other bit of its list repeats its number or its name; a stated `home` of a meaning is the layout of one of its symbols, and a meaning with more than one symbol and none on 7mfk states its `home` |
 | `canonical` | Every entity file equals the canonical rendering of its parse |
 | `names` | Name grammar; uniqueness within a kind for semantic names and across kinds for generated names; former names stay reserved; a new generated name passes the rules of [Generated names](#54-generated-names) when it is drawn |
@@ -1910,7 +1911,7 @@ its last pass and the files that it read beyond those it states in advance.
 | `image-bytes` | `rom-bytes` values, those of the named bits included, hook `target` words, DID table entries, and the storage and dimensions of `tbl`, `axis`, and `const` symbols agree with every image of the layout |
 | `statuses` | `absent` carries evidence; `unresolved` carries `method`, `target`, `count`, and `l0`, and with count 1 a `candidate` location on its layout and a `note`; stale searches are reported and do not fail |
 | `writers` | Each store of a `ram` or `reg` symbol that aligns on the layout of another symbol of its meaning aligns with a store of that symbol, in both directions between the home symbol and each other symbol; `[writers] review` of `tools/kb/config.toml` lists the contradictions under review, each as the symbol and the store site, and an entry that no longer reproduces fails |
-| `blocks` | Stages, blocks, and endpoints carry the required text metadata of the generated view; order is a positive integer where stated; named specifications are repository files; every reviewed `fn` meaning has a block or appears in the unplaced report, as `tools/romviz/architecture.py check` reports them; every block names a stage |
+| `blocks` | Stages, blocks, and endpoints carry the required text metadata of the generated view; order is a positive integer where stated; named specifications are repository files; every reviewed `fn` meaning has a block or appears in the unplaced report (`uv run kb suggest --blocks --layout <layout>`); every block names a stage |
 | `chains` | Required metadata is nonempty text, and named specifications are repository files; every step resolves; `effect` and `sign` are in their vocabularies; a step note is text and matches the arithmetic grammar of `tools/kb/config.toml`; `output` is the `to` of a step |
 | `fields` | Every field names a source of its origin, and every `ecu_ram` field a signal; an `ecu_ram` field carries no semantic scale, allowing only the explicit `raw count` storage view, and its source is a `7mfk` `ram` or `reg` symbol outside the RAM that a feature allocates; on every layout that a feature targets, each source meaning of its fields has a symbol or a status, or a symbol fills the role of the field in the target, and the `signed` of the field agrees with the symbol that it reads where the symbol states one; a field of another origin carries its scale, and its source is the allocation named after the field without `_raw` inside a region of its origin that the feature of the allocation owns |
 | `projections` | Every registered path matches tracked files that no other projection claims; its inputs, consumers, and generator paths exist; a projection of a `kb` function that applies equals its rendering; every tracked file outside `kb/` and `l0/` whose first six lines declare it generated is registered |
@@ -1951,10 +1952,10 @@ including the files that current generators already produce:
 
 ```toml
 [[projection]]
-path = "defs/registries/JK08A.{funcs,vars,findings,axes,dtc,diagnostic-bindings}.csv"
-generator = "kb.ledger_projection:registries"
-inputs = ["kb/", "l0/7mfk/", "tools/kb/src/kb/ledger_projection.py"]
-consumers = ["tools/maps/build_tracker.py"]
+path = "defs/JK08A.overrides.toml"
+generator = "kb.adapters.overrides:render"
+inputs = ["kb/", "tools/kb/src/kb/adapters/overrides.py"]
+consumers = ["tools/mapkit/build_rom_defs.py"]
 read = "guarded"
 ```
 
@@ -2341,7 +2342,8 @@ can_telemetry on 1nd: fields whose source has no symbol
 
 ### 17.2 A JK08A chain step
 
-`defs/registries/JK08A.architecture.toml` states one step of the engine-speed chain as:
+An illustrative engine-speed chain step expresses the source, destination,
+effect, sign, via functions, and arithmetic relation:
 
 ```toml
 [[chain.step]]

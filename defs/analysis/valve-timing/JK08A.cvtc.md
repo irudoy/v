@@ -10,8 +10,8 @@ Code-proven raw behavior is kept separate from candidate engineering units and
 physical camshaft response.
 
 The canonical address, dependency, confidence, and scaling claims remain in
-`JK08A.findings.csv`, `JK08A.axes.csv`, `JK08A.funcs.csv`, `JK08A.vars.csv`,
-and `JK08A.diagnostic-bindings.csv`. Reproducible capture analysis is
+`kb/` (`kb/tbl/`, `kb/axis/`, `kb/fn/`, `kb/ram/`, and `[[diagnostic]]`
+bindings). Reproducible capture analysis is
 implemented by `tools/logs/cvtc_target_audit.py`; immutable image and capture
 results are in `patches/hardware-results.toml`.
 
@@ -74,7 +74,7 @@ The structured diagnostic profile defines `raw*2-256 degCA` for DIDs
 monitor forms its gap `0xFFFF1476 + b` as target minus actual in the same raw
 units at `0x8F496`, so target `0xFFFF2327` and the surfaces behind it share
 the conversion. The definition rows of `0xB33A`, `0xB2FA`, `0xAB4A`, and the
-standstill override scalar `0x8E36` in `defs/registries/JK08A.findings.csv` carry this
+standstill override scalar `0x8E36` in `kb/tbl/` carry this
 conversion at code confidence; the crank-wheel origin of the absolute angle
 remains open.
 
@@ -1593,7 +1593,7 @@ On that path the monitor behaves as follows:
 
 Executable alternatives, such as forcing mode 0 in `FUN 000C1DEC` or zeroing
 the published duty words, replace instruction bytes and therefore require the
-`tools/sh-elf-run` gate before any image built from them is eligible for
+`tools/sh_elf_run/` gate before any image built from them is eligible for
 hardware.
 
 ### Registry suppression

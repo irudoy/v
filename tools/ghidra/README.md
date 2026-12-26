@@ -485,7 +485,7 @@ selects the direct census in both `ResolveAccessors.java` and
 `MapInventory.java`: the entry is its own wrapper, the sites are the call
 references to the entry, and the slot is the pool word the site loaded. The
 registry declares such an entry with `kernel` equal to `wrapper`. 1ME3B is the
-precedent; its 34 registered leaves are censused with
+precedent; its 37 registered leaves are censused with
 
 ```bash
 tools/ghidra/headless-analyze.sh ~/tools/ghidra-projects vq-hr \

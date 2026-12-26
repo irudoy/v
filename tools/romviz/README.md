@@ -41,9 +41,9 @@ uv run python -m tools.romviz.build --check
 
 `all` cannot be combined with explicit ROM labels. Full builds and `--check`
 run `model.validate_manifest_completeness()`, which fails if any registered
-flash ROM lacks a manifest or omits a tracked definition XML, DTC registry,
-identity entry, checksum layout, homology layout, or runtime address profile
-(including `composed` status parity with `patches/runtime_targets.py`).
+flash ROM lacks a manifest or omits a tracked `defs/rom-defs/` entry, DTC
+registry, identity entry, checksum layout, homology layout, or runtime address
+profile (including `composed` status parity with `patches/runtime_targets.py`).
 
 The interface supports system/light/dark themes, mouse-wheel and trackpad-pinch
 zoom, pointer dragging, trackpad horizontal panning, whole-ROM navigation,
@@ -183,20 +183,25 @@ The function structure of every ROM is the L0 of its layout in
 `tools/ghidra/symbols/<layout>.csv` or read `FUN_<addr>`. An undeclared layer
 remains absent and produces a visible warning in the atlas.
 
-| ROM family | Current atlas evidence |
-|---|---|
-| JK00A, JK03A, JK03B, JK08A | Target L0 structure, `kb` function, table, axis, and diagnostic bindings, generated `defs/rom-defs` addresses, DTC registry, composed-runtime, and checksum evidence with target identity |
-| JK00C, JK00D | Target L0 structure, `kb` function, table and axis bindings, generated target-specific definition addresses, projected DTC registry, composed production runtime profiles, and target checksum layouts |
-| 1ND0A, 1ND3B | Exact-family 1ND0A L0 structure, `kb` function, table and axis bindings, reviewed shared definition addresses, projected DTC registry, composed production runtime profiles, target identity, checksum layout, and stock-image metrics |
-| JK78C | Target L0 structure, `kb` function, table and axis bindings, reviewed target definition addresses, projected DTC registry, composed production runtime profile, complete checksum layout, and stock-image metrics |
-| 1ME3B | Target L0 structure, `kb` function, table and axis bindings, reviewed target definitions, projected DTC records and attributes, composed production runtime profile, checksum layout, stock-image metrics, and architecture from its bound symbols |
-| 1EK7A | Target L0 structure, `kb` function, table and axis bindings, reviewed target definitions, projected DTC records and attributes, composed production runtime profile (Map Switching and CAN telemetry), checksum layout, stock-image metrics, and architecture from its bound symbols |
+See `../../rom-images/support-matrix.md#feature-targets` for the complete
+generated per-layout coverage table across all registered families and ROMs.
+Every registered ROM manifest uses `definition_pack` (`defs/rom-defs/`) and
+native `kb` annotations:
+
+- **Runtime-composed families** (`7mfk`, `jk00c`, `jk00d`, `jk78c`, `1nd`
+  including `JU66B`, `1me3b` including Live Tuning, and `1ek7a`): L0 structure,
+  `kb` function/table/axis/diagnostic bindings, `defs/rom-defs/` addresses,
+  DTC registry, composed runtime profiles, checksum layouts, and architecture
+  blocks/chains.
+- **Definition-only families** (all remaining registered SH7058 and SH7059
+  layouts): L0 structure, `kb` bindings, `defs/rom-defs/` addresses, DTC
+  registry, checksum layouts, and stock-image metrics.
 
 A manifest without `reviewed_functions` and `map_ledger` takes its annotations
 from the `kb` symbols of its layout that apply to the image. A bound function
 symbol makes its L0 function a reviewed function labelled with the meaning
-name. A definition object at the address of a bound table or axis keeps its XML
-name and geometry and carries the binding. A bound table or axis without such
+name. A definition object at the address of a bound table or axis keeps its
+published name and geometry and carries the binding. A bound table or axis without such
 an object becomes a hidden `kb-map` or `kb-axis` object. Its details state the
 editor decision: `emit = false`, no editor declaration, or declared but not
 published for the image. When a definition object of the other kind starts at
@@ -232,18 +237,18 @@ are backed by SHA-bound reviewed relocation
 registries. Their runtime address profiles are labeled `composed` because the
 production builder emits target-specific runtime payloads at those addresses.
 
-1ND0A and 1ND3B load their generated target definitions from one reviewed
-SH7059 address correspondence. Their checksum fields and domains come from the
-project checksum registry. Their composed runtime profiles expose eighteen Map
-Switching families, the four 8x8 state-code ignition surfaces included, native
-fuel-cut caps and curves, Rolling Launch, custom CAN
-telemetry, exact hooks, and the shared SH7059 allocation.
+1ND0A, 1ND3B, and JU66B load their generated target definitions from one
+reviewed SH7059 address correspondence. Their checksum fields and domains come
+from the project checksum registry. Their composed runtime profiles expose
+eighteen Map Switching families, the four 8x8 state-code ignition surfaces
+included, native fuel-cut caps and curves, exact hooks, and the shared SH7059
+allocation (Launch Control and CAN telemetry v3 remain planned).
 
 JK78C uses a target-specific SH7058 projection. Its composed runtime profile
 exposes fourteen VQ37 Map Switching families, native fuel-cut caps and curves,
-Rolling Launch, and custom CAN telemetry in the audited flash and RAM
-allocations. The checksum layer covers both SUM16 domains and both runtime
-SUM/XOR domains.
+and exact hooks in the audited flash and RAM allocations (Launch Control and
+CAN telemetry v3 remain planned). The checksum layer covers both SUM16 domains
+and both runtime SUM/XOR domains.
 
 L0 provides exact function entry addresses and body byte counts. The atlas
 draws each function as a contiguous byte-count envelope anchored at its entry,

@@ -687,10 +687,10 @@ SH7058S hardware-manual section 17.7.6 permits changing the identifier of a
 transmit mailbox whenever its corresponding TXPR bit is clear. After mailbox 26
 reports TXACK or ABACK and the handler clears the flag, firmware could write a
 different standard ID to `0xFFFFDC40`, update the payload, and request another
-transmission without reconfiguring MBC or entering halt mode. Current telemetry
-schema 2 does not use this capability: all eleven pages use one build-selected
-standard ID and the identifier record remains constant while the endpoint is
-active.
+transmission without reconfiguring MBC or entering halt mode. CAN Telemetry v3
+uses this capability directly: mailbox 26 reprograms its standard ID across
+`base_can_id + 0..9` (9 staggered core frames plus Dynamic Watch on `+9`)
+between transmissions, replacing the retired single-ID schema 2 stream.
 
 The implemented custom telemetry layer always promotes mailbox 26 to type 4 so
 a runtime START command can activate a build whose startup flag is disabled.

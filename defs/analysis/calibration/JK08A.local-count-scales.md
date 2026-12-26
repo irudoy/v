@@ -2,8 +2,8 @@
 
 ## Claim and ownership
 
-`defs/registries/JK08A.findings.csv` owns the home scale of these two tables at knowledge
-stage 4. Both identity confidence and scale confidence remain `candidate`.
+`kb/tbl/` owns the home scale of these two tables.
+Both identity confidence and scale confidence remain `candidate`.
 The local count arithmetic identifies no physical quantity, engineering unit,
 stock mode reachability, or hardware result.
 There is no hardware validation for either conversion.

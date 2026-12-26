@@ -36,10 +36,9 @@ the canonical byte curves stay absent on both targets.
 JK78C, 1ND0A, and 1ND3B use independently reviewed VQ37 address projections.
 The two SH7059 images share one address layout because their address-bearing
 executable code is byte-identical, but retain independent image hashes,
-identities, and stock calibration values. The JK78C definition exposes fourteen
-target-specific Map Switching families and the 1ND definitions eighteen, the
-four 8x8 state-code ignition surfaces included, together with the native fuel-cut cap and curve
-tables, Rolling Launch controls, and CAN telemetry control from the same
+identities, and stock calibration values. The JK78C definition exposes fourteen target-specific Map Switching families
+and the 1ND definitions eighteen, the four 8x8 state-code ignition surfaces
+included, together with the native fuel-cut cap and curve tables from the same
 validated runtime target consumed by the production builder. The generator
 verifies every address, geometry, stock value block, and accessor
 literal-pool binding of the native registries against the exact stock image
@@ -187,8 +186,8 @@ instructions of the paths its gates execute and rejects any other opcode, any
 store into the image, and any branch or PC-relative load in a delay slot; a
 read of a cell outside the image that no seed or store has set fails unless the
 machine is created with a value for such cells. The gates of
-`tests/test_vq37_intake_duty_scheme.py` and
-`../../patches/tests/core/test_cruise_control_switch.py` run on it. Instructions
+`../../patches/tests/core/test_cruise_control_switch.py` and
+`tests/test_sh2_interpreter.py` run on it. Instructions
 that a patch adds, removes, or replaces run in the GNU SH-2E gate of
 `../sh_elf_run/`.
 
@@ -227,14 +226,14 @@ that a patch adds, removes, or replaces run in the GNU SH-2E gate of
 - Map slots remain in their canonical functional categories and use the slot
   number in the editor name; each target retains its own ROM identity.
 - `presentation.default_emit` sets default visibility, and `emit = false` hides
-  a research table from editor output without removing its graph or ledger
+  a research table from editor output without removing its `kb` or graph
   facts. Candidate semantic and scaling claims are labeled in generated
   descriptions; functional categories never encode confidence.
 - A relocated address projection never carries `silicon` to its target: a
   hardware result holds for the measured ROM, so a reviewed target keeps
   `code` and a call-level homolog lowers `code` and `silicon` to `candidate`.
   Exact-code inheritors share the canonical claims unchanged.
-- Hidden or unresolved maps remain in the graph and ledger unless their source
+- Hidden or unresolved maps remain in `kb` and the graph unless their source
   facts are removed. Visibility is a presentation decision, not deletion.
 - Live telemetry overlays follow a canonical channel along an axis that names it
   in `channel_key`. An axis whose scaling confidence falls below `code` without a

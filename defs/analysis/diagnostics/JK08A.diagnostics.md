@@ -5,8 +5,8 @@
 This document describes the stable relationships between exact JK08A firmware
 data flow and the source-preserving diagnostic corpus. Addressed claims,
 evidence sites, source-claim identities, applicability, ROM scope, and review
-priority remain canonical in `JK08A.diagnostic-bindings.csv`, `JK08A.funcs.csv`,
-`JK08A.vars.csv`, `JK08A.findings.csv`, and `JK08A.dtc.csv`.
+priority remain canonical in `kb/` (`kb/fn/`, `kb/ram/`, `kb/tbl/`, `kb/dtc/`,
+and `[[diagnostic]]` bindings).
 
 The static layer distinguishes three questions:
 
@@ -23,8 +23,8 @@ vehicle observation answers the third.
 `FUN_0003235C` is the exact ReadDataByIdentifier publisher for the reviewed
 service `0x22` ranges. Its pointer tables bind selected DIDs to RAM bytes or
 words. The function contract and every reviewed pointer site are recorded once
-in `JK08A.funcs.csv`; individual semantic joins are recorded in
-`JK08A.diagnostic-bindings.csv`.
+in `kb/fn/`; individual semantic joins are recorded as `[[diagnostic]]`
+bindings on the owning `kb/` meanings.
 
 The current reviewed model establishes these durable behaviors:
 

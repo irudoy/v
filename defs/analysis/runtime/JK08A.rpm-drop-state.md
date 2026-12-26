@@ -180,7 +180,7 @@ exit-delay and state handling.
 
 ## Definition boundary
 
-`0x1202E` is retained in the canonical map ledger with code confidence and an
+`0x1202E` is retained in `kb/tbl/` with code confidence and an
 exact Boolean-gate role. It is hidden from editor definitions because:
 
 - its old Initial Retard Quantity identity is contradicted by the machine path;

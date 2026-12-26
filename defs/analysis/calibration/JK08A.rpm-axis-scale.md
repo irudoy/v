@@ -4,7 +4,7 @@
 
 The byte axes `00012858`, `000120ae`, `00011b6b`, and `0001264a` of
 layout `7mfk` have the candidate scale `x*50 RPM`. Their scale owner is
-`defs/registries/JK08A.axes.csv`; the editor grid inverse is `x/50`. This inverse is
+`kb/axis/`; the editor grid inverse is `x/50`. This inverse is
 not an exact inverse of physical RPM after the firmware quantizes the value.
 
 | Image | Independent lock |
