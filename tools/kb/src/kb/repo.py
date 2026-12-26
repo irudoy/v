@@ -169,12 +169,13 @@ def active_catalog_bytes(data: bytes) -> bytes:
 def _images_from_bytes(root: Path, data: bytes, *, include_parked: bool) -> dict[str, Image]:
     found: dict[str, Image] = {}
     for row in csv.DictReader(io.StringIO(data.decode("utf-8"))):
+        rom = (row.get("rom") or "").strip()
+        if not rom:
+            continue
         stage = _row_stage(row)
         if not include_parked and stage == STAGE_PARKED:
             continue
-        found[row["rom"]] = Image(
-            row["rom"], root / "rom-images" / row["path"], row["sha256"], stage
-        )
+        found[rom] = Image(rom, root / "rom-images" / row["path"], row["sha256"], stage)
     return found
 
 

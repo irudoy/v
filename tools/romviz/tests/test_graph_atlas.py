@@ -1,6 +1,8 @@
 """Actual per-layout bindings of graph-based architecture views."""
 
+import tomllib
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 
@@ -996,3 +998,20 @@ def test_kb_diagnostic_objects_build_from_knowledge_snapshot():
     assert obj["source"] == "kb graph; kb/ram/rpm.toml; kb/ram/rpm_extra.toml"
     assert obj["exactExtent"] is False
     assert model._kb_diagnostic_objects(knowledge, "UNKNOWN", 0xFFFF8000) == []
+
+
+def test_non_vvel_layouts_cover_all_non_vq37_registered_layouts():
+    root = Path(__file__).resolve().parents[3]
+    homology = tomllib.loads((root / "rom-images/homology.toml").read_text(encoding="utf-8"))[
+        "family"
+    ]
+    identities = tomllib.loads((root / "defs/rom-identities.toml").read_text(encoding="utf-8"))[
+        "rom"
+    ]
+    expected_non_vvel = {
+        layout_id
+        for row in homology.values()
+        for layout_id, image in row["layouts"].items()
+        if "VQ37" not in identities[image].get("submodel", "")
+    }
+    assert expected_non_vvel == graph_atlas.NON_VVEL_LAYOUTS
