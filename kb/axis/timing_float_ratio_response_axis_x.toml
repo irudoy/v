@@ -21,9 +21,9 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol]]
 layout = "1bu4a"
@@ -38,9 +38,9 @@ Direct stock-binary bin-reader match against 1me3b:00059a2a (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -65,9 +65,9 @@ FUN_0006623C uses the literal at 000665ec for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "l0"
@@ -129,9 +129,9 @@ Direct stock-binary bin-reader match against 1me3b:00059a2a (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -156,9 +156,9 @@ Direct stock-binary bin-reader match against 1ek7a:0005ad1a (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -224,9 +224,9 @@ Direct stock-binary bin-reader match against 1me3b:00059a2a (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -251,9 +251,9 @@ Direct stock-binary bin-reader match against 1ek7a:0005ad1a (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -278,9 +278,9 @@ Direct stock-binary bin-reader match against 1me3b:00059a2a (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -431,9 +431,9 @@ Direct stock-binary bin-reader match against jk78c:0004dbea (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -458,9 +458,9 @@ Direct stock-binary bin-reader match against jk78c:0004dbea (reader \
 
 [symbol.editor]
 name = "Timing Float Ratio Response Axis X"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000000"
+fine = 7.63e-06
+coarse = 7.63e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"

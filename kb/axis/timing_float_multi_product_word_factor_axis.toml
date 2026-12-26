@@ -19,7 +19,7 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -36,7 +36,7 @@ Direct stock-binary bin-reader match against 1me3b:00066404 (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -63,7 +63,7 @@ FUN_00067696 uses the literal at 0006785c for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -127,7 +127,7 @@ Direct stock-binary bin-reader match against 1me3b:00066404 (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -154,7 +154,7 @@ Direct stock-binary bin-reader match against 1ek7a:00067734 (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -221,7 +221,7 @@ Direct stock-binary bin-reader match against 1me3b:00066404 (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -248,7 +248,7 @@ Direct stock-binary bin-reader match against 1ek7a:00067734 (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -275,7 +275,7 @@ Direct stock-binary bin-reader match against 1me3b:00066404 (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -428,7 +428,7 @@ Direct stock-binary bin-reader match against jk78c:00059a0a (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -455,7 +455,7 @@ Direct stock-binary bin-reader match against jk78c:00059a0a (reader \
 
 [symbol.editor]
 name = "Timing Float Multi Product Word Factor Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 

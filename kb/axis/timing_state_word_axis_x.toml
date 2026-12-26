@@ -19,7 +19,7 @@ scale_level = "code"
 
 [editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -36,7 +36,7 @@ Anchored stock-binary bin-reader match against 1me3b:00074dd4 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -63,7 +63,7 @@ FUN_00075B08 uses the literal at 00076610 for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -127,7 +127,7 @@ Direct stock-binary bin-reader match against 1me3b:00074dd4 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -154,7 +154,7 @@ Direct stock-binary bin-reader match against 1ek7a:00076450 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -220,7 +220,7 @@ Direct stock-binary bin-reader match against 1me3b:00074dd4 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -247,7 +247,7 @@ Direct stock-binary bin-reader match against 1ek7a:00076450 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -274,7 +274,7 @@ Direct stock-binary bin-reader match against 1me3b:00074dd4 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -427,7 +427,7 @@ Anchored stock-binary bin-reader match against jk78c:000660ee (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -454,7 +454,7 @@ Anchored stock-binary bin-reader match against jk78c:000660ee (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis X"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 

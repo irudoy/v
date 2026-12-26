@@ -18,7 +18,7 @@ scale_level = "code"
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -37,7 +37,7 @@ Direct stock-binary bin-reader match against 1me3b:00033ce8 (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -69,7 +69,7 @@ FUN_000342C0 uses the literal at 00034c24 for the operand corresponding to \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -132,7 +132,7 @@ Direct stock-binary bin-reader match against 1me3b:00033ce8 (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -161,7 +161,7 @@ Anchored stock-binary bin-reader match against 1ek7a:00034a42 (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -218,7 +218,7 @@ Direct stock-binary bin-reader match against 1me3b:00048a0a (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -250,7 +250,7 @@ Direct stock-binary bin-reader match against 1ek7a:00034a42 (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -279,7 +279,7 @@ Direct stock-binary bin-reader match against 1me3b:00033ce8 (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -455,7 +455,7 @@ Direct stock-binary bin-reader match against jk78c:0002fd22 (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -484,7 +484,7 @@ Direct stock-binary bin-reader match against jk78c:0002fd22 (reader \
 name = "Fuel Compensation - Main - Alternate"
 category = "Fuelling / Compensation"
 order = 21
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 

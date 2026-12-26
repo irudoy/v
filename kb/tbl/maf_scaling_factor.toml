@@ -31,8 +31,8 @@ category = "Fuelling / MAF Scaling"
 order = 41
 emit = true
 format = "0.0000"
-fine = 1
-coarse = 10
+fine = 0.004
+coarse = 0.04
 static_axis = ["MAF Factor"]
 
 [[ledger]]
@@ -283,6 +283,14 @@ former = ["precise-caribou/tbl/1me3b-00008965"]
 
 [[symbol.evidence]]
 kind = "l0"
+supports = "identity"
+at = "1me3b:0004566e"
+note = """
+Target Base Fuel Schedule consumer 00048298 reads 00008965 directly from the \
+1me3b L0 export."""
+
+[[symbol.evidence]]
+kind = "l0"
 supports = "homology"
 at = "1me3b:0004566e"
 to = "7mfk:00008a27"
@@ -350,6 +358,14 @@ Direct stock-binary bin-reader match against jk00d:00086b78 (reader \
 layout = "1nd"
 address = "00008939"
 former = ["festive-porpoise/tbl/1nd-00008939"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00042176"
+note = """
+Target Base Fuel Schedule consumer 000c188c reads 00008939 directly from the \
+1nd L0 export."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -728,6 +744,14 @@ Direct stock-binary bin-reader match against jk78c:0003e5ea (reader \
 layout = "jk78c"
 address = "00008896"
 former = ["shapeless-tortoise/tbl/jk78c-00008896"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:0004091c"
+note = """
+Target Base Fuel Schedule consumer loads 00008896 directly from the jk78c L0 \
+export."""
 
 [[symbol.evidence]]
 kind = "literal-pool"

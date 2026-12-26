@@ -18,9 +18,9 @@ scale_level = "code"
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol]]
 layout = "1bu4a"
@@ -37,9 +37,9 @@ Direct stock-binary bin-reader match against 1me3b:0011ce2a (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -69,9 +69,9 @@ FUN_0013B998 uses the literal at 0013bc80 for the operand corresponding to \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "l0"
@@ -123,9 +123,9 @@ Direct stock-binary bin-reader match against 1me3b:0011ce2a (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -152,9 +152,9 @@ Direct stock-binary bin-reader match against 1me3b:0011ce2a (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -200,9 +200,9 @@ Direct stock-binary bin-reader match against 1me3b:0011ce2a (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -232,9 +232,9 @@ Direct stock-binary bin-reader match against 1ek7a:0013bac4 (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -261,9 +261,9 @@ Direct stock-binary bin-reader match against 1me3b:0011ce2a (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -437,9 +437,9 @@ Direct stock-binary bin-reader match against jk78c:000e827e (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -466,9 +466,9 @@ Direct stock-binary bin-reader match against jk78c:000e827e (reader \
 name = "Intake CVTC - Feedback Lower Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 107
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"

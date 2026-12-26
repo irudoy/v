@@ -19,9 +19,9 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol]]
 layout = "1bu4a"
@@ -36,9 +36,9 @@ Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -63,9 +63,9 @@ FUN_00066192 uses the literal at 000662ec for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "l0"
@@ -127,9 +127,9 @@ Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -154,9 +154,9 @@ Direct stock-binary bin-reader match against 1ek7a:000661ce (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -222,9 +222,9 @@ Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -249,9 +249,9 @@ Direct stock-binary bin-reader match against 1ek7a:000661ce (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -276,9 +276,9 @@ Direct stock-binary bin-reader match against 1me3b:00064e9e (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -429,9 +429,9 @@ Direct stock-binary bin-reader match against jk78c:00057dd8 (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -456,9 +456,9 @@ Direct stock-binary bin-reader match against jk78c:00057dd8 (reader \
 
 [symbol.editor]
 name = "Timing Float Affine Pair Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"

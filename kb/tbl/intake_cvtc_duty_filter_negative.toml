@@ -19,9 +19,9 @@ scale_level = "code"
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol]]
 layout = "1bu4a"
@@ -38,9 +38,9 @@ Direct stock-binary bin-reader match against 1me3b:0011cde2 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -70,9 +70,9 @@ FUN_0013B998 uses the literal at 0013bc60 for the operand corresponding to \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "l0"
@@ -123,9 +123,9 @@ Direct stock-binary bin-reader match against 1me3b:0011cde2 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -152,9 +152,9 @@ Direct stock-binary bin-reader match against 1me3b:0011cde2 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -201,9 +201,9 @@ Direct stock-binary bin-reader match against 1me3b:0011cde2 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -233,9 +233,9 @@ Direct stock-binary bin-reader match against 1ek7a:0013ba52 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -262,9 +262,9 @@ Direct stock-binary bin-reader match against 1me3b:0011cde2 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -438,9 +438,9 @@ Direct stock-binary bin-reader match against jk78c:000e8230 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -467,9 +467,9 @@ Direct stock-binary bin-reader match against jk78c:000e8230 (reader \
 name = "Intake CVTC - Negative Filter Coefficient"
 category = "Variable Valve Timing / Intake CVTC"
 order = 105
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 3e-05
+coarse = 0.0003
 
 [[symbol.evidence]]
 kind = "bin-reader"

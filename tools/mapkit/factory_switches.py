@@ -38,6 +38,8 @@ _REQUIRED_LAYOUT_FIELDS = (
 )
 _VALID_CRUISE_STOCK = frozenset({0x00, 0x2B, 0x3B, 0x49})
 _VALID_OBD_STOCK = frozenset({0x28, 0x2A, 0xAE})
+_VALID_LTFT_OL_STOCK = frozenset({0x33, 0x51, 0x53})
+_VALID_KNOCK_CFG_STOCK = frozenset({0x82, 0x8A, 0xBA})
 _VALID_AT_MT_STOCK = frozenset({0x18, 0x80})
 _VALID_VDC_STOCK = frozenset({0x00, 0x23, 0x63})
 
@@ -181,6 +183,16 @@ def build_factory_bitwise_switches(
     if data[lp.addresses["obd_monitor_config"]] not in _VALID_OBD_STOCK:
         raise FactorySwitchError(
             f"{rom}: obd_monitor_config byte {data[lp.addresses['obd_monitor_config']]:#x} "
+            "outside verified factory set"
+        )
+    if data[lp.addresses["ltft_in_ol_flags"]] not in _VALID_LTFT_OL_STOCK:
+        raise FactorySwitchError(
+            f"{rom}: ltft_in_ol_flags byte {data[lp.addresses['ltft_in_ol_flags']]:#x} "
+            "outside verified factory set"
+        )
+    if data[lp.addresses["knock_sensor_config"]] not in _VALID_KNOCK_CFG_STOCK:
+        raise FactorySwitchError(
+            f"{rom}: knock_sensor_config byte {data[lp.addresses['knock_sensor_config']]:#x} "
             "outside verified factory set"
         )
 

@@ -301,6 +301,14 @@ former = ["hopeful-stingray/tbl/1me3b-000094d4"]
 
 [[symbol.evidence]]
 kind = "l0"
+supports = "identity"
+at = "1me3b:00048536"
+note = """
+Target Base Fuel Schedule consumer 00048298 reads 000094d4 directly from the \
+1me3b L0 export."""
+
+[[symbol.evidence]]
+kind = "l0"
 supports = "homology"
 at = "1me3b:00048536"
 to = "7mfk:00009534"
@@ -367,6 +375,13 @@ Direct stock-binary bin-reader match against jk00d:00067bfc (reader \
 layout = "1nd"
 address = "0000940a"
 former = ["massive-iguana/tbl/1nd-0000940a"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:00044e94"
+note = """
+Target fuel/torque consumer reads 0000940a directly from the 1nd L0 export."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -765,6 +780,14 @@ Direct stock-binary bin-reader match against jk78c:000408c0 (reader \
 layout = "jk78c"
 address = "000091ee"
 former = ["camouflaged-starling/tbl/jk78c-000091ee"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00083cac"
+note = """
+Target normalization consumer loads 000091ee directly from the jk78c L0 \
+export."""
 
 [[symbol.evidence]]
 kind = "literal-pool"

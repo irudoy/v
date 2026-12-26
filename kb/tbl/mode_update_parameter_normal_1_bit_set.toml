@@ -27,7 +27,7 @@ scale_level = "code"
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -48,7 +48,7 @@ Direct stock-binary bin-reader match against 1me3b:00096068 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -82,7 +82,7 @@ FUN_000999C0 uses the literal at 00099c54 for the operand corresponding to \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -148,7 +148,7 @@ Direct stock-binary bin-reader match against 1me3b:00096068 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -179,7 +179,7 @@ Direct stock-binary bin-reader match against 1ek7a:00099ae6 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -247,7 +247,7 @@ Direct stock-binary bin-reader match against 1me3b:00096068 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -281,7 +281,7 @@ Direct stock-binary bin-reader match against 1ek7a:00099ae6 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -312,7 +312,7 @@ Direct stock-binary bin-reader match against 1me3b:00096068 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -490,7 +490,7 @@ Direct stock-binary bin-reader match against jk78c:000828a4 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]
@@ -521,7 +521,7 @@ Direct stock-binary bin-reader match against jk78c:000828a4 (reader \
 name = "Mode Update Parameter Normal 1 Bit Set"
 category = "Ignition / State and Event Corrections"
 order = 3015
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 static_axis = [0, 32, 64, 96, 128, 160, 192, 224]

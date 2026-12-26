@@ -24,7 +24,6 @@ from tools.mapkit.definition_model_switches import (
     bitwise_switches,
     dtc_records,
     hex_bytes,
-    stock_state_first,
     validate_switch,
 )
 
@@ -74,7 +73,6 @@ __all__ = [
     "rolling_launch_enabled",
     "rotational_idle_enabled",
     "static_axis_channel",
-    "stock_state_first",
     "table_description",
     "table_emit_enabled",
     "validate_switch",

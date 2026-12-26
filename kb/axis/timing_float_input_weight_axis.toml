@@ -19,9 +19,9 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol]]
 layout = "1bu4a"
@@ -36,9 +36,9 @@ Direct stock-binary bin-reader match against 1me3b:000659be (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -63,9 +63,9 @@ FUN_00066C48 uses the literal at 00066ee0 for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "l0"
@@ -125,9 +125,9 @@ Direct stock-binary bin-reader match against 1me3b:000659be (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -152,9 +152,9 @@ Direct stock-binary bin-reader match against 1ek7a:00066cee (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -217,9 +217,9 @@ Direct stock-binary bin-reader match against 1me3b:000659be (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -244,9 +244,9 @@ Direct stock-binary bin-reader match against 1ek7a:00066cee (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -271,9 +271,9 @@ Direct stock-binary bin-reader match against 1me3b:000659be (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -424,9 +424,9 @@ Direct stock-binary bin-reader match against jk78c:00058f78 (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -451,9 +451,9 @@ Direct stock-binary bin-reader match against jk78c:00058f78 (reader \
 
 [symbol.editor]
 name = "Timing Float Input Weight Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.0156
+coarse = 0.156
 
 [[symbol.evidence]]
 kind = "bin-reader"

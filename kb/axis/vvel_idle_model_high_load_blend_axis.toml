@@ -11,7 +11,7 @@ scale_level = "code"
 
 [editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -28,7 +28,7 @@ Direct stock-binary bin-reader match against 1me3b:0006394e (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -55,7 +55,7 @@ FUN_00064BD4 uses the literal at 00064d18 for the operand corresponding to \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -230,7 +230,7 @@ Direct stock-binary bin-reader match against 1me3b:0006394e (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -257,7 +257,7 @@ Direct stock-binary bin-reader match against 1ek7a:00064c62 (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -302,7 +302,7 @@ Direct stock-binary bin-reader match against 1me3b:0006394e (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -329,7 +329,7 @@ Direct stock-binary bin-reader match against 1ek7a:00064c62 (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -356,7 +356,7 @@ Direct stock-binary bin-reader match against 1me3b:0006394e (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -509,7 +509,7 @@ Direct stock-binary bin-reader match against jk78c:0005721a (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 
@@ -536,7 +536,7 @@ Direct stock-binary bin-reader match against jk78c:0005721a (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 3.125
 coarse = 12.5
 

@@ -26,8 +26,8 @@ name = "Engine Torque Correction Coefficient vs RPM"
 category = "Torque Model / Engine Torque"
 order = 212
 format = "0.0"
-fine = 1
-coarse = 10
+fine = 0.00391
+coarse = 0.0391
 
 [[ledger]]
 registry = "findings"

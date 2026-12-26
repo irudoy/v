@@ -54,10 +54,11 @@ violations across the full stock ROM corpus.
    `Background Noise Filter Split/Weight`) across all 14 HR SH7058 layouts, and
    `Engine Speed Limit - Fuel Cut Delay` across all 34 layouts.
 10. **Sensor Scaling & MAF Limits (34/34):** Shared coolant/intake and dedicated
-    engine-oil 32-point NTC thermistor curves, 16-point OBD calculated load BFS
-    reference curve, MAF high/low-idle voltage diagnostic thresholds (`P0103`/
-    `P010D` and `P0102`/`P010C`), and VQ37 MAP/Baro multiplier, divisor, and
-    offset scalars (20/20 VQ37).
+    engine-oil 32-point NTC thermistor curves, MAF high/low-idle voltage
+    diagnostic thresholds (`P0103`/`P010D` and `P0102`/`P010C`), and VQ37
+    MAP/Baro multiplier, divisor, and offset scalars (20/20 VQ37). The
+    diagnostic-only OBD calculated-load BFS reference (`7mfk:0x1491A`) remains
+    excluded under `presentation_audit.NON_TUNING_TABLES`.
 11. **Misfire Monitor (34/34):** Crank-drag threshold surfaces A/B/C across all
     34 layouts plus D/E on late 11 SH7059 layouts, coolant-indexed event count
     threshold and secondary ceiling curves (34/34), and per-cylinder count floor
@@ -83,10 +84,11 @@ violations across the full stock ROM corpus.
 
 - **6-Layout `Target Drive Force A` Non-Mirror Rule:** On SH7059 layouts `1nd`,
   `1pn5a`, `3wj0c`, `6wa0b`, `ey00e`, and `jl26b`, factory 6MT sibling stock ROMs
-  intentionally differ between Primary and Trustful copies of `Target Drive Force A`
+  intentionally differ between Primary and Validation copies of `Target Drive Force A`
   at 9 cells. Those 6 layouts expose `Target Drive Force A (Primary)` and
-  `Target Drive Force A (Trustful Validation)` as separate non-mirrored tables,
-  while the remaining 28 layouts synchronize Primary and Trustful via `mirrors`.
+  `Target Drive Force A (Validation)` as separate non-mirrored tables while
+  keeping their shared X/Y axes mutually mirrored in lockstep with `Target Drive Force B`;
+  the remaining 28 layouts synchronize both table bytes and axes via `mirrors`.
 - **Dual-MAF Flag Refutation (`7mfk:0x8657.bit2`):** Disassembly of the option
   byte containing `bit2` across all 34 layouts proves it is not a Dual-MAF enable
   switch; VQ HR / VQ37VHR firmware always runs dual-bank MAF hardware paths.

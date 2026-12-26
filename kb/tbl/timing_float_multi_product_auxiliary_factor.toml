@@ -23,9 +23,9 @@ scale_level = "code"
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol]]
 layout = "1bu4a"
@@ -42,9 +42,9 @@ Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -74,9 +74,9 @@ FUN_00067696 uses the literal at 00067854 for the operand corresponding to \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "l0"
@@ -141,9 +141,9 @@ Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -170,9 +170,9 @@ Direct stock-binary bin-reader match against 1ek7a:00067720 (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -239,9 +239,9 @@ Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -271,9 +271,9 @@ Direct stock-binary bin-reader match against 1ek7a:00067720 (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -300,9 +300,9 @@ Direct stock-binary bin-reader match against 1me3b:000663f0 (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -476,9 +476,9 @@ Direct stock-binary bin-reader match against jk78c:0005996c (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -505,9 +505,9 @@ Direct stock-binary bin-reader match against jk78c:0005996c (reader \
 name = "Timing Float Multi Product Auxiliary Factor"
 category = "Ignition / Timing Model Corrections"
 order = 3124
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"

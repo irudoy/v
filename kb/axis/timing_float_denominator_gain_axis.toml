@@ -19,9 +19,9 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol]]
 layout = "1bu4a"
@@ -36,9 +36,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -63,9 +63,9 @@ FUN_0006705A uses the literal at 00067214 for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "l0"
@@ -125,9 +125,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -152,9 +152,9 @@ Direct stock-binary bin-reader match against 1ek7a:0006708a (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -218,9 +218,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -245,9 +245,9 @@ Direct stock-binary bin-reader match against 1ek7a:0006708a (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -272,9 +272,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d5a (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -425,9 +425,9 @@ Direct stock-binary bin-reader match against jk78c:00098146 (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -452,9 +452,9 @@ Direct stock-binary bin-reader match against jk78c:00098146 (reader \
 
 [symbol.editor]
 name = "Timing Float Denominator Gain Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"

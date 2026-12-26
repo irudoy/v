@@ -3,7 +3,7 @@ Axis,00011ac7,000132b6,,homologous,2,literal-pool,"target mixture stage 00071dfa
 Axis,00011cc0,0001340f,,homologous,2,literal-pool,target mixture stage 00071dfa passes this RPM axis with RPM word ffff11ac at the homologous lookup of map 0000a3ca
 Axis,00011cd8,00013417,,homologous,2,literal-pool,"target mixture stage 00071dfa passes this RPM axis with RPM/50 snapshot ffff119d at the homologous multiplier lookup; scheduler 00020f1a copies it from ffff11d1, which 0003b87e stores as min(255, ffff11d4 >> 5) like source byte ffff11e6"
 Axis,00011cf0,00013af8,,homologous,6,l0,both target compensation accessors share the reviewed 16-point X axis
-Axis,00011d0c,00013463,,homologous,23,call-ordinal,unique structural axis pair preserves interpolation-call order
+Axis,00011d0c,00013463,,reviewed-target,23,l0,Target mixed-axis 16x16 torque lookup passes 00013463 directly in the jk78c L0 export.
 Axis,00011d4c,00013b18,,homologous,6,l0,both target compensation accessors share the reviewed 16-point Y axis
 Axis,00011ebe,000135b8,,homologous,48,literal-pool,target ignition accessor preserves the load-axis operand and 16-point geometry
 Axis,00011ece,000135c8,,homologous,62,l0,target ignition accessor preserves the RPM-axis operand and 16-point geometry
@@ -11,12 +11,12 @@ Axis,00014114,0001552c,,reviewed-target,22,l0,Direct L0 reference to jk78c:00015
 Axis,00014aba,00015cf2,,homologous,4,call-ordinal,unique structural axis pair preserves mapped neighbors
 Axis,00014b4a,00015d42,,homologous,2,call-ordinal,unique structural axis pair preserves normalized geometry
 Axis,000155a0,000167e4,,homologous,35,call-ordinal,unique structural axis pair preserves interpolation-call order
-Axis,00018716,0001a8ea,,homologous,12,call-ordinal,unique structural axis pair preserves interpolation-call order
+Axis,00018716,0001a8ea,,reviewed-target,12,l0,Target validation 16x16 torque lookup passes 0001a8ea directly in the jk78c L0 export.
 Axis,00018ac6,0001ae5a,,reviewed-target,10,l0,Direct L0 reference to jk78c:0001ae5a at jk78c:00092fe8 (15 effective sites in jk78c L0).
 Axis,000190d0,0001b4aa,,homologous,15,call-ordinal,unique structural axis pair preserves interpolation-call order
 Axis,0002378c,00024674,,homologous,1,literal-pool,unique structural axis pair preserves normalized geometry
 Map,000085d9,000084ed,,homologous,4,byte-identical,aligned activation and release threshold loads preserve the state-machine role and stock values
-Map,00008a27,00008896,,homologous,12,literal-pool,normalized homologous consumers reference the target MAF factor scalar
+Map,00008a27,00008896,,reviewed-target,12,l0,Target Base Fuel Schedule consumer loads 00008896 directly from the jk78c L0 export.
 Map,00008e36,,,unsupported,0,absent,standstill exhaust-VTC override target is read only by the removed exhaust-target conditioner; VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no standstill override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does not recur in the target image
 Map,00008e3a,,,unsupported,0,absent,standstill exhaust-VTC override RPM ceiling is read only by the removed exhaust-target conditioner; VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no standstill override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does not recur in the target image
 Map,00008e3b,,,unsupported,0,absent,standstill exhaust-VTC override RPM floor is read only by the removed exhaust-target conditioner; VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no standstill override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does not recur in the target image
@@ -26,7 +26,7 @@ Map,0000911c,00008e2a,,homologous,2,l0,aligned readiness state machine preserves
 Map,00009284,00008f80,,homologous,14,literal-pool,normalized homologous consumers preserve the K-value operand role
 Map,0000934e,,,unsupported,0,absent,homologous fuel-cut helper uses interpolated curves and scalar caps instead of the source 2x2 table
 Map,0000942c,0000911e,,homologous,6,literal-pool,two homologous consumers preserve the limiter scalar role and stock value
-Map,00009534,000091ee,,homologous,14,literal-pool,normalized homologous consumers preserve the primary limiter scalar role
+Map,00009534,000091ee,,reviewed-target,14,l0,Target normalization consumer loads 000091ee directly from the jk78c L0 export.
 Map,0000991a,,,unsupported,0,stock-inert-path,"the homologous surface 000095ca belongs to the gated half of the ignition coordinator 00069ab8, which stock ROM8[0x8965] = 0xba (bit 5 set) leaves unexecuted; it holds the same bytes as 000096ca and 000097ca, and the executed surfaces 0000a10a and 0000a20a are target-native tables"
 Map,00009a1a,,,unsupported,0,stock-inert-path,"the homologous surface 000096ca belongs to the gated half of the ignition coordinator 00069ab8, which stock ROM8[0x8965] = 0xba (bit 5 set) leaves unexecuted; it holds the same bytes as 000095ca and 000097ca, and the executed surfaces 0000a10a and 0000a20a are target-native tables"
 Map,00009b1a,,,unsupported,0,stock-inert-path,"the homologous surface 000097ca belongs to the gated half of the ignition coordinator 00069ab8, which stock ROM8[0x8965] = 0xba (bit 5 set) leaves unexecuted; it holds the same bytes as 000095ca and 000096ca, and the executed surfaces 0000a10a and 0000a20a are target-native tables"

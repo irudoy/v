@@ -19,7 +19,7 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -36,7 +36,7 @@ Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -63,7 +63,7 @@ FUN_000674B0 uses the literal at 000677f8 for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -126,7 +126,7 @@ Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -153,7 +153,7 @@ Direct stock-binary bin-reader match against 1ek7a:000675b6 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -219,7 +219,7 @@ Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -246,7 +246,7 @@ Direct stock-binary bin-reader match against 1ek7a:000675b6 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -273,7 +273,7 @@ Direct stock-binary bin-reader match against 1me3b:00066286 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -426,7 +426,7 @@ Direct stock-binary bin-reader match against jk78c:000597c2 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -453,7 +453,7 @@ Direct stock-binary bin-reader match against jk78c:000597c2 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Word Axis"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 

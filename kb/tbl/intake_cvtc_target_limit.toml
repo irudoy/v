@@ -21,7 +21,7 @@ scale_level = "code"
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -40,7 +40,7 @@ Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -72,7 +72,7 @@ FUN_00139624 uses the literal at 00139768 for the operand corresponding to \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -126,7 +126,7 @@ Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -155,7 +155,7 @@ Direct stock-binary bin-reader match against 1ek7a:00139644 (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -203,7 +203,7 @@ Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -235,7 +235,7 @@ Direct stock-binary bin-reader match against 1ek7a:00139644 (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -264,7 +264,7 @@ Direct stock-binary bin-reader match against 1me3b:0011ab0e (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -440,7 +440,7 @@ Direct stock-binary bin-reader match against jk78c:000e64b4 (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -469,7 +469,7 @@ Direct stock-binary bin-reader match against jk78c:000e64b4 (reader \
 name = "Intake CVTC - Target Upper Bound"
 category = "Variable Valve Timing / Intake CVTC"
 order = 110
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 

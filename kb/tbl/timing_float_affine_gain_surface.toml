@@ -24,9 +24,9 @@ scale_level = "code"
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol]]
 layout = "1bu4a"
@@ -43,9 +43,9 @@ Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -75,9 +75,9 @@ FUN_00066192 uses the literal at 00066308 for the operand corresponding to \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "l0"
@@ -142,9 +142,9 @@ Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -171,9 +171,9 @@ Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -241,9 +241,9 @@ Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -273,9 +273,9 @@ Direct stock-binary bin-reader match against 1ek7a:000661f6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -302,9 +302,9 @@ Direct stock-binary bin-reader match against 1me3b:00064ec6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -478,9 +478,9 @@ Direct stock-binary bin-reader match against jk78c:00057df6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -507,9 +507,9 @@ Direct stock-binary bin-reader match against jk78c:00057df6 (reader \
 name = "Timing Float Affine Gain Surface"
 category = "Ignition / Timing Model Corrections"
 order = 3101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.0001
+coarse = 0.001
 
 [[symbol.evidence]]
 kind = "bin-reader"

@@ -150,6 +150,24 @@ def _audit_non_tuning_and_pairs(
             raise ValueError(f"table.{validation}: validation-copy category differs")
 
 
+def _audit_stock_calibrations() -> None:
+    reg_path = ROOT / "defs" / "registries" / "stock-calibrations-34.toml"
+    if not reg_path.is_file():
+        return
+    raw = tomllib.loads(reg_path.read_text(encoding="utf-8"))
+    for entry in raw.get("table") or ():
+        tid = str(entry.get("id") or "")
+        _validate_visible_name(entry.get("name"), f"stock_calibration.{tid}")
+        addr_7mfk = (entry.get("addr") or {}).get("7mfk")
+        if addr_7mfk is not None:
+            addr_key = f"{int(str(addr_7mfk), 16):08x}"
+            if addr_key in NON_TUNING_TABLES:
+                raise ValueError(
+                    f"stock_calibration.{tid}: emits non-tuning address 0x{addr_key.upper()} "
+                    f"({NON_TUNING_TABLES[addr_key]})"
+                )
+
+
 def _audit_switchable_families(tables: Mapping[str, Any]) -> int:
     layout = map_switching.load_layout()
     for family in layout.families:
@@ -177,6 +195,7 @@ def audit(path: Path | str = DEFAULT_SOURCE) -> AuditReport:
     views = raw.get("masked_view", [])
     _audit_masked_views(views, visible)
     _audit_non_tuning_and_pairs(tables, default_emit=default_emit)
+    _audit_stock_calibrations()
     switchable_family_count = _audit_switchable_families(tables)
 
     categories = Counter(str(presentation["category"]) for presentation in visible.values())

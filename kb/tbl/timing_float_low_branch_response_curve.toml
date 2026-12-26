@@ -24,9 +24,9 @@ scale_level = "code"
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol]]
 layout = "1bu4a"
@@ -43,9 +43,9 @@ Direct stock-binary bin-reader match against 1me3b:00065cd2 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -75,9 +75,9 @@ FUN_00066FC6 uses the literal at 000671f4 for the operand corresponding to \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "l0"
@@ -144,9 +144,9 @@ Direct stock-binary bin-reader match against 1me3b:00065cd2 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -173,9 +173,9 @@ Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -242,9 +242,9 @@ Direct stock-binary bin-reader match against 1me3b:00065cd2 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -274,9 +274,9 @@ Direct stock-binary bin-reader match against 1ek7a:00067002 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -303,9 +303,9 @@ Direct stock-binary bin-reader match against 1me3b:00065cd2 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -479,9 +479,9 @@ Direct stock-binary bin-reader match against jk78c:00058ef6 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -508,9 +508,9 @@ Direct stock-binary bin-reader match against jk78c:00058ef6 (reader \
 name = "Timing Float Low Branch Response Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3110
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000000"
+fine = 2e-08
+coarse = 2e-07
 
 [[symbol.evidence]]
 kind = "bin-reader"

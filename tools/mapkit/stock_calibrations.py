@@ -31,6 +31,11 @@ from tools.mapkit.build_rom_defs_tables import (
     _build_static_axis,
     _normalize_category,
 )
+from tools.mapkit.rom_entry_invariants import (
+    collect_table_spans,
+    span_overlaps,
+    verify_rom_entry_invariants,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -237,6 +242,41 @@ def _parse_table(raw: Mapping[str, Any]) -> StockTableSpec:
     )
 
 
+def _validate_tdf_a_axes(
+    divergent: frozenset[str],
+    primary: StockTableSpec,
+    validation: StockTableSpec,
+    tdf_b: StockTableSpec,
+) -> None:
+    for lid in sorted(divergent):
+        pairs = (
+            (
+                "x_axis",
+                primary.x_axis_addr.get(lid),
+                primary.x_axis_mirror_addr.get(lid),
+                validation.x_axis_addr.get(lid),
+                validation.x_axis_mirror_addr.get(lid),
+                tdf_b.x_axis_addr.get(lid),
+                tdf_b.x_axis_mirror_addr.get(lid),
+            ),
+            (
+                "y_axis",
+                primary.y_axis_addr.get(lid),
+                primary.y_axis_mirror_addr.get(lid),
+                validation.y_axis_addr.get(lid),
+                validation.y_axis_mirror_addr.get(lid),
+                tdf_b.y_axis_addr.get(lid),
+                tdf_b.y_axis_mirror_addr.get(lid),
+            ),
+        )
+        for ax_name, p_ax, p_mir, v_ax, v_mir, b_ax, b_mir in pairs:
+            if p_mir != v_ax or v_mir != p_ax or {p_ax, p_mir} != {b_ax, b_mir}:
+                raise StockCalibrationError(
+                    f"{lid}: split Target Drive Force A {ax_name} mirrors must match "
+                    "Target Drive Force B symmetrically"
+                )
+
+
 def _validate_tdf_a_split(
     by_id: Mapping[str, StockTableSpec],
     divergent: frozenset[str],
@@ -246,8 +286,9 @@ def _validate_tdf_a_split(
     mirrored = by_id.get(_TDF_A_MIRRORED_ID)
     primary = by_id.get(_TDF_A_PRIMARY_SPLIT_ID)
     validation = by_id.get(_TDF_A_VALIDATION_SPLIT_ID)
-    if mirrored is None or primary is None or validation is None:
-        raise StockCalibrationError("missing Target Drive Force A mirrored/split entries")
+    tdf_b = by_id.get("dbw_target_drive_force_b")
+    if mirrored is None or primary is None or validation is None or tdf_b is None:
+        raise StockCalibrationError("missing Target Drive Force A/B mirrored/split entries")
     if set(mirrored.addr) & divergent:
         raise StockCalibrationError(
             f"{_TDF_A_MIRRORED_ID} must not include divergent layouts {sorted(divergent)}"
@@ -259,8 +300,9 @@ def _validate_tdf_a_split(
             raise StockCalibrationError(
                 f"{split.table_id} must cover exact divergent layouts {sorted(divergent)}"
             )
-        if split.mirror_addr or split.x_axis_mirror_addr or split.y_axis_mirror_addr:
-            raise StockCalibrationError(f"{split.table_id} must not declare mirrors")
+        if split.mirror_addr:
+            raise StockCalibrationError(f"{split.table_id} must not declare table-body mirrors")
+    _validate_tdf_a_axes(divergent, primary, validation, tdf_b)
 
 
 @cache
@@ -384,32 +426,22 @@ def _build_axis_json(
     return out
 
 
-def _span_overlaps(spans: Sequence[tuple[int, int, str]], start: int, end: int) -> str | None:
-    for other_start, other_end, other_name in spans:
-        if max(start, other_start) < min(end, other_end):
-            return f"{other_name} (0x{other_start:05X}..0x{other_end:05X})"
-    return None
+_span_overlaps = span_overlaps
 
-
-def collect_table_spans(tables: Sequence[Mapping[str, Any]]) -> list[tuple[int, int, str]]:
-    """Return occupied ``(start, end, name)`` byte spans for already-emitted JSON tables."""
-    spans: list[tuple[int, int, str]] = []
-    for table in tables:
-        address = table.get("address")
-        if address is None or table.get("type") == "Switch":
-            continue
-        size = (
-            editor_ranges.STORAGE_BYTES[str(table["storage_type"])]
-            * int(table.get("size_x", 1))
-            * int(table.get("size_y", 1))
-        )
-        name = str(table["name"])
-        spans.append((int(address), int(address) + size, name))
-        spans.extend(
-            (int(mirror_addr), int(mirror_addr) + size, f"{name} [mirror]")
-            for mirror_addr in (table.get("mirrors") or ())
-        )
-    return spans
+__all__ = [
+    "REGISTRY_PATH",
+    "AxisSpec",
+    "StockCalibrationError",
+    "StockCalibrationRegistry",
+    "StockTableSpec",
+    "build_json_tables",
+    "check_all_roms",
+    "collect_table_spans",
+    "load_registry",
+    "main",
+    "tables_for_layout",
+    "verify_rom_entry_invariants",
+]
 
 
 def build_json_tables(  # noqa: PLR0913

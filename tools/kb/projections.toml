@@ -800,6 +800,8 @@ inputs = [
     "defs/registries/JK08A-*.definition-addresses.csv",
     "defs/diagnostics/dtc-group-enable-policy.toml",
     "defs/diagnostics/vq-dtc-catalog.json",
+    "defs/registries/factory-config-switches.toml",
+    "defs/registries/stock-calibrations-34.toml",
     "defs/registries/vq37-native-tables.toml",
     "defs/registries/vq37-native-fuel-cut.toml",
     "defs/registries/JK08A.interp.csv",

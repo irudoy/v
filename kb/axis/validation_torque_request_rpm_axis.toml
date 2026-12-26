@@ -171,6 +171,14 @@ former = ["bald-lionfish/axis/1me3b-0001b018"]
 
 [[symbol.evidence]]
 kind = "l0"
+supports = "identity"
+at = "1me3b:000ac542"
+note = """
+Target validation 16x16 torque lookup passes 0001b018 directly in the 1me3b \
+L0 export."""
+
+[[symbol.evidence]]
+kind = "l0"
 supports = "homology"
 at = "1me3b:000ac542"
 to = "7mfk:00018716"
@@ -236,6 +244,14 @@ Direct stock-binary bin-reader match against jk00d:00076272 (reader \
 layout = "1nd"
 address = "0001af3e"
 former = ["discerning-wolverine/axis/1nd-0001af3e"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "1nd:000a5f8a"
+note = """
+Target validation 16x16 torque lookup passes 0001af3e directly in the 1nd L0 \
+export."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -645,6 +661,14 @@ Direct stock-binary bin-reader match against jk78c:00092e5c (reader \
 layout = "jk78c"
 address = "0001a8ea"
 former = ["singing-skink/axis/jk78c-0001a8ea"]
+
+[[symbol.evidence]]
+kind = "l0"
+supports = "identity"
+at = "jk78c:00093c90"
+note = """
+Target validation 16x16 torque lookup passes 0001a8ea directly in the jk78c \
+L0 export."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"

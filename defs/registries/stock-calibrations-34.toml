@@ -806,7 +806,7 @@ units = "RPM"
 expression = "x*12.5"
 to_raw = "x/12.5"
 scale_conf = "code"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50.0
 x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
@@ -857,7 +857,7 @@ units = "RPM"
 expression = "x*12.5"
 to_raw = "x/12.5"
 scale_conf = "code"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50.0
 x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
@@ -908,7 +908,7 @@ units = "RPM"
 expression = "x*12.5"
 to_raw = "x/12.5"
 scale_conf = "code"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50.0
 x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
@@ -959,7 +959,7 @@ units = "RPM"
 expression = "x*12.5"
 to_raw = "x/12.5"
 scale_conf = "code"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50.0
 x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
@@ -996,7 +996,7 @@ units = "RPM"
 expression = "x*12.5"
 to_raw = "x/12.5"
 scale_conf = "code"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50.0
 x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
@@ -1047,7 +1047,7 @@ units = "RPM"
 expression = "x*12.5"
 to_raw = "x/12.5"
 scale_conf = "code"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50.0
 x_axis = { kind = "static", name = "A/C Load Stage", labels = ["1", "2", "3", "4"] }
@@ -1099,7 +1099,7 @@ units = "RPM"
 expression = "x*12.5"
 to_raw = "x/12.5"
 scale_conf = "code"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 25.0
 x_axis = { kind = "static", name = "Intake Air Temperature Zone", labels = ["1", "2", "3", "4"] }
@@ -1146,13 +1146,13 @@ category = "Idle Control / Air & Ignition"
 storage_type = "uint16"
 size_x = 16
 size_y = 1
-units = "Opening Area Count"
-expression = "x"
-to_raw = "x"
-scale_conf = "code"
-format = "0"
-fine = 10.0
-coarse = 50.0
+units = "Opening Area"
+expression = "x*0.0008"
+to_raw = "x/0.0008"
+scale_conf = "candidate"
+format = "0.0000"
+fine = 0.008
+coarse = 0.04
 x_axis = { kind = "static", name = "Coolant Temperature Index (16-Point)", labels = ["-40", "-30", "-20", "-10", "0", "10", "20", "30", "40", "50", "60", "70", "80", "90", "100", "110"] }
 [table.addr]
 "1ba0a" = "0x16FC4"
@@ -1204,7 +1204,7 @@ scale_conf = "code"
 format = "0"
 fine = 10.0
 coarse = 50.0
-x_axis = { kind = "rom", name = "ISC Engine Speed [RPM]", storage_type = "uint16", length = 16, units = "RPM", expression = "x*12.5", to_raw = "x/12.5", scale_conf = "code", format = "0" }
+x_axis = { kind = "rom", name = "ISC Engine Speed [RPM]", storage_type = "uint16", length = 16, units = "RPM", expression = "x*12.5", to_raw = "x/12.5", scale_conf = "code", format = "0.0" }
 [table.addr]
 "1ba0a" = "0x17004"
 "1bf0a" = "0x17080"
@@ -1890,13 +1890,13 @@ category = "Fuelling / Cranking"
 storage_type = "uint16"
 size_x = 8
 size_y = 1
-units = "Pulse Count"
-expression = "x"
-to_raw = "x"
-scale_conf = "code"
-format = "0"
-fine = 20.0
-coarse = 100.0
+units = "msec"
+expression = "x*0.000488"
+to_raw = "x/0.000488"
+scale_conf = "candidate"
+format = "0.0000"
+fine = 0.005
+coarse = 0.05
 x_axis = { kind = "rom", name = "Cranking Initial Axis", storage_type = "uint16", length = 8, units = "Offset Count", expression = "x-32768", to_raw = "x+32768", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x17F1A"
@@ -2476,13 +2476,13 @@ category = "Fuelling / Closed-Loop"
 storage_type = "uint16"
 size_x = 16
 size_y = 1
-units = "AFR Count"
-expression = "x"
-to_raw = "x"
-scale_conf = "code"
-format = "0"
-fine = 50.0
-coarse = 250.0
+units = "AFR"
+expression = "x*0.002"
+to_raw = "x/0.002"
+scale_conf = "candidate"
+format = "0.000"
+fine = 0.05
+coarse = 0.25
 x_axis = { kind = "rom", name = "A/F Sensor ADC Input", storage_type = "uint16", length = 16, units = "Sensor Count", expression = "x", to_raw = "x", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x17274"
@@ -2862,13 +2862,13 @@ category = "Fuelling / Closed-Loop"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Load Count"
-expression = "x"
-to_raw = "x"
+units = "Load Factor"
+expression = "x/8"
+to_raw = "x*8"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 4.0
+format = "0.000"
+fine = 0.125
+coarse = 0.5
 x_axis = { kind = "static", name = "LTFT Learning Grid Index", labels = ["0", "1", "2", "3", "4", "5", "6", "7"] }
 [table.addr]
 "1ba0a" = "0x14E33"
@@ -2964,13 +2964,13 @@ category = "Fuelling / Closed-Loop"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Load Count"
-expression = "x"
-to_raw = "x"
+units = "Load Factor"
+expression = "x/8"
+to_raw = "x*8"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 4.0
+format = "0.000"
+fine = 0.125
+coarse = 0.5
 x_axis = { kind = "static", name = "LTFT Learning Grid Index", labels = ["0", "1", "2", "3", "4", "5", "6", "7"] }
 [table.addr]
 "6gc0b" = "0x13CC4"
@@ -3104,13 +3104,13 @@ category = "Fuelling / Transient"
 storage_type = "uint8"
 size_x = 8
 size_y = 8
-units = "Transient Count"
-expression = "x"
-to_raw = "x"
+units = "Ratio"
+expression = "x/128"
+to_raw = "x*128"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 5.0
+format = "0.000"
+fine = 0.0078125
+coarse = 0.03125
 x_axis = { kind = "static", name = "Transient Fuel Column Index", labels = ["0", "1", "2", "3", "4", "5", "6", "7"] }
 y_axis = { kind = "static", name = "Transient Fuel Row Index", labels = ["0", "1", "2", "3", "4", "5", "6", "7"] }
 [table.addr]
@@ -3160,9 +3160,9 @@ units = "%"
 expression = "x*100/32768"
 to_raw = "x*327.68"
 scale_conf = "code"
-format = "0.0"
-fine = 1.0
-coarse = 5.0
+format = "0.00"
+fine = 0.1
+coarse = 1.0
 x_axis = { kind = "static", name = "Transient Fuel RPM/Load Index", labels = ["0", "1", "2", "3", "4", "5", "6", "7"] }
 [table.addr]
 "1ba0a" = "0x1786C"
@@ -3281,13 +3281,13 @@ category = "Fuelling / Transient"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "%"
-expression = "x*100/64"
-to_raw = "x*0.64"
+units = "Transient Count"
+expression = "x"
+to_raw = "x"
 scale_conf = "code"
-format = "0.0"
-fine = 1.5625
-coarse = 6.25
+format = "0"
+fine = 1.0
+coarse = 5.0
 x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels = ["-40", "-20", "0", "20", "40", "60", "80", "100"] }
 [table.addr]
 "1ba0a" = "0x14C73"
@@ -3459,9 +3459,9 @@ x_axis = { kind = "static", name = "Coolant Temperature Index (8-Point)", labels
 "ey00e" = "0x13B46"
 "jk00c" = "0x14463"
 "jk00d" = "0x14473"
-"jk71b" = "0x13AE8"
-"jk75c" = "0x13B0C"
-"jk78c" = "0x137C0"
+"jk71b" = "0x13AF0"
+"jk75c" = "0x13B14"
+"jk78c" = "0x137C8"
 "jl20a" = "0x12176"
 "jl26b" = "0x1410A"
 
@@ -3796,57 +3796,6 @@ x_axis = { kind = "static", name = "Thermistor ADC Voltage (32-Point)", labels =
 "jk78c" = "0x140C4"
 "jl20a" = "0x12C6E"
 "jl26b" = "0x14AFA"
-
-[[table]]
-id = "obd_calculated_load_bfs_reference"
-name = "Sensor Scaling - OBD Calculated Load Reference vs RPM"
-category = "Sensors / Transfer Curves & Limits"
-storage_type = "uint16"
-size_x = 16
-size_y = 1
-units = "BFS Reference Count"
-expression = "x"
-to_raw = "x"
-scale_conf = "code"
-format = "0"
-fine = 50.0
-coarse = 250.0
-x_axis = { kind = "static", name = "OBD Load Engine Speed [RPM]", labels = ["0", "400", "800", "1200", "1600", "2000", "2400", "2800", "3200", "3600", "4000", "4400", "4800", "5200", "5600", "6000"] }
-[table.addr]
-"1ba0a" = "0x17294"
-"1bf0a" = "0x17310"
-"1bu4a" = "0x16438"
-"1ca4a" = "0x177B6"
-"1cj0c" = "0x177CA"
-"1cj1b" = "0x177CA"
-"1ek7a" = "0x167AC"
-"1mb6a" = "0x0FB0A"
-"1me3b" = "0x16074"
-"1mh2a" = "0x160E0"
-"1my2a" = "0x168B8"
-"1nb0a" = "0x16CF8"
-"1nd" = "0x161B0"
-"1nf2d" = "0x1010E"
-"1nh0c" = "0x0FB0A"
-"1nh0d" = "0x1010E"
-"1nk6a" = "0x1607C"
-"1pn5a" = "0x167AC"
-"1ww3b" = "0x16068"
-"3wj0c" = "0x16A20"
-"6ga0b" = "0x16B70"
-"6gc0b" = "0x16C20"
-"6ge0c" = "0x17064"
-"6gg0c" = "0x1728C"
-"6wa0b" = "0x16B84"
-"7mfk" = "0x1491A"
-"ey00e" = "0x163A4"
-"jk00c" = "0x16D2C"
-"jk00d" = "0x16D4C"
-"jk71b" = "0x15E46"
-"jk75c" = "0x15E7A"
-"jk78c" = "0x15BA2"
-"jl20a" = "0x1491A"
-"jl26b" = "0x16988"
 
 [[table]]
 id = "maf_voltage_high_limit"
@@ -4685,13 +4634,13 @@ category = "Variable Valve Timing / Intake Cam"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "degCA"
-expression = "(x-128)*0.5"
-to_raw = "x*2+128"
+units = "Centered Count"
+expression = "x-128"
+to_raw = "x+128"
 scale_conf = "code"
-format = "0.0"
-fine = 0.5
-coarse = 2.0
+format = "0"
+fine = 1.0
+coarse = 5.0
 x_axis = { kind = "rom", name = "Intake CVTC Cold Idle RPM [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x14B1B"
@@ -4762,13 +4711,13 @@ category = "Torque Model / Shift Transition"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Torque Reduction Count"
-expression = "x"
-to_raw = "x"
+units = "Ratio"
+expression = "x/256"
+to_raw = "x*256"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 5.0
+format = "0.000"
+fine = 0.004
+coarse = 0.02
 x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x15413"
@@ -4848,13 +4797,13 @@ category = "Torque Model / Shift Transition"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Torque Reduction Count"
-expression = "x"
-to_raw = "x"
+units = "Ratio"
+expression = "x/256"
+to_raw = "x*256"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 5.0
+format = "0.000"
+fine = 0.004
+coarse = 0.02
 x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x1541B"
@@ -4934,13 +4883,13 @@ category = "Torque Model / Shift Transition"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Torque Reduction Count"
-expression = "x"
-to_raw = "x"
+units = "Ratio"
+expression = "x/256"
+to_raw = "x*256"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 5.0
+format = "0.000"
+fine = 0.004
+coarse = 0.02
 x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x15423"
@@ -5020,13 +4969,13 @@ category = "Torque Model / Shift Transition"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Torque Reduction Count"
-expression = "x"
-to_raw = "x"
+units = "Ratio"
+expression = "x/256"
+to_raw = "x*256"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 5.0
+format = "0.000"
+fine = 0.004
+coarse = 0.02
 x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x15433"
@@ -5106,13 +5055,13 @@ category = "Torque Model / Shift Transition"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Torque Reduction Count"
-expression = "x"
-to_raw = "x"
+units = "Ratio"
+expression = "x/256"
+to_raw = "x*256"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 5.0
+format = "0.000"
+fine = 0.004
+coarse = 0.02
 x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x1543B"
@@ -5192,13 +5141,13 @@ category = "Torque Model / Shift Transition"
 storage_type = "uint8"
 size_x = 8
 size_y = 1
-units = "Torque Reduction Count"
-expression = "x"
-to_raw = "x"
+units = "Ratio"
+expression = "x/256"
+to_raw = "x*256"
 scale_conf = "code"
-format = "0"
-fine = 1.0
-coarse = 5.0
+format = "0.000"
+fine = 0.004
+coarse = 0.02
 x_axis = { kind = "rom", name = "Shift Transition Engine Speed [RPM]", storage_type = "uint8", length = 8, units = "RPM", expression = "x*50", to_raw = "x/50", scale_conf = "code", format = "0" }
 [table.addr]
 "1ba0a" = "0x15443"
@@ -6542,9 +6491,9 @@ units = "%"
 expression = "x*100/32768"
 to_raw = "x*327.68"
 scale_conf = "code"
-format = "0.0"
-fine = 1.0
-coarse = 10.0
+format = "0.00"
+fine = 0.5
+coarse = 5.0
 x_axis = { kind = "rom", name = "Accel Switch X-Axis", storage_type = "uint16", length = 8, units = "Count", expression = "x", to_raw = "x", scale_conf = "code", format = "0" }
 y_axis = { kind = "rom", name = "Accel Switch Y-Axis", storage_type = "uint16", length = 8, units = "Count", expression = "x", to_raw = "x", scale_conf = "code", format = "0" }
 [table.addr]
@@ -6979,6 +6928,13 @@ y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type 
 "6wa0b" = "0x15EFE"
 "ey00e" = "0x157BE"
 "jl26b" = "0x15D4A"
+[table.x_axis_mirror_addr]
+"1nd" = "0x1B20E"
+"1pn5a" = "0x1BD30"
+"3wj0c" = "0x1C3FA"
+"6wa0b" = "0x1C576"
+"ey00e" = "0x1B858"
+"jl26b" = "0x1BF18"
 [table.y_axis_addr]
 "1nd" = "0x15602"
 "1pn5a" = "0x15BE6"
@@ -6986,10 +6942,17 @@ y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type 
 "6wa0b" = "0x15F1E"
 "ey00e" = "0x157DE"
 "jl26b" = "0x15D6A"
+[table.y_axis_mirror_addr]
+"1nd" = "0x1B22E"
+"1pn5a" = "0x1BD50"
+"3wj0c" = "0x1C41A"
+"6wa0b" = "0x1C596"
+"ey00e" = "0x1B878"
+"jl26b" = "0x1BF38"
 
 [[table]]
 id = "dbw_target_drive_force_a_validation_split"
-name = "Target Drive Force A (Trustful Validation)"
+name = "Target Drive Force A (Validation)"
 category = "Electronic Throttle Control / Torque & Throttle Caps"
 storage_type = "uint16"
 size_x = 16
@@ -7017,6 +6980,13 @@ y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type 
 "6wa0b" = "0x1C576"
 "ey00e" = "0x1B858"
 "jl26b" = "0x1BF18"
+[table.x_axis_mirror_addr]
+"1nd" = "0x155E2"
+"1pn5a" = "0x15BC6"
+"3wj0c" = "0x15D9A"
+"6wa0b" = "0x15EFE"
+"ey00e" = "0x157BE"
+"jl26b" = "0x15D4A"
 [table.y_axis_addr]
 "1nd" = "0x1B22E"
 "1pn5a" = "0x1BD50"
@@ -7024,6 +6994,13 @@ y_axis = { kind = "rom", name = "Target Drive Force Speed [km/h]", storage_type 
 "6wa0b" = "0x1C596"
 "ey00e" = "0x1B878"
 "jl26b" = "0x1BF38"
+[table.y_axis_mirror_addr]
+"1nd" = "0x15602"
+"1pn5a" = "0x15BE6"
+"3wj0c" = "0x15DBA"
+"6wa0b" = "0x15F1E"
+"ey00e" = "0x157DE"
+"jl26b" = "0x15D6A"
 
 [[table]]
 id = "dbw_target_drive_force_b"

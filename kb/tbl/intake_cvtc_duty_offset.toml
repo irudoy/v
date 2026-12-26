@@ -20,9 +20,9 @@ scale_level = "code"
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol]]
 layout = "1bu4a"
@@ -39,9 +39,9 @@ Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -71,9 +71,9 @@ FUN_0013C386 uses the literal at 0013c4d0 for the operand corresponding to \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "l0"
@@ -125,9 +125,9 @@ Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -154,9 +154,9 @@ Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -202,9 +202,9 @@ Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -234,9 +234,9 @@ Direct stock-binary bin-reader match against 1ek7a:0013c414 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -263,9 +263,9 @@ Direct stock-binary bin-reader match against 1me3b:0011d006 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -439,9 +439,9 @@ Direct stock-binary bin-reader match against jk78c:000e8482 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -468,9 +468,9 @@ Direct stock-binary bin-reader match against jk78c:000e8482 (reader \
 name = "Intake CVTC - Signed Duty Offset"
 category = "Variable Valve Timing / Intake CVTC"
 order = 101
-format = "0"
-fine = 1
-coarse = 10
+format = "0.0000"
+fine = 0.00153
+coarse = 0.0153
 
 [[symbol.evidence]]
 kind = "bin-reader"

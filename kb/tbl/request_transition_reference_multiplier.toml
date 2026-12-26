@@ -32,9 +32,9 @@ scale_level = "code"
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -53,9 +53,9 @@ Direct stock-binary bin-reader match against 1me3b:00067cbe (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -87,9 +87,9 @@ FUN_000B815C uses the literal at 000b83c4 for the operand corresponding to \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -156,9 +156,9 @@ Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -187,9 +187,9 @@ Direct stock-binary bin-reader match against 1ek7a:000ab3e2 (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -256,9 +256,9 @@ Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -290,9 +290,9 @@ Direct stock-binary bin-reader match against 1ek7a:000b821c (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -321,9 +321,9 @@ Direct stock-binary bin-reader match against 1me3b:000a6436 (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -499,9 +499,9 @@ Direct stock-binary bin-reader match against jk78c:00081e12 (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 
@@ -530,9 +530,9 @@ Direct stock-binary bin-reader match against jk78c:00081e12 (reader \
 name = "Gear Transition Request - Reference Multiplier"
 category = "Electronic Throttle Control / Requested Torque"
 order = 135
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 0.000977
+coarse = 0.00977
 static_axis = [0, 1, 2, 3, 4, 5, 6, 7]
 static_axis_name = "Gear Index"
 

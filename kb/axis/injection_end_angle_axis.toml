@@ -10,7 +10,7 @@ scale_level = "code"
 
 [editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -73,7 +73,7 @@ Direct stock-binary bin-reader match against 1me3b:0008465a (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -173,7 +173,7 @@ word at FFFE81C4 directly to the 00016C9C axis."""
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -332,7 +332,7 @@ Direct stock-binary bin-reader match against 1me3b:0008465a (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -359,7 +359,7 @@ Direct stock-binary bin-reader match against 1ek7a:00085b58 (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -490,7 +490,7 @@ Direct stock-binary bin-reader match against 1me3b:0008465a (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -517,7 +517,7 @@ Direct stock-binary bin-reader match against 1ek7a:00085aaa (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -544,7 +544,7 @@ Direct stock-binary bin-reader match against 1me3b:0008465a (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -737,7 +737,7 @@ Direct stock-binary bin-reader match against jk78c:000731bc (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 
@@ -764,7 +764,7 @@ Direct stock-binary bin-reader match against jk78c:000731bc (reader \
 
 [symbol.editor]
 name = "Engine Speed [RPM]"
-format = "0"
+format = "0.0"
 fine = 12.5
 coarse = 50
 

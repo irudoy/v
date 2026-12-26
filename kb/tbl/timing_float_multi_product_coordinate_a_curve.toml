@@ -24,9 +24,9 @@ scale_level = "code"
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol]]
 layout = "1bu4a"
@@ -43,9 +43,9 @@ Direct stock-binary bin-reader match against 1me3b:0006639e (reader \
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -75,9 +75,9 @@ FUN_00067696 uses the literal at 0006783c for the operand corresponding to \
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "l0"
@@ -142,9 +142,9 @@ Direct stock-binary bin-reader match against 1me3b:0006639e (reader \
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -171,9 +171,9 @@ Direct stock-binary bin-reader match against 1ek7a:000676ce (reader \
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -240,9 +240,9 @@ Direct stock-binary bin-reader match against 1me3b:0006639e (reader \
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -272,9 +272,9 @@ Direct stock-binary bin-reader match against 1ek7a:000676ce (reader \
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -301,9 +301,9 @@ Direct stock-binary bin-reader match against 1me3b:0006639e (reader \
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -477,9 +477,9 @@ pool 00059290, 15 shape-masked words)."""
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -506,9 +506,9 @@ pool 000593e8, 15 shape-masked words)."""
 name = "Timing Float Multi Product Coordinate A Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3125
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 6e-05
+coarse = 0.0006
 
 [[symbol.evidence]]
 kind = "bin-reader"
