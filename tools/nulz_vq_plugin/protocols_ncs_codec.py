@@ -5,10 +5,10 @@ from __future__ import annotations
 import struct
 from typing import TYPE_CHECKING
 
-from nulz_studio_sdk import ProtocolError, UdsDidSpec
+from nulz_studio_sdk import DtcEntry, ProtocolError, UdsDidSpec, decode_j2012_dtc
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
 NISSAN_NCS_PROTOCOL_ID = "nissan_ncs"
 
@@ -384,3 +384,91 @@ NISSAN_NCS_STANDARD_DIDS: tuple[UdsDidSpec, ...] = (
         scale=100.0 / 1024.0,
     ),
 )
+
+
+def opt_int(options: Mapping[str, object], key: str, default: int) -> int:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return int(val)
+    return int(default)
+
+
+def opt_float(options: Mapping[str, object], key: str, default: float) -> float:
+    val = options.get(key, default)
+    if isinstance(val, (int, float, str)) and not isinstance(val, bool):
+        return float(val)
+    return float(default)
+
+
+def clean_ascii(raw: bytes) -> str:
+    return bytes(b for b in raw if 0x20 <= b <= 0x7E).decode("ascii", errors="ignore").strip()
+
+
+_KWP_STORAGE_LABELS: dict[int, str] = {
+    0x03: "active",
+    0x02: "confirmed",
+    0x01: "pending",
+}
+
+
+def decode_kwp_dtc_status_label(status_byte: int) -> str:
+    """Decode ISO 14230-3 KWP2000 statusOfDTC (with UDS low-bit fallback)."""
+    st = int(status_byte) & 0xFF
+    storage = (st >> 5) & 0x03
+    if storage == 0x03:
+        return "active"
+    if storage == 0x02 or (st & 0x80):
+        return "confirmed"
+    if storage in _KWP_STORAGE_LABELS:
+        return _KWP_STORAGE_LABELS[storage]
+    for mask, label in ((0x08, "confirmed"), (0x04, "pending"), (0x01, "active")):
+        if st & mask:
+            return label
+    return "stored"
+
+
+def validate_mem_span(
+    address: int,
+    size: int,
+    *,
+    addr_bytes: int,
+    size_bytes: int,
+) -> tuple[int, int]:
+    """Validate address/size bounds for a CAN SID ``0x23`` read request."""
+    if not (1 <= addr_bytes <= 4) or not (1 <= size_bytes <= 4):
+        raise ProtocolError("addr_bytes and size_bytes must be in 1..4")
+    addr_i = int(address)
+    size_i = int(size)
+    if size_i <= 0:
+        raise ProtocolError(f"size must be positive, got {size_i}")
+    max_addr = 1 << (8 * addr_bytes)
+    if addr_i < 0 or addr_i + size_i > max_addr:
+        raise ProtocolError(
+            f"memory span [0x{addr_i:X}, 0x{addr_i + size_i:X}) out of range "
+            f"for addr_bytes={addr_bytes}"
+        )
+    return addr_i, size_i
+
+
+def decode_kwp_dtc_records(body: bytes) -> list[DtcEntry]:
+    if not body:
+        return []
+    count = min(body[0], len(body[1:]) // 3)
+    records = body[1:]
+    out: list[DtcEntry] = []
+    for idx in range(count):
+        off = idx * 3
+        raw16 = (records[off] << 8) | records[off + 1]
+        code = decode_j2012_dtc(raw16)
+        if code is None:
+            continue
+        st = records[off + 2]
+        out.append(
+            DtcEntry(
+                code=code,
+                raw_code=raw16,
+                status=decode_kwp_dtc_status_label(st),
+                status_byte=st,
+            )
+        )
+    return out

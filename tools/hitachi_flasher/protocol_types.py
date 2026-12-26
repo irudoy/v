@@ -394,15 +394,20 @@ def _validate_synthetic_prefix_guards(
         )
     if not is_synthetic_donor_prefix(raw):
         return
+    if mode == "recovery":
+        raise FlashSafetyViolationError(
+            "bootloader recovery cannot use a synthetic 1PN5A/1UX0A donor low-ROM prefix; "
+            "splice the physical ECU backup [:0x8200] first"
+        )
     if reference_image is None:
         raise FlashSafetyViolationError(
             "target image carries synthetic 1PN5A/1UX0A donor low-ROM prefix; supply a verified "
             "ECU reference_image (or splice ECU [:0x8200] onto target [0x8200:]) before flashing"
         )
-    if mode == "recovery" and bytes(reference_image)[:LOW_ROM_END] != raw[:LOW_ROM_END]:
+    if is_synthetic_donor_prefix(reference_image):
         raise FlashSafetyViolationError(
-            "bootloader recovery cannot use a synthetic 1PN5A/1UX0A donor low-ROM prefix whose "
-            "[:0x8200] differs from reference_image; splice the ECU backup [:0x8200] first"
+            "reference_image also carries the synthetic 1PN5A/1UX0A donor low-ROM prefix; "
+            "supply a physical ECU backup read before flashing a .dat-converted image"
         )
 
 

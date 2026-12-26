@@ -1006,7 +1006,7 @@ class OverridesAdapterTest(unittest.TestCase):
         self.assertEqual(editor, {**document["table"]["0000991a"], "view": views})
         self.assertEqual(
             [(view["unit"], view["scale"], view["to_raw"]) for view in views],
-            [("Enable flag (0: Off | 1: On)", "x", "x")],
+            [("Enable flag (0: Off | 1: On)", "x/128", "(x != 0) * 128")],
         )
 
     def test_a_static_axis_operand_names_the_meaning_it_labels(self):

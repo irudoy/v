@@ -577,13 +577,18 @@ def test_synthetic_donor_prefix_and_6gg_1ux0e_guards() -> None:
         with pytest.raises(FlashSafetyViolationError, match="23710-1UX0E"):
             validate_write_image(gg0c, mode=mode, reference_image=ek7a)
 
-    # Guard B: .dat synthetic donor prefix blocked without reference_image and in recovery mismatch.
+    # Guard B: .dat synthetic donor prefix blocked without reference_image, with synthetic
+    # reference_image, and unconditionally in bootloader recovery.
     with pytest.raises(FlashSafetyViolationError, match="synthetic 1PN5A/1UX0A"):
         validate_write_image(dat_rom, mode="full", reference_image=None)
+    with pytest.raises(FlashSafetyViolationError, match="reference_image also carries"):
+        validate_write_image(dat_rom, mode="full", reference_image=dat_rom)
     with pytest.raises(FlashSafetyViolationError, match="bootloader recovery"):
         validate_write_image(dat_rom, mode="recovery", reference_image=ek7a)
+    with pytest.raises(FlashSafetyViolationError, match="bootloader recovery"):
+        validate_write_image(dat_rom, mode="recovery", reference_image=dat_rom)
 
-    # Full cross-flash with live ECU reference_image passes, and spliced image passes standalone.
+    # Full cross-flash with physical ECU reference passes; spliced image passes standalone.
     validate_write_image(dat_rom, mode="full", reference_image=ek7a)
     spliced = ek7a[:0x8200] + dat_rom[0x8200:]
     assert is_synthetic_donor_prefix(spliced) is False

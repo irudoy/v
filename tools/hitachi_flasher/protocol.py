@@ -262,7 +262,9 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 raw,
                 expected_size=None,
                 mode="full",
-                reference_image=reference_image,
+                reference_image=(
+                    reference_image if reference_image is not None else baseline_image
+                ),
                 extra_checksum_validator=extra_checksum_validator,
             )
             if reference_image is not None:

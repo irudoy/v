@@ -666,6 +666,26 @@ def calculate_values(image: bytes | bytearray, layout: ChecksumLayout) -> Checks
     return _checksum_values(values)
 
 
+HITACHI_LOW_ROM_IMMUTABLE_END = 0x007000
+HITACHI_LOW_ROM_PROTECTED_END = 0x008200
+
+
+def is_unrewritable_vector_sum16(domain: Sum16Domain) -> bool:
+    """Return True for SH7059 ``vector_sum16`` (field <0x7000, tail >0x7000).
+
+    Factory 2FZ35YN21 low-ROM prefixes are never rewritten over CAN ``34 81/82``.
+    Offline strict ``verify(image, layout(for_build=False))`` keeps reporting
+    ``vector_sum16`` mathematically; editor/plugin flows without a pinned
+    ``build_stock_prefix`` retain only domains matching this predicate while
+    preserving strict ``boot_sum16`` verification.
+    """
+    return (
+        domain.key == "vector_sum16"
+        and domain.field < HITACHI_LOW_ROM_IMMUTABLE_END
+        and domain.end > HITACHI_LOW_ROM_IMMUTABLE_END
+    )
+
+
 def verify(image: bytes | bytearray, layout: ChecksumLayout) -> ChecksumVerification:
     """Return stored and calculated values without mutating the image."""
     data = _validated_data(image, layout)

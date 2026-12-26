@@ -255,30 +255,33 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         assert y_axis is not None
         self.assertEqual(x_axis["kind"], "static")
         self.assertEqual(x_axis["name"], "Engine Speed [RPM]")
-        self.assertEqual(x_axis["scaling"]["units"], "RPM")
+        self.assertEqual(x_axis["scaling"]["units"], "raw")
         self.assertEqual(x_axis["length"], 16)
         self.assertEqual(y_axis["kind"], "static")
         self.assertEqual(y_axis["name"], "Evaluator Channel")
         self.assertEqual(y_axis["scaling"]["units"], "raw")
         self.assertEqual(y_axis["length"], 6)
 
-    def test_static_axis_infers_studio_compatible_physical_units(self):
-        cases = (
-            ("Coolant Temperature [deg C]", None, "degC"),
-            ("Engine Speed [RPM]", None, "RPM"),
-            ("MAF Sensor Voltage [V, cand]", None, "V"),
-            ("Engine Load (Normalized BFS [%])", None, "Normalized BFS [%]"),
-            ("Engine Load (Normalized BFS [%])", "Normalized BFS [%]", "Normalized BFS [%]"),
-            ("Channel", None, "raw"),
+    def test_static_axis_uses_declarative_units_without_parsing_display_names(self):
+        self.assertEqual(
+            build_rom_defs._build_static_axis([0, 1], "Coolant Temperature [deg C]", units="degC")[
+                "scaling"
+            ]["units"],
+            "degC",
         )
-        for name, explicit_units, expected_units in cases:
-            with self.subTest(name=name, explicit_units=explicit_units):
-                axis = build_rom_defs._build_static_axis(
-                    [0, 1],
-                    name,
-                    units=explicit_units,
-                )
-                self.assertEqual(axis["scaling"]["units"], expected_units)
+        self.assertEqual(
+            build_rom_defs._build_static_axis(
+                [0, 1], "Engine Load (Normalized BFS [%])", units="Normalized BFS [%]"
+            )["scaling"]["units"],
+            "Normalized BFS [%]",
+        )
+        # Display name alone must never be parsed for machine unit facts.
+        self.assertEqual(
+            build_rom_defs._build_static_axis([0, 1], "Coolant Temperature [deg C]")["scaling"][
+                "units"
+            ],
+            "raw",
+        )
 
     def test_candidate_map_keeps_a_functional_category(self):
         self.assertEqual(
