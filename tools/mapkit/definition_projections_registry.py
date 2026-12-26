@@ -52,7 +52,9 @@ SWITCH_NAMES = {
     "cruise_control_switch": "Cruise Control Switch",
 }
 # The switches whose first state is the stock bytes of every relocated target.
-STOCK_FIRST_STATE_SWITCHES = frozenset({"developer_immobilizer", "cruise_control_switch"})
+STOCK_FIRST_STATE_SWITCHES = frozenset({"developer_immobilizer"})
+# Multi-state factory switches whose stock byte must match one declared state.
+STOCK_MATCHING_STATE_SWITCHES = frozenset({"cruise_control_switch"})
 
 
 class DefinitionProjectionError(ValueError):

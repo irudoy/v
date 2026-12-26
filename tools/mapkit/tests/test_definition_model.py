@@ -18,6 +18,9 @@ DTC_CATEGORY = "Diagnostics / DTC"
 COMMON_TABLES = {
     "Developer Immobilizer": "NATS / Immobilizer",
     "Cruise Control Switch": "Cruise Control / Steering Switch",
+    "OBD / Emissions Monitor Configuration": "Configuration / Factory Options",
+    "Closed-Loop Fueling - LTFT in Open Loop": "Fuelling / Closed-Loop",
+    "Knock Sensor Bank Configuration": "Ignition Timing / Knock Control",
     "MAF Factor": "Fuelling / MAF Scaling",
     "Target Mixture - Main": "Fuelling / Target Mixture",
     "Target Mixture Multiplier - High-Detonation State": "Fuelling / Target Mixture",

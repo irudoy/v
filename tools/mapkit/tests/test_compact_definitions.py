@@ -154,6 +154,7 @@ def test_tracked_compact_json_inheritance():
 
     expected_inherited = {
         "1ND3B": "1ND0A",
+        "JU66B": "1ND0A",
         "1PN5B": "1PN5A",
         "1PP9A": "1PN5A",
         "1BU5A": "1BU4A",
@@ -170,8 +171,9 @@ def test_tracked_compact_json_inheritance():
         "1BF2A": "1BF0A",
         "1NH1C": "1NH0C",
         "1UV1B": "1NH0C",
-        "JK03A": "JK00A",
-        "JK03B": "JK00A",
+        "JK00A": "JK08A",
+        "JK03A": "JK08A",
+        "JK03B": "JK08A",
     }
 
     for sib, base in expected_inherited.items():
@@ -181,11 +183,13 @@ def test_tracked_compact_json_inheritance():
         assert raw_by_id[base].get("inherits_tables_from") is None
         assert resolved[sib]["tables"] == resolved[base]["tables"]
 
+    standalone_bases = [
+        entry["rom_id"]["xmlid"] for entry in doc["roms"] if "inherits_tables_from" not in entry
+    ]
+    assert len(standalone_bases) == 34
     for standalone in (
         "JK08A",
-        "JK00A",
         "1ND0A",
-        "JU66B",
         "1CA4A",
         "1NH0C",
         "1ME3B",

@@ -119,7 +119,8 @@ def _validate_bitwise_and_rotational_idle(
     bitwise_json = [
         t
         for t in rom_json["tables"]
-        if t["type"] == "BitwiseSwitch" and t.get("category") != "Diagnostics / DTC"
+        if t["type"] == "BitwiseSwitch"
+        and t["name"].startswith(("Launch Control ", "Rotational Idle "))
     ]
     if len(bitwise_json) != 3:
         raise ValueError("JSON projection lacks the expected three patch bitwise switches")

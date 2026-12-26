@@ -1,0 +1,487 @@
+summary = """
+Factory Developer Immobilizer configuration byte (bit 0 enables NATS \
+immobilizer verification; 11 bit-0 readers on SH7058, 13 on SH7059, zero \
+non-bit-0 reads across all 34 layouts; stock 0x01 on all 187 active ROMs)."""
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "1ba0a"
+address = "00008747"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000ab308"
+value = "00008747"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1ba0a:00008747) verified across all active images of 1ba0a."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008751"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000abe40"
+value = "00008751"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1bf0a:00008751) verified across all active images of 1bf0a."""
+
+[[symbol]]
+layout = "1bu4a"
+address = "0000866e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000ef68c"
+value = "0000866e"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1bu4a:0000866e) verified across all active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008773"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:000aea8c"
+value = "00008773"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1ca4a:00008773) verified across all active images of 1ca4a."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008773"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:000aecfc"
+value = "00008773"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1cj0c:00008773) verified across all active images of 1cj0c."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008773"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:000aecfc"
+value = "00008773"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1cj1b:00008773) verified across all active images of 1cj1b."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "000086d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:001379f4"
+value = "000086d0"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1ek7a:000086d0) verified across all active images of 1ek7a."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000868a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000cfd30"
+value = "0000868a"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1mb6a:0000868a) verified across all active images of 1mb6a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008671"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:00119078"
+value = "00008671"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1me3b:00008671) verified across all active images of 1me3b."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008672"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:000f2158"
+value = "00008672"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1mh2a:00008672) verified across all active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "000086cf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00130280"
+value = "000086cf"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1my2a:000086cf) verified across all active images of 1my2a."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "0000873d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000a888c"
+value = "0000873d"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1nb0a:0000873d) verified across all active images of 1nb0a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008668"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:0010d2d4"
+value = "00008668"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1nd:00008668) verified across all active images of 1nd."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000868a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:000d0458"
+value = "0000868a"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1nf2d:0000868a) verified across all active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000868a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:000d0274"
+value = "0000868a"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1nh0c:0000868a) verified across all active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000868a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000d051c"
+value = "0000868a"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1nh0d:0000868a) verified across all active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008676"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:000f1b5c"
+value = "00008676"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1nk6a:00008676) verified across all active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "000086d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00137ad8"
+value = "000086d0"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1pn5a:000086d0) verified across all active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008676"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000f1ba0"
+value = "00008676"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(1ww3b:00008676) verified across all active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "000086de"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:0010b070"
+value = "000086de"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(3wj0c:000086de) verified across all active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "000086dd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:001400a4"
+value = "000086dd"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(6ga0b:000086dd) verified across all active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000086ea"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0010ef28"
+value = "000086ea"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(6gc0b:000086ea) verified across all active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000086fb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00148d48"
+value = "000086fb"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(6ge0c:000086fb) verified across all active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "0000870a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:00108994"
+value = "0000870a"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(6gg0c:0000870a) verified across all active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "000086df"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:001403f0"
+value = "000086df"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(6wa0b:000086df) verified across all active images of 6wa0b."""
+
+[[symbol]]
+layout = "7mfk"
+address = "00008725"
+level = "code"
+note = """
+Factory Developer Immobilizer configuration byte (bit 0 enables NATS \
+immobilizer verification; 11 bit-0 readers on SH7058, 13 on SH7059, zero \
+non-bit-0 reads across all 34 layouts; stock 0x01 on all 187 active ROMs)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "7mfk:000a40cc"
+value = "00008725"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(7mfk:00008725) verified across all active images of 7mfk."""
+
+[[symbol]]
+layout = "ey00e"
+address = "000086c1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00134dc4"
+value = "000086c1"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(ey00e:000086c1) verified across all active images of ey00e."""
+
+[[symbol]]
+layout = "jk00c"
+address = "0000873f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:000a942c"
+value = "0000873f"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(jk00c:0000873f) verified across all active images of jk00c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00008740"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:000a9418"
+value = "00008740"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(jk00d:00008740) verified across all active images of jk00d."""
+
+[[symbol]]
+layout = "jk71b"
+address = "00008615"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000c68b4"
+value = "00008615"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(jk71b:00008615) verified across all active images of jk71b."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00008616"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000c7020"
+value = "00008616"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(jk75c:00008616) verified across all active images of jk75c."""
+
+[[symbol]]
+layout = "jk78c"
+address = "0000861c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:000c7f6c"
+value = "0000861c"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(jk78c:0000861c) verified across all active images of jk78c."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00008725"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000a3c78"
+value = "00008725"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(jl20a:00008725) verified across all active images of jl20a."""
+
+[[symbol]]
+layout = "jl26b"
+address = "000086d4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00131360"
+value = "000086d4"
+note = """
+Executable code literal/instruction reference for developer_immobilizer_flag \
+(jl26b:000086d4) verified across all active images of jl26b."""

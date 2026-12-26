@@ -9,6 +9,381 @@ count = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00008b73"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00032d50"
+value = "00008b73"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1ba0a:00008b73) verified across all \
+active images of 1ba0a."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008b7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00032d70"
+value = "00008b7e"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1bf0a:00008b7e) verified across all \
+active images of 1bf0a."""
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008a67"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0002c3e4"
+value = "00008a67"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1bu4a:00008a67) verified across all \
+active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008baf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00033c3c"
+value = "00008baf"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1ca4a:00008baf) verified across all \
+active images of 1ca4a."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008bb1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00033c4c"
+value = "00008bb1"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1cj0c:00008bb1) verified across all \
+active images of 1cj0c."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008bb1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00033c4c"
+value = "00008bb1"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1cj1b:00008bb1) verified across all \
+active images of 1cj1b."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008af7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0002cfa8"
+value = "00008af7"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1ek7a:00008af7) verified across all \
+active images of 1ek7a."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008a4f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00032ff0"
+value = "00008a4f"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1mb6a:00008a4f) verified across all \
+active images of 1mb6a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008a7f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0002c408"
+value = "00008a7f"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1me3b:00008a7f) verified across all \
+active images of 1me3b."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008a82"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0002c650"
+value = "00008a82"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1mh2a:00008a82) verified across all \
+active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "00008b01"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0002ce08"
+value = "00008b01"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1my2a:00008b01) verified across all \
+active images of 1my2a."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008b5d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00032598"
+value = "00008b5d"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1nb0a:00008b5d) verified across all \
+active images of 1nb0a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008a2e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:000296b8"
+value = "00008a2e"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1nd:00008a2e) verified across all \
+active images of 1nd."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008a4f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00033394"
+value = "00008a4f"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1nf2d:00008a4f) verified across all \
+active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008a4f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0003338c"
+value = "00008a4f"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1nh0c:00008a4f) verified across all \
+active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008a4f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00033440"
+value = "00008a4f"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1nh0d:00008a4f) verified across all \
+active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008a89"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0002c724"
+value = "00008a89"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1nk6a:00008a89) verified across all \
+active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008af7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0002cfac"
+value = "00008af7"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1pn5a:00008af7) verified across all \
+active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008a89"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0002c724"
+value = "00008a89"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (1ww3b:00008a89) verified across all \
+active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008b16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000302e8"
+value = "00008b16"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (3wj0c:00008b16) verified across all \
+active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008b10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00030310"
+value = "00008b10"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (6ga0b:00008b10) verified across all \
+active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008b32"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000303f0"
+value = "00008b32"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (6gc0b:00008b32) verified across all \
+active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008b4e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00032484"
+value = "00008b4e"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (6ge0c:00008b4e) verified across all \
+active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008b61"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0003265c"
+value = "00008b61"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (6gg0c:00008b61) verified across all \
+active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008b16"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00030310"
+value = "00008b16"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (6wa0b:00008b16) verified across all \
+active images of 6wa0b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008b3f"
 level = "code"
@@ -17,3 +392,123 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000ceafe"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008ae2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0002cf94"
+value = "00008ae2"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (ey00e:00008ae2) verified across all \
+active images of ey00e."""
+
+[[symbol]]
+layout = "jk00c"
+address = "00008b72"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:000325f8"
+value = "00008b72"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (jk00c:00008b72) verified across all \
+active images of jk00c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00008b73"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:000325f8"
+value = "00008b73"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (jk00d:00008b73) verified across all \
+active images of jk00d."""
+
+[[symbol]]
+layout = "jk71b"
+address = "0000895e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00034da8"
+value = "0000895e"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (jk71b:0000895e) verified across all \
+active images of jk71b."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00008960"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00034de4"
+value = "00008960"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (jk75c:00008960) verified across all \
+active images of jk75c."""
+
+[[symbol]]
+layout = "jk78c"
+address = "00008968"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:000351dc"
+value = "00008968"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (jk78c:00008968) verified across all \
+active images of jk78c."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00008b3f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:000319d4"
+value = "00008b3f"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (jl20a:00008b3f) verified across all \
+active images of jl20a."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008b10"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0002ce04"
+value = "00008b10"
+note = """
+Executable code literal/instruction reference for \
+vehicle_global_feature_option_flags (jl26b:00008b10) verified across all \
+active images of jl26b."""

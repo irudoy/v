@@ -1,0 +1,526 @@
+# Silicon-verified 34-layout factory configuration option-byte registry.
+#
+# Safe shared-byte BitwiseSwitch controls are emitted into defs/rom-defs/ via
+# tools/mapkit/factory_switches.py. Locked unsafe bits and multi-byte option
+# families (AT/MT, 2WD/4WD+VDC, ASL, SyncRev, Body CAN) are validated against
+# stock ROM bytes but never exposed as standalone single-byte editor switches.
+schema_version = 1
+
+[[bitwise_control]]
+slug = "obd_monitor_config"
+name = "OBD / Emissions Monitor Configuration"
+category = "Configuration / Factory Options"
+field = "obd_monitor_config"
+description = "Selects regional OBD-II and CARB EVAP diagnostic service modes. Only the isolated CARB EVAP small-leak monitor and OBD-II/EOBD Mode 07 service bits are exposed; internal IUMPR, misfire, Mode 06/09 IPT, and closed-loop monitor bits remain preserved untouched."
+locked_bits = [0, 3, 4, 5, 6]
+bits = [
+  { position = 7, name = "CARB 0.020-inch EVAP Small-Leak Monitor" },
+  { position = 2, name = "CARB OBD-II Strict Service / Mode 07" },
+  { position = 1, name = "OBD-II / EOBD Mode 07 & ISO/CAN Service" },
+]
+
+[[bitwise_control]]
+slug = "ltft_in_open_loop"
+name = "Closed-Loop Fueling - LTFT in Open Loop"
+category = "Fuelling / Closed-Loop"
+field = "ltft_in_ol_flags"
+description = "Controls whether learned Long-Term Fuel Trim (LTFT) continues to be applied during open-loop enrichment. Unlisted bits in this shared configuration byte are preserved untouched."
+locked_bits = [0, 2, 3, 4, 5, 6, 7]
+bits = [
+  { position = 1, name = "Apply LTFT in Open Loop" },
+]
+
+[[bitwise_control]]
+slug = "knock_sensor_bank_config"
+name = "Knock Sensor Bank Configuration"
+category = "Ignition Timing / Knock Control"
+field = "knock_sensor_config"
+description = "Selects single-bank (VQ25HR) versus dual-bank (VQ35HR / VQ37VHR) knock sensor evaluation. Unlisted bits in this shared configuration byte are preserved untouched."
+locked_bits = [0, 1, 2, 4, 5, 6, 7]
+bits = [
+  { position = 3, name = "Dual Knock Sensor (Bank 1 + Bank 2)" },
+]
+
+[layout.1ba0a]
+rom = "1BA0A"
+mcu = "SH7058"
+developer_immobilizer = 0x8747
+cruise_control_switch = 0x8B5A
+obd_monitor_config = 0x8B2D
+ltft_in_ol_flags = 0x896C
+knock_sensor_config = 0x8B71
+vehicle_global_feature_option_flags = 0x8B73
+drivetrain_vdc_and_etc_option_flags = 0x8B6C
+can_body_and_electrical_option_flags = 0x88F3
+
+[layout.1bf0a]
+rom = "1BF0A"
+mcu = "SH7058"
+developer_immobilizer = 0x8751
+cruise_control_switch = 0x8B64
+obd_monitor_config = 0x8B37
+ltft_in_ol_flags = 0x8976
+knock_sensor_config = 0x8B7C
+vehicle_global_feature_option_flags = 0x8B7E
+drivetrain_vdc_and_etc_option_flags = 0x8B77
+can_body_and_electrical_option_flags = 0x88FD
+
+[layout.1bu4a]
+rom = "1BU4A"
+mcu = "SH7059"
+developer_immobilizer = 0x866E
+cruise_control_switch = 0x8A4A
+obd_monitor_config = 0x8A2A
+ltft_in_ol_flags = 0x8876
+knock_sensor_config = 0x8A64
+vehicle_global_feature_option_flags = 0x8A67
+drivetrain_vdc_and_etc_option_flags = 0x8A5F
+can_body_and_electrical_option_flags = 0x880D
+asl_option_flags = 0x8A5C
+asl_companion_flags = 0x8A5D
+syncrev_option_flags = 0x8A58
+syncrev_cruise_companion = 0x8A4C
+
+[layout.1ca4a]
+rom = "1CA4A"
+mcu = "SH7058"
+developer_immobilizer = 0x8773
+cruise_control_switch = 0x8B95
+obd_monitor_config = 0x8B68
+ltft_in_ol_flags = 0x899F
+knock_sensor_config = 0x8BAD
+vehicle_global_feature_option_flags = 0x8BAF
+drivetrain_vdc_and_etc_option_flags = 0x8BA8
+can_body_and_electrical_option_flags = 0x8924
+
+[layout.1cj0c]
+rom = "1CJ0C"
+mcu = "SH7058"
+developer_immobilizer = 0x8773
+cruise_control_switch = 0x8B96
+obd_monitor_config = 0x8B69
+ltft_in_ol_flags = 0x899F
+knock_sensor_config = 0x8BAE
+vehicle_global_feature_option_flags = 0x8BB1
+drivetrain_vdc_and_etc_option_flags = 0x8BA9
+can_body_and_electrical_option_flags = 0x8924
+
+[layout.1cj1b]
+rom = "1CJ1B"
+mcu = "SH7058"
+developer_immobilizer = 0x8773
+cruise_control_switch = 0x8B96
+obd_monitor_config = 0x8B69
+ltft_in_ol_flags = 0x899F
+knock_sensor_config = 0x8BAE
+vehicle_global_feature_option_flags = 0x8BB1
+drivetrain_vdc_and_etc_option_flags = 0x8BA9
+can_body_and_electrical_option_flags = 0x8924
+
+[layout.1ek7a]
+rom = "1EK7A"
+mcu = "SH7059"
+developer_immobilizer = 0x86D0
+cruise_control_switch = 0x8AD9
+obd_monitor_config = 0x8AB6
+ltft_in_ol_flags = 0x88EE
+knock_sensor_config = 0x8AF4
+vehicle_global_feature_option_flags = 0x8AF7
+drivetrain_vdc_and_etc_option_flags = 0x8AEF
+can_body_and_electrical_option_flags = 0x8884
+asl_option_flags = 0x8AEC
+asl_companion_flags = 0x8AED
+syncrev_option_flags = 0x8AE8
+syncrev_cruise_companion = 0x8ADB
+
+[layout.1mb6a]
+rom = "1MB6A"
+mcu = "SH7058"
+developer_immobilizer = 0x868A
+cruise_control_switch = 0x8A33
+obd_monitor_config = 0x8A12
+ltft_in_ol_flags = 0x885C
+knock_sensor_config = 0x8A4C
+vehicle_global_feature_option_flags = 0x8A4F
+drivetrain_vdc_and_etc_option_flags = 0x8A47
+can_body_and_electrical_option_flags = 0x87F6
+asl_option_flags = 0x8A44
+asl_companion_flags = 0x8A45
+
+[layout.1me3b]
+rom = "1ME3B"
+mcu = "SH7059"
+developer_immobilizer = 0x8671
+cruise_control_switch = 0x8A62
+obd_monitor_config = 0x8A42
+ltft_in_ol_flags = 0x8885
+knock_sensor_config = 0x8A7C
+vehicle_global_feature_option_flags = 0x8A7F
+drivetrain_vdc_and_etc_option_flags = 0x8A77
+can_body_and_electrical_option_flags = 0x881A
+asl_option_flags = 0x8A74
+asl_companion_flags = 0x8A75
+syncrev_option_flags = 0x8A70
+syncrev_cruise_companion = 0x8A64
+
+[layout.1mh2a]
+rom = "1MH2A"
+mcu = "SH7059"
+developer_immobilizer = 0x8672
+cruise_control_switch = 0x8A64
+obd_monitor_config = 0x8A44
+ltft_in_ol_flags = 0x8888
+knock_sensor_config = 0x8A7F
+vehicle_global_feature_option_flags = 0x8A82
+drivetrain_vdc_and_etc_option_flags = 0x8A7A
+can_body_and_electrical_option_flags = 0x881D
+asl_option_flags = 0x8A77
+asl_companion_flags = 0x8A78
+syncrev_option_flags = 0x8A73
+syncrev_cruise_companion = 0x8A66
+
+[layout.1my2a]
+rom = "1MY2A"
+mcu = "SH7059"
+developer_immobilizer = 0x86CF
+cruise_control_switch = 0x8AE3
+obd_monitor_config = 0x8AC1
+ltft_in_ol_flags = 0x88F5
+knock_sensor_config = 0x8AFE
+vehicle_global_feature_option_flags = 0x8B01
+drivetrain_vdc_and_etc_option_flags = 0x8AF9
+can_body_and_electrical_option_flags = 0x8886
+asl_option_flags = 0x8AF6
+asl_companion_flags = 0x8AF7
+syncrev_option_flags = 0x8AF2
+syncrev_cruise_companion = 0x8AE5
+
+[layout.1nb0a]
+rom = "1NB0A"
+mcu = "SH7058"
+developer_immobilizer = 0x873D
+cruise_control_switch = 0x8B44
+obd_monitor_config = 0x8B18
+ltft_in_ol_flags = 0x8959
+knock_sensor_config = 0x8B5B
+vehicle_global_feature_option_flags = 0x8B5D
+drivetrain_vdc_and_etc_option_flags = 0x8B56
+can_body_and_electrical_option_flags = 0x88E0
+
+[layout.1nd]
+rom = "1ND0A"
+mcu = "SH7059"
+developer_immobilizer = 0x8668
+cruise_control_switch = 0x8A11
+obd_monitor_config = 0x89F4
+ltft_in_ol_flags = 0x8861
+knock_sensor_config = 0x8A2B
+vehicle_global_feature_option_flags = 0x8A2E
+drivetrain_vdc_and_etc_option_flags = 0x8A26
+can_body_and_electrical_option_flags = 0x87FB
+asl_option_flags = 0x8A23
+asl_companion_flags = 0x8A24
+syncrev_option_flags = 0x8A1F
+syncrev_cruise_companion = 0x8A13
+
+[layout.1nf2d]
+rom = "1NF2D"
+mcu = "SH7058"
+developer_immobilizer = 0x868A
+cruise_control_switch = 0x8A33
+obd_monitor_config = 0x8A12
+ltft_in_ol_flags = 0x885C
+knock_sensor_config = 0x8A4C
+vehicle_global_feature_option_flags = 0x8A4F
+drivetrain_vdc_and_etc_option_flags = 0x8A47
+can_body_and_electrical_option_flags = 0x87F6
+asl_option_flags = 0x8A44
+asl_companion_flags = 0x8A45
+
+[layout.1nh0c]
+rom = "1NH0C"
+mcu = "SH7058"
+developer_immobilizer = 0x868A
+cruise_control_switch = 0x8A33
+obd_monitor_config = 0x8A12
+ltft_in_ol_flags = 0x885C
+knock_sensor_config = 0x8A4C
+vehicle_global_feature_option_flags = 0x8A4F
+drivetrain_vdc_and_etc_option_flags = 0x8A47
+can_body_and_electrical_option_flags = 0x87F6
+asl_option_flags = 0x8A44
+asl_companion_flags = 0x8A45
+
+[layout.1nh0d]
+rom = "1NH0D"
+mcu = "SH7058"
+developer_immobilizer = 0x868A
+cruise_control_switch = 0x8A33
+obd_monitor_config = 0x8A12
+ltft_in_ol_flags = 0x885C
+knock_sensor_config = 0x8A4C
+vehicle_global_feature_option_flags = 0x8A4F
+drivetrain_vdc_and_etc_option_flags = 0x8A47
+can_body_and_electrical_option_flags = 0x87F6
+asl_option_flags = 0x8A44
+asl_companion_flags = 0x8A45
+
+[layout.1nk6a]
+rom = "1NK6A"
+mcu = "SH7059"
+developer_immobilizer = 0x8676
+cruise_control_switch = 0x8A6C
+obd_monitor_config = 0x8A4C
+ltft_in_ol_flags = 0x888A
+knock_sensor_config = 0x8A86
+vehicle_global_feature_option_flags = 0x8A89
+drivetrain_vdc_and_etc_option_flags = 0x8A81
+can_body_and_electrical_option_flags = 0x8821
+asl_option_flags = 0x8A7E
+asl_companion_flags = 0x8A7F
+syncrev_option_flags = 0x8A7A
+syncrev_cruise_companion = 0x8A6E
+
+[layout.1pn5a]
+rom = "1PN5A"
+mcu = "SH7059"
+developer_immobilizer = 0x86D0
+cruise_control_switch = 0x8AD9
+obd_monitor_config = 0x8AB6
+ltft_in_ol_flags = 0x88EE
+knock_sensor_config = 0x8AF4
+vehicle_global_feature_option_flags = 0x8AF7
+drivetrain_vdc_and_etc_option_flags = 0x8AEF
+can_body_and_electrical_option_flags = 0x8884
+asl_option_flags = 0x8AEC
+asl_companion_flags = 0x8AED
+syncrev_option_flags = 0x8AE8
+syncrev_cruise_companion = 0x8ADB
+
+[layout.1ww3b]
+rom = "1WW3B"
+mcu = "SH7059"
+developer_immobilizer = 0x8676
+cruise_control_switch = 0x8A6C
+obd_monitor_config = 0x8A4C
+ltft_in_ol_flags = 0x888A
+knock_sensor_config = 0x8A86
+vehicle_global_feature_option_flags = 0x8A89
+drivetrain_vdc_and_etc_option_flags = 0x8A81
+can_body_and_electrical_option_flags = 0x8821
+asl_option_flags = 0x8A7E
+asl_companion_flags = 0x8A7F
+syncrev_option_flags = 0x8A7A
+syncrev_cruise_companion = 0x8A6E
+
+[layout.3wj0c]
+rom = "3WJ0C"
+mcu = "SH7059"
+developer_immobilizer = 0x86DE
+cruise_control_switch = 0x8AF7
+obd_monitor_config = 0x8AD3
+ltft_in_ol_flags = 0x8901
+knock_sensor_config = 0x8B13
+vehicle_global_feature_option_flags = 0x8B16
+drivetrain_vdc_and_etc_option_flags = 0x8B0E
+can_body_and_electrical_option_flags = 0x8892
+asl_option_flags = 0x8B0B
+asl_companion_flags = 0x8B0C
+syncrev_option_flags = 0x8B07
+syncrev_cruise_companion = 0x8AF9
+
+[layout.6ga0b]
+rom = "6GA0B"
+mcu = "SH7059"
+developer_immobilizer = 0x86DD
+cruise_control_switch = 0x8AF1
+obd_monitor_config = 0x8ACD
+ltft_in_ol_flags = 0x88FE
+knock_sensor_config = 0x8B0D
+vehicle_global_feature_option_flags = 0x8B10
+drivetrain_vdc_and_etc_option_flags = 0x8B08
+can_body_and_electrical_option_flags = 0x8890
+asl_option_flags = 0x8B05
+asl_companion_flags = 0x8B06
+syncrev_option_flags = 0x8B01
+syncrev_cruise_companion = 0x8AF3
+
+[layout.6gc0b]
+rom = "6GC0B"
+mcu = "SH7059"
+developer_immobilizer = 0x86EA
+cruise_control_switch = 0x8B13
+obd_monitor_config = 0x8AED
+ltft_in_ol_flags = 0x8914
+knock_sensor_config = 0x8B2F
+vehicle_global_feature_option_flags = 0x8B32
+drivetrain_vdc_and_etc_option_flags = 0x8B2A
+can_body_and_electrical_option_flags = 0x88A5
+asl_option_flags = 0x8B27
+asl_companion_flags = 0x8B28
+syncrev_option_flags = 0x8B23
+syncrev_cruise_companion = 0x8B15
+
+[layout.6ge0c]
+rom = "6GE0C"
+mcu = "SH7059"
+developer_immobilizer = 0x86FB
+cruise_control_switch = 0x8B2F
+obd_monitor_config = 0x8B09
+ltft_in_ol_flags = 0x8929
+knock_sensor_config = 0x8B4B
+vehicle_global_feature_option_flags = 0x8B4E
+drivetrain_vdc_and_etc_option_flags = 0x8B46
+can_body_and_electrical_option_flags = 0x88BA
+asl_option_flags = 0x8B43
+asl_companion_flags = 0x8B44
+syncrev_option_flags = 0x8B3F
+syncrev_cruise_companion = 0x8B31
+
+[layout.6gg0c]
+rom = "6GG0C"
+mcu = "SH7059"
+developer_immobilizer = 0x870A
+cruise_control_switch = 0x8B42
+obd_monitor_config = 0x8B1B
+ltft_in_ol_flags = 0x8938
+knock_sensor_config = 0x8B5E
+vehicle_global_feature_option_flags = 0x8B61
+drivetrain_vdc_and_etc_option_flags = 0x8B59
+can_body_and_electrical_option_flags = 0x88C9
+asl_option_flags = 0x8B56
+asl_companion_flags = 0x8B57
+syncrev_option_flags = 0x8B52
+syncrev_cruise_companion = 0x8B44
+
+[layout.6wa0b]
+rom = "6WA0B"
+mcu = "SH7059"
+developer_immobilizer = 0x86DF
+cruise_control_switch = 0x8AF7
+obd_monitor_config = 0x8AD3
+ltft_in_ol_flags = 0x8901
+knock_sensor_config = 0x8B13
+vehicle_global_feature_option_flags = 0x8B16
+drivetrain_vdc_and_etc_option_flags = 0x8B0E
+can_body_and_electrical_option_flags = 0x8893
+asl_option_flags = 0x8B0B
+asl_companion_flags = 0x8B0C
+syncrev_option_flags = 0x8B07
+syncrev_cruise_companion = 0x8AF9
+
+[layout.7mfk]
+rom = "JK08A"
+mcu = "SH7058"
+developer_immobilizer = 0x8725
+cruise_control_switch = 0x8B28
+obd_monitor_config = 0x8AFC
+ltft_in_ol_flags = 0x893D
+knock_sensor_config = 0x8B3D
+vehicle_global_feature_option_flags = 0x8B3F
+drivetrain_vdc_and_etc_option_flags = 0x8B38
+can_body_and_electrical_option_flags = 0x88C4
+
+[layout.ey00e]
+rom = "EY00E"
+mcu = "SH7059"
+developer_immobilizer = 0x86C1
+cruise_control_switch = 0x8AC4
+obd_monitor_config = 0x8AA2
+ltft_in_ol_flags = 0x88DD
+knock_sensor_config = 0x8ADF
+vehicle_global_feature_option_flags = 0x8AE2
+drivetrain_vdc_and_etc_option_flags = 0x8ADA
+can_body_and_electrical_option_flags = 0x8874
+asl_option_flags = 0x8AD7
+asl_companion_flags = 0x8AD8
+syncrev_option_flags = 0x8AD3
+syncrev_cruise_companion = 0x8AC6
+
+[layout.jk00c]
+rom = "JK00C"
+mcu = "SH7058"
+developer_immobilizer = 0x873F
+cruise_control_switch = 0x8B59
+obd_monitor_config = 0x8B2D
+ltft_in_ol_flags = 0x895B
+knock_sensor_config = 0x8B70
+vehicle_global_feature_option_flags = 0x8B72
+drivetrain_vdc_and_etc_option_flags = 0x8B6B
+can_body_and_electrical_option_flags = 0x88E2
+
+[layout.jk00d]
+rom = "JK00D"
+mcu = "SH7058"
+developer_immobilizer = 0x8740
+cruise_control_switch = 0x8B5A
+obd_monitor_config = 0x8B2E
+ltft_in_ol_flags = 0x895C
+knock_sensor_config = 0x8B71
+vehicle_global_feature_option_flags = 0x8B73
+drivetrain_vdc_and_etc_option_flags = 0x8B6C
+can_body_and_electrical_option_flags = 0x88E3
+
+[layout.jk71b]
+rom = "JK71B"
+mcu = "SH7058"
+developer_immobilizer = 0x8615
+cruise_control_switch = 0x8946
+obd_monitor_config = 0x8928
+ltft_in_ol_flags = 0x87CA
+knock_sensor_config = 0x895C
+vehicle_global_feature_option_flags = 0x895E
+drivetrain_vdc_and_etc_option_flags = 0x8957
+can_body_and_electrical_option_flags = 0x8778
+
+[layout.jk75c]
+rom = "JK75C"
+mcu = "SH7058"
+developer_immobilizer = 0x8616
+cruise_control_switch = 0x8947
+obd_monitor_config = 0x8929
+ltft_in_ol_flags = 0x87CB
+knock_sensor_config = 0x895D
+vehicle_global_feature_option_flags = 0x8960
+drivetrain_vdc_and_etc_option_flags = 0x8958
+can_body_and_electrical_option_flags = 0x8779
+
+[layout.jk78c]
+rom = "JK78C"
+mcu = "SH7058"
+developer_immobilizer = 0x861C
+cruise_control_switch = 0x894F
+obd_monitor_config = 0x8931
+ltft_in_ol_flags = 0x87D0
+knock_sensor_config = 0x8965
+vehicle_global_feature_option_flags = 0x8968
+drivetrain_vdc_and_etc_option_flags = 0x8960
+can_body_and_electrical_option_flags = 0x877F
+
+[layout.jl20a]
+rom = "JL20A"
+mcu = "SH7058"
+developer_immobilizer = 0x8725
+cruise_control_switch = 0x8B28
+obd_monitor_config = 0x8AFC
+ltft_in_ol_flags = 0x893D
+knock_sensor_config = 0x8B3D
+vehicle_global_feature_option_flags = 0x8B3F
+drivetrain_vdc_and_etc_option_flags = 0x8B38
+can_body_and_electrical_option_flags = 0x88C4
+
+[layout.jl26b]
+rom = "JL26B"
+mcu = "SH7059"
+developer_immobilizer = 0x86D4
+cruise_control_switch = 0x8AF2
+obd_monitor_config = 0x8AD0
+ltft_in_ol_flags = 0x8904
+knock_sensor_config = 0x8B0D
+vehicle_global_feature_option_flags = 0x8B10
+drivetrain_vdc_and_etc_option_flags = 0x8B08
+can_body_and_electrical_option_flags = 0x8895
+asl_option_flags = 0x8B05
+asl_companion_flags = 0x8B06
+syncrev_option_flags = 0x8B01
+syncrev_cruise_companion = 0x8AF4

@@ -31,6 +31,7 @@ from tools.mapkit.definition_projections_registry import (
     STATUS_HOMOLOGOUS,
     STATUS_UNSUPPORTED,
     STOCK_FIRST_STATE_SWITCHES,
+    STOCK_MATCHING_STATE_SWITCHES,
     SWITCH_NAMES,
     AddressBinding,
     AppliedAddressProjection,
@@ -56,6 +57,7 @@ __all__ = [
     "STATUS_HOMOLOGOUS",
     "STATUS_UNSUPPORTED",
     "STOCK_FIRST_STATE_SWITCHES",
+    "STOCK_MATCHING_STATE_SWITCHES",
     "SWITCH_NAMES",
     "AddressBinding",
     "AppliedAddressProjection",
@@ -201,6 +203,16 @@ def _target_switches(
                 raise DefinitionProjectionError(
                     f"{projection.target}: {name} stock bytes at "
                     f"{address:#x} are {actual.hex()}, expected {expected.hex()}"
+                )
+        elif key in STOCK_MATCHING_STATE_SWITCHES:
+            valid_states = {bytes.fromhex(state["data"]) for state in entry["state"]}
+            width = len(next(iter(valid_states)))
+            actual = image.data[address : address + width]
+            if actual not in valid_states:
+                raise DefinitionProjectionError(
+                    f"{projection.target}: {name} stock bytes at "
+                    f"{address:#x} are {actual.hex()}, not in declared states "
+                    f"{sorted(raw.hex() for raw in valid_states)}"
                 )
         projected.append(entry)
     return projected

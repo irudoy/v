@@ -25,6 +25,7 @@ from tools.mapkit import (
     definition_targets,
     dtc_group_enable,
     editor_ranges,
+    factory_switches,
     launch_control,
     map_switching,
     rotational_idle,
@@ -475,8 +476,17 @@ def _load_switches_and_dtcs(
         raw_switches = [raw_switches]
     if not isinstance(raw_switches, list):
         sys.exit(f"{ovr_name}: switch must be a table or an array of tables")
-    native_switches = stock_state_first(raw_switches, target.image)
+    # Preserve canonical state order for multi-state factory switches (such as
+    # Cruise Control Switch) so exact-code siblings with different factory trim
+    # bytes share one deduplicated table base in defs/rom-defs/.
+    native_switches = list(raw_switches)
     native_bitwise_switches = bitwise_switches(ovr)
+    try:
+        native_bitwise_switches.extend(
+            factory_switches.build_factory_bitwise_switches(target.rom, target.image)
+        )
+    except factory_switches.FactorySwitchError as error:
+        sys.exit(str(error))
     try:
         dtc_bw = dtc_group_enable.build_dtc_bitwise_switches(target.rom, target.image)
     except dtc_group_enable.DtcGroupEnableError as error:

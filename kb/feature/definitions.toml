@@ -116,6 +116,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "dac2a9b14d2b0244c7434a46c8e1c31894a014e9735bc0b38a6b14058ff91486"
 
 [target.images.1BA0A.switch]
+cruise_control_switch = "00008b5a"
 developer_immobilizer = "00008747"
 
 [[target.variants]]
@@ -233,6 +234,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "bfb1e6ac7f26fbe1b83b10d126a0c774be30eb938c3e2e0d50328104eb46575d"
 
 [target.images.1BF0A.switch]
+cruise_control_switch = "00008b64"
 developer_immobilizer = "00008751"
 
 [target.images.1BF2A]
@@ -256,6 +258,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "26d4d96aa8773dbf5b9851fc2fe8a141ad319e5bf9c51e7161502cb510e6f73c"
 
 [target.images.1BF2A.switch]
+cruise_control_switch = "00008b64"
 developer_immobilizer = "00008751"
 
 [[target.variants]]
@@ -354,6 +357,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4ed87693de71d2d140b98e1b30bb0849b87a8526f8b6e8663c2343b2bd7765fb"
 
 [target.images.1BU4A.switch]
+cruise_control_switch = "00008a4a"
 developer_immobilizer = "0000866e"
 
 [target.images.1BU5A]
@@ -377,6 +381,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "3ac6d6022703ab66c36ba0ce967d084981b267f453bbbeaeeac0e4eb67e169fb"
 
 [target.images.1BU5A.switch]
+cruise_control_switch = "00008a4a"
 developer_immobilizer = "0000866e"
 
 [target.images.1WW2A]
@@ -400,6 +405,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c8ca546c9bbe89d2de47a8233b9bafd73f60bf709f633fbabde896e81629463f"
 
 [target.images.1WW2A.switch]
+cruise_control_switch = "00008a4a"
 developer_immobilizer = "0000866e"
 
 [target.images.1WW3A]
@@ -423,6 +429,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ced3b691c4a5e9b619b0caf14c9580d1621b68d74f43f9c4bbefdd655791eed2"
 
 [target.images.1WW3A.switch]
+cruise_control_switch = "00008a4a"
 developer_immobilizer = "0000866e"
 
 [[target.variants]]
@@ -540,6 +547,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b58f810d19d4a85a445d708d7ac96746bfb0721cfd305b783e965ec4371e2919"
 
 [target.images.1CA4A.switch]
+cruise_control_switch = "00008b95"
 developer_immobilizer = "00008773"
 
 [target.images.1CA5A]
@@ -563,6 +571,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "83ffcc971f48889f49905d1a735c7f6487f7ef75a7152784638c64c47abaf3dc"
 
 [target.images.1CA5A.switch]
+cruise_control_switch = "00008b95"
 developer_immobilizer = "00008773"
 
 [target.images.1CJ0A]
@@ -586,6 +595,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c7236476547fbc0549e920230dd48da600a198f6ba6e7ebc4be851b3f82f2cd4"
 
 [target.images.1CJ0A.switch]
+cruise_control_switch = "00008b95"
 developer_immobilizer = "00008773"
 
 [target.images.1CJ1A]
@@ -609,6 +619,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "76a4d7742773110d6322c80c58361bf41d229238e29e5b9f881d284aa751d53d"
 
 [target.images.1CJ1A.switch]
+cruise_control_switch = "00008b95"
 developer_immobilizer = "00008773"
 
 [target.images.1CL0A]
@@ -632,6 +643,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b8adabcccfa740ad8abd16b6e0e8e1e3dd109c1195a40ecc377b8239c397fa76"
 
 [target.images.1CL0A.switch]
+cruise_control_switch = "00008b95"
 developer_immobilizer = "00008773"
 
 [[target]]
@@ -741,6 +753,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "91a7bf39f0b955c70b4dc673b97189b9b280019a571126701ad7ce70d1c13019"
 
 [target.images.1CJ0C.switch]
+cruise_control_switch = "00008b96"
 developer_immobilizer = "00008773"
 
 [[target.variants]]
@@ -858,6 +871,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1c2a0fcbac8b7ae5a192de387a9759da07a5eb33d831bc9cd8be52b8d64dcd23"
 
 [target.images.1CJ1B.switch]
+cruise_control_switch = "00008b96"
 developer_immobilizer = "00008773"
 
 [[target.variants]]
@@ -1066,6 +1080,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "057c6536eff8123928fbe053e2765617e3dc16cb01bc219ff1117a956a5ea401"
 
 [target.images.1MB6A.switch]
+cruise_control_switch = "00008a33"
 developer_immobilizer = "0000868a"
 
 [[target.variants]]
@@ -1176,6 +1191,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "f905b78901b4ca96002a31c2fca8f1cd00dee57b02bea1921a341caa6db2a6f3"
 
 [target.images.1ME3B.switch]
+cruise_control_switch = "00008a62"
 developer_immobilizer = "00008671"
 
 [[target.variants]]
@@ -1275,6 +1291,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "30a29ac21d43284aba26e28aa78ad81900e33a05f4c15973a48af320ce4888c5"
 
 [target.images.1MH2A.switch]
+cruise_control_switch = "00008a64"
 developer_immobilizer = "00008672"
 
 [[target.variants]]
@@ -1374,6 +1391,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d50dbcbadbfc837b3e536330bdf16a0a9df12fcebf11592c0f17266783919d8a"
 
 [target.images.1MY2A.switch]
+cruise_control_switch = "00008ae3"
 developer_immobilizer = "000086cf"
 
 [target.images.1MY3A]
@@ -1398,6 +1416,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c4a7839d9f902582379c0d22aaab3167a73651472c77418ed4a21d312bfa8a6c"
 
 [target.images.1MY3A.switch]
+cruise_control_switch = "00008ae3"
 developer_immobilizer = "000086cf"
 
 [[target.variants]]
@@ -1515,6 +1534,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1ad8837173e46c0c3e4a1f9a962d504f2a4ec8a7e175364f226efbb07d5b6084"
 
 [target.images.1NB0A.switch]
+cruise_control_switch = "00008b44"
 developer_immobilizer = "0000873d"
 
 [target.images.1NB0B]
@@ -1538,6 +1558,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "5a93a46290adc43f8eb910815a0cb810b76b401acd200a493fa312d49ec840db"
 
 [target.images.1NB0B.switch]
+cruise_control_switch = "00008b44"
 developer_immobilizer = "0000873d"
 
 [[target.variants]]
@@ -1703,6 +1724,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c83f93a30860d15289595c400490155a6de3b5f984556cf94017598e83021735"
 
 [target.images.JU66B.switch]
+cruise_control_switch = "00008a11"
 developer_immobilizer = "00008668"
 
 [[target.omitted]]
@@ -1942,6 +1964,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "f10d3dc979501026072f1460d13659eb6aa9b1691adb933e59a91914948c2557"
 
 [target.images.1NH0C.switch]
+cruise_control_switch = "00008a33"
 developer_immobilizer = "0000868a"
 
 [target.images.1NH1C]
@@ -1965,6 +1988,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "63be7ab0f22c7e2b9476d674830ca477b932bc0e4385bdc0ea62f0e7c71cc831"
 
 [target.images.1NH1C.switch]
+cruise_control_switch = "00008a33"
 developer_immobilizer = "0000868a"
 
 [target.images.1UV1B]
@@ -1988,6 +2012,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d9aed87663d26bd825cbb83fa7859dece2a2122aa2a3d89c70c95757572d0078"
 
 [target.images.1UV1B.switch]
+cruise_control_switch = "00008a33"
 developer_immobilizer = "0000868a"
 
 [[target.variants]]
@@ -2101,6 +2126,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "550e474f2c01fa093734e2dea476f18e41bccc8ebf6426a4cbf18b48b5818f6d"
 
 [target.images.1NH0D.switch]
+cruise_control_switch = "00008a33"
 developer_immobilizer = "0000868a"
 
 [[target.variants]]
@@ -2200,6 +2226,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "307e1c7313180721770dd9d1f82868d55d22b206b7cb426d52794fe9c584f613"
 
 [target.images.1NK6A.switch]
+cruise_control_switch = "00008a6c"
 developer_immobilizer = "00008676"
 
 [[target.variants]]
@@ -2301,6 +2328,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4275fd6b03f82eaa163b2c4bf5b0d56ba61576c1ed53cb6f80ba69c2ecbf8eb7"
 
 [target.images.1A45B.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.1A46C]
@@ -2327,6 +2355,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b20d030912f5c7510e5146b661538fa1c45ed4a059d087eafab6156b63cd44b0"
 
 [target.images.1A46C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.1A46D]
@@ -2353,6 +2382,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c4a4eb8c757a942c6006636c95ef936f894e104c663731fb1289424d855a4f27"
 
 [target.images.1A46D.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.1A47B]
@@ -2379,6 +2409,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "6892d40a4840b7870d0e097f0775dde0c0a23b04ec204cabb755da5ff06f4adc"
 
 [target.images.1A47B.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.1PN5A]
@@ -2405,6 +2436,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1309a66e6ed0ffa8540bfce6a46298e67cbdaf0e1dd947997ee64b893d183b34"
 
 [target.images.1PN5A.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.1PN5B]
@@ -2431,6 +2463,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0f2b676f583f0e66d2204e1cc65c409de2e223c36f439a948c384e88fa2c5b28"
 
 [target.images.1PN5B.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.1PP9A]
@@ -2457,6 +2490,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "da8f5029201add0d26fac27888911520abe3f315b04a6b4cedd22432fc9cb724"
 
 [target.images.1PP9A.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3GY0D]
@@ -2483,6 +2517,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "501cbd8e93cd6dc39201f5378c3238be9f3be7ba0544ec6d19b1182bcf09ba31"
 
 [target.images.3GY0D.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3GY1D]
@@ -2509,6 +2544,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "9d29013ceb49ce7230675da53b623a35551cf62434a80393e110d88582ddb2a1"
 
 [target.images.3GY1D.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3GY2D]
@@ -2535,6 +2571,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c395cfa21e6cb41e7eae30ec2dbb117b160b24578175b2216d65475b25bc3494"
 
 [target.images.3GY2D.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3GY3D]
@@ -2561,6 +2598,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "708809ec6b0b89559f25643158c84b3f2b4173d47a783fd1efd296ffbb81d39c"
 
 [target.images.3GY3D.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3LW0C]
@@ -2587,6 +2625,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ffcffcc48e905edf89816bb8e4338c53365bad053da6854c2983d349435c73f1"
 
 [target.images.3LW0C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3LW1C]
@@ -2613,6 +2652,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "f34f3ec32f810a75dc54105205169ae4b83aff0787bb31297abb3392dc39ec21"
 
 [target.images.3LW1C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3LW2C]
@@ -2639,6 +2679,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "438d0a5d08544d3b1dc0b902cc7f6d89ef3978af44bc65643537f4e3525157c8"
 
 [target.images.3LW2C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3LW3C]
@@ -2665,6 +2706,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1fd709037adb65ac82b0e6ab9e040061afb87e6f76f5587edff105f9fa4a9440"
 
 [target.images.3LW3C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3LW4C]
@@ -2691,6 +2733,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "62ae66900ba03bd164471114c5ae3a53734ada18cdf4318ec85b120d41812ee0"
 
 [target.images.3LW4C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3LW5C]
@@ -2717,6 +2760,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "51db770ef503b711de5a85ec0a0deb989c84a14b14113937b8edf5a2f663e2e7"
 
 [target.images.3LW5C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.3LW6C]
@@ -2743,6 +2787,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "2eedded526e5b68b7cb5d88e1d9c3541cc5f1d15eee2cb2b5074305ad26d573d"
 
 [target.images.3LW6C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.CT60C]
@@ -2769,6 +2814,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4f8a81b4184e08a825811b86322a48cb166e4c432075c32606e95b58fef5646a"
 
 [target.images.CT60C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.CT61C]
@@ -2795,6 +2841,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "7858c684944f7a6492c262a6dd93039e4e0e00b1005ecb2588155e4103e72161"
 
 [target.images.CT61C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.CT62C]
@@ -2821,6 +2868,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d369de852094c852ec5e75049412aa32298f8e8744121d95fbe6957232a4b799"
 
 [target.images.CT62C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.CT63C]
@@ -2847,6 +2895,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "42551c8be51a67fdc19eb3e3dc5811fafccb08fe35be3d4195618011aab26fdb"
 
 [target.images.CT63C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.CT64C]
@@ -2873,6 +2922,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d7de9b0a41997575babc0800aaa6c19306545e28208306a3ddfc171ebedaa947"
 
 [target.images.CT64C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.JK35C]
@@ -2899,6 +2949,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "64d56e59b4d7030dc6b82d937fc460ca700f869055b8ca0530d4b560063646b6"
 
 [target.images.JK35C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.JK36C]
@@ -2925,6 +2976,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "9dfb6944b771bccd419d417661727101949598f00ef9f9f8c24ac0c1b12aa34a"
 
 [target.images.JK36C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.JK37C]
@@ -2951,6 +3003,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1be261aba89375b0c6bab7a24f317b035b54717601755e314ffaf8d8be15d0f8"
 
 [target.images.JK37C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.JK38C]
@@ -2977,6 +3030,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "58738abeded73089d0713fc7d555d45c17ee3ecb7fd08fb70f7cb9ba9e512282"
 
 [target.images.JK38C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.JK39C]
@@ -3003,6 +3057,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "084ac990133bef51f4d0965206599d64bc3e1a5a23053f90fde512c738d86218"
 
 [target.images.JK39C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.JK50C]
@@ -3029,6 +3084,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "dcb1c088564c26138ee87320009a8d637e0755ba4ea69930abfb5beec11d1e5e"
 
 [target.images.JK50C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [target.images.JK51C]
@@ -3055,6 +3111,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "e90424a1fd0078f467482b71c5a8bf0a2dc3b5177b0e9afd9d390e0493e9547b"
 
 [target.images.JK51C.switch]
+cruise_control_switch = "00008ad9"
 developer_immobilizer = "000086d0"
 
 [[target.variants]]
@@ -3154,6 +3211,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1e3cb3712541778e2bb55c91d016db060aa35bffb92cbd2c516d721eeaca1c63"
 
 [target.images.1WW3B.switch]
+cruise_control_switch = "00008a6c"
 developer_immobilizer = "00008676"
 
 [target.images.3EV2A]
@@ -3178,6 +3236,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "42306158867ff0bd3e9d12009ed06e0231bb73b078728c1ebba2527146cfc2c2"
 
 [target.images.3EV2A.switch]
+cruise_control_switch = "00008a6c"
 developer_immobilizer = "00008676"
 
 [target.images.3EV3A]
@@ -3202,6 +3261,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "12a0bd37295ffa67cdcbb9488431e290933c28b3250f1065fae8a35d219d9754"
 
 [target.images.3EV3A.switch]
+cruise_control_switch = "00008a6c"
 developer_immobilizer = "00008676"
 
 [[target.variants]]
@@ -3303,6 +3363,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "07e974ef87e5782ed558f0e01a936b94f6aafd69d1ce2d7b8417e2c291055338"
 
 [target.images.1A45C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.1A46E]
@@ -3329,6 +3390,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "26b1e19be743e48c2750f04386439a17b9e639d6bd3346ed392577ccd2112535"
 
 [target.images.1A46E.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.1A47A]
@@ -3355,6 +3417,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4ac1e05056346cdd69ed31fdcbb500371b8969b841ac9a4c9c2b0ae8465c1581"
 
 [target.images.1A47A.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.1A47C]
@@ -3381,6 +3444,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "85bb8837805cfe6c926d3aa8b066d91fb3ce3acd64e5aca14d10ea457bd8de17"
 
 [target.images.1A47C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3GM0C]
@@ -3407,6 +3471,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "146b4c61c489a662c3f0d37efa834febbfaeb9f81b087abef6c96e59052f0ad6"
 
 [target.images.3GM0C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3GM1C]
@@ -3433,6 +3498,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "aa38afecb21f6d1988487e0aaad2f512937f568400a8830eb6f8c3753dc0730f"
 
 [target.images.3GM1C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3GM2C]
@@ -3459,6 +3525,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "30f89683d439926a135a926fe8542799d4a915f7dbdcb78b906042f44026c479"
 
 [target.images.3GM2C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3GM3C]
@@ -3485,6 +3552,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "e0532968294365e05a7580e8b2db24be6c7eaa76ff5c7caed399d9c955cdd4fb"
 
 [target.images.3GM3C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WJ0C]
@@ -3511,6 +3579,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "e98a80dde9de7586a2805d300df93599de63b6bdf3e88ea3bf22b13fc56bd339"
 
 [target.images.3WJ0C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WJ1C]
@@ -3537,6 +3606,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "2d04bc630160091ac530e2d4045275d94f67bab65dc7088037099e1eec4f8da1"
 
 [target.images.3WJ1C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WJ2C]
@@ -3563,6 +3633,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "5ab8f3e3955eb76351819a70c4268fa355c0c4de37dd0ecec5da7f60e1c5fb66"
 
 [target.images.3WJ2C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WJ3C]
@@ -3589,6 +3660,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "7d8eeb673ca4ec43c064d1ca834da9344456c59cc4a360d48be9f318e94cd361"
 
 [target.images.3WJ3C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WJ4C]
@@ -3615,6 +3687,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "f9f4c4b926b5693504424e56dd277543b32846cc777a7b1c6d397af51d346d5e"
 
 [target.images.3WJ4C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WJ5C]
@@ -3641,6 +3714,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1b746d3d95ef2af6f261523fc4576d06a32d11268abffd2fd225c80315a2a94b"
 
 [target.images.3WJ5C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WJ6C]
@@ -3667,6 +3741,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "afe7a6dc5a5a0ab7d51dcab0d7e7f6241fb56d5246256c4db64e0f3c5578267a"
 
 [target.images.3WJ6C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WK0C]
@@ -3693,6 +3768,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b2318f5aebba872608bef392b750e8d4b61482be65593f537a1657ce2fa4a3b3"
 
 [target.images.3WK0C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WK1C]
@@ -3719,6 +3795,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "912b7193a21c4ffa44029fc29f526a963948c2b88c239f79ef181008bbc407d0"
 
 [target.images.3WK1C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WK2C]
@@ -3745,6 +3822,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "769af16bc8d2a639b9c3b4a738caf60570c2ab279a9c4787f86aba3c3f936f96"
 
 [target.images.3WK2C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WK3C]
@@ -3771,6 +3849,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4fb3bcaa4a7df3d8c9dd0521ba8f8c5b1ec98515e3e733bd83fbb5dd3d219fa3"
 
 [target.images.3WK3C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [target.images.3WK4C]
@@ -3797,6 +3876,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "44d89d0c847b7f4f82bd60ee50e40af947b3312c6716b7646bb8457e26f0cee2"
 
 [target.images.3WK4C.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086de"
 
 [[target.variants]]
@@ -3898,6 +3978,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4510667493affcc52767c4cb8d520a7498a6bfd6d9d0d6a7649e2440e5dd1e86"
 
 [target.images.6GA0B.switch]
+cruise_control_switch = "00008af1"
 developer_immobilizer = "000086dd"
 
 [target.images.6GA1B]
@@ -3924,6 +4005,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "7d799a0706dc8c442e06a529cd838b4cdb92058436ba0e83e3e5f158543a6aef"
 
 [target.images.6GA1B.switch]
+cruise_control_switch = "00008af1"
 developer_immobilizer = "000086dd"
 
 [target.images.6GA2B]
@@ -3950,6 +4032,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "40399a6594943a483c64d40f6d6d80232c89f105849a96c1df198beeec90652e"
 
 [target.images.6GA2B.switch]
+cruise_control_switch = "00008af1"
 developer_immobilizer = "000086dd"
 
 [target.images.6GA3B]
@@ -3976,6 +4059,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b9716985fb4c617b91b809c8b3429fff016c1c7021ae6fa452903e57c28e5d0b"
 
 [target.images.6GA3B.switch]
+cruise_control_switch = "00008af1"
 developer_immobilizer = "000086dd"
 
 [target.images.6GA4B]
@@ -4002,6 +4086,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c31ad5ef3c8cb178008331e78ff307ec1e78e7b95af5242dabf4c8c169e14a6e"
 
 [target.images.6GA4B.switch]
+cruise_control_switch = "00008af1"
 developer_immobilizer = "000086dd"
 
 [target.images.6GA5B]
@@ -4028,6 +4113,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "de12e6fb299e6a408a7cad7bbd8dcb3ccbb8b47877226a14f2c2c9bebf8d03a5"
 
 [target.images.6GA5B.switch]
+cruise_control_switch = "00008af1"
 developer_immobilizer = "000086dd"
 
 [[target.variants]]
@@ -4129,6 +4215,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "52ee3b5847afb8f085992941608329dd8329a655052f8530771df91c1e7a9ba9"
 
 [target.images.6GC0B.switch]
+cruise_control_switch = "00008b13"
 developer_immobilizer = "000086ea"
 
 [target.images.6GC1B]
@@ -4155,6 +4242,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ea8091995bb408f8da5bed382b04f953de85381c543c2cd073cc48cd33a30968"
 
 [target.images.6GC1B.switch]
+cruise_control_switch = "00008b13"
 developer_immobilizer = "000086ea"
 
 [target.images.6GC2A]
@@ -4181,6 +4269,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1c9227f7695e6cea6552037f595680e99a441eeaf452202cd0690db01497e025"
 
 [target.images.6GC2A.switch]
+cruise_control_switch = "00008b13"
 developer_immobilizer = "000086ea"
 
 [target.images.6GC3A]
@@ -4207,6 +4296,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "24e3d24a3bcd04efa2d575e5e826e5d7ce9edf11c4d45cc53d29e8255709acd1"
 
 [target.images.6GC3A.switch]
+cruise_control_switch = "00008b13"
 developer_immobilizer = "000086ea"
 
 [target.images.6GC4A]
@@ -4233,6 +4323,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "07b207c66b10078c4e8860af7d2a581376ba4a60c0dc81152a8b928850f758b5"
 
 [target.images.6GC4A.switch]
+cruise_control_switch = "00008b13"
 developer_immobilizer = "000086ea"
 
 [target.images.6GC5B]
@@ -4259,6 +4350,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b88060a603a13e44dd3892d85c95cfaf4172ffcd029df851169173633edec3fb"
 
 [target.images.6GC5B.switch]
+cruise_control_switch = "00008b13"
 developer_immobilizer = "000086ea"
 
 [[target.variants]]
@@ -4360,6 +4452,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "3d7dfb32a9a118ee3774a2ecc0839cffd03a14d1906eebc099e7af7dca7c816c"
 
 [target.images.6GE0C.switch]
+cruise_control_switch = "00008b2f"
 developer_immobilizer = "000086fb"
 
 [target.images.6GE1C]
@@ -4386,6 +4479,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "500a856584902c26eaa56edf26491826e1a98966774b431618e6a10a3e171ca7"
 
 [target.images.6GE1C.switch]
+cruise_control_switch = "00008b2f"
 developer_immobilizer = "000086fb"
 
 [target.images.6GE2C]
@@ -4412,6 +4506,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "6d109bb112166071c3ad389e8a0d1041949a72d03b3f54316b873db2094c1f13"
 
 [target.images.6GE2C.switch]
+cruise_control_switch = "00008b2f"
 developer_immobilizer = "000086fb"
 
 [target.images.6GE3C]
@@ -4438,6 +4533,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4e02dec0e355f312f3c99e6b8221ea3b949c81f37725b925903636b14f1ea036"
 
 [target.images.6GE3C.switch]
+cruise_control_switch = "00008b2f"
 developer_immobilizer = "000086fb"
 
 [target.images.6GE4C]
@@ -4464,6 +4560,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0ed58af2c8df20a340aebe10ad8ff97a77dd008a2d57b42e4d2ea64ab7b68ee7"
 
 [target.images.6GE4C.switch]
+cruise_control_switch = "00008b2f"
 developer_immobilizer = "000086fb"
 
 [target.images.6GE5C]
@@ -4490,6 +4587,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d11b132a659a485ea6e672b8f7602995e8adc00ca78cf648adceeb83e707051d"
 
 [target.images.6GE5C.switch]
+cruise_control_switch = "00008b2f"
 developer_immobilizer = "000086fb"
 
 [[target.variants]]
@@ -4593,6 +4691,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "5e0355f2470536f1d4df5883169f1f6f1888ff0a8c7fae208c4a3a605d793fb4"
 
 [target.images.6GG0C.switch]
+cruise_control_switch = "00008b42"
 developer_immobilizer = "0000870a"
 
 [target.images.6GG1C]
@@ -4621,6 +4720,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "125ee3906beb83bcbb07b5268b801110d064d7b1f4d8cbd503d6c6f1f0eeebea"
 
 [target.images.6GG1C.switch]
+cruise_control_switch = "00008b42"
 developer_immobilizer = "0000870a"
 
 [target.images.6GG2C]
@@ -4649,6 +4749,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "21b44a6dc51b52f66742006cb1f516d1c746dd6c6fab5df741a58252addecb77"
 
 [target.images.6GG2C.switch]
+cruise_control_switch = "00008b42"
 developer_immobilizer = "0000870a"
 
 [target.images.6GG3C]
@@ -4677,6 +4778,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d938cc0603e58f044a72dab0799efd3be9c0e2a2a91b0536b304809a87c2c0f6"
 
 [target.images.6GG3C.switch]
+cruise_control_switch = "00008b42"
 developer_immobilizer = "0000870a"
 
 [target.images.6GG4C]
@@ -4705,6 +4807,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "18d56744906adcaef8def95def5ffabdedd25599069865f9a421bbc238d1e9ba"
 
 [target.images.6GG4C.switch]
+cruise_control_switch = "00008b42"
 developer_immobilizer = "0000870a"
 
 [target.images.6GG5C]
@@ -4733,6 +4836,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "5737b048cae0df6d0fe98c51fd36d6c146571c52e3db212b2c9f33e96fd0e8e9"
 
 [target.images.6GG5C.switch]
+cruise_control_switch = "00008b42"
 developer_immobilizer = "0000870a"
 
 [[target.variants]]
@@ -4834,6 +4938,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "adc555360df6a0876e17c985adca9e603312b9323843570404c03ab6ada11f7c"
 
 [target.images.1A47D.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WA0B]
@@ -4860,6 +4965,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4adc0b16e1c0c8e49a01d2aa57fcbe1e9fdaab22255c8b3e60730227b92eb0ab"
 
 [target.images.6WA0B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WA1B]
@@ -4886,6 +4992,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "e456a11e194cf5b94f26087e0645d95992523661fc2e0b67f897c6cbea3e04c9"
 
 [target.images.6WA1B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WA2B]
@@ -4912,6 +5019,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ac4568f68ed51de38ff7b05f6f9a1d1bc8516b61a49929d0f30517bec31cd124"
 
 [target.images.6WA2B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WA3B]
@@ -4938,6 +5046,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4a73b3bd01efe9200fcc56083fe4b0230ed0e913dfac627793db28252e0b55b2"
 
 [target.images.6WA3B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WA4B]
@@ -4964,6 +5073,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d0b2a579eda35953161ce84a708a79a87c10c3cbaa8e20c30f5da2c058e28fc0"
 
 [target.images.6WA4B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WA5B]
@@ -4990,6 +5100,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "3576c768d155eb347d401f229e6055534f087140280259b77e08f2433c2f709c"
 
 [target.images.6WA5B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WA6B]
@@ -5016,6 +5127,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "972e9e77a4e0505fe674441acd13b1087cf2f4c6aa4173a0eb576da854a25d52"
 
 [target.images.6WA6B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WJ0B]
@@ -5042,6 +5154,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c082f73a32101839419d856969cb297a93b919b7b9a7236012afe290ef32e169"
 
 [target.images.6WJ0B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.6WJ1B]
@@ -5068,6 +5181,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b13b6d1a82605e99169f3423a119707fa39d2fcab8c6d714bf2b56b79bc70bb2"
 
 [target.images.6WJ1B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.KK00B]
@@ -5094,6 +5208,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "2bb396e30aba86978684dd0f6b740d8ba561788e931b107c29f96988e404145f"
 
 [target.images.KK00B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.KK01B]
@@ -5120,6 +5235,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ed6dd0c7f31ecc93eb9692b60514b28b6626fe4dfa823ad60a0df996ecf2b7c4"
 
 [target.images.KK01B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.KK02B]
@@ -5146,6 +5262,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "8871e55601a8401e0a8c6ad0c68379896b3a59961951a4d9e5513cd89f2f48e5"
 
 [target.images.KK02B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.KK03B]
@@ -5172,6 +5289,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "dd198afad50e4c0170dbe433aaf4bf6a6a07ab5b5917adbfcc26c65bba41ec79"
 
 [target.images.KK03B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [target.images.KK04B]
@@ -5198,6 +5316,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "166be0f5bae11bf90092bc5957dfddc16ab09a2fa43ae84fe108bc8cf0ec382f"
 
 [target.images.KK04B.switch]
+cruise_control_switch = "00008af7"
 developer_immobilizer = "000086df"
 
 [[target.variants]]
@@ -5328,6 +5447,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0e620136ca0212905195119cef2be5cc239d71811b56d6121fb96d0ad04bfa1a"
 
 [target.images.1A45A.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1A46A]
@@ -5354,6 +5474,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "8562dcc0aa6e8ab0443f177310f0b9eb6e39d879438dbdfe386494a629e6a795"
 
 [target.images.1A46A.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1A46B]
@@ -5380,6 +5501,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1f2b9240e2ff1abd5c66aad5b61908cb54a700d5f73b9a20b4ab568ce4828608"
 
 [target.images.1A46B.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1EH0D]
@@ -5406,6 +5528,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "15e69fb8410e9de6cd8d2de09e5cd9874f20d1ba54e7b793fa6ac4e09ec114c1"
 
 [target.images.1EH0D.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1EH1D]
@@ -5432,6 +5555,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0c8a7175a395b2496093f22f0040e86eb81c050e92baa08048f8eb131c439210"
 
 [target.images.1EH1D.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1JT0E]
@@ -5458,6 +5582,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c5c86a2215f68cfbde86d3b452c9688bec252c0de99fc8237606a74ef01daca2"
 
 [target.images.1JT0E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1JT1E]
@@ -5484,6 +5609,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "dd03efd014061487d8afed00c27588bb1ae58e384303fc60543e976925c41f87"
 
 [target.images.1JT1E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1JT2E]
@@ -5510,6 +5636,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "cfe8ac369624cb78a66875af0ffb1690cbe4566628cdd732816f13e04b53b14a"
 
 [target.images.1JT2E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1JT3E]
@@ -5536,6 +5663,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "459be4f9e1bb1824abfe68e0c8a877e09a76b682204a630cb87c22d75522b3a6"
 
 [target.images.1JT3E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1JT4E]
@@ -5562,6 +5690,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0a646c7d37a1df81d43f8f6d3a22de744d147dc4fac6dcccdd1fdd396f835982"
 
 [target.images.1JT4E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1JT5E]
@@ -5588,6 +5717,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4a8fde206ab63840f044add61d57aa9851a6a34ad8c93f8b49b467ae9510885e"
 
 [target.images.1JT5E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1JT6E]
@@ -5614,6 +5744,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "568ec2bf3af3d364297123a086e0ff9c223c533ff520daa9cb975a598b63bf5a"
 
 [target.images.1JT6E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1TH0D]
@@ -5640,6 +5771,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "756c4b808fcf3608cc356010e884006e78b47228053caa71e57d53053e0f0986"
 
 [target.images.1TH0D.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1TH1D]
@@ -5666,6 +5798,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "9160daf84569b2af13dd31ecc42c8424dfd72f9356c9415fcc3cc113d1b3b50f"
 
 [target.images.1TH1D.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.1VZ4E]
@@ -5692,6 +5825,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "20ef4527f645aa079b89d34f8ec6b419a1e1671098effda6e164d6f33b8d560f"
 
 [target.images.1VZ4E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.EY00E]
@@ -5718,6 +5852,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "7a4f5881095becc976f26d77afb988d685b04f0dfa5e9bec4bd761ef3c0947f4"
 
 [target.images.EY00E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.EY01E]
@@ -5744,6 +5879,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "57e05b7f5f3cd3fbfea696a1079399a9b7c0019a96a43179e3f2199a2262b90e"
 
 [target.images.EY01E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.EY02E]
@@ -5770,6 +5906,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ce22f713b6d8ef1a7d44481a17b8193bd776affd46f29f1362f79d0603532824"
 
 [target.images.EY02E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.EY03E]
@@ -5796,6 +5933,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "82a2cf90d09ff8632a52a60d1d988d1c3e975b0db329af4a7f9d34c26d34fc67"
 
 [target.images.EY03E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.EY04E]
@@ -5822,6 +5960,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "53284021fbe39924a48c0c45af953f24aeb41c2995fe56249dfe552806e047b4"
 
 [target.images.EY04E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.EY05E]
@@ -5848,6 +5987,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "bdf51672efdec3acae565f8031a312e3cbac140365382ccfa602d5404ccd5b96"
 
 [target.images.EY05E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.EY06E]
@@ -5874,6 +6014,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "19ced07df42bb320218436be56e715a9227fc215e352f5128f0ccd255c87cfbe"
 
 [target.images.EY06E.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.JJ78A]
@@ -5900,6 +6041,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "1af47a8fa795b59132cf1cd2c084fef11e38cb88025534fd4f2336e8c6ad36ff"
 
 [target.images.JJ78A.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.JJ78B]
@@ -5926,6 +6068,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "25fcf3f6d347c3a7b26cb88a567ff52a772a5e917092cc5d529ebf650ba1645d"
 
 [target.images.JJ78B.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.JJ79A]
@@ -5952,6 +6095,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "73bd795110398baec6faefbddb3da472b04a049db6d8cebfd8976fd9d916487f"
 
 [target.images.JJ79A.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [target.images.JJ79B]
@@ -5978,6 +6122,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "2ed39efb45139792e62b1a1855cf85807159fe20409a72e97dc7911c0ee687a6"
 
 [target.images.JJ79B.switch]
+cruise_control_switch = "00008ac4"
 developer_immobilizer = "000086c1"
 
 [[target.variants]]
@@ -6725,6 +6870,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c0dbb8d864c4a71557d1a247f83ec394670856eaf66dcb907d9e6d391d4a4df3"
 
 [target.images.JK71B.switch]
+cruise_control_switch = "00008946"
 developer_immobilizer = "00008615"
 
 [[target.variants]]
@@ -6824,6 +6970,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "5ac76e6c01dd237ba07786f45313a9ec69e33ccb625e0afddf2fa1ae74015ea5"
 
 [target.images.JK75C.switch]
+cruise_control_switch = "00008947"
 developer_immobilizer = "00008616"
 
 [[target.variants]]
@@ -6926,6 +7073,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "86387d1de1daa8bf5f98e071eb899be462b7a466cb43f88a96e4dc8b87892b8d"
 
 [target.images.JK78C.switch]
+cruise_control_switch = "0000894f"
 developer_immobilizer = "0000861c"
 
 [[target.omitted]]
@@ -7268,6 +7416,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "a460b12084c76ca0f152ff22ddac07bccf6789ea7a31b7355033bd3b3aabbb9c"
 
 [target.images.JL20A.switch]
+cruise_control_switch = "00008b28"
 developer_immobilizer = "00008725"
 
 [[target]]
@@ -7361,6 +7510,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "66d0a1b8c95406b7e90719e543536b924cbfccaa9016f0987eff4a989602e3f9"
 
 [target.images.1A44H.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1A45D]
@@ -7387,6 +7537,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4d8e1f23b5fa807478cf269e63113938459ee4eee2abf696bd90451889b48d6f"
 
 [target.images.1A45D.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1A45E]
@@ -7413,6 +7564,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "cc9d8b80076c6d86aeaa69e3b70f243a57617bd45c35c8b6681d5584761bb0f6"
 
 [target.images.1A45E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1EW0E]
@@ -7439,6 +7591,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "4844134674ae27f2bb4511718aeb29bd08d5c0c41cf20b57cccda0d9e3d5e13e"
 
 [target.images.1EW0E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1NY4E]
@@ -7465,6 +7618,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "96c6c660d254ade14186f4fd8f905701857d4855e080f9b61dc5e6cf92c0894c"
 
 [target.images.1NY4E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1NY5E]
@@ -7491,6 +7645,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b332969db3483e87ec962335bdf85c4e24647068f969d7e96cf11de3c22c897a"
 
 [target.images.1NY5E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1TG0E]
@@ -7517,6 +7672,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "07fcd991a948f2e488ae6d3ba7d7edcd5349829191f00ec62feb0b50e385bb03"
 
 [target.images.1TG0E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1TG1E]
@@ -7543,6 +7699,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "52a027d87cf6805033502ed9edd6744df13970d3dd502114b2c000afd80925ee"
 
 [target.images.1TG1E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1TG2E]
@@ -7569,6 +7726,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b4ce0b523215b8d9c57afefcca920f016a37b2ec455dce186507a54dfb763056"
 
 [target.images.1TG2E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1VU4E]
@@ -7595,6 +7753,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d588831a54e5cf7a25d2bbdf7646e17a726cc9bc56d71682e6660ceabac34156"
 
 [target.images.1VU4E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.1VU5E]
@@ -7621,6 +7780,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c5ecd285028002f8e7d440de12f38362d1200e4a078cd060a0a002c6687196f6"
 
 [target.images.1VU5E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.3WN6C]
@@ -7647,6 +7807,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "c0605952b97d38d28fa1e003f664c427cb0be6256c24b14c12f632b06fa2b07f"
 
 [target.images.3WN6C.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.3WN7C]
@@ -7673,6 +7834,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "808a1a28d2a2fcead2f8641146425cd5cacb9e6834a758002f5b1b7d91bc884f"
 
 [target.images.3WN7C.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.3WN8C]
@@ -7699,6 +7861,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "87c4ee1710f23551fb727b0ee8403194de20adc29fdea7c9775b2163c81ae9ab"
 
 [target.images.3WN8C.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.3WP4C]
@@ -7725,6 +7888,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "53425a263c81a3f6566a88b0fdc83be17518d37258683a6c37f3856f7d34a213"
 
 [target.images.3WP4C.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.3WP5C]
@@ -7751,6 +7915,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0ba418af5554d8a87e29d40baf1b12d5d852c984a81d6aa01fedbc4b6b271df8"
 
 [target.images.3WP5C.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.3WP6C]
@@ -7777,6 +7942,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "a95b7eb2c604f0effcc5e6001776c3d94b6bfc7e49dff576fcb29d44368a5585"
 
 [target.images.3WP6C.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.3WP7E]
@@ -7803,6 +7969,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "b7507c95062110e53f6253dddf7f6ac61efbe34851bc26294920ea3e173111ab"
 
 [target.images.3WP7E.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL26B]
@@ -7829,6 +7996,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d5234068560e8244893e7cc88b8e80e158cf77681f207d073c36e7e23d102c82"
 
 [target.images.JL26B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL27B]
@@ -7855,6 +8023,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "e2fc6f5e8fb585a59afc42292bd90a607215219b81c83fadb94e0c5e1d057f41"
 
 [target.images.JL27B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL28B]
@@ -7881,6 +8050,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "eba1d6d648c18ed8d4d604c5ce4260e16e31a119e48d5ff1b62481a068711ed0"
 
 [target.images.JL28B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL29B]
@@ -7907,6 +8077,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "ccb9d689b8945b3c8143b518918031da435c7b0d395e7086d9e16004628cabc3"
 
 [target.images.JL29B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL36B]
@@ -7933,6 +8104,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0e81223a4b3e9b9974586171aec79e355b2ba792b69d1edbe179cbd5a9691410"
 
 [target.images.JL36B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL37B]
@@ -7959,6 +8131,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "d1e8b80f582e459fca973270a58e2bb11274dd43856eb10d076421d16763bef3"
 
 [target.images.JL37B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL38B]
@@ -7985,6 +8158,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "90e0fafaebacd2c9820d6f04e3f0dd1eff7dead8659af0962edc48e6f1d684fb"
 
 [target.images.JL38B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL39B]
@@ -8011,6 +8185,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "424acf1caae27bb4bc25bb6b2b65de2f6b978a52c1f6b7d497a5687faef2ec30"
 
 [target.images.JL39B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL48B]
@@ -8037,6 +8212,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "0dfa3682cdbda130806ea3dba4356908dc8bdac02b7dc9dd18e0d67cd8216a06"
 
 [target.images.JL48B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [target.images.JL49B]
@@ -8063,6 +8239,7 @@ source_sha256 = "ab60f18793fb121e4f55f626246117a6c69d9a900c0307ab1f4fc5f6ac718b2
 target_sha256 = "538bc7508d5b0391f1ae20cb7403ec35046c05cca86e7429663ddbd007160c03"
 
 [target.images.JL49B.switch]
+cruise_control_switch = "00008af2"
 developer_immobilizer = "000086d4"
 
 [[target.variants]]
@@ -8076,14 +8253,7 @@ variant = "default"
 [switches.cruise_control_switch]
 category = "Cruise Control / Steering Switch"
 description = """
-Exact {target_rom} only. Selects the cruise control steering switch that the \
-ECM decodes. Not Installed: the ECM ignores the steering switch buttons, so \
-the runtime steering-switch gestures, such as the Map Switching selection, \
-have no input. ICC Switch (5 Buttons): the ECM decodes the five-button ICC \
-steering switch with DISTANCE, as stock JK08A does. The switch changes only \
-this byte: cruise control itself also needs an ICC unit and the ICC CAN \
-mailboxes of JK08A, which this byte does not configure. Hardware evidence \
-covers stock JK08A only."""
+Exact {target_rom} only. Selects the steering-wheel cruise control resistor ladder that the ECM decodes (Not Installed, Standard 4-button ASCD, Early 5-button ICC, or Modern 5-button ICC). Enabling steering-switch decoding allows Map Switching and Launch Control button gestures; full live ASCD-to-ICC cruise conversion also requires matching CAN mailboxes and vehicle hardware."""
 endian = "big"
 name = "Cruise Control Switch"
 order = 3
@@ -8095,8 +8265,16 @@ data = "00"
 name = "Not Installed"
 
 [[switches.cruise_control_switch.state]]
+data = "49"
+name = "Standard ASCD (4 Buttons)"
+
+[[switches.cruise_control_switch.state]]
 data = "2B"
-name = "ICC Switch (5 Buttons)"
+name = "ICC Early (5 Buttons)"
+
+[[switches.cruise_control_switch.state]]
+data = "3B"
+name = "ICC (5 Buttons)"
 
 [switches.developer_immobilizer]
 category = "NATS / Immobilizer"

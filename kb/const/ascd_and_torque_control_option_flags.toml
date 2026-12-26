@@ -7,6 +7,381 @@ count = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00008b5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00078bac"
+value = "00008b5a"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1ba0a:00008b5a) verified across all \
+active images of 1ba0a."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008b64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00079420"
+value = "00008b64"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1bf0a:00008b64) verified across all \
+active images of 1bf0a."""
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008a4a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000ac750"
+value = "00008a4a"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1bu4a:00008a4a) verified across all \
+active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008b95"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0007ae18"
+value = "00008b95"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1ca4a:00008b95) verified across all \
+active images of 1ca4a."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008b96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0007b07c"
+value = "00008b96"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1cj0c:00008b96) verified across all \
+active images of 1cj0c."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008b96"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0007b07c"
+value = "00008b96"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1cj1b:00008b96) verified across all \
+active images of 1cj1b."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008ad9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:000b0fc4"
+value = "00008ad9"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1ek7a:00008ad9) verified across all \
+active images of 1ek7a."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008a33"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00076d00"
+value = "00008a33"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1mb6a:00008a33) verified across all \
+active images of 1mb6a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008a62"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:000ad088"
+value = "00008a62"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1me3b:00008a62) verified across all \
+active images of 1me3b."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008a64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:000ad81c"
+value = "00008a64"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1mh2a:00008a64) verified across all \
+active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "00008ae3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000e3aac"
+value = "00008ae3"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1my2a:00008ae3) verified across all \
+active images of 1my2a."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008b44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000766b4"
+value = "00008b44"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1nb0a:00008b44) verified across all \
+active images of 1nb0a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008a11"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:000a6ab4"
+value = "00008a11"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1nd:00008a11) verified across all \
+active images of 1nd."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008a33"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00077420"
+value = "00008a33"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1nf2d:00008a33) verified across all \
+active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008a33"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00077228"
+value = "00008a33"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1nh0c:00008a33) verified across all \
+active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008a33"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:000774cc"
+value = "00008a33"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1nh0d:00008a33) verified across all \
+active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008a6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:000ad230"
+value = "00008a6c"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1nk6a:00008a6c) verified across all \
+active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008ad9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000b0ff4"
+value = "00008ad9"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1pn5a:00008ad9) verified across all \
+active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008a6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000ad260"
+value = "00008a6c"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (1ww3b:00008a6c) verified across all \
+active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008af7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000ee44c"
+value = "00008af7"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (3wj0c:00008af7) verified across all \
+active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008af1"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000b79c0"
+value = "00008af1"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (6ga0b:00008af1) verified across all \
+active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008b13"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000f18ac"
+value = "00008b13"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (6gc0b:00008b13) verified across all \
+active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008b2f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000f0bf0"
+value = "00008b2f"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (6ge0c:00008b2f) verified across all \
+active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008b42"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:000ba14c"
+value = "00008b42"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (6gg0c:00008b42) verified across all \
+active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008af7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000eea94"
+value = "00008af7"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (6wa0b:00008af7) verified across all \
+active images of 6wa0b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008b28"
 level = "code"
@@ -15,3 +390,123 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000cead4"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008ac4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000b112c"
+value = "00008ac4"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (ey00e:00008ac4) verified across all \
+active images of ey00e."""
+
+[[symbol]]
+layout = "jk00c"
+address = "00008b59"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:00077000"
+value = "00008b59"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (jk00c:00008b59) verified across all \
+active images of jk00c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00008b5a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:00077000"
+value = "00008b5a"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (jk00d:00008b5a) verified across all \
+active images of jk00d."""
+
+[[symbol]]
+layout = "jk71b"
+address = "00008946"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:000923a4"
+value = "00008946"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (jk71b:00008946) verified across all \
+active images of jk71b."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00008947"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:000929e4"
+value = "00008947"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (jk75c:00008947) verified across all \
+active images of jk75c."""
+
+[[symbol]]
+layout = "jk78c"
+address = "0000894f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:00093d78"
+value = "0000894f"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (jk78c:0000894f) verified across all \
+active images of jk78c."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00008b28"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00074408"
+value = "00008b28"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (jl20a:00008b28) verified across all \
+active images of jl20a."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008af2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000b0990"
+value = "00008af2"
+note = """
+Executable code literal/instruction reference for \
+ascd_and_torque_control_option_flags (jl26b:00008af2) verified across all \
+active images of jl26b."""

@@ -1,0 +1,306 @@
+summary = """
+Adjustable Speed Limiter (ASL) primary option flag present on 21/34 layouts \
+(17 SH7059 + 4 facelift SH705828N); coupled with companion byte at +1 \
+(multi-byte preset)."""
+home = "1ek7a"
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008a5c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000aea80"
+value = "00008a5c"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1bu4a:00008a5c) verified across all active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008aec"
+level = "code"
+note = """
+Adjustable Speed Limiter (ASL) primary option flag present on 21/34 layouts \
+(17 SH7059 + 4 facelift SH705828N); coupled with companion byte at +1 \
+(multi-byte preset)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:000b352c"
+value = "00008aec"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1ek7a:00008aec) verified across all active images of 1ek7a."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008a44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00078468"
+value = "00008a44"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1mb6a:00008a44) verified across all active images of 1mb6a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008a74"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:000af3b8"
+value = "00008a74"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1me3b:00008a74) verified across all active images of 1me3b."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008a77"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:000afdd8"
+value = "00008a77"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1mh2a:00008a77) verified across all active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "00008af6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000b21b8"
+value = "00008af6"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1my2a:00008af6) verified across all active images of 1my2a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008a23"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:000a886c"
+value = "00008a23"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1nd:00008a23) verified across all active images of 1nd."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008a44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00078b88"
+value = "00008a44"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1nf2d:00008a44) verified across all active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008a44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00078990"
+value = "00008a44"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1nh0c:00008a44) verified across all active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008a44"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00078c34"
+value = "00008a44"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1nh0d:00008a44) verified across all active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008a7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:000af54c"
+value = "00008a7e"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1nk6a:00008a7e) verified across all active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008aec"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:000b355c"
+value = "00008aec"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1pn5a:00008aec) verified across all active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008a7e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000af57c"
+value = "00008a7e"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(1ww3b:00008a7e) verified across all active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008b0b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000ba3ec"
+value = "00008b0b"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(3wj0c:00008b0b) verified across all active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008b05"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000b9f98"
+value = "00008b05"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(6ga0b:00008b05) verified across all active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008b27"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000bc720"
+value = "00008b27"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(6gc0b:00008b27) verified across all active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008b43"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000bbe24"
+value = "00008b43"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(6ge0c:00008b43) verified across all active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008b56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:000bc714"
+value = "00008b56"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(6gg0c:00008b56) verified across all active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008b0b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000ba2a8"
+value = "00008b0b"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(6wa0b:00008b0b) verified across all active images of 6wa0b."""
+
+[[symbol]]
+layout = "ey00e"
+address = "00008ad7"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:000b3680"
+value = "00008ad7"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(ey00e:00008ad7) verified across all active images of ey00e."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008b05"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:000b2edc"
+value = "00008b05"
+note = """
+Executable code literal/instruction reference for asl_option_flags \
+(jl26b:00008b05) verified across all active images of jl26b."""

@@ -202,6 +202,7 @@ romviz:
 
 defs-generate:
 	$(PYTHON) -m tools.mapkit.dtc_group_enable --check
+	$(PYTHON) -m tools.mapkit.factory_switches --check
 	$(PYTHON) -m tools.mapkit.build_rom_defs
 	$(PYTHON) -m tools.mapkit.validate_map_switching
 

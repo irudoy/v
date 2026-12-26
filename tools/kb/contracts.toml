@@ -103,6 +103,7 @@ rows = [
   ["`defs/registries/JK08A.dtc.csv`", "DTC descriptors of `7mfk`", "`kb/dtc/`"],
   ["`defs/diagnostics/dtc-group-enable-policy.toml`", "34-layout native OEM `group_enable` `BitwiseSwitch` DTC geometry and safety policy", "itself (geometry cross-checked against `refs/diagnostics/rom-dtc/layouts.toml`)"],
   ["`defs/diagnostics/vq-dtc-catalog.json`", "306/306 ECM and 6 adjacent-module English DTC description catalog", "itself"],
+  ["`defs/registries/factory-config-switches.toml`", "34-layout factory configuration option-byte registry and safe `BitwiseSwitch` definitions", "itself"],
   ["Native `kb` graph (census, code, architecture, diagnostic bindings)", "Derived index over L0, ROM images, and `kb/`", "The compiler (`kb sync`)"],
   ["`defs/analysis/valve-timing/JK78C.vvel.md`, `defs/analysis/can/JK78C.can.md`", "Typed function anchors and selected RAM roles of the VVEL and CAN specifications, including explicit layout comparisons", "Meanings with declared-layout symbols and exact `[[source]]` bindings"],
   ["`defs/registries/1ND0A-1ME3B.census-correspondence.csv`, `defs/registries/1ME3B-1EK7A.census-correspondence.csv`", "Census output", "Input of `kb family new` and `kb suggest`"],

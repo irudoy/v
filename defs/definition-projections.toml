@@ -22,6 +22,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A44H.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1A45A]
 source = "JK08A"
@@ -45,6 +46,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A45A.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1A45B]
 source = "JK08A"
@@ -68,6 +70,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.1A45B.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.1A45C]
 source = "JK08A"
@@ -91,6 +94,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A45C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.1A45D]
 source = "JK08A"
@@ -114,6 +118,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A45D.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1A45E]
 source = "JK08A"
@@ -137,6 +142,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A45E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1A46A]
 source = "JK08A"
@@ -160,6 +166,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A46A.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1A46B]
 source = "JK08A"
@@ -183,6 +190,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A46B.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1A46C]
 source = "JK08A"
@@ -206,6 +214,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.1A46C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.1A46D]
 source = "JK08A"
@@ -229,6 +238,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.1A46D.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.1A46E]
 source = "JK08A"
@@ -252,6 +262,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A46E.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.1A47A]
 source = "JK08A"
@@ -275,6 +286,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A47A.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.1A47B]
 source = "JK08A"
@@ -298,6 +310,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.1A47B.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.1A47C]
 source = "JK08A"
@@ -321,6 +334,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A47C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.1A47D]
 source = "JK08A"
@@ -344,6 +358,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1A47D.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.1BA0A]
 source = "JK08A"
@@ -365,6 +380,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/jk00c
 
 [projection.1BA0A.switch]
 developer_immobilizer = 0x00008747
+cruise_control_switch = 0x00008B5A
 
 [projection.1BF0A]
 source = "JK08A"
@@ -386,6 +402,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/jk00c
 
 [projection.1BF0A.switch]
 developer_immobilizer = 0x00008751
+cruise_control_switch = 0x00008B64
 
 [projection.1BF2A]
 source = "JK08A"
@@ -407,6 +424,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/jk00c
 
 [projection.1BF2A.switch]
 developer_immobilizer = 0x00008751
+cruise_control_switch = 0x00008B64
 
 [projection.1BU4A]
 source = "JK08A"
@@ -429,6 +447,7 @@ evidence = "Direct stock-binary bin-reader and masked-match homology bindings ag
 
 [projection.1BU4A.switch]
 developer_immobilizer = 0x0000866E
+cruise_control_switch = 0x00008A4A
 
 [projection.1BU5A]
 source = "JK08A"
@@ -451,6 +470,7 @@ evidence = "Direct stock-binary bin-reader and masked-match homology bindings ag
 
 [projection.1BU5A.switch]
 developer_immobilizer = 0x0000866E
+cruise_control_switch = 0x00008A4A
 
 [projection.1CA4A]
 source = "JK08A"
@@ -472,6 +492,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk 
 
 [projection.1CA4A.switch]
 developer_immobilizer = 0x00008773
+cruise_control_switch = 0x00008B95
 
 [projection.1CA5A]
 source = "JK08A"
@@ -493,6 +514,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk 
 
 [projection.1CA5A.switch]
 developer_immobilizer = 0x00008773
+cruise_control_switch = 0x00008B95
 
 [projection.1CJ0A]
 source = "JK08A"
@@ -514,6 +536,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk 
 
 [projection.1CJ0A.switch]
 developer_immobilizer = 0x00008773
+cruise_control_switch = 0x00008B95
 
 [projection.1CJ0C]
 source = "JK08A"
@@ -535,6 +558,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/jk00c
 
 [projection.1CJ0C.switch]
 developer_immobilizer = 0x00008773
+cruise_control_switch = 0x00008B96
 
 [projection.1CJ1A]
 source = "JK08A"
@@ -556,6 +580,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk 
 
 [projection.1CJ1A.switch]
 developer_immobilizer = 0x00008773
+cruise_control_switch = 0x00008B95
 
 [projection.1CJ1B]
 source = "JK08A"
@@ -577,6 +602,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/jk00c
 
 [projection.1CJ1B.switch]
 developer_immobilizer = 0x00008773
+cruise_control_switch = 0x00008B96
 
 [projection.1CL0A]
 source = "JK08A"
@@ -598,6 +624,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/7mfk 
 
 [projection.1CL0A.switch]
 developer_immobilizer = 0x00008773
+cruise_control_switch = 0x00008B95
 
 [projection.1EH0D]
 source = "JK08A"
@@ -621,6 +648,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1EH0D.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1EH1D]
 source = "JK08A"
@@ -644,6 +672,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1EH1D.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1EK7A]
 source = "JK08A"
@@ -687,6 +716,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1EW0E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1JT0E]
 source = "JK08A"
@@ -710,6 +740,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1JT0E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1JT1E]
 source = "JK08A"
@@ -733,6 +764,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1JT1E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1JT2E]
 source = "JK08A"
@@ -756,6 +788,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1JT2E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1JT3E]
 source = "JK08A"
@@ -779,6 +812,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1JT3E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1JT4E]
 source = "JK08A"
@@ -802,6 +836,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1JT4E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1JT5E]
 source = "JK08A"
@@ -825,6 +860,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1JT5E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1JT6E]
 source = "JK08A"
@@ -848,6 +884,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1JT6E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1MB6A]
 source = "JK08A"
@@ -870,6 +907,7 @@ evidence = "Direct stock-binary bin-reader and code-site homology bindings again
 
 [projection.1MB6A.switch]
 developer_immobilizer = 0x0000868A
+cruise_control_switch = 0x00008A33
 
 [projection.1ME3B]
 source = "JK08A"
@@ -902,6 +940,7 @@ evidence = "Reviewed structural function correspondence against 1ND0A, interpola
 
 [projection.1ME3B.switch]
 developer_immobilizer = 0x00008671
+cruise_control_switch = 0x00008A62
 
 [projection.1MH2A]
 source = "JK08A"
@@ -924,6 +963,7 @@ evidence = "Direct stock-binary bin-reader and byte-identical homology bindings 
 
 [projection.1MH2A.switch]
 developer_immobilizer = 0x00008672
+cruise_control_switch = 0x00008A64
 
 [projection.1MY2A]
 source = "JK08A"
@@ -946,6 +986,7 @@ evidence = "Direct stock-binary bin-reader and shape-masked homology bindings ag
 
 [projection.1MY2A.switch]
 developer_immobilizer = 0x000086CF
+cruise_control_switch = 0x00008AE3
 
 [projection.1MY3A]
 source = "JK08A"
@@ -968,6 +1009,7 @@ evidence = "Direct stock-binary bin-reader and shape-masked homology bindings ag
 
 [projection.1MY3A.switch]
 developer_immobilizer = 0x000086CF
+cruise_control_switch = 0x00008AE3
 
 [projection.1NB0A]
 source = "JK08A"
@@ -989,6 +1031,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/jk00c
 
 [projection.1NB0A.switch]
 developer_immobilizer = 0x0000873D
+cruise_control_switch = 0x00008B44
 
 [projection.1NB0B]
 source = "JK08A"
@@ -1010,6 +1053,7 @@ evidence = "Direct stock-binary bin-reader homology bindings against jk00d/jk00c
 
 [projection.1NB0B.switch]
 developer_immobilizer = 0x0000873D
+cruise_control_switch = 0x00008B44
 
 [projection.1ND0A]
 source = "JK08A"
@@ -1112,6 +1156,7 @@ evidence = "Full L0 Ghidra export (l0/1nh0c/), relocated interpolation library (
 
 [projection.1NH0C.switch]
 developer_immobilizer = 0x0000868A
+cruise_control_switch = 0x00008A33
 
 [projection.1NH0D]
 source = "JK08A"
@@ -1134,6 +1179,7 @@ evidence = "Direct stock-binary bin-reader and code-site homology bindings again
 
 [projection.1NH0D.switch]
 developer_immobilizer = 0x0000868A
+cruise_control_switch = 0x00008A33
 
 [projection.1NH1C]
 source = "JK08A"
@@ -1156,6 +1202,7 @@ evidence = "Full L0 Ghidra export (l0/1nh0c/), relocated interpolation library (
 
 [projection.1NH1C.switch]
 developer_immobilizer = 0x0000868A
+cruise_control_switch = 0x00008A33
 
 [projection.1NK6A]
 source = "JK08A"
@@ -1178,6 +1225,7 @@ evidence = "Direct stock-binary bin-reader and byte-identical homology bindings 
 
 [projection.1NK6A.switch]
 developer_immobilizer = 0x00008676
+cruise_control_switch = 0x00008A6C
 
 [projection.1NY4E]
 source = "JK08A"
@@ -1201,6 +1249,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1NY4E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1NY5E]
 source = "JK08A"
@@ -1224,6 +1273,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1NY5E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1PN5A]
 source = "JK08A"
@@ -1247,6 +1297,7 @@ evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 reade
 
 [projection.1PN5A.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.1PN5B]
 source = "JK08A"
@@ -1270,6 +1321,7 @@ evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 reade
 
 [projection.1PN5B.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.1PP9A]
 source = "JK08A"
@@ -1293,6 +1345,7 @@ evidence = "Direct stock-binary SH-2E bin-reader bindings against 1ek7a L0 reade
 
 [projection.1PP9A.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.1TG0E]
 source = "JK08A"
@@ -1316,6 +1369,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1TG0E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1TG1E]
 source = "JK08A"
@@ -1339,6 +1393,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1TG1E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1TG2E]
 source = "JK08A"
@@ -1362,6 +1417,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1TG2E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1TH0D]
 source = "JK08A"
@@ -1385,6 +1441,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1TH0D.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1TH1D]
 source = "JK08A"
@@ -1408,6 +1465,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1TH1D.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1UV1B]
 source = "JK08A"
@@ -1430,6 +1488,7 @@ evidence = "Full L0 Ghidra export (l0/1nh0c/), relocated interpolation library (
 
 [projection.1UV1B.switch]
 developer_immobilizer = 0x0000868A
+cruise_control_switch = 0x00008A33
 
 [projection.1VU4E]
 source = "JK08A"
@@ -1453,6 +1512,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1VU4E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1VU5E]
 source = "JK08A"
@@ -1476,6 +1536,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1VU5E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.1VZ4E]
 source = "JK08A"
@@ -1499,6 +1560,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.1VZ4E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.1WW2A]
 source = "JK08A"
@@ -1521,6 +1583,7 @@ evidence = "Direct stock-binary bin-reader and masked-match homology bindings ag
 
 [projection.1WW2A.switch]
 developer_immobilizer = 0x0000866E
+cruise_control_switch = 0x00008A4A
 
 [projection.1WW3A]
 source = "JK08A"
@@ -1543,6 +1606,7 @@ evidence = "Direct stock-binary bin-reader and masked-match homology bindings ag
 
 [projection.1WW3A.switch]
 developer_immobilizer = 0x0000866E
+cruise_control_switch = 0x00008A4A
 
 [projection.1WW3B]
 source = "JK08A"
@@ -1565,6 +1629,7 @@ evidence = "Direct stock-binary bin-reader and byte-identical homology bindings 
 
 [projection.1WW3B.switch]
 developer_immobilizer = 0x00008676
+cruise_control_switch = 0x00008A6C
 
 [projection.3EV2A]
 source = "JK08A"
@@ -1587,6 +1652,7 @@ evidence = "Direct stock-binary bin-reader and byte-identical homology bindings 
 
 [projection.3EV2A.switch]
 developer_immobilizer = 0x00008676
+cruise_control_switch = 0x00008A6C
 
 [projection.3EV3A]
 source = "JK08A"
@@ -1609,6 +1675,7 @@ evidence = "Direct stock-binary bin-reader and byte-identical homology bindings 
 
 [projection.3EV3A.switch]
 developer_immobilizer = 0x00008676
+cruise_control_switch = 0x00008A6C
 
 [projection.3GM0C]
 source = "JK08A"
@@ -1632,6 +1699,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3GM0C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3GM1C]
 source = "JK08A"
@@ -1655,6 +1723,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3GM1C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3GM2C]
 source = "JK08A"
@@ -1677,6 +1746,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3GM2C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3GM3C]
 source = "JK08A"
@@ -1700,6 +1770,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3GM3C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3GY0D]
 source = "JK08A"
@@ -1723,6 +1794,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3GY0D.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3GY1D]
 source = "JK08A"
@@ -1746,6 +1818,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3GY1D.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3GY2D]
 source = "JK08A"
@@ -1769,6 +1842,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3GY2D.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3GY3D]
 source = "JK08A"
@@ -1792,6 +1866,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3GY3D.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3LW0C]
 source = "JK08A"
@@ -1815,6 +1890,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3LW0C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3LW1C]
 source = "JK08A"
@@ -1838,6 +1914,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3LW1C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3LW2C]
 source = "JK08A"
@@ -1861,6 +1938,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3LW2C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3LW3C]
 source = "JK08A"
@@ -1884,6 +1962,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3LW3C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3LW4C]
 source = "JK08A"
@@ -1907,6 +1986,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3LW4C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3LW5C]
 source = "JK08A"
@@ -1930,6 +2010,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3LW5C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3LW6C]
 source = "JK08A"
@@ -1953,6 +2034,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.3LW6C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.3WJ0C]
 source = "JK08A"
@@ -1976,6 +2058,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WJ0C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WJ1C]
 source = "JK08A"
@@ -1999,6 +2082,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WJ1C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WJ2C]
 source = "JK08A"
@@ -2022,6 +2106,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WJ2C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WJ3C]
 source = "JK08A"
@@ -2045,6 +2130,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WJ3C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WJ4C]
 source = "JK08A"
@@ -2068,6 +2154,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WJ4C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WJ5C]
 source = "JK08A"
@@ -2091,6 +2178,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WJ5C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WJ6C]
 source = "JK08A"
@@ -2114,6 +2202,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WJ6C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WK0C]
 source = "JK08A"
@@ -2137,6 +2226,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WK0C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WK1C]
 source = "JK08A"
@@ -2160,6 +2250,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WK1C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WK2C]
 source = "JK08A"
@@ -2183,6 +2274,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WK2C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WK3C]
 source = "JK08A"
@@ -2206,6 +2298,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WK3C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WK4C]
 source = "JK08A"
@@ -2229,6 +2322,7 @@ evidence = "Compact L0 3wj0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WK4C.switch]
 developer_immobilizer = 0x000086DE
+cruise_control_switch = 0x00008AF7
 
 [projection.3WN6C]
 source = "JK08A"
@@ -2252,6 +2346,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WN6C.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.3WN7C]
 source = "JK08A"
@@ -2275,6 +2370,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WN7C.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.3WN8C]
 source = "JK08A"
@@ -2298,6 +2394,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WN8C.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.3WP4C]
 source = "JK08A"
@@ -2321,6 +2418,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WP4C.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.3WP5C]
 source = "JK08A"
@@ -2344,6 +2442,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WP5C.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.3WP6C]
 source = "JK08A"
@@ -2367,6 +2466,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WP6C.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.3WP7E]
 source = "JK08A"
@@ -2390,6 +2490,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.3WP7E.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.6GA0B]
 source = "JK08A"
@@ -2413,6 +2514,7 @@ evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GA0B.switch]
 developer_immobilizer = 0x000086DD
+cruise_control_switch = 0x00008AF1
 
 [projection.6GA1B]
 source = "JK08A"
@@ -2436,6 +2538,7 @@ evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GA1B.switch]
 developer_immobilizer = 0x000086DD
+cruise_control_switch = 0x00008AF1
 
 [projection.6GA2B]
 source = "JK08A"
@@ -2458,6 +2561,7 @@ evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GA2B.switch]
 developer_immobilizer = 0x000086DD
+cruise_control_switch = 0x00008AF1
 
 [projection.6GA3B]
 source = "JK08A"
@@ -2481,6 +2585,7 @@ evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GA3B.switch]
 developer_immobilizer = 0x000086DD
+cruise_control_switch = 0x00008AF1
 
 [projection.6GA4B]
 source = "JK08A"
@@ -2504,6 +2609,7 @@ evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GA4B.switch]
 developer_immobilizer = 0x000086DD
+cruise_control_switch = 0x00008AF1
 
 [projection.6GA5B]
 source = "JK08A"
@@ -2527,6 +2633,7 @@ evidence = "Compact L0 6ga0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GA5B.switch]
 developer_immobilizer = 0x000086DD
+cruise_control_switch = 0x00008AF1
 
 [projection.6GC0B]
 source = "JK08A"
@@ -2550,6 +2657,7 @@ evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GC0B.switch]
 developer_immobilizer = 0x000086EA
+cruise_control_switch = 0x00008B13
 
 [projection.6GC1B]
 source = "JK08A"
@@ -2573,6 +2681,7 @@ evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GC1B.switch]
 developer_immobilizer = 0x000086EA
+cruise_control_switch = 0x00008B13
 
 [projection.6GC2A]
 source = "JK08A"
@@ -2595,6 +2704,7 @@ evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GC2A.switch]
 developer_immobilizer = 0x000086EA
+cruise_control_switch = 0x00008B13
 
 [projection.6GC3A]
 source = "JK08A"
@@ -2618,6 +2728,7 @@ evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GC3A.switch]
 developer_immobilizer = 0x000086EA
+cruise_control_switch = 0x00008B13
 
 [projection.6GC4A]
 source = "JK08A"
@@ -2641,6 +2752,7 @@ evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GC4A.switch]
 developer_immobilizer = 0x000086EA
+cruise_control_switch = 0x00008B13
 
 [projection.6GC5B]
 source = "JK08A"
@@ -2664,6 +2776,7 @@ evidence = "Compact L0 6gc0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GC5B.switch]
 developer_immobilizer = 0x000086EA
+cruise_control_switch = 0x00008B13
 
 [projection.6GE0C]
 source = "JK08A"
@@ -2687,6 +2800,7 @@ evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GE0C.switch]
 developer_immobilizer = 0x000086FB
+cruise_control_switch = 0x00008B2F
 
 [projection.6GE1C]
 source = "JK08A"
@@ -2710,6 +2824,7 @@ evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GE1C.switch]
 developer_immobilizer = 0x000086FB
+cruise_control_switch = 0x00008B2F
 
 [projection.6GE2C]
 source = "JK08A"
@@ -2732,6 +2847,7 @@ evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GE2C.switch]
 developer_immobilizer = 0x000086FB
+cruise_control_switch = 0x00008B2F
 
 [projection.6GE3C]
 source = "JK08A"
@@ -2755,6 +2871,7 @@ evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GE3C.switch]
 developer_immobilizer = 0x000086FB
+cruise_control_switch = 0x00008B2F
 
 [projection.6GE4C]
 source = "JK08A"
@@ -2778,6 +2895,7 @@ evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GE4C.switch]
 developer_immobilizer = 0x000086FB
+cruise_control_switch = 0x00008B2F
 
 [projection.6GE5C]
 source = "JK08A"
@@ -2801,6 +2919,7 @@ evidence = "Compact L0 6ge0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GE5C.switch]
 developer_immobilizer = 0x000086FB
+cruise_control_switch = 0x00008B2F
 
 [projection.6GG0C]
 source = "JK08A"
@@ -2826,6 +2945,7 @@ evidence = "Compact L0 6gg0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GG0C.switch]
 developer_immobilizer = 0x0000870A
+cruise_control_switch = 0x00008B42
 
 [projection.6GG1C]
 source = "JK08A"
@@ -2851,6 +2971,7 @@ evidence = "Compact L0 6gg0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GG1C.switch]
 developer_immobilizer = 0x0000870A
+cruise_control_switch = 0x00008B42
 
 [projection.6GG2C]
 source = "JK08A"
@@ -2876,6 +2997,7 @@ evidence = "Compact L0 6gg0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GG2C.switch]
 developer_immobilizer = 0x0000870A
+cruise_control_switch = 0x00008B42
 
 [projection.6GG3C]
 source = "JK08A"
@@ -2901,6 +3023,7 @@ evidence = "Compact L0 6gg0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GG3C.switch]
 developer_immobilizer = 0x0000870A
+cruise_control_switch = 0x00008B42
 
 [projection.6GG4C]
 source = "JK08A"
@@ -2926,6 +3049,7 @@ evidence = "Compact L0 6gg0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GG4C.switch]
 developer_immobilizer = 0x0000870A
+cruise_control_switch = 0x00008B42
 
 [projection.6GG5C]
 source = "JK08A"
@@ -2951,6 +3075,7 @@ evidence = "Compact L0 6gg0c bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6GG5C.switch]
 developer_immobilizer = 0x0000870A
+cruise_control_switch = 0x00008B42
 
 [projection.6WA0B]
 source = "JK08A"
@@ -2974,6 +3099,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WA0B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WA1B]
 source = "JK08A"
@@ -2997,6 +3123,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WA1B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WA2B]
 source = "JK08A"
@@ -3020,6 +3147,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WA2B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WA3B]
 source = "JK08A"
@@ -3043,6 +3171,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WA3B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WA4B]
 source = "JK08A"
@@ -3066,6 +3195,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WA4B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WA5B]
 source = "JK08A"
@@ -3089,6 +3219,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WA5B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WA6B]
 source = "JK08A"
@@ -3112,6 +3243,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WA6B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WJ0B]
 source = "JK08A"
@@ -3135,6 +3267,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WJ0B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.6WJ1B]
 source = "JK08A"
@@ -3158,6 +3291,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.6WJ1B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.CT60C]
 source = "JK08A"
@@ -3181,6 +3315,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.CT60C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.CT61C]
 source = "JK08A"
@@ -3204,6 +3339,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.CT61C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.CT62C]
 source = "JK08A"
@@ -3227,6 +3363,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.CT62C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.CT63C]
 source = "JK08A"
@@ -3250,6 +3387,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.CT63C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.CT64C]
 source = "JK08A"
@@ -3273,6 +3411,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.CT64C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.EY00E]
 source = "JK08A"
@@ -3296,6 +3435,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.EY00E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.EY01E]
 source = "JK08A"
@@ -3319,6 +3459,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.EY01E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.EY02E]
 source = "JK08A"
@@ -3342,6 +3483,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.EY02E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.EY03E]
 source = "JK08A"
@@ -3365,6 +3507,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.EY03E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.EY04E]
 source = "JK08A"
@@ -3388,6 +3531,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.EY04E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.EY05E]
 source = "JK08A"
@@ -3411,6 +3555,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.EY05E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.EY06E]
 source = "JK08A"
@@ -3434,6 +3579,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.EY06E.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.JJ78A]
 source = "JK08A"
@@ -3457,6 +3603,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JJ78A.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.JJ78B]
 source = "JK08A"
@@ -3480,6 +3627,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JJ78B.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.JJ79A]
 source = "JK08A"
@@ -3503,6 +3651,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JJ79A.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.JJ79B]
 source = "JK08A"
@@ -3526,6 +3675,7 @@ evidence = "Compact L0 ey00e bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JJ79B.switch]
 developer_immobilizer = 0x000086C1
+cruise_control_switch = 0x00008AC4
 
 [projection.JK00C]
 source = "JK08A"
@@ -3595,6 +3745,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.JK35C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.JK36C]
 source = "JK08A"
@@ -3618,6 +3769,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.JK36C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.JK37C]
 source = "JK08A"
@@ -3641,6 +3793,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.JK37C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.JK38C]
 source = "JK08A"
@@ -3664,6 +3817,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.JK38C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.JK39C]
 source = "JK08A"
@@ -3687,6 +3841,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.JK39C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.JK50C]
 source = "JK08A"
@@ -3710,6 +3865,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.JK50C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.JK51C]
 source = "JK08A"
@@ -3733,6 +3889,7 @@ evidence = "L0 1pn5a exact-code bindings (code region 0x020000..0x180000 byte-id
 
 [projection.JK51C.switch]
 developer_immobilizer = 0x000086D0
+cruise_control_switch = 0x00008AD9
 
 [projection.JK71B]
 source = "JK08A"
@@ -3755,6 +3912,7 @@ evidence = "Direct stock-binary bin-reader and masked-match homology bindings ag
 
 [projection.JK71B.switch]
 developer_immobilizer = 0x00008615
+cruise_control_switch = 0x00008946
 
 [projection.JK75C]
 source = "JK08A"
@@ -3777,6 +3935,7 @@ evidence = "Direct stock-binary bin-reader and masked-match homology bindings ag
 
 [projection.JK75C.switch]
 developer_immobilizer = 0x00008616
+cruise_control_switch = 0x00008947
 
 [projection.JK78C]
 source = "JK08A"
@@ -3802,6 +3961,7 @@ evidence = "Reviewed structural function correspondence, interpolation-call orde
 
 [projection.JK78C.switch]
 developer_immobilizer = 0x0000861C
+cruise_control_switch = 0x0000894F
 
 [projection.JL20A]
 source = "JK08A"
@@ -3823,6 +3983,7 @@ evidence = "Direct stock-binary SH-2E bin-reader bindings against 7mfk L0 reader
 
 [projection.JL20A.switch]
 developer_immobilizer = 0x00008725
+cruise_control_switch = 0x00008B28
 
 [projection.JL26B]
 source = "JK08A"
@@ -3846,6 +4007,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL26B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL27B]
 source = "JK08A"
@@ -3869,6 +4031,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL27B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL28B]
 source = "JK08A"
@@ -3892,6 +4055,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL28B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL29B]
 source = "JK08A"
@@ -3915,6 +4079,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL29B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL36B]
 source = "JK08A"
@@ -3938,6 +4103,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL36B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL37B]
 source = "JK08A"
@@ -3961,6 +4127,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL37B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL38B]
 source = "JK08A"
@@ -3984,6 +4151,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL38B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL39B]
 source = "JK08A"
@@ -4007,6 +4175,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL39B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL48B]
 source = "JK08A"
@@ -4030,6 +4199,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL48B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JL49B]
 source = "JK08A"
@@ -4053,6 +4223,7 @@ evidence = "Compact L0 jl26b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.JL49B.switch]
 developer_immobilizer = 0x000086D4
+cruise_control_switch = 0x00008AF2
 
 [projection.JU66B]
 source = "JK08A"
@@ -4080,6 +4251,7 @@ evidence = "Reviewed 1ND0A address projection composed only through exact 1ND0A-
 
 [projection.JU66B.switch]
 developer_immobilizer = 0x00008668
+cruise_control_switch = 0x00008A11
 
 [projection.KK00B]
 source = "JK08A"
@@ -4103,6 +4275,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.KK00B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.KK01B]
 source = "JK08A"
@@ -4126,6 +4299,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.KK01B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.KK02B]
 source = "JK08A"
@@ -4149,6 +4323,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.KK02B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.KK03B]
 source = "JK08A"
@@ -4172,6 +4347,7 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.KK03B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7
 
 [projection.KK04B]
 source = "JK08A"
@@ -4195,3 +4371,4 @@ evidence = "Compact L0 6wa0b bindings and stock-binary SH-2E bin-reader bindings
 
 [projection.KK04B.switch]
 developer_immobilizer = 0x000086DF
+cruise_control_switch = 0x00008AF7

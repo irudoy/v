@@ -15,6 +15,90 @@ storage = "uint8"
 unit = "bitfield"
 
 [[symbol]]
+layout = "1ba0a"
+address = "0000896c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:000504e0"
+value = "0000896c"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1ba0a:0000896c) verified across all active images of 1ba0a."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008976"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000505fc"
+value = "00008976"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1bf0a:00008976) verified across all active images of 1bf0a."""
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008876"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0007a2f0"
+value = "00008876"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1bu4a:00008876) verified across all active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "0000899f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00051ae0"
+value = "0000899f"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1ca4a:0000899f) verified across all active images of 1ca4a."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "0000899f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00051ce4"
+value = "0000899f"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1cj0c:0000899f) verified across all active images of 1cj0c."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "0000899f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00051ce4"
+value = "0000899f"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1cj1b:0000899f) verified across all active images of 1cj1b."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "000088ee"
 level = "code"
@@ -26,6 +110,20 @@ at = "1ek7a:00107ecc"
 to = "1me3b:000f4214"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "1mb6a"
+address = "0000885c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0004edf4"
+value = "0000885c"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1mb6a:0000885c) verified across all active images of 1mb6a."""
 
 [[symbol]]
 layout = "1me3b"
@@ -41,6 +139,48 @@ count = 1
 value = 13
 
 [[symbol]]
+layout = "1mh2a"
+address = "00008888"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0007aa50"
+value = "00008888"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1mh2a:00008888) verified across all active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "000088f5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0007b960"
+value = "000088f5"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1my2a:000088f5) verified across all active images of 1my2a."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008959"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:0004fcac"
+value = "00008959"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1nb0a:00008959) verified across all active images of 1nb0a."""
+
+[[symbol]]
 layout = "1nd"
 address = "00008861"
 level = "code"
@@ -52,6 +192,174 @@ at = "1nd:000e79e4"
 to = "1ek7a:00107ecc"
 count = 1
 value = "mnemonic"
+
+[[symbol]]
+layout = "1nf2d"
+address = "0000885c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0004f390"
+value = "0000885c"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1nf2d:0000885c) verified across all active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "0000885c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0004f194"
+value = "0000885c"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1nh0c:0000885c) verified across all active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "0000885c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0004f43c"
+value = "0000885c"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1nh0d:0000885c) verified across all active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "0000888a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0003ed14"
+value = "0000888a"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1nk6a:0000888a) verified across all active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "000088ee"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0007bba8"
+value = "000088ee"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1pn5a:000088ee) verified across all active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "0000888a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0003ece8"
+value = "0000888a"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(1ww3b:0000888a) verified across all active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008901"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00081720"
+value = "00008901"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(3wj0c:00008901) verified across all active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "000088fe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00081418"
+value = "000088fe"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(6ga0b:000088fe) verified across all active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008914"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000815ac"
+value = "00008914"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(6gc0b:00008914) verified across all active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008929"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00081ed8"
+value = "00008929"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(6ge0c:00008929) verified across all active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008938"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:00082408"
+value = "00008938"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(6gg0c:00008938) verified across all active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008901"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00081718"
+value = "00008901"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(6wa0b:00008901) verified across all active images of 6wa0b."""
 
 [[symbol]]
 layout = "7mfk"
@@ -78,6 +386,118 @@ key = "test_bank_base_pulse_registered_stock_contract"
 kind = "spec"
 path = "defs/analysis/fuel/JK08A.fuel.md"
 key = "Bounded bank base-pulse builder"
+
+[[symbol]]
+layout = "ey00e"
+address = "000088dd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0007bfa4"
+value = "000088dd"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(ey00e:000088dd) verified across all active images of ey00e."""
+
+[[symbol]]
+layout = "jk00c"
+address = "0000895b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:00050570"
+value = "0000895b"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(jk00c:0000895b) verified across all active images of jk00c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "0000895c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:0005056c"
+value = "0000895c"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(jk00d:0000895c) verified across all active images of jk00d."""
+
+[[symbol]]
+layout = "jk71b"
+address = "000087ca"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0006930c"
+value = "000087ca"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(jk71b:000087ca) verified across all active images of jk71b."""
+
+[[symbol]]
+layout = "jk75c"
+address = "000087cb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00069818"
+value = "000087cb"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(jk75c:000087cb) verified across all active images of jk75c."""
+
+[[symbol]]
+layout = "jk78c"
+address = "000087d0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:0006a840"
+value = "000087d0"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(jk78c:000087d0) verified across all active images of jk78c."""
+
+[[symbol]]
+layout = "jl20a"
+address = "0000893d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:0004eb84"
+value = "0000893d"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(jl20a:0000893d) verified across all active images of jl20a."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008904"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0007ba68"
+value = "00008904"
+note = """
+Executable code literal/instruction reference for bank_base_ltft_config \
+(jl26b:00008904) verified across all active images of jl26b."""
 
 [[link]]
 type = "reader"
