@@ -17,6 +17,10 @@ access = "explicit"
 cols = 8
 rows = 8
 storage = "uint8"
+unit = "%"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Fuel Four-Factor Term - Surface Multiplier"
@@ -83,6 +87,15 @@ at = "1ek7a:00083d94"
 note = """
 FUN_00083B00 uses the literal at 00083d94 for the operand corresponding to \
 1ME3B 0000b6c4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00083c5c"
+value = "d44dd14e410b0009"
+note = """
+1EK7A 0x083c74..0x083c88 multiplies Q7 fuel factors and shifts right (128 = \
+100.0%)."""
 
 [[symbol]]
 layout = "1me3b"

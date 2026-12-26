@@ -7,12 +7,12 @@ Axis,00011d0c,0001380d,,homologous,22,l0,unique structural axis pair preserves i
 Axis,00011d4c,00013f4a,,homologous,6,l0,both target compensation accessors share the exact 16-point Y axis
 Axis,00011ebe,0001398a,,homologous,118,l0,exact 16-byte ignition load axis is used by the homologous 16x16 accessors
 Axis,00011ece,0001399a,,homologous,115,l0,homologous ignition selector preserves the 16-point RPM axis and branch order
-Axis,00014114,00015a52,,homologous,20,l0,unique structural axis pair preserves interpolation-call order
+Axis,00014114,00015a52,,reviewed-target,20,l0,Direct L0 reference to 1nd:00015a52 at 1nd:000a0682 (28 effective sites in 1nd L0).
 Axis,00014aba,000162c0,,homologous,6,l0,homologous torque accessor preserves the exact eight-point RPM axis
 Axis,00014b4a,00016310,,homologous,2,l0,homologous torque accessor preserves the exact 16-point RPM axis
 Axis,000155a0,00016e02,,homologous,36,l0,unique structural axis pair preserves interpolation-call order
 Axis,00018716,0001af3e,,homologous,11,l0,unique structural axis pair preserves interpolation-call order
-Axis,00018ac6,0001b4ae,,homologous,10,l0,unique structural axis pair preserves interpolation-call order
+Axis,00018ac6,0001b4ae,,reviewed-target,10,l0,Direct L0 reference to 1nd:0001b4ae at 1nd:000a5b4a (15 effective sites in 1nd L0).
 Axis,000190d0,0001bafe,,homologous,20,l0,unique structural axis pair preserves interpolation-call order
 Axis,0002378c,00024c78,,homologous,2,l0,"Target engine-torque function 00092456 loads the 16-word normalized-load axis at 000924cc and copies its words to a stack buffer, which the 16x16 uint16 lookup 000286ac receives in r6 at the call 000925ac."
 Map,000085d9,00008524,,homologous,4,byte-identical,homologous state machine preserves the 36 and 30 activation and release thresholds
@@ -38,8 +38,8 @@ Map,0000b2fa,,,unsupported,0,absent,cold exhaust-cam target is read only by the 
 Map,0000b33a,,,unsupported,0,absent,VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no target byte is produced for the homologous DID slot
 Map,0000b43a,,,unsupported,0,absent,the intake CVTC dispatcher 0010dd1c calls no counterpart of source target accessor 000bda64
 Map,0000b53a,,,unsupported,0,absent,the intake CVTC dispatcher 0010dd1c calls no counterpart of source target accessor 000bda64
-Map,0000e98e,00010048,,homologous,20,l0,unique structural accessor pair preserves interpolation-call order
-Map,00010b8e,000120c8,,homologous,2,l0,unique engine-torque surface preserves geometry and exact storage
+Map,0000e98e,00010048,,reviewed-target,20,l0,Direct L0 reference to 1nd:00010048 at 1nd:000a0686 (30 effective sites in 1nd L0).
+Map,00010b8e,000120c8,,reviewed-target,2,l0,Direct L0 reference to 1nd:000120c8 at 1nd:000925a6 (3 effective sites in 1nd L0).
 Map,0001108e,000122c8,,homologous,1,l0,"Exact 1ND0A and 1ND3B images load table 000122c8 through MOV.L at 0006e87e and pool 0006ea98. Accessor 0006e854 selects row table + 32*(c-1), supplies unsigned word axis 00016bc2 and coordinate fffe81ee to 0002893c, and stores the raw word at fffe9138 + 2*(c-1). Its sole interpolation call is ordinal 0 of 1. Caller 0006ea18 compares the selected uint32 metric against 0x80000000 + uint16(threshold) using strict CMP/HI at 0006ed64. These operands and the consumer support raw threshold-role homology with 7mfk:0001108e. Target axis knots end at 464,504,544, unlike the 7mfk knots 448,480,512. Target execution, full arithmetic and ABI equivalence, engineering scale and physical channel identity remain unestablished."
 Map,00012196,00013c12,,homologous,2,l0,homologous fallback branch preserves the default table role
 Map,0001219e,00013c1a,default,homologous,2,l0,the branch on the default arm of the target state selector preserves the source warm-transition table role
@@ -56,7 +56,7 @@ Map,000129c0,00014324,,homologous,2,byte-identical,homologous channel accessor p
 Map,00013202,000149ee,,homologous,63,l0,unique structural pair preserves interpolation-call order
 Map,000141f4,00015ac2,,homologous,2,l0,unique structural pair preserves interpolation-call order
 Map,00014274,00015b42,,homologous,2,l0,unique structural pair preserves interpolation-call order
-Map,00014c1a,00016410,,homologous,4,l0,shared torque interpolation contract preserves the exact eight-word coefficient table
-Map,000154a0,00016c82,,homologous,2,l0,shared torque interpolation contract preserves the exact eight-word base table
-Map,000175c8,00019b5c,,homologous,10,l0,unique structural pair preserves interpolation-call order
+Map,00014c1a,00016410,,reviewed-target,4,l0,Direct L0 reference to 1nd:00016410 at 1nd:00091d36 (6 effective sites in 1nd L0).
+Map,000154a0,00016c82,,reviewed-target,2,l0,Direct L0 reference to 1nd:00016c82 at 1nd:0009215c (3 effective sites in 1nd L0).
+Map,000175c8,00019b5c,,reviewed-target,10,l0,Direct L0 reference to 1nd:00019b5c at 1nd:000a5a6c (18 effective sites in 1nd L0).
 Map,00018766,0001af9e,,homologous,41,l0,unique structural pair preserves interpolation-call order

@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "load"
 points = 16
 storage = "uint16"
+unit = "Normalized BFS [%]"
+scale = "x*100/32768"
+to_raw = "x*327.68"
+scale_level = "code"
 
 [editor]
 name = "Engine Load"
@@ -45,10 +49,6 @@ level = "code"
 storage = "uint16"
 points = 16
 quantity = "load"
-unit = "Normalized BFS [%]"
-scale = "x*0.0030517578125"
-to_raw = "x/0.0030517578125"
-scale_level = "code"
 note = """
 The running VVEL model indexes this axis with the normalized base fuel \
 schedule mapped from Q7 to Q15."""
@@ -107,6 +107,15 @@ at = "1ek7a:00076648"
 note = """
 The stock call pool binds this exact 1EK7A axis to its interpolation \
 reader."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007654a"
+value = "d83fd93f85fcd43f"
+note = """
+Already scale_conf='code' on 1EK7A; missing back-propagation to targets: \
+['JK71B', 'JK75C', 'JK78C', '1ND0A', '1ME3B', '6GG0C']."""
 
 [[symbol]]
 layout = "1me3b"

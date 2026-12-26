@@ -15,10 +15,10 @@ validation. Result disposition: consumer and inverse coordinate source.""",
 level = "code"
 role = "table"
 access = "explicit"
-unit = "Requested Torque [Nm]"
-scale = "x*0.1-3276.8"
-to_raw = "x/0.1+32768"
-scale_level = "candidate"
+unit = "Centered Torque Count"
+scale = "x-32768"
+to_raw = "x+32768"
+scale_level = "code"
 
 [editor]
 name = "Requested Torque Conversion by QH0 - Primary"
@@ -194,10 +194,6 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "00010264"
-unit = "Centered Torque Count"
-scale = "x-32768"
-to_raw = "x+32768"
-scale_level = "code"
 note = """
 The forward lookup at 000B0378 reads 00010264. Addition of 0x8000 at \
 000B0386 followed by the 16-bit store gives the same signed word as \
@@ -242,6 +238,15 @@ note = """
 The independent full-scale column reader uses the same centered torque \
 contract."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000b037e"
+value = "610fe007d2144018"
+note = """
+1EK7A 0x0b037e subtracts 32768 (0x8000) from the primary QH0 torque \
+conversion surface to produce signed centered torque counts."""
+
 [[symbol]]
 layout = "1mb6a"
 address = "0000bf18"
@@ -260,6 +265,13 @@ Direct stock-binary bin-reader match against 1nh0c:000724de (reader \
 layout = "1me3b"
 address = "0000fa7c"
 former = ["glistening-tamarin/tbl/1me3b-0000fa7c"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000a665c"
+note = """
+Direct L0 reference to 1me3b:0000fa7c at 1me3b:000a665c (42 effective sites \
+in 1me3b L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -339,6 +351,13 @@ Direct stock-binary bin-reader match against jk00d:00077c42 (reader \
 layout = "1nd"
 address = "00010048"
 former = ["outgoing-bumblebee/tbl/1nd-00010048"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000a0686"
+note = """
+Direct L0 reference to 1nd:00010048 at 1nd:000a0686 (30 effective sites in \
+1nd L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -665,6 +684,13 @@ former = ["colossal-kingfisher/tbl/jk00c-00010492"]
 
 [[symbol.evidence]]
 kind = "l0"
+at = "jk00c:000725c2"
+note = """
+Direct L0 reference to jk00c:00010492 at jk00c:000725c2 (31 effective sites \
+in jk00c L0)."""
+
+[[symbol.evidence]]
+kind = "l0"
 supports = "homology"
 at = "jk00c:00075c6a"
 to = "7mfk:0000e98e"
@@ -678,6 +704,13 @@ offset in r14 to r5."""
 layout = "jk00d"
 address = "000104a2"
 former = ["belligerent-ladybug/tbl/jk00d-000104a2"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:000725c2"
+note = """
+Direct L0 reference to jk00d:000104a2 at jk00d:000725c2 (31 effective sites \
+in jk00d L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -740,6 +773,13 @@ Direct stock-binary bin-reader match against jk78c:0008eb96 (reader \
 layout = "jk78c"
 address = "0000face"
 former = ["vague-termite/tbl/jk78c-0000face"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:0008eb96"
+note = """
+Direct L0 reference to jk78c:0000face at jk78c:0008eb96 (30 effective sites \
+in jk78c L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"

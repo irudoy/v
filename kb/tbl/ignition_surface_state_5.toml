@@ -13,6 +13,10 @@ home = "1nd"
 cols = 8
 rows = 8
 storage = "uint8"
+unit = "deg"
+scale = "x-64"
+to_raw = "x+64"
+scale_level = "code"
 
 [editor]
 name = "Ignition Timing Surface - VVEL State Code 5"
@@ -82,6 +86,15 @@ at = "1ek7a:0007b0b8"
 note = """
 FUN_0007AEB4 uses the literal at 0007b0b8 for the operand corresponding to \
 1ME3B 0000a5c4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007a95c"
+value = "d464d163410b677d"
+note = """
+VQ37 ignition surface stores 7-bit deg BTDC + 64 in bits 6..0 (mask 0x7F; \
+bit 7 preserved by romdef bit_mask=127): physical deg = (raw & 0x7F) - 64."""
 
 [[symbol]]
 layout = "1me3b"

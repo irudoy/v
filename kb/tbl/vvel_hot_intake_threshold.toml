@@ -12,6 +12,10 @@ block = "vvel/block"
 cols = 8
 rows = 1
 storage = "uint8"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 
 [editor]
 name = "VVEL Hot-Intake Idle Threshold"
@@ -78,6 +82,16 @@ at = "1ek7a:000688b0"
 note = """
 FUN_00068720 uses the literal at 000688b0 for the operand corresponding to \
 1ME3B 00014292."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00068000"
+value = "d44ec8808900d44e"
+note = """
+1EK7A 0x0687b4..0x0687de compares directly against RAM8[0xfffe97fa] (Intake \
+Air Temp, x - 50 degC; stock [50..255] = 0..205 degC), co-indexed with \
+Coolant Temperature [degC] = x - 50."""
 
 [[symbol]]
 layout = "1me3b"

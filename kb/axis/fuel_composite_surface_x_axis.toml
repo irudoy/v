@@ -9,6 +9,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint8"
+unit = "Normalized Load [%]"
+scale = "x*100/256"
+to_raw = "x*2.56"
+scale_level = "code"
 
 [editor]
 name = "Composite Multiplier - Input 1"
@@ -66,6 +70,15 @@ at = "1ek7a:00080044"
 note = """
 FUN_0007FDA4 uses the literal at 00080044 for the operand corresponding to \
 1ME3B 00013e7c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007fdee"
+value = "d595d495d296420b"
+note = """
+1EK7A 0x07fdee reads u8 [0, 32, 64, 96, 128, 160, 192, 224] (exact k/8 * 256 \
+steps, 0..87.5% Q8)."""
 
 [[symbol]]
 layout = "1me3b"

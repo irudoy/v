@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "rpm"
 points = 8
 storage = "uint16"
+unit = "RPM"
+scale = "x*3.125"
+to_raw = "x/3.125"
+scale_level = "code"
 
 [editor]
 name = "Engine Speed [RPM]"
@@ -45,10 +49,6 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "rpm"
-unit = "RPM"
-scale = "x*3.125"
-to_raw = "x/3.125"
-scale_level = "code"
 note = """
 FUN_0006303A uses the literal at 0006328c for the operand corresponding to \
 1ME3B 00017416."""
@@ -125,6 +125,15 @@ supports = "scale"
 at = "1ek7a:0006328c"
 value = "00017e7e"
 note = "This literal supplies the target RPM axis."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00063102"
+value = "d562d46227814e0b"
+note = """
+Already scale_conf='code' on 1EK7A; missing back-propagation to targets: \
+['JK71B', 'JK75C', 'JK78C', '1ND0A', '1ME3B', '6GG0C']."""
 
 [[symbol]]
 layout = "1me3b"

@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "temp"
 points = 8
 storage = "uint8"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 
 [editor]
 name = "Coolant Temperature [degC]"
@@ -45,10 +49,6 @@ level = "code"
 storage = "uint8"
 points = 8
 quantity = "temp"
-unit = "degC"
-scale = "x-50"
-to_raw = "x+50"
-scale_level = "code"
 note = """
 FUN_00068720 uses the literal at 000688ac for the operand corresponding to \
 1ME3B 0001453a."""
@@ -117,6 +117,15 @@ supports = "scale"
 at = "1ek7a:000688ac"
 value = "000149a2000147120001471afffe8097"
 note = "This pool binds the axis and the coherent coolant address."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00067ffc"
+value = "d54e8461d44ec880"
+note = """
+Already scale_conf='code' on 1EK7A; missing back-propagation to targets: \
+['JK71B', 'JK75C', 'JK78C', '1ND0A', '1ME3B', '6GG0C']."""
 
 [[symbol]]
 layout = "1me3b"

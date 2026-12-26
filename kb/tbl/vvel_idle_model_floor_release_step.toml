@@ -11,6 +11,10 @@ block = "vvel/block"
 cols = 8
 rows = 1
 storage = "uint16"
+unit = "VVEL Floor Release Step [deg/pass]"
+scale = "x*0.005"
+to_raw = "x*200"
+scale_level = "code"
 
 [editor]
 name = "VVEL Idle Model - Floor Release Step"
@@ -77,6 +81,15 @@ at = "1ek7a:00065230"
 note = """
 FUN_00064FE8 uses the literal at 00065230 for the operand corresponding to \
 1ME3B 000172a6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00065172"
+value = "d42f65d34e0b660d"
+note = """
+1EK7A 0x065172 multiplies float(x) by ROM literal f32=0.005; stock \
+[500..1500] = 2.5..7.5 deg/pass."""
 
 [[symbol]]
 layout = "1me3b"

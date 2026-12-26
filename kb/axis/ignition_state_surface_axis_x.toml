@@ -3,6 +3,10 @@ home = "1nd"
 quantity = "rpm"
 points = 8
 storage = "uint8"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
 
 [editor]
 name = "Engine Speed [RPM]"
@@ -44,10 +48,6 @@ level = "code"
 storage = "uint8"
 points = 8
 quantity = "rpm"
-unit = "RPM"
-scale = "x*12.5"
-to_raw = "x/12.5"
-scale_level = "code"
 note = """
 FUN_0007AEB4 uses the literal at 0007b0b0 for the operand corresponding to \
 1ME3B 00013dce."""
@@ -96,6 +96,15 @@ supports = "scale"
 at = "1ek7a:0007b0b0"
 value = "00014256"
 note = "The ignition state surface row-axis literal points to 00014256."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007a904"
+value = "d577d478dd784d0b"
+note = """
+8-point uint8 RPM axis [8,16,24,40,48,72,104,136] * 50 = [400..6800] RPM \
+(corrects legacy 1ek7a x*12.5 bug)."""
 
 [[symbol]]
 layout = "1me3b"

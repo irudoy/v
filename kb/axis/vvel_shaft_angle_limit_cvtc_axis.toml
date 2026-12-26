@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "raw"
 points = 16
 storage = "uint16"
+unit = "degCA"
+scale = "(x-32768)*0.5"
+to_raw = "x*2+32768"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC Angle [degCA]"
@@ -61,6 +65,15 @@ at = "1ek7a:0006337c"
 note = """
 FUN_0006303A uses the literal at 0006337c for the operand corresponding to \
 1ME3B 00017466."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000632be"
+value = "d52fd42fda304a0b"
+note = """
+1EK7A 0x0632be indexes centered Intake CVTC target [32768..32918] = 0..75.0 \
+degCA; matches DID 0x124D/E/F."""
 
 [[symbol]]
 layout = "1me3b"

@@ -28,10 +28,10 @@ role = "table"
 access = "direct-scalar"
 cols = 1
 storage = "uint16"
-unit = "BFS"
+unit = "msec"
 scale = "x/2048"
 to_raw = "x*2048"
-scale_level = "candidate"
+scale_level = "code"
 
 [editor]
 name = "Internal Load Normalization Reference"
@@ -214,7 +214,6 @@ Direct stock-binary bin-reader match against jk00d:00067bfc (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "00009626"
-scale_level = "pattern"
 note = """
 The unsigned reference word divides the latest FFFE8032 BFS word multiplied \
 by 128 in FUN_000495C8. The normalized byte saturates at 255 and is copied \
@@ -270,6 +269,16 @@ value = "fffe8032"
 note = """
 The service 0x22 pointer of DID 0x1208 points directly to the unconverted \
 FFFE8032 word."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00049864"
+value = "617dd55b41084108"
+note = """
+1EK7A 0x049864..0x049884 computes normalized BFS = (RAM16[0xfffe8032] << 7) \
+/ ROM16[0x09626]; CONSULT DID 0x1208/0x121B/0x121C fixes both numerator and \
+denominator to x/2048 msec."""
 
 [[symbol]]
 layout = "1mb6a"

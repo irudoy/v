@@ -14,6 +14,10 @@ block = "vvel/block"
 cols = 16
 rows = 16
 storage = "uint16"
+unit = "VVEL Half-Duration [deg]"
+scale = "x*0.05"
+to_raw = "x*20"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration State Word - Idle Model and Running"
@@ -80,6 +84,15 @@ at = "1ek7a:00076650"
 note = """
 FUN_00075B08 uses the literal at 00076650 for the operand corresponding to \
 1ME3B 0001007c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00076550"
+value = "d43f668365934a0b"
+note = """
+1EK7A 0x076550..0x0765bc blends 1:1 with vvel_duration_throttled (0x017e3e, \
+Q15 blend via 0xfffebc5e) -> exact x * 0.05 deg."""
 
 [[symbol]]
 layout = "1me3b"

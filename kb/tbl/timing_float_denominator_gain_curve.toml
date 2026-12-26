@@ -15,6 +15,10 @@ access = "explicit"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "MBT/Combustion Float Model Value [dimensionless]"
+scale = "x*3e-5"
+to_raw = "x/3e-5"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Denominator Gain Curve"
@@ -81,6 +85,16 @@ at = "1ek7a:00067218"
 note = """
 FUN_0006705A uses the literal at 00067218 for the operand corresponding to \
 1ME3B 00014e86."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0006708c"
+value = "d462d25a420b666d"
+note = """
+Exact IEEE-754 float32 conversion hardcoded in 1EK7A ROM literal pool \
+(0x06708c -> f32=3e-5 (0x06721c)). Dimensionless internal combustion/MBT \
+polynomial model parameter."""
 
 [[symbol]]
 layout = "1me3b"

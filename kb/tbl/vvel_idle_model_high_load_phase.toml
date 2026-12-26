@@ -10,6 +10,10 @@ block = "vvel/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "degCA"
+scale = "(x-32768)*0.5"
+to_raw = "x*2+32768"
+scale_level = "code"
 
 [editor]
 name = "VVEL Idle Model - High-Load Phase"
@@ -76,6 +80,15 @@ at = "1ek7a:00064d14"
 note = """
 FUN_00064BD4 uses the literal at 00064d14 for the operand corresponding to \
 1ME3B 000175e6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00064c5a"
+value = "d42e66e34d0bfe82"
+note = """
+1EK7A 0x064c5a converts centered phase u16 [32768..] identically to \
+vvel_idle_model_phase: (x - 32768) * 0.5 degCA."""
 
 [[symbol]]
 layout = "1me3b"

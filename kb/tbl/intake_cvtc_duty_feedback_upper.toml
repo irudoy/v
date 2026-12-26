@@ -10,6 +10,10 @@ block = "cvtc_intake/block"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "Duty [%]"
+scale = "x*100/65536"
+to_raw = "x*655.36"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC - Feedback Upper Bound"
@@ -76,6 +80,15 @@ at = "1ek7a:0013bc78"
 note = """
 FUN_0013B998 uses the literal at 0013bc78 for the operand corresponding to \
 1ME3B 0001307c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0013baa0"
+value = "d475671c66c34e0b"
+note = """
+1EK7A 0x13baa0..0x13bab2 multiplies by f32=1.5259e-5 (1/65536) normalized \
+duty; stock [1146..16646] = 1.75..25.4%."""
 
 [[symbol]]
 layout = "1me3b"

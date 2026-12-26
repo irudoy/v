@@ -14,10 +14,10 @@ requires hardware validation. Result disposition: consumer.""",
 level = "code"
 role = "table"
 access = "explicit"
-unit = "Engine Torque [Nm]"
-scale = "x*0.1"
-to_raw = "x/0.1"
-scale_level = "candidate"
+unit = "Torque Count"
+scale = "x"
+to_raw = "x"
+scale_level = "code"
 
 [editor]
 name = "Engine Torque Base Term vs RPM"
@@ -216,7 +216,6 @@ Direct stock-binary bin-reader match against jk00d:00067f58 (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "0001772e"
-scale_level = "pattern"
 note = """
 FUN_0009B878 stores the RPM lookup word at FFFE88BE. It subtracts the \
 selected demand correction, adds a nonnegative offset, clamps to uint16, and \
@@ -241,6 +240,15 @@ note = """
 The base lookup is stored unchanged, then combined and bounded before \
 publishing FFFE93F0."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0009b878"
+value = "2fe64f224f12de62"
+note = """
+1EK7A 0x09b878/0x09b980 consumes the unsigned word directly in internal \
+torque counts with zero shift or offset."""
+
 [[symbol]]
 layout = "1mb6a"
 address = "000105dc"
@@ -259,6 +267,13 @@ Direct stock-binary bin-reader match against 1nh0c:000668d8 (reader \
 layout = "1me3b"
 address = "00016d06"
 former = ["mellow-crayfish/tbl/1me3b-00016d06"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:00097dee"
+note = """
+Direct L0 reference to 1me3b:00016d06 at 1me3b:00097dee (3 effective sites \
+in 1me3b L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -327,6 +342,13 @@ Direct stock-binary bin-reader match against jk00d:00067f58 (reader \
 layout = "1nd"
 address = "00016c82"
 former = ["uber-skylark/tbl/1nd-00016c82"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:0009215c"
+note = """
+Direct L0 reference to 1nd:00016c82 at 1nd:0009215c (3 effective sites in \
+1nd L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -703,6 +725,13 @@ address = "000179a2"
 former = ["vigorous-dinosaur/tbl/jk00c-000179a2"]
 
 [[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00067f58"
+note = """
+Direct L0 reference to jk00c:000179a2 at jk00c:00067f58 (3 effective sites \
+in jk00c L0)."""
+
+[[symbol.evidence]]
 kind = "call-ordinal"
 supports = "homology"
 at = "jk00c:00067f5e"
@@ -717,6 +746,13 @@ interpolation operands"""
 layout = "jk00d"
 address = "000179c2"
 former = ["rustling-moose/tbl/jk00d-000179c2"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00067f58"
+note = """
+Direct L0 reference to jk00d:000179c2 at jk00d:00067f58 (3 effective sites \
+in jk00d L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -769,6 +805,13 @@ Direct stock-binary bin-reader match against jk78c:00083e5c (reader \
 layout = "jk78c"
 address = "00016664"
 former = ["vagabond-scorpion/tbl/jk78c-00016664"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:00083e5c"
+note = """
+Direct L0 reference to jk78c:00016664 at jk78c:00083e5c (3 effective sites \
+in jk78c L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"

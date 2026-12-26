@@ -21,6 +21,10 @@ access = "explicit"
 cols = 8
 rows = 8
 storage = "uint8"
+unit = "Centered Timing Count"
+scale = "x-128"
+to_raw = "x+128"
+scale_level = "code"
 
 [editor]
 name = "Timing Centered State Code 4 Bit Clear"
@@ -87,6 +91,15 @@ at = "1ek7a:00076e14"
 note = """
 FUN_00075B08 uses the literal at 00076e14 for the operand corresponding to \
 1ME3B 000099e4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00076c2c"
+value = "d479d27a420b670d"
+note = """
+1EK7A 0x076ac0..0x076b74 / 0x079f.. uses unsigned u8 centered at 128 = \
+neutral zero (x - 128)."""
 
 [[symbol]]
 layout = "1me3b"

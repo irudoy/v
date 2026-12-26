@@ -13,9 +13,9 @@ segment. The physical name and scale are catalog candidates.""",
 level = "code"
 quantity = "load"
 unit = "QH0 Flow Potential [%]"
-scale = "x*0.00152588"
-to_raw = "x/0.00152588"
-scale_level = "candidate"
+scale = "x*100/65536"
+to_raw = "x*655.36"
+scale_level = "code"
 
 [[ledger]]
 registry = "axes"
@@ -144,7 +144,6 @@ Direct stock-binary bin-reader match against jk00d:00076276 (reader \
 layout = "1ek7a"
 address = "0001bfc6"
 former = ["granite-kangaroo/axis/1ek7a-0001bfc6"]
-scale_level = "pattern"
 note = """
 The validation QH0 lookup at 000B0EF8 passes the curve-pair result as an \
 unsigned word to axis 0001BFC6. The stock validation grid matches the \
@@ -168,6 +167,15 @@ note = """
 The validation chain passes the calibrated curve result to its QH0 axis and \
 centers the returned request word separately."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000e6428"
+value = "d114d51564116751"
+note = """
+Validation mirror of primary_torque_request_flow_column_axis over the full \
+uint16 QH0 flow potential domain [0..100%]."""
+
 [[symbol]]
 layout = "1mb6a"
 address = "00011e2a"
@@ -186,6 +194,13 @@ Direct stock-binary bin-reader match against 1nh0c:00076320 (reader \
 layout = "1me3b"
 address = "0001b588"
 former = ["overjoyed-bumblebee/axis/1me3b-0001b588"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000ac102"
+note = """
+Direct L0 reference to 1me3b:0001b588 at 1me3b:000ac102 (15 effective sites \
+in 1me3b L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -255,6 +270,13 @@ Direct stock-binary bin-reader match against jk00d:00076276 (reader \
 layout = "1nd"
 address = "0001b4ae"
 former = ["awesome-horse/axis/1nd-0001b4ae"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000a5b4a"
+note = """
+Direct L0 reference to 1nd:0001b4ae at 1nd:000a5b4a (15 effective sites in \
+1nd L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -536,6 +558,13 @@ address = "0001bb14"
 former = ["golden-pig/axis/jk00c-0001bb14"]
 
 [[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00075f64"
+note = """
+Direct L0 reference to jk00c:0001bb14 at jk00c:00075f64 (15 effective sites \
+in jk00c L0)."""
+
+[[symbol.evidence]]
 kind = "call-ordinal"
 supports = "homology"
 at = "jk00c:00075f6a"
@@ -550,6 +579,13 @@ interpolation operands"""
 layout = "jk00d"
 address = "0001bb36"
 former = ["elated-mongoose/axis/jk00d-0001bb36"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00075f64"
+note = """
+Direct L0 reference to jk00d:0001bb36 at jk00d:00075f64 (15 effective sites \
+in jk00d L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -602,6 +638,13 @@ Direct stock-binary bin-reader match against jk78c:00092fe8 (reader \
 layout = "jk78c"
 address = "0001ae5a"
 former = ["nice-seagull/axis/jk78c-0001ae5a"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:00092fe8"
+note = """
+Direct L0 reference to jk78c:0001ae5a at jk78c:00092fe8 (15 effective sites \
+in jk78c L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"

@@ -4,6 +4,10 @@ block = "cvtc_intake/block"
 quantity = "rpm"
 points = 8
 storage = "uint16"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
 
 [editor]
 name = "Duty Controller - Input 1"
@@ -61,6 +65,15 @@ at = "1ek7a:0013bc50"
 note = """
 FUN_0013B998 uses the literal at 0013bc50 for the operand corresponding to \
 1ME3B 000177f6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0013ba2a"
+value = "dd89674cd489de89"
+note = """
+1EK7A 0x13ba2a (reads 0xfffe81b3 = RPM/50) indexes RPM/50 coordinate \
+[8..144] -> 400..7200 RPM."""
 
 [[symbol]]
 layout = "1me3b"

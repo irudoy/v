@@ -16,6 +16,10 @@ access = "explicit"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "MBT/Combustion Float Model Value [dimensionless]"
+scale = "x*4e-6+1.2"
+to_raw = "(x-1.2)/4e-6"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Ratio Parameter Surface"
@@ -82,6 +86,16 @@ at = "1ek7a:000665cc"
 note = """
 FUN_0006623C uses the literal at 000665cc for the operand corresponding to \
 1ME3B 0000bcf4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0006633a"
+value = "d4a4d1a4410b2f26"
+note = """
+Exact IEEE-754 float32 conversion hardcoded in 1EK7A ROM literal pool \
+(0x06633a -> f32=1.2 (0x0665d4), f32=4e-6 (0x0665d8)). Dimensionless \
+internal combustion/MBT polynomial model parameter."""
 
 [[symbol]]
 layout = "1me3b"

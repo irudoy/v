@@ -9,6 +9,10 @@ former = ["fuel_compensation_main_alternate"]
 cols = 16
 rows = 16
 storage = "uint8"
+unit = "%"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Fuel Compensation - Main - Alternate"
@@ -75,6 +79,15 @@ at = "1ek7a:00034c24"
 note = """
 FUN_000342C0 uses the literal at 00034c24 for the operand corresponding to \
 1ME3B 0000a1f4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00034a42"
+value = "d47866d34e0b677d"
+note = """
+1EK7A 0x034a42..0x034a84 applies Q7 fuel multiplier (128 = 100.0%). Applies \
+to all Map 1..5 clones."""
 
 [[symbol]]
 layout = "1me3b"

@@ -20,10 +20,10 @@ role = "table"
 access = "direct-scalar"
 cols = 1
 storage = "uint8"
-unit = "kg/hr"
-scale = "x*0.0001"
-to_raw = "x/0.0001"
-scale_level = "candidate"
+unit = "MAF Scale Ratio"
+scale = "x/250"
+to_raw = "x*250"
+scale_level = "code"
 
 [editor]
 name = "MAF Factor"
@@ -191,7 +191,6 @@ Direct stock-binary bin-reader match against jk00d:00086b78 (reader \
 layout = "1ek7a"
 address = "000089d1"
 former = ["optimistic-husky/tbl/1ek7a-000089d1"]
-scale_level = "pattern"
 note = """
 This unsigned byte is a coefficient of the fixed-point airflow-to-BFS \
 product at 0004967e. FUN_000495c8 combines it with K-Value and the airflow \
@@ -252,6 +251,16 @@ supports = "identity"
 at = "1ek7a:0003fe7c"
 value = "fffe8068000083d9"
 note = "The PID 0x10 formatter uses this RAM base and separate calibration byte."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0004967e"
+value = "6270664c622c0267"
+note = """
+1EK7A 0x0467c4/0x047302/0x0475ce scales airflow by 250/M; PID 0x10 / DID \
+0x1209 multiplies by fixed ROM8[0x083d9]=105 (not MAF Factor), proving M is \
+a dimensionless ratio normalized at 250 = 1.000."""
 
 [[symbol]]
 layout = "1mb6a"

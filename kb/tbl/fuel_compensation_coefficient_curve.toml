@@ -17,6 +17,10 @@ access = "explicit"
 cols = 16
 rows = 1
 storage = "uint8"
+unit = "%"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Fuel Compensation - Coefficient Curve"
@@ -83,6 +87,15 @@ at = "1ek7a:00034c2c"
 note = """
 FUN_000342C0 uses the literal at 00034c2c for the operand corresponding to \
 1ME3B 00013cf6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00034a4e"
+value = "d477d87780c3480b"
+note = """
+1EK7A 0x034a4e applies Q7 fuel coefficient curve alongside \
+fuel_compensation_alternate (128 = 100.0%)."""
 
 [[symbol]]
 layout = "1me3b"

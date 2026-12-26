@@ -24,10 +24,10 @@ Result disposition: consumer.""",
 level = "code"
 role = "table"
 access = "explicit"
-unit = "Engine Torque [Nm]"
-scale = "x*0.1-3276.8"
-to_raw = "x/0.1+32768"
-scale_level = "candidate"
+unit = "Centered Torque Count"
+scale = "x-32768"
+to_raw = "x+32768"
+scale_level = "code"
 
 [editor]
 name = "Engine Torque Surface"
@@ -251,10 +251,6 @@ Direct stock-binary bin-reader match against jk00d:00067c48 (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "00012064"
-unit = "Centered Torque Count"
-scale = "x-32768"
-to_raw = "x+32768"
-scale_level = "code"
 note = """
 The engine model at 0009BBEA indexes its surface with current RPM and \
 min(65535, trunc(BFS*40960/reference)), centers the returned unsigned word \
@@ -300,6 +296,15 @@ at = "1ek7a:0009b6b8"
 value = "4f26000b8171"
 note = "The saturated engine model state is written to FFFE88C6."
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0009bd4a"
+value = "e6804618d22f306c"
+note = """
+1EK7A 0x09bd4a subtracts 32768 (0x8000) to convert unsigned storage to \
+signed centered torque count."""
+
 [[symbol]]
 layout = "1mb6a"
 address = "0000cf98"
@@ -318,6 +323,13 @@ Direct stock-binary bin-reader match against 1nh0c:000665b4 (reader \
 layout = "1me3b"
 address = "00011bfc"
 former = ["snobbish-binturong/tbl/1me3b-00011bfc"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:00098252"
+note = """
+Direct L0 reference to 1me3b:00011bfc at 1me3b:00098252 (3 effective sites \
+in 1me3b L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -397,6 +409,13 @@ Direct stock-binary bin-reader match against jk00d:00067c48 (reader \
 layout = "1nd"
 address = "000120c8"
 former = ["ruby-tiger/tbl/1nd-000120c8"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000925a6"
+note = """
+Direct L0 reference to 1nd:000120c8 at 1nd:000925a6 (3 effective sites in \
+1nd L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -819,6 +838,13 @@ address = "00012912"
 former = ["feathered-rat/tbl/jk00c-00012912"]
 
 [[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00067c48"
+note = """
+Direct L0 reference to jk00c:00012912 at jk00c:00067c48 (3 effective sites \
+in jk00c L0)."""
+
+[[symbol.evidence]]
 kind = "call-ordinal"
 supports = "homology"
 at = "jk00c:00067c4e"
@@ -833,6 +859,13 @@ interpolation operands"""
 layout = "jk00d"
 address = "00012922"
 former = ["sweet-chachalaca/tbl/jk00d-00012922"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00067c48"
+note = """
+Direct L0 reference to jk00d:00012922 at jk00d:00067c48 (3 effective sites \
+in jk00d L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -895,6 +928,13 @@ Direct stock-binary bin-reader match against jk78c:00083b2e (reader \
 layout = "jk78c"
 address = "00011d4e"
 former = ["tomato-bullfinch/tbl/jk78c-00011d4e"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:00083b2e"
+note = """
+Direct L0 reference to jk78c:00011d4e at jk78c:00083b2e (3 effective sites \
+in jk78c L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"

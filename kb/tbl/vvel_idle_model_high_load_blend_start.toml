@@ -14,6 +14,10 @@ block = "vvel/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "Normalized Load [%]"
+scale = "x*100/65536"
+to_raw = "x*655.36"
+scale_level = "code"
 
 [editor]
 name = "VVEL Idle Model - High-Load Blend Start"
@@ -80,6 +84,15 @@ at = "1ek7a:00064d1c"
 note = """
 FUN_00064BD4 uses the literal at 00064d1c for the operand corresponding to \
 1ME3B 0001697c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00064c64"
+value = "d42d66e34d0b81f6"
+note = """
+1EK7A 0x064c64 multiplies float(x) by ROM literal f32=0.0015258789 \
+(100/65536) -> normalized [0..100%]."""
 
 [[symbol]]
 layout = "1me3b"

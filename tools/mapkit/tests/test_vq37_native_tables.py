@@ -646,9 +646,16 @@ def test_registry_publishes_the_conditioner_calibration_through_its_pool():
 
         assert set(tables) == CONDITIONER_TABLE_ROLES, rom
         assert set(axes) == CONDITIONER_AXIS_ROLES, rom
+        conditioner_code_roles = {
+            "request_transition_offset_surface",
+            "request_transition_reference_multiplier",
+        }
         for entity in (*tables.values(), *axes.values()):
             assert {p.accessor for p in entity.pointer_bindings} == {CONDITIONER[rom]}
-            assert entity.scale_conf is None
+            if entity.identifier in conditioner_code_roles:
+                assert entity.scale_conf == "code"
+            else:
+                assert entity.scale_conf is None
         # Gear-index coordinates select the grid points of both 8x8 surfaces.
         for role in ("request_transition_duration_table", "request_transition_offset_surface"):
             table = tables[role]
@@ -687,12 +694,12 @@ def test_registry_publishes_the_limiter_threshold_curve_through_its_pool():
             (axis_site, LIMITER[rom], 0)
         } | LIMITER_AXIS_OTHER_BINDINGS.get(rom, set())
         assert (curve.width, curve.height, curve.axis_x) == (8, 1, (axis.address,))
-        # The curve lowers the base threshold, whose RPM scale it takes as a
-        # candidate; the axis shows stored oil-thermistor codes.
+        # The curve lowers the base threshold with code-proven RPM scaling;
+        # the axis stays raw non-linear oil-thermistor ADC codes.
         assert (curve.units, curve.scale_expr, curve.scale_conf) == (
             "RPM",
             "x*0.78125",
-            "candidate",
+            "code",
         )
         assert axis.scale_conf is None
 
@@ -996,8 +1003,22 @@ def test_apply_target_publishes_every_registered_table_and_axis():
             assert model["storagetype"] == table.storagetype
             assert model["confidence"] == table.confidence
             assert model["scale_conf"] == table.scale_conf
-            if table.identifier in IGNITION_CORRECTION_TABLE_ROLES:
+            raw_ignition_correction_roles = {
+                "knock_selector_hysteresis_curve",
+                "knock_selector_threshold_curve",
+                "knock_state_event_decrement_factor",
+                "knock_state_lower_bound_curve",
+                "knock_state_quiet_increment_curve",
+                "timing_pair_ramp_endpoint_b",
+                "timing_paired_sample_reference",
+                "timing_state_centered_difference_gain",
+                "timing_state_positive_difference_gain",
+                "timing_transition_delta_threshold",
+            }
+            if table.identifier in raw_ignition_correction_roles:
                 assert table.scale_conf not in vq37_native_tables.EVIDENCE_LEVELS
+            elif table.identifier in IGNITION_CORRECTION_TABLE_ROLES:
+                assert table.scale_conf == "code"
             assert model["note"].startswith(
                 f"Exact {rom} target-native table at {table.address:#x}"
             )
@@ -1024,8 +1045,16 @@ def test_apply_target_publishes_every_registered_table_and_axis():
             assert model["values"] == sorted(model["values"])
             assert model["confidence"] == axis.confidence
             established_view = axis.scale_conf in {"code", "candidate"}
-            if axis.identifier in IGNITION_CORRECTION_AXIS_ROLES:
+            raw_ignition_correction_axis_roles = {
+                "timing_adjusted_coordinate_axis_x",
+                "timing_pair_ramp_axis_x",
+                "timing_pair_ramp_axis_y",
+                "timing_state_addend_limit_offset_axis",
+            }
+            if axis.identifier in raw_ignition_correction_axis_roles:
                 assert axis.scale_conf not in vq37_native_tables.EVIDENCE_LEVELS
+            elif axis.identifier in IGNITION_CORRECTION_AXIS_ROLES:
+                assert axis.scale_conf == "code"
             assert model["scale_expr"] == (axis.scale_expr if established_view else "x")
             assert model["scale_evidence"] == ("registry:target-native" if established_view else "")
             assert model["note"].startswith(f"Exact {rom} target-native axis at {axis.address:#x}")

@@ -12,6 +12,10 @@ block = "cvtc_intake/block"
 cols = 16
 rows = 16
 storage = "uint16"
+unit = "degCA"
+scale = "x*0.5"
+to_raw = "x*2"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC State Word - Default and Cold Modes"
@@ -78,6 +82,15 @@ at = "1ek7a:000768a4"
 note = """
 FUN_00075B08 uses the literal at 000768a4 for the operand corresponding to \
 1ME3B 0001067c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00076684"
+value = "d487668365934a0b"
+note = """
+1EK7A 0x07679a reads unsigned advance table [0..68] = [0..34.0 degCA] in \
+parallel branch with intake_cvtc_model_running."""
 
 [[symbol]]
 layout = "1me3b"

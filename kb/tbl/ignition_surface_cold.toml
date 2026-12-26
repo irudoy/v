@@ -12,6 +12,10 @@ home = "jk78c"
 cols = 16
 rows = 16
 storage = "uint8"
+unit = "deg"
+scale = "x-64"
+to_raw = "x+64"
+scale_level = "code"
 
 [editor]
 name = "Ignition Timing Surface - Cold Coolant"
@@ -81,6 +85,15 @@ at = "1ek7a:0007b390"
 note = """
 FUN_0007AEB4 uses the literal at 0007b390 for the operand corresponding to \
 1ME3B 0000a444."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007a7b6"
+value = "ded300008864fffe"
+note = """
+VQ37 ignition surface stores 7-bit deg BTDC + 64 in bits 6..0 (mask 0x7F; \
+bit 7 preserved by romdef bit_mask=127): physical deg = (raw & 0x7F) - 64."""
 
 [[symbol]]
 layout = "1me3b"

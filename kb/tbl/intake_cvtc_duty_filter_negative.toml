@@ -10,6 +10,10 @@ block = "cvtc_intake/block"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "CVTC Duty Filter Gain"
+scale = "x*0.00003"
+to_raw = "x/0.00003"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC - Negative Filter Coefficient"
@@ -76,6 +80,13 @@ at = "1ek7a:0013bc60"
 note = """
 FUN_0013B998 uses the literal at 0013bc60 for the operand corresponding to \
 1ME3B 0001297c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0013ba52"
+value = "d483678c66c34e0b"
+note = "1EK7A 0x13ba52 multiplies float(x) by ROM literal f32=3e-5."
 
 [[symbol]]
 layout = "1me3b"

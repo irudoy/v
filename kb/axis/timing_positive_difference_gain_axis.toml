@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint8"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
 
 [editor]
 name = "Timing Positive Difference Gain Axis"
@@ -69,6 +73,15 @@ at = "1ek7a:00075c84"
 note = """
 FUN_00075B08 uses the literal at 00075c84 for the operand corresponding to \
 1ME3B 000133b4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00075b5e"
+value = "d549d449d745470b"
+note = """
+1EK7A 0x075b5e (reads @(304,gbr) >> 2 = RPM/50) indexes RPM/50 coordinate \
+[8..144] -> 400..7200 RPM."""
 
 [[symbol]]
 layout = "1me3b"

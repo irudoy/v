@@ -15,6 +15,10 @@ access = "explicit"
 cols = 16
 rows = 16
 storage = "uint16"
+unit = "MBT/Combustion Float Model Value [dimensionless]"
+scale = "x*0.01-300"
+to_raw = "(x+300)/0.01"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Affine Base Surface"
@@ -81,6 +85,16 @@ at = "1ek7a:000662f4"
 note = """
 FUN_00066192 uses the literal at 000662f4 for the operand corresponding to \
 1ME3B 000110fc."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000661d2"
+value = "d448da4866b34a0b"
+note = """
+Exact IEEE-754 float32 conversion hardcoded in 1EK7A ROM literal pool \
+(0x0661d2 -> f32=-300.0 (0x0662fc), f32=0.01 (0x066300)). Dimensionless \
+internal combustion/MBT polynomial model parameter."""
 
 [[symbol]]
 layout = "1me3b"

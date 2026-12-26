@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "load"
 points = 16
 storage = "uint16"
+unit = "Normalized Load [%]"
+scale = "x*100/65536"
+to_raw = "x*655.36"
+scale_level = "code"
 
 [editor]
 name = "Engine Load [%]"
@@ -61,6 +65,15 @@ at = "1ek7a:00065500"
 note = """
 FUN_00065370 uses the literal at 00065500 for the operand corresponding to \
 1ME3B 000175c6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000653c2"
+value = "dc4f2fe2de4fd44f"
+note = """
+1EK7A 0x0653c2 (stock [8192..65535]) -> Q16 normalized load coordinate \
+[0..100%]."""
 
 [[symbol]]
 layout = "1me3b"

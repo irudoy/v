@@ -1123,19 +1123,23 @@ class OverlayLookupOperandTest(unittest.TestCase):
         for axis, column in (("00014114", "ffff1980"), ("00018ac6", "ffff1d0e")):
             with self.subTest(axis=axis):
                 record = self.axes[axis]
-                self.assertEqual(record["scale_level"], "candidate")
+                self.assertEqual(
+                    (record["unit"], record["scale"], record["scale_level"]),
+                    ("QH0 Flow Potential [%]", "x*100/65536", "code"),
+                )
                 self.assertIn(column, lookup_operands(record))
         for register in ("ffff1702", "ffff1cca", "ffff11d0", "ffff1208"):
             self.assertEqual(self.vars[register]["unit"], "rpm/3.125")
         self.assertEqual(self.vars["ffff1206"]["unit"], "rpm*0.64")
-        # The streamed coordinates use counts. Candidate percentage axes
-        # retain their separate hypotheses and do not bind these channels.
-        for axis, column, parameter, units in (
-            ("00011d4c", "ffff1170", "alpha_n_flow", "QH0 Flow Quantity [count]"),
-            ("00014114", "ffff1980", "request_flow", "QH0 Flow Potential [count]"),
+        # The streamed coordinates use counts. Candidate alpha_n_flow retains
+        # its separate hypothesis while code-proven QH0 flow potential stays
+        # count-bound on the telemetry stream.
+        for axis, expected_level, column, parameter, units in (
+            ("00011d4c", "candidate", "ffff1170", "alpha_n_flow", "QH0 Flow Quantity [count]"),
+            ("00014114", "code", "ffff1980", "request_flow", "QH0 Flow Potential [count]"),
         ):
             with self.subTest(column=column):
-                self.assertEqual(self.axes[axis]["scale_level"], "candidate")
+                self.assertEqual(self.axes[axis]["scale_level"], expected_level)
                 self.assertEqual(
                     channel[column],
                     {

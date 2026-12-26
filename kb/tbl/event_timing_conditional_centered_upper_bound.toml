@@ -17,6 +17,10 @@ access = "implicit-2d"
 cols = 8
 rows = 8
 storage = "uint8"
+unit = "Centered Timing Count"
+scale = "x-128"
+to_raw = "x+128"
+scale_level = "code"
 
 [editor]
 name = "Event Timing Conditional Centered Upper Bound"
@@ -95,6 +99,15 @@ at = "1ek7a:0007a0a8"
 note = """
 FUN_00079BFC uses the literal at 0007a0a8 for the operand corresponding to \
 1ME3B 00009d54."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00079f14"
+value = "d464d265666c420b"
+note = """
+1EK7A 0x076ac0..0x076b74 / 0x079f.. uses unsigned u8 centered at 128 = \
+neutral zero (x - 128)."""
 
 [[symbol]]
 layout = "1me3b"

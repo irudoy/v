@@ -9,6 +9,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint8"
+unit = "IVO [degCA]"
+scale = "x+220"
+to_raw = "x-220"
+scale_level = "code"
 
 [editor]
 name = "Four-Factor Multiplier - Input 1"
@@ -66,6 +70,17 @@ at = "1ek7a:00083d90"
 note = """
 FUN_00083B00 uses the literal at 00083d90 for the operand corresponding to \
 1ME3B 000145a2."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00083c5a"
+value = "d54dd44dd14e410b"
+note = """
+1EK7A 0x083bf6..0x083c12 computes RAM16[0xfffea868] / 20 - 220 (0x66666667 \
+dmuls >> 3 = /20; sub #220). 0x058e3a writes IVO/IVC at f32=20.0 \
+counts/degCA -> stock [138..208] + 220 = [358..428] degCA (IVO around 360 \
+TDC)."""
 
 [[symbol]]
 layout = "1me3b"

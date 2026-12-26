@@ -313,17 +313,20 @@ note = "Stock selector has bit 5 set."
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "l0"
-target = "jk78c:000a2cbc"
-count = 1
-candidate = "jk78c:000a3410"
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-JK78C coordinator 000a2cbc calls the same helper 000a3410 with R4=0 at \
-000a2d88 and R4=1 at 000a2d8e. The target entry belongs to \
-maf_range_monitor_jk78c/fn. The bank operand selects the two cases inside \
-one function, while the canonical bank monitors have separate entries."""
+JK78C coordinator 000a2cbc invokes parametric helper \
+maf_range_monitor_jk78c/fn (000a3410) with R4=0; no separate bank-1 monitor \
+function exists on jk78c."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "jk78c:000a2cbc"
+value = "2f962fa62fb62fc6"
+note = """
+JK78C coordinator 000a2cbc invokes parametric helper \
+maf_range_monitor_jk78c/fn (000a3410) with R4=0; no separate bank-1 monitor \
+function exists on jk78c."""
 
 [[link]]
 type = "depends"

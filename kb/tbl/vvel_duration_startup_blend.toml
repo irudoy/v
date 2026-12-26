@@ -9,6 +9,10 @@ block = "vvel/block"
 cols = 8
 rows = 1
 storage = "uint16"
+unit = "VVEL Half-Duration [deg]"
+scale = "x*0.05"
+to_raw = "x*20"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration Target - Start-up Blend"
@@ -46,6 +50,13 @@ at = "1ek7a:00064ce4"
 note = """
 FUN_00064A72 uses the literal at 00064ce4 for the operand corresponding to \
 1ME3B 00017136."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00064b76"
+value = "d45bd15b410b66dc"
+note = "1EK7A 0x064b76: fmul f32=0.05 -> 65.0.. deg half-duration."
 
 [[symbol]]
 layout = "1me3b"

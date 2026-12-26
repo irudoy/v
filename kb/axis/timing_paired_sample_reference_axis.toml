@@ -6,6 +6,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint8"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
 
 [editor]
 name = "Timing Paired Sample Reference Axis"
@@ -63,6 +67,15 @@ at = "1ek7a:00078b84"
 note = """
 FUN_00078950 uses the literal at 00078b84 for the operand corresponding to \
 1ME3B 00014646."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000789c0"
+value = "d570d471dc710db4"
+note = """
+1EK7A 0x0789c0 (reads 0xfffe81b3 = RPM/50) indexes RPM/50 coordinate \
+[8..144] -> 400..7200 RPM."""
 
 [[symbol]]
 layout = "1me3b"

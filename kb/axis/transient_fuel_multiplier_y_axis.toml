@@ -9,6 +9,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint8"
+unit = "IVC [degCA]"
+scale = "x+420"
+to_raw = "x-420"
+scale_level = "code"
 
 [editor]
 name = "Transient Multiplier - Input 2"
@@ -66,6 +70,16 @@ at = "1ek7a:000802b0"
 note = """
 FUN_00080148 uses the literal at 000802b0 for the operand corresponding to \
 1ME3B 000139e6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000801d2"
+value = "d637d537d438d238"
+note = """
+1EK7A 0x08019e..0x0801ba computes RAM16[0xfffea864] / 20 - 420 (mov #105; \
+shll2 = 420). 0x058e3a writes RAM16[0xfffea864] = ftrc(IVC_deg * 20.0) -> \
+stock [108..178] + 420 = [528..598] degCA (IVC around 540 BDC)."""
 
 [[symbol]]
 layout = "1me3b"

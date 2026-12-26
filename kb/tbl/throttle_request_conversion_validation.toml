@@ -15,10 +15,10 @@ coordinate source.""",
 level = "code"
 role = "table"
 access = "explicit"
-unit = "Requested Torque [Nm]"
-scale = "x*0.1-3276.8"
-to_raw = "x/0.1+32768"
-scale_level = "candidate"
+unit = "Centered Torque Count"
+scale = "x-32768"
+to_raw = "x+32768"
+scale_level = "code"
 
 [editor]
 name = "Requested Torque Conversion by QH0 - Validation Copy"
@@ -194,10 +194,6 @@ Direct stock-binary bin-reader match against jk00d:00076268 (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "0001a660"
-unit = "Centered Torque Count"
-scale = "x-32768"
-to_raw = "x+32768"
-scale_level = "code"
 note = """
 FUN_000B1152 reads the validation grid 0001A660 at the 65535 column \
 endpoint. It subtracts 0x8000 from the result at 000B1206 before comparing \
@@ -233,6 +229,15 @@ at = "1ek7a:000b1274"
 value = "00008000"
 note = "The stock centering literal is 0x8000."
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000e6428"
+value = "d114d51564116751"
+note = """
+Validation mirror of throttle_request_conversion_primary using identical \
+signed centered torque counts (x - 32768)."""
+
 [[symbol]]
 layout = "1mb6a"
 address = "00011668"
@@ -251,6 +256,13 @@ Direct stock-binary bin-reader match against 1nh0c:0007624a (reader \
 layout = "1me3b"
 address = "00019c34"
 former = ["bipedal-mosquito/tbl/1me3b-00019c34"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000ac024"
+note = """
+Direct L0 reference to 1me3b:00019c34 at 1me3b:000ac024 (18 effective sites \
+in 1me3b L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -329,6 +341,13 @@ Direct stock-binary bin-reader match against jk00d:00076268 (reader \
 layout = "1nd"
 address = "00019b5c"
 former = ["impossible-nuthatch/tbl/1nd-00019b5c"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:000a5a6c"
+note = """
+Direct L0 reference to 1nd:00019b5c at 1nd:000a5a6c (18 effective sites in \
+1nd L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -654,6 +673,13 @@ address = "0001a2b8"
 former = ["nimble-bug/tbl/jk00c-0001a2b8"]
 
 [[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00075e46"
+note = """
+Direct L0 reference to jk00c:0001a2b8 at jk00c:00075e46 (19 effective sites \
+in jk00c L0)."""
+
+[[symbol.evidence]]
 kind = "call-ordinal"
 supports = "homology"
 at = "jk00c:0007627a"
@@ -668,6 +694,13 @@ interpolation operands"""
 layout = "jk00d"
 address = "0001a2d8"
 former = ["free-uakari/tbl/jk00d-0001a2d8"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00075e46"
+note = """
+Direct L0 reference to jk00d:0001a2d8 at jk00d:00075e46 (19 effective sites \
+in jk00d L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -730,6 +763,13 @@ Direct stock-binary bin-reader match against jk78c:00092eca (reader \
 layout = "jk78c"
 address = "0001950c"
 former = ["wondrous-lizard/tbl/jk78c-0001950c"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:00092eca"
+note = """
+Direct L0 reference to jk78c:0001950c at jk78c:00092eca (19 effective sites \
+in jk78c L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"

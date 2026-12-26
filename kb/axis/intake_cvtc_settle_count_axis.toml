@@ -4,6 +4,10 @@ block = "cvtc_intake/block"
 quantity = "temp"
 points = 8
 storage = "uint8"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 
 [editor]
 name = "Settle Countdown - Selected Temperature"
@@ -61,6 +65,15 @@ at = "1ek7a:0013b86c"
 note = """
 FUN_0013B586 uses the literal at 0013b86c for the operand corresponding to \
 1ME3B 00013480."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:001382ba"
+value = "d5916610d491d28d"
+note = """
+1EK7A 0x1382b8 reads RAM8[0xfffe8187] = CONSULT DID 0x111F (ENG OIL TEMP = x \
+- 50 degC); stock [50..190] = 0..140 degC."""
 
 [[symbol]]
 layout = "1me3b"

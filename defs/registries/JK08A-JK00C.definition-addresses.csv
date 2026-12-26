@@ -57,7 +57,7 @@ Axis,00013b98,00015f3a,,homologous,3,call-ordinal,reviewed JK08A-to-JK00D operan
 Axis,00013c88,0001604a,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00013fb4,000163c6,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00013fc4,000163d6,,homologous,1,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Axis,00014114,000164e6,,homologous,26,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Axis,00014114,000164e6,,reviewed-target,26,l0,Direct L0 reference to jk00c:000164e6 at jk00c:000725c8 (34 effective sites in jk00c L0).
 Axis,000145ea,000169ec,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,000146da,00016adc,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,0001498a,00016d9c,,homologous,6,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
@@ -86,7 +86,7 @@ Axis,00018766,0001b6f4,,homologous,17,call-ordinal,reviewed JK08A-to-JK00D opera
 Axis,00018846,0001b7d4,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00018866,0001b7f4,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00018886,0001b814,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Axis,00018ac6,0001bb14,,homologous,10,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Axis,00018ac6,0001bb14,,reviewed-target,10,l0,Direct L0 reference to jk00c:0001bb14 at jk00c:00075f64 (15 effective sites in jk00c L0).
 Axis,00018e26,0001be84,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00018e46,0001bea4,,homologous,6,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Axis,00018e86,0001bee4,,homologous,10,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
@@ -121,11 +121,11 @@ Map,0000b43a,0000b7be,,reviewed-target,2,l0,warm intake-cam target in the stock 
 Map,0000b53a,0000b8be,,reviewed-target,2,l0,cold intake-cam target in the stock intake CVTC descriptor block at 0x000C386C
 Map,0000bb5a,0000bf5e,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,0000d68e,0000ec92,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Map,0000e98e,00010492,,homologous,23,l0,"Target function 00075bce corresponds to JK08A 00073432 at the calls 00075c70 and 7mfk:000734d4. MOV.L 00075c6a loads 00010492 into r5, as MOV.L 7mfk:000734ce loads 0000e98e. The delay slot of each call adds the row offset in r14 to r5."
+Map,0000e98e,00010492,,reviewed-target,23,l0,Direct L0 reference to jk00c:00010492 at jk00c:000725c2 (31 effective sites in jk00c L0).
 Map,0000f38e,00010e92,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,0000f40e,00010f12,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00010b0e,00012892,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Map,00010b8e,00012912,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Map,00010b8e,00012912,,reviewed-target,2,l0,Direct L0 reference to jk00c:00012912 at jk00c:00067c48 (3 effective sites in jk00c L0).
 Map,0001108e,00012e12,,reviewed-target,1,l0,target literals and reviewed homologous consumer topology
 Map,0001199e,00013c22,,homologous,22,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00011d24,00013ff1,,homologous,22,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
@@ -243,7 +243,7 @@ Map,0001495a,00016d6c,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operand
 Map,00014a2a,00016e3c,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00014bea,00016fdc,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00014bfa,00016fec,,homologous,1,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Map,00014c1a,0001700c,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Map,00014c1a,0001700c,,reviewed-target,2,l0,Direct L0 reference to jk00c:0001700c at jk00c:00067b6e (3 effective sites in jk00c L0).
 Map,00014c9a,0001708c,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00014cba,000170ac,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00014de2,00017224,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
@@ -264,7 +264,7 @@ Map,000153a0,000178a2,,homologous,4,call-ordinal,reviewed JK08A-to-JK00D operand
 Map,000153b0,000178b2,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,000153b8,000178ba,,homologous,1,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,000153f0,000178f2,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Map,000154a0,000179a2,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Map,000154a0,000179a2,,reviewed-target,2,l0,Direct L0 reference to jk00c:000179a2 at jk00c:00067f58 (3 effective sites in jk00c L0).
 Map,000154b0,000179b2,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,000154c0,000179c2,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,000154e0,000179e2,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
@@ -278,7 +278,7 @@ Map,00015770,00017c72,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operand
 Map,00015ad0,00018012,,homologous,2,literal-pool,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00015b10,00018052,,homologous,2,literal-pool,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00016948,000192b8,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
-Map,000175c8,0001a2b8,,homologous,12,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
+Map,000175c8,0001a2b8,,reviewed-target,12,l0,Direct L0 reference to jk00c:0001a2b8 at jk00c:00075e46 (19 effective sites in jk00c L0).
 Map,00018766,0001b6f4,,homologous,17,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00018ac6,0001bb14,,homologous,10,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands
 Map,00018c76,0001bce4,,homologous,2,call-ordinal,reviewed JK08A-to-JK00D operands composed with unique JK00D-to-JK00C interpolation operands

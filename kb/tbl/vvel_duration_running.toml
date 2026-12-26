@@ -9,6 +9,10 @@ block = "vvel/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "VVEL Half-Duration [deg]"
+scale = "x*0.005"
+to_raw = "x*200"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration Target - Running"
@@ -75,6 +79,15 @@ at = "1ek7a:00064714"
 note = """
 FUN_000642BE uses the literal at 00064714 for the operand corresponding to \
 1ME3B 00017276."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00064452"
+value = "d4b066bd4a0b6963"
+note = """
+1EK7A 0x064452..0x064468 multiplies float(x) by ROM literal f32=0.005 \
+(0x064718 = 0x3ba3d70a); stock [6600..14400] = 33.0..72.0 deg."""
 
 [[symbol]]
 layout = "1me3b"

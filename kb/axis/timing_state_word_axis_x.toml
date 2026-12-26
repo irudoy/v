@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint16"
+unit = "RPM"
+scale = "x*3.125"
+to_raw = "x/3.125"
+scale_level = "code"
 
 [editor]
 name = "Timing State Word Axis X"
@@ -69,6 +73,15 @@ at = "1ek7a:00076610"
 note = """
 FUN_00075B08 uses the literal at 00076610 for the operand corresponding to \
 1ME3B 00015dc4."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00076450"
+value = "de6f66d3d46f8f01"
+note = """
+1EK7A 0x076450 ([128..2304] = 400..7200 RPM) indexes standard 3.125 \
+RPM/count engine speed."""
 
 [[symbol]]
 layout = "1me3b"
