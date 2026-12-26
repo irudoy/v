@@ -546,3 +546,45 @@ def test_wire_logging_concise_info_and_logger_hierarchy(
 
     assert isotp.log.name == "hitachi_flasher.isotp"
     assert eep_kernel_protocol.log.name == "hitachi_flasher.eep_kernel"
+
+
+def test_synthetic_donor_prefix_and_6gg_1ux0e_guards() -> None:
+    from romcore import rom as romkit
+
+    from tools.hitachi_flasher.protocol_types import (
+        is_synthetic_donor_prefix,
+        is_unqualified_1ux0e_image,
+        validate_write_image,
+    )
+
+    pn5a = romkit.load("1PN5A").data
+    ek7a = romkit.load("1EK7A").data
+    dat_rom = romkit.load("1A45B").data
+    gg0c = romkit.load("6GG0C").data
+
+    assert is_synthetic_donor_prefix(pn5a) is False
+    assert is_synthetic_donor_prefix(ek7a) is False
+    assert is_synthetic_donor_prefix(dat_rom) is True
+    assert is_unqualified_1ux0e_image(gg0c) is True
+
+    # Native 1PN5A passes standalone validation without reference_image.
+    validate_write_image(pn5a, mode="full", reference_image=None)
+
+    # Guard A: 6GG* with synthetic 1UX0A low-ROM is blocked in every mode, even with reference.
+    for mode in ("full", "recovery"):
+        with pytest.raises(FlashSafetyViolationError, match="23710-1UX0E"):
+            validate_write_image(gg0c, mode=mode, reference_image=None)
+        with pytest.raises(FlashSafetyViolationError, match="23710-1UX0E"):
+            validate_write_image(gg0c, mode=mode, reference_image=ek7a)
+
+    # Guard B: .dat synthetic donor prefix blocked without reference_image and in recovery mismatch.
+    with pytest.raises(FlashSafetyViolationError, match="synthetic 1PN5A/1UX0A"):
+        validate_write_image(dat_rom, mode="full", reference_image=None)
+    with pytest.raises(FlashSafetyViolationError, match="bootloader recovery"):
+        validate_write_image(dat_rom, mode="recovery", reference_image=ek7a)
+
+    # Full cross-flash with live ECU reference_image passes, and spliced image passes standalone.
+    validate_write_image(dat_rom, mode="full", reference_image=ek7a)
+    spliced = ek7a[:0x8200] + dat_rom[0x8200:]
+    assert is_synthetic_donor_prefix(spliced) is False
+    validate_write_image(spliced, mode="full", reference_image=None)

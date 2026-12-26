@@ -179,7 +179,7 @@ def _find_runtime_a(data: bytes) -> tuple[str, int, int] | None:
 
 
 def _find_runtime_b_end(data: bytes) -> int | None:
-    if len(data) != SH7058_SIZE:
+    if len(data) not in SUPPORTED_FLASH_SIZES:
         return None
     stored_sum = _u32(data, 0x20404)
     stored_xor = _u32(data, 0x20408)
@@ -192,6 +192,19 @@ def _find_runtime_b_end(data: bytes) -> int | None:
         if acc_sum == stored_sum and acc_xor == stored_xor:
             return off + 4
     return None
+
+
+def extract_app_software_id(data: bytes | bytearray) -> str | None:
+    """Extract the application-code SWID at ``DATABASE - 0x11`` in ``[0x20000..0x26000)``."""
+    raw = bytes(data)
+    if len(raw) < 0x20020:
+        return None
+    scan_end = min(len(raw), 0x26000)
+    idx = raw.find(b"DATABASE", 0x20000, scan_end)
+    if idx < 0x20011:
+        return None
+    token = raw[idx - 0x11 : idx].split(b"\x00", 1)[0].decode("ascii", errors="ignore").strip()
+    return token if SWID_RE.fullmatch(token) else None
 
 
 def read_identity(data: bytes | bytearray) -> tuple[str, tuple[str, ...]]:
@@ -258,7 +271,7 @@ def audit_checksums(data: bytes, software_ids: tuple[str, ...]) -> ChecksumAudit
             vec_retained = True
 
     rt_a = _find_runtime_a(data)
-    rt_b_end = _find_runtime_b_end(data) if sz == SH7058_SIZE else None
+    rt_b_end = _find_runtime_b_end(data)
 
     failures = []
     if not s16_a:
@@ -271,7 +284,7 @@ def audit_checksums(data: bytes, software_ids: tuple[str, ...]) -> ChecksumAudit
         failures.append("vector_sum16")
     if rt_a is None:
         failures.append("runtime_a")
-    if sz == SH7058_SIZE and rt_b_end is None:
+    if rt_b_end is None:
         failures.append("runtime_b")
 
     return ChecksumAudit(
