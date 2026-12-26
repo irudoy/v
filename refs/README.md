@@ -95,17 +95,14 @@ whose numeric values can be searched directly in a dump.
   `Per Gear Rev Limits`, `Flat Foot Shifting`, `Flex Fuel`, `Speed Density`,
   `Custom Maps`, `Failsafe`, CAN I/O, and `Valet Mode`.
 
-`Map Switching` and `Limiters` describe mechanics represented in the pipeline as
-`:Flag {role:'selector'}` and `threshold`; see the current analysis stages in
-`tools/map-analysis-pipeline.md`.
+`Map Switching` and `Limiters` describe mechanics tracked in `kb/` and
+documented in `tools/map-analysis-pipeline.md`.
 
 ## Machine-readable vendor dictionaries
 
-`vendor/` projects vendor documentation into CSV for Stage 5 of the map
-pipeline. It contains a name catalog (`catalog.csv`,
-371 entries, 243 factory entries) and anchor facts (`facts.csv`, 138 constants,
-units, mechanics, and vendor-declared gaps). `tools/memgraph/load_vendor.py`
-loads them as `:VendorEntry` and `:VendorFact`. The method, `origin` rule, and
+`vendor/` projects vendor documentation into CSV (`catalog.csv` and `facts.csv`)
+for cross-checking firmware semantics. `tools/memgraph/load_vendor.py` loads
+them as `:VendorEntry` and `:VendorFact`. The method, `origin` rule, and
 `concept` annotation are documented in `vendor/README.md`.
 
 This layer exists because the Map Lists in both EcuTek documents are

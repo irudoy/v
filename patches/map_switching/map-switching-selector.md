@@ -14,13 +14,13 @@ The authoritative storage, hook, family, and payload metadata is held in:
   structure;
 - `map-switching-payloads.toml` for exact canonical `7MFK` assembled payload
   bytes;
-- `rom-address-profiles.toml`, `runtime_targets.py`, and
-  `runtime-target-payloads.toml` for the seven relocated profiles (`JK00C`,
-  `JK00D`, `JK78C`, `1ND0A`, `1ND3B`, `1ME3B`, `1EK7A`);
+- `../rom-address-profiles.toml`, `../runtime_targets.py`, and
+  `../runtime-target-payloads.toml` for the eight relocated profiles (`JK00C`,
+  `JK00D`, `JK78C`, `1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`);
 - `map_switching_selector.py`, `map_switching_cruise_free.py`, and
   `map_switching_eeprom.py` for the independent state, publication, and
   persistence models;
-- `hardware-results.toml` for immutable historical image identities and
+- `../hardware-results.toml` for immutable historical image identities and
   hardware outcomes.
 
 This document does not define a concrete tuned image. Calibration profiles,
@@ -445,9 +445,9 @@ CONSULT status meaning. It is not required for normal selection or feedback.
 
 ## ROM composition
 
-`build_rom.py` is the production entry point. It composes Map Switching
-(including `MSCF`/`MSPE` configuration and direct startup binding with CAN
-chaining), Rolling Launch (on `7MFK`), and CAN telemetry runtimes, applies a
+`../build_rom.py` is the production entry point. It composes the five-layer
+runtime stack (`Map Switching -> Launch Control -> CAN Telemetry v3 ->
+Rotational Idle -> Live Tuning`, scoped by layout capability), applies a
 local calibration profile, recalculates checksums, and verifies a closed write
 set. The pure composition modules bind exact input identity, anchors, hooks,
 layouts, assembly payload digests, and allowed write ranges. On `7MFK`, the
@@ -490,11 +490,11 @@ persistence. Active extension RAM covers `[0xFFFF6000, 0xFFFF6060)`.
 | `../../tools/ghidra/EmulateMapSwitching*.java` | canonical `7MFK` SH-2E p-code execution |
 | `../../tools/sh_elf_run/verify_map_switching.py` | canonical `7MFK` GNU SH-2E executable gate |
 | `../../tools/sh_elf_run/verify_runtime_targets.py` | relocated targets GNU SH-2E executable gate |
-| `../../tools/mapkit/` | primary JSON definitions and ledger projections |
+| `../../tools/mapkit/` | project-native JSON definitions (`defs/rom-defs/`) |
 | `../hardware-results.toml` | immutable hardware-result registry |
 
-Generated JSON and ledger files are projections of the live annotation set
-and layout. They are not independent sources of semantics.
+Generated JSON definitions are projections of `kb/` and the patch layouts. They
+are not independent sources of semantics.
 
 ## Verification gates
 

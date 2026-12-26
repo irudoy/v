@@ -18,7 +18,7 @@ any existing runtime bytes. Every stock modification is a 4-byte pointer hook
 in a vector table, scheduler table, or literal pool.
 
 Cross-ROM projection across `JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`,
-`1ME3B`, and `1EK7A` follows `patches/runtime_targets.py` and
+`JU66B`, `1ME3B`, and `1EK7A` follows `patches/runtime_targets.py` and
 `patches/rom-address-profiles.toml`.
 
 ## Safety Contract and Fail-Closed Gates
@@ -387,20 +387,15 @@ CONSULT-III / UDS without colliding with stock or Rolling Launch DIDs:
 | `0x124F` | `0x000229D8` | `0xFFFF6228` | 2 | `ri_total_cuts` |
 
 High-rate CAN telemetry observes the same `0xFFFF6200..0xFFFF6229` bytes via
-the existing dynamic page (page 11) without altering the fixed CAN telemetry
-frame layout.
+CAN Telemetry v3 Dynamic Watch (`0x6F9`, starter presets `rotational_idle` and
+`rotational_idle_isc`) without altering the fixed CAN telemetry frame layout.
 
 ## Cross-ROM Anchor Map
 
-| Symbol / Role | `7mfk` | `jk00c` | `jk00d` | `jk78c` | `1nd` | `1me3b` | `1ek7a` |
-|---|---|---|---|---|---|---|---|
-| `injector_event_isr` | `0002BE40` | `0002CAC8` | `0002CAC8` | `0002ED44` | `0002FE14` | `00032B5C` | `00033880` |
-| `injector_oneshot_mask_scheduler` | `0002C13C` | `0002CDC4` | `0002CDC4` | `0002F08C` | `000302B6` | `00032FFE` | `00033D22` |
-| `idle_air_target_floor_apply` | `000474A4` | `0004842A` | `0004842E` | `00060872` | `0006B80A` (word `FFFE834A`) | `0006FC12` (word `FFFE831E`) | pending |
-| `idle_air_periodic_map_lookup` (live ISC) | `00044910` | `000456FC` | `00045700` | `0005DB74` | `00068104` | `0006C3E0` | pending |
-| `closed_loop_feedback_disabled` | `0005DC24` | `0005FCF0` | `0005FCEC` | `0007B566` | `0008703C` | `0008B958` | pending |
-| `stft_diagnostic_word_publisher` | `0005C910` | `0005E9D8` | `0005E9D4` | `000795A4` | `000825BC` | `00086ED8` | `000889B0` |
-| `ltft_learning_permit_producer` | `00058740` | `0005A65C` | `0005A658` | `00074D04` | `000819B8` | `000862EC` | `00087D88` |
-| `discrete_switch_input_state_builder` | `00038618` | `00039134` | `00039134` | pending | pending | pending | pending |
-| `p0506_p0507_timers` | `FFFF42CC/CD` | pending | pending | pending | pending | pending | pending |
-| `misfire_suppress_latch` | `FFFF436F` (`0x02`) | pending | pending | pending | pending | pending | pending |
+Authoritative per-layout symbols for `injector_event_isr`,
+`injector_oneshot_mask_scheduler`, `idle_air_target_floor_apply`,
+`idle_air_periodic_map_lookup`, `closed_loop_feedback_disabled`,
+`stft_diagnostic_word_publisher`, `ltft_learning_permit_producer`,
+`discrete_switch_input_state_builder`, `p0506_p0507_timers`, and
+`misfire_suppress_latch` live in `kb/` (`uv run kb where <meaning>` and
+`patches/rom-address-profiles.toml`).

@@ -98,10 +98,12 @@ Exact JK08A code resolves both scalars. `ROM16[0x9284] = 26806` is K-Value, whil
 `ROM8[0x8A27] = 109` is MAF Factor. `FUN_0003B75C` multiplies both with the combined
 MAF aggregate before dividing by `ROM8[0x88FB] = 3` and engine speed. A second function,
 `FUN_00082604`, reads the same three scalars and again uses MAF Factor separately from K.
-The adjacent literal-pool signature transfers between families: MAF Factor is
-133 in 1ND0A/1ND3B, 131 in JK78C, 109 in JK03A/JK08A, and 132 in JK00D; K stays 26806
-and the V6 event scalar stays 3. The A2L scale gives 0.0109 kg/hr per aggregate count in
-JK08A. The physical units remain subject to hardware validation.
+The adjacent literal-pool signature transfers across all registered families
+(for example MAF Factor is 133 in `1ND0A`/`1ND3B`/`JU66B`, 131 in `JK78C`,
+109 in `JK03A`/`JK08A`, and 132 in `JK00D`; K stays 26806 and the V6 event
+scalar stays 3). Query `uv run kb where maf_fuel_k_value/tbl` and
+`uv run kb where maf_factor/tbl` for the current per-layout symbols and
+evidence across all registered layouts.
 
 Names alone cannot establish a link. A2L `MAF Voltage Lower Limit` appears to match
 `MAF Voltage Min Allowed`, but A2L describes its threshold as AFM power-supply fault judgment
@@ -196,33 +198,14 @@ dilution, EGR, and related coefficients.
 
 ## Findings from ROM dumps
 
-`BFS Multiplier (K-Factor)` has documented default **26806** (`0x68B6`), identical on 2.5 L,
-3.5 L, and 3.7 L engines. This supports an HR-architecture constant and matches both vendors'
-advice not to change it. The value is identified by a homologous scalar-block signature,
-`0000 5E24 A5F0 FFFF [68B6]`, across all ten registry images, once in each:
-
-| ROM | Engine | Address |
-|---|---|---|
-| 1ME3B | VQ37VHR | `0x9170` |
-| 1ND0A | VQ37VHR | `0x9106` |
-| 1ND3B | VQ37VHR | `0x9106` |
-| JK78C | - | `0x8F80` |
-| JK03A | VQ25HR | `0x9284` |
-| JK03B | VQ25HR | `0x9284` |
-| JK08A | VQ25HR | `0x9284` |
-| JK00A | VQ35HR | `0x9284` |
-| JK00C | VQ35HR | `0x930E` |
-| JK00D | VQ35HR | `0x931C` |
-
-The value alone is insufficient. `0x68B6` is the only word-aligned occurrence in four images,
-but appears **twice** in the exact-code JK03A/JK08A pair. The second occurrence at `0x162FA`
-lacks the signature and lies in a data region covered by none of the 446 catalog maps or 229
-axes, with no functions present. It is a table cell that happens to share the value, not a
-second K-Factor. The block signature, rather than the scalar alone, is the anchor.
-
-Confidence is `candidate`: a signature match rather than a code trace. Promotion to `code`
-requires tracing the MAF-to-load multiplication and remains in Phase 3 of the roadmap. UpRev
-sets a lower range bound of 10,000; the default is about 2.7 times higher.
+`BFS Multiplier (K-Factor)` has documented default **26806** (`0x68B6`),
+identical on 2.5 L, 3.5 L, and 3.7 L engines, matching both vendors' advice not
+to change it. Its exact code path (`FUN_0003B75C` and `FUN_00082604` on `7mfk`)
+and per-layout addresses across all registered layouts live in `kb`
+(`uv run kb where maf_fuel_k_value/tbl` and `uv run kb show maf_fuel_k_value/tbl`).
+The scalar value alone is insufficient because `0x68B6` can also appear in
+unrelated data tables (such as `7mfk:0x162FA`), so code accessor tracing binds
+the authoritative address on each layout.
 
 The `Rev Limit - Fuel Cut Maximum` catalog entry is not assigned to JK03A/JK08A
 `0x8FDC`/`0x8FDE`. Exact code identifies that pair through `FUN_00047a56` as

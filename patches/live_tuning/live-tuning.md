@@ -498,13 +498,13 @@ excluded): `[0x00008200, 0x00020000)`, `[0x000D2400, 0x000D2480)`,
    `Map Switching` slot change provides an independent steering-wheel fallback
    to an unmodified Flash slot; `LT_READ(region=3)` allows a reconnecting host
    to recover active slot state without dropping edits.
-7. **Host integration contract:** The companion host provider (`LiveTuningProvider`,
-   tracked in dashboard issue `#250`) validates the 32-bit ROM fingerprint
-   (`LT_HELLO page=1`) before unlock, blocks live edits on `flash_only` tables,
-   maps both MAF banks together on dual-MAF HR ROMs, tracks `active_map_slot`
-   for limiter shadow sync, binds `RomSession` `ByteChange` transactions to
-   `0x6FF`/`0x6FE` in lockstep, verifies readback, and exports checksum-closed
-   `.bin` images for permanent flashing.
+7. **Host integration contract:** The companion host provider
+   (`VqLiveTuningProvider` in `tools/nulz_vq_plugin/live_tuning.py`) validates
+   the 32-bit ROM fingerprint (`LT_HELLO page=1`) before unlock, blocks live
+   edits on `flash_only` tables, maps both MAF banks together on dual-MAF HR
+   ROMs, tracks `active_map_slot` for limiter shadow sync, binds `RomSession`
+   `ByteChange` transactions to `0x6FF`/`0x6FE` in lockstep, verifies readback,
+   and exports checksum-closed `.bin` images for permanent flashing.
 
 ## Standalone 2-Layer Layout (`1ME3B` / `SH7059` VQ37VHR)
 

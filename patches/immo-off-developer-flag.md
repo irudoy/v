@@ -16,20 +16,29 @@ One bit changes. The flasher corrects checksums while writing.
 
 ## Verified ROM sites
 
+All 34 registered layouts (187 active stock ROMs in `rom-images/roms.csv`)
+carry the same unique 24-byte configuration block window with stock value
+`0x01`, published as a reversible Developer Immobilizer switch (`01` stock /
+`00` immo-off) in `defs/rom-defs/`. Every SH7058 layout has 11 bit-0 read
+sites (11 literal-pool loaders on pre-facelift SH7058; 9 literal-pool + 2
+GBR-relative `tst.b` on facelift SH705828N), and every SH7059 layout has 13
+bit-0 read sites (8 literal-pool `mov.b` + 1 literal-pool `tst.b @(r0,gbr)`
+with GBR=0 + 4 GBR-wraparound `tst.b`), with zero non-bit-0 reads of the flag
+byte. Representative anchor sites:
+
 | ROM | Offset | Stock | Immo-off | Basis |
 |-----|-------:|------:|---------:|-------|
-| JK03A | `0x8725` | `0x01` | `0x00` | four code consumers |
-| JK08A | `0x8725` | `0x01` | `0x00` | JK03A exact-code pair |
-| JK00C | `0x873F` | `0x01` | `0x00` | four homologous consumers |
-| JK00D | `0x8740` | `0x01` | `0x00` | four homologous consumers |
-| JK78C | `0x861C` | `0x01` | `0x00` | homologous configuration block |
-| 1ND0A / 1ND3B | `0x8668` | `0x01` | `0x00` | homologous configuration block and state machine |
-| 1ME3B | `0x8671` | `0x01` | `0x00` | 1ND0A configuration block and eleven paired consumers |
+| JK00A / JK03A / JK03B / JK08A (`7mfk`) | `0x8725` | `0x01` | `0x00` | 11 bit-0 readers (4 NATS + 7 KWP/UDS) |
+| JK00C (`jk00c`) | `0x873F` | `0x01` | `0x00` | 11 bit-0 readers |
+| JK00D (`jk00d`) | `0x8740` | `0x01` | `0x00` | 11 bit-0 readers |
+| JK78C (`jk78c`) | `0x861C` | `0x01` | `0x00` | 11 bit-0 readers |
+| 1ND0A / 1ND3B / JU66B (`1nd`) | `0x8668` | `0x01` | `0x00` | 13 bit-0 readers (incl. 4 GBR-wrap) |
+| 1ME3B (`1me3b`) | `0x8671` | `0x01` | `0x00` | 13 bit-0 readers (incl. 4 GBR-wrap) |
+| 1EK7A (`1ek7a`) | `0x86CE` | `0x01` | `0x00` | 13 bit-0 readers (incl. 4 GBR-wrap) |
 
-Each site is bound to its independently analyzed ROM. An offset is not
-transferred directly between independent builds. Every site above is published
-as a Developer Immobilizer control in its own definition, and the projection
-re-reads the stock byte from the target image before emitting the control.
+See `defs/rom-defs/` for the authoritative address of all 34 layouts. Each site
+is bound to its independently analyzed ROM and re-read from stock bytes before
+emitting the switch.
 
 Hardware evidence covers a JK08A-derived image on a 23710-JK00D ECU. No other
 image carries a hardware result, and the published control states this.
@@ -156,7 +165,7 @@ drives the engine inhibit without passing through this state.
 
 | Element | Static evidence |
 |---------|-----------------|
-| ECM DTC descriptors | 12-byte records from `0x1BE00`; P1610-P1615 at indices 42-47, `0x1BFF8..0x1C040`, group `0x0D`, bits 5..0, code words `0x1BFFE..0x1C03A`; B2193 (`0xA193`) lies outside the table at `0x2742C` |
+| ECM DTC descriptors | 12-byte records from `0x1BE00`; P1610-P1615 at indices 42-47, `0x1BFF8..0x1C040`, group `0x0D`, bits 5..0, code words `0x1BFFE..0x1C03A`; BCM/NATS chain code `B2193` belongs to BCM diagnostics, not the ECM descriptor table (the bytes `0xA193` at `1ND0A:0x2742C` are an SH-2 `bra` instruction in application code, not a DTC record) |
 | `immo_dtc_status_engine` `FUN_000B741E` | 5,642-byte leaf; compares its condition with `0xFFFED298`; its tail touches CAN RAM `0xFFFEB844` and `0xFFFEBEFC`; the dispatcher `FUN_000B6988` handles monitor IDs `0x171` and `0x174` |
 | `immo_channel_evaluator` `FUN_000CD374` | compares count `0xFFFE9782`, level `0xFFFE80FC`, and conditioned signal `0xFFFE880C` with ROM thresholds reached through `PTR_000CD514`, `PTR_000CD51C`, `PTR_000CD538`, `PTR_000CD53C`, and `PTR_000CD834`, among them `0x8941` and `0x8AE5` |
 | `immo_registration` `FUN_000CCF08` | attempt counter `0xFFFEC7F7`/`0xFFFEC7F8` against `0x0B`; below it the registered bit tracks `0xFFFEA232.bit0`, set at `0x0CD012` and cleared at `0x0CCFFA`; at or above it the body is skipped; the eleven-entry event ring from `0xFFFEC7FA` is read by `FUN_000C4454`, `FUN_000C96E0`, `FUN_000CAF20`, `FUN_000CCCA0`, and `FUN_000F5CC8` |

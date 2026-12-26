@@ -9,9 +9,8 @@ The Developer Immobilizer control in the JK08A definitions changes only
 `ROM[0x8725].bit0`. The historical one-bit validation image retained stock
 checksum fields, and the flasher corrected them while writing. The layout below
 supports code analysis and independent verification of ROM content.
-`rom_checksums.py` implements the profile registry and generic calculation.
-`jk08a_checksums.py` preserves the 7MFKAVN86 compatibility API used by the
-current builder. Component-stage tools use the same dependency order.
+`tools/romcore/src/romcore/rom_checksums.py` implements the profile registry
+and generic calculation. Component-stage tools use the same dependency order.
 
 Each checksum calculation prepares complete big-endian words from the current
 image in a separate native array. Excluded words become zero, the neutral
@@ -86,18 +85,20 @@ The JK00C and JK00D checksum functions at `0x02168e`, `0x0216d0`,
 bytes. Their literal pools bind the member-specific Runtime A fields and the
 common Runtime B final byte at `0x022626`.
 
-`rom_checksums.py` verifies stored values against independently calculated
-values, reports every mismatched field, and recalculates in the order above.
+`tools/romcore/src/romcore/rom_checksums.py` verifies stored values against
+independently calculated values, reports every mismatched field, and
+recalculates in the order above.
 Its output is verified again before return. The unified builder permits final
 byte changes only inside the union of its runtime composition ranges and the
 six checksum fields selected for the exact input ROM.
 
 ## SH7059 1ND exact-code layout
 
-1ND0A and 1ND3B share one exact checksum implementation and six stored
-references. Four domains sum big-endian `u16` values modulo `2^16`. The
-application domain computes XOR and SUM over big-endian `u32` values, with the
-sum reduced modulo `2^32`.
+1ND0A, 1ND3B, and JU66B share one exact checksum implementation and eight
+stored references (four SUM16 domains plus Runtime A and Runtime B XOR/SUM).
+Four domains sum big-endian `u16` values modulo `2^16`. Each runtime domain
+computes XOR and SUM over big-endian `u32` values, with the sum reduced modulo
+`2^32`.
 
 | SUM16 domain | Stored field | Region | Exclusions |
 |---|---:|---|---|
@@ -383,5 +384,7 @@ observed on a physical ECU.
 
 ## Scope
 
-Exact layouts are registered for JK00A, JK03A, JK03B, JK08A, JK00C, JK00D,
-JK78C, 1ND0A, 1ND3B, and 1ME3B.
+Authoritative checksum layouts for all registered SH7058 and SH7059 layouts
+and active ROM images live in `patches/checksum-layouts.toml` (covering every
+active ROM in `rom-images/roms.csv`, including `runtime_a` and `runtime_b`
+domains across both SH7058 and SH7059).
