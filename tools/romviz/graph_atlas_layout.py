@@ -15,7 +15,24 @@ if TYPE_CHECKING:
 
 EDITOR_FIELDS = ("name", "category", "view", "emit")
 ANNOTATION_KINDS = frozenset({"fn", "tbl", "axis"})
-NON_VVEL_LAYOUTS = frozenset({"7mfk", "jk00c", "jk00d", "jl20a"})
+NON_VVEL_LAYOUTS = frozenset(
+    {
+        "1ba0a",
+        "1bf0a",
+        "1ca4a",
+        "1cj0c",
+        "1cj1b",
+        "1mb6a",
+        "1nb0a",
+        "1nf2d",
+        "1nh0c",
+        "1nh0d",
+        "7mfk",
+        "jk00c",
+        "jk00d",
+        "jl20a",
+    }
+)
 NODE_KINDS = {
     "fn": "function",
     "ram": "signal",

@@ -290,6 +290,12 @@ class ParkedCatalogFingerprintTest(unittest.TestCase):
                 self.assertEqual(after.value, before.value)
                 self.assertNotIn("PK01A", repo.images(root))
                 self.assertIn("PK01A", repo.images(root, include_parked=True))
+                eeprom_csv = (
+                    parked_csv + ("eeprom.bin,,," + "c" * 64 + ",external SPI EEPROM\n").encode()
+                )
+                (root / "rom-images/roms.csv").write_bytes(eeprom_csv)
+                self.assertNotIn("", repo.images(root))
+                self.assertNotIn("", repo.images(root, include_parked=True))
 
 
 if __name__ == "__main__":
