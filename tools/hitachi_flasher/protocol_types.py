@@ -55,6 +55,13 @@ PATCH_CONFIG_MAGICS: tuple[tuple[bytes, int, str], ...] = (
 )
 MAX_EXTRA_PATCH_PROBES = 8
 
+# Donor 1PN5A / 1UX0A synthetic low-ROM prefix shared by CONSULT .dat-converted
+# SH7059 reference images for static analysis and definition generation.
+DONOR_1UX0A_PREFIX_SHA256 = "a260abb3de9907b916ea9f856006c71133743ca3fda3ac6e3e2e374df2666f5a"
+DONOR_1UX0A_OWNER_CAL_PREFIX = b"11PN5A"
+UNQUALIFIED_1UX0E_CAL_PREFIX = b"16GG"
+DONOR_1UX0A_HW_TAG = b"1UX0A"
+
 log = logging.getLogger("hitachi_flasher.protocol")
 
 SESSION_DEFAULT = 0x81
@@ -354,6 +361,51 @@ def _validate_reference_image(
         )
 
 
+def is_synthetic_donor_prefix(raw: bytes | bytearray) -> bool:
+    """Return True when ``raw`` carries the synthetic 1PN5A/1UX0A ``.dat`` low-ROM prefix."""
+    if len(raw) < LOW_ROM_END + 10:
+        return False
+    cal_prefix = bytes(raw[EMBEDDED_ROM_ID_START : EMBEDDED_ROM_ID_START + 6])
+    if cal_prefix == DONOR_1UX0A_OWNER_CAL_PREFIX:
+        return False
+    return hashlib.sha256(bytes(raw[:LOW_ROM_END])).hexdigest() == DONOR_1UX0A_PREFIX_SHA256
+
+
+def is_unqualified_1ux0e_image(raw: bytes | bytearray) -> bool:
+    """Return True for 2018 MY ``6GG*`` images carrying a synthetic/1UX0A low-ROM prefix."""
+    if len(raw) < LOW_ROM_END + 10:
+        return False
+    cal_prefix = bytes(raw[EMBEDDED_ROM_ID_START : EMBEDDED_ROM_ID_START + 4])
+    if cal_prefix != UNQUALIFIED_1UX0E_CAL_PREFIX:
+        return False
+    return is_synthetic_donor_prefix(raw) or bytes(raw[0x6F00:0x6F05]) == DONOR_1UX0A_HW_TAG
+
+
+def _validate_synthetic_prefix_guards(
+    raw: bytes,
+    *,
+    mode: WriteMode,
+    reference_image: bytes | bytearray | None,
+) -> None:
+    if is_unqualified_1ux0e_image(raw):
+        raise FlashSafetyViolationError(
+            "target 6GG* image carries synthetic/1UX0A low-ROM prefix for blank 23710-1UX0E "
+            "hardware; flashing is blocked until a physical 23710-1UX0E full dump is verified"
+        )
+    if not is_synthetic_donor_prefix(raw):
+        return
+    if reference_image is None:
+        raise FlashSafetyViolationError(
+            "target image carries synthetic 1PN5A/1UX0A donor low-ROM prefix; supply a verified "
+            "ECU reference_image (or splice ECU [:0x8200] onto target [0x8200:]) before flashing"
+        )
+    if mode == "recovery" and bytes(reference_image)[:LOW_ROM_END] != raw[:LOW_ROM_END]:
+        raise FlashSafetyViolationError(
+            "bootloader recovery cannot use a synthetic 1PN5A/1UX0A donor low-ROM prefix whose "
+            "[:0x8200] differs from reference_image; splice the ECU backup [:0x8200] first"
+        )
+
+
 def validate_write_image(
     image: bytes | bytearray,
     *,
@@ -400,6 +452,8 @@ def validate_write_image(
             f"calc=0x{sum16.cal_calculated:04X}; code 0x20000 stored=0x{sum16.code_stored:04X} "
             f"calc=0x{sum16.code_calculated:04X}); low-ROM 31 82 would reject this image"
         )
+
+    _validate_synthetic_prefix_guards(raw, mode=mode, reference_image=reference_image)
 
     if extra_checksum_validator is not None:
         extra_checksum_validator(raw)

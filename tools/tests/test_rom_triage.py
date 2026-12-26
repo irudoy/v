@@ -52,13 +52,21 @@ def _build_synthetic_sh7058(xor_off=0x96D4, sum_off=0x96DC, rtb_end=0x20800) -> 
 
 
 def _build_synthetic_sh7059(
-    xor_off=0x9610, sum_off=0x9618, swid=b"8FZ3TEST1", break_vec=False
+    xor_off=0x9610, sum_off=0x9618, swid=b"8FZ3TEST1", break_vec=False, rtb_end=0x20800
 ) -> bytearray:
     data = bytearray(b"\x55\x66\x77\x88" * (rom_triage.SH7059_SIZE // 4))
     data[0x6F00:0x6F05] = b"12345"
     data[0x6F09 : 0x6F09 + len(swid)] = swid
     data[0x6F09 + len(swid) : 0x6F14] = b"\x00" * (11 - len(swid))
     data[0x8204:0x820F] = b"11TSTA00000"
+    acc_sum = 0
+    acc_xor = 0
+    for off in range(0x2040C, rtb_end, 4):
+        w = int.from_bytes(data[off : off + 4], "big")
+        acc_sum = (acc_sum + w) & 0xFFFFFFFF
+        acc_xor ^= w
+    _put_u32(data, 0x20404, acc_sum)
+    _put_u32(data, 0x20408, acc_xor)
     _put_u32(data, xor_off, 0)
     _put_u32(data, sum_off, 0)
     _put_u32(data, 0x8200, 0)
@@ -239,8 +247,9 @@ class RomTriageUnitTest(unittest.TestCase):
                 self.assertTrue(audit.valid, f"{label}: {audit.failures}")
                 self.assertEqual(audit.runtime_a_xor_field, layout.runtime_a_xor_field)
                 self.assertEqual(audit.runtime_a_sum_field, layout.runtime_a_sum_field)
-                if len(img.data) == rom_triage.SH7058_SIZE:
-                    self.assertEqual(audit.runtime_b_end, layout.runtime_b_end)
+                self.assertEqual(audit.runtime_b_end, layout.runtime_b_end)
+                app_swid = rom_homology.extract_app_software_id(img.data)
+                self.assertIsNotNone(app_swid, f"{label}: missing DATABASE-0x11 app SWID")
 
     def test_cli_json_smoke_on_single_registered_rom(self):
         target = rom_homology.ROM_DIR / "23710-JK08A" / "1JK08A-20260726-stock.bin"
