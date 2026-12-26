@@ -508,27 +508,43 @@ class _HitachiReadMixin:
         )
         return True
 
-    def _verify_live_cal_only_match(self, raw: bytes) -> None:
-        """Fail-closed live ``10 FB -> 0x23`` check of ROM ID and code header before ``34 81``."""
-        rom_id_len = EMBEDDED_ROM_ID_BLOCK_END - EMBEDDED_ROM_ID_START
+    def _verify_live_cal_only_match(
+        self, raw: bytes, *, rom_checksum_layout: object = None
+    ) -> None:
+        """Fail-closed live ``10 FB -> 0x23`` check of cal header, ROM ID, and code probes."""
+        code_probes = _collect_cal_only_code_probes(raw, rom_checksum_layout)
+        cal_hdr_probe_len = max(CODE_FINGERPRINT_PROBE_LEN, EMBEDDED_ROM_ID_BLOCK_END - CAL_START)
+        rom_id_slice_start = EMBEDDED_ROM_ID_START - CAL_START
+        rom_id_slice_end = EMBEDDED_ROM_ID_BLOCK_END - CAL_START
         try:
             self.transport.flush()
             self._enter_session(SESSION_ENGINEERING, quiet=True)
             try:
-                ecu_rom_id = self._read_mem_once(EMBEDDED_ROM_ID_START, rom_id_len)
-                if ecu_rom_id != raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]:
+                ecu_cal_hdr = self._read_mem_once(CAL_START, cal_hdr_probe_len)
+                if (
+                    ecu_cal_hdr[rom_id_slice_start:rom_id_slice_end]
+                    != raw[EMBEDDED_ROM_ID_START:EMBEDDED_ROM_ID_BLOCK_END]
+                ):
                     raise FlashSafetyViolationError(
                         "live ECU embedded ROM ID [0x008204..0x008219] differs from target image; "
                         "calibration-only mode (34 81) cannot change ROM ID - "
                         "use full write (34 82)"
                     )
-                ecu_code_head = self._read_mem_once(CODE_START, CODE_FINGERPRINT_PROBE_LEN)
-                if ecu_code_head != raw[CODE_START : CODE_START + CODE_FINGERPRINT_PROBE_LEN]:
+                if ecu_cal_hdr[2:] != raw[CAL_START + 2 : CAL_START + cal_hdr_probe_len]:
                     raise FlashSafetyViolationError(
-                        "live ECU code region [0x020000..0x02000F] differs from target image; "
-                        "calibration-only mode (34 81) only writes [0x008200..0x01FFFF] - "
+                        "live ECU calibration header [0x008202..0x008219] differs from target "
+                        "image; calibration-only mode (34 81) requires matching header - "
                         "use full write (34 82)"
                     )
+                for addr, length, label in code_probes:
+                    ecu_bytes = self._read_mem_once(addr, length)
+                    if ecu_bytes != raw[addr : addr + length]:
+                        raise FlashSafetyViolationError(
+                            f"live ECU code region {label} "
+                            f"[0x{addr:06X}..0x{addr + length - 1:06X}] differs from target image; "
+                            "calibration-only mode (34 81) only writes [0x008200..0x01FFFF] - "
+                            "use full write (34 82)"
+                        )
             finally:
                 with contextlib.suppress(FlashProtocolError, TransportError):
                     self._enter_session(SESSION_DEFAULT, quiet=True)
@@ -536,6 +552,6 @@ class _HitachiReadMixin:
             raise
         except (FlashProtocolError, TransportError) as exc:
             raise FlashSafetyViolationError(
-                "unable to verify live ECU ROM ID and code header via 10 FB -> 0x23 before "
+                "unable to verify live ECU ROM ID and code region via 10 FB -> 0x23 before "
                 f"calibration-only write ({exc}); use full write (34 82)"
             ) from exc

@@ -521,13 +521,17 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             )
         verified_read = self._matching_reference(connection, len(image))
         primed_ref = self._matching_primed_baseline(connection, len(image))
+        use_primed_probe = bool(auto_cal_only) and (
+            baseline_image is not None or primed_ref is not None
+        )
+        eff_ref = None if use_primed_probe else verified_read
         eff_baseline = baseline_image if baseline_image is not None else primed_ref
         next_ref: bytes | None = None
         try:
             with self._open_flasher(connection) as (flasher, hf_mod):
                 rep = flasher.write_rom(
                     image,
-                    reference_image=verified_read,
+                    reference_image=eff_ref,
                     auto_cal_only=bool(auto_cal_only),
                     baseline_image=eff_baseline,
                     rom_checksum_layout=rom_checksum_layout,
@@ -536,7 +540,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 if rep.ok:
                     next_ref = self._effective_post_write_reference(
                         bytes(image),
-                        ref=verified_read,
+                        ref=eff_ref,
                         live_key32=self._extract_live_key32(rep, flasher),
                         hf_mod=hf_mod,
                         wrote_full=rep.mode != "cal_only",
@@ -622,20 +626,22 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
             _AUTO_CAL_BLOCK_INDICES if self._mcu_mode() == "AUTO" else _EXPLICIT_CAL_BLOCK_INDICES
         )
         next_ref: bytes | None = None
+        used_primed = False
         try:
             with self._open_flasher(connection) as (flasher, hf_mod):
-                if block_set <= cal_blocks and verified_read is not None:
-                    rep = flasher.write_calibrations(
-                        image,
-                        reference_image=verified_read,
-                        on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
-                    )
-                elif block_set <= cal_blocks and primed_ref is not None:
+                if block_set <= cal_blocks and primed_ref is not None:
+                    used_primed = True
                     rep = flasher.write_rom(
                         image,
                         reference_image=None,
                         auto_cal_only=True,
                         baseline_image=primed_ref,
+                        on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
+                    )
+                elif block_set <= cal_blocks and verified_read is not None:
+                    rep = flasher.write_calibrations(
+                        image,
+                        reference_image=verified_read,
                         on_progress=self._wrap_progress(on_progress, skip_erase_polls=True),
                     )
                 else:
@@ -647,7 +653,7 @@ class HitachiCanFlashProvider(_HitachiEepromChecksumMixin):
                 if rep.ok:
                     next_ref = self._effective_post_write_reference(
                         bytes(image),
-                        ref=verified_read,
+                        ref=None if used_primed else verified_read,
                         live_key32=self._extract_live_key32(rep, flasher),
                         hf_mod=hf_mod,
                         wrote_full=rep.mode != "cal_only",

@@ -528,3 +528,62 @@ def test_cal_only_live_verification_blocks_mismatched_ecu_rom_id_and_code() -> N
         flasher_no_read.write_calibrations(tgt_cal_bytes, reference_image=tgt_bytes)
     assert bytes(sim_ok.flash) == tgt_bytes
     assert sim_ok.in_bootloader is False
+
+    # 4. Canonical MSCF patch with intentional SUM16_B collision at 0x20000 -> caught by
+    #    _collect_cal_only_code_probes() in both write_calibrations and auto_cal_only+ref.
+    colliding = bytearray(tgt_bytes)
+    colliding[0xD6800:0xD6804] = b"MSCF"
+    colliding[0xD681C:0xD6820] = bytes.fromhex("a55a5aa5")
+    recalc_dual_sum16(colliding)
+    tgt_sum16_b = struct.unpack_from(">H", tgt_bytes, CAL_END)[0]
+    cur_sum16_b = struct.unpack_from(">H", colliding, CAL_END)[0]
+    diff_u16 = (tgt_sum16_b - cur_sum16_b) & 0xFFFF
+    orig_word = struct.unpack_from(">H", colliding, 0x40000)[0]
+    struct.pack_into(">H", colliding, 0x40000, (orig_word + diff_u16) & 0xFFFF)
+    recalc_dual_sum16(colliding)
+    colliding_bytes = bytes(colliding)
+    assert colliding_bytes[CAL_END : CAL_END + 2] == tgt_bytes[CAL_END : CAL_END + 2]
+
+    sim_colliding = HitachiEcuSimulator(colliding_bytes, part_number=b"1JK78C00000")
+    flasher_colliding = _make_flasher(sim_colliding, fast_read_ram_kernel=False)
+    with pytest.raises(FlashSafetyViolationError, match="live ECU code region"):
+        flasher_colliding.write_calibrations(tgt_cal_bytes, reference_image=tgt_bytes)
+    assert bytes(sim_colliding.flash) == colliding_bytes
+
+    with pytest.raises(FlashSafetyViolationError, match="live ECU code region"):
+        flasher_colliding.write_rom(tgt_cal_bytes, reference_image=tgt_bytes, auto_cal_only=True)
+    assert bytes(sim_colliding.flash) == colliding_bytes
+
+    # 5. Calibration header mismatch at [0x8202..0x8204) with identical embedded ROM ID.
+    hdr_diff = bytearray(tgt_bytes)
+    hdr_diff[0x8202] ^= 0xFF
+    recalc_dual_sum16(hdr_diff)
+    hdr_diff_bytes = bytes(hdr_diff)
+
+    sim_hdr = HitachiEcuSimulator(hdr_diff_bytes, part_number=b"1JK78C00000")
+    flasher_hdr = _make_flasher(sim_hdr, fast_read_ram_kernel=False)
+    with pytest.raises(FlashSafetyViolationError, match="live ECU calibration header"):
+        flasher_hdr.write_calibrations(tgt_cal_bytes, reference_image=tgt_bytes)
+    assert bytes(sim_hdr.flash) == hdr_diff_bytes
+
+    # 6. Runtime32 field mismatch >= 0x20000 with colliding SUM16_B via rom_checksum_layout.
+    rt_diff = bytearray(tgt_bytes)
+    w_a = struct.unpack_from(">H", rt_diff, 0x20408)[0]
+    w_b = struct.unpack_from(">H", rt_diff, 0x2040A)[0]
+    struct.pack_into(">H", rt_diff, 0x20408, (w_a + 1) & 0xFFFF)
+    struct.pack_into(">H", rt_diff, 0x2040A, (w_b - 1) & 0xFFFF)
+    recalc_dual_sum16(rt_diff)
+    rt_diff_bytes = bytes(rt_diff)
+    assert rt_diff_bytes[CAL_END : CAL_END + 2] == tgt_bytes[CAL_END : CAL_END + 2]
+
+    sim_rt = HitachiEcuSimulator(rt_diff_bytes, part_number=b"1JK78C00000")
+    flasher_rt = _make_flasher(sim_rt, fast_read_ram_kernel=False)
+    rt_layout = {"runtime32": [{"key": "rt_b", "xor_field": 0x20408, "sum_field": 0x20404}]}
+    with pytest.raises(FlashSafetyViolationError, match="live ECU code region"):
+        flasher_rt.write_rom(
+            tgt_cal_bytes,
+            reference_image=tgt_bytes,
+            auto_cal_only=True,
+            rom_checksum_layout=rt_layout,
+        )
+    assert bytes(sim_rt.flash) == rt_diff_bytes
