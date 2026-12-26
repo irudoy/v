@@ -48,6 +48,7 @@ from .isotp import (
     encode_fc,
     pad_frame,
 )
+from .simulator_app_diag import _HitachiAppDiagnosticsMixin
 from .simulator_bootloader import _HitachiBootloaderMixin
 from .simulator_eep import (
     EepKernelSimulator,
@@ -133,7 +134,7 @@ class FaultScript:
     fc_overflow_next_mf: bool = False
 
 
-class HitachiEcuSimulator(_HitachiBootloaderMixin):
+class HitachiEcuSimulator(_HitachiBootloaderMixin, _HitachiAppDiagnosticsMixin):
     """Stateful CAN-frame-level simulator of Hitachi SH7058/SH7059 ECU + ``RawCanBus``."""
 
     def __init__(  # noqa: PLR0913
@@ -148,6 +149,9 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         engine_rpm: float = 0.0,
         passive_can_rpm: float | None = None,
         broadcast_can_rpm: bool = False,
+        gen2: bool = False,
+        nats_locked: bool = False,
+        four_bank_3b: bool = False,
         faults: FaultScript | None = None,
         tx_id: int = DEFAULT_TX_ID,
         rx_id: int = DEFAULT_RX_ID,
@@ -207,6 +211,11 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         self.blocks_programmed_count: int = 0
         self._wdt_silence_remaining: int = 0
         self._active_kernel: EepKernelSimulator | None = None
+        self._init_app_diag_state(
+            gen2=gen2,
+            nats_locked=nats_locked,
+            four_bank_3b=four_bank_3b,
+        )
 
         # Run initial power-on reset check (0x0000261C)
         self.power_on_reset()
@@ -241,6 +250,7 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         self.ram_kernel_status = 0x00
         self._wdt_silence_remaining = 0
         self._active_kernel = None
+        self._reset_app_diag_volatile()
 
         r6 = self.flash[0x8000] & (self.flash[0x8080] | 0xF0)
         boot_header_ok = (r6 != 0xFF) and (r6 >= 0xF0)
@@ -424,7 +434,14 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         if sub == 0xFA and self.faults.reject_10_fa:
             self._nrc(0x10, 0x12)
             return
-        if sub in (0x81, 0x85, 0xC0, 0xFA, 0xFB):
+        allowed = (
+            (0x81, 0x85, 0xC0, 0xDA, 0xFA, 0xFB)
+            if self.diag_gen2
+            else (0x81, 0x85, 0xC0, 0xFA, 0xFB)
+        )
+        if sub in allowed:
+            if sub == 0x81:
+                self._reset_app_diag_volatile()
             self.session = sub
             self._enqueue_response(bytes((0x50, sub)))
         else:
@@ -434,7 +451,7 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         if lid == 0x10:
             self._enqueue_response(b"\x61\x10" + self.part_number)
         elif lid == 0x81:
-            self._enqueue_response(b"\x61\x81" + (b"\x00" * 19))
+            self._enqueue_response(b"\x61\x81" + bytes(self.diag_vin_record))
         elif lid in (0xFE, 0xF0):
             self._enqueue_response(bytes((0x61, lid)) + self.cal_id_record)
         elif lid == 0x83:
@@ -442,25 +459,13 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
             self._enqueue_response(b"\x61\x83" + rec)
         elif lid in (0xF1, 0xFF):
             self._enqueue_response(bytes((0x61, lid)) + bytes(self.flash[0x6F18 : 0x6F18 + 24]))
+        elif self._handle_app_21_dynamic(lid):
+            return
         else:
             self._nrc(0x21, 0x12)
 
     def _handle_app_22(self, did: int) -> None:
-        if did == 0x1103:
-            if self.session != 0xC0:
-                self._nrc(0x22, 0x80)
-                return
-            raw_v = max(0, min(255, round(self.battery_voltage_v / 0.08)))
-            self._enqueue_response(bytes((0x62, 0x11, 0x03, raw_v)))
-            return
-        if did == 0x1201:
-            if self.session != 0xC0:
-                self._nrc(0x22, 0x80)
-                return
-            raw_rpm = max(0, min(0xFFFF, round(self.engine_rpm / 12.5)))
-            self._enqueue_response(struct.pack(">BBBH", 0x62, 0x12, 0x01, raw_rpm))
-            return
-        self._nrc(0x22, 0x31)
+        self._handle_app_22_extended(did)
 
     def _handle_app_23(self, pdu: bytes) -> None:
         if self.session != 0xFB:
@@ -485,7 +490,8 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
         elif (
             addr >= 0xFFFE8000 and addr + length <= 0x100000000 and self.rom_size >= 0x180000
         ) or (addr >= 0xFFFF0000 and addr + length <= 0x100000000):
-            self._enqueue_response(b"\x63" + (b"\x00" * length))
+            ram_bytes = bytes(self.diag_app_ram.get(addr + off, 0) & 0xFF for off in range(length))
+            self._enqueue_response(b"\x63" + ram_bytes)
         else:
             self._nrc(0x23, 0x22)
 
@@ -514,6 +520,21 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
             return
         self._nrc(0x27, 0x12)
 
+    def _handle_app_diag_service(self, sid: int, pdu: bytes) -> bool:
+        if sid == 0x2C:
+            self._handle_app_2c(pdu)
+        elif sid == 0x30:
+            self._handle_app_30(pdu)
+        elif sid == 0x31:
+            self._handle_app_31(pdu)
+        elif sid == 0x32:
+            self._handle_app_32(pdu)
+        elif sid == 0x3B:
+            self._handle_app_3b(pdu)
+        else:
+            return False
+        return True
+
     def _handle_app_pdu(self, pdu: bytes) -> None:
         sid = pdu[0]
         if sid == 0x10 and len(pdu) == 2:
@@ -528,7 +549,7 @@ class HitachiEcuSimulator(_HitachiBootloaderMixin):
             self._handle_app_23(pdu)
         elif sid == 0x27 and len(pdu) == 2:
             self._handle_app_27(pdu[1])
-        else:
+        elif not self._handle_app_diag_service(sid, pdu):
             self._nrc(sid, 0x11)
 
 
