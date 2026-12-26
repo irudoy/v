@@ -1,7 +1,92 @@
 dataset_id = "vq-hr-sh7058-rom-dtc-v1"
 
 [[layout]]
+rom = "1BA0A"
+layout = "1ba0a"
+descriptor_start = 0x1CA88
+record_size = 12
+count = 294
+code_offset = 6
+pointer_start = 0x1D850
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1BBDC
+group_enable_length = 76
+expected_unique = 223
+
+[[layout]]
+rom = "1BF0A"
+layout = "1bf0a"
+descriptor_start = 0x1CB24
+record_size = 12
+count = 294
+code_offset = 6
+pointer_start = 0x1D8EC
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1BC78
+group_enable_length = 76
+expected_unique = 223
+
+[[layout]]
+rom = "1BU4A"
+layout = "1bu4a"
+descriptor_start = 0x1C2AC
+record_size = 12
+count = 334
+code_offset = 6
+pointer_start = 0x1D254
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1B308
+group_enable_length = 90
+expected_unique = 238
+
+[[layout]]
+rom = "1CA4A"
+layout = "1ca4a"
+descriptor_start = 0x1D084
+record_size = 12
+count = 306
+code_offset = 6
+pointer_start = 0x1DEDC
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C1D8
+group_enable_length = 90
+expected_unique = 233
+
+[[layout]]
+rom = "1CJ0C"
+layout = "1cj0c"
+descriptor_start = 0x1D098
+record_size = 12
+count = 306
+code_offset = 6
+pointer_start = 0x1DEF0
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C1EC
+group_enable_length = 90
+expected_unique = 233
+
+[[layout]]
+rom = "1CJ1B"
+layout = "1cj1b"
+descriptor_start = 0x1D098
+record_size = 12
+count = 306
+code_offset = 6
+pointer_start = 0x1DEF0
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C1EC
+group_enable_length = 90
+expected_unique = 233
+
+[[layout]]
 rom = "1EK7A"
+layout = "1ek7a"
 descriptor_start = 0x1C998
 record_size = 12
 count = 355
@@ -9,32 +94,293 @@ code_offset = 6
 pointer_start = 0x1DA3C
 pointer_size = 4
 attribute_size = 2
+group_enable_start = 0x1B9E0
+group_enable_length = 107
 expected_unique = 256
 
 [[layout]]
-rom = "JK08A"
-descriptor_start = 0x19360
+rom = "1MB6A"
+layout = "1mb6a"
+descriptor_start = 0x1227C
 record_size = 12
-count = 297
+count = 294
 code_offset = 6
-pointer_start = 0x1A14C
+pointer_start = 0x13044
 pointer_size = 4
 attribute_size = 2
-expected_unique = 227
+group_enable_start = 0x11C68
+group_enable_length = 105
+expected_unique = 216
 
 [[layout]]
-rom = "JK03A"
-descriptor_start = 0x19360
+rom = "1ME3B"
+layout = "1me3b"
+descriptor_start = 0x1BF58
 record_size = 12
-count = 297
+count = 334
 code_offset = 6
-pointer_start = 0x1A14C
+pointer_start = 0x1CF00
 pointer_size = 4
 attribute_size = 2
-expected_unique = 227
+group_enable_start = 0x1AFB4
+group_enable_length = 90
+expected_unique = 238
+
+[[layout]]
+rom = "1MH2A"
+layout = "1mh2a"
+descriptor_start = 0x1C00C
+record_size = 12
+count = 334
+code_offset = 6
+pointer_start = 0x1CFB4
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1B060
+group_enable_length = 90
+expected_unique = 238
+
+[[layout]]
+rom = "1MY2A"
+layout = "1my2a"
+descriptor_start = 0x1CA98
+record_size = 12
+count = 352
+code_offset = 6
+pointer_start = 0x1DB18
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1BAE4
+group_enable_length = 105
+expected_unique = 251
+
+[[layout]]
+rom = "1NB0A"
+layout = "1nb0a"
+descriptor_start = 0x1C4A8
+record_size = 12
+count = 294
+code_offset = 6
+pointer_start = 0x1D270
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1B600
+group_enable_length = 76
+expected_unique = 224
+
+[[layout]]
+rom = "1ND0A"
+layout = "1nd"
+descriptor_start = 0x1BE00
+record_size = 12
+count = 331
+code_offset = 6
+pointer_start = 0x1CD84
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1AEDC
+group_enable_length = 90
+expected_unique = 237
+
+[[layout]]
+rom = "1NF2D"
+layout = "1nf2d"
+descriptor_start = 0x12880
+record_size = 12
+count = 294
+code_offset = 6
+pointer_start = 0x13648
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1226C
+group_enable_length = 105
+expected_unique = 216
+
+[[layout]]
+rom = "1NH0C"
+layout = "1nh0c"
+descriptor_start = 0x1227C
+record_size = 12
+count = 294
+code_offset = 6
+pointer_start = 0x13044
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x11C68
+group_enable_length = 105
+expected_unique = 216
+
+[[layout]]
+rom = "1NH0D"
+layout = "1nh0d"
+descriptor_start = 0x12880
+record_size = 12
+count = 294
+code_offset = 6
+pointer_start = 0x13648
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1226C
+group_enable_length = 105
+expected_unique = 216
+
+[[layout]]
+rom = "1NK6A"
+layout = "1nk6a"
+descriptor_start = 0x1BF6C
+record_size = 12
+count = 334
+code_offset = 6
+pointer_start = 0x1CF14
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1AFBC
+group_enable_length = 90
+expected_unique = 238
+
+[[layout]]
+rom = "1PN5A"
+layout = "1pn5a"
+descriptor_start = 0x1C9A0
+record_size = 12
+count = 357
+code_offset = 6
+pointer_start = 0x1DA5C
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1B9E4
+group_enable_length = 107
+expected_unique = 256
+
+[[layout]]
+rom = "1WW3B"
+layout = "1ww3b"
+descriptor_start = 0x1BF58
+record_size = 12
+count = 334
+code_offset = 6
+pointer_start = 0x1CF00
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1AFA8
+group_enable_length = 90
+expected_unique = 238
+
+[[layout]]
+rom = "3WJ0C"
+layout = "3wj0c"
+descriptor_start = 0x1D06C
+record_size = 12
+count = 357
+code_offset = 6
+pointer_start = 0x1E128
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C0AC
+group_enable_length = 107
+expected_unique = 256
+
+[[layout]]
+rom = "6GA0B"
+layout = "6ga0b"
+descriptor_start = 0x1D1D4
+record_size = 12
+count = 357
+code_offset = 6
+pointer_start = 0x1E290
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C20C
+group_enable_length = 107
+expected_unique = 256
+
+[[layout]]
+rom = "6GC0B"
+layout = "6gc0b"
+descriptor_start = 0x1D288
+record_size = 12
+count = 359
+code_offset = 6
+pointer_start = 0x1E35C
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C2C0
+group_enable_length = 126
+expected_unique = 258
+
+[[layout]]
+rom = "6GE0C"
+layout = "6ge0c"
+descriptor_start = 0x1D848
+record_size = 12
+count = 381
+code_offset = 6
+pointer_start = 0x1EA24
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C850
+group_enable_length = 175
+expected_unique = 264
+
+[[layout]]
+rom = "6GG0C"
+layout = "6gg0c"
+descriptor_start = 0x1DB18
+record_size = 12
+count = 396
+code_offset = 6
+pointer_start = 0x1EDA8
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1CB18
+group_enable_length = 175
+expected_unique = 273
+
+[[layout]]
+rom = "6WA0B"
+layout = "6wa0b"
+descriptor_start = 0x1D1E8
+record_size = 12
+count = 357
+code_offset = 6
+pointer_start = 0x1E2A4
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1C220
+group_enable_length = 107
+expected_unique = 256
+
+[[layout]]
+rom = "EY00E"
+layout = "ey00e"
+descriptor_start = 0x1C4C8
+record_size = 12
+count = 354
+code_offset = 6
+pointer_start = 0x1D560
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1B514
+group_enable_length = 107
+expected_unique = 253
+
+[[layout]]
+rom = "JK00C"
+layout = "jk00c"
+descriptor_start = 0x1C4E0
+record_size = 12
+count = 295
+code_offset = 6
+pointer_start = 0x1D2B4
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1B638
+group_enable_length = 84
+expected_unique = 225
 
 [[layout]]
 rom = "JK00D"
+layout = "jk00d"
 descriptor_start = 0x1C500
 record_size = 12
 count = 295
@@ -42,4 +388,104 @@ code_offset = 6
 pointer_start = 0x1D2D4
 pointer_size = 4
 attribute_size = 2
+group_enable_start = 0x1B658
+group_enable_length = 84
 expected_unique = 225
+
+[[layout]]
+rom = "JK03A"
+layout = "7mfk"
+descriptor_start = 0x19360
+record_size = 12
+count = 297
+code_offset = 6
+pointer_start = 0x1A14C
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x186C8
+group_enable_length = 76
+expected_unique = 227
+
+[[layout]]
+rom = "JK08A"
+layout = "7mfk"
+descriptor_start = 0x19360
+record_size = 12
+count = 297
+code_offset = 6
+pointer_start = 0x1A14C
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x186C8
+group_enable_length = 76
+expected_unique = 227
+
+[[layout]]
+rom = "JK71B"
+layout = "jk71b"
+descriptor_start = 0x1B9B0
+record_size = 12
+count = 304
+code_offset = 6
+pointer_start = 0x1C7F0
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1AA90
+group_enable_length = 86
+expected_unique = 217
+
+[[layout]]
+rom = "JK75C"
+layout = "jk75c"
+descriptor_start = 0x1BA04
+record_size = 12
+count = 305
+code_offset = 6
+pointer_start = 0x1C850
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1AAE4
+group_enable_length = 86
+expected_unique = 218
+
+[[layout]]
+rom = "JK78C"
+layout = "jk78c"
+descriptor_start = 0x1B7AC
+record_size = 12
+count = 304
+code_offset = 6
+pointer_start = 0x1C5EC
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1A88C
+group_enable_length = 86
+expected_unique = 217
+
+[[layout]]
+rom = "JL20A"
+layout = "jl20a"
+descriptor_start = 0x19360
+record_size = 12
+count = 297
+code_offset = 6
+pointer_start = 0x1A14C
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x186C8
+group_enable_length = 76
+expected_unique = 227
+
+[[layout]]
+rom = "JL26B"
+layout = "jl26b"
+descriptor_start = 0x1CB88
+record_size = 12
+count = 352
+code_offset = 6
+pointer_start = 0x1DC08
+pointer_size = 4
+attribute_size = 2
+group_enable_start = 0x1BBD4
+group_enable_length = 105
+expected_unique = 251

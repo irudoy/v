@@ -90,6 +90,26 @@ def load_layouts(path: Path) -> tuple[str, list[dict[str, object]]]:
     return dataset_id, parsed
 
 
+def _parse_group_enable_length(
+    layout: Mapping[str, object],
+    rom: str,
+    image_size: int,
+) -> int | None:
+    has_start = "group_enable_start" in layout
+    has_length = "group_enable_length" in layout
+    if not has_start and not has_length:
+        return None
+    if has_start != has_length:
+        raise CatalogError(
+            f"{rom}: group_enable_start and group_enable_length must be declared together"
+        )
+    start = _int_value(layout["group_enable_start"], f"{rom}.group_enable_start")
+    length = _int_value(layout["group_enable_length"], f"{rom}.group_enable_length")
+    if start < 0 or length <= 0 or start + length > image_size:
+        raise CatalogError(f"{rom}: configured group_enable table exceeds image size")
+    return length
+
+
 def extract_one(
     layout: Mapping[str, object],
     dataset_id: str,
@@ -113,6 +133,7 @@ def extract_one(
     pointer_size = _int_value(layout.get("pointer_size", 4), f"{rom}.pointer_size")
     attribute_size = _int_value(layout.get("attribute_size", 2), f"{rom}.attribute_size")
     expected_unique = _int_value(layout["expected_unique"], f"{rom}.expected_unique")
+    group_enable_length = _parse_group_enable_length(layout, rom, len(data))
 
     descriptor_end = start + record_size * count
     pointer_end = pointer_start + pointer_size * count
@@ -125,6 +146,11 @@ def extract_one(
     for index in range(count):
         record_addr = start + index * record_size
         record = data[record_addr : record_addr + record_size]
+        if group_enable_length is not None and (record[0] >= group_enable_length or record[1] >= 8):
+            raise CatalogError(
+                f"{rom}[{index}]: group/bit ({record[0]:#x}, {record[1]}) "
+                f"outside group_enable_length={group_enable_length}"
+            )
         raw = int.from_bytes(record[code_offset : code_offset + 2], "big")
         code = decode_dtc(raw)
         pointer_addr = pointer_start + index * pointer_size
