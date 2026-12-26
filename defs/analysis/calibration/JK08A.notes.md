@@ -17,17 +17,17 @@ diagnostic bindings.
 | Evidence or decision | Canonical location |
 |---|---|
 | Interpolation entries, geometry, storage type, and implicit steps | `[interp]` of the `fn` meanings in `kb/fn/`, projected into `JK08A.interp.csv` |
-| Map semantics, role, scaling, confidence, evidence, and note | `JK08A.findings.csv` |
-| Axis semantics and scaling | `JK08A.axes.csv` |
-| Function semantics and callable contracts | `JK08A.funcs.csv` |
-| RAM and peripheral semantics | `JK08A.vars.csv` |
-| Firmware-to-diagnostic associations | `JK08A.diagnostic-bindings.csv` |
-| DTC descriptor and attribute edit ranges | `JK08A.dtc.csv` |
-| Definition names, categories, visibility, and presentation | `[editor]` and `[logparam]` of the meanings in `kb/` and `kb/feature/definitions.toml`, projected into `JK08A.overrides.toml` |
+| Map semantics, role, scaling, confidence, evidence, and note | `kb/tbl/` |
+| Axis semantics and scaling | `kb/axis/` |
+| Function semantics and callable contracts | `kb/fn/` |
+| RAM and peripheral semantics | `kb/ram/`, `kb/reg/` |
+| Firmware-to-diagnostic associations | `[[diagnostic]]` tables in `kb/` |
+| DTC descriptor and attribute edit ranges | `kb/dtc/` (projected to `JK08A.dtc.csv`) |
+| Definition names, categories, visibility, and presentation | `[editor]` and `[channel]` of the meanings in `kb/` and `kb/feature/definitions.toml`, projected into `JK08A.overrides.toml` |
 | Internal and diagnostic load-coordinate model | `JK08A.load.md` |
 | Intake/exhaust-CVTC target and reference model | `JK08A.cvtc.md` |
 | Exact target/source relationship | `rom-images/homology.toml` |
-| Measured catalog and open semantic work | Generated `JK08A.maps.csv` |
+| Measured catalog and open semantic work | `uv run kb gaps` / `uv run kb brief` |
 | Editor definition output | Generated `rom-defs/` |
 | Hardware-derived image identities and outcomes | `patches/hardware-results.toml` |
 
@@ -120,7 +120,7 @@ The following documents own complete current subsystem models:
 - `JK08A.diagnostics.md` - UDS publication, diagnostic bindings, rear-O2,
   catalyst, EVAP, and P0128 monitor boundaries;
 - `patches/map_switching/map-switching-selector.md` - current five-slot runtime and gates;
-- `patches/rolling-launch.md` - current Rolling Launch behavior and safety;
+- `patches/launch_control/launch-control.md` - current Launch Control behavior and safety;
 - `patches/immo-off-developer-flag.md` - Developer Immobilizer execution path;
 - `patches/cruise-control-switch.md` - Cruise Control Switch sites, decoders,
   and hardware checks;
@@ -134,8 +134,8 @@ This index points to structured rows without reproducing their fields.
 ### Airflow and main fuel
 
 - MAF curves `0x141F4` and `0x14274`, their ADC/DID path, contribution shares,
-  and Base Fuel Schedule chain are represented across `findings.csv`,
-  `funcs.csv`, `vars.csv`, and `diagnostic-bindings.csv` and modeled in
+  and Base Fuel Schedule chain are represented in `kb/` (`kb/tbl/`, `kb/fn/`,
+  `kb/ram/`, and `[[diagnostic]]` bindings) and modeled in
   `JK08A.fuel.md`.
 - Fuel Compensation Main `0x0A29A`, common gain, transient additive terms,
   parity bases, and the calculated six-channel words are owned by the same
@@ -150,7 +150,7 @@ This index points to structured rows without reproducing their fields.
 - CAN `0x174` current/target gear indices, CAN `0x177` TCM gear-phase index,
   the transition-neutral override, and the secondary `0x0942C` request path,
   which TCM status 3 activates during gear changes, are canonical in
-  `JK08A.can.md`, `JK08A.throttle-control.md`, `funcs.csv`, and `vars.csv`.
+  `JK08A.can.md`, `JK08A.throttle-control.md`, `kb/fn/`, and `kb/ram/`.
 - Target-vehicle A/B evidence establishes that the lower/full-restore table
   `0x12818` can veto moving entry while the stock Hold and Entry request pair
   remains unchanged. Under stock compile-time flags, upper/intermediate table
@@ -159,8 +159,8 @@ This index points to structured rows without reproducing their fields.
   `patches/hardware-results.toml`.
 - Rotation-monitor threshold maps `0x0B61A`, `0x0B71A`, and `0x0B81A` are not
   ignition maps. Their role, saturated finisher behavior, and dead-table
-  conclusion are canonical in `JK08A.findings.csv` and the associated function
-  and variable rows.
+  conclusion are canonical in `kb/tbl/` and the associated function
+  and variable meanings.
 
 ### Ignition, knock, and CVTC
 
@@ -206,7 +206,7 @@ This index points to structured rows without reproducing their fields.
 
 - UDS pointer publication, fuel trims, calculated injection pulse DIDs, intake
   and exhaust cam timing, rear O2, catalyst, heater, EVAP, and P0128
-  relationships are routed through `JK08A.diagnostic-bindings.csv` and
+  relationships are routed through `[[diagnostic]]` bindings in `kb/` and
   summarized in `JK08A.diagnostics.md`.
 - Duplicate DTC codes retain separate exact descriptor records and paths.
   Definition controls come only from `JK08A.dtc.csv`.
@@ -218,15 +218,15 @@ This index points to structured rows without reproducing their fields.
 
 - Filter weights, reciprocal coordinates, offset-binary transforms, composite
   coefficients, monitor windows, stock-zero model terms, and unresolved torque
-  surfaces remain addressed claims in `findings.csv`, `funcs.csv`, `vars.csv`,
-  and `axes.csv`.
+  surfaces remain addressed claims in `kb/tbl/`, `kb/fn/`, `kb/ram/`, and
+  `kb/axis/`.
 - These rows stay hidden from editor output through explicit presentation
   policy when their physical semantics or scaling is incomplete. Hiding is not
-  deletion and does not lower their review visibility in the ledger.
+  deletion and does not lower their review visibility in `kb`.
 
 ## Open evidence classes
 
-The live worklist is derived from `JK08A.maps.csv` and read-only graph queries,
+The live worklist is derived from `uv run kb gaps` and read-only graph queries,
 not stored as frozen positions in this file. Current open classes include:
 
 - candidate maps without a closed semantic consumer trace;
@@ -248,4 +248,4 @@ provenance audit, and definition regeneration.
 Graph topology, exact code traces, diagnostic sources, and executable simulator
 gates remain distinct evidence layers. Only a controlled bench or vehicle test
 can establish silicon behavior. An instruction-changing image also requires the
-mandatory GNU SH-2E gate under `tools/sh-elf-run/` before hardware testing.
+mandatory GNU SH-2E gate under `tools/sh_elf_run/` before hardware testing.

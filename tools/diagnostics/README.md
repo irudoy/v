@@ -80,8 +80,10 @@ tracked source projection. Review the resulting diff before graph ingestion.
 All public importers and the ROM descriptor extractor compare every rendered
 CSV/JSONL file with its existing output in `--check` mode, including missing
 and unexpected files. A failed comparison preserves all existing outputs.
-`make check` runs both ESM corpora, ROM descriptors, the 370Z CAN Logger and
-ecudocs corpora, and the pinned NissanDatatable source. The public importers
+`make check` runs the ROM descriptor extractor, the 370Z CAN Logger importer,
+and the ecudocs importer. The PDF entry points (`extract_esm.py` and
+`import_nissan_datatable.py`) are run on demand via `--check` when extractors,
+source packs, or retained PDFs change. The public importers
 default to tracked snapshots in `refs/diagnostic-sources/`. Each snapshot's
 `source.toml` binds its upstream URL, revision, license and exact file hashes.
 The importers reject missing, changed or incorrectly pinned retained inputs.
@@ -133,11 +135,10 @@ and requests, CAN signals and frames, operation definitions, and reviewed
 firmware bindings. Every source-derived semantic node is a claim with a
 `RESTS_ON` edge to its exact fragment.
 
-The global diagnostic scope is owned by
-`tools/memgraph/ingest_diagnostics.py`. Replacing that scope invalidates the
-dependent per-ROM `DiagnosticBinding` layer; complete ROM ingestion rebuilds
-those bindings afterward. Commands and transaction behavior are documented in
-`../memgraph/README.md`.
+The global diagnostic scope is owned by `kb.diagnostics_graph` and loaded
+automatically by `uv run kb sync` (with `tools/memgraph/ingest_diagnostics.py`
+retained as a thin CLI wrapper). Commands and transaction behavior are
+documented in `../memgraph/README.md`.
 
 ## Reviewed firmware bindings
 

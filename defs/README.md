@@ -89,8 +89,8 @@ directly from the native `kb` graph via `kb.api`.
 ## Evidence specifications
 
 Mechanism specifications and claim manifests live under [analysis/](analysis/),
-grouped by subsystem (`calibration/`, `can/`, `diagnostics/`, `fuel/`,
-`ignition/`, `limits/`, `throttle/`, `valve-timing/`, `arithmetic/`, etc.).
+grouped by subsystem (`arithmetic/`, `calibration/`, `can/`, `diagnostics/`,
+`fuel/`, `ignition/`, `runtime/`, `throttle/`, `valve-timing/`).
 Run `uv run kb coverage` for current research coverage by ROM image and
 subsystem.
 

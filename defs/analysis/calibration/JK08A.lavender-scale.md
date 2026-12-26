@@ -2,7 +2,7 @@
 
 ## Owner and evidence
 
-`defs/registries/JK08A.findings.csv` owns the scale of `lavender-butterfly/tbl` at
+`kb/tbl/` owns the scale of `lavender-butterfly/tbl` at
 `7mfk:000131a2`. Identity is `code`; scale is `candidate`. The retained editor
 unit is `centered ffff8d6c channel counts`, the nominal expression is
 `x*10-73500`, and the inverse is `(x+73500)/10`. The unit names the home local

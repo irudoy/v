@@ -6,7 +6,7 @@ The canonical reverse-engineering path is headless:
 stock ROM + tracked annotations
   -> Ghidra structure exports, normalized as L0 in ../l0/
   -> reproducible Memgraph query index
-  -> reviewed definition and ledger projections
+  -> reviewed definitions and diagnostic projections
 ```
 
 Ghidra projects, third-party applications, and research exports are
@@ -39,11 +39,11 @@ durable claims remain in tracked CSV, TOML, assembly, and specifications.
 | Path | Role |
 |---|---|
 | `rom_sources.py` | Resolve ROM identities, canonical annotation inheritance, exact images, the L0 of each ROM's layout, curated function names, and the research export root |
-| `diagnostic_context.py` | Render reviewed diagnostic bindings for definition and ledger projections |
+| `diagnostic_context.py` | Render reviewed diagnostic bindings for editor definition projections |
 | `ghidra/*.java` | Deterministic GhidraScript extraction, inspection, and p-code fixtures |
 | `ghidra/export-l0.sh` | Export, normalize, and compare the L0 of one layout |
 | `kb/src/kb/` | The `kb` compiler, native census and diagnostic graph builders, public read API (`kb.api`), checks, and projections |
-| `memgraph/ingest_diagnostics.py` | Validate and ingest the global diagnostic corpus |
+| `memgraph/ingest_diagnostics.py` | Thin CLI wrapper around `kb.diagnostics_graph` to validate and ingest the global diagnostic corpus |
 | `memgraph/load_vendor.py` | Load vendor dictionary entries and facts into Memgraph |
 | `mapkit/build_rom_defs.py` | Emit the `defs/rom-defs/` definition pack from target definition models |
 | `mapkit/definition_model.py` | Build validated format-agnostic target definition models from `kb.api`, DTC, and overrides |
@@ -168,7 +168,7 @@ separately (for example `"VQ25HR V36"` or `"JK03D"`).
 - `tools/memgraph/data/` is ignored persistent database state. Tracked loaders
   are the reproducibility boundary; do not edit the bind mount manually.
 - Ghidra projects and exports remain outside Git under local project paths.
-- `defs/rom-defs/`, the map ledger, and diagnostic tables are generated projections.
+- `defs/rom-defs/` and tracked diagnostic tables are generated projections.
 - Hardware-result identities belong in `../patches/hardware-results.toml`, not
   in command documentation.
 - Concrete tuned images and local profiles remain outside the repository.

@@ -71,8 +71,8 @@ preserves every other map-enable bit.
 
 Calibration axes stay embedded in their tables; the definitions carry no
 separate editable reference views of axes. `[editor]` of an axis sets only its
-name, display format, and edit increments, and its facts stay in the graph and
-`JK08A.axes.csv`.
+name, display format, and edit increments, and its facts stay in `kb/axis/` and
+the native `kb` graph.
 
 ## Logger parameters
 
