@@ -324,19 +324,6 @@ consumers = ["tools/ghidra/RenameFuncs.java", "tools/rom_sources.py", "tools/rom
 read = "guarded"
 
 [[projection]]
-path = "defs/registries/{JK00C,JK00D,JK78C,1ND0A,1ND3B,JU66B,1ME3B,1EK7A}.dtc.csv"
-generator = "uv run python -m tools.mapkit.dtc_projection --write"
-check = ["uv", "run", "python", "-m", "tools.mapkit.dtc_projection", "--check"]
-inputs = ["defs/registries/JK08A.dtc.csv", "rom-images/", "tools/mapkit/dtc_projection.py", "tools/romcore/src/romcore/rom.py", "tools/rom_sources.py", "tools/kb/src/kb/"]
-consumers = [
-    "tools/mapkit/definition_model.py",
-    "tools/romviz/model.py",
-    "tools/single_source.py",
-    "tools/mapkit/tests/test_dtc_projection.py",
-]
-read = "open"
-
-[[projection]]
 path = "defs/registries/1ND0A-1ME3B.census-correspondence.csv"
 generator = "uv run python -m tools.census_homology"
 check = ["uv", "run", "python", "-m", "tools.census_homology", "--check"]
@@ -811,7 +798,8 @@ inputs = [
     "defs/rom-supersessions.toml",
     "defs/definition-projections.toml",
     "defs/registries/JK08A-*.definition-addresses.csv",
-    "defs/registries/*.dtc.csv",
+    "defs/diagnostics/dtc-group-enable-policy.toml",
+    "defs/diagnostics/vq-dtc-catalog.json",
     "defs/registries/vq37-native-tables.toml",
     "defs/registries/vq37-native-fuel-cut.toml",
     "defs/registries/JK08A.interp.csv",

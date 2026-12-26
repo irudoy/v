@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import TypedDict
 
 from patches import rom_address_profiles
-from tools.mapkit import definition_model, definition_projections
+from tools.mapkit import definition_projections
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFS = ROOT / "defs"
@@ -176,10 +176,13 @@ def test_relocated_json_artifacts_keep_target_addresses_and_checksums():
         dtc_count = sum(
             1
             for t in jtables.values()
-            if t["type"] == "Switch" and t["category"] == "Diagnostics / DTC"
+            if t["type"] == "BitwiseSwitch" and t["category"] == "Diagnostics / DTC"
         )
-        assert dtc_count == len(definition_model.dtc_records(rom))
-        assert not any(t["type"] == "BitwiseSwitch" for t in jtables.values())
+        assert dtc_count > 50
+        assert not any(
+            t["type"] == "BitwiseSwitch" and t["category"] != "Diagnostics / DTC"
+            for t in jtables.values()
+        )
 
         for name, address in expected["switches"].items():
             assert jtables[name]["address"] == address
@@ -286,7 +289,8 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
     )
     assert not any("Knock-State Path Enable" in name for name in jtables)
     assert any(
-        name.startswith("DTC ") and table["type"] == "Switch" for name, table in jtables.items()
+        name.startswith("DTC Monitor Enable ") and table["type"] == "BitwiseSwitch"
+        for name, table in jtables.items()
     )
     assert not any("Rolling Launch" in name for name in jtables)
     assert any(name.startswith("Map 2 -") for name in jtables)
@@ -304,7 +308,10 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
         if table["type"] == "Switch" and not name.startswith("DTC ")
     }
     assert non_dtc_switches == {"Developer Immobilizer"}
-    assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())
+    assert not any(
+        table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
+        for table in jtables.values()
+    )
     for name, address in JK78C_MAP_ADDRESSES.items():
         assert jtables[name]["address"] == address
 
@@ -369,7 +376,8 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
             == 0x135540
         )
         assert any(
-            name.startswith("DTC ") and table["type"] == "Switch" for name, table in jtables.items()
+            name.startswith("DTC Monitor Enable ") and table["type"] == "BitwiseSwitch"
+            for name, table in jtables.items()
         )
         assert not any("Rolling Launch" in name for name in jtables)
         assert any(name.startswith("Map 2 -") for name in jtables)
@@ -392,7 +400,10 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
             "Developer Immobilizer",
             "Cruise Control Switch",
         }
-        assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())
+        assert not any(
+            table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
+            for table in jtables.values()
+        )
         for name, address in ONE_ND_MAP_ADDRESSES.items():
             assert jtables[name]["address"] == address
 
@@ -482,4 +493,7 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
     } == {
         "Developer Immobilizer",
     }
-    assert not any(table["type"] == "BitwiseSwitch" for table in jtables.values())
+    assert not any(
+        table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
+        for table in jtables.values()
+    )

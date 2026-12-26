@@ -535,9 +535,9 @@ def test_1me3b_model_carries_definition_structure_and_checksum_layers(rom_models
     assert running_duration["start"] == 0x17276
     assert running_duration["source"] == "defs/rom-defs"
     assert all(
-        item["source"].startswith("defs/registries/1ME3B.dtc.csv:")
+        item["source"] == "defs/diagnostics/dtc-group-enable-policy.toml:[layout.1me3b]"
         for item in rom["objects"]
-        if item["kind"] in {"dtc-record", "dtc-attribute"}
+        if item["kind"] in {"dtc-record", "dtc-attribute", "dtc-group-enable"}
     )
     assert rom["structuralFunctions"] > rom["reviewedFunctions"] > 0
     assert not any("checksum layout is not registered" in warning for warning in rom["warnings"])
@@ -579,19 +579,22 @@ def test_every_registered_rom_carries_its_dtc_registry(rom_id, rom_models):
     """The DTC layer precedes analysis, so no target leaves it undeclared."""
     manifest = model._load_manifest(model.resolve_manifest(rom_id))
     registry = manifest["dtc"]
-    rows = model._read_csv(model._repo_path(registry))
+    assert registry == "defs/diagnostics/dtc-group-enable-policy.toml"
+    layout = manifest["architecture"]["layout"]
+    policy = tomllib.loads(model._repo_path(registry).read_text(encoding="utf-8"))
+    lp = policy["layout"][layout]
     rom = rom_models[rom_id]
     by_id = {item["id"]: item for item in rom["objects"]}
+    expected_source = f"{registry}:[layout.{layout}]"
 
-    assert rows
-    for row in rows:
-        record = int(row["record_addr"], 16)
-        attribute = int(row["attribute_addr"], 16)
-        for kind, address in (("dtc-record", record), ("dtc-attribute", attribute)):
-            item = by_id[f"{kind}:{row['index']}:{address:08x}"]
-            assert item["layer"] == "diagnostics"
-            assert item["source"] == f"{registry}:{row['_line']}"
-            assert row["dtc"] in item["label"]
+    ge_item = by_id[f"dtc-group-enable:{int(lp['group_enable_start']):08x}"]
+    assert ge_item["layer"] == "diagnostics"
+    assert ge_item["source"] == expected_source
+    assert ge_item["end"] - ge_item["start"] == int(lp["group_enable_length"])
+
+    dtc_records = [item for item in rom["objects"] if item["kind"] == "dtc-record"]
+    assert len(dtc_records) == int(lp["descriptor_count"])
+    assert all(item["source"] == expected_source for item in dtc_records)
 
 
 @pytest.mark.slow

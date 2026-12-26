@@ -259,12 +259,14 @@ def _collect_map_layer_objects(
     return objects
 
 
-def _collect_auxiliary_objects(
+def _collect_auxiliary_objects(  # noqa: PLR0913
     manifest: Mapping[str, Any],
     overrides_bundle: tuple[Path | None, Mapping[str, Any]],
     rom_size: int,
     warnings: list[str],
+    *,
     knowledge: graph_atlas.Knowledge | None = None,
+    image: bytes | bytearray | None = None,
 ) -> list[dict[str, Any]]:
     overrides_path, overrides = overrides_bundle
     objects: list[dict[str, Any]] = []
@@ -279,7 +281,7 @@ def _collect_auxiliary_objects(
     else:
         warnings.append("Diagnostic bindings are not declared for this ROM.")
     if "dtc" in manifest:
-        objects.extend(_dtc_objects(manifest, rom_size))
+        objects.extend(_dtc_objects(manifest, rom_size, image=image))
     else:
         warnings.append("DTC storage evidence is not declared for this ROM.")
     if overrides_path is not None:
@@ -347,7 +349,12 @@ def build_rom_model(
 
     objects.extend(
         _collect_auxiliary_objects(
-            manifest, (overrides_path, overrides), rom_size, warnings, knowledge
+            manifest,
+            (overrides_path, overrides),
+            rom_size,
+            warnings,
+            knowledge=knowledge,
+            image=image,
         )
     )
     family = _family(manifest["rom"])

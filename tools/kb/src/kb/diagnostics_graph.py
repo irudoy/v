@@ -167,13 +167,16 @@ def write_projection(tx: _Runner, projection: dict[str, Any]) -> None:
         EdgeSpec("RomDtcDescriptor", "DtcCode", "ENCODES", to_key="code"),
         projection["rom_descriptor_code"],
     )
+    rom_ids = sorted({str(row["to"]) for row in projection["rom_descriptor_rom"]})
+    if rom_ids:
+        tx.run("UNWIND $roms AS id MERGE (:Rom {id:id})", roms=rom_ids).consume()
     for batch in chunks(projection["rom_descriptor_rom"]):
         tx.run(
             "UNWIND $rows AS r "
             "MATCH (d:RomDtcDescriptor {id:r.from}) "
-            "MERGE (rom:Rom {id:r.to}) "
+            "MATCH (rom:Rom {id:r.to}) "
             "MERGE (d)-[:IN_ROM]->(rom) "
-            "MERGE (rom)-[:CONTAINS]->(d)",
+            "MERGE (d)<-[:CONTAINS]-(rom)",
             rows=batch,
         ).consume()
     merge_edges(

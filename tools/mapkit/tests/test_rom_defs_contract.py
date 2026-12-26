@@ -69,29 +69,30 @@ def test_scalar_parameters_emit_as_native_1d_without_synthetic_axes(rom, rom_def
 
 
 @pytest.mark.parametrize("rom", ROMS)
-def test_json_dtc_switches_are_unified_with_clean_titles(rom, rom_defs_resolved):
-    dtc_tables = [
+def test_json_dtc_switches_are_native_group_enable_bitwise_switches(rom, rom_defs_resolved):
+    legacy_dtc_switches = [
         table
         for table in rom_defs_resolved[rom]["tables"]
         if table["type"] == "Switch" and table["category"] == "Diagnostics / DTC"
     ]
-    assert dtc_tables, f"{rom}: expected at least one DTC switch"
+    assert legacy_dtc_switches == [], f"{rom}: retired DTC Switch still present"
+    dtc_tables = [
+        table
+        for table in rom_defs_resolved[rom]["tables"]
+        if table["type"] == "BitwiseSwitch" and table["category"] == "Diagnostics / DTC"
+    ]
+    assert dtc_tables, f"{rom}: expected native group_enable DTC BitwiseSwitch entries"
     names = [table["name"] for table in dtc_tables]
-    assert len(names) == len(set(names)), f"{rom}: duplicate DTC switch titles"
+    assert len(names) == len(set(names)), f"{rom}: duplicate DTC BitwiseSwitch titles"
     for table in dtc_tables:
-        name = table["name"]
-        assert "1/2 Descriptor" not in name
-        assert "2/2 Attribute" not in name
-        assert "[index " not in name
-        assert name.startswith("DTC ") and " - " in name
-        code = name.split()[1]
-        assert f"({code})" not in name
-        if code == "P1610":
-            assert "segments" not in table["states"][0]
-            assert name == "DTC P1610 - NATS Lock Mode Immobilizer Fault"
-        else:
-            for st in table["states"]:
-                segs = st.get("segments")
-                assert isinstance(segs, (list, tuple)) and len(segs) == 2
-                assert len(bytes.fromhex(segs[0]["data_hex"])) == 12
-                assert len(bytes.fromhex(segs[1]["data_hex"])) == 2
+        assert table["name"].startswith("DTC Monitor Enable +0x")
+        assert table["storage_type"] == "uint8"
+        assert table["size_x"] == 1 and table["size_y"] == 1
+        assert table["bit_mask"] is None
+        bits = table["bits"]
+        assert isinstance(bits, (list, tuple)) and bits
+        bit_names = [b["name"] for b in bits]
+        bit_positions = [b["position"] for b in bits]
+        assert len(bit_names) == len(set(bit_names)), f"{rom}: duplicate bit in {table['name']}"
+        assert len(bit_positions) == len(set(bit_positions))
+        assert all(not name.startswith("P1217 ") for name in bit_names)

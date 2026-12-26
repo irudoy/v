@@ -116,9 +116,13 @@ def _validate_bitwise_and_rotational_idle(
     rom_json: dict[str, Any],
     json_by_name: dict[str, dict[str, Any]],
 ) -> None:
-    bitwise_json = [t for t in rom_json["tables"] if t["type"] == "BitwiseSwitch"]
+    bitwise_json = [
+        t
+        for t in rom_json["tables"]
+        if t["type"] == "BitwiseSwitch" and t.get("category") != "Diagnostics / DTC"
+    ]
     if len(bitwise_json) != 3:
-        raise ValueError("JSON projection lacks the expected three bitwise switches")
+        raise ValueError("JSON projection lacks the expected three patch bitwise switches")
     all_bit_names = {bit["name"] for sw in bitwise_json for bit in (sw["bits"] or ())}
     if len(all_bit_names) != 15:
         raise ValueError("JSON bitwise switches do not contain fifteen bits")

@@ -2,6 +2,8 @@ import tomllib
 import unittest
 from pathlib import Path
 
+from romcore import rom as romkit
+
 from tools.mapkit import (
     build_rom_defs,
     definition_model,
@@ -437,8 +439,10 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
         cls.tables = cls.rom["tables"]
         cls.by_name = {table["name"]: table for table in cls.tables}
 
-    def test_dtc_manifest_emits_atomic_multi_segment_switches(self):
-        records = definition_model.dtc_records("JK08A")
+    def test_dtc_group_enable_emits_native_bitwise_switches(self):
+        dtc_bw = definition_model.dtc_group_enable.build_dtc_bitwise_switches(
+            "JK08A", romkit.load("JK08A")
+        )
         seen: set[str] = set()
 
         def next_id(address, name):
@@ -451,97 +455,64 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
             seen.add(key)
             return key
 
-        switches = build_rom_defs._build_json_dtc_switches(records, lt_ctx=None, next_id=next_id)
-        self.assertEqual(len(switches), len(records))
+        switches = build_rom_defs._build_json_dtc_bitwise_switches(
+            dtc_bw, lt_ctx=None, next_id=next_id
+        )
+        self.assertEqual(len(switches), len(dtc_bw))
         self.assertEqual(len({switch["name"] for switch in switches}), len(switches))
         self.assertEqual({switch["category"] for switch in switches}, {"Diagnostics / DTC"})
+        self.assertEqual({switch["type"] for switch in switches}, {"BitwiseSwitch"})
 
-        p0420 = next(switch for switch in switches if switch["name"].startswith("DTC P0420 - "))
-        self.assertEqual(p0420["address"], 0x1942C)
-        self.assertEqual(p0420["storage_type"], "uint8")
-        self.assertEqual(p0420["size_x"], 14)
-        self.assertEqual(
-            p0420["states"],
-            [
-                {
-                    "name": "Enabled (Stock)",
-                    "segments": [
-                        {
-                            "address": 0x1942C,
-                            "data_hex": "06 06 0C 00 00 00 04 20 10 00 00 00",
-                        },
-                        {"address": 0x1603A, "data_hex": "00 A0"},
-                    ],
-                },
-                {
-                    "name": "Disabled",
-                    "segments": [
-                        {
-                            "address": 0x1942C,
-                            "data_hex": "00 00 00 00 00 00 00 00 00 00 00 00",
-                        },
-                        {"address": 0x1603A, "data_hex": "00 00"},
-                    ],
-                },
-            ],
+        byte_06 = next(
+            switch for switch in switches if switch["name"].startswith("DTC Monitor Enable +0x06 ")
+        )
+        self.assertEqual(byte_06["address"], 0x186CE)
+        self.assertEqual(byte_06["storage_type"], "uint8")
+        self.assertEqual(byte_06["size_x"], 1)
+        self.assertEqual(byte_06["size_y"], 1)
+        self.assertIn("P0420", byte_06["name"])
+        self.assertTrue(
+            any(bit["position"] == 6 and "P0420" in bit["name"] for bit in byte_06["bits"])
+        )
+        self.assertTrue(
+            any(bit["position"] == 7 and "P0300" in bit["name"] for bit in byte_06["bits"])
         )
 
-    def test_p1610_emits_only_descriptor_switch(self):
-        records = definition_model.dtc_records("JK08A")
-        p1610 = [record for record in records if record["dtc"] == "P1610" and record["index"] == 40]
-        self.assertEqual(len(p1610), 1)
-        switches = build_rom_defs._build_json_dtc_switches(
-            p1610, lt_ctx=None, next_id=lambda addr, name: f"0x{addr:05X}:{name}"
+    def test_p1217_is_hard_blocked_from_dtc_bitwise_switches(self):
+        dtc_bw = definition_model.dtc_group_enable.build_dtc_bitwise_switches(
+            "JK08A", romkit.load("JK08A")
         )
-        self.assertEqual(len(switches), 1)
-        self.assertEqual(switches[0]["address"], 0x19540)
-        self.assertEqual(switches[0]["size_x"], 12)
-        self.assertNotIn("segments", switches[0]["states"][0])
-        self.assertEqual(
-            switches[0]["states"][0]["data_hex"],
-            "0D 05 00 00 00 00 16 10 00 00 00 00",
+        switches = build_rom_defs._build_json_dtc_bitwise_switches(
+            dtc_bw, lt_ctx=None, next_id=lambda addr, name: f"0x{addr:05X}:{name}"
         )
+        all_bits = [bit["name"] for sw in switches for bit in sw["bits"]]
+        self.assertFalse(any("P1217" in name for name in all_bits))
 
-    def test_tracked_json_contains_exact_generated_dtc_switches(self):
+    def test_tracked_json_contains_exact_generated_dtc_bitwise_switches(self):
         switches = {table["name"]: table for table in self.tables if table["type"] == "Switch"}
-        dtc_actual = {
-            name: table for name, table in switches.items() if table["category"] == DTC_CATEGORY
-        }
-        records = definition_model.dtc_records("JK08A")
-        self.assertEqual(len(dtc_actual), len(records))
         self.assertEqual(
-            set(switches) - set(dtc_actual),
+            set(switches),
             {
                 "Developer Immobilizer",
                 "Cruise Control Switch",
             },
         )
-        p0420 = next(table for name, table in dtc_actual.items() if name.startswith("DTC P0420 - "))
-        self.assertEqual(
-            p0420["states"],
-            [
-                {
-                    "name": "Enabled (Stock)",
-                    "segments": [
-                        {
-                            "address": 0x1942C,
-                            "data_hex": "06 06 0C 00 00 00 04 20 10 00 00 00",
-                        },
-                        {"address": 0x1603A, "data_hex": "00 A0"},
-                    ],
-                },
-                {
-                    "name": "Disabled",
-                    "segments": [
-                        {
-                            "address": 0x1942C,
-                            "data_hex": "00 00 00 00 00 00 00 00 00 00 00 00",
-                        },
-                        {"address": 0x1603A, "data_hex": "00 00"},
-                    ],
-                },
-            ],
+        dtc_actual = {
+            table["name"]: table
+            for table in self.tables
+            if table["type"] == "BitwiseSwitch" and table["category"] == DTC_CATEGORY
+        }
+        expected = definition_model.dtc_group_enable.build_dtc_bitwise_switches(
+            "JK08A", romkit.load("JK08A")
         )
+        self.assertEqual(len(dtc_actual), len(expected))
+        byte_06 = next(
+            table
+            for name, table in dtc_actual.items()
+            if name.startswith("DTC Monitor Enable +0x06 ")
+        )
+        self.assertEqual(byte_06["address"], 0x186CE)
+        self.assertIn("P0420", byte_06["name"])
         self.assertEqual(
             [
                 table["name"]

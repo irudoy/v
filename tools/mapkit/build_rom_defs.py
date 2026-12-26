@@ -41,7 +41,7 @@ from tools.mapkit.build_rom_defs_sharding import (
 )
 from tools.mapkit.build_rom_defs_tables import (
     NativeSwitchContext,
-    _build_json_dtc_switches,
+    _build_json_dtc_bitwise_switches,
     _build_json_native_switches,
     _build_rom_axis,
     _build_scaling,
@@ -70,7 +70,7 @@ __all__ = [
     "GENERATOR_ID",
     "SCHEMA_VERSION",
     "SHARDED_PACK_FORMAT",
-    "_build_json_dtc_switches",
+    "_build_json_dtc_bitwise_switches",
     "_build_rom_axis",
     "_build_scaling",
     "_build_static_axis",
@@ -415,8 +415,8 @@ def build_rom_entry(
     tables: list[dict[str, Any]] = []
     tables.extend(_build_json_native_switches(model.switches, ctx=switch_ctx))
     tables.extend(
-        _build_json_dtc_switches(
-            getattr(model, "records", ()),
+        _build_json_dtc_bitwise_switches(
+            getattr(model, "dtc_bitwise_switches", ()),
             lt_ctx=lt_ctx,
             next_id=_next_id,
         )

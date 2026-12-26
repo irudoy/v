@@ -17,10 +17,10 @@ class DiagnosticProjectionTest(unittest.TestCase):
         self.assertEqual(7, len(self.catalog.datasets))
         expected = {
             "SourcePack": 7,
-            "SourceDocument": 77,
-            "SourceFragment": 6641,
+            "SourceDocument": 108,
+            "SourceFragment": 16745,
             "DtcDefinition": 2477,
-            "RomDtcDescriptor": 1244,
+            "RomDtcDescriptor": 11348,
             "DiagnosticParameter": 2560,
             "ParameterDefinition": 4938,
             "DiagnosticRequest": 872,

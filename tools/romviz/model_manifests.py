@@ -482,9 +482,9 @@ def _check_manifest_completeness(
                 f"{rel}: {rom} is present in defs/rom-defs "
                 "but neither definition_pack nor published_definition is declared"
             )
-    dtc_candidate = sources.root / "defs" / "registries" / f"{rom}.dtc.csv"
-    if dtc_candidate.is_file() and "dtc" not in manifest:
-        errors.append(f"{rel}: defs/registries/{rom}.dtc.csv exists but dtc is not declared")
+    dtc_policy = sources.root / "defs" / "diagnostics" / "dtc-group-enable-policy.toml"
+    if dtc_policy.is_file() and "dtc" not in manifest:
+        errors.append(f"{rel}: dtc-group-enable-policy.toml exists but dtc is not declared")
     if rom in sources.identities and "identity_registry" not in manifest:
         errors.append(
             f"{rel}: {rom} is registered in defs/rom-identities.toml "
