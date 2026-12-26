@@ -31,10 +31,10 @@ Anchored stock-binary bin-reader match against 1me3b:0006317e (reader \
 00062ed6, pool 0006322c, anchor 00062f56/00062fb2, 15 masked words)."""
 
 [symbol.editor]
-name = "Engine Speed [RPM]"
+name = "Coolant Temperature [degC]"
 format = "0"
-fine = 3.125
-coarse = 12.5
+fine = 1
+coarse = 5
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -556,10 +556,10 @@ Anchored stock-binary bin-reader match against 1nd:0005f65a (reader \
 words)."""
 
 [symbol.editor]
-name = "Engine Speed [RPM]"
+name = "Coolant Temperature [degC]"
 format = "0"
-fine = 3.125
-coarse = 12.5
+fine = 1
+coarse = 5
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -598,10 +598,10 @@ Anchored stock-binary bin-reader match against 1nd:0005f65a (reader \
 words)."""
 
 [symbol.editor]
-name = "Engine Speed [RPM]"
+name = "Coolant Temperature [degC]"
 format = "0"
-fine = 3.125
-coarse = 12.5
+fine = 1
+coarse = 5
 
 [[symbol.evidence]]
 kind = "bin-reader"
