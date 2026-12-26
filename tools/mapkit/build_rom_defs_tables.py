@@ -114,14 +114,43 @@ def _parse_static_values(values: Iterable[object]) -> list[float | str]:
     return parsed
 
 
+_STATIC_AXIS_UNIT_MARKERS: tuple[tuple[str, str], ...] = (
+    ("[deg C]", "degC"),
+    ("[degC]", "degC"),
+    ("[RPM]", "RPM"),
+    ("[V, cand]", "V"),
+    ("[V]", "V"),
+    ("(Normalized BFS [%])", "Normalized BFS [%]"),
+    ("[%]", "%"),
+    ("[km/h]", "km/h"),
+    ("[kPa]", "kPa"),
+    ("[deg]", "deg"),
+    ("[degCA]", "degCA"),
+    ("[ms]", "ms"),
+    ("[AFR]", "AFR"),
+)
+
+
+def _infer_static_axis_units(name: str, explicit_units: str | None = None) -> str:
+    if explicit_units is not None and explicit_units.strip():
+        return explicit_units.strip()
+    for marker, unit in _STATIC_AXIS_UNIT_MARKERS:
+        if marker in name:
+            return unit
+    return "raw"
+
+
 def _build_static_axis(
     values: Iterable[object],
     name: str,
     *,
+    units: str | None = None,
     channel_key: str | None = None,
     strict_descriptions: bool = False,
 ) -> dict[str, Any]:
     parsed_values = _parse_static_values(values)
+    scaling = _default_scaling()
+    scaling["units"] = _infer_static_axis_units(str(name), units)
     return {
         "kind": "static",
         "name": str(name),
@@ -132,7 +161,7 @@ def _build_static_axis(
         "storage_type": None,
         "endian": "big",
         "length": len(parsed_values),
-        "scaling": _default_scaling(),
+        "scaling": scaling,
         "static_values": parsed_values,
         "logparam": None,
         "channel_key": channel_key,
@@ -152,6 +181,7 @@ def _build_rom_axis(
         return _build_static_axis(
             axis["read_only_values"],
             f"{name} ({axis['units']})",
+            units=str(axis["units"]),
             channel_key=channel_key,
             strict_descriptions=strict_descriptions,
         )

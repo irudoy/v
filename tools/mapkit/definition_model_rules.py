@@ -335,6 +335,13 @@ def _parse_masked_view(
     primary_mask = ovr["table"][view["source"]].get("mask")
     if primary_mask and int(str(primary_mask), 16) & mask:
         sys.exit(f"masked_view #{index}: mask overlaps the primary table")
+    if (mask & 1) == 0 and (
+        str(view["expression"]).strip() == "x" or str(view["to_byte"]).strip() == "x"
+    ):
+        sys.exit(
+            f"masked_view #{index}: non-LSB mask 0x{mask:X} "
+            "cannot use identity expression/to_byte 'x'"
+        )
     return view
 
 

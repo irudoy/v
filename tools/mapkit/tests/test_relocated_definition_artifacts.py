@@ -322,11 +322,15 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
         assert romid["case_id"] == "8FZ35NEE6"
         assert romid["memmodel"] == "SH7059"
         assert romid["file_size"] == 1536 * 1024
-        assert set(rt) == {"runtime_a"}
+        assert set(rt) == {"runtime_a", "runtime_b"}
         assert rt["runtime_a"]["start"] == 0x8200
         assert rt["runtime_a"]["end"] == 0x180000
         assert rt["runtime_a"]["sum_field"] == 0x9618
         assert rt["runtime_a"]["xor_field"] == 0x9610
+        assert rt["runtime_b"]["start"] == 0x2040C
+        assert rt["runtime_b"]["end"] == 0x22950
+        assert rt["runtime_b"]["sum_field"] == 0x20404
+        assert rt["runtime_b"]["xor_field"] == 0x20408
         assert len(rom_entry["tables"]) == len(jtables) > 0
         assert "Engine Speed Limit - Throttle Request - Oil Temperature" in jtables
         assert (

@@ -255,10 +255,30 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         assert y_axis is not None
         self.assertEqual(x_axis["kind"], "static")
         self.assertEqual(x_axis["name"], "Engine Speed [RPM]")
+        self.assertEqual(x_axis["scaling"]["units"], "RPM")
         self.assertEqual(x_axis["length"], 16)
         self.assertEqual(y_axis["kind"], "static")
         self.assertEqual(y_axis["name"], "Evaluator Channel")
+        self.assertEqual(y_axis["scaling"]["units"], "raw")
         self.assertEqual(y_axis["length"], 6)
+
+    def test_static_axis_infers_studio_compatible_physical_units(self):
+        cases = (
+            ("Coolant Temperature [deg C]", None, "degC"),
+            ("Engine Speed [RPM]", None, "RPM"),
+            ("MAF Sensor Voltage [V, cand]", None, "V"),
+            ("Engine Load (Normalized BFS [%])", None, "Normalized BFS [%]"),
+            ("Engine Load (Normalized BFS [%])", "Normalized BFS [%]", "Normalized BFS [%]"),
+            ("Channel", None, "raw"),
+        )
+        for name, explicit_units, expected_units in cases:
+            with self.subTest(name=name, explicit_units=explicit_units):
+                axis = build_rom_defs._build_static_axis(
+                    [0, 1],
+                    name,
+                    units=explicit_units,
+                )
+                self.assertEqual(axis["scaling"]["units"], expected_units)
 
     def test_candidate_map_keeps_a_functional_category(self):
         self.assertEqual(
@@ -279,8 +299,8 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
                     "category": "Ignition Timing / Knock Control",
                     "mask": "8000",
                     "units": "Knock Window (0: Off | 1: On)",
-                    "expression": "x",
-                    "to_byte": "x",
+                    "expression": "x/32768",
+                    "to_byte": "(x != 0) * 32768",
                 }
             ],
         }
@@ -288,7 +308,33 @@ class DefinitionModelStaticAxesTest(unittest.TestCase):
         self.assertEqual(len(entries), 1)
         view = grouped[addr][0]
         self.assertEqual(view["mask"], "8000")
-        self.assertEqual(view["expression"], "x")
+        self.assertEqual(view["expression"], "x/32768")
+        self.assertEqual(view["to_byte"], "(x != 0) * 32768")
+
+    def test_masked_view_rejects_identity_scaling_on_non_lsb_mask(self):
+        addr = str(self.map["addr"])
+        pres = dict(self.presentation)
+        pres["mask"] = "7F"
+        for expression, to_byte in (("x", "(x != 0) * 128"), ("x/128", "x"), ("x", "x")):
+            overrides = {
+                "table": {addr: pres},
+                "masked_view": [
+                    {
+                        "source": addr,
+                        "name": "Knock-State Path Enable",
+                        "category": "Ignition Timing / State Control",
+                        "mask": "80",
+                        "units": "Enable flag (0: Off | 1: On)",
+                        "expression": expression,
+                        "to_byte": to_byte,
+                    }
+                ],
+            }
+            with (
+                self.subTest(expression=expression, to_byte=to_byte),
+                self.assertRaisesRegex(SystemExit, "non-LSB mask 0x80"),
+            ):
+                definition_model.masked_views(overrides, {addr: self.map})
 
 
 class DefinitionPresentationPolicyTest(unittest.TestCase):
@@ -632,6 +678,20 @@ class DefinitionDtcAndTrackedJsonTest(unittest.TestCase):
                 self.assertEqual(scale["units"], "deg")
                 self.assertEqual(scale["expression"], "x-64")
                 self.assertEqual(scale["to_raw"], "x+64")
+
+        for view_name in (
+            "Knock-State Path Enable - Cold State",
+            slot_name(1, "Knock-State Path Enable - High-Octane State"),
+            slot_name(1, "Knock-State Path Enable - High-Detonation State"),
+        ):
+            with self.subTest(view_name=view_name):
+                view = self.by_name[view_name]
+                scale = view["scaling"]
+                self.assertEqual(view["bit_mask"], 0x80)
+                self.assertEqual(scale["expression"], "x/128")
+                self.assertEqual(scale["to_raw"], "(x != 0) * 128")
+                self.assertEqual(scale["fine"], 1.0)
+                self.assertEqual(scale["coarse"], 1.0)
 
     def test_internal_tables_remain_outside_the_working_definition(self):
         addresses = {table["address"] for table in self.tables if table["type"] != "Switch"}

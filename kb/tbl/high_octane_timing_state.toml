@@ -46,8 +46,8 @@ name = "Knock-State Path Enable - High-Octane State"
 category = "Ignition Timing / State Control"
 mask = "80"
 unit = "Enable flag (0: Off | 1: On)"
-scale = "x"
-to_raw = "x"
+scale = "x/128"
+to_raw = "(x != 0) * 128"
 format = "0"
 fine = 1
 coarse = 1
