@@ -203,7 +203,7 @@ def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors(
     assert vq_watch.status().active is False
     assert "rejected" in vq_watch.status().last_error
 
-    # Nissan 0xAC provider rejects addresses outside 0xFFFF0000..0xFFFFFFFF and >62 bytes.
+    # Nissan 0x2C provider rejects addresses outside on-chip RAM and >62 bytes.
     ncs_watch = watch.NissanNcsDynamicWatchProvider()
     with pytest.raises(ValueError, match="outside"):
         ncs_watch.expand_byte_addresses(bad_range)
@@ -217,7 +217,9 @@ def test_dynamic_watch_providers_fail_closed_on_invalid_addresses_and_tx_errors(
 
 
 def test_nissan_ncs_dynamic_watch_provider_expands_bytes_and_decodes() -> None:
-    provider = watch.NissanNcsDynamicWatchProvider(lid=0x81)
+    provider = watch.NissanNcsDynamicWatchProvider()
+    assert provider.lid == 0xE0
+    assert provider.provider_id == watch.NISSAN_NCS_0X2C_PROVIDER_ID
     catalog = provider.catalog_for()
     assert catalog is not None
     calc_load = catalog.get("calculated_load")
@@ -228,20 +230,122 @@ def test_nissan_ncs_dynamic_watch_provider_expands_bytes_and_decodes() -> None:
     assert plan.bytes_used == 3
 
     defined: list[tuple[tuple[int, ...], int]] = []
+    cleared: list[int] = []
 
     class _FakeNcsSession:
-        def nissan_define_dynamic_lid(self, addresses, *, lid=0x81):
+        def nissan_define_dynamic_lid(self, addresses, *, lid=0xE0):
             defined.append((tuple(addresses), lid))
+            return lid
 
-    st = provider.apply(_FakeNcsSession(), plan)
+        def nissan_read_dynamic_lid(self, *, lid=0xE0):
+            assert lid == 0xE0
+            return struct.pack(">HB", 0x0123, 0xFF)
+
+        def nissan_clear_dynamic_lid(self, *, lid=0xE0):
+            cleared.append(lid)
+
+    session = _FakeNcsSession()
+    st = provider.apply(session, plan)
     assert st.active is True and st.confirmed is True
+    assert provider.active_lid == 0xE0
     assert len(defined) == 1
-    assert len(defined[0][0]) == 3 and defined[0][1] == 0x81
+    assert len(defined[0][0]) == 3 and defined[0][1] == 0xE0
 
     # Packed order is width-descending: 2-byte etc_comp then 1-byte calc_load.
-    out = provider.decode_lid_response(struct.pack(">HB", 0x0123, 0xFF))
+    out = provider.read_sample(session)
     assert out["watch:etc_airflow_compensation_word_1218"] == pytest.approx(0x0123)
     assert out["watch:calculated_load"] == pytest.approx(100.0, abs=1e-4)
+
+    provider.clear(session)
+    assert cleared == [0xE0]
+
+
+def test_nissan_ncs_0x2c_wire_framing_chaining_dddi_and_bench_fallback() -> None:
+    from nulz_studio_sdk import NegativeResponseError, ProtocolError, UdsDidSpec
+
+    from tools.nulz_vq_plugin import protocols_ncs_codec as codec
+
+    # 1. Contiguous span coalescing + strict RAM & 62B fail-closed guards.
+    spans = codec.coalesce_ram_spans([0xFFFF1200, 0xFFFF1201, 0xFFFF1300])
+    assert spans == ((0xFFFF1200, 2), (0xFFFF1300, 1))
+    with pytest.raises(ProtocolError, match="RAM window"):
+        codec.coalesce_ram_spans([0xFFFFC000])
+    with pytest.raises(ProtocolError, match="RAM window"):
+        codec.coalesce_ram_spans([0x00008200])
+    with pytest.raises(ProtocolError, match="at most 62"):
+        codec.coalesce_ram_spans([0xFFFF1000 + i for i in range(63)])
+
+    # 2. 16 disjoint 1-byte spans chain automatically: 14 in 0xE0 (99 B), 2 in 0xE1 (20 B).
+    disjoint = [0xFFFF1000 + i * 2 for i in range(16)]
+    steps = codec.build_0x2c_memory_requests(codec.coalesce_ram_spans(disjoint))
+    assert len(steps) == 2
+    lid0, req0 = steps[0]
+    lid1, req1 = steps[1]
+    assert lid0 == 0xE0 and len(req0) == 99
+    assert lid1 == 0xE1 and req1[:6] == bytes((0xE1, 0x01, 0x01, 14, 0xE0, 0x01))
+    assert len(req1) == 1 + 5 + 2 * 7
+
+    # 3. Session sends 0x2C (never 0xAC), exact 2-byte 0x21 <active_lid>, and 0x2C <lid> 0x04 clear.
+    sent: list[tuple[int, bytes]] = []
+
+    class _MockNcsSession(protocols.NissanNcsSession):
+        def __init__(self) -> None:
+            self._lock = __import__("threading").RLock()
+            self._active_session = protocols.NISSAN_NCS_SESSION_EXTENDED
+            self._nissan_lid_configured_sig = ()
+            self._nissan_lid_supported = None
+            self._nissan_active_lid = None
+            self._dddi_configured_sig = ()
+            self.dddi_id = 0xF200
+            self.nats_locked_0x23 = False
+
+        def start_diagnostic_session(self, session_type=None, *, timeout_s=1.0):
+            sent.append((0x10, bytes((int(session_type),))))
+            self._active_session = int(session_type)
+            return bytes((int(session_type),))
+
+        def uds_request(self, sid: int, data: bytes = b"", *, timeout_s: float = 1.0) -> bytes:
+            sent.append((sid, bytes(data)))
+            if sid == 0x2C:
+                return bytes((data[0],))
+            if sid == 0x21:
+                assert len(data) == 1  # strict CAN len==1 (no txm/nrs trailer)
+                return bytes((data[0],)) + struct.pack(">HB", 0x00C8, 0x78)
+            if sid == 0x23:
+                if self.nats_locked_0x23 and self._active_session != 0xFB:
+                    raise NegativeResponseError(0x23, 0x22)
+                sz = struct.unpack(">H", data[4:6])[0]
+                return bytes(range(sz))
+            raise AssertionError(f"unexpected SID 0x{sid:02X}")
+
+    sess = _MockNcsSession()
+    active = sess.nissan_define_dynamic_lid(disjoint)
+    assert active == 0xE1
+    assert [s for s, _ in sent] == [0x2C, 0x2C]
+    raw = sess.nissan_read_dynamic_lid()
+    assert sent[-1] == (0x21, b"\xe1")
+    assert len(raw) == 3
+    sess.nissan_clear_dynamic_lid()
+    assert sent[-1] == (0x2C, b"\xe1\x04")
+
+    # 4. DDDI polling override uses CAN 0x2C mode 0x02 + 21 E0 (not ISO 14229 2C 01 F2 00).
+    sent.clear()
+    specs = [
+        ("ncs:rpm", UdsDidSpec("rpm", "RPM", "Engine", "RPM", 0, did=0x1201, length=2, scale=12.5)),
+        ("ncs:ect", UdsDidSpec("ect", "ECT", "Temp", "C", 0, did=0x1101, length=1, offset=-50.0)),
+    ]
+    polled = sess._poll_via_dddi(specs, timeout_s=1.0)
+    assert polled == {"ncs:rpm": 2500.0, "ncs:ect": 70.0}
+    assert sent[0][0] == 0x2C and sent[0][1][0] == 0xE0 and sent[0][1][1] == 0x02
+    assert sent[1] == (0x21, b"\xe0")
+
+    # 5. SID 0x23 chunks >63B reads and falls back to 0x10 0xFB on NRC 0x22.
+    sent.clear()
+    sess.nats_locked_0x23 = True
+    mem = sess.read_memory_by_address(0xFFFF1000, 70, allow_engineering_fallback=True)
+    assert len(mem) == 70
+    assert (0x10, b"\xfb") in sent
+    assert sess._active_session == protocols.NISSAN_NCS_SESSION_EXTENDED
 
 
 def test_plugin_zip_bundles_vq_telemetry_def_and_watch(tmp_path: Path) -> None:
@@ -437,7 +541,7 @@ def test_watch_spacing_clear_validation_presets_ecu_matching_and_ram_bounds() ->
     assert wp.decode_watch_frame(bytes(bad_tail)) == {}
     assert wp.status().unknown_frames == 1
 
-    # 6. Nissan NCS 0xAC rejects MMIO 0xFFFFC000 and allows SH7059 on-chip RAM 0xFFFE8000.
+    # 6. Nissan NCS 0x2C rejects MMIO 0xFFFFC000 and allows SH7059 on-chip RAM 0xFFFE8000.
     mmio_sig = DynamicSignalDef(
         channel=ChannelDef(key="mmio_reg", label="MMIO", unit="", group="Test"),
         codec=LinearCodec(1.0, 0.0),
