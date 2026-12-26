@@ -65,18 +65,17 @@ class NativeAdapterTest(unittest.TestCase):
     def test_a_layout_that_differs_keeps_its_keys_as_overrides(self):
         meaning = model().meaning_of(SymbolKey("jk78c", "axis", 0x000160CA))
         self.assertEqual(
-            (meaning.key, meaning.props["quantity"]),
-            ("vvel_duration_hot_intake_idle_axis_x/axis", "rpm"),
+            (meaning.key, meaning.props["quantity"], meaning.props["unit"]),
+            ("vvel_duration_hot_intake_idle_axis_x/axis", "rpm", "RPM"),
         )
-        self.assertNotIn("unit", meaning.props)
         own = meaning.symbols["1nd"].props
         self.assertEqual(
-            (own["quantity"], own["editor"]["name"]), ("temp", "Coolant Temperature [degC]")
+            (own["quantity"], own["unit"], own["scale"], own["editor"]["name"]),
+            ("temp", "degC", "x-50", "Coolant Temperature [degC]"),
         )
-        self.assertNotIn("scale", own)
-        self.assertNotIn("unit", own)
         self.assertTrue(all("x-50 degC" in note for note in own["note"]))
         self.assertNotIn("quantity", meaning.symbols["jk78c"].props)
+        self.assertNotIn("unit", meaning.symbols["jk78c"].props)
 
     def test_a_pointer_binding_gives_evidence_and_a_reader_link(self):
         m = model()

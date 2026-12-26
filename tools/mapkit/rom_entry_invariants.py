@@ -115,7 +115,8 @@ def _verify_scaling_entry(
         eng_span = lsb * raw_max
         fine_f = float(fine)
         if (
-            fine_f >= 1.0
+            lsb < 0.5
+            and fine_f >= 1.0
             and fine_f >= 10.0 * lsb
             and (fine_f > 0.05 * eng_span or (lsb < 0.004 and eng_span <= 200.0))
         ):

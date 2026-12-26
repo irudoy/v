@@ -1188,7 +1188,7 @@ class DefinitionAdapterTest(unittest.TestCase):
 
     def test_the_function_kind_is_the_kind_of_the_row_evidence(self):
         m = model()
-        symbol = m.symbols[SymbolKey("jk00d", "tbl", 0x000104A2)]
+        symbol = m.symbols[SymbolKey("jk00d", "axis", 0x000104A2)]
         state, item = definitions.row_item(symbol)
         assert item is not None
         self.assertEqual(
