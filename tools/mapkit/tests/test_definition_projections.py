@@ -378,10 +378,10 @@ def test_projection_uses_the_target_map_scale(target_scale, expected_scale, expe
         "cruise_address",
     ),
     (
-        ("JK78C", "00008896", "00009eba", True, True, "0x861C", None),
+        ("JK78C", "00008896", "00009eba", True, True, "0x861C", "0x894F"),
         ("1ND0A", "00008939", "0000a1c0", True, True, "0x8668", "0x8A11"),
         ("1ND3B", "00008939", "0000a1c0", True, True, "0x8668", "0x8A11"),
-        ("JU66B", "00008939", "0000a1c0", True, True, "0x8668", None),
+        ("JU66B", "00008939", "0000a1c0", True, True, "0x8668", "0x8A11"),
     ),
 )
 def test_vq37_projection_exposes_only_declared_editor_runtime_capabilities(

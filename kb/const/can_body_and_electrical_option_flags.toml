@@ -7,6 +7,381 @@ count = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1ba0a"
+address = "000088f3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00044024"
+value = "000088f3"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1ba0a:000088f3) verified across all \
+active images of 1ba0a."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "000088fd"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:000440f4"
+value = "000088fd"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1bf0a:000088fd) verified across all \
+active images of 1bf0a."""
+
+[[symbol]]
+layout = "1bu4a"
+address = "0000880d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00043fa4"
+value = "0000880d"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1bu4a:0000880d) verified across all \
+active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0004554c"
+value = "00008924"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1ca4a:00008924) verified across all \
+active images of 1ca4a."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0004555c"
+value = "00008924"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1cj0c:00008924) verified across all \
+active images of 1cj0c."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008924"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0004555c"
+value = "00008924"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1cj1b:00008924) verified across all \
+active images of 1cj1b."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008884"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0004515c"
+value = "00008884"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1ek7a:00008884) verified across all \
+active images of 1ek7a."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "000087f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:0003a510"
+value = "000087f6"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1mb6a:000087f6) verified across all \
+active images of 1mb6a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "0000881a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:00044074"
+value = "0000881a"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1me3b:0000881a) verified across all \
+active images of 1me3b."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "0000881d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00044330"
+value = "0000881d"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1mh2a:0000881d) verified across all \
+active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "00008886"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00044ddc"
+value = "00008886"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1my2a:00008886) verified across all \
+active images of 1my2a."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "000088e0"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:000438c8"
+value = "000088e0"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1nb0a:000088e0) verified across all \
+active images of 1nb0a."""
+
+[[symbol]]
+layout = "1nd"
+address = "000087fb"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00040f08"
+value = "000087fb"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1nd:000087fb) verified across all \
+active images of 1nd."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "000087f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:0003a8b4"
+value = "000087f6"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1nf2d:000087f6) verified across all \
+active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "000087f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:0003a8ac"
+value = "000087f6"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1nh0c:000087f6) verified across all \
+active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "000087f6"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:0003a960"
+value = "000087f6"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1nh0d:000087f6) verified across all \
+active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008821"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0004440c"
+value = "00008821"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1nk6a:00008821) verified across all \
+active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008884"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00045160"
+value = "00008884"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1pn5a:00008884) verified across all \
+active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008821"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:000443d8"
+value = "00008821"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (1ww3b:00008821) verified across all \
+active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008892"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00048554"
+value = "00008892"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (3wj0c:00008892) verified across all \
+active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008890"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:0004877c"
+value = "00008890"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (6ga0b:00008890) verified across all \
+active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "000088a5"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:0004887c"
+value = "000088a5"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (6gc0b:000088a5) verified across all \
+active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "000088ba"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00049e5c"
+value = "000088ba"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (6ge0c:000088ba) verified across all \
+active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "000088c9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0004a034"
+value = "000088c9"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (6gg0c:000088c9) verified across all \
+active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008893"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:0004879c"
+value = "00008893"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (6wa0b:00008893) verified across all \
+active images of 6wa0b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "000088c4"
 level = "code"
@@ -15,3 +390,123 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:000c4420"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008874"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0004512c"
+value = "00008874"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (ey00e:00008874) verified across all \
+active images of ey00e."""
+
+[[symbol]]
+layout = "jk00c"
+address = "000088e2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:00043b34"
+value = "000088e2"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (jk00c:000088e2) verified across all \
+active images of jk00c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "000088e3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:00043b34"
+value = "000088e3"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (jk00d:000088e3) verified across all \
+active images of jk00d."""
+
+[[symbol]]
+layout = "jk71b"
+address = "00008778"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0005bec4"
+value = "00008778"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (jk71b:00008778) verified across all \
+active images of jk71b."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00008779"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0005c024"
+value = "00008779"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (jk75c:00008779) verified across all \
+active images of jk75c."""
+
+[[symbol]]
+layout = "jk78c"
+address = "0000877f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:0005c238"
+value = "0000877f"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (jk78c:0000877f) verified across all \
+active images of jk78c."""
+
+[[symbol]]
+layout = "jl20a"
+address = "000088c4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00042d28"
+value = "000088c4"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (jl20a:000088c4) verified across all \
+active images of jl20a."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008895"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00044e10"
+value = "00008895"
+note = """
+Executable code literal/instruction reference for \
+can_body_and_electrical_option_flags (jl26b:00008895) verified across all \
+active images of jl26b."""

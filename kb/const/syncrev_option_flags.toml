@@ -1,0 +1,248 @@
+summary = """
+SynchroRev Match (SyncRev) primary option flag present on all 17 SH7059 \
+layouts (0xC9 SyncRev ON vs 0xC0 OFF; multi-byte preset)."""
+home = "1ek7a"
+width = 1
+count = 1
+storage = "uint8"
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008a58"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:0002c3e8"
+value = "00008a58"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1bu4a:00008a58) verified across all active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008ae8"
+level = "code"
+note = """
+SynchroRev Match (SyncRev) primary option flag present on all 17 SH7059 \
+layouts (0xC9 SyncRev ON vs 0xC0 OFF; multi-byte preset)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0002cfac"
+value = "00008ae8"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1ek7a:00008ae8) verified across all active images of 1ek7a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008a70"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:0002c40c"
+value = "00008a70"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1me3b:00008a70) verified across all active images of 1me3b."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008a73"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:0002c654"
+value = "00008a73"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1mh2a:00008a73) verified across all active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "00008af2"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:0002ce0c"
+value = "00008af2"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1my2a:00008af2) verified across all active images of 1my2a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008a1f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:000296bc"
+value = "00008a1f"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1nd:00008a1f) verified across all active images of 1nd."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008a7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0002c728"
+value = "00008a7a"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1nk6a:00008a7a) verified across all active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008ae8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0002cfb0"
+value = "00008ae8"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1pn5a:00008ae8) verified across all active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008a7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:0002c728"
+value = "00008a7a"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(1ww3b:00008a7a) verified across all active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008b07"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000302ec"
+value = "00008b07"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(3wj0c:00008b07) verified across all active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008b01"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00030314"
+value = "00008b01"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(6ga0b:00008b01) verified across all active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008b23"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000303f4"
+value = "00008b23"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(6gc0b:00008b23) verified across all active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008b3f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:00032488"
+value = "00008b3f"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(6ge0c:00008b3f) verified across all active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008b52"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:00032660"
+value = "00008b52"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(6gg0c:00008b52) verified across all active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008b07"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00030314"
+value = "00008b07"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(6wa0b:00008b07) verified across all active images of 6wa0b."""
+
+[[symbol]]
+layout = "ey00e"
+address = "00008ad3"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0002cf98"
+value = "00008ad3"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(ey00e:00008ad3) verified across all active images of ey00e."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008b01"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:0002ce08"
+value = "00008b01"
+note = """
+Executable code literal/instruction reference for syncrev_option_flags \
+(jl26b:00008b01) verified across all active images of jl26b."""

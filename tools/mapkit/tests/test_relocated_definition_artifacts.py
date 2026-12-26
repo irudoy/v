@@ -179,10 +179,16 @@ def test_relocated_json_artifacts_keep_target_addresses_and_checksums():
             if t["type"] == "BitwiseSwitch" and t["category"] == "Diagnostics / DTC"
         )
         assert dtc_count > 50
-        assert not any(
-            t["type"] == "BitwiseSwitch" and t["category"] != "Diagnostics / DTC"
-            for t in jtables.values()
-        )
+        non_dtc_bitwise = {
+            name
+            for name, t in jtables.items()
+            if t["type"] == "BitwiseSwitch" and t["category"] != "Diagnostics / DTC"
+        }
+        assert non_dtc_bitwise == {
+            "OBD / Emissions Monitor Configuration",
+            "Closed-Loop Fueling - LTFT in Open Loop",
+            "Knock Sensor Bank Configuration",
+        }
 
         for name, address in expected["switches"].items():
             assert jtables[name]["address"] == address
@@ -307,11 +313,20 @@ def test_jk78c_artifacts_expose_reviewed_runtime_capabilities():
         for name, table in jtables.items()
         if table["type"] == "Switch" and not name.startswith("DTC ")
     }
-    assert non_dtc_switches == {"Developer Immobilizer"}
-    assert not any(
-        table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
-        for table in jtables.values()
-    )
+    assert non_dtc_switches == {
+        "Developer Immobilizer",
+        "Cruise Control Switch",
+    }
+    assert jtables["Cruise Control Switch"]["address"] == 0x894F
+    assert {
+        name
+        for name, table in jtables.items()
+        if table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
+    } == {
+        "OBD / Emissions Monitor Configuration",
+        "Closed-Loop Fueling - LTFT in Open Loop",
+        "Knock Sensor Bank Configuration",
+    }
     for name, address in JK78C_MAP_ADDRESSES.items():
         assert jtables[name]["address"] == address
 
@@ -400,10 +415,15 @@ def test_1nd_artifacts_use_shared_sh7059_definition_projection():
             "Developer Immobilizer",
             "Cruise Control Switch",
         }
-        assert not any(
-            table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
-            for table in jtables.values()
-        )
+        assert {
+            name
+            for name, table in jtables.items()
+            if table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
+        } == {
+            "OBD / Emissions Monitor Configuration",
+            "Closed-Loop Fueling - LTFT in Open Loop",
+            "Knock Sensor Bank Configuration",
+        }
         for name, address in ONE_ND_MAP_ADDRESSES.items():
             assert jtables[name]["address"] == address
 
@@ -492,8 +512,15 @@ def test_1me3b_artifacts_publish_the_correspondence_and_runtime_allocation():
         if table["type"] == "Switch" and not name.startswith("DTC ")
     } == {
         "Developer Immobilizer",
+        "Cruise Control Switch",
     }
-    assert not any(
-        table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
-        for table in jtables.values()
-    )
+    assert jtables["Cruise Control Switch"]["address"] == 0x8A62
+    assert {
+        name
+        for name, table in jtables.items()
+        if table["type"] == "BitwiseSwitch" and table["category"] != "Diagnostics / DTC"
+    } == {
+        "OBD / Emissions Monitor Configuration",
+        "Closed-Loop Fueling - LTFT in Open Loop",
+        "Knock Sensor Bank Configuration",
+    }

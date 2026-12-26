@@ -21,14 +21,27 @@ ranges.
 | State | Byte | Decoder |
 | --- | ---: | --- |
 | Not Installed | `0x00` | returns before the decode and stores no code |
-| ICC Switch (5 Buttons) | `0x2B` | decodes the ICC ladder into the JK08A button codes |
+| Standard ASCD (4 Buttons) | `0x49` | decodes the 4-button standard ASCD resistor ladder (127/187 active ROMs) |
+| ICC Early (5 Buttons) | `0x2B` | decodes the early 5-button ICC ladder with DISTANCE (JK08A, 1CA5A) |
+| ICC (5 Buttons) | `0x3B` | decodes the modern 5-button ICC ladder (49/187 active ROMs) |
 
-`0x2B` is the whole JK08A byte: bit 0 enables the decoder, bit 1 selects the
-ICC ladder, and the other bits carry their JK08A values.
+All 187 active stock ROMs across all 34 layouts hold strictly one of these four
+bytes (`0x00`: 9, `0x49`: 127, `0x2B`: 2, `0x3B`: 49). Every bit of this byte
+across SH7058 and SH7059 belongs exclusively to ASCD/ICC cruise and steering
+switch logic, and enabling steering-switch decoding on JDM `0x00` ROMs triggers
+zero new DTCs (`group_enable[0x28] == 0x00` and `group_enable[0x21].bit4 == 0`).
+Full live ASCD-to-ICC cruise conversion (beyond Map Switching / Launch Control
+button input) remains a multi-byte configuration preset (`prim`, `prim+1`,
+`icc_sub`, thresholds, CAN mailboxes `0x2B0`/`0x239`, and DTC group `0x28`).
 
-Each definition lists the stock state of its image first so the switch defaults
-to the stock byte as its base data: on JK08A the alternate state applies Not
-Installed, and on the other images it applies ICC Switch (5 Buttons).
+Definitions publish all four states in canonical order across all 34 layouts so
+exact-code siblings with different factory cruise trims share one deduplicated
+table base in `defs/rom-defs/`.
+
+Note on Adjustable Speed Limiter (ASL): 21 of the 34 layouts (all 17 SH7059 and
+4 facelift SH705828N layouts) carry a separate ASL option flag at `v-11`
+(`asl_option_flags/const`, coupled with companion byte `v-10`). ASL is distinct
+from `ascd_and_torque_control_option_flags` and requires a 2-byte preset.
 
 ## Sites
 

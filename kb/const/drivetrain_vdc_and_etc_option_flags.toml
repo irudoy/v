@@ -6,6 +6,381 @@ count = 1
 storage = "uint8"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00008b6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00039c24"
+value = "00008b6c"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1ba0a:00008b6c) verified across all \
+active images of 1ba0a."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008b77"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00039c44"
+value = "00008b77"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1bf0a:00008b77) verified across all \
+active images of 1bf0a."""
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008a5f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:000962f0"
+value = "00008a5f"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1bu4a:00008a5f) verified across all \
+active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008ba8"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:0003ab10"
+value = "00008ba8"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1ca4a:00008ba8) verified across all \
+active images of 1ca4a."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008ba9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:0003ab20"
+value = "00008ba9"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1cj0c:00008ba9) verified across all \
+active images of 1cj0c."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008ba9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:0003ab20"
+value = "00008ba9"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1cj1b:00008ba9) verified across all \
+active images of 1cj1b."""
+
+[[symbol]]
+layout = "1ek7a"
+address = "00008aef"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ek7a:0009a460"
+value = "00008aef"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1ek7a:00008aef) verified across all \
+active images of 1ek7a."""
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008a47"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:00065980"
+value = "00008a47"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1mb6a:00008a47) verified across all \
+active images of 1mb6a."""
+
+[[symbol]]
+layout = "1me3b"
+address = "00008a77"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1me3b:00096900"
+value = "00008a77"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1me3b:00008a77) verified across all \
+active images of 1me3b."""
+
+[[symbol]]
+layout = "1mh2a"
+address = "00008a7a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00096f38"
+value = "00008a7a"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1mh2a:00008a7a) verified across all \
+active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "00008af9"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:000994e4"
+value = "00008af9"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1my2a:00008af9) verified across all \
+active images of 1my2a."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008b56"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00039444"
+value = "00008b56"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1nb0a:00008b56) verified across all \
+active images of 1nb0a."""
+
+[[symbol]]
+layout = "1nd"
+address = "00008a26"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nd:00090e80"
+value = "00008a26"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1nd:00008a26) verified across all \
+active images of 1nd."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008a47"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00065f18"
+value = "00008a47"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1nf2d:00008a47) verified across all \
+active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008a47"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00065d20"
+value = "00008a47"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1nh0c:00008a47) verified across all \
+active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008a47"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00065fc4"
+value = "00008a47"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1nh0d:00008a47) verified across all \
+active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008a81"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:00096b9c"
+value = "00008a81"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1nk6a:00008a81) verified across all \
+active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008aef"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:0009a490"
+value = "00008aef"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1pn5a:00008aef) verified across all \
+active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008a81"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00096b6c"
+value = "00008a81"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (1ww3b:00008a81) verified across all \
+active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008b0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:000a0a1c"
+value = "00008b0e"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (3wj0c:00008b0e) verified across all \
+active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008b08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:000a076c"
+value = "00008b08"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (6ga0b:00008b08) verified across all \
+active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008b2a"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:000a2e90"
+value = "00008b2a"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (6gc0b:00008b2a) verified across all \
+active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008b46"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:000a2d0c"
+value = "00008b46"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (6ge0c:00008b46) verified across all \
+active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008b59"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:000a3618"
+value = "00008b59"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (6gg0c:00008b59) verified across all \
+active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008b0e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:000a0a68"
+value = "00008b0e"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (6wa0b:00008b0e) verified across all \
+active images of 6wa0b."""
+
+[[symbol]]
 layout = "7mfk"
 address = "00008b38"
 level = "code"
@@ -14,3 +389,123 @@ level = "code"
 kind = "l0"
 supports = "identity"
 at = "7mfk:00078d18"
+
+[[symbol]]
+layout = "ey00e"
+address = "00008ada"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:0009a5dc"
+value = "00008ada"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (ey00e:00008ada) verified across all \
+active images of ey00e."""
+
+[[symbol]]
+layout = "jk00c"
+address = "00008b6b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00c:000395b0"
+value = "00008b6b"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (jk00c:00008b6b) verified across all \
+active images of jk00c."""
+
+[[symbol]]
+layout = "jk00d"
+address = "00008b6c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk00d:000395b0"
+value = "00008b6c"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (jk00d:00008b6c) verified across all \
+active images of jk00d."""
+
+[[symbol]]
+layout = "jk71b"
+address = "00008957"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:00081994"
+value = "00008957"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (jk71b:00008957) verified across all \
+active images of jk71b."""
+
+[[symbol]]
+layout = "jk75c"
+address = "00008958"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:00081eb4"
+value = "00008958"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (jk75c:00008958) verified across all \
+active images of jk75c."""
+
+[[symbol]]
+layout = "jk78c"
+address = "00008960"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk78c:00083168"
+value = "00008960"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (jk78c:00008960) verified across all \
+active images of jk78c."""
+
+[[symbol]]
+layout = "jl20a"
+address = "00008b38"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00038a8c"
+value = "00008b38"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (jl20a:00008b38) verified across all \
+active images of jl20a."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008b08"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00099e14"
+value = "00008b08"
+note = """
+Executable code literal/instruction reference for \
+drivetrain_vdc_and_etc_option_flags (jl26b:00008b08) verified across all \
+active images of jl26b."""

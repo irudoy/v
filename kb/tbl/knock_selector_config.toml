@@ -4,6 +4,90 @@ scale = "x"
 to_raw = "x"
 
 [[symbol]]
+layout = "1ba0a"
+address = "00008b71"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ba0a:00042d3c"
+value = "00008b71"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1ba0a:00008b71) verified across all active images of 1ba0a."""
+
+[[symbol]]
+layout = "1bf0a"
+address = "00008b7c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bf0a:00042e14"
+value = "00008b7c"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1bf0a:00008b7c) verified across all active images of 1bf0a."""
+
+[[symbol]]
+layout = "1bu4a"
+address = "00008a64"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1bu4a:00034200"
+value = "00008a64"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1bu4a:00008a64) verified across all active images of 1bu4a."""
+
+[[symbol]]
+layout = "1ca4a"
+address = "00008bad"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ca4a:00044234"
+value = "00008bad"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1ca4a:00008bad) verified across all active images of 1ca4a."""
+
+[[symbol]]
+layout = "1cj0c"
+address = "00008bae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj0c:00044244"
+value = "00008bae"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1cj0c:00008bae) verified across all active images of 1cj0c."""
+
+[[symbol]]
+layout = "1cj1b"
+address = "00008bae"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1cj1b:00044244"
+value = "00008bae"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1cj1b:00008bae) verified across all active images of 1cj1b."""
+
+[[symbol]]
 layout = "1ek7a"
 address = "00008af4"
 
@@ -17,6 +101,20 @@ kind = "rom-bytes"
 at = "1ek7a:00008af4"
 value = "ba"
 note = "Stock 0xBA selects the alternate channel through bit 3, as in 1ME3B."
+
+[[symbol]]
+layout = "1mb6a"
+address = "00008a4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mb6a:000426b4"
+value = "00008a4c"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1mb6a:00008a4c) verified across all active images of 1mb6a."""
 
 [[symbol]]
 layout = "1me3b"
@@ -34,6 +132,48 @@ tests bit 3, as MOV.L 7mfk:0004a000 loads 00008b3d and 7mfk:0004a004 tests \
 bit 3. Stock value 0xBA sets bit 3 and selects the alternate channel byte."""
 
 [[symbol]]
+layout = "1mh2a"
+address = "00008a7f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1mh2a:00034468"
+value = "00008a7f"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1mh2a:00008a7f) verified across all active images of 1mh2a."""
+
+[[symbol]]
+layout = "1my2a"
+address = "00008afe"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1my2a:00034c60"
+value = "00008afe"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1my2a:00008afe) verified across all active images of 1my2a."""
+
+[[symbol]]
+layout = "1nb0a"
+address = "00008b5b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nb0a:00042608"
+value = "00008b5b"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1nb0a:00008b5b) verified across all active images of 1nb0a."""
+
+[[symbol]]
 layout = "1nd"
 address = "00008a2b"
 
@@ -47,6 +187,174 @@ Target function 0006e854 corresponds to JK08A 00049ffc \
 (knock_slice_threshold_lookup). MOV.L 0006e858 loads this byte and 0006e85c \
 tests bit 3, as MOV.L 7mfk:0004a000 loads 00008b3d and 7mfk:0004a004 tests \
 bit 3. Stock value 0xBA sets bit 3 and selects the alternate channel byte."""
+
+[[symbol]]
+layout = "1nf2d"
+address = "00008a4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nf2d:00042a5c"
+value = "00008a4c"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1nf2d:00008a4c) verified across all active images of 1nf2d."""
+
+[[symbol]]
+layout = "1nh0c"
+address = "00008a4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0c:00042a54"
+value = "00008a4c"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1nh0c:00008a4c) verified across all active images of 1nh0c."""
+
+[[symbol]]
+layout = "1nh0d"
+address = "00008a4c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nh0d:00042b08"
+value = "00008a4c"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1nh0d:00008a4c) verified across all active images of 1nh0d."""
+
+[[symbol]]
+layout = "1nk6a"
+address = "00008a86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1nk6a:0003453c"
+value = "00008a86"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1nk6a:00008a86) verified across all active images of 1nk6a."""
+
+[[symbol]]
+layout = "1pn5a"
+address = "00008af4"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1pn5a:00034f70"
+value = "00008af4"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1pn5a:00008af4) verified across all active images of 1pn5a."""
+
+[[symbol]]
+layout = "1ww3b"
+address = "00008a86"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "1ww3b:00034544"
+value = "00008a86"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(1ww3b:00008a86) verified across all active images of 1ww3b."""
+
+[[symbol]]
+layout = "3wj0c"
+address = "00008b13"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "3wj0c:00038308"
+value = "00008b13"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(3wj0c:00008b13) verified across all active images of 3wj0c."""
+
+[[symbol]]
+layout = "6ga0b"
+address = "00008b0d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ga0b:00038338"
+value = "00008b0d"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(6ga0b:00008b0d) verified across all active images of 6ga0b."""
+
+[[symbol]]
+layout = "6gc0b"
+address = "00008b2f"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gc0b:00038420"
+value = "00008b2f"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(6gc0b:00008b2f) verified across all active images of 6gc0b."""
+
+[[symbol]]
+layout = "6ge0c"
+address = "00008b4b"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6ge0c:0003a048"
+value = "00008b4b"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(6ge0c:00008b4b) verified across all active images of 6ge0c."""
+
+[[symbol]]
+layout = "6gg0c"
+address = "00008b5e"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6gg0c:0003a218"
+value = "00008b5e"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(6gg0c:00008b5e) verified across all active images of 6gg0c."""
+
+[[symbol]]
+layout = "6wa0b"
+address = "00008b13"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "6wa0b:00038338"
+value = "00008b13"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(6wa0b:00008b13) verified across all active images of 6wa0b."""
 
 [[symbol]]
 layout = "7mfk"
@@ -88,6 +396,20 @@ path = "defs/analysis/ignition/JK08A.knock-detection.md"
 key = "Executable lookup contract"
 
 [[symbol]]
+layout = "ey00e"
+address = "00008adf"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "ey00e:00034f44"
+value = "00008adf"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(ey00e:00008adf) verified across all active images of ey00e."""
+
+[[symbol]]
 layout = "jk00c"
 address = "00008b70"
 
@@ -110,6 +432,34 @@ to = "7mfk:00041af0"
 value = "00008b71"
 
 [[symbol]]
+layout = "jk71b"
+address = "0000895c"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk71b:0002f85c"
+value = "0000895c"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(jk71b:0000895c) verified across all active images of jk71b."""
+
+[[symbol]]
+layout = "jk75c"
+address = "0000895d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jk75c:0002f85c"
+value = "0000895d"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(jk75c:0000895d) verified across all active images of jk75c."""
+
+[[symbol]]
 layout = "jk78c"
 address = "00008965"
 
@@ -122,6 +472,34 @@ value = "00008965"
 note = """
 Target evaluator tests bit 3 of this byte and stock value 0xBA selects the \
 alternate channel byte"""
+
+[[symbol]]
+layout = "jl20a"
+address = "00008b3d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl20a:00041ae0"
+value = "00008b3d"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(jl20a:00008b3d) verified across all active images of jl20a."""
+
+[[symbol]]
+layout = "jl26b"
+address = "00008b0d"
+level = "code"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "identity"
+at = "jl26b:00034c6c"
+value = "00008b0d"
+note = """
+Executable code literal/instruction reference for knock_selector_config \
+(jl26b:00008b0d) verified across all active images of jl26b."""
 
 [[link]]
 type = "reader"

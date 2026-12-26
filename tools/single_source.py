@@ -32,6 +32,7 @@ CHECKSUM_REGISTRY = "patches/checksum-layouts.toml"
 SUPERSESSION_REGISTRY = "defs/rom-supersessions.toml"
 DTC_POLICY_REGISTRY = "defs/diagnostics/dtc-group-enable-policy.toml"
 DTC_CATALOG_REGISTRY = "defs/diagnostics/vq-dtc-catalog.json"
+FACTORY_SWITCHES_REGISTRY = "defs/registries/factory-config-switches.toml"
 ATLAS_MANIFESTS = "tools/romviz/roms/"
 KB_BENCH = "tools/kb/bench.toml"
 EXPORT_OWNER = "tools/rom_sources.py"
@@ -330,6 +331,12 @@ def _check_dtc_projections(
         )
     if not (ROOT / DTC_CATALOG_REGISTRY).is_file():
         raise SourceError(f"missing {DTC_CATALOG_REGISTRY}")
+    factory_layouts = frozenset(_toml(FACTORY_SWITCHES_REGISTRY).get("layout") or ())
+    if factory_layouts != homology_layouts:
+        raise SourceError(
+            f"{FACTORY_SWITCHES_REGISTRY} declares layouts {sorted(factory_layouts)}, "
+            f"{HOMOLOGY_REGISTRY} requires {sorted(homology_layouts)}"
+        )
 
 
 def check_rom_registries() -> int:

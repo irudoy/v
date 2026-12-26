@@ -122,8 +122,10 @@ displacements: a byte read and a bit-0 test.
 | `0x11DEA6` | `0x12A8D6` | `mov #1,r4; mov.b @r1,r0; and #1,r0` |
 | `0x11E1F4` | `0x12AC2C` | `mov #1,r5; mov.b @r1,r0; and #1,r0` |
 
-Two further consumers reach the byte through `tst.b #1,@(r0,gbr)` with a
-GBR-relative literal, which a search for the absolute address does not see:
+Four further consumers on SH7059 (two on facelift SH705828N) reach the byte
+through `tst.b #1,@(r0,gbr)` with a GBR-relative literal, which a search for the
+absolute address does not see. On `1ND0A` and `1ME3B`, representative
+GBR-wraparound sites include:
 
 | Image | Function | GBR | Literal | Effective address |
 |-------|----------|----:|--------:|------------------:|
@@ -133,10 +135,12 @@ GBR-relative literal, which a search for the absolute address does not see:
 | `1ME3B` | `FUN_001184C8`, load `0x1186F6` | `0xFFFEB954` | `0x0001CD1D` | `0x8671` |
 
 `FUN_000EA0A0` and `FUN_000F68B8` have equal instruction-shape hashes and read
-the flag at instruction ordinal 31 of 130 bytes. Each image therefore carries
-eleven bit-0 read sites of the flag, nine through literal-pool words and two
-GBR-relative, against the eleven literal-pool loaders of JK03A / JK08A, and no
-`1ME3B` literal pool holds `0x8668`. The site is a code fact of the target image; the
+the flag at instruction ordinal 31 of 130 bytes. Accounting for all 8
+`lit_movb`, 1 `lit_tstb_gbr0`, and 4 `gbr_wrap_tstb` sites, every SH7059 layout
+carries exactly 13 bit-0 read sites and zero non-bit-0 reads (on 7 SH7059
+layouts, 3 additional literal-pool loads of `immo_addr` serve only as base
+pointers for `immo+1` and `immo+5` via `mov.b @(disp,Rn),r0`). No `1ME3B`
+literal pool holds `0x8668`. The site is a code fact of the target image; the
 engine-inhibit path behind it is inherited from the `1ND` state machine by
 pairing and carries no hardware result.
 
