@@ -662,8 +662,8 @@ name = "Knock-State Path Enable - Cold State"
 category = "Ignition Timing / State Control"
 mask = "80"
 units = "Enable flag (0: Off | 1: On)"
-expression = "x"
-to_byte = "x"
+expression = "x/128"
+to_byte = "(x != 0) * 128"
 format = "0"
 fine = 1
 coarse = 1
@@ -693,8 +693,8 @@ name = "Knock-State Path Enable - High-Octane State"
 category = "Ignition Timing / State Control"
 mask = "80"
 units = "Enable flag (0: Off | 1: On)"
-expression = "x"
-to_byte = "x"
+expression = "x/128"
+to_byte = "(x != 0) * 128"
 format = "0"
 fine = 1
 coarse = 1
@@ -724,8 +724,8 @@ name = "Knock-State Path Enable - High-Detonation State"
 category = "Ignition Timing / State Control"
 mask = "80"
 units = "Enable flag (0: Off | 1: On)"
-expression = "x"
-to_byte = "x"
+expression = "x/128"
+to_byte = "(x != 0) * 128"
 format = "0"
 fine = 1
 coarse = 1
