@@ -251,8 +251,8 @@ stock image with the settings of its own configuration records reproduces byte
 for byte. Each configuration record that the calibration file binds must hold
 the extracted settings, so a transfer cannot fall back to the built-in profile
 unnoticed; `REPLACE_SETTINGS=1` (`--replace-settings`) replaces them
-explicitly. The command writes the calibration elements, derives the Rolling
-Launch efficiency table again from F of the result, recalculates every
+explicitly. The command writes the calibration elements, derives the Launch
+Control efficiency table again from F of the result, recalculates every
 checksum, requires every difference from the build to lie inside the
 calibration ranges, the efficiency table or checksum fields, and requires
 the output to remain an extraction input. It creates the ROM with SHA-256,
@@ -288,7 +288,7 @@ Map Switching runtime, a source map among the targets, and an output path
 equal to the input. It writes the ROM with SHA-256, MD5, and JSON manifest
 sidecars under the publication rules of the builder; the manifest names the
 families whose target slots changed and the changed byte count, and marks the
-output `hardware_status=UNTESTED`. The Rolling Launch flash gates and the
+output `hardware_status=UNTESTED`. The Launch Control flash gates and the
 commit and CI qualification remain those of `make preflash`.
 
 ## Pre-flash qualification and flash-kit assembly
@@ -399,16 +399,9 @@ evaluator through hook `knock_margin_latch`, the only literal of that
 evaluator, and reads the target selector byte, both channel bytes, the metric
 array, and the threshold array through profile symbols. The wrapper tests
 selector bit 3 at run time, so one source serves the stock primary selection
-of JK08A and the stock alternate selection of the other targets:
-
-| Target | Evaluator | Literal | Selector byte and stock value | Channel primary, alternate | Metric base | Threshold base |
-| --- | ---: | ---: | --- | --- | ---: | ---: |
-| JK08A | `0x04A238` | `0x04A9C0` | `0x8B3D` = `0x82` | `FFFF11DE`, `FFFF2143` | `FFFF21D8` | `FFFF2144` |
-| JK00C | `0x04B27C` | `0x04BA04` | `0x8B70` = `0x8A` | `FFFF11EE`, `FFFF21B3` | `FFFF2248` | `FFFF21B4` |
-| JK00D | `0x04B280` | `0x04BA08` | `0x8B71` = `0x8A` | `FFFF11EE`, `FFFF21BB` | `FFFF2250` | `FFFF21BC` |
-| JK78C | `0x063AC8` | `0x06429C` | `0x8965` = `0xBA` | `FFFF11C8`, `FFFF2097` | `FFFF212C` | `FFFF2098` |
-| 1ND0A, 1ND3B, JU66B | `0x06EA18` | `0x06F17C` | `0x8A2B` = `0xBA` | `FFFE81D6`, `FFFE9137` | `FFFE91CC` | `FFFE9138` |
-| 1ME3B | `0x072920` | `0x07308C` | `0x8A7C` = `0xBA` | `FFFE81BC`, `FFFE90FF` | `FFFE9194` | `FFFE9100` |
+of JK08A and the stock alternate selection of the other targets. Query the
+authoritative per-layout addresses directly from `kb` (`uv run kb where
+knock_margin_latch/hook` and `patches/rom-address-profiles.toml`).
 
 `runtime_targets.py` renders every target source through explicit stock and RAM
 bindings. The JK08A values of the key tables of the feature targets and the
@@ -431,8 +424,9 @@ and locked payloads for every relocated target.
 ## SH7059 1ND correspondence
 
 `1nd-runtime-correspondence.csv` records the reviewed 1ND0A runtime allocation,
-stock hooks, target-specific map topology, CAN bindings, and all 60 ECU-RAM
-telemetry fields (planned for CAN Telemetry v3). 1ND3B and JU66B share the
+stock hooks, target-specific map topology, CAN bindings, and the 34 ECU-RAM
+telemetry fields (51 total wire fields in CAN Telemetry v3; see
+`can_telemetry/can-telemetry.md#telemetry-slots`). 1ND3B and JU66B share the
 exact executable image and therefore the same addresses. The file distinguishes
 direct mappings from target-specific adapters and unsupported source semantics.
 
@@ -607,9 +601,9 @@ diagnostic remain hardware validation items.
 ## SH7058 JK78C correspondence
 
 `jk78c-runtime-correspondence.csv` records the reviewed JK78C runtime
-allocation, stock hooks, VQ37 map topology, CAN bindings, and all 60 ECU-RAM
-telemetry fields. It distinguishes direct mappings from target-specific
-adapters and unsupported source semantics.
+allocation, stock hooks, VQ37 map topology, CAN bindings, and the 34 ECU-RAM
+telemetry fields (51 total wire fields in CAN Telemetry v3). It distinguishes
+direct mappings from target-specific adapters and unsupported source semantics.
 
 The JK78C address profile binds fourteen families, the 1ND set without the
 four state-code ignition surfaces that the JK78C coordinator does not carry,
@@ -727,7 +721,7 @@ sets all five maps, and a list of five values sets Maps 1 through 5 in order.
 Omitted fields in `[launch_control]` fall back to `launch_control.Calibration()`
 defaults; unknown fields and legacy `[rolling_launch]` profiles (schemas 1
 through 4) are rejected. Every slot must satisfy its field
-contract whether or not its map is enabled, and the resulting 108-byte `LCCF`
+contract whether or not its map is enabled, and the resulting 110-byte `LCCF`
 v1 configuration must pass the independent fail-closed model.
 The builder writes the efficiency table from F of the image it builds; the
 table is not a profile field.
@@ -789,13 +783,13 @@ slot field depends on it, and an editor never computes it. Calibration
 extraction and `rom-calibrate` preserve all logical map-slot settings and
 derive the table again after F-table calibration bytes are applied.
 
-Rolling Launch and CAN telemetry settings edited in a built image through an
+Launch Control and CAN telemetry settings edited in a built image through an
 editor travel in the extracted profile of the calibration transfer. Application
 of a calibration file refuses a build whose configuration records differ from
 the extracted settings and names the differing components, such as
-`rolling_launch` or `can_telemetry`. Disabling Map 1 Rolling Launch through an
+`rolling_launch` or `can_telemetry`. Disabling Map 1 Launch Control through an
 editor therefore carries over only through the extracted profile or an explicit
-replacement. On a Rolling Launch layout with the spark-cut hold actuator, the
+replacement. On a Launch Control layout with the spark-cut hold actuator, the
 application also refuses a calibration that sets the misfire-latch byte
 `ROM8[0x00008C2E]` to the actuator marker `0x01`, and `make preflash` refuses
 such an image through its rebuild.

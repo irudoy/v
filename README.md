@@ -58,10 +58,10 @@ for the evidence behind each application.
 
 | Engine family | MCU & flash | Vehicles covered | Software support |
 | --- | --- | --- | --- |
-| **VQ25HR** | SH7058 (1 MiB) | Nissan Skyline V36 250GT; Infiniti G25 (V36), EX25 (J50), M25 (Y51) | ✅ |
-| **VQ35HR** | SH7058 (1 MiB) | Nissan Skyline V36 / PV36 350GT; Infiniti G35 / G35x (V36), EX35 (J50), FX35 (S51) | ✅ (`8mfk`: no Launch Control, Telemetry, Rotational Idle, Live Tuning) |
-| **VQ37VHR** (early) | SH7058 (1 MiB) | Infiniti G37 Coupe (CV36, 2008-2009) | ✅ (no Launch Control, Telemetry, Rotational Idle, Live Tuning) |
-| **VQ37VHR** (late) | SH7059 (1.5 MiB) | Nissan 370Z (Z34 / NISMO), Skyline Coupe CKV36, Fuga KY51; Infiniti G37 / Q40 / Q60 (V36 / CV36 / HV36 / IPL), EX37 (J50), FX37 / QX70 (S51), M37 / M37x (Y51) | ✅ (no Launch Control, Telemetry, Rotational Idle) |
+| **VQ25HR** | SH7058 (1 MiB) | Nissan Skyline V36 250GT; Infiniti G25 (V36), EX25 (J50), M25 (Y51) | ✅ (`7mfk`: full 5-layer runtime; facelift `1nh0c`/`1nh0d`/`1nf2d`/`1mb6a`/`jl20a`: editor definitions only) |
+| **VQ35HR** | SH7058 (1 MiB) | Nissan Skyline V36 / PV36 350GT; Infiniti G35 / G35x (V36), EX35 (J50), FX35 (S51) | ✅ (`8mfk`: Map Switching + editor defs; other SH7058 HR layouts: editor definitions only) |
+| **VQ37VHR** (early) | SH7058 (1 MiB) | Infiniti G37 Coupe (CV36, 2008-2009) | ✅ (`jk78c`: Map Switching + editor defs; `jk71b`/`jk75c`: editor definitions only) |
+| **VQ37VHR** (late) | SH7059 (1.5 MiB) | Nissan 370Z (Z34 / NISMO), Skyline Coupe CKV36, Fuga KY51; Infiniti G37 / Q40 / Q60 (V36 / CV36 / HV36 / IPL), EX37 (J50), FX37 / QX70 (S51), M37 / M37x (Y51) | ✅ (`1me3b`: Map Switching + Live Tuning; `1nd`/`1ek7a`: Map Switching; other 14 SH7059 layouts: editor definitions only) |
 
 The full list of registered layouts, ROM IDs, and per-feature target statuses is
 generated from `kb/` in the [full support matrix](rom-images/support-matrix.md#feature-targets).

@@ -41,8 +41,12 @@ Protocol specification: `defs/analysis/runtime/JK08A.bootloader.md`.
   (logging an advisory warning when the target image carries a different
   low-ROM key), CRC-16-CCITT (`0xF0B8`), idempotent same-address block retry
   (`addr == prev_addr`), immutable low-ROM `[0x0000..0x81FF]` preservation,
-  dual-`SUM16` verification, and fast calibrations-only mode (`34 81`,
-  `[0x8200..0x1FFFF]`).
+  dual-`SUM16` verification, synthetic `.dat` donor-prefix and blank
+  `23710-1UX0E` (`6GG*`) fail-closed safety guards, and fast calibrations-only
+  mode (`34 81`, `[0x8200..0x1FFFF]`) gated by live `10 FB -> 0x23` preflight
+  verification across the full calibration header `[0x008202..0x008219]` and
+  code-region probes (`SUM16_B`/code head, dynamic patch magics, MSCF addresses,
+  and optional `runtime32` layout fields).
 - **Recovery (`recover_ecu`):** recovers an ECU stuck in low-ROM bootloader
   after an interrupted erase/write using `key32@0x5FE0` extracted from a local
   known-good backup image.
