@@ -1,9 +1,9 @@
 # `nulz.vq` - Nissan VQ HR / Hitachi Platform Plugin
 
 Self-contained external platform plugin (`id = "nulz.vq"`) implementing the
-`nulz` Plugin API v1.0 contract for Nissan/Infiniti VQ25HR, VQ35HR, and
-VQ37VHR vehicles (Hitachi SH7058/SH7059 ECUs and RE5R05A Bosch MPC555 5AT
-TCMs).
+`nulz` Plugin API v1.0 contract (`nulz-studio-sdk` + `nulz-telemetry`) for
+Nissan/Infiniti VQ25HR, VQ35HR, and VQ37VHR vehicles (Hitachi SH7058/SH7059
+ECUs and RE5R05A Bosch MPC555 5AT TCMs).
 
 ## Capabilities
 
@@ -34,8 +34,10 @@ TCMs).
     and SH705x dual `sum16` checksums.
 - **ECU & TCM Flashers (`flash`)**:
   - `hitachi.can_native` - Bundled `hitachi_flasher` backend (`10 FB`/`0x23`
-    ROM read, `10 85`/`34 81`/`34 82` write & low-ROM recovery, `10 FA` 4 KB
-    ST M95320 EEPROM RAM-kernel, WDT reboot).
+    ROM read, `10 85`/`34 81`/`34 82` write & low-ROM recovery with live ECU
+    `key32@0x5FE0` cross-flash encryption, `_primed_baseline` precedence with
+    live `probe_cal_only_eligible()` verification, synthetic `.dat` donor-prefix
+    safety guards, `10 FA` 4 KB ST M95320 EEPROM RAM-kernel, WDT reboot).
   - `nissan.tcm.re5r05a_mpc555` - Read-only RE5R05A Bosch MPC555 5AT TCM
     K-Line KWP2000 dumper (`448 KiB` flash).
 - **Live Tuning (`live_tuning`)**:
