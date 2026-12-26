@@ -284,18 +284,152 @@ def _collect_section_operations(
     return found
 
 
+_DTC_WS_HEADING_RE = re.compile(r"(?i)^\s*DTC WORK SUPPORT\s+Mode\b")
+_DTC_WS_STOP_RE = re.compile(r"(?i)^\s*(?:\*\d*:|Revision:|Diagnosis Tool Function\b|NOTE:)")
+
+
+def _dtc_ws_table_slice(lines: list[str]) -> tuple[str, list[str]] | None:
+    heading_idx = next(
+        (idx for idx, line in enumerate(lines) if _DTC_WS_HEADING_RE.match(line)),
+        -1,
+    )
+    if heading_idx < 0:
+        return None
+    header_idx = next(
+        (
+            idx
+            for idx in range(heading_idx + 1, min(len(lines), heading_idx + 8))
+            if "test mode" in lines[idx].lower()
+            and "test item" in lines[idx].lower()
+            and "corresponding dtc" in lines[idx].lower()
+        ),
+        -1,
+    )
+    if header_idx < 0:
+        return None
+    body: list[str] = []
+    for line in lines[header_idx + 1 :]:
+        if not line.strip():
+            continue
+        if _DTC_WS_STOP_RE.match(line):
+            break
+        m_head = MODE_HEADING_RE.match(line)
+        if m_head and m_head.group(1).strip().isupper():
+            break
+        body.append(line)
+    return lines[header_idx], body
+
+
+def _parse_dtc_ws_row(
+    line: str,
+    cols: tuple[int, int, int],
+    current_mode: str,
+    rows: list[dict[str, str]],
+) -> str:
+    item_col, dtc_col, ref_col = cols
+    left = re.sub(r"\s+", " ", line[:item_col].strip())
+    if left and re.search(r"[A-Za-z]", left):
+        current_mode = re.sub(r"\*\d*$", "", left).strip()
+    item_raw = re.sub(r"\s+", " ", line[item_col:dtc_col].strip())
+    if item_raw and not re.search(r"[A-Za-z]", item_raw):
+        item_raw = ""
+    dtc_raw = re.sub(r"\s+", " ", line[dtc_col:ref_col].strip())
+    ref_raw = re.sub(r"\s+", " ", line[ref_col:].strip())
+    has_dtc = bool(dtc_raw and dtc_raw != "\u2014")
+    has_ref = bool(ref_raw and ref_raw != "\u2014")
+    if item_raw:
+        desc = (
+            f"Corresponding DTC: {dtc_raw}" + (f" ({ref_raw})" if has_ref else "")
+            if has_dtc
+            else current_mode
+        )
+        rows.append(
+            {
+                "name": re.sub(r"\*\s+/", "*/", item_raw),
+                "conditions": current_mode,
+                "description": desc,
+                "usage": dtc_raw if has_dtc else "",
+            }
+        )
+    elif rows and has_dtc:
+        prev = rows[-1]
+        prev["usage"] = f"{prev['usage']}, {dtc_raw}".strip(", ")
+        extra = f"{dtc_raw} ({ref_raw})" if has_ref else dtc_raw
+        prev["description"] = f"{prev['description']}; {extra}" if prev["description"] else extra
+    return current_mode
+
+
+def dtc_work_support_rows(text: str) -> list[dict[str, str]]:
+    """Parse 4-column ``DTC WORK SUPPORT Mode`` tables (``Test mode | Test item | DTC | Ref``)."""
+    lines = text.splitlines()
+    sidebar_start = page_sidebar_start(lines)
+    lines = [strip_page_sidebar(line, sidebar_start) for line in lines]
+    sliced = _dtc_ws_table_slice(lines)
+    if sliced is None:
+        return []
+    header_line, body_lines = sliced
+    hdr = header_line.lower()
+    dtc_col = hdr.find("corresponding dtc")
+    ref_col = hdr.find("reference page")
+    if ref_col < 0:
+        ref_col = len(header_line)
+    indents = [
+        len(line) - len(line.lstrip())
+        for line in body_lines
+        if 10 <= (len(line) - len(line.lstrip())) < dtc_col
+        and re.search(r"[A-Za-z]", line[:dtc_col])
+    ]
+    item_col = min(indents) if indents else max(0, hdr.find("test item") - 4)
+    cols = (item_col, dtc_col, ref_col)
+
+    current_mode = ""
+    rows: list[dict[str, str]] = []
+    for line in body_lines:
+        current_mode = _parse_dtc_ws_row(line, cols, current_mode, rows)
+    last_mode = ""
+    for row in reversed(rows):
+        if row["conditions"]:
+            last_mode = row["conditions"]
+        elif last_mode:
+            row["conditions"] = last_mode
+    return rows
+
+
 def diagnostic_operations(fragment: Mapping[str, object]) -> list[dict[str, object]]:
     kind = str(fragment["kind"])
     if kind not in {"active_test", "work_support"}:
         return []
+    out: list[dict[str, object]] = []
+    if kind == "work_support":
+        dtc_ws = dtc_work_support_rows(str(fragment["text"]))
+        out.extend(
+            {
+                "id": f"{fragment['id']}:dtc_ws:{keyed_slug(parsed['name'])}",
+                "dataset_id": fragment["dataset_id"],
+                "kind": "dtc_work_support",
+                "name": parsed["name"],
+                "ecu_id": fragment["ecu_id"],
+                "description": parsed["description"],
+                "conditions": parsed["conditions"],
+                "usage": parsed["usage"],
+                "protocol": "consult-iii",
+                "request_hex": "",
+                "read_only": False,
+                "executable": False,
+                "applicability_status": "exact_manual",
+                "verification_status": "factory_defined",
+                "source_fragment_id": fragment["id"],
+            }
+            for parsed in sorted(dtc_ws, key=lambda item: item["name"])
+        )
     sections = structured_sections(fragment, kind)
     if not sections:
-        return []
+        return out
     parsed_by_name: dict[str, dict[str, str]] = {}
     names: list[str] = []
     for section in sections:
         names.extend(_collect_section_operations(section, kind, parsed_by_name))
-    return [
+    out.extend(
         {
             "id": f"{fragment['id']}:{keyed_slug(name)}",
             "dataset_id": fragment["dataset_id"],
@@ -314,4 +448,5 @@ def diagnostic_operations(fragment: Mapping[str, object]) -> list[dict[str, obje
             "source_fragment_id": fragment["id"],
         }
         for name in sorted(set(names))
-    ]
+    )
+    return out
