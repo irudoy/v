@@ -298,7 +298,6 @@ class TargetDefinitionModel:
     rom: str
     target: definition_targets.DefinitionTarget
     source_rom: str
-    dtc_rom: str
     ovr_path: str
     ovr: dict[str, Any]
     maps: dict[str, Any]
@@ -311,7 +310,6 @@ class TargetDefinitionModel:
     native_switches: list[dict[str, Any]]
     native_bitwise_switches: list[dict[str, Any]]
     dtc_bitwise_switches: list[dict[str, Any]]
-    records: list[dict[str, Any]]
     switches: list[dict[str, Any]]
     address_projection: definition_projections.AppliedAddressProjection | None
     definition_projection: AppliedDefinitionProjections | None
@@ -467,7 +465,6 @@ def _load_switches_and_dtcs(
     ovr: Mapping[str, Any],
     ovr_name: str,
 ) -> tuple[
-    str,
     list[dict[str, Any]],
     list[dict[str, Any]],
     list[dict[str, Any]],
@@ -480,7 +477,6 @@ def _load_switches_and_dtcs(
         sys.exit(f"{ovr_name}: switch must be a table or an array of tables")
     native_switches = stock_state_first(raw_switches, target.image)
     native_bitwise_switches = bitwise_switches(ovr)
-    dtc_rom = target.rom if target.definition_projection is not None else target.source
     try:
         dtc_bw = dtc_group_enable.build_dtc_bitwise_switches(target.rom, target.image)
     except dtc_group_enable.DtcGroupEnableError as error:
@@ -488,7 +484,7 @@ def _load_switches_and_dtcs(
     switches = list(native_switches)
     for index, entry in enumerate(switches, 1):
         validate_switch(entry, index)
-    return dtc_rom, native_switches, native_bitwise_switches, dtc_bw, switches
+    return native_switches, native_bitwise_switches, dtc_bw, switches
 
 
 def build_target_model(
@@ -548,7 +544,7 @@ def build_target_model(
     axes = editor_axes(rom, target.image, emit, axes, ovr)
 
     view_entries, views_by_source = masked_views(ovr, {m["addr"]: m for m in emit})
-    dtc_rom, native_switches, native_bitwise_switches, dtc_bw, switches = _load_switches_and_dtcs(
+    native_switches, native_bitwise_switches, dtc_bw, switches = _load_switches_and_dtcs(
         target, ovr, ovr_path.name
     )
 
@@ -561,7 +557,6 @@ def build_target_model(
         rom=rom,
         target=target,
         source_rom=source_rom,
-        dtc_rom=dtc_rom,
         ovr_path=str(ovr_path),
         ovr=ovr,
         maps=maps,
@@ -574,7 +569,6 @@ def build_target_model(
         native_switches=native_switches,
         native_bitwise_switches=native_bitwise_switches,
         dtc_bitwise_switches=dtc_bw,
-        records=[],
         switches=switches,
         address_projection=address_projection,
         definition_projection=definition_projection,

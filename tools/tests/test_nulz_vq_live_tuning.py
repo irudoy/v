@@ -416,41 +416,39 @@ def test_build_rom_defs_emits_1me3b_and_jk08a_live_tuning_metadata():
 def test_vq_rom_defs_unifies_paired_dtc_switches_with_short_descriptions():
     by_rom = rom_defs_pack.load_resolved_pack(ROM_DEFS_PATH)
 
+    legacy_dtc_switches = [
+        tbl
+        for tbl in by_rom["JK08A"]["tables"]
+        if tbl["type"] == "Switch" and tbl["category"] == "Diagnostics / DTC"
+    ]
+    assert legacy_dtc_switches == []
+
     jk_dtcs = {
         tbl["name"]: tbl
         for tbl in by_rom["JK08A"]["tables"]
-        if tbl["type"] == "Switch" and tbl["category"] == "Diagnostics / DTC"
+        if tbl["type"] == "BitwiseSwitch" and tbl["category"] == "Diagnostics / DTC"
     }
-    assert len(jk_dtcs) >= 1
-    assert not any(
-        token in name
-        for name in jk_dtcs
-        for token in ("1/2 Descriptor", "2/2 Attribute", "1/2", "2/2")
-    )
+    assert len(jk_dtcs) >= 50
+    all_bit_names = [bit["name"] for tbl in jk_dtcs.values() for bit in tbl["bits"]]
+    assert not any("P1217" in name for name in all_bit_names)
     for tbl in jk_dtcs.values():
-        assert len(tbl["states"]) == 2
-        seg_lists = [state.get("segments") for state in tbl["states"]]
-        if any(seg_lists):
-            assert all(isinstance(segs, (list, tuple)) and len(segs) >= 2 for segs in seg_lists)
-            assert [s["address"] for s in seg_lists[0]] == [s["address"] for s in seg_lists[1]]
-            for segs in seg_lists:
-                assert all(seg["data_hex"].strip() for seg in segs)
+        assert tbl["storage_type"] == "uint8"
+        assert tbl["size_x"] == 1 and tbl["size_y"] == 1
+        assert tbl["live_tuning"]["mode"] == "flash_only"
+        assert len(tbl["bits"]) >= 1
 
-    p0306 = jk_dtcs["DTC P0306 - Cylinder 6 Misfire Detected"]
-    assert len(p0306["states"]) == 2
-    assert len(p0306["states"][0]["segments"]) == 2
-    assert len(p0306["states"][1]["segments"]) == 2
+    by_addr = {tbl["address"]: tbl for tbl in jk_dtcs.values()}
+    # Byte +0x05 (P0301..P0306) is excluded as untested; P0300 (+0x06 bit 7) is master.
+    assert 0x186C8 + 0x05 not in by_addr
+    byte_06 = by_addr[0x186C8 + 0x06]
+    assert "P0301" in byte_06["description"] and "P0306" in byte_06["description"]
+    bits_06 = {bit["position"]: bit["name"] for bit in byte_06["bits"]}
+    assert "P0420" in bits_06[6] and "CAUTION: rear-O2 A/F trim" in bits_06[6]
+    assert "P0430" in bits_06[5] and "CAUTION: rear-O2 A/F trim" in bits_06[5]
 
-    p0420 = jk_dtcs["DTC P0420 - Catalyst System Efficiency Below Threshold Bank 1"]
-    assert [seg["address"] for seg in p0420["states"][0]["segments"]] == [0x1942C, 0x1603A]
-    assert p0420["states"][0]["segments"][1]["data_hex"] == "00 A0"
-    assert p0420["states"][1]["segments"][1]["data_hex"] == "00 00"
-    assert "Atomically toggles both" in p0420["description"]
-
-    p1610 = jk_dtcs["DTC P1610 - NATS Lock Mode Immobilizer Fault"]
-    assert p1610["address"] == 0x19540
-    assert "segments" not in p1610["states"][0]
-    assert p1610["states"][0]["data_hex"].startswith("0D 05")
+    # NATS P1610 lives in group_enable +0x0D.
+    byte_0d = by_addr[0x186C8 + 0x0D]
+    assert any(bit["name"].startswith("P1610 - ") for bit in byte_0d["bits"])
 
 
 # ---------------------------------------------------------------------------

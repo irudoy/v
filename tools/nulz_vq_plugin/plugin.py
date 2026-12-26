@@ -119,6 +119,7 @@ class VqPlatformPlugin:
             default_base_can_id_getter=lambda: VQ_DEFAULT_CAN_ID,
         )
         self.preset_provider = VqPresetProvider(data_pack=self.data_pack)
+        self.diagnostics_provider = VqDiagnosticsProvider(data_pack=self.data_pack)
         self.mcp_extension = VqMcpExtensionProvider()
 
     def _refresh_data_pack(self) -> None:
@@ -134,6 +135,7 @@ class VqPlatformPlugin:
         self.demo_source.set_data_pack(resolved)
         self.telemetry_protocol.set_data_pack(resolved)
         self.preset_provider.set_data_pack(resolved)
+        self.diagnostics_provider.set_data_pack(resolved)
 
     def register_core(self, ctx: PluginContext) -> None:
         """Register all toolkit-free VQ / Nissan capabilities on ``PluginContext``."""
@@ -168,7 +170,7 @@ class VqPlatformPlugin:
         for rule in VQ_QH0_AXIS_RULES:
             ctx.register_axis_binding(rule)
 
-        ctx.register_diagnostics(VqDiagnosticsProvider())
+        ctx.register_diagnostics(self.diagnostics_provider)
         ctx.register_mcp_extension(self.mcp_extension)
 
     def _protocol_info_rows(self) -> tuple[list[tuple[str, str]], str]:
@@ -202,6 +204,7 @@ class VqPlatformPlugin:
                     f"schema={'yes' if self.data_pack.has_telemetry_schema else 'no'}, "
                     f"telemetry_def={'yes' if self.data_pack.has_telemetry_def else 'no'}, "
                     f"watch={'yes' if self.data_pack.has_watch_catalog else 'no'}, "
+                    f"dtc_catalog={'yes' if self.data_pack.has_dtc_catalog else 'no'}, "
                     f"rom_defs={'yes' if self.data_pack.has_rom_defs else 'no'}"
                 ),
             ),

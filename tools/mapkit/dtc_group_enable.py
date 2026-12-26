@@ -64,6 +64,14 @@ class ExcludeRule:
 
 
 @dataclass(frozen=True)
+class ExtraExcludeRule:
+    byte_offset: int
+    bit: int
+    code: str
+    reason: str
+
+
+@dataclass(frozen=True)
 class LayoutDtcPolicy:
     layout: str
     rom: str
@@ -75,7 +83,7 @@ class LayoutDtcPolicy:
     group_enable_length: int
     has_cat_c2_vvel_ltft: bool
     has_unlisted_0x26_bit7: bool
-    extra_excluded_bits: frozenset[tuple[int, int]]
+    extra_excluded_bits: Mapping[tuple[int, int], ExtraExcludeRule]
 
 
 @dataclass(frozen=True)
@@ -154,6 +162,37 @@ def _parse_excludes(raw_items: Sequence[Mapping[str, Any]]) -> dict[tuple[int, i
     return out
 
 
+def _parse_extra_excludes(
+    layout_id: str,
+    raw_items: Sequence[Any],
+) -> dict[tuple[int, int], ExtraExcludeRule]:
+    out: dict[tuple[int, int], ExtraExcludeRule] = {}
+    for item in raw_items:
+        if not isinstance(item, dict):
+            raise DtcGroupEnableError(
+                f"{layout_id}: extra_excluded_bits entry must be an inline table with "
+                "byte_offset, bit, code, and reason"
+            )
+        coord = (int(item["byte_offset"]), int(item["bit"]))
+        if coord in out:
+            raise DtcGroupEnableError(
+                f"{layout_id}: duplicate extra_excluded_bits rule for {coord}"
+            )
+        code = str(item["code"]).strip().upper()
+        reason = str(item["reason"]).strip()
+        if not code or not reason:
+            raise DtcGroupEnableError(
+                f"{layout_id}: extra_excluded_bits {coord} requires non-empty code and reason"
+            )
+        out[coord] = ExtraExcludeRule(
+            byte_offset=coord[0],
+            bit=coord[1],
+            code=code,
+            reason=reason,
+        )
+    return out
+
+
 @cache
 def load_policy(policy_path: Path = POLICY_PATH) -> DtcGroupEnablePolicy:
     """Load and validate the 34-layout ``dtc-group-enable-policy.toml`` specification."""
@@ -169,9 +208,7 @@ def load_policy(policy_path: Path = POLICY_PATH) -> DtcGroupEnablePolicy:
 
     layouts: dict[str, LayoutDtcPolicy] = {}
     for layout_id, entry in sorted(raw_layouts.items()):
-        extra = frozenset(
-            (int(pair[0]), int(pair[1])) for pair in entry.get("extra_excluded_bits", ())
-        )
+        extra = _parse_extra_excludes(str(layout_id), entry.get("extra_excluded_bits", ()))
         layouts[str(layout_id)] = LayoutDtcPolicy(
             layout=str(layout_id),
             rom=str(entry["rom"]).strip(),
@@ -241,32 +278,80 @@ def _extract_layout_descriptors(
     return rows
 
 
-def _master_notes_by_coord(policy: DtcGroupEnablePolicy) -> dict[tuple[int, int], list[str]]:
+def _master_notes_by_coord(
+    policy: DtcGroupEnablePolicy,
+    present_coords: set[tuple[int, int]],
+) -> dict[tuple[int, int], list[str]]:
     grouped: dict[tuple[int, int], list[str]] = {}
-    for rule in policy.excludes.values():
+    for coord, rule in policy.excludes.items():
+        if coord not in present_coords:
+            continue
         if rule.master_byte_offset is None or rule.master_bit is None:
             continue
         key = (rule.master_byte_offset, rule.master_bit)
-        grouped.setdefault(key, []).append(f"{rule.code} (+0x{rule.byte_offset:02X}.{rule.bit})")
+        grouped.setdefault(key, []).append(
+            f"{rule.code} (group 0x{rule.byte_offset:02X} bit {rule.bit})"
+        )
     return grouped
 
 
 def _build_byte_description(
     byte_off: int,
-    address: int,
     *,
     master_notes: Sequence[str],
     warn_reasons: Sequence[str],
-    hard_block_reasons: Sequence[str],
+    excluded_reasons: Sequence[str],
 ) -> str:
     lead = (
-        f"OEM DTC group_enable byte +0x{byte_off:02X} (0x{address:X}). "
+        f"OEM DTC monitor enable group 0x{byte_off:02X}. "
         "Clearing a bit disables the corresponding diagnostic monitor and DTC "
         "through the factory enable bitmap without producing phantom P0000 records. "
         "Unlisted bits in this byte are preserved untouched."
     )
-    parts = [lead, *master_notes, *hard_block_reasons, *warn_reasons]
+    parts = [lead, *master_notes, *excluded_reasons, *warn_reasons]
     return " ".join(parts)
+
+
+def _exclusion_note_for_descriptor(  # noqa: PLR0913
+    rom: str,
+    index: int,
+    coord: tuple[int, int],
+    code: str,
+    *,
+    pol: DtcGroupEnablePolicy,
+    lp: LayoutDtcPolicy,
+    hard_block_codes: set[str],
+    seen_extra: set[tuple[int, int]],
+) -> tuple[bool, str | None]:
+    """Return ``(excluded, optional_note)`` for one descriptor under policy rules."""
+    _byte_off, bit = coord
+    if coord in pol.hard_blocks:
+        hb = pol.hard_blocks[coord]
+        if hb.code != code:
+            raise DtcGroupEnableError(
+                f"{rom}[{index}]: hard_block {coord} expected {hb.code}, found {code}"
+            )
+        return True, f"EXCLUDED ({hb.code} bit {bit}): {hb.reason}"
+    if code in hard_block_codes:
+        raise DtcGroupEnableError(
+            f"{rom}[{index}]: hard-blocked DTC {code} moved to unexpected coord {coord}"
+        )
+    if coord in pol.excludes:
+        ex = pol.excludes[coord]
+        if ex.code != code:
+            raise DtcGroupEnableError(
+                f"{rom}[{index}]: exclude {coord} expected {ex.code}, found {code}"
+            )
+        return True, None
+    extra = lp.extra_excluded_bits.get(coord)
+    if extra is not None:
+        if extra.code != code:
+            raise DtcGroupEnableError(
+                f"{rom}[{index}]: extra_excluded_bits {coord} expected {extra.code}, found {code}"
+            )
+        seen_extra.add(coord)
+        return True, f"EXCLUDED ({extra.code} bit {bit}): {extra.reason}"
+    return False, None
 
 
 def _partition_descriptors_by_byte(
@@ -277,32 +362,33 @@ def _partition_descriptors_by_byte(
     ecm_titles: Mapping[str, str],
 ) -> tuple[dict[int, list[tuple[int, int, str]]], dict[int, list[str]]]:
     by_byte: dict[int, list[tuple[int, int, str]]] = {}
-    hard_blocked_by_byte: dict[int, list[str]] = {}
+    excluded_by_byte: dict[int, list[str]] = {}
+    hard_block_codes = {rule.code for rule in pol.hard_blocks.values()}
+    seen_extra: set[tuple[int, int]] = set()
     for index, byte_off, bit, code in descriptors:
-        coord = (byte_off, bit)
         if code not in ecm_titles:
             raise DtcGroupEnableError(f"{rom}[{index}]: {code} missing from vq-dtc-catalog.json")
-        if coord in pol.hard_blocks:
-            hb = pol.hard_blocks[coord]
-            if hb.code != code:
-                raise DtcGroupEnableError(
-                    f"{rom}[{index}]: hard_block {coord} expected {hb.code}, found {code}"
-                )
-            hard_blocked_by_byte.setdefault(byte_off, []).append(
-                f"EXCLUDED ({hb.code} bit {bit}): {hb.reason}"
-            )
-            continue
-        if coord in pol.excludes:
-            ex = pol.excludes[coord]
-            if ex.code != code:
-                raise DtcGroupEnableError(
-                    f"{rom}[{index}]: exclude {coord} expected {ex.code}, found {code}"
-                )
-            continue
-        if coord in lp.extra_excluded_bits:
+        excluded, note = _exclusion_note_for_descriptor(
+            rom,
+            index,
+            (byte_off, bit),
+            code,
+            pol=pol,
+            lp=lp,
+            hard_block_codes=hard_block_codes,
+            seen_extra=seen_extra,
+        )
+        if excluded:
+            if note is not None:
+                excluded_by_byte.setdefault(byte_off, []).append(note)
             continue
         by_byte.setdefault(byte_off, []).append((index, bit, code))
-    return by_byte, hard_blocked_by_byte
+    missing_extra = sorted(set(lp.extra_excluded_bits) - seen_extra)
+    if missing_extra:
+        raise DtcGroupEnableError(
+            f"{rom} ({lp.layout}): extra_excluded_bits coords absent from ROM: {missing_extra}"
+        )
+    return by_byte, excluded_by_byte
 
 
 def _build_byte_switch(  # noqa: PLR0913
@@ -314,7 +400,7 @@ def _build_byte_switch(  # noqa: PLR0913
     pol: DtcGroupEnablePolicy,
     ecm_titles: Mapping[str, str],
     master_notes_map: Mapping[tuple[int, int], Sequence[str]],
-    hard_block_reasons: Sequence[str],
+    excluded_reasons: Sequence[str],
 ) -> dict[str, Any]:
     items = sorted(raw_items, key=lambda item: item[1])
     address = lp.group_enable_start + byte_off
@@ -352,10 +438,9 @@ def _build_byte_switch(  # noqa: PLR0913
     name = f"DTC Monitor Enable +0x{byte_off:02X} ({', '.join(unique_codes)})"
     description = _build_byte_description(
         byte_off,
-        address,
         master_notes=master_notes,
         warn_reasons=warn_reasons,
-        hard_block_reasons=hard_block_reasons,
+        excluded_reasons=excluded_reasons,
     )
     return {
         "name": name,
@@ -388,8 +473,9 @@ def build_dtc_bitwise_switches(
         raise DtcGroupEnableError(f"{rom}: layout {resolved_layout!r} missing from DTC policy")
     lp = pol.layouts[resolved_layout]
     descriptors = _extract_layout_descriptors(rom, image.data, lp)
-    master_notes_map = _master_notes_by_coord(pol)
-    by_byte, hard_blocked_by_byte = _partition_descriptors_by_byte(
+    present_coords = {(byte_off, bit) for _idx, byte_off, bit, _code in descriptors}
+    master_notes_map = _master_notes_by_coord(pol, present_coords)
+    by_byte, excluded_by_byte = _partition_descriptors_by_byte(
         rom, descriptors, pol, lp, ecm_titles
     )
     return [
@@ -401,7 +487,7 @@ def build_dtc_bitwise_switches(
             pol=pol,
             ecm_titles=ecm_titles,
             master_notes_map=master_notes_map,
-            hard_block_reasons=hard_blocked_by_byte.get(byte_off, ()),
+            excluded_reasons=excluded_by_byte.get(byte_off, ()),
         )
         for byte_off in sorted(by_byte)
     ]
@@ -423,6 +509,7 @@ def check_all_roms() -> tuple[int, int, int]:
             f"policy layouts {sorted(pol.layouts)} != active layouts {sorted(active_layouts)}"
         )
 
+    hard_block_codes = {rule.code for rule in pol.hard_blocks.values()}
     canonical_switches_by_layout: dict[str, list[dict[str, Any]]] = {}
     total_bits = 0
     for layout_id, lp in sorted(pol.layouts.items()):
@@ -432,9 +519,10 @@ def check_all_roms() -> tuple[int, int, int]:
         )
         for sw in switches:
             for bit in sw["bit"]:
-                if bit["name"].startswith("P1217 "):
+                code = str(bit["name"]).split(" ", 1)[0]
+                if code in hard_block_codes:
                     raise DtcGroupEnableError(
-                        f"{lp.rom}: hard-blocked P1217 leaked into {sw['name']}"
+                        f"{lp.rom}: hard-blocked {code} leaked into {sw['name']}"
                     )
             names = [bit["name"] for bit in sw["bit"]]
             if len(names) != len(set(names)):

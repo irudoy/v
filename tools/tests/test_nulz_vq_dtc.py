@@ -333,15 +333,23 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
     assert descs["P1757"] == "Front Brake Solenoid Valve Circuit (RE5R05A)"
     assert descs["P1759"] == "Front Brake Solenoid Valve Function (RE5R05A)"
     assert descs["B2013"] == "ID Discord BCM - Steering Lock"
-    for code in ("P0300", "P1148", "P1610", "C1130", "B260F", "U1000"):
+    for code in ("P1148", "P1610", "C1130", "B260F", "U1000"):
         desc = descs.get(code)
         assert desc is not None and desc
-    # Target-scoped catalog resolves cross-module code collisions cleanly.
+    # Global Plugin API v1.0 flat map omits generic SAE OBD-II codes already in
+    # Studio's built-in catalog so Nissan-specific wording (e.g. TPS Sensor 2/1
+    # on P0122/P0222) does not override non-Nissan vehicles globally.
+    from tools.nulz_vq_plugin.dtc_catalog import STUDIO_BUILTIN_GENERIC_SAE_CODES
+
+    assert set(descs).isdisjoint(STUDIO_BUILTIN_GENERIC_SAE_CODES)
+    # Target-scoped catalog resolves cross-module code collisions cleanly and
+    # retains all 306/306 exact Nissan ECM descriptions (including P0122/P0222).
     ecm_descs = prov.dtc_descriptions_for_target("nissan.vq.ecm")
     tcm_can_descs = prov.dtc_descriptions_for_target("nissan.vq.tcm_can")
     tcm_kl_descs = prov.dtc_descriptions_for_target("nissan.vq.tcm_kline")
     assert ecm_descs["P0605"] != tcm_can_descs["P0605"]
     assert tcm_can_descs["P1815"] != tcm_kl_descs["P1815"]
+    assert ecm_descs["P0122"] != ecm_descs["P0222"]
     assert prov.dtc_descriptions_for_target("nissan.vq.unknown") == {}
     # Every unique ECM DTC present across all 34 canonical layouts must be covered.
     import csv
@@ -358,9 +366,9 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
         rom_codes = {row["code"] for row in csv.DictReader(handle)}
     assert len(rom_codes) == 306
     missing_ecm = sorted(rom_codes - set(ecm_descs))
-    missing_flat = sorted(rom_codes - set(descs))
+    missing_v1_combined = sorted(rom_codes - (set(descs) | STUDIO_BUILTIN_GENERIC_SAE_CODES))
     assert not missing_ecm, f"missing ECM DTC descriptions: {missing_ecm}"
-    assert not missing_flat, f"missing flat DTC descriptions: {missing_flat}"
+    assert not missing_v1_combined, f"missing v1.0 combined DTC coverage: {missing_v1_combined}"
     # Human-readable module names must not clutter the UI with raw hex CAN/K-Line addresses.
     for tgt in targets:
         assert "0x" not in tgt.name

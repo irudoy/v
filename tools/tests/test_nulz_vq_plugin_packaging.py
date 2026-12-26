@@ -56,6 +56,7 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "data/vq-rom-defs.json" not in names
         assert "data/vq-dtc-catalog.json" in names
         assert "dtc_catalog.py" in names
+        assert "data_pack_sharded.py" in names
         assert "data/rom-defs/index.json" in names
         for proto_mod in ("__init__.py", "crc16.py", "live_tuning_protocol.py"):
             assert f"vq_protocols/{proto_mod}" in names
@@ -78,11 +79,14 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "plugin_id" not in pack_toml["pack"]
         assert "plugin_name" not in pack_toml["pack"]
         assert pack_toml["pack"]["version"] == summary.version
+        assert pack_toml["pack"]["dtc_catalog"] == "vq-dtc-catalog.json"
         assert pack_toml["pack"]["rom_defs"] == "rom-defs"
 
     # 1. Load directly from the sharded .zip archive via VqDataPack.
     zip_pack = data_pack.load_data_pack_from_zip(summary.zip_path)
     assert zip_pack.has_rom_defs is True
+    assert zip_pack.has_dtc_catalog is True
+    assert zip_pack.load_dtc_catalog() is not None
     assert zip_pack.display_name == data_pack.VQ_DATA_PACK_NAME
     assert zip_pack.rom_defs_display_name == data_pack.VQ_ROM_DEFS_NAME
     assert zip_pack.rom_defs_source_path() == summary.zip_path.resolve()
@@ -135,6 +139,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
     assert build_plugin_zip._require_self_contained_source("sample.py", ok_src) == ok_src.encode()
     dir_pack = data_pack.load_data_pack(extract_dir / "data")
     assert dir_pack.has_rom_defs is True
+    assert dir_pack.has_dtc_catalog is True
+    assert data_pack.load_data_pack(extract_dir).has_dtc_catalog is True
     assert dir_pack.display_name == data_pack.VQ_DATA_PACK_NAME
     assert dir_pack.rom_defs_display_name == data_pack.VQ_ROM_DEFS_NAME
     assert dir_pack.rom_defs_source_path() == (extract_dir / "data" / "rom-defs").resolve()

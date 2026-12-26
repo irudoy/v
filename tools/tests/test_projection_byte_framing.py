@@ -1,6 +1,5 @@
 """Projection checks reject different bytes even when CSV text is equivalent."""
 
-import csv
 from types import SimpleNamespace
 
 import pytest
@@ -9,10 +8,9 @@ from romcore import rom_homology as homology
 from kb import project
 from patches.can_telemetry import can_telemetry_profile as profile
 from tools import census_homology as census
-from tools.mapkit import dtc_projection as dtc
 
 
-@pytest.fixture(params=["rom-report", "census", "profile", "dtc", "native-file", "native-section"])
+@pytest.fixture(params=["rom-report", "census", "profile", "native-file", "native-section"])
 def projection(request, tmp_path, monkeypatch):
     path = tmp_path / "output.csv"
     content = "key,value\nfixture,1\n"
@@ -74,25 +72,6 @@ def projection(request, tmp_path, monkeypatch):
             except ValueError:
                 return 1
             return 0
-    elif request.param == "dtc":
-        monkeypatch.setattr(dtc, "DEFS", tmp_path)
-        rows = [dict.fromkeys(dtc.FIELDS, "fixture")]
-        monkeypatch.setattr(dtc, "INHERITED_ROMS", ())
-        monkeypatch.setattr(dtc.romkit, "load", lambda rom: SimpleNamespace(data=b"fixture"))
-        monkeypatch.setattr(dtc, "project", lambda rom, **kwargs: (rows, []))
-        path = dtc.write_registry("TARGET", rows)
-        content = path.read_text()
-
-        def read(rom):
-            if rom == dtc.SOURCE_ROM:
-                return rows
-            with path.open(newline="") as source:
-                return list(csv.DictReader(source))
-
-        monkeypatch.setattr(dtc, "read_registry", read)
-
-        def check():
-            return dtc.main(["TARGET"])
     elif request.param == "native-file":
         entry = {"path": path.name, "generator": "kb.project:fixture"}
         monkeypatch.setattr(project, "renderings", lambda root, selected: {path.name: content})
@@ -130,12 +109,6 @@ def test_crlf_difference_is_refused_and_preserved(projection):
     assert check() != 0
     assert path.read_bytes() == changed
     assert path.stat().st_mtime_ns == before
-
-
-def test_dtc_check_mode_cannot_write():
-    with pytest.raises(SystemExit) as error:
-        dtc.main(["--check", "--write"])
-    assert error.value.code == 2
 
 
 @pytest.mark.parametrize("section", [False, True])

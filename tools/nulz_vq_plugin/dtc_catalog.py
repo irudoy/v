@@ -1,94 +1,90 @@
-"""Self-contained loader for the tracked VQ HR/VHR multi-module DTC description catalog."""
+"""Self-contained parser and ``VqDataPack`` loader for the VQ multi-module DTC catalog."""
 
 from __future__ import annotations
 
-import json
-import os
-import zipfile
-from functools import lru_cache
-from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
+
+from .data_pack import VqDataPack, discover_default_data_pack
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-_DTC_CATALOG_FILENAME = "vq-dtc-catalog.json"
-_DTC_CATALOG_ZIP_MEMBER = f"data/{_DTC_CATALOG_FILENAME}"
-_REPO_DTC_CATALOG_REL = Path("defs") / "diagnostics" / _DTC_CATALOG_FILENAME
-_DATA_PACK_ENV_VAR = "NULZ_VQ_DATA_PACK"
-
-
-def _read_from_zip(archive: Path) -> dict[str, Any] | None:
-    if not archive.is_file():
-        return None
-    try:
-        with zipfile.ZipFile(archive, "r") as zf:
-            names = set(zf.namelist())
-            for member in (_DTC_CATALOG_ZIP_MEMBER, _DTC_CATALOG_FILENAME):
-                if member in names:
-                    raw = json.loads(zf.read(member).decode("utf-8"))
-                    if isinstance(raw, dict):
-                        return raw
-    except (OSError, zipfile.BadZipFile, UnicodeDecodeError, json.JSONDecodeError):
-        return None
-    return None
-
-
-def _read_from_file(path: Path) -> dict[str, Any] | None:
-    if not path.is_file():
-        return None
-    raw = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
-        raise TypeError(f"{path}: DTC catalog root must be a JSON object")
-    return raw
-
-
-def _find_enclosing_zip(file_path: Path) -> Path | None:
-    for parent in (file_path, *file_path.parents):
-        if parent.suffix.lower() == ".zip" and parent.is_file():
-            return parent
-    return None
-
-
-def _read_env_override() -> dict[str, Any] | None:
-    env_override = os.environ.get(_DATA_PACK_ENV_VAR, "").strip()
-    if not env_override:
-        return None
-    override_path = Path(env_override).expanduser()
-    if override_path.is_dir():
-        return _read_from_file(override_path / _DTC_CATALOG_FILENAME)
-    if override_path.suffix.lower() == ".zip":
-        return _read_from_zip(override_path)
-    return None
-
-
-def _discover_catalog_document() -> dict[str, Any]:
-    env_doc = _read_env_override()
-    if env_doc is not None:
-        return env_doc
-
-    here = Path(__file__).resolve()
-    plugin_dir = here.parent
-    bundled = _read_from_file(plugin_dir / "data" / _DTC_CATALOG_FILENAME)
-    if bundled is not None:
-        return bundled
-
-    enclosing_zip = _find_enclosing_zip(here)
-    if enclosing_zip is not None:
-        zip_doc = _read_from_zip(enclosing_zip)
-        if zip_doc is not None:
-            return zip_doc
-
-    for ancestor in plugin_dir.parents:
-        candidate = ancestor / _REPO_DTC_CATALOG_REL
-        repo_doc = _read_from_file(candidate)
-        if repo_doc is not None:
-            return repo_doc
-
-    raise FileNotFoundError(
-        f"unable to locate {_DTC_CATALOG_FILENAME} in bundled data/ or repository defs/diagnostics/"
-    )
+# Generic SAE J2012 OBD-II codes already supplied by Studio's built-in catalog.
+# Under Plugin API v1.0, ``dtc_descriptions()`` is merged globally across all
+# connected vehicles when ``default_enabled = True``, so omitting these codes
+# prevents Nissan-specific wording (such as inverted TPS Sensor 2/1 numbering
+# on P0122/P0123/P0222/P0223 or dual-MAF Bank 1 suffixes on P0101-P0103) from
+# overriding generic SAE descriptions on non-Nissan ECUs. All 306/306 exact
+# Nissan ECM descriptions remain intact in ``dtc_descriptions_for_target()``.
+STUDIO_BUILTIN_GENERIC_SAE_CODES: frozenset[str] = frozenset(
+    {
+        "P0011",
+        "P0014",
+        "P0021",
+        "P0024",
+        "P0031",
+        "P0037",
+        "P0051",
+        "P0057",
+        "P0101",
+        "P0102",
+        "P0103",
+        "P0107",
+        "P0108",
+        "P0112",
+        "P0113",
+        "P0117",
+        "P0118",
+        "P0122",
+        "P0123",
+        "P0128",
+        "P0130",
+        "P0137",
+        "P0138",
+        "P0139",
+        "P0150",
+        "P0157",
+        "P0158",
+        "P0159",
+        "P0171",
+        "P0172",
+        "P0174",
+        "P0175",
+        "P0222",
+        "P0223",
+        "P0300",
+        "P0301",
+        "P0302",
+        "P0303",
+        "P0304",
+        "P0305",
+        "P0306",
+        "P0327",
+        "P0328",
+        "P0332",
+        "P0335",
+        "P0340",
+        "P0345",
+        "P0420",
+        "P0430",
+        "P0441",
+        "P0442",
+        "P0443",
+        "P0455",
+        "P0456",
+        "P0500",
+        "P0505",
+        "P0507",
+        "P0562",
+        "P0563",
+        "P0603",
+        "P0605",
+        "P0700",
+        "U0100",
+        "U0101",
+    }
+)
 
 
 def _validate_str_map(raw: object, label: str) -> Mapping[str, str]:
@@ -104,10 +100,10 @@ def _validate_str_map(raw: object, label: str) -> Mapping[str, str]:
     return MappingProxyType(cleaned)
 
 
-@lru_cache(maxsize=1)
-def load_dtc_catalog() -> tuple[Mapping[str, Mapping[str, str]], Mapping[str, str]]:
-    """Load and validate ``(by_target, flat_merged)`` immutable DTC description maps."""
-    doc = _discover_catalog_document()
+def parse_dtc_catalog(
+    doc: Mapping[str, object],
+) -> tuple[Mapping[str, Mapping[str, str]], Mapping[str, str]]:
+    """Validate a decoded ``vq-dtc-catalog.json`` mapping -> ``(by_target, flat_safe)``."""
     schema_version = doc.get("schema_version")
     if isinstance(schema_version, bool) or schema_version != 1:
         raise ValueError(f"unsupported DTC catalog schema_version {schema_version!r}")
@@ -135,22 +131,43 @@ def load_dtc_catalog() -> tuple[Mapping[str, Mapping[str, str]], Mapping[str, st
         flat.update(by_target[target_id])
     for code, title in extra.items():
         flat.setdefault(code, title)
+    for generic_code in STUDIO_BUILTIN_GENERIC_SAE_CODES:
+        flat.pop(generic_code, None)
 
     return MappingProxyType(by_target), MappingProxyType(flat)
 
 
-def dtc_descriptions_by_target() -> Mapping[str, Mapping[str, str]]:
+def load_dtc_catalog(
+    data_pack: VqDataPack | None = None,
+) -> tuple[Mapping[str, Mapping[str, str]], Mapping[str, str]]:
+    """Load and validate ``(by_target, flat_safe)`` from ``data_pack`` (or default discovery)."""
+    pack = data_pack if data_pack is not None else discover_default_data_pack()
+    doc = pack.load_dtc_catalog()
+    if doc is None:
+        raise FileNotFoundError(
+            "unable to locate vq-dtc-catalog.json in VqDataPack or repository defs/diagnostics/"
+        )
+    return parse_dtc_catalog(doc)
+
+
+def dtc_descriptions_by_target(
+    data_pack: VqDataPack | None = None,
+) -> Mapping[str, Mapping[str, str]]:
     """Return immutable per-target DTC description maps keyed by diagnostic target id."""
-    return load_dtc_catalog()[0]
+    return load_dtc_catalog(data_pack)[0]
 
 
-def flat_dtc_descriptions() -> Mapping[str, str]:
-    """Return the immutable merged flat DTC map (Plugin API v1.0 compatibility)."""
-    return load_dtc_catalog()[1]
+def flat_dtc_descriptions(
+    data_pack: VqDataPack | None = None,
+) -> Mapping[str, str]:
+    """Return immutable merged flat DTC descriptions safe for Plugin API v1.0 global merge."""
+    return load_dtc_catalog(data_pack)[1]
 
 
 __all__ = [
+    "STUDIO_BUILTIN_GENERIC_SAE_CODES",
     "dtc_descriptions_by_target",
     "flat_dtc_descriptions",
     "load_dtc_catalog",
+    "parse_dtc_catalog",
 ]
