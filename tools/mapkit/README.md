@@ -187,7 +187,7 @@ store into the image, and any branch or PC-relative load in a delay slot; a
 read of a cell outside the image that no seed or store has set fails unless the
 machine is created with a value for such cells. The gates of
 `../../patches/tests/core/test_cruise_control_switch.py` and
-`tests/test_sh2_interpreter.py` run on it. Instructions
+`tests/test_sh2_gbr_store.py` run on it. Instructions
 that a patch adds, removes, or replaces run in the GNU SH-2E gate of
 `../sh_elf_run/`.
 

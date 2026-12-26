@@ -1953,9 +1953,9 @@ including the files that current generators already produce:
 ```toml
 [[projection]]
 path = "defs/JK08A.overrides.toml"
-generator = "kb.adapters.overrides:render"
-inputs = ["kb/", "tools/kb/src/kb/adapters/overrides.py"]
-consumers = ["tools/mapkit/build_rom_defs.py"]
+generator = "kb.adapters.overrides:presentation"
+inputs = ["kb/tbl/", "kb/axis/", "kb/ram/", "kb/reg/", "kb/feature/", "tools/kb/src/kb/adapters/overrides.py"]
+consumers = ["tools/mapkit/definition_model.py", "tools/mapkit/presentation_audit.py", "tools/romviz/model.py"]
 read = "guarded"
 ```
 
