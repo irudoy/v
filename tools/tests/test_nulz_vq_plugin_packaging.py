@@ -54,6 +54,8 @@ def test_plugin_zip_splits_rom_defs_and_data_pack_loads_zip_dir_and_legacy(tmp_p
         assert "hitachi_flasher/cli.py" not in names
         assert "hitachi_flasher/__main__.py" not in names
         assert "data/vq-rom-defs.json" not in names
+        assert "data/vq-dtc-catalog.json" in names
+        assert "dtc_catalog.py" in names
         assert "data/rom-defs/index.json" in names
         for proto_mod in ("__init__.py", "crc16.py", "live_tuning_protocol.py"):
             assert f"vq_protocols/{proto_mod}" in names

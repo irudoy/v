@@ -39,6 +39,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "demo.py",
     "demo_model.py",
     "checksums.py",
+    "dtc_catalog.py",
     "diagnostics.py",
     "presets.py",
     "events.py",
@@ -86,6 +87,7 @@ PROTOCOL_MODULES: tuple[str, ...] = (
 )
 
 DATA_PACK_ASSETS: tuple[tuple[str, str], ...] = (
+    ("defs/diagnostics/vq-dtc-catalog.json", "data/vq-dtc-catalog.json"),
     ("defs/telemetry/can-telemetry-schema.json", "data/can-telemetry-schema.json"),
     ("defs/telemetry/vq-telemetry-def.json", "data/vq-telemetry-def.json"),
     (

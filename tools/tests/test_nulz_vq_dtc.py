@@ -333,13 +333,34 @@ def test_vq_diagnostics_provider_declares_all_vq_hr_targets_and_descriptions() -
     assert descs["P1757"] == "Front Brake Solenoid Valve Circuit (RE5R05A)"
     assert descs["P1759"] == "Front Brake Solenoid Valve Function (RE5R05A)"
     assert descs["B2013"] == "ID Discord BCM - Steering Lock"
-    for code in ("P1148", "P1610", "C1130", "B260F", "U1000"):
+    for code in ("P0300", "P1148", "P1610", "C1130", "B260F", "U1000"):
         desc = descs.get(code)
         assert desc is not None and desc
-    # Generic SAE codes owned by core should not be duplicated in the VQ plugin catalog.
-    assert "P0300" not in descs
-    assert "P1710" not in descs
-    assert "P2108" not in descs
+    # Target-scoped catalog resolves cross-module code collisions cleanly.
+    ecm_descs = prov.dtc_descriptions_for_target("nissan.vq.ecm")
+    tcm_can_descs = prov.dtc_descriptions_for_target("nissan.vq.tcm_can")
+    tcm_kl_descs = prov.dtc_descriptions_for_target("nissan.vq.tcm_kline")
+    assert ecm_descs["P0605"] != tcm_can_descs["P0605"]
+    assert tcm_can_descs["P1815"] != tcm_kl_descs["P1815"]
+    assert prov.dtc_descriptions_for_target("nissan.vq.unknown") == {}
+    # Every unique ECM DTC present across all 34 canonical layouts must be covered.
+    import csv
+    from pathlib import Path
+
+    rom_dtc_csv = (
+        Path(__file__).resolve().parents[2]
+        / "refs"
+        / "diagnostics"
+        / "rom-dtc"
+        / "rom_dtc_descriptors.csv"
+    )
+    with rom_dtc_csv.open(newline="", encoding="utf-8") as handle:
+        rom_codes = {row["code"] for row in csv.DictReader(handle)}
+    assert len(rom_codes) == 306
+    missing_ecm = sorted(rom_codes - set(ecm_descs))
+    missing_flat = sorted(rom_codes - set(descs))
+    assert not missing_ecm, f"missing ECM DTC descriptions: {missing_ecm}"
+    assert not missing_flat, f"missing flat DTC descriptions: {missing_flat}"
     # Human-readable module names must not clutter the UI with raw hex CAN/K-Line addresses.
     for tgt in targets:
         assert "0x" not in tgt.name
