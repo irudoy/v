@@ -16,7 +16,7 @@ scale_level = "code"
 
 [editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -33,7 +33,7 @@ Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -60,7 +60,7 @@ FUN_0007FDA4 uses the literal at 00080044 for the operand corresponding to \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -113,7 +113,7 @@ Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -140,7 +140,7 @@ Direct stock-binary bin-reader match against 1ek7a:0007ff38 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -187,7 +187,7 @@ Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -214,7 +214,7 @@ Direct stock-binary bin-reader match against 1ek7a:0007ff38 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -241,7 +241,7 @@ Direct stock-binary bin-reader match against 1me3b:0007eec0 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -394,7 +394,7 @@ Direct stock-binary bin-reader match against jk78c:0006e590 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 
@@ -421,7 +421,7 @@ Direct stock-binary bin-reader match against jk78c:0006e590 (reader \
 
 [symbol.editor]
 name = "Composite Multiplier - Input 1"
-format = "0"
+format = "0.0"
 fine = 1
 coarse = 10
 

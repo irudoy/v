@@ -264,13 +264,48 @@ def _check_supersessions(
             )
 
 
+_FACTORY_SWITCH_KB_OWNERS: tuple[tuple[str, str], ...] = (
+    ("developer_immobilizer", "kb/const/developer_immobilizer_flag.toml"),
+    ("cruise_control_switch", "kb/const/ascd_and_torque_control_option_flags.toml"),
+    ("obd_monitor_config", "kb/const/obd_monitor_config_flags.toml"),
+    ("ltft_in_ol_flags", "kb/tbl/bank_base_ltft_config.toml"),
+    ("knock_sensor_config", "kb/tbl/knock_selector_config.toml"),
+    (
+        "vehicle_global_feature_option_flags",
+        "kb/const/vehicle_global_feature_option_flags.toml",
+    ),
+    (
+        "drivetrain_vdc_and_etc_option_flags",
+        "kb/const/drivetrain_vdc_and_etc_option_flags.toml",
+    ),
+    (
+        "can_body_and_electrical_option_flags",
+        "kb/const/can_body_and_electrical_option_flags.toml",
+    ),
+)
+
+
 def _check_layout_registries(homology_layouts: frozenset[str]) -> None:
-    factory_layouts = frozenset(_toml(FACTORY_SWITCHES_REGISTRY).get("layout") or ())
+    factory_raw = _toml(FACTORY_SWITCHES_REGISTRY).get("layout") or {}
+    factory_layouts = frozenset(factory_raw)
     if factory_layouts != homology_layouts:
         raise SourceError(
             f"{FACTORY_SWITCHES_REGISTRY} declares layouts {sorted(factory_layouts)}, "
             f"{HOMOLOGY_REGISTRY} requires {sorted(homology_layouts)}"
         )
+    for field_name, kb_path in _FACTORY_SWITCH_KB_OWNERS:
+        kb_syms = {
+            str(sym["layout"]): int(str(sym["address"]), 16)
+            for sym in (_toml(kb_path).get("symbol") or ())
+        }
+        for lid in sorted(homology_layouts):
+            reg_addr = int(factory_raw[lid][field_name])
+            kb_addr = kb_syms.get(lid)
+            if kb_addr != reg_addr:
+                raise SourceError(
+                    f"{FACTORY_SWITCHES_REGISTRY} {lid}.{field_name}=0x{reg_addr:05X} "
+                    f"differs from {kb_path} ({kb_addr!r})"
+                )
     stock_cal_layouts = frozenset(
         lid
         for table in (_toml(STOCK_CALIBRATIONS_REGISTRY).get("table") or ())

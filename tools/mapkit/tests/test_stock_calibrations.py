@@ -96,9 +96,22 @@ def test_representative_romdefs_expose_stock_calibrations_and_safe_mirrors(
     else:
         assert "Target Drive Force A" not in by_name
         assert "Target Drive Force A (Primary)" in by_name
-        assert "Target Drive Force A (Trustful Validation)" in by_name
+        assert "Target Drive Force A (Validation)" in by_name
         assert not by_name["Target Drive Force A (Primary)"].get("mirrors")
-        assert not by_name["Target Drive Force A (Trustful Validation)"].get("mirrors")
+        assert not by_name["Target Drive Force A (Validation)"].get("mirrors")
+        tdf_p = by_name["Target Drive Force A (Primary)"]
+        tdf_v = by_name["Target Drive Force A (Validation)"]
+        tdf_b = by_name["Target Drive Force B"]
+        assert set(tdf_p["x_axis"].get("mirrors") or ()) == {tdf_v["x_axis"]["address"]}
+        assert set(tdf_v["x_axis"].get("mirrors") or ()) == {tdf_p["x_axis"]["address"]}
+        assert {tdf_p["x_axis"]["address"], *tdf_p["x_axis"]["mirrors"]} == {
+            tdf_b["x_axis"]["address"],
+            *tdf_b["x_axis"]["mirrors"],
+        }
+        assert {tdf_p["y_axis"]["address"], *tdf_p["y_axis"]["mirrors"]} == {
+            tdf_b["y_axis"]["address"],
+            *tdf_b["y_axis"]["mirrors"],
+        }
 
     if expect_mode0_accel:
         assert "Accelerator Pedal Map - Mode 0 Fast" in by_name

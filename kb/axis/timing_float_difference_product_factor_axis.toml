@@ -19,9 +19,9 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol]]
 layout = "1bu4a"
@@ -36,9 +36,9 @@ Direct stock-binary bin-reader match against 1me3b:00066256 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -63,9 +63,9 @@ FUN_000674B0 uses the literal at 000677d4 for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "l0"
@@ -124,9 +124,9 @@ Direct stock-binary bin-reader match against 1me3b:00066256 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -151,9 +151,9 @@ Direct stock-binary bin-reader match against 1ek7a:00067586 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -217,9 +217,9 @@ Direct stock-binary bin-reader match against 1me3b:00066256 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -244,9 +244,9 @@ Direct stock-binary bin-reader match against 1ek7a:00067586 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -271,9 +271,9 @@ Direct stock-binary bin-reader match against 1me3b:00066256 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -424,9 +424,9 @@ Direct stock-binary bin-reader match against jk78c:00059796 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -451,9 +451,9 @@ Direct stock-binary bin-reader match against jk78c:00059796 (reader \
 
 [symbol.editor]
 name = "Timing Float Difference Product Factor Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.00000"
+fine = 4e-05
+coarse = 0.0004
 
 [[symbol.evidence]]
 kind = "bin-reader"

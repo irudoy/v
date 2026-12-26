@@ -19,9 +19,9 @@ scale_level = "code"
 
 [editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol]]
 layout = "1bu4a"
@@ -36,9 +36,9 @@ Anchored stock-binary bin-reader match against 1me3b:00074dd2 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -63,9 +63,9 @@ schedule mapped from Q7 to Q15."""
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "rom-bytes"
@@ -171,9 +171,9 @@ Direct stock-binary bin-reader match against 1me3b:00074dd2 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -198,9 +198,9 @@ Direct stock-binary bin-reader match against 1ek7a:0007644e (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -264,9 +264,9 @@ Direct stock-binary bin-reader match against 1me3b:00074dd2 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -291,9 +291,9 @@ Direct stock-binary bin-reader match against 1ek7a:0007644e (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -318,9 +318,9 @@ Direct stock-binary bin-reader match against 1me3b:00074dd2 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -471,9 +471,9 @@ Anchored stock-binary bin-reader match against jk78c:000660f0 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -498,9 +498,9 @@ Anchored stock-binary bin-reader match against jk78c:000660f0 (reader \
 
 [symbol.editor]
 name = "Timing State Word Axis Y"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.00305
+coarse = 0.0305
 
 [[symbol.evidence]]
 kind = "bin-reader"

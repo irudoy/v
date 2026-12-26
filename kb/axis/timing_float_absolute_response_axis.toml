@@ -19,9 +19,9 @@ scale_level = "code"
 
 [editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol]]
 layout = "1bu4a"
@@ -36,9 +36,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d8e (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -63,9 +63,9 @@ FUN_00066FC6 uses the literal at 000671fc for the operand corresponding to \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "l0"
@@ -128,9 +128,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d8e (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -155,9 +155,9 @@ Direct stock-binary bin-reader match against 1ek7a:000670be (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -224,9 +224,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d8e (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -251,9 +251,9 @@ Direct stock-binary bin-reader match against 1ek7a:000670be (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -278,9 +278,9 @@ Direct stock-binary bin-reader match against 1me3b:00065d8e (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -431,9 +431,9 @@ Direct stock-binary bin-reader match against jk78c:00058f38 (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -458,9 +458,9 @@ Direct stock-binary bin-reader match against jk78c:00058f38 (reader \
 
 [symbol.editor]
 name = "Timing Float Absolute Response Axis"
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.002
+coarse = 0.02
 
 [[symbol.evidence]]
 kind = "bin-reader"

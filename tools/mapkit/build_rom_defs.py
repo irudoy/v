@@ -436,20 +436,26 @@ def build_rom_entry(
     image_obj = getattr(getattr(model, "target", None), "image", None)
     image_bytes = getattr(image_obj, "data", None)
     tables = _fold_mirrored_tables(tables, rom_name=model.rom, image_bytes=image_bytes)
+    stock_table_ids: frozenset[str] = frozenset()
     if image_obj is not None:
         existing_spans = stock_calibrations.collect_table_spans(tables)
-        tables.extend(
-            stock_calibrations.build_json_tables(
-                model.rom,
-                image_obj,
-                existing_spans=existing_spans,
-                lt_ctx=lt_ctx,
-                next_id=_next_id,
-                strict_descriptions=strict_descriptions,
-            )
+        stock_tables = stock_calibrations.build_json_tables(
+            model.rom,
+            image_obj,
+            existing_spans=existing_spans,
+            lt_ctx=lt_ctx,
+            next_id=_next_id,
+            strict_descriptions=strict_descriptions,
         )
+        stock_table_ids = frozenset(str(entry["id"]) for entry in stock_tables)
+        tables.extend(stock_tables)
     if lt_ctx is not None:
         _annotate_live_tuning(tables, lt_ctx)
+    stock_calibrations.verify_rom_entry_invariants(
+        model.rom,
+        tables,
+        stock_table_ids=stock_table_ids,
+    )
 
     rom_entry: dict[str, Any] = {
         "rom_id": rom_id,

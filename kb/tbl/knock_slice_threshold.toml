@@ -130,6 +130,7 @@ Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
 00072594, pool 000727d8, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -228,6 +229,7 @@ threshold count. The fraction of a uint16 span does not establish a physical \
 knock-strength unit."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -387,6 +389,7 @@ Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
 00072ce0, pool 00072f24, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -426,6 +429,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 00073b94, pool 00073dd8, 17 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -555,6 +559,7 @@ Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
 00072ad4, pool 00072d18, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -594,6 +599,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 00073d48, pool 00073f8c, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -633,6 +639,7 @@ Direct stock-binary bin-reader match against 1me3b:00072786 (reader \
 00072ab8, pool 00072cfc, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -672,6 +679,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 000798d0, pool 00079b14, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -711,6 +719,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 000795e8, pool 0007982c, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -750,6 +759,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 0007975c, pool 000799a0, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -789,6 +799,7 @@ L0 pool load at 0007a340 (pool 0007a5dc) reads 000126cc (verified \
 byte-identical stock operand against 6GC0B)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -826,6 +837,7 @@ L0 pool load at 0007a850 (pool 0007aaec) reads 00012774 (verified \
 byte-identical stock operand against 6GC0B)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -863,6 +875,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 000798e0, pool 00079b24, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -944,6 +957,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 00074130, pool 00074374, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -1005,6 +1019,7 @@ Direct stock-binary bin-reader match against jk78c:000638a0 (reader \
 00063538, pool 00063744, 39 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -1044,6 +1059,7 @@ Direct stock-binary bin-reader match against jk78c:000638a0 (reader \
 000636a4, pool 000638b0, 39 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,
@@ -1112,6 +1128,7 @@ Direct stock-binary bin-reader match against 1ek7a:00073d6e (reader \
 00073c34, pool 00073e78, 38 masked words)."""
 
 [symbol.editor]
+format = "0.0000"
 static_axis_x = [
     400,
     800,

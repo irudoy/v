@@ -260,23 +260,36 @@ def _json_switches(
     ]
 
 
-def test_definitions_list_the_stock_state_first() -> None:
+def test_definitions_publish_canonical_four_state_cruise_switch() -> None:
+    expected_states = [
+        ("Not Installed", 0x00),
+        ("Standard ASCD (4 Buttons)", 0x49),
+        ("ICC Early (5 Buttons)", 0x2B),
+        ("ICC (5 Buttons)", 0x3B),
+    ]
+    expected_bytes = [value for _name, value in expected_states]
     overrides = tomllib.loads(OVERRIDES_PATH.read_text(encoding="utf-8"))
     (entry,) = [switch for switch in overrides["switch"] if switch["name"] == NAME]
     assert int(entry["address"], 16) == _site("JK08A")[2]
-    assert {state["name"]: int(state["data"], 16) for state in entry["state"]} == STATES
+    assert [(state["name"], int(state["data"], 16)) for state in entry["state"]] == expected_states
     from romcore import rom_defs_pack
 
     pack_by_rom = rom_defs_pack.load_resolved_pack(ROOT / "defs/rom-defs")
-    for image, _, byte, stock, state in SITES:
-        (other,) = [name for name in STATES if name != state]
+    for image, _, byte, stock, _state in SITES:
         (jtable,) = _json_switches(pack_by_rom, image)
         assert jtable["address"] == byte, image
         jstates = [(item["name"], int(item["data_hex"], 16)) for item in jtable["states"]]
-        assert jstates == [(state, stock), (other, STATES[other])], image
-        assert "steering-wheel cruise switch ladder" in (jtable.get("description") or ""), image
+        assert jstates == expected_states, image
+        assert stock in expected_bytes, image
+        assert "steering-wheel cruise control resistor ladder" in (
+            jtable.get("description") or ""
+        ), image
     for image, _ in (*WITHOUT_SWITCH.values(), *FACELIFT_STOCK_ENABLED):
-        assert not _json_switches(pack_by_rom, image), image
+        (jtable,) = _json_switches(pack_by_rom, image)
+        jstates = [(item["name"], int(item["data_hex"], 16)) for item in jtable["states"]]
+        assert jstates == expected_states, image
+        stock_byte = romkit.load(image).data[jtable["address"]]
+        assert stock_byte in expected_bytes, image
 
 
 @pytest.mark.parametrize("image", BUILDS)

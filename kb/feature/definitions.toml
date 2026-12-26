@@ -8253,7 +8253,12 @@ variant = "default"
 [switches.cruise_control_switch]
 category = "Cruise Control / Steering Switch"
 description = """
-Exact {target_rom} only. Selects the steering-wheel cruise control resistor ladder that the ECM decodes (Not Installed, Standard 4-button ASCD, Early 5-button ICC, or Modern 5-button ICC). Enabling steering-switch decoding allows Map Switching and Launch Control button gestures; full live ASCD-to-ICC cruise conversion also requires matching CAN mailboxes and vehicle hardware."""
+Exact {target_rom} only. Selects the steering-wheel cruise control resistor \
+ladder that the ECM decodes (Not Installed, Standard 4-button ASCD, Early \
+5-button ICC, or Modern 5-button ICC). Enabling steering-switch decoding \
+allows Map Switching and Launch Control button gestures; full live \
+ASCD-to-ICC cruise conversion also requires matching CAN mailboxes and \
+vehicle hardware."""
 endian = "big"
 name = "Cruise Control Switch"
 order = 3

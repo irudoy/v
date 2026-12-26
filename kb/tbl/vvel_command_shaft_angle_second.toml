@@ -19,9 +19,9 @@ scale_level = "code"
 name = "VVEL Command Word - Shaft Angle Conversion, Second Copy"
 category = "Variable Valve Timing / VVEL Shaft Angle"
 order = 15
-format = "0"
-fine = 1
-coarse = 64
+format = "0.000"
+fine = 0.00195
+coarse = 0.0195
 
 [[symbol]]
 layout = "1bu4a"

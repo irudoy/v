@@ -24,9 +24,9 @@ scale_level = "code"
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol]]
 layout = "1bu4a"
@@ -43,9 +43,9 @@ Direct stock-binary bin-reader match against 1me3b:00065a8a (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -75,9 +75,9 @@ FUN_00066C48 uses the literal at 00066f1c for the operand corresponding to \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "l0"
@@ -143,9 +143,9 @@ Direct stock-binary bin-reader match against 1me3b:00065a8a (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -172,9 +172,9 @@ Direct stock-binary bin-reader match against 1ek7a:00066dba (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -241,9 +241,9 @@ Direct stock-binary bin-reader match against 1me3b:00065a8a (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -273,9 +273,9 @@ Direct stock-binary bin-reader match against 1ek7a:00066dba (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -302,9 +302,9 @@ Direct stock-binary bin-reader match against 1me3b:00065a8a (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -478,9 +478,9 @@ Direct stock-binary bin-reader match against jk78c:00059218 (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -507,9 +507,9 @@ Direct stock-binary bin-reader match against jk78c:00059218 (reader \
 name = "Timing Float Affine Factor Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3116
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000000"
+fine = 1.4e-05
+coarse = 0.00014
 
 [[symbol.evidence]]
 kind = "bin-reader"

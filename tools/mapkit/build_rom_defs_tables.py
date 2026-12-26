@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
 from tools.mapkit import (
     calibrator_descriptions,
     definition_model,
+    editor_ranges,
 )
 from tools.mapkit import presentation as presentation_policy
 from tools.mapkit.build_rom_defs_live import (
@@ -128,6 +130,24 @@ def _build_static_axis(
     }
 
 
+def _default_format_for_expr(expr: str) -> str:
+    try:
+        v0 = editor_ranges._eval_scale_expression(expr, 0.0)  # noqa: SLF001
+        v1 = editor_ranges._eval_scale_expression(expr, 1.0)  # noqa: SLF001
+    except (TypeError, ValueError, ZeroDivisionError):
+        return "0"
+    lsb = abs(float(v1) - float(v0))
+    if lsb <= 0.0 or abs(lsb - round(lsb)) <= 1e-12:
+        return "0"
+    if lsb >= 1.0:
+        return "0.0"
+    decs = max(1, -math.floor(math.log10(lsb)))
+    mant = lsb * (10**decs)
+    if abs(mant - round(mant)) > 0.15 and decs < 15:
+        decs += 1
+    return "0." + ("0" * min(15, decs))
+
+
 def _build_rom_axis(
     axis: dict[str, Any],
     ovr: dict[str, Any],
@@ -160,7 +180,7 @@ def _build_rom_axis(
             axis["scale_expr"],
             axis["to_byte"],
             axis["scale_conf"],
-            axis_ovr.get("format", "0"),
+            axis_ovr.get("format") or _default_format_for_expr(str(axis["scale_expr"])),
             axis_ovr.get("fine"),
             axis_ovr.get("coarse"),
         ),

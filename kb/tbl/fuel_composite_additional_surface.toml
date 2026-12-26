@@ -26,7 +26,7 @@ scale_level = "code"
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -45,7 +45,7 @@ Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -77,7 +77,7 @@ FUN_0007FDA4 uses the literal at 00080048 for the operand corresponding to \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -149,7 +149,7 @@ Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -178,7 +178,7 @@ Direct stock-binary bin-reader match against 1ek7a:0007fdf0 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -244,7 +244,7 @@ Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -276,7 +276,7 @@ Direct stock-binary bin-reader match against 1ek7a:0007fdf0 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -305,7 +305,7 @@ Direct stock-binary bin-reader match against 1me3b:0007ed78 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -481,7 +481,7 @@ Direct stock-binary bin-reader match against jk78c:0006e594 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 
@@ -510,7 +510,7 @@ Direct stock-binary bin-reader match against jk78c:0006e594 (reader \
 name = "Fuel Composite - Additional Multiplier"
 category = "Fuelling / Compensation"
 order = 80
-format = "0"
+format = "0.00"
 fine = 1
 coarse = 10
 

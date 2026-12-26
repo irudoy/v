@@ -20,9 +20,9 @@ scale_level = "code"
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol]]
 layout = "1bu4a"
@@ -39,9 +39,9 @@ Direct stock-binary bin-reader match against 1me3b:00063e5a (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -71,9 +71,9 @@ FUN_00064FE8 uses the literal at 00065230 for the operand corresponding to \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "l0"
@@ -126,9 +126,9 @@ Direct stock-binary bin-reader match against 1me3b:00063e5a (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -155,9 +155,9 @@ Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -205,9 +205,9 @@ Direct stock-binary bin-reader match against 1me3b:00063e5a (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -237,9 +237,9 @@ Direct stock-binary bin-reader match against 1ek7a:00065172 (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -266,9 +266,9 @@ Direct stock-binary bin-reader match against 1me3b:00063e5a (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -442,9 +442,9 @@ Direct stock-binary bin-reader match against jk78c:00056fc0 (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -471,9 +471,9 @@ Direct stock-binary bin-reader match against jk78c:00056fc0 (reader \
 name = "VVEL Idle Model - Floor Release Step"
 category = "Variable Valve Timing / VVEL Idle Model"
 order = 18
-format = "0"
-fine = 10
-coarse = 100
+format = "0.000"
+fine = 0.005
+coarse = 0.05
 
 [[symbol.evidence]]
 kind = "bin-reader"

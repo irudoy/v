@@ -24,9 +24,9 @@ scale_level = "code"
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol]]
 layout = "1bu4a"
@@ -43,9 +43,9 @@ Direct stock-binary bin-reader match against 1me3b:000659c0 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -75,9 +75,9 @@ FUN_00066C48 uses the literal at 00066ee4 for the operand corresponding to \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "l0"
@@ -140,9 +140,9 @@ Direct stock-binary bin-reader match against 1me3b:000659c0 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -169,9 +169,9 @@ Direct stock-binary bin-reader match against 1ek7a:00066cf0 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -236,9 +236,9 @@ Direct stock-binary bin-reader match against 1me3b:000659c0 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -268,9 +268,9 @@ Direct stock-binary bin-reader match against 1ek7a:00066cf0 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -297,9 +297,9 @@ Direct stock-binary bin-reader match against 1me3b:000659c0 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -473,9 +473,9 @@ Direct stock-binary bin-reader match against jk78c:00058f76 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -502,9 +502,9 @@ Direct stock-binary bin-reader match against jk78c:00058f76 (reader \
 name = "Timing Float Input Weight Curve"
 category = "Ignition / Timing Model Corrections"
 order = 3112
-format = "0"
-fine = 1
-coarse = 10
+format = "0.000"
+fine = 0.004
+coarse = 0.04
 
 [[symbol.evidence]]
 kind = "bin-reader"

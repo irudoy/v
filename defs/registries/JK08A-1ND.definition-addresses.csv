@@ -3,7 +3,7 @@ Axis,00011ac7,00013640,,reviewed-target,2,l0,"Stage 0007e3ae loads this eight-by
 Axis,00011cc0,000137b9,,homologous,2,l0,Stage 0007e3ae passes this eight-byte axis with word coordinate fffe81b6. The resolver compares axis cells multiplied by four against the complete word. The inherited x*50 RPM conversion remains candidate; the target physical producer chain is not independently established here.
 Axis,00011cd8,000137c1,,homologous,2,l0,Stage 0007e3ae passes this eight-byte axis with byte coordinate fffe81a8. The resolver compares the byte coordinate directly against the stored points. The inherited x*50 RPM conversion remains candidate; the target physical producer chain is not independently established here.
 Axis,00011cf0,00013f2a,,homologous,7,l0,both target compensation accessors share the exact 16-point X axis
-Axis,00011d0c,0001380d,,homologous,22,l0,unique structural axis pair preserves interpolation-call order
+Axis,00011d0c,0001380d,,reviewed-target,22,l0,Target mixed-axis 16x16 torque lookup passes 0001380d directly in the 1nd L0 export.
 Axis,00011d4c,00013f4a,,homologous,6,l0,both target compensation accessors share the exact 16-point Y axis
 Axis,00011ebe,0001398a,,homologous,118,l0,exact 16-byte ignition load axis is used by the homologous 16x16 accessors
 Axis,00011ece,0001399a,,homologous,115,l0,homologous ignition selector preserves the 16-point RPM axis and branch order
@@ -11,12 +11,12 @@ Axis,00014114,00015a52,,reviewed-target,20,l0,Direct L0 reference to 1nd:00015a5
 Axis,00014aba,000162c0,,homologous,6,l0,homologous torque accessor preserves the exact eight-point RPM axis
 Axis,00014b4a,00016310,,homologous,2,l0,homologous torque accessor preserves the exact 16-point RPM axis
 Axis,000155a0,00016e02,,homologous,36,l0,unique structural axis pair preserves interpolation-call order
-Axis,00018716,0001af3e,,homologous,11,l0,unique structural axis pair preserves interpolation-call order
+Axis,00018716,0001af3e,,reviewed-target,11,l0,Target validation 16x16 torque lookup passes 0001af3e directly in the 1nd L0 export.
 Axis,00018ac6,0001b4ae,,reviewed-target,10,l0,Direct L0 reference to 1nd:0001b4ae at 1nd:000a5b4a (15 effective sites in 1nd L0).
 Axis,000190d0,0001bafe,,homologous,20,l0,unique structural axis pair preserves interpolation-call order
 Axis,0002378c,00024c78,,homologous,2,l0,"Target engine-torque function 00092456 loads the 16-word normalized-load axis at 000924cc and copies its words to a stack buffer, which the 16x16 uint16 lookup 000286ac receives in r6 at the call 000925ac."
 Map,000085d9,00008524,,homologous,4,byte-identical,homologous state machine preserves the 36 and 30 activation and release thresholds
-Map,00008a27,00008939,,homologous,9,l0,target Base Fuel Schedule consumer uses the independently recorded value 133
+Map,00008a27,00008939,,reviewed-target,9,l0,Target Base Fuel Schedule consumer 000c188c reads 00008939 directly from the 1nd L0 export.
 Map,00008e36,,,unsupported,0,absent,standstill exhaust-VTC override target is read only by the removed exhaust-target conditioner; VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no standstill override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does not recur in the target image
 Map,00008e3a,,,unsupported,0,absent,standstill exhaust-VTC override RPM ceiling is read only by the removed exhaust-target conditioner; VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no standstill override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does not recur in the target image
 Map,00008e3b,,,unsupported,0,absent,standstill exhaust-VTC override RPM floor is read only by the removed exhaust-target conditioner; VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no standstill override exists and the 8-byte constant block 28 14 00 00 50 24 02 02 does not recur in the target image
@@ -26,7 +26,7 @@ Map,0000911c,00008f74,,homologous,2,l0,homologous readiness state machine preser
 Map,00009284,00009106,,homologous,11,byte-identical,homologous Base Fuel Schedule consumers preserve the K-value operand
 Map,0000934e,,,unsupported,0,absent,homologous fuel-cut helper uses interpolated curves and scalar caps instead of the source 2x2 table
 Map,0000942c,000092c2,,homologous,6,byte-identical,multiple homologous consumers preserve the 0x2580 limiter scalar role
-Map,00009534,0000940a,,homologous,14,l0,homologous fuel and torque consumers preserve the 0x9f38 normalization reference
+Map,00009534,0000940a,,reviewed-target,14,l0,Target fuel/torque consumer reads 0000940a directly from the 1nd L0 export.
 Map,0000991a,,,unsupported,0,stock-inert-path,"the homologous surface 00009880 belongs to the gated half of the ignition coordinator 00074d98, which stock ROM8[0x8a2b] = 0xba (bit 5 set) leaves unexecuted; it holds the same bytes as 00009980 and 00009a80, and the executed surfaces 0000a410 and 0000a510 with the 8x8 group are target-native tables"
 Map,00009a1a,,,unsupported,0,stock-inert-path,"the homologous surface 00009980 belongs to the gated half of the ignition coordinator 00074d98, which stock ROM8[0x8a2b] = 0xba (bit 5 set) leaves unexecuted; it holds the same bytes as 00009880 and 00009a80, and the executed surfaces 0000a410 and 0000a510 with the 8x8 group are target-native tables"
 Map,00009b1a,,,unsupported,0,stock-inert-path,"the homologous surface 00009a80 belongs to the gated half of the ignition coordinator 00074d98, which stock ROM8[0x8a2b] = 0xba (bit 5 set) leaves unexecuted; it holds the same bytes as 00009880 and 00009980, and the executed surfaces 0000a410 and 0000a510 with the 8x8 group are target-native tables"

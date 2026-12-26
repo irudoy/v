@@ -103,7 +103,6 @@ __all__ = [
     "rolling_launch_enabled",
     "rotational_idle_enabled",
     "static_axis_channel",
-    "stock_state_first",
     "table_emit_enabled",
     "validate_switch",
 ]
@@ -152,7 +151,6 @@ presentation_default_emit = _rules.presentation_default_emit
 rolling_launch_enabled = _rules.rolling_launch_enabled
 rotational_idle_enabled = _rules.rotational_idle_enabled
 static_axis_channel = _rules.static_axis_channel
-stock_state_first = _rules.stock_state_first
 table_emit_enabled = _rules.table_emit_enabled
 validate_switch = _rules.validate_switch
 

@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING, Any
 from romcore import rom as romkit
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping, Sequence
+    from collections.abc import Mapping
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFS = ROOT / "defs"
@@ -132,41 +132,6 @@ def dtc_records(
         for row_index, row in enumerate(rows, 2)
         if row["confidence"] == "code"
     ]
-
-
-def stock_state_first(
-    switches: Sequence[dict[str, Any]],
-    image: romkit.Image,
-) -> list[dict[str, Any]]:
-    """Put first in each switch the state that holds the stock bytes of the image.
-
-    The first state represents the stock baseline of the image. A switch whose
-    stock bytes match no state, such as a control in erased runtime space, keeps
-    its order.
-    """
-    ordered: list[dict[str, Any]] = []
-    for entry in switches:
-        try:
-            states = entry["state"]
-            address = int(str(entry["address"]), 16)
-            data = [bytes.fromhex(" ".join(str(state["data"]).split())) for state in states]
-        except (KeyError, TypeError, ValueError):
-            ordered.append(entry)
-            continue
-        stock = [
-            index
-            for index, raw in enumerate(data)
-            if raw and image.data[address : address + len(raw)] == raw
-        ]
-        if len(stock) == 1 and stock[0] != 0:
-            reordered = dict(entry)
-            reordered["state"] = [states[stock[0]]] + [
-                state for index, state in enumerate(states) if index != stock[0]
-            ]
-            ordered.append(reordered)
-        else:
-            ordered.append(entry)
-    return ordered
 
 
 def _validate_switch_state(

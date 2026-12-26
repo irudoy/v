@@ -27,9 +27,9 @@ scale_level = "code"
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol]]
 layout = "1bu4a"
@@ -46,9 +46,9 @@ Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -78,9 +78,9 @@ FUN_0005C686 uses the literal at 0005c858 for the operand corresponding to \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "l0"
@@ -141,9 +141,9 @@ Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -170,9 +170,9 @@ Direct stock-binary bin-reader match against 1ek7a:0005c6f4 (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -228,9 +228,9 @@ Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -260,9 +260,9 @@ Direct stock-binary bin-reader match against 1ek7a:0005c6f4 (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -289,9 +289,9 @@ Direct stock-binary bin-reader match against 1me3b:0005b3fc (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -465,9 +465,9 @@ Direct stock-binary bin-reader match against jk78c:00055eb2 (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
@@ -494,9 +494,9 @@ Direct stock-binary bin-reader match against jk78c:00055eb2 (reader \
 name = "VVEL Duration Characteristic"
 category = "Variable Valve Timing / VVEL Duration"
 order = 24
-format = "0"
-fine = 1
-coarse = 100
+format = "0.0000000"
+fine = 3.81e-06
+coarse = 3.81e-05
 
 [[symbol.evidence]]
 kind = "bin-reader"
