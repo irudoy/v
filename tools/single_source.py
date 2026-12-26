@@ -33,6 +33,7 @@ SUPERSESSION_REGISTRY = "defs/rom-supersessions.toml"
 DTC_POLICY_REGISTRY = "defs/diagnostics/dtc-group-enable-policy.toml"
 DTC_CATALOG_REGISTRY = "defs/diagnostics/vq-dtc-catalog.json"
 FACTORY_SWITCHES_REGISTRY = "defs/registries/factory-config-switches.toml"
+STOCK_CALIBRATIONS_REGISTRY = "defs/registries/stock-calibrations-34.toml"
 ATLAS_MANIFESTS = "tools/romviz/roms/"
 KB_BENCH = "tools/kb/bench.toml"
 EXPORT_OWNER = "tools/rom_sources.py"
@@ -263,6 +264,25 @@ def _check_supersessions(
             )
 
 
+def _check_layout_registries(homology_layouts: frozenset[str]) -> None:
+    factory_layouts = frozenset(_toml(FACTORY_SWITCHES_REGISTRY).get("layout") or ())
+    if factory_layouts != homology_layouts:
+        raise SourceError(
+            f"{FACTORY_SWITCHES_REGISTRY} declares layouts {sorted(factory_layouts)}, "
+            f"{HOMOLOGY_REGISTRY} requires {sorted(homology_layouts)}"
+        )
+    stock_cal_layouts = frozenset(
+        lid
+        for table in (_toml(STOCK_CALIBRATIONS_REGISTRY).get("table") or ())
+        for lid in (table.get("addr") or ())
+    )
+    if stock_cal_layouts != homology_layouts:
+        raise SourceError(
+            f"{STOCK_CALIBRATIONS_REGISTRY} covers layouts {sorted(stock_cal_layouts)}, "
+            f"{HOMOLOGY_REGISTRY} requires {sorted(homology_layouts)}"
+        )
+
+
 def _check_dtc_projections(
     labels: frozenset[str],
     canonical_inheritors: frozenset[str],
@@ -331,12 +351,7 @@ def _check_dtc_projections(
         )
     if not (ROOT / DTC_CATALOG_REGISTRY).is_file():
         raise SourceError(f"missing {DTC_CATALOG_REGISTRY}")
-    factory_layouts = frozenset(_toml(FACTORY_SWITCHES_REGISTRY).get("layout") or ())
-    if factory_layouts != homology_layouts:
-        raise SourceError(
-            f"{FACTORY_SWITCHES_REGISTRY} declares layouts {sorted(factory_layouts)}, "
-            f"{HOMOLOGY_REGISTRY} requires {sorted(homology_layouts)}"
-        )
+    _check_layout_registries(homology_layouts)
 
 
 def check_rom_registries() -> int:

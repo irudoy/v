@@ -58,7 +58,11 @@ def test_1ek7a_editors_publish_the_1me3b_stock_calibration_roles():
         ]
         stock_names[rom] = set(stock)
         assert len(stock_names[rom]) == len(stock)
-    assert stock_names["1EK7A"] == stock_names["1ME3B"]
+    assert stock_names["1ME3B"] < stock_names["1EK7A"]
+    assert stock_names["1EK7A"] - stock_names["1ME3B"] == {
+        "Misfire Monitor - Crank Drag Threshold Surface D",
+        "Misfire Monitor - Crank Drag Threshold Surface E",
+    }
 
 
 def test_1ek7a_knock_threshold_uses_its_stock_engine_speed_grid():
