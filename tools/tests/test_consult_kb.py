@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 import struct
 from typing import TYPE_CHECKING
+
+import pytest
 
 from tools import consult_kb
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
 
 def test_c3p_enc_roundtrip_all_padding_lengths() -> None:
@@ -345,6 +346,49 @@ def test_structural_c3p_obj_odx_int_and_atws_gui_parsers(
     rows_3b = json.loads(capsys.readouterr().out)
     assert len(rows_3b) == 1
     assert rows_3b[0]["op_code"] == "W015" and rows_3b[0]["lid_or_rid"] == 129
+
+    # u32 == 103 (0x67) in obj_id (empty and non-empty support_expr) or 0x01d4 cmd_idx
+    # must not falsely split Complex operation records.
+    def _build_complex(obj_id: int, sup: str, op: str, cmd_indices: tuple[int, ...]) -> bytes:
+        null_s = "NULL".encode("utf-16-le")
+        emty_s = "EMTY".encode("utf-16-le")
+        c = bytearray()
+        c.extend(struct.pack("<II", 0x67, obj_id))
+        c.extend(_lp_ascii(sup) + _lp_ascii(op))
+        c.extend(struct.pack("<3I", 1, 0, 0))
+        c.extend(b"\xdf\x00\x00\x00" + struct.pack("<I", 101) + _lp_ascii("12345"))
+        c.extend(_lp_ascii("WS_TMPL") + _lp_sentinel(null_s) + _lp_ascii("Complex"))
+        c.extend(struct.pack("<I", 3) + b"\xa5\x00\x00\x00" + struct.pack("<I", 102))
+        c.extend(_lp_ascii("CSI_WS_3_64_2.dll"))
+        for cid in cmd_indices:
+            c.extend(b"\xd4\x01\x00\x00" + struct.pack("<I", 200))
+            c.extend(_lp_ascii(op) + struct.pack("<I", 0x0B))
+            c.extend(_lp_sentinel(null_s) + _lp_sentinel(null_s))
+            c.extend(struct.pack("<2I", 1, 0))
+            c.extend(_lp_sentinel(emty_s) + _lp_sentinel(emty_s))
+            c.extend(struct.pack("<3I", 0, 0, cid))
+        return bytes(c)
+
+    edge_raw = (
+        _build_complex(103, "", "WS_EMPTY103", (103, 901))
+        + _build_complex(103, "(FLAG&1)==1", "WS_EXPR103", (902,))
+        + _build_complex(104, "", "WS_AFTER", (903,))
+    )
+    edge_ops = consult_kb.parse_ext_obj_complex_ops(edge_raw)
+    assert [(o.op_code, o.cmd_indices) for o in edge_ops] == [
+        ("WS_EMPTY103", (103, 901)),
+        ("WS_EXPR103", (902,)),
+        ("WS_AFTER", (903,)),
+    ]
+
+    # Querying `commands` against a schema v1 SQLite database fails cleanly without traceback.
+    v1_db = tmp_path / "legacy_v1.sqlite"
+    with sqlite3.connect(v1_db) as v1_conn:
+        v1_conn.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT)")
+        v1_conn.execute("INSERT INTO meta VALUES ('schema_version', '1')")
+        v1_conn.commit()
+    with pytest.raises(SystemExit, match="schema v1"):
+        consult_kb.main(["commands", "WSRB04", "--db", str(v1_db)])
 
 
 def test_crc16_ccitt_false_and_x25_vin_helpers() -> None:

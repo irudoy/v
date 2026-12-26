@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import struct
+import threading
 import time
 from typing import TYPE_CHECKING
 
@@ -58,6 +59,7 @@ from .protocols_ncs_codec import (
     opt_float,
     opt_int,
     validate_mem_span,
+    validate_ram_window,
 )
 from .protocols_ncs_services import (
     NISSAN_IO_CONCURRENT_GROUP1_LIDS,
@@ -125,12 +127,19 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         self._nissan_active_lid: int | None = None
         self._active_io_lids: set[int] = set()
         self._active_rids: set[int] = set()
-        self._ram_window: tuple[int, int] = (int(ram_window[0]), int(ram_window[1]))
+        self._keepalives: list[NissanKeepaliveLoop] = []
+        self._keepalives_lock = threading.Lock()
+        self._ram_window: tuple[int, int] = validate_ram_window(ram_window)
         # Re-index parameters under "ncs:" prefix.
         self._specs_by_key = {}
         for spec in eff_dids:
             param = spec.to_parameter(prefix="ncs")
             self._specs_by_key[param.key] = (spec, param)
+
+    @property
+    def ram_window(self) -> tuple[int, int]:
+        """Allowed on-chip RAM window ``(lo, hi)`` for CAN ``0x2C`` mode ``0x03``."""
+        return self._ram_window
 
     def _invalidate_session_cache(self) -> None:
         super()._invalidate_session_cache()
@@ -140,6 +149,7 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         self._active_rids = set()
 
     def close(self) -> None:
+        self._stop_attached_keepalives()
         with self._lock:
             was_extended = (
                 self.is_open
@@ -148,21 +158,9 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
                 and not getattr(self.connection.config, "listen_only", True)
             )
             if was_extended:
-                for lid in sorted(self._active_io_lids):
-                    with contextlib.suppress(Exception):
-                        self.uds_request(
-                            0x30, bytes((lid, NISSAN_IO_CONTROL_RETURN_TO_ECU)), timeout_s=0.25
-                        )
-                for rid in sorted(self._active_rids):
-                    with contextlib.suppress(Exception):
-                        self.uds_request(0x32, bytes((rid, 0x00)), timeout_s=0.25)
-                with contextlib.suppress(Exception):
-                    self.uds_request(0x10, bytes((NISSAN_NCS_SESSION_DEFAULT,)), timeout_s=0.25)
-            self._nissan_active_lid = None
-            self._active_io_lids = set()
-            self._active_rids = set()
+                self.release_active_procedures(return_default_session=True, timeout_s=0.25)
             super().close()
-            self._active_session = NISSAN_NCS_SESSION_DEFAULT
+            self._invalidate_session_cache()
 
     def start_diagnostic_session(
         self,
@@ -170,12 +168,14 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         *,
         timeout_s: float = 1.0,
     ) -> bytes:
-        sess = NISSAN_NCS_SESSION_EXTENDED if session_type is None else int(session_type)
-        body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
-        self._nissan_active_lid = None
-        self._active_io_lids = set()
-        self._active_rids = set()
-        return bytes(body)
+        with self._lock:
+            sess = NISSAN_NCS_SESSION_EXTENDED if session_type is None else int(session_type)
+            body = super().start_diagnostic_session(sess, timeout_s=timeout_s)
+            self._nissan_active_lid = None
+            if sess in (0x01, NISSAN_NCS_SESSION_DEFAULT, 0x85, 0xFA):
+                self._active_io_lids = set()
+                self._active_rids = set()
+            return bytes(body)
 
     def tester_present(
         self,
@@ -373,6 +373,8 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
             eff_window = self._ram_window if ram_window is None else ram_window
             spans = coalesce_ram_spans(addresses, ram_window=eff_window)
             steps = build_0x2c_memory_requests(spans, start_lid=int(lid) & 0xFF)
+            if not self._is_listen_only():
+                self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             return self._send_0x2c_steps(steps, timeout_s=timeout_s)
 
     def nissan_define_dynamic_lid_by_dids(
@@ -385,6 +387,8 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         """Define CAN ``0x2C`` mode-``0x02`` dynamic LID over common DIDs (``0x11/12/13/15``)."""
         with self._lock:
             steps = build_0x2c_did_requests(did_entries, start_lid=int(lid) & 0xFF)
+            if not self._is_listen_only():
+                self._enter_after_sales_session_best_effort(timeout_s=timeout_s)
             return self._send_0x2c_steps(steps, timeout_s=timeout_s)
 
     def _resolve_active_lid(self, lid: int | None) -> int:
@@ -525,9 +529,9 @@ class NissanNcsSession(UdsSession, _NissanNcsServicesMixin):
         return out
 
     def _enter_after_sales_session_best_effort(self, *, timeout_s: float = 1.0) -> None:
-        if self._active_session not in (0x01, NISSAN_NCS_SESSION_DEFAULT):
+        if self._active_session == NISSAN_NCS_SESSION_EXTENDED:
             return
-        # Module stays in default session when 0x10 0xC0 is not supported/needed.
+        # Module stays in its current session when 0x10 0xC0 is not supported/needed.
         with contextlib.suppress(NegativeResponseError):
             self.start_diagnostic_session(NISSAN_NCS_SESSION_EXTENDED, timeout_s=timeout_s)
 
@@ -725,6 +729,8 @@ class NissanNcsProtocol(UdsProtocol):
             if isinstance(raw_dids, (tuple, list))
             else ()
         )
+        raw_rw = options.get("ram_window")
+        ram_win = NISSAN_SH7058_RAM_WINDOW if raw_rw is None else validate_ram_window(raw_rw)
         return NissanNcsSession(
             connection,
             tx_id=opt_int(options, "tx_id", UDS_DEFAULT_TX_ID),
@@ -735,6 +741,7 @@ class NissanNcsProtocol(UdsProtocol):
             dddi_id=opt_int(options, "dddi_id", UDS_DDDI_DEFAULT_ID),
             fast_poll_mode=str(options.get("fast_poll_mode", "auto")),
             tester_present_interval_s=opt_float(options, "tester_present_interval_s", 2.0),
+            ram_window=ram_win,
         )
 
 

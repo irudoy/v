@@ -54,6 +54,27 @@ _MAX_MODE02_ENTRIES_FIRST = (NISSAN_DYNAMIC_MAX_REQ_PAYLOAD - 1) // 6  # 16 (1 +
 _MAX_MODE02_ENTRIES_CHAIN = (NISSAN_DYNAMIC_MAX_REQ_PAYLOAD - 6) // 6  # 15 (1 + 5 + 15*6 = 96 B)
 
 
+def validate_ram_window(raw: object) -> tuple[int, int]:
+    """Validate an on-chip SH7058/SH7059 RAM window ``(lo, hi)`` fail-closed."""
+    if not isinstance(raw, (tuple, list)) or len(raw) != 2:
+        raise ProtocolError(f"ram_window must be a 2-tuple (lo, hi), got {raw!r}")
+    lo_raw, hi_raw = raw[0], raw[1]
+    if (
+        isinstance(lo_raw, bool)
+        or isinstance(hi_raw, bool)
+        or not isinstance(lo_raw, int)
+        or not isinstance(hi_raw, int)
+    ):
+        raise ProtocolError(f"ram_window bounds must be integers, got {raw!r}")
+    min_lo, max_hi = NISSAN_SH7059_RAM_WINDOW
+    if lo_raw < min_lo or hi_raw > max_hi or lo_raw > hi_raw:
+        raise ProtocolError(
+            f"ram_window 0x{lo_raw:08X}..0x{hi_raw:08X} outside allowed on-chip RAM "
+            f"0x{min_lo:08X}..0x{max_hi:08X}"
+        )
+    return (lo_raw, hi_raw)
+
+
 def coalesce_ram_spans(
     addresses: Sequence[int],
     *,
@@ -333,4 +354,5 @@ __all__ = [
     "opt_float",
     "opt_int",
     "validate_mem_span",
+    "validate_ram_window",
 ]

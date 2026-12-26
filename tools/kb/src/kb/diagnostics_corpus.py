@@ -221,7 +221,12 @@ def validate_expected(dataset: Dataset) -> None:
     for pack_key, collection in EXPECTED_KEYS.items():
         if pack_key not in dataset.pack:
             continue
-        actual = len(dataset.collections[collection])
+        rows = dataset.collections[collection]
+        actual = (
+            sum(1 for row in rows if str(row.get("kind", "")) != "dtc_work_support")
+            if collection == "diagnostic_operations"
+            else len(rows)
+        )
         expected = int(dataset.pack[pack_key])
         if actual != expected:
             raise CatalogError(f"{dataset.id}: {collection}={actual}, expected {expected}")

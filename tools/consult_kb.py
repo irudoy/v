@@ -643,7 +643,20 @@ def _query_atws(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqli
     return _fetchall_rows(conn, sql, params)
 
 
+def _has_v2_command_tables(conn: sqlite3.Connection) -> bool:
+    rows = conn.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' "
+        "AND name IN ('atws_commands', 'ecu_transport')"
+    ).fetchall()
+    return len(rows) == 2
+
+
 def _query_commands(conn: sqlite3.Connection, args: argparse.Namespace) -> list[sqlite3.Row]:
+    if not _has_v2_command_tables(conn):
+        raise SystemExit(
+            f"CONSULT KB at {args.db} uses schema v1 (missing atws_commands/ecu_transport "
+            f"tables). Rebuild with: uv run python -m tools.consult_kb build --output {args.db}"
+        )
     q = args.query.strip()
     sql = (
         "SELECT c.ev_id, c.family_id, c.protocol, c.op_code, c.kind, c.name_en, "
