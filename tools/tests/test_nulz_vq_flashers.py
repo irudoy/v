@@ -810,3 +810,25 @@ def test_hitachi_provider_primed_baseline_runs_live_probe_and_fails_closed() -> 
     assert bytes(sim_w.flash) == tgt_cal_bytes
     assert prov_w._matching_reference(tp_w, len(tgt_cal_bytes)) is None
     assert prov_w._matching_primed_baseline(tp_w, len(tgt_cal_bytes)) is None
+
+    # 5. Primed baseline takes precedence over a stale _last_read on the same connection:
+    #    - Matching live ECU runs probe_cal_only_eligible() -> 34 81 and clears _last_read.
+    #    - Patched live ECU (SUM16_B collision) escalates to 34 82 rather than using stale read.
+    sim_reuse, tp_reuse, prov_reuse = _make_provider_and_tp(tgt_bytes, b"1JK78C00000")
+    assert prov_reuse.read_rom(tp_reuse) == tgt_bytes
+    assert prov_reuse._matching_reference(tp_reuse, len(tgt_bytes)) == tgt_bytes
+    prov_reuse.prime_reference(tp_reuse, tgt_bytes)
+    res_reuse_cal = prov_reuse.write_blocks(tp_reuse, tgt_cal_bytes, [8], confirmed=True)
+    assert res_reuse_cal.ok is True, res_reuse_cal.detail
+    assert res_reuse_cal.bytes_transferred == CAL_END - CAL_START
+    assert prov_reuse._matching_reference(tp_reuse, len(tgt_cal_bytes)) is None
+
+    sim_reuse.flash[:] = tgt_bytes
+    assert prov_reuse.read_rom(tp_reuse) == tgt_bytes
+    sim_reuse.flash[:] = ecu_patched
+    prov_reuse.prime_reference(tp_reuse, tgt_bytes)
+    res_reuse_esc = prov_reuse.write_blocks(tp_reuse, tgt_cal_bytes, [8], confirmed=True)
+    assert res_reuse_esc.ok is True, res_reuse_esc.detail
+    assert res_reuse_esc.bytes_transferred == len(tgt_cal_bytes) - LOW_ROM_END
+    assert bytes(sim_reuse.flash[LOW_ROM_END:]) == tgt_cal_bytes[LOW_ROM_END:]
+    assert prov_reuse._matching_reference(tp_reuse, len(tgt_cal_bytes)) is None

@@ -328,6 +328,7 @@ class HitachiCanFlasher(_HitachiProbeMixin, _HitachiReadMixin, _HitachiNersMixin
                 engine_checked=engine_checked,
                 ident=pre_ident,
                 cal_only_live_verified=cal_only_live_verified,
+                rom_checksum_layout=rom_checksum_layout,
             ),
         )
 

@@ -73,6 +73,7 @@ class _NersProgramOptions:
     engine_checked: bool = False
     ident: EcuIdentity | None = None
     cal_only_live_verified: bool = False
+    rom_checksum_layout: object = None
 
 
 @dataclass(frozen=True)
@@ -116,7 +117,9 @@ class _HitachiNersMixin:
 
         def _enter_session(self, session: int, *, quiet: bool = False) -> None: ...
 
-        def _verify_live_cal_only_match(self, raw: bytes) -> None: ...
+        def _verify_live_cal_only_match(
+            self, raw: bytes, *, rom_checksum_layout: object = None
+        ) -> None: ...
 
         def _unlock_security(
             self, *, seed_sub: int, key_sub: int, a_val: int, c_val: int
@@ -590,7 +593,7 @@ class _HitachiNersMixin:
         self._check_battery_voltage_for_write(v_start)
 
         if mode == "cal_only" and not options.cal_only_live_verified:
-            self._verify_live_cal_only_match(raw)
+            self._verify_live_cal_only_match(raw, rom_checksum_layout=options.rom_checksum_layout)
 
         if ident.key32_5fe0 is not None and ident.key32_5fe0 != img_key32:
             log.warning(
