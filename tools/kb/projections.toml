@@ -478,6 +478,102 @@ consumers = ["GitHub"]
 read = "open"
 
 [[projection]]
+path = "patches/launch_control/launch-control-payloads.toml"
+generator = "tools/sh_elf_run/generate-targets.sh --rolling"
+check = ["tools/sh_elf_run/generate-targets.sh", "--rolling", "--check"]
+inputs = [
+    "patches/launch_control/launch-control-layout.toml",
+    "patches/launch_control/launch-control-*.s",
+    "patches/map_switching/map-switching-layout.toml",
+    "patches/map_switching/map-switching-payloads.toml",
+    "patches/jk08a-runtime-reservations.toml",
+    "patches/checksum-layouts.toml",
+    "patches/features.toml",
+    "patches/*.py",
+    "patches/core/*.py",
+    "patches/launch_control/*.py",
+    "patches/map_switching/*.py",
+    "tools/romcore/",
+    "tools/rom_sources.py",
+    "tools/sh_elf_run/Dockerfile",
+    "tools/sh_elf_run/generate-targets.sh",
+    "tools/sh_elf_run/generate_runtime_targets.py",
+    "tools/sh_elf_run/verify_map_switching.py",
+    "rom-images/",
+]
+consumers = [
+    "patches/launch_control/launch_control_assembly.py",
+    "patches/features.toml",
+    "tools/sh_elf_run/verify_launch_control.py",
+]
+read = "open"
+
+[[projection]]
+path = "patches/rotational_idle/rotational-idle-payloads.toml"
+generator = "tools/sh_elf_run/generate-targets.sh --rotational-idle"
+check = ["tools/sh_elf_run/generate-targets.sh", "--rotational-idle", "--check"]
+inputs = [
+    "patches/rotational_idle/rotational-idle-layout.toml",
+    "patches/rotational_idle/rotational-idle-*.s",
+    "patches/can_telemetry/can-telemetry-layout.toml",
+    "patches/can_telemetry/can-telemetry-payloads.toml",
+    "patches/jk08a-runtime-reservations.toml",
+    "patches/checksum-layouts.toml",
+    "patches/features.toml",
+    "patches/*.py",
+    "patches/core/*.py",
+    "patches/rotational_idle/*.py",
+    "patches/can_telemetry/*.py",
+    "tools/romcore/",
+    "tools/rom_sources.py",
+    "tools/sh_elf_run/Dockerfile",
+    "tools/sh_elf_run/generate-targets.sh",
+    "tools/sh_elf_run/generate_runtime_targets.py",
+    "tools/sh_elf_run/verify_map_switching.py",
+    "rom-images/",
+]
+consumers = [
+    "patches/rotational_idle/rotational_idle_assembly.py",
+    "patches/features.toml",
+    "tools/sh_elf_run/verify_rotational_idle.py",
+]
+read = "open"
+
+[[projection]]
+path = "patches/live_tuning/live-tuning-{payloads,1me3b-payloads}.toml"
+generator = "tools/sh_elf_run/generate-targets.sh --live-tuning"
+check = ["tools/sh_elf_run/generate-targets.sh", "--live-tuning", "--check"]
+inputs = [
+    "patches/live_tuning/live-tuning-layout.toml",
+    "patches/live_tuning/live-tuning-1me3b-layout.toml",
+    "patches/live_tuning/live-tuning-*.s",
+    "patches/rotational_idle/rotational-idle-layout.toml",
+    "patches/rotational_idle/rotational-idle-payloads.toml",
+    "patches/runtime-target-payloads.toml",
+    "patches/jk08a-runtime-reservations.toml",
+    "patches/checksum-layouts.toml",
+    "patches/features.toml",
+    "patches/*.py",
+    "patches/core/*.py",
+    "patches/live_tuning/*.py",
+    "tools/protocols/live_tuning_protocol.py",
+    "tools/romcore/",
+    "tools/rom_sources.py",
+    "tools/sh_elf_run/Dockerfile",
+    "tools/sh_elf_run/generate-targets.sh",
+    "tools/sh_elf_run/generate_runtime_targets.py",
+    "tools/sh_elf_run/verify_map_switching.py",
+    "rom-images/",
+]
+consumers = [
+    "patches/live_tuning/live_tuning_assembly.py",
+    "patches/features.toml",
+    "tools/sh_elf_run/verify_live_tuning.py",
+    "tools/sh_elf_run/verify_live_tuning_1me3b.py",
+]
+read = "open"
+
+[[projection]]
 path = "patches/can_telemetry/can-telemetry-payloads.toml"
 generator = "tools/sh_elf_run/generate-targets.sh --telemetry"
 check = ["tools/sh_elf_run/generate-targets.sh", "--telemetry", "--check"]
@@ -706,7 +802,6 @@ check = ["uv", "run", "python", "-m", "tools.mapkit.build_rom_defs", "--check"]
 inputs = [
     "kb/",
     "l0/",
-    "tools/memgraph/",
     "tools/kb/src/kb/",
     "tools/diagnostic_context.py",
     "rom-images/",
