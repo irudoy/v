@@ -277,7 +277,8 @@ def _check_dtc_projections(
             f"expected only canonical KB ledger {sorted(expected_ledgers)} "
             f"(per-ROM DTC switches are generated from {DTC_POLICY_REGISTRY})"
         )
-    policy_layouts = frozenset(_toml(DTC_POLICY_REGISTRY).get("layout", ()))
+    policy_layouts_raw = _toml(DTC_POLICY_REGISTRY).get("layout") or {}
+    policy_layouts = frozenset(policy_layouts_raw)
     homology_layouts = frozenset(
         layout_id
         for family in _toml(HOMOLOGY_REGISTRY)["family"].values()
@@ -287,6 +288,45 @@ def _check_dtc_projections(
         raise SourceError(
             f"{DTC_POLICY_REGISTRY} declares layouts {sorted(policy_layouts)}, "
             f"{HOMOLOGY_REGISTRY} requires {sorted(homology_layouts)}"
+        )
+    rom_dtc_layouts = _toml(Path("refs/diagnostics/rom-dtc/layouts.toml")).get("layout") or ()
+    if not isinstance(rom_dtc_layouts, list) or not rom_dtc_layouts:
+        raise SourceError("refs/diagnostics/rom-dtc/layouts.toml is missing [[layout]] entries")
+    seen_ref_layouts: set[str] = set()
+    for ref_entry in rom_dtc_layouts:
+        rom_id = str(ref_entry.get("rom") or "").strip()
+        layout_id = str(ref_entry.get("layout") or "").strip()
+        if layout_id not in policy_layouts_raw:
+            raise SourceError(
+                f"refs/diagnostics/rom-dtc/layouts.toml ({rom_id}) references unknown "
+                f"layout {layout_id!r} absent from {DTC_POLICY_REGISTRY}"
+            )
+        seen_ref_layouts.add(layout_id)
+        pol_entry = policy_layouts_raw[layout_id]
+        expected_geom = (
+            int(pol_entry["descriptor_start"]),
+            int(pol_entry["descriptor_count"]),
+            int(pol_entry["pointer_start"]),
+            int(pol_entry["group_enable_start"]),
+            int(pol_entry["group_enable_length"]),
+        )
+        actual_geom = (
+            int(ref_entry["descriptor_start"]),
+            int(ref_entry["count"]),
+            int(ref_entry["pointer_start"]),
+            int(ref_entry["group_enable_start"]),
+            int(ref_entry["group_enable_length"]),
+        )
+        if actual_geom != expected_geom:
+            raise SourceError(
+                f"DTC geometry mismatch for {rom_id} ({layout_id}): "
+                f"refs/diagnostics/rom-dtc/layouts.toml={actual_geom} != "
+                f"{DTC_POLICY_REGISTRY}={expected_geom}"
+            )
+    if seen_ref_layouts != policy_layouts:
+        raise SourceError(
+            f"refs/diagnostics/rom-dtc/layouts.toml covers layouts {sorted(seen_ref_layouts)}, "
+            f"{DTC_POLICY_REGISTRY} requires {sorted(policy_layouts)}"
         )
     if not (ROOT / DTC_CATALOG_REGISTRY).is_file():
         raise SourceError(f"missing {DTC_CATALOG_REGISTRY}")

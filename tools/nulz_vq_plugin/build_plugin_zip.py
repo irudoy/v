@@ -36,6 +36,7 @@ PLUGIN_ROOT_FILES: tuple[str, ...] = (
     "plugin.toml",
     "plugin.py",
     "data_pack.py",
+    "data_pack_sharded.py",
     "demo.py",
     "demo_model.py",
     "checksums.py",
@@ -184,6 +185,7 @@ def _build_pack_toml(version: str, *, pack_id: str = VQ_DATA_PACK_ID) -> bytes:
         'telemetry_schema = "can-telemetry-schema.json"',
         'telemetry_def = "vq-telemetry-def.json"',
         'watch_catalog = "can-telemetry-watch-catalog.json"',
+        'dtc_catalog = "vq-dtc-catalog.json"',
         'rom_defs = "rom-defs"',
     ]
     return ("\n".join(lines) + "\n").encode("utf-8")

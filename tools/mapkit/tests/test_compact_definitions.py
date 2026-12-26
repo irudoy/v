@@ -163,12 +163,15 @@ def test_tracked_compact_json_inheritance():
         "3EV3A": "1WW3B",
         "1MY3A": "1MY2A",
         "1CA5A": "1CA4A",
+        "1CJ0A": "1CA4A",
+        "1CJ1A": "1CA4A",
+        "1CL0A": "1CA4A",
         "1NB0B": "1NB0A",
         "1BF2A": "1BF0A",
         "1NH1C": "1NH0C",
+        "1UV1B": "1NH0C",
         "JK03A": "JK00A",
         "JK03B": "JK00A",
-        "1CJ1A": "1CJ0A",
     }
 
     for sib, base in expected_inherited.items():
@@ -184,10 +187,7 @@ def test_tracked_compact_json_inheritance():
         "1ND0A",
         "JU66B",
         "1CA4A",
-        "1CJ0A",
-        "1CL0A",
         "1NH0C",
-        "1UV1B",
         "1ME3B",
     ):
         assert "inherits_tables_from" not in raw_by_id[standalone]

@@ -10,8 +10,9 @@ projections and must not be edited by hand.
 |---|---|
 | Native `kb` graph (`kb.api`) | Census map/axis geometry, ROM measurements, reviewed map/axis semantics, lookup operands, and diagnostic bindings |
 | `defs/registries/JK08A.interp.csv` | Registered interpolation families and resolver census contract |
-| `defs/registries/JK08A.dtc.csv` | Generated addressed DTC descriptor and attribute controls from `kb/dtc/` |
-| `defs/registries/<target>.dtc.csv` | Relocated DTC controls projected by `dtc_projection.py` |
+| `defs/registries/JK08A.dtc.csv` | Generated canonical `7mfk` DTC descriptor and attribute ledger from `kb/dtc/` |
+| `defs/diagnostics/dtc-group-enable-policy.toml` | 34-layout native OEM `group_enable` `BitwiseSwitch` DTC geometry and safety policy |
+| `defs/diagnostics/vq-dtc-catalog.json` | Single-source 306/306 ECM and 6 adjacent-module English DTC description catalog |
 | `defs/JK08A.overrides.toml` | Editor names, categories, visibility, layout, scaling presentation, native switches, and telemetry axis channel bindings of lookup operands: the `kb` projection of `[editor]` and `[channel]` of the `7mfk` meanings and of `kb/feature/definitions.toml` |
 | `defs/calibrator-descriptions.toml` | Calibrator-oriented table, parameter, switch, and axis descriptions separated from KB reverse-engineering proof notes |
 | `rom-images/homology.toml` | Exact-code family membership, canonical source binding, and code-equality ranges |
@@ -127,26 +128,26 @@ ROM:
 uv run python -m tools.mapkit.definition_projections --check
 ```
 
-Compare `defs/rom-defs/` and projected DTC registries with the production
-renderers without replacing existing outputs:
+Compare `defs/rom-defs/` and the 34-layout DTC `group_enable` policy with the
+production renderers without replacing existing outputs:
 
 ```bash
 uv run python -m tools.mapkit.build_rom_defs --check
-uv run python -m tools.mapkit.dtc_projection --check
+uv run python -m tools.mapkit.dtc_group_enable --check
 ```
 
 The [1EK7A diagnostic descriptor review](../../defs/analysis/diagnostics/1EK7A.diagnostic-descriptor-variants.md)
-maps the differing stock records to their readers and monitor call sites.
+and [34-layout DTC `group_enable` specification](../../defs/analysis/diagnostics/dtc-group-enable-34-layouts.md)
+document the stock descriptor layout, monitor-enable bitmaps, and safety rules.
 
 Each command retains one primary read lock and read-only graph transaction
 through rendering and byte comparison. Temporary files are outside the output
 directory. Missing, changed, and unexpected projection files cause failure;
 regenerate with `make defs-generate`. `make check` runs these comparisons after
-the graph preflight and compares the complete bytes of the relocated DTC
-registries, including CSV framing and line endings. DTC regeneration uses
-`uv run python -m tools.mapkit.dtc_projection --write`; `--check` and `--write`
-are mutually exclusive. The full Python unit contract also exercises JSON
-definition models, DTC switches, map-switching, and native `1D` scalar behavior:
+the graph preflight and validates `defs/diagnostics/dtc-group-enable-policy.toml`
+across all 34 layouts and all 187 active ROMs. The full Python unit contract
+also exercises JSON definition models, DTC `BitwiseSwitch` safety rules,
+map-switching, and native `1D` scalar behavior:
 
 ```bash
 uv run pytest -q tools/mapkit/tests

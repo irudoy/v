@@ -7,19 +7,14 @@ from typing import TYPE_CHECKING
 
 from nulz_studio_sdk import DiagnosticsExtensionProvider, DiagnosticTargetSpec
 
-from .dtc_catalog import dtc_descriptions_by_target, flat_dtc_descriptions
+from .dtc_catalog import load_dtc_catalog
 from .protocols import NISSAN_NCS_PROTOCOL_ID, NISSAN_TCM_KLINE_PROTOCOL_ID
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
-# Complete Nissan VQ HR/VHR multi-module DTC catalog loaded from the tracked
-# single-source asset ``defs/diagnostics/vq-dtc-catalog.json`` (bundled as
-# ``data/vq-dtc-catalog.json`` in plugin archives):
-# - 306/306 unique ECM ROM DTCs across all 34 registered layouts
-# - 6 adjacent VQ platform modules (5AT/7AT TCM, ABS/VDC, BCM, Meter, IPDM E/R)
-NISSAN_VQ_DTC_DESCRIPTIONS_BY_TARGET: Mapping[str, Mapping[str, str]] = dtc_descriptions_by_target()
-NISSAN_VQ_DTC_DESCRIPTIONS: Mapping[str, str] = flat_dtc_descriptions()
+    from .data_pack import VqDataPack
+
 _EMPTY_DTC_MAP: Mapping[str, str] = MappingProxyType({})
 
 
@@ -114,20 +109,40 @@ class VqDiagnosticsProvider(DiagnosticsExtensionProvider):
     provider_id = "nulz.vq.diagnostics"
     display_name = "Nissan VQ HR / Hitachi Diagnostics"
 
+    def __init__(self, *, data_pack: VqDataPack | None = None) -> None:
+        self._data_pack = data_pack
+        self._cached: tuple[Mapping[str, Mapping[str, str]], Mapping[str, str]] | None = None
+
+    def set_data_pack(self, data_pack: VqDataPack | None) -> None:
+        """Bind a refreshed ``VqDataPack`` and invalidate the cached DTC catalog."""
+        self._data_pack = data_pack
+        self._cached = None
+
+    def _catalog(self) -> tuple[Mapping[str, Mapping[str, str]], Mapping[str, str]]:
+        if self._cached is None:
+            self._cached = load_dtc_catalog(self._data_pack)
+        return self._cached
+
     def dtc_descriptions(self) -> Mapping[str, str]:
-        return NISSAN_VQ_DTC_DESCRIPTIONS
+        return self._catalog()[1]
 
     def dtc_descriptions_for_target(self, target_id: str) -> Mapping[str, str]:
         """Return target-scoped DTC descriptions without cross-module code collisions."""
-        return NISSAN_VQ_DTC_DESCRIPTIONS_BY_TARGET.get(target_id, _EMPTY_DTC_MAP)
+        return self._catalog()[0].get(target_id, _EMPTY_DTC_MAP)
 
     def diagnostic_targets(self) -> Sequence[DiagnosticTargetSpec]:
         return NISSAN_VQ_DIAGNOSTIC_TARGETS
 
 
+def __getattr__(name: str) -> object:
+    if name == "NISSAN_VQ_DTC_DESCRIPTIONS":
+        return load_dtc_catalog()[1]
+    if name == "NISSAN_VQ_DTC_DESCRIPTIONS_BY_TARGET":
+        return load_dtc_catalog()[0]
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 __all__ = [
     "NISSAN_VQ_DIAGNOSTIC_TARGETS",
-    "NISSAN_VQ_DTC_DESCRIPTIONS",
-    "NISSAN_VQ_DTC_DESCRIPTIONS_BY_TARGET",
     "VqDiagnosticsProvider",
 ]

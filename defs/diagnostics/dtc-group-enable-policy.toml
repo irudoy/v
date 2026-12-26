@@ -12,7 +12,7 @@ byte_offset = 0x01
 bit = 0
 code = "P1217"
 category = "C1_CRITICAL_HARD_BLOCK"
-reason = "Clearing +0x01.bit0 bypasses engine_overtemperature_fuel_inhibit, disabling emergency overheat fuel-cut protection."
+reason = "Clearing group 0x01 bit 0 bypasses engine overtemperature fuel inhibit, disabling emergency overheat fuel-cut protection."
 
 # Category C3: disables catalyst-coupled rear-O2 sub-feedback A/F trim where
 # stock=1; allowed with explicit warning.
@@ -22,7 +22,7 @@ bit = 6
 code = "P0420"
 scope = "all"
 tag = "CAUTION: rear-O2 A/F trim"
-reason = "Clearing +0x06.bit6 (P0420) disables Bank 1 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where stock=1."
+reason = "Clearing P0420 (group 0x06 bit 6) disables Bank 1 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where it is enabled in stock."
 
 [[warn]]
 byte_offset = 0x06
@@ -30,7 +30,7 @@ bit = 5
 code = "P0430"
 scope = "all"
 tag = "CAUTION: rear-O2 A/F trim"
-reason = "Clearing +0x06.bit5 (P0430) disables Bank 2 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where stock=1."
+reason = "Clearing P0430 (group 0x06 bit 5) disables Bank 2 catalyst-coupled rear-O2 sub-feedback A/F trim on calibrations where it is enabled in stock."
 
 # Category C2: on the 16 post-1nd SH7059 layouts, clearing BOTH P0011 and
 # P0021 shifts the VVEL bank-diff / LTFT threshold from 428 to 367.
@@ -40,7 +40,7 @@ bit = 3
 code = "P0011"
 scope = "cat_c2_vvel_ltft"
 tag = "CAUTION: VVEL/LTFT shift if both P0011 & P0021 off"
-reason = "Clearing BOTH +0x37.bit3 (P0011) and +0x37.bit2 (P0021) shifts the VVEL bank-diff / LTFT threshold from 428 to 367."
+reason = "Clearing BOTH P0011 (group 0x37 bit 3) and P0021 (group 0x37 bit 2) shifts the VVEL bank-diff and LTFT threshold from 428 to 367."
 
 [[warn]]
 byte_offset = 0x37
@@ -48,17 +48,17 @@ bit = 2
 code = "P0021"
 scope = "cat_c2_vvel_ltft"
 tag = "CAUTION: VVEL/LTFT shift if both P0011 & P0021 off"
-reason = "Clearing BOTH +0x37.bit3 (P0011) and +0x37.bit2 (P0021) shifts the VVEL bank-diff / LTFT threshold from 428 to 367."
+reason = "Clearing BOTH P0011 (group 0x37 bit 3) and P0021 (group 0x37 bit 2) shifts the VVEL bank-diff and LTFT threshold from 428 to 367."
 
-# Partial suppression note on 22 layouts where unlisted +0x26.bit7=1 is OR-ed
-# with +0x25.bit7 in ROM checksum/CVN verifiers.
+# Partial suppression note on 22 layouts where unlisted group 0x26 bit 7 is 1
+# and OR-ed with group 0x25 bit 7 in ROM checksum/CVN verifiers.
 [[warn]]
 byte_offset = 0x25
 bit = 7
 code = "P0605"
 scope = "unlisted_0x26_bit7"
-tag = "NOTE: OR-ed with unlisted +0x26.bit7"
-reason = "Unlisted +0x26.bit7 is stock=1 and OR-ed with +0x25.bit7 in periodic ROM checksum/CVN verifiers (preserved untouched); clearing +0x25.bit7 alone does not disable periodic checksum verification."
+tag = "NOTE: OR-ed with unlisted group 0x26 bit 7"
+reason = "Unlisted group 0x26 bit 7 is enabled in stock and OR-ed with group 0x25 bit 7 in periodic ROM checksum and CVN verifiers (preserved untouched); clearing group 0x25 bit 7 alone does not disable periodic checksum verification."
 
 # Category B: universal untested bits (0 runtime monitor reads outside Mode 07)
 # excluded from BitwiseSwitch; master-bit notes attach to the controlling bit.
@@ -66,7 +66,7 @@ reason = "Unlisted +0x26.bit7 is stock=1 and OR-ed with +0x25.bit7 in periodic R
 byte_offset = 0x00
 bit = 1
 code = "P1211"
-reason = "No runtime monitor reads +0x00.bit1 outside Mode 07 (legacy ABS/TCS slot)."
+reason = "No runtime monitor reads group 0x00 bit 1 outside Mode 07 (legacy ABS/TCS slot)."
 
 [[exclude_untested]]
 byte_offset = 0x05
@@ -75,7 +75,7 @@ code = "P0306"
 master_byte_offset = 0x06
 master_bit = 7
 master_code = "P0300"
-reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (group 0x06 bit 7); group 0x05 is untested."
 
 [[exclude_untested]]
 byte_offset = 0x05
@@ -84,7 +84,7 @@ code = "P0305"
 master_byte_offset = 0x06
 master_bit = 7
 master_code = "P0300"
-reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (group 0x06 bit 7); group 0x05 is untested."
 
 [[exclude_untested]]
 byte_offset = 0x05
@@ -93,7 +93,7 @@ code = "P0304"
 master_byte_offset = 0x06
 master_bit = 7
 master_code = "P0300"
-reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (group 0x06 bit 7); group 0x05 is untested."
 
 [[exclude_untested]]
 byte_offset = 0x05
@@ -102,7 +102,7 @@ code = "P0303"
 master_byte_offset = 0x06
 master_bit = 7
 master_code = "P0300"
-reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (group 0x06 bit 7); group 0x05 is untested."
 
 [[exclude_untested]]
 byte_offset = 0x05
@@ -111,7 +111,7 @@ code = "P0302"
 master_byte_offset = 0x06
 master_bit = 7
 master_code = "P0300"
-reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (group 0x06 bit 7); group 0x05 is untested."
 
 [[exclude_untested]]
 byte_offset = 0x05
@@ -120,7 +120,7 @@ code = "P0301"
 master_byte_offset = 0x06
 master_bit = 7
 master_code = "P0300"
-reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (+0x06.bit7); byte +0x05 is untested."
+reason = "Misfire monitor gates cylinder misfires P0301-P0306 via P0300 (group 0x06 bit 7); group 0x05 is untested."
 
 [[exclude_untested]]
 byte_offset = 0x06
@@ -147,7 +147,7 @@ code = "P0455"
 master_byte_offset = 0x39
 master_bit = 7
 master_code = "P0456"
-reason = "EVAP gross leak P0455 (+0x0F.bit0) is untested; monitor gates via P0456 (+0x39.bit7)."
+reason = "EVAP gross leak P0455 (group 0x0F bit 0) is untested; monitor gates via P0456 (group 0x39 bit 7)."
 
 [[exclude_untested]]
 byte_offset = 0x1B
@@ -156,7 +156,7 @@ code = "P0605"
 master_byte_offset = 0x1B
 master_bit = 6
 master_code = "P0605"
-reason = "Untested P0605 secondary slot (+0x1B.bit1); controlled by P0605 (+0x1B.bit6)."
+reason = "Untested P0605 secondary slot (group 0x1B bit 1); controlled by P0605 (group 0x1B bit 6)."
 
 [[exclude_untested]]
 byte_offset = 0x26
@@ -165,7 +165,7 @@ code = "P0605"
 master_byte_offset = 0x25
 master_bit = 6
 master_code = "P0605"
-reason = "Untested P0605 secondary slot (+0x26.bit4); controlled by P0605 (+0x25.bit6)."
+reason = "Untested P0605 secondary slot (group 0x26 bit 4); controlled by P0605 (group 0x25 bit 6)."
 
 [[exclude_untested]]
 byte_offset = 0x39
@@ -192,7 +192,7 @@ code = "P0101"
 master_byte_offset = 0x64
 master_bit = 6
 master_code = "P0101"
-reason = "Untested Bank 1 MAF range secondary slot (+0x64.bit4, stock=1 on USDM 2013-2018 SH7059 incl. 1pn5a siblings); controlled by P0101 (+0x64.bit6)."
+reason = "Untested Bank 1 MAF range secondary slot (group 0x64 bit 4, active on USDM 2013-2018 SH7059 calibrations); controlled by P0101 (group 0x64 bit 6)."
 
 [[exclude_untested]]
 byte_offset = 0x64
@@ -201,7 +201,7 @@ code = "P010B"
 master_byte_offset = 0x64
 master_bit = 5
 master_code = "P010B"
-reason = "Untested Bank 2 MAF range secondary slot (+0x64.bit3, stock=1 on USDM 2013-2018 SH7059 incl. 1pn5a siblings); controlled by P010B (+0x64.bit5)."
+reason = "Untested Bank 2 MAF range secondary slot (group 0x64 bit 3, active on USDM 2013-2018 SH7059 calibrations); controlled by P010B (group 0x64 bit 5)."
 
 [layout.1ba0a]
 rom = "1BA0A"
@@ -422,7 +422,9 @@ group_enable_start = 0x1C0AC
 group_enable_length = 107
 has_cat_c2_vvel_ltft = true
 has_unlisted_0x26_bit7 = true
-extra_excluded_bits = [[0x46, 0]]
+extra_excluded_bits = [
+  { byte_offset = 0x46, bit = 0, code = "P1421", reason = "Cold start control monitor is untested in runtime code on this layout." },
+]
 
 [layout.6ga0b]
 rom = "6GA0B"
@@ -434,7 +436,9 @@ group_enable_start = 0x1C20C
 group_enable_length = 107
 has_cat_c2_vvel_ltft = true
 has_unlisted_0x26_bit7 = true
-extra_excluded_bits = [[0x46, 0]]
+extra_excluded_bits = [
+  { byte_offset = 0x46, bit = 0, code = "P1421", reason = "Cold start control monitor is untested in runtime code on this layout." },
+]
 
 [layout.6gc0b]
 rom = "6GC0B"
@@ -446,7 +450,9 @@ group_enable_start = 0x1C2C0
 group_enable_length = 126
 has_cat_c2_vvel_ltft = true
 has_unlisted_0x26_bit7 = true
-extra_excluded_bits = [[0x46, 0]]
+extra_excluded_bits = [
+  { byte_offset = 0x46, bit = 0, code = "P1421", reason = "Cold start control monitor is untested in runtime code on this layout." },
+]
 
 [layout.6ge0c]
 rom = "6GE0C"
@@ -458,7 +464,9 @@ group_enable_start = 0x1C850
 group_enable_length = 175
 has_cat_c2_vvel_ltft = true
 has_unlisted_0x26_bit7 = true
-extra_excluded_bits = [[0x46, 0]]
+extra_excluded_bits = [
+  { byte_offset = 0x46, bit = 0, code = "P1421", reason = "Cold start control monitor is untested in runtime code on this layout." },
+]
 
 [layout.6gg0c]
 rom = "6GG0C"
@@ -470,7 +478,11 @@ group_enable_start = 0x1CB18
 group_enable_length = 175
 has_cat_c2_vvel_ltft = true
 has_unlisted_0x26_bit7 = true
-extra_excluded_bits = [[0x46, 0], [0x55, 7], [0x55, 6]]
+extra_excluded_bits = [
+  { byte_offset = 0x46, bit = 0, code = "P1421", reason = "Cold start control monitor is untested in runtime code on this layout." },
+  { byte_offset = 0x55, bit = 7, code = "P0524", reason = "Engine oil pressure low monitor (high-speed path) is untested in runtime code on this layout." },
+  { byte_offset = 0x55, bit = 6, code = "P0524", reason = "Engine oil pressure low monitor (low-speed path) is untested in runtime code on this layout." },
+]
 
 [layout.6wa0b]
 rom = "6WA0B"
@@ -482,7 +494,9 @@ group_enable_start = 0x1C220
 group_enable_length = 107
 has_cat_c2_vvel_ltft = true
 has_unlisted_0x26_bit7 = true
-extra_excluded_bits = [[0x46, 0]]
+extra_excluded_bits = [
+  { byte_offset = 0x46, bit = 0, code = "P1421", reason = "Cold start control monitor is untested in runtime code on this layout." },
+]
 
 [layout.7mfk]
 rom = "JK08A"

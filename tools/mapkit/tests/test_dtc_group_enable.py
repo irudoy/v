@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
 from romcore import rom as romkit
 
-from tools.mapkit import dtc_group_enable
+from tools.mapkit import calibrator_descriptions, dtc_group_enable
 
 CAT_C2_LAYOUTS = frozenset(
     {
@@ -35,7 +36,7 @@ def test_check_all_roms_passes_across_34_layouts_and_187_roms():
     assert total_bits > 10_000
 
 
-def test_p1217_hard_blocked_and_documented_on_every_layout():
+def test_p1217_hard_blocked_and_all_descriptions_hygienic_on_every_layout():
     policy = dtc_group_enable.load_policy()
     titles = dtc_group_enable.load_ecm_dtc_titles()
     for layout_id, lp in sorted(policy.layouts.items()):
@@ -45,16 +46,31 @@ def test_p1217_hard_blocked_and_documented_on_every_layout():
         all_bit_names = [bit["name"] for sw in switches for bit in sw["bit"]]
         assert not any("P1217" in name for name in all_bit_names), f"{layout_id}: leaked P1217"
         by_addr = {int(sw["address"], 16): sw for sw in switches}
-        byte_01 = by_addr.get(lp.group_enable_start + 0x01)
-        if byte_01 is not None:
-            assert "P1217" in byte_01["description"]
-            assert all(bit["position"] != 0 for bit in byte_01["bit"])
+        # Byte +0x01 contains only P1217 across all 34 layouts, so it is omitted completely.
+        assert lp.group_enable_start + 0x01 not in by_addr
+        for sw in switches:
+            violations = calibrator_descriptions.find_hygiene_violations(sw["description"])
+            assert not violations, f"{layout_id} {sw['name']}: {violations}"
+
+
+def test_p1217_moved_to_another_coordinate_fails_closed():
+    policy = dtc_group_enable.load_policy()
+    titles = dtc_group_enable.load_ecm_dtc_titles()
+    lp = policy.layouts["7mfk"]
+    with pytest.raises(dtc_group_enable.DtcGroupEnableError, match="hard-blocked DTC P1217"):
+        dtc_group_enable._partition_descriptors_by_byte(
+            "JK08A",
+            [(0, 0x02, 5, "P1217")],
+            policy,
+            lp,
+            titles,
+        )
 
 
 def test_category_b_untested_and_unlisted_bits_excluded_with_master_guidance():
     pol = dtc_group_enable.load_policy()
 
-    # JK08A (7mfk): P0301..P0306 byte +0x05 excluded; P0300 (+0x06.7) documents master role.
+    # JK08A (7mfk): P0301..P0306 byte +0x05 excluded; P0300 (group 0x06 bit 7) documents master.
     jk_base = pol.layouts["7mfk"].group_enable_start
     jk08a = dtc_group_enable.build_dtc_bitwise_switches("JK08A", romkit.load("JK08A"))
     by_addr = {int(sw["address"], 16): sw for sw in jk08a}
@@ -64,7 +80,8 @@ def test_category_b_untested_and_unlisted_bits_excluded_with_master_guidance():
     p0420_bit = next(b for b in byte_06["bit"] if b["position"] == 6)
     assert "CAUTION: rear-O2 A/F trim" in p0420_bit["name"]
 
-    # 1EK7A (1ek7a): Cat C2 P0011/P0021 warned; unlisted +0x26.bit7 omitted; +0x25.bit7 warned.
+    # 1EK7A (1ek7a): Cat C2 P0011/P0021 warned; unlisted group 0x26 bit 7 omitted; no phantom
+    # +0x64 bit 3/4 master notes (those descriptors exist on 1pn5a, not 1ek7a).
     ek_base = pol.layouts["1ek7a"].group_enable_start
     ek7a = dtc_group_enable.build_dtc_bitwise_switches("1EK7A", romkit.load("1EK7A"))
     ek_by_addr = {int(sw["address"], 16): sw for sw in ek7a}
@@ -73,14 +90,14 @@ def test_category_b_untested_and_unlisted_bits_excluded_with_master_guidance():
         bit = next(b for b in byte_37["bit"] if b["position"] == pos)
         assert bit["name"].startswith(f"{code} - ")
         assert "VVEL/LTFT shift" in bit["name"]
-    byte_26 = ek_by_addr.get(ek_base + 0x26)
-    if byte_26 is not None:
-        assert all(bit["position"] not in {7, 4} for bit in byte_26["bit"])
+    assert ek_base + 0x26 not in ek_by_addr
     byte_25 = ek_by_addr[ek_base + 0x25]
     bit_25_7 = next(b for b in byte_25["bit"] if b["position"] == 7)
-    assert "unlisted +0x26.bit7" in bit_25_7["name"]
+    assert "unlisted group 0x26 bit 7" in bit_25_7["name"]
+    byte_64_ek = ek_by_addr[ek_base + 0x64]
+    assert "Master bit" not in byte_64_ek["description"]
 
-    # 1PN5A (1pn5a): +0x64.4/3 excluded even though canonical RUS stock=0 (USDM siblings stock=1).
+    # 1PN5A (1pn5a): group 0x64 bit 4/3 excluded and documented on master bits 6/5.
     pn_base = pol.layouts["1pn5a"].group_enable_start
     pn5a = dtc_group_enable.build_dtc_bitwise_switches("1PN5A", romkit.load("1PN5A"))
     pn_by_addr = {int(sw["address"], 16): sw for sw in pn5a}
@@ -88,17 +105,21 @@ def test_category_b_untested_and_unlisted_bits_excluded_with_master_guidance():
     positions_64 = {bit["position"] for bit in byte_64["bit"]}
     assert 4 not in positions_64 and 3 not in positions_64
     assert {6, 5} <= positions_64
+    assert "group 0x64 bit 4" in byte_64["description"]
+    assert "group 0x64 bit 3" in byte_64["description"]
 
-    # 6GG0C (6gg0c): deleted 2018 oil pressure +0x55.7/6 and untested +0x46.0 excluded.
+    # 6GG0C (6gg0c): typed extra_excluded_bits hide P0524 (0x55 bit 7/6) and P1421 (0x46 bit 0)
+    # and document the exclusions in the shared byte descriptions.
     gg_base = pol.layouts["6gg0c"].group_enable_start
     gg0c = dtc_group_enable.build_dtc_bitwise_switches("6GG0C", romkit.load("6GG0C"))
     gg_by_addr = {int(sw["address"], 16): sw for sw in gg0c}
-    byte_55 = gg_by_addr.get(gg_base + 0x55)
-    if byte_55 is not None:
-        assert all(bit["position"] not in {7, 6} for bit in byte_55["bit"])
-    byte_46 = gg_by_addr.get(gg_base + 0x46)
-    if byte_46 is not None:
-        assert all(bit["position"] != 0 for bit in byte_46["bit"])
+    byte_55 = gg_by_addr[gg_base + 0x55]
+    assert all(bit["position"] not in {7, 6} for bit in byte_55["bit"])
+    assert "EXCLUDED (P0524 bit 7)" in byte_55["description"]
+    assert "EXCLUDED (P0524 bit 6)" in byte_55["description"]
+    byte_46 = gg_by_addr[gg_base + 0x46]
+    assert all(bit["position"] != 0 for bit in byte_46["bit"])
+    assert "EXCLUDED (P1421 bit 0)" in byte_46["description"]
 
 
 def test_cat_c2_warning_scoped_strictly_to_16_post_1nd_sh7059_layouts():
