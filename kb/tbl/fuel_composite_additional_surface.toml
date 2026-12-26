@@ -17,6 +17,10 @@ access = "explicit"
 cols = 8
 rows = 8
 storage = "uint8"
+unit = "%"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Fuel Composite - Additional Multiplier"
@@ -83,6 +87,15 @@ at = "1ek7a:00080048"
 note = """
 FUN_0007FDA4 uses the literal at 00080048 for the operand corresponding to \
 1ME3B 0000a684."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007fdf0"
+value = "d495d296420b677c"
+note = """
+1EK7A 0x07fe0a shifts product of two Q7 factors right by 14 (>> 14 = \
+(a/128)*(b/128), 128 = 100.0%)."""
 
 [[symbol]]
 layout = "1me3b"

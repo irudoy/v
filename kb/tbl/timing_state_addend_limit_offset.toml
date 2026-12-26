@@ -23,6 +23,10 @@ former = ["timing_state_addend_load_trim"]
 cols = 8
 rows = 1
 storage = "uint8"
+unit = "deg"
+scale = "x-128"
+to_raw = "x+128"
+scale_level = "code"
 
 [editor]
 name = "Timing State Addend Limit Offset"
@@ -89,6 +93,15 @@ at = "1ek7a:00077568"
 note = """
 FUN_000772C8 uses the literal at 00077568 for the operand corresponding to \
 1ME3B 0001376e."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00077358"
+value = "d483db844b0b660c"
+note = """
+1EK7A 0x077358..0x07739a executes add #-128, r0 (0x077362) and adds signed \
+result 1:1 at 0x07739a to timing sum (0x09cdc - 64 degBTDC)."""
 
 [[symbol]]
 layout = "1me3b"

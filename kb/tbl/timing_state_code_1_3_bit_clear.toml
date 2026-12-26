@@ -20,6 +20,10 @@ access = "explicit"
 cols = 16
 rows = 16
 storage = "uint8"
+unit = "Centered Timing Count"
+scale = "x-64"
+to_raw = "x+64"
+scale_level = "code"
 
 [editor]
 name = "Timing State Code 1/3 Bit Clear"
@@ -86,6 +90,15 @@ at = "1ek7a:00075ca0"
 note = """
 FUN_00075B08 uses the literal at 00075ca0 for the operand corresponding to \
 1ME3B 0000aa84."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00075bae"
+value = "d43c2f2265a34c0b"
+note = """
+1EK7A 0x075d70/0x075d78 executes add #-64 before weighted blend and add #64 \
+at 0x075d94 (matching timing_state_addend_alternate already code: x - 64)."""
 
 [[symbol]]
 layout = "1me3b"

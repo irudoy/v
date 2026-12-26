@@ -15,6 +15,10 @@ access = "explicit"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "MBT/Combustion Float Model Value [dimensionless]"
+scale = "x*0.0013"
+to_raw = "x/0.0013"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Multi Product Difference Curve"
@@ -81,6 +85,16 @@ at = "1ek7a:00067874"
 note = """
 FUN_00067696 uses the literal at 00067874 for the operand corresponding to \
 1ME3B 00015026."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00067796"
+value = "d4374d0b666d6b0d"
+note = """
+Exact IEEE-754 float32 conversion hardcoded in 1EK7A ROM literal pool \
+(0x067796 -> f32=0.0013 (0x067878)). Dimensionless internal combustion/MBT \
+polynomial model parameter."""
 
 [[symbol]]
 layout = "1me3b"

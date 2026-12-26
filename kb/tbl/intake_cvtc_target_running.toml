@@ -8,6 +8,10 @@ block = "cvtc_intake/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "degCA"
+scale = "(x-32768)*0.5"
+to_raw = "x*2+32768"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC Target - Running"
@@ -74,6 +78,16 @@ at = "1ek7a:00064720"
 note = """
 FUN_000642BE uses the literal at 00064720 for the operand corresponding to \
 1ME3B 00017496."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0006446c"
+value = "d4ac66936de34a0b"
+note = """
+1EK7A 0x064478..0x06448a: fmac with f32=0.5 (0x064728) and f32=-16384.0 \
+(0x064724) -> (x - 32768) * 0.5 degCA; matches CONSULT DID \
+0x124D/0x124E/0x124F."""
 
 [[symbol]]
 layout = "1me3b"

@@ -3,6 +3,10 @@ home = "1nd"
 quantity = "load"
 points = 8
 storage = "uint8"
+unit = "Normalized BFS [%]"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Engine Load"
@@ -44,10 +48,6 @@ level = "code"
 storage = "uint8"
 points = 8
 quantity = "load"
-unit = "Normalized BFS [%]"
-scale = "x*0.78125"
-to_raw = "x/0.78125"
-scale_level = "code"
 note = """
 The normal ignition-state path indexes this axis with the unsigned Q7 \
 normalized base fuel schedule byte. The forced-coordinate branch substitutes \
@@ -99,6 +99,15 @@ at = "1ek7a:0007b0ac"
 note = """
 The stock call pool binds this exact 1EK7A axis to its interpolation \
 reader."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007a902"
+value = "d677d577d478dd78"
+note = """
+Already scale_conf='code' on 1EK7A; missing back-propagation to targets: \
+['1ND0A', '1ME3B', '6GG0C']."""
 
 [[symbol]]
 layout = "1me3b"

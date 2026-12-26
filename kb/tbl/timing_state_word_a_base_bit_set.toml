@@ -17,6 +17,10 @@ access = "explicit"
 cols = 16
 rows = 16
 storage = "uint16"
+unit = "Centered timing-state word (32768 = 0)"
+scale = "x-32768"
+to_raw = "x+32768"
+scale_level = "code"
 
 [editor]
 name = "Timing State Word A Base Bit Set"
@@ -83,6 +87,15 @@ at = "1ek7a:00076624"
 note = """
 FUN_00075B08 uses the literal at 00076624 for the operand corresponding to \
 1ME3B 0000e87c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00076470"
+value = "d46c8f0165e3d46c"
+note = """
+1EK7A 0x076486..0x07648e executes add 0xFFFF8000 (-32768) -> signed Q8 \
+timing-state word centered at 32768."""
 
 [[symbol]]
 layout = "1me3b"

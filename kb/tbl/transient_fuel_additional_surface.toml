@@ -17,6 +17,10 @@ access = "explicit"
 cols = 8
 rows = 8
 storage = "uint8"
+unit = "%"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Transient Fuel Term - Additional Multiplier"
@@ -83,6 +87,15 @@ at = "1ek7a:000802b8"
 note = """
 FUN_00080148 uses the literal at 000802b8 for the operand corresponding to \
 1ME3B 00009d94."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000801d6"
+value = "d438d238420b0009"
+note = """
+1EK7A 0x0801f0 executes dmuls.l with 0x02000000 (>> 7, Q7 multiplier: 128 = \
+100.0%)."""
 
 [[symbol]]
 layout = "1me3b"

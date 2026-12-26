@@ -8,6 +8,10 @@ block = "vvel/block"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "VVEL Half-Duration [deg]"
+scale = "x*0.05"
+to_raw = "x*20"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration Target - Hot Intake Idle, Knock"
@@ -74,6 +78,15 @@ at = "1ek7a:00064740"
 note = """
 FUN_000642BE uses the literal at 00064740 for the operand corresponding to \
 1ME3B 0000e1fc."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000644cc"
+value = "d49c66a365e34b0b"
+note = """
+1EK7A 0x0644cc: fmul f32=0.05 (knock branch counterpart of \
+vvel_duration_hot_intake_idle)."""
 
 [[symbol]]
 layout = "1me3b"

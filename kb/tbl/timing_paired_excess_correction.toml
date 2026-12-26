@@ -11,6 +11,10 @@ access = "explicit"
 cols = 4
 rows = 1
 storage = "uint8"
+unit = "Centered Timing Correction"
+scale = "x-64"
+to_raw = "x+64"
+scale_level = "code"
 
 [editor]
 name = "Timing Paired Excess Correction"
@@ -83,6 +87,15 @@ at = "1ek7a:00078bb0"
 note = """
 FUN_00078950 uses the literal at 00078bb0 for the operand corresponding to \
 1ME3B 00014612."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00078b02"
+value = "d42bd62b460b652c"
+note = """
+1EK7A 0x078b02..0x078b14 loads neutral default mov #64, r0 (stock all 64) -> \
+signed offset centered at 64."""
 
 [[symbol]]
 layout = "1me3b"

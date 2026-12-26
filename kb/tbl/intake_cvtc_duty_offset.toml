@@ -11,6 +11,10 @@ block = "cvtc_intake/block"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "Duty [%]"
+scale = "x*100/65536"
+to_raw = "x*655.36"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC - Signed Duty Offset"
@@ -77,6 +81,15 @@ at = "1ek7a:0013c4d0"
 note = """
 FUN_0013C386 uses the literal at 0013c4d0 for the operand corresponding to \
 1ME3B 00011f7c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0013c414"
+value = "d42e672c66c34e0b"
+note = """
+1EK7A 0x13c414 multiplies by f32=1.5259e-5 (1/65536) normalized duty [0..1]; \
+stock [35193..37355] = 53.7..57.0%."""
 
 [[symbol]]
 layout = "1me3b"

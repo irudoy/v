@@ -10,6 +10,10 @@ block = "cvtc_intake/block"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "CVTC Duty Error Divisor"
+scale = "x*0.1"
+to_raw = "x/0.1"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC - Negative Error Divisor"
@@ -76,6 +80,13 @@ at = "1ek7a:0013c4a0"
 note = """
 FUN_0013C220 uses the literal at 0013c4a0 for the operand corresponding to \
 1ME3B 0001207c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0013c26c"
+value = "d48cd18967ac66d3"
+note = "1EK7A 0x13c26c multiplies float(x) by ROM literal f32=0.1 (0.099999994)."
 
 [[symbol]]
 layout = "1me3b"

@@ -9,6 +9,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint8"
+unit = "IVC [degCA]"
+scale = "x+420"
+to_raw = "x-420"
+scale_level = "code"
 
 [editor]
 name = "Four-Factor Multiplier - Input 2"
@@ -66,6 +70,16 @@ at = "1ek7a:00083d8c"
 note = """
 FUN_00083B00 uses the literal at 00083d8c for the operand corresponding to \
 1ME3B 0001459a."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00083c58"
+value = "d64cd54dd44dd14e"
+note = """
+1EK7A 0x083c26..0x083c42 computes RAM16[0xfffea864] / 20 - 420 (mov #105; \
+shll2 = 420). 0x058e3a writes RAM16[0xfffea864] = ftrc(IVC_deg * 20.0) -> \
+stock [108..178] + 420 = [528..598] degCA (IVC around 540 BDC)."""
 
 [[symbol]]
 layout = "1me3b"

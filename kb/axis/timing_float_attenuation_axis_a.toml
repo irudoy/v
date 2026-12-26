@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint16"
+unit = "MBT/Combustion Float Model Axis [dimensionless]"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Attenuation Axis A"
@@ -69,6 +73,14 @@ at = "1ek7a:00067538"
 note = """
 FUN_000672B4 uses the literal at 00067538 for the operand corresponding to \
 1ME3B 00014c96."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0006736a"
+value = "d573f8f2d473d76f"
+note = """
+Exact IEEE-754 input scaling in 1EK7A ROM (0x06736a -> [0..224] Q8 steps)."""
 
 [[symbol]]
 layout = "1me3b"

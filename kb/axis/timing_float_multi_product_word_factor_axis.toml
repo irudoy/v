@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint16"
+unit = "RPM"
+scale = "x*12.5"
+to_raw = "x/12.5"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Multi Product Word Factor Axis"
@@ -69,6 +73,15 @@ at = "1ek7a:0006785c"
 note = """
 FUN_00067696 uses the literal at 0006785c for the operand corresponding to \
 1ME3B 00014cf6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00067734"
+value = "d549f892d44966cd"
+note = """
+Exact IEEE-754 input scaling in 1EK7A ROM (0x067734 -> [32..720] = 400..9000 \
+RPM (12.5 RPM/count))."""
 
 [[symbol]]
 layout = "1me3b"

@@ -15,6 +15,10 @@ access = "explicit"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "MBT/Combustion Float Model Value [dimensionless]"
+scale = "x*2e-8"
+to_raw = "x/2e-8"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Low Branch Response Curve"
@@ -81,6 +85,17 @@ at = "1ek7a:000671f4"
 note = """
 FUN_00066FC6 uses the literal at 000671f4 for the operand corresponding to \
 1ME3B 00017216."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00067002"
+value = "d47cd27c420b666d"
+note = """
+Exact IEEE-754 float32 conversion hardcoded in 1EK7A ROM literal pool \
+(0x067002 -> shared f32=2e-8 (0x067208) output scale with \
+absolute_response_curve). Dimensionless internal combustion/MBT polynomial \
+model parameter."""
 
 [[symbol]]
 layout = "1me3b"

@@ -6,6 +6,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint8"
+unit = "RPM"
+scale = "x*50"
+to_raw = "x/50"
+scale_level = "code"
 
 [editor]
 name = "Fuel Compensation - Coefficient Input Axis"
@@ -63,6 +67,13 @@ at = "1ek7a:00034c28"
 note = """
 FUN_000342C0 uses the literal at 00034c28 for the operand corresponding to \
 1ME3B 00013d16."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00034a4c"
+value = "d576d477d87780c3"
+note = "1EK7A 0x034a4c indexes RPM/50 coordinate [8..144] -> 400..7200 RPM."
 
 [[symbol]]
 layout = "1me3b"

@@ -42,6 +42,10 @@ home = "1nd"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "VVEL Half-Duration [deg]"
+scale = "x*0.05"
+to_raw = "x*20"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration Target - Mode 14"
@@ -110,6 +114,15 @@ values 50 through 190.""",
 kind = "l0"
 supports = "identity"
 at = "1nd:0005f7ac"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1nd:0005f7ac"
+value = "0000e6c8000170d2"
+note = """
+1ND0A 0x05f696 (present on JK71B/JK75C/1ND0A, absent on 1EK7A): fmul \
+f32=0.05 -> half-duration deg."""
 
 [[symbol]]
 layout = "jk71b"

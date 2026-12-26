@@ -16,10 +16,10 @@ validation. Result disposition: consumer.""",
 level = "code"
 role = "table"
 access = "explicit"
-unit = "Engine Torque [Nm]"
-scale = "x*0.1"
-to_raw = "x/0.1"
-scale_level = "candidate"
+unit = "Torque Count / degC"
+scale = "x/256"
+to_raw = "x*256"
+scale_level = "code"
 
 [editor]
 name = "Engine Torque Correction Coefficient vs RPM"
@@ -189,7 +189,6 @@ Direct stock-binary bin-reader match against jk00d:00067b6e (reader \
 [[symbol]]
 layout = "1ek7a"
 address = "00016afc"
-scale_level = "pattern"
 note = """
 FUN_0009B4B8 indexes the coefficient by the FFFE81C4 speed word and stores \
 the lookup result in FFFE84DC. The applied correction is the unsigned lookup \
@@ -220,6 +219,16 @@ at = "1ek7a:0009b51c"
 value = "8900e20042196229662e226d4f164f26000b2721"
 note = "The product is clamped and shifted by eight before the correction store."
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0009bc00"
+value = "660d620dd13bd43c"
+note = """
+1EK7A 0x09b4bc/0x09bc00 multiplies this table by (coolant_temp - 80 degC) \
+and arithmetic-shifts right by 8 (>> 8) before adding into centered torque \
+counts."""
+
 [[symbol]]
 layout = "1mb6a"
 address = "0000fe3a"
@@ -238,6 +247,13 @@ Direct stock-binary bin-reader match against 1nh0c:000664f6 (reader \
 layout = "1me3b"
 address = "000163b4"
 former = ["brave-otter/tbl/1me3b-000163b4"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1me3b:000979d6"
+note = """
+Direct L0 reference to 1me3b:000163b4 at 1me3b:000979d6 (6 effective sites \
+in 1me3b L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -306,6 +322,13 @@ Direct stock-binary bin-reader match against jk00d:00067b6e (reader \
 layout = "1nd"
 address = "00016410"
 former = ["masterful-ape/tbl/1nd-00016410"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "1nd:00091d36"
+note = """
+Direct L0 reference to 1nd:00016410 at 1nd:00091d36 (6 effective sites in \
+1nd L0)."""
 
 [[symbol.evidence]]
 kind = "l0"
@@ -624,6 +647,13 @@ address = "0001700c"
 former = ["honored-bull/tbl/jk00c-0001700c"]
 
 [[symbol.evidence]]
+kind = "l0"
+at = "jk00c:00067b6e"
+note = """
+Direct L0 reference to jk00c:0001700c at jk00c:00067b6e (3 effective sites \
+in jk00c L0)."""
+
+[[symbol.evidence]]
 kind = "call-ordinal"
 supports = "homology"
 at = "jk00c:00067b78"
@@ -638,6 +668,13 @@ interpolation operands"""
 layout = "jk00d"
 address = "0001702c"
 former = ["kind-pegasus/tbl/jk00d-0001702c"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk00d:00067b6e"
+note = """
+Direct L0 reference to jk00d:0001702c at jk00d:00067b6e (3 effective sites \
+in jk00d L0)."""
 
 [[symbol.evidence]]
 kind = "call-ordinal"
@@ -690,6 +727,13 @@ Direct stock-binary bin-reader match against jk78c:00083a56 (reader \
 layout = "jk78c"
 address = "00015e12"
 former = ["infrared-heron/tbl/jk78c-00015e12"]
+
+[[symbol.evidence]]
+kind = "l0"
+at = "jk78c:00083a56"
+note = """
+Direct L0 reference to jk78c:00015e12 at jk78c:00083a56 (3 effective sites \
+in jk78c L0)."""
 
 [[symbol.evidence]]
 kind = "literal-pool"

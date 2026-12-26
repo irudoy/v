@@ -15,6 +15,10 @@ block = "vvel/block"
 cols = 16
 rows = 16
 storage = "uint16"
+unit = "degCA"
+scale = "(x-32768)*0.5"
+to_raw = "x*2+32768"
+scale_level = "code"
 
 [editor]
 name = "VVEL Idle Model - Intake Phase"
@@ -81,6 +85,16 @@ at = "1ek7a:00065510"
 note = """
 FUN_00065370 uses the literal at 00065510 for the operand corresponding to \
 1ME3B 00010a7c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000653da"
+value = "d44d57f12f1266c3"
+note = """
+1EK7A 0x0653da -> 0x0655ee..0x0655fc: fmac with fr15=0.5 + fadd -16384.0 \
+(0x065684) subtracted from 450+28 degCA centerline; stock [32838..] = 35.0.. \
+degCA."""
 
 [[symbol]]
 layout = "1me3b"

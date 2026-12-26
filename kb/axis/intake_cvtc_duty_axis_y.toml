@@ -4,6 +4,10 @@ block = "cvtc_intake/block"
 quantity = "temp"
 points = 8
 storage = "uint16"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 
 [editor]
 name = "Duty Controller - Input 2"
@@ -61,6 +65,15 @@ at = "1ek7a:0013bc4c"
 note = """
 FUN_0013B998 uses the literal at 0013bc4c for the operand corresponding to \
 1ME3B 00017806."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0013ba26"
+value = "dc8964a0dd89674c"
+note = """
+1EK7A 0x13ba26 reads RAM8[0xfffe8113] temperature coordinate; stock \
+[40..170] = -10..120 degC."""
 
 [[symbol]]
 layout = "1me3b"

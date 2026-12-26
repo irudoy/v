@@ -151,46 +151,52 @@ ffff44f3.bit6."""
 
 [[status]]
 layout = "1ek7a"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:000bc9e4"
-count = 0
-l0 = "f25d8542f316f227"
+state = "absent"
 note = """
-Mechanism exists on 1ek7a but has no standalone function entry: \
-developer_immobilizer_stage_dispatcher (1ek7a:00137b56) inlines the exact \
-engine-inhibit update (writing *(byte*)(iVar8+5) bit 1 from ROM bit 0, \
-*DAT_00137edc & 6, psVar9[0x2f] & 4, and *(DAT_00137ee8+9) & 0x80) \
-immediately after the inlined state-normalizer block."""
+Inlined directly inside developer_immobilizer_stage_dispatcher \
+(1ek7a:00137b56); no standalone engine-inhibit update function exists on \
+1ek7a."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1ek7a:00137b56"
+value = "2fb62fc62fd62fe6"
+note = """
+Inlined directly inside developer_immobilizer_stage_dispatcher \
+(1ek7a:00137b56); no standalone engine-inhibit update function exists on \
+1ek7a."""
 
 [[status]]
 layout = "1me3b"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:000bc9e4"
-count = 0
-l0 = "1f1f1c5a3daf77fd"
+state = "absent"
 note = """
-Mechanism exists on 1me3b but has no standalone function entry: \
-developer_immobilizer_stage_dispatcher (1me3b:001191d6) inlines the exact \
-engine-inhibit update (computing pbVar8[0x15] bit 0 from ROM bit 0, \
-*DAT_00119548 & 6, *DAT_00119544 & 4, and *(DAT_00119554+8) & 8) immediately \
-after the inlined state-normalizer block."""
+Inlined directly inside developer_immobilizer_stage_dispatcher \
+(1me3b:001191d6); no standalone engine-inhibit update function exists on \
+1me3b."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1me3b:001191d6"
+value = "2fc62fd62fe64f22"
+note = """
+Inlined directly inside developer_immobilizer_stage_dispatcher \
+(1me3b:001191d6); no standalone engine-inhibit update function exists on \
+1me3b."""
 
 [[status]]
 layout = "1nd"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:000bc9e4"
-count = 0
-l0 = "555f780bc4fc0f82"
+state = "absent"
 note = """
-Mechanism exists on 1nd but has no standalone function entry: \
-developer_immobilizer_stage_dispatcher (1nd:0010d432) inlines the \
-engine-inhibit bit update (clearing/setting bit 1 of fffeb809 from ROM \
-1nd:00008668.bit0, DAT_0010d798 & 6, DAT_0010d794 & 4, and \
-*(DAT_0010d7a4+7).bit1) immediately after the inlined state normalizer and \
-before EEPROM dirty-word sync."""
+Inlined directly inside developer_immobilizer_stage_dispatcher \
+(1nd:0010d432); no standalone engine-inhibit update function exists on 1nd."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "1nd:0010d432"
+value = "2fc62fd62fe64f22"
+note = """
+Inlined directly inside developer_immobilizer_stage_dispatcher \
+(1nd:0010d432); no standalone engine-inhibit update function exists on 1nd."""
 
 [[link]]
 type = "depends"

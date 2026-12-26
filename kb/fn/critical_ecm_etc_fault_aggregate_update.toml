@@ -95,17 +95,18 @@ key = "reference"
 
 [[status]]
 layout = "jk78c"
-state = "unresolved"
-method = "masked-match"
-target = "7mfk:0007c166"
-count = 0
-l0 = "64e7483688eab609"
+state = "absent"
 note = """
-The aggregate is inside JK78C dispatcher 0009c284. For example, \
-0009c61c..0009c62a continues the OR of calls to 0009c65e and \
-0009c630..0009c640 sets or clears GBR+0x49 mask 0x40 before publishing it. \
-This is an inline block of the dispatcher. A separate aggregate-updater \
-entry is unqualified."""
+Inlined directly inside JK78C dispatcher 0009c284 (0009c61c..0009c640); no \
+standalone aggregate-updater function exists on jk78c."""
+
+[[status.evidence]]
+kind = "rom-bytes"
+at = "jk78c:0009c284"
+value = "2fd62fe64f224f13"
+note = """
+Inlined directly inside JK78C dispatcher 0009c284 (0009c61c..0009c640); no \
+standalone aggregate-updater function exists on jk78c."""
 
 [[link]]
 type = "depends"

@@ -7,12 +7,12 @@ Axis,00011d0c,00013463,,homologous,23,call-ordinal,unique structural axis pair p
 Axis,00011d4c,00013b18,,homologous,6,l0,both target compensation accessors share the reviewed 16-point Y axis
 Axis,00011ebe,000135b8,,homologous,48,literal-pool,target ignition accessor preserves the load-axis operand and 16-point geometry
 Axis,00011ece,000135c8,,homologous,62,l0,target ignition accessor preserves the RPM-axis operand and 16-point geometry
-Axis,00014114,0001552c,,homologous,22,call-ordinal,unique structural axis pair preserves interpolation-call order
+Axis,00014114,0001552c,,reviewed-target,22,l0,Direct L0 reference to jk78c:0001552c at jk78c:0008eb9c (29 effective sites in jk78c L0).
 Axis,00014aba,00015cf2,,homologous,4,call-ordinal,unique structural axis pair preserves mapped neighbors
 Axis,00014b4a,00015d42,,homologous,2,call-ordinal,unique structural axis pair preserves normalized geometry
 Axis,000155a0,000167e4,,homologous,35,call-ordinal,unique structural axis pair preserves interpolation-call order
 Axis,00018716,0001a8ea,,homologous,12,call-ordinal,unique structural axis pair preserves interpolation-call order
-Axis,00018ac6,0001ae5a,,homologous,10,call-ordinal,unique structural axis pair preserves interpolation-call order
+Axis,00018ac6,0001ae5a,,reviewed-target,10,l0,Direct L0 reference to jk78c:0001ae5a at jk78c:00092fe8 (15 effective sites in jk78c L0).
 Axis,000190d0,0001b4aa,,homologous,15,call-ordinal,unique structural axis pair preserves interpolation-call order
 Axis,0002378c,00024674,,homologous,1,literal-pool,unique structural axis pair preserves normalized geometry
 Map,000085d9,000084ed,,homologous,4,byte-identical,aligned activation and release threshold loads preserve the state-machine role and stock values
@@ -38,8 +38,8 @@ Map,0000b2fa,,,unsupported,0,absent,cold exhaust-cam target is read only by the 
 Map,0000b33a,,,unsupported,0,absent,VQ37 removes exhaust camshaft timing control together with its P0014 and P0024 descriptor records so no target byte is produced for the homologous DID slot
 Map,0000b43a,,,unsupported,0,absent,homologous intake dispatcher slot is a no-op in JK78C
 Map,0000b53a,,,unsupported,0,absent,homologous intake dispatcher slot is a no-op in JK78C
-Map,0000e98e,0000face,,homologous,22,call-ordinal,unique structural accessor pair and exact storage anchor preserve interpolation-call order
-Map,00010b8e,00011d4e,,homologous,2,call-ordinal,unique structural map pair preserves normalized geometry
+Map,0000e98e,0000face,,reviewed-target,22,l0,Direct L0 reference to jk78c:0000face at jk78c:0008eb96 (30 effective sites in jk78c L0).
+Map,00010b8e,00011d4e,,reviewed-target,2,l0,Direct L0 reference to jk78c:00011d4e at jk78c:00083b2e (3 effective sites in jk78c L0).
 Map,0001108e,00011f4e,,homologous,1,literal-pool,exact normalized accessor shape preserves the direct-row-major table operand
 Map,00012196,000137e0,,homologous,2,l0,homologous fallback branch preserves the default table role
 Map,0001219e,000137e8,default,homologous,3,l0,instruction-aligned branch preserves the source warm-transition table role on the default arm of the target state selector
@@ -56,7 +56,7 @@ Map,000129c0,00013e86,,homologous,2,literal-pool,near-exact homologous accessor 
 Map,00013202,00014538,,homologous,59,call-ordinal,unique structural pair preserves interpolation-call order
 Map,000141f4,0001559c,,homologous,2,literal-pool,unique structural pair preserves interpolation-call order
 Map,00014274,0001561c,,homologous,2,literal-pool,unique structural pair preserves interpolation-call order
-Map,00014c1a,00015e12,,homologous,2,literal-pool,unique structural pair preserves mapped neighbors
-Map,000154a0,00016664,,homologous,2,call-ordinal,unique structural pair preserves normalized geometry
-Map,000175c8,0001950c,,homologous,12,call-ordinal,unique structural pair preserves interpolation-call order
+Map,00014c1a,00015e12,,reviewed-target,2,l0,Direct L0 reference to jk78c:00015e12 at jk78c:00083a56 (3 effective sites in jk78c L0).
+Map,000154a0,00016664,,reviewed-target,2,l0,Direct L0 reference to jk78c:00016664 at jk78c:00083e5c (3 effective sites in jk78c L0).
+Map,000175c8,0001950c,,reviewed-target,12,l0,Direct L0 reference to jk78c:0001950c at jk78c:00092eca (19 effective sites in jk78c L0).
 Map,00018766,0001a94a,,homologous,34,call-ordinal,unique structural pair preserves interpolation-call order

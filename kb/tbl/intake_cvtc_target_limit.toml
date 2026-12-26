@@ -12,6 +12,10 @@ block = "cvtc_intake/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "degCA"
+scale = "(x-32768)*0.5"
+to_raw = "x*2+32768"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC - Target Upper Bound"
@@ -78,6 +82,15 @@ at = "1ek7a:00139768"
 note = """
 FUN_00139624 uses the literal at 00139768 for the operand corresponding to \
 1ME3B 00017156."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00139644"
+value = "d448d749de49470b"
+note = """
+1EK7A 0x139644 compares directly against centered Intake CVTC target (32898 \
+-> +65 degCA limit) paired with DID 0x113A; (x - 32768) * 0.5 degCA."""
 
 [[symbol]]
 layout = "1me3b"

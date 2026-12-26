@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint16"
+unit = "Normalized BFS [%]"
+scale = "x*100/32768"
+to_raw = "x*327.68"
+scale_level = "code"
 
 [editor]
 name = "Timing State Word Axis Y"
@@ -53,10 +57,6 @@ level = "code"
 storage = "uint16"
 points = 16
 quantity = "raw"
-unit = "Normalized BFS [%]"
-scale = "x*0.0030517578125"
-to_raw = "x/0.0030517578125"
-scale_level = "code"
 note = """
 The state timing word tables index this axis with the normalized base fuel \
 schedule mapped from Q7 to Q15."""
@@ -117,6 +117,15 @@ at = "1ek7a:0007660c"
 note = """
 The stock call pool binds this exact 1EK7A axis to its interpolation \
 reader."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007644e"
+value = "dd6fde6f66d3d46f"
+note = """
+Already scale_conf='code' on 1EK7A; missing back-propagation to targets: \
+['JK71B', 'JK75C', 'JK78C', '1ND0A', '1ME3B', '6GG0C']."""
 
 [[symbol]]
 layout = "1me3b"

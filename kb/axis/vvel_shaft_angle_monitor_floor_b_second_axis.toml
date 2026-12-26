@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "rpm"
 points = 8
 storage = "uint16"
+unit = "RPM"
+scale = "x*3.125"
+to_raw = "x/3.125"
+scale_level = "code"
 
 [editor]
 name = "Engine Speed [RPM]"
@@ -61,6 +65,15 @@ at = "1ek7a:00067f7c"
 note = """
 FUN_00067F48 uses the literal at 00067f7c for the operand corresponding to \
 1ME3B 0001bd98."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00067f4c"
+value = "d50b6611d40bd20c"
+note = """
+1EK7A 0x067f4c ([768..2304] = 2400..7200 RPM; mirrors primary floor_b_axis \
+already code: x*3.125) indexes standard 3.125 RPM/count engine speed."""
 
 [[symbol]]
 layout = "1me3b"

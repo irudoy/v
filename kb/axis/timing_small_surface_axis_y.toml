@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint8"
+unit = "Normalized BFS [%]"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Timing Small Surface Axis Y"
@@ -69,6 +73,15 @@ at = "1ek7a:00075f0c"
 note = """
 FUN_00075B08 uses the literal at 00075f0c for the operand corresponding to \
 1ME3B 000136f6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00075eba"
+value = "d614d5148f2d2fb6"
+note = """
+1EK7A 0x075eba (reads RAM8[0xfffe8050], stock [16..128] = 12.5..100.0%) -> \
+exact Q7 normalized load (128 = 100.0%)."""
 
 [[symbol]]
 layout = "1me3b"

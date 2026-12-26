@@ -18,6 +18,10 @@ block = "ignition_timing/block"
 cols = 8
 rows = 1
 storage = "uint8"
+unit = "Mode Update Weight [%]"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Mode Update Parameter Normal 2 3 Bit Set"
@@ -90,6 +94,15 @@ at = "1ek7a:00099c50"
 note = """
 FUN_000999C0 uses the literal at 00099c50 for the operand corresponding to \
 1ME3B 0001433e."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00099ae0"
+value = "d25ba0022f22d25b"
+note = """
+1EK7A 0x099a24..0x099a36 applies shll8 + mul + >> 15 (= >> 7, Q7 ratio x / \
+128)."""
 
 [[symbol]]
 layout = "1me3b"

@@ -9,6 +9,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint8"
+unit = "IVC [degCA]"
+scale = "x+420"
+to_raw = "x-420"
+scale_level = "code"
 
 [editor]
 name = "Composite Multiplier - Input 2"
@@ -23,6 +27,10 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "raw"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007e968, pool 0007ead4, 117 masked words)."""
@@ -43,6 +51,15 @@ note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007e968, pool 0007ead4, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1bu4a:0007e9ca"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "1ek7a"
 address = "00016e84"
@@ -50,6 +67,10 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "raw"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 FUN_0007FDA4 uses the literal at 00080040 for the operand corresponding to \
 1ME3B 0001667c."""
@@ -67,11 +88,24 @@ note = """
 FUN_0007FDA4 uses the literal at 00080040 for the operand corresponding to \
 1ME3B 0001667c."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0007fdec"
+value = "d694d595d495d296"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "1me3b"
 address = "0001667c"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Reader 0007ed2c passes this uint16 axis to 00028ff0 as the column coordinate \
 axis. The raw column coordinate is word fffea636. The second explicit axis \
@@ -90,6 +124,15 @@ contains eight uint16 points; the fused resolver compares the complete word \
 without the JK78C coordinate transform. The final index is bounded at 7; \
 physical quantity and conversion remain unresolved."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1me3b:0007ed74"
+value = "d694d595d495d296"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "1mh2a"
 address = "00016728"
@@ -97,6 +140,10 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "raw"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007f428, pool 0007f594, 117 masked words)."""
@@ -117,6 +164,15 @@ note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007f428, pool 0007f594, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1mh2a:0007f48a"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "1my2a"
 address = "00016f60"
@@ -124,6 +180,10 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "raw"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 0008035c, pool 000804c8, 117 masked words)."""
@@ -143,6 +203,15 @@ value = {pool = "000804c8", reader = "0008035c", words = 117}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 0008035c, pool 000804c8, 117 masked words)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1my2a:000803be"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
 
 [[symbol]]
 layout = "1nd"
@@ -166,6 +235,15 @@ clamp(floor(uint16[fffea55e]/20)-420,0,255). The explicit axis contains \
 eight uint8 points. The final index is bounded at 7; physical quantity and \
 conversion remain unresolved."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1nd:0007a428"
+value = "d66cd56dd46dd16e"
+note = """
+Early VQ37 uint8 layout axis [108..178] uses \
+clamp(floor(uint16/20)-420,0,255) -> IVC = x + 420 degCA."""
+
 [[symbol]]
 layout = "1nk6a"
 address = "00016684"
@@ -173,6 +251,10 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "raw"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007f0fc, pool 0007f268, 117 masked words)."""
@@ -193,6 +275,15 @@ note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007f0fc, pool 0007f268, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1nk6a:0007f15e"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "1pn5a"
 address = "00016e84"
@@ -200,6 +291,10 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "raw"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 0007fed8, pool 00080044, 117 masked words)."""
@@ -220,6 +315,15 @@ note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 0007fed8, pool 00080044, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1pn5a:0007ff3a"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "1ww3b"
 address = "00016670"
@@ -227,6 +331,10 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "raw"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007f0e0, pool 0007f24c, 117 masked words)."""
@@ -247,11 +355,24 @@ note = """
 Direct stock-binary bin-reader match against 1me3b:0007eebe (reader \
 0007f0e0, pool 0007f24c, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ww3b:0007f142"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "3wj0c"
 address = "00017478"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085bec, pool 00085d58, 117 masked words)."""
@@ -266,11 +387,24 @@ note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085bec, pool 00085d58, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "3wj0c:00085c4e"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "6ga0b"
 address = "000175d8"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085924, pool 00085a90, 117 masked words)."""
@@ -285,11 +419,24 @@ note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085924, pool 00085a90, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "6ga0b:00085986"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "6gc0b"
 address = "00017688"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085e14, pool 00085f80, 117 masked words)."""
@@ -304,11 +451,24 @@ note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085e14, pool 00085f80, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "6gc0b:00085e76"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "6ge0c"
 address = "00017bdc"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007fdec (reader \
 000864e0, pool 00086770, 24 masked words)."""
@@ -323,11 +483,24 @@ note = """
 Direct stock-binary bin-reader match against 1ek7a:0007fdec (reader \
 000864e0, pool 00086770, 24 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "6ge0c:00086522"
+value = "d693d593d494d294"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "6gg0c"
 address = "00017e44"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007fdec (reader \
 00086a90, pool 00086d20, 24 masked words)."""
@@ -342,11 +515,24 @@ note = """
 Direct stock-binary bin-reader match against 1ek7a:0007fdec (reader \
 00086a90, pool 00086d20, 24 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "6gg0c:00086ad2"
+value = "d693d593d494d294"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "6wa0b"
 address = "000175ec"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085c18, pool 00085d84, 117 masked words)."""
@@ -361,11 +547,24 @@ note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00085c18, pool 00085d84, 117 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "6wa0b:00085c7a"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
+
 [[symbol]]
 layout = "ey00e"
 address = "00016a0c"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00080cac, pool 00080e18, 117 masked words)."""
@@ -379,6 +578,15 @@ value = {pool = "00080e18", reader = "00080cac", words = 117}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 00080cac, pool 00080e18, 117 masked words)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "ey00e:00080d0e"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
 
 [[symbol]]
 layout = "jk71b"
@@ -462,6 +670,10 @@ layout = "jl26b"
 address = "00017050"
 level = "code"
 storage = "uint16"
+unit = "IVO [degCA]"
+scale = "x/64"
+to_raw = "x*64"
+scale_level = "code"
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 0008075c, pool 000808c8, 117 masked words)."""
@@ -475,6 +687,15 @@ value = {pool = "000808c8", reader = "0008075c", words = 117}
 note = """
 Direct stock-binary bin-reader match against 1ek7a:0007ff36 (reader \
 0008075c, pool 000808c8, 117 masked words)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "jl26b:000807be"
+value = "d642d542d456d143"
+note = """
+SH7059 uint16 axis [22912..27392] compares directly against RAM16 IVO in \
+1/64 degCA units -> [358..428] degCA."""
 
 [[link]]
 type = "reader"

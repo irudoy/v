@@ -14,6 +14,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint16"
+unit = "MBT/Combustion Float Model Axis [dimensionless]"
+scale = "x/131072"
+to_raw = "x*131072"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Ratio Response Axis Y"
@@ -71,6 +75,15 @@ at = "1ek7a:000665e8"
 note = """
 FUN_0006623C uses the literal at 000665e8 for the operand corresponding to \
 1ME3B 00015846."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0005ad18"
+value = "d639d53ad43a677d"
+note = """
+Exact IEEE-754 input scaling in 1EK7A ROM (0x06638e -> f32=131072.0 (clamp \
+0.16))."""
 
 [[symbol]]
 layout = "1me3b"

@@ -13,6 +13,10 @@ block = "vvel/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "VVEL Half-Duration [deg]"
+scale = "x*0.05"
+to_raw = "x*20"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration Target - Throttled"
@@ -79,6 +83,13 @@ at = "1ek7a:00064adc"
 note = """
 FUN_00064848 uses the literal at 00064adc for the operand corresponding to \
 1ME3B 000173d6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00064880"
+value = "d496d797470b2f62"
+note = "1EK7A 0x064880..0x06488e: fmul f32=0.05 -> 33.0..72.0 deg half-duration."
 
 [[symbol]]
 layout = "1me3b"

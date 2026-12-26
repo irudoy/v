@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "rpm"
 points = 8
 storage = "uint16"
+unit = "RPM"
+scale = "x*3.125"
+to_raw = "x/3.125"
+scale_level = "code"
 
 [editor]
 name = "Engine Speed [RPM]"
@@ -18,10 +22,6 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "rpm"
-unit = "RPM"
-scale = "x*3.125"
-to_raw = "x/3.125"
-scale_level = "code"
 note = """
 FUN_00075B08 uses the literal at 000768bc for the operand corresponding to \
 1ME3B 000173b6."""
@@ -88,6 +88,15 @@ supports = "scale"
 at = "1ek7a:000768bc"
 value = "00017e1e"
 note = "This literal supplies the target RPM axis."
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00076724"
+value = "d565d466d266420b"
+note = """
+8-point uint16 hot-intake idle model RPM axis [128..640] * 3.125 = \
+[400..2000] RPM (code-proven on 1ek7a)."""
 
 [[symbol]]
 layout = "1me3b"

@@ -8,6 +8,10 @@ block = "vvel/block"
 cols = 8
 rows = 1
 storage = "uint16"
+unit = "VVEL Half-Duration [deg]"
+scale = "x*0.05"
+to_raw = "x*20"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration Floor - Hot Intake Idle"
@@ -45,6 +49,15 @@ at = "1ek7a:00064708"
 note = """
 FUN_000642BE uses the literal at 00064708 for the operand corresponding to \
 1ME3B 000165dc."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00064430"
+value = "d4b5f28a480bc039"
+note = """
+1EK7A 0x064430: floor u16 [1000..] compared in same 0.05 deg/count domain as \
+vvel_duration_hot_intake_idle."""
 
 [[symbol]]
 layout = "1me3b"

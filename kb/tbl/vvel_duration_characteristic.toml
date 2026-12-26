@@ -18,6 +18,10 @@ block = "vvel/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "VVEL Characteristic Gain (float, 2^-18)"
+scale = "x/262144"
+to_raw = "x*262144"
+scale_level = "code"
 
 [editor]
 name = "VVEL Duration Characteristic"
@@ -84,6 +88,15 @@ at = "1ek7a:0005c858"
 note = """
 FUN_0005C686 uses the literal at 0005c858 for the operand corresponding to \
 1ME3B 00015f54."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0005c6f4"
+value = "d458666dd358430b"
+note = """
+1EK7A 0x05c6f4..0x05c708 multiplies float(x) by ROM literal f32=3.8146973e-6 \
+(2^-18 = 1/262144)."""
 
 [[symbol]]
 layout = "1me3b"

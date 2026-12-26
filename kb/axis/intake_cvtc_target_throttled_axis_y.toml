@@ -4,6 +4,10 @@ block = "cvtc_intake/block"
 quantity = "load"
 points = 16
 storage = "uint16"
+unit = "Normalized Load [%]"
+scale = "x*100/65536"
+to_raw = "x*655.36"
+scale_level = "code"
 
 [editor]
 name = "Engine Load [%]"
@@ -61,6 +65,15 @@ at = "1ek7a:00064ae8"
 note = """
 FUN_00064848 uses the literal at 00064ae8 for the operand corresponding to \
 1ME3B 000174d6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0006489c"
+value = "d692d593d493dd94"
+note = """
+1EK7A 0x06489c (stock [4100..65535]) -> Q16 normalized load coordinate \
+[0..100%]."""
 
 [[symbol]]
 layout = "1me3b"

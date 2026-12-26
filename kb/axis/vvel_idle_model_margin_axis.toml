@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "raw"
 points = 8
 storage = "uint16"
+unit = "VVEL Command Coordinate [deg]"
+scale = "x/512"
+to_raw = "x*512"
+scale_level = "code"
 
 [editor]
 name = "Duration Margin [deg]"
@@ -61,6 +65,15 @@ at = "1ek7a:00065224"
 note = """
 FUN_00064FE8 uses the literal at 00065224 for the operand corresponding to \
 1ME3B 00017296."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00065160"
+value = "dd30d431de3165d3"
+note = """
+1EK7A 0x065160 (f32=512.0; stock [2560..20480] = 5..40 deg) scales float \
+duration by f32=512.0 before lookup."""
 
 [[symbol]]
 layout = "1me3b"

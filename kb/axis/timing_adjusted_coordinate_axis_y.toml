@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 8
 storage = "uint8"
+unit = "Normalized BFS [%]"
+scale = "x*100/128"
+to_raw = "x*1.28"
+scale_level = "code"
 
 [editor]
 name = "Timing Adjusted Coordinate Axis Y"
@@ -69,6 +73,16 @@ at = "1ek7a:0007a0c4"
 note = """
 FUN_00079F54 uses the literal at 0007a0c4 for the operand corresponding to \
 1ME3B 00013308."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00079fac"
+value = "d645d546d446d847"
+note = """
+1EK7A 0x079fac (reads RAM8[0xfffe8068] = output of Internal Load \
+Normalization Reference 0x049864: (BFS<<7)/0x09626) -> exact Q7 normalized \
+load (128 = 100.0%)."""
 
 [[symbol]]
 layout = "1me3b"

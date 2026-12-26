@@ -23,6 +23,10 @@ access = "direct-indexed"
 cols = 8
 rows = 1
 storage = "uint16"
+unit = "Gear Ratio"
+scale = "x/1024"
+to_raw = "x*1024"
+scale_level = "code"
 
 [editor]
 name = "Gear Transition Request - Reference Multiplier"
@@ -95,6 +99,17 @@ at = "1ek7a:000b83c4"
 note = """
 FUN_000B815C uses the literal at 000b83c4 for the operand corresponding to \
 1ME3B 00016af6."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00069002"
+value = "d483605c4000064d"
+note = """
+1EK7A 0x0b8216..0x0b8288 applies Q10 gear ratio multiplier (1024 = 1.000). \
+Stock values [3885, 2380, 1663, 1302, 1024, 839, 718, 0] / 1024 = [3.794, \
+2.324, 1.624, 1.271, 1.000, 0.819, 0.701, 0] (exact RE7R01A/FS6R31A gear \
+ratios)."""
 
 [[symbol]]
 layout = "1me3b"

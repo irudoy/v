@@ -23,6 +23,10 @@ access = "implicit-2d"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "Centered Torque Count"
+scale = "x-32768"
+to_raw = "x+32768"
+scale_level = "code"
 
 [editor]
 name = "Gear Transition Request - Bound Offset"
@@ -101,6 +105,15 @@ at = "1ek7a:000b75ac"
 note = """
 FUN_000B7370 uses the literal at 000b75ac for the operand corresponding to \
 1ME3B 000114fc."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:000b74ea"
+value = "d430d730655dd930"
+note = """
+1EK7A 0x0b76f4..0x0b7712 subtracts 0x8000 (mov #-128; shll8) from stock \
+[32768..33268] -> signed [0..+500] centered request offset."""
 
 [[symbol]]
 layout = "1me3b"

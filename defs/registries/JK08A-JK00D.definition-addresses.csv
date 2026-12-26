@@ -57,7 +57,7 @@ Axis,00013b98,00015f5a,,homologous,3,call-ordinal,unique call-ordinal operands t
 Axis,00013c88,0001606a,,homologous,4,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,00013fb4,000163e6,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,00013fc4,000163f6,,homologous,1,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
-Axis,00014114,00016506,,homologous,26,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
+Axis,00014114,00016506,,reviewed-target,26,l0,Direct L0 reference to jk00d:00016506 at jk00d:000725c8 (34 effective sites in jk00d L0).
 Axis,000145ea,00016a0c,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,000146da,00016afc,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,0001498a,00016dbc,,homologous,6,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
@@ -86,7 +86,7 @@ Axis,00018766,0001b716,,homologous,17,call-ordinal,unique call-ordinal operands 
 Axis,00018846,0001b7f6,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,00018866,0001b816,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,00018886,0001b836,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
-Axis,00018ac6,0001bb36,,homologous,10,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
+Axis,00018ac6,0001bb36,,reviewed-target,10,l0,Direct L0 reference to jk00d:0001bb36 at jk00d:00075f64 (15 effective sites in jk00d L0).
 Axis,00018e26,0001bea6,,homologous,4,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,00018e46,0001bec6,,homologous,6,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Axis,00018e86,0001bf06,,homologous,10,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
@@ -121,11 +121,11 @@ Map,0000b43a,0000b7ce,,reviewed-target,2,l0,warm intake-cam target in the stock 
 Map,0000b53a,0000b8ce,,reviewed-target,2,l0,cold intake-cam target in the stock intake CVTC descriptor block at 0x000C3870
 Map,0000bb5a,0000bf6e,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,0000d68e,0000eca2,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
-Map,0000e98e,000104a2,,homologous,23,l0,"Target function 00075bce corresponds to JK08A 00073432 at the calls 00075c70 and 7mfk:000734d4. MOV.L 00075c6a loads 000104a2 into r5, as MOV.L 7mfk:000734ce loads 0000e98e. The delay slot of each call adds the row offset in r14 to r5."
+Map,0000e98e,000104a2,,reviewed-target,23,l0,Direct L0 reference to jk00d:000104a2 at jk00d:000725c2 (31 effective sites in jk00d L0).
 Map,0000f38e,00010ea2,,homologous,4,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,0000f40e,00010f22,,homologous,4,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00010b0e,000128a2,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
-Map,00010b8e,00012922,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
+Map,00010b8e,00012922,,reviewed-target,2,l0,Direct L0 reference to jk00d:00012922 at jk00d:00067c48 (3 effective sites in jk00d L0).
 Map,0001108e,00012e22,,reviewed-target,1,l0,target literals and reviewed homologous consumer topology
 Map,0001199e,00013c32,,homologous,22,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00011d24,00014001,,homologous,22,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
@@ -244,7 +244,7 @@ Map,0001495a,00016d8c,,homologous,2,call-ordinal,unique call-ordinal operands th
 Map,00014a2a,00016e5c,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00014bea,00016ffc,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00014bfa,0001700c,,homologous,1,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
-Map,00014c1a,0001702c,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
+Map,00014c1a,0001702c,,reviewed-target,2,l0,Direct L0 reference to jk00d:0001702c at jk00d:00067b6e (3 effective sites in jk00d L0).
 Map,00014c9a,000170ac,,homologous,4,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00014cba,000170cc,,homologous,4,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00014de2,00017244,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
@@ -265,7 +265,7 @@ Map,000153a0,000178c2,,homologous,4,call-ordinal,unique call-ordinal operands th
 Map,000153b0,000178d2,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,000153b8,000178da,,homologous,1,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,000153f0,00017912,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
-Map,000154a0,000179c2,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
+Map,000154a0,000179c2,,reviewed-target,2,l0,Direct L0 reference to jk00d:000179c2 at jk00d:00067f58 (3 effective sites in jk00d L0).
 Map,000154b0,000179d2,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,000154c0,000179e2,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,000154e0,00017a02,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
@@ -279,7 +279,7 @@ Map,00015770,00017c92,,homologous,2,call-ordinal,unique call-ordinal operands th
 Map,00015ad0,00018032,,homologous,2,literal-pool,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00015b10,00018072,,homologous,2,literal-pool,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00016948,000192d8,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
-Map,000175c8,0001a2d8,,homologous,12,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
+Map,000175c8,0001a2d8,,reviewed-target,12,l0,Direct L0 reference to jk00d:0001a2d8 at jk00d:00075e46 (19 effective sites in jk00d L0).
 Map,00018766,0001b716,,homologous,17,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00018ac6,0001bb36,,homologous,10,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence
 Map,00018c76,0001bd06,,homologous,2,call-ordinal,unique call-ordinal operands through reviewed interpolation-wrapper correspondence

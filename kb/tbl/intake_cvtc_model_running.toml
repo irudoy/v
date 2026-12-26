@@ -13,6 +13,10 @@ block = "cvtc_intake/block"
 cols = 16
 rows = 16
 storage = "uint16"
+unit = "degCA"
+scale = "x*0.5"
+to_raw = "x*2"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC State Word - Idle Model and Running"
@@ -79,6 +83,15 @@ at = "1ek7a:0007689c"
 note = """
 FUN_00075B08 uses the literal at 0007689c for the operand corresponding to \
 1ME3B 0001047c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00076670"
+value = "d48a668365934a0b"
+note = """
+1EK7A 0x076772 reads unsigned advance table [0..130] = [0..65.0 degCA] \
+matching intake_cvtc_target_running without +32768 bias."""
 
 [[symbol]]
 layout = "1me3b"

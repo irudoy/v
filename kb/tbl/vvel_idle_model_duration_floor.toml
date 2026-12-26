@@ -14,6 +14,10 @@ block = "vvel/block"
 cols = 16
 rows = 1
 storage = "uint16"
+unit = "VVEL Command Coordinate [deg]"
+scale = "x/512"
+to_raw = "x*512"
+scale_level = "code"
 
 [editor]
 name = "VVEL Idle Model - Duration Floor"
@@ -80,6 +84,15 @@ at = "1ek7a:000651f4"
 note = """
 FUN_00064FE8 uses the literal at 000651f4 for the operand corresponding to \
 1ME3B 00017326."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0006500c"
+value = "d479de7ae0440bfe"
+note = """
+1EK7A 0x06500c multiplies float(x) by ROM literal f32=0.001953125 (1/512); \
+stock [21504..23296] = 42.0..45.5."""
 
 [[symbol]]
 layout = "1me3b"

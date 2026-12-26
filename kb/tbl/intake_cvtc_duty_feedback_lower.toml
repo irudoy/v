@@ -9,6 +9,10 @@ block = "cvtc_intake/block"
 cols = 8
 rows = 8
 storage = "uint16"
+unit = "Duty [%]"
+scale = "(x-65536)*100/65536"
+to_raw = "x*655.36+65536"
+scale_level = "code"
 
 [editor]
 name = "Intake CVTC - Feedback Lower Bound"
@@ -75,6 +79,15 @@ at = "1ek7a:0013bc80"
 note = """
 FUN_0013B998 uses the literal at 0013bc80 for the operand corresponding to \
 1ME3B 0001317c."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:0013bac4"
+value = "d46e679c66c34e0b"
+note = """
+1EK7A 0x13bac4..0x13bae4 converts signed-wrapped u16 [42001..57494] via \
+f32=1.5259e-5 -> -35.9..-12.3% negative feedback clamp."""
 
 [[symbol]]
 layout = "1me3b"

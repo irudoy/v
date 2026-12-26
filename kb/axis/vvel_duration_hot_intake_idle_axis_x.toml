@@ -4,6 +4,10 @@ block = "vvel/block"
 quantity = "rpm"
 points = 8
 storage = "uint16"
+unit = "RPM"
+scale = "x*3.125"
+to_raw = "x/3.125"
+scale_level = "code"
 
 [editor]
 name = "Engine Speed [RPM]"
@@ -17,7 +21,11 @@ address = "00016a60"
 level = "code"
 storage = "uint16"
 points = 8
-quantity = "rpm"
+quantity = "temp"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 note = """
 Anchored stock-binary bin-reader match against 1me3b:0006317e (reader \
 00062ed6, pool 0006322c, anchor 00062f56/00062fb2, 15 masked words)."""
@@ -38,6 +46,15 @@ note = """
 Anchored stock-binary bin-reader match against 1me3b:0006317e (reader \
 00062ed6, pool 0006322c, anchor 00062f56/00062fb2, 15 masked words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1bu4a:00063114"
+value = "dc45d446dd4666b3"
+note = """
+This VQ37 layout indexes hot-intake idle surfaces by latched coolant \
+temperature (DID 0x1101) [90..160] -> [40..110] degC."""
+
 [[symbol]]
 layout = "1ek7a"
 address = "00016f04"
@@ -45,10 +62,6 @@ level = "code"
 storage = "uint16"
 points = 8
 quantity = "rpm"
-unit = "RPM"
-scale = "x*3.125"
-to_raw = "x/3.125"
-scale_level = "code"
 note = """
 FUN_000642BE uses the literal at 00064730 for the operand corresponding to \
 1ME3B 000166bc."""
@@ -160,6 +173,15 @@ at = "1ek7a:00064730"
 value = "00016f04"
 note = "This literal supplies the target RPM axis."
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00064492"
+value = "dea7d4a7dba866a3"
+note = """
+16 VQ37 layouts index hot-intake idle surfaces by engine speed [128..640] * \
+3.125 = [400..2000] RPM."""
+
 [[symbol]]
 layout = "1me3b"
 address = "000166bc"
@@ -243,6 +265,10 @@ Direct stock-binary bin-reader match against 1ek7a:00064492 (reader \
 layout = "1nd"
 address = "000166d8"
 quantity = "temp"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 note = [
     """
 1ND0A: Engineering conversion is unestablished. Retained hypothesis: x-50 \
@@ -296,6 +322,15 @@ at = "1nd:0005f79c"
 kind = "l0"
 supports = "identity"
 at = "1nd:00071298"
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1nd:0005f79c"
+value = "000166d80000e748"
+note = """
+This VQ37 layout indexes hot-intake idle surfaces by latched coolant \
+temperature (DID 0x1101) [90..160] -> [40..110] degC."""
 
 [[symbol]]
 layout = "1nk6a"
@@ -510,7 +545,11 @@ address = "0001633e"
 level = "code"
 storage = "uint16"
 points = 8
-quantity = "rpm"
+quantity = "temp"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 note = """
 Anchored stock-binary bin-reader match against 1nd:0005f65a (reader \
 000561b4, pool 000563e4, offset 0x10, anchor 000561c4/0005f478, 14 masked \
@@ -533,13 +572,26 @@ Anchored stock-binary bin-reader match against 1nd:0005f65a (reader \
 000561b4, pool 000563e4, offset 0x10, anchor 000561c4/0005f478, 14 masked \
 words)."""
 
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "jk71b:000562d8"
+value = "de42362c905202fd"
+note = """
+This VQ37 layout indexes hot-intake idle surfaces by latched coolant \
+temperature (DID 0x1101) [90..160] -> [40..110] degC."""
+
 [[symbol]]
 layout = "jk75c"
 address = "00016372"
 level = "code"
 storage = "uint16"
 points = 8
-quantity = "rpm"
+quantity = "temp"
+unit = "degC"
+scale = "x-50"
+to_raw = "x+50"
+scale_level = "code"
 note = """
 Anchored stock-binary bin-reader match against 1nd:0005f65a (reader \
 000562f8, pool 00056528, offset 0x10, anchor 00056308/0005f478, 14 masked \
@@ -561,6 +613,15 @@ note = """
 Anchored stock-binary bin-reader match against 1nd:0005f65a (reader \
 000562f8, pool 00056528, offset 0x10, anchor 00056308/0005f478, 14 masked \
 words)."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "jk75c:0005641c"
+value = "de42362c905202fd"
+note = """
+This VQ37 layout indexes hot-intake idle surfaces by latched coolant \
+temperature (DID 0x1101) [90..160] -> [40..110] degC."""
 
 [[symbol]]
 layout = "jk78c"

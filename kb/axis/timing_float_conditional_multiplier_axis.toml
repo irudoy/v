@@ -12,6 +12,10 @@ home = "jk78c"
 quantity = "raw"
 points = 16
 storage = "uint16"
+unit = "MBT/Combustion Float Model Axis [dimensionless]"
+scale = "x/125"
+to_raw = "x*125"
+scale_level = "code"
 
 [editor]
 name = "Timing Float Conditional Multiplier Axis"
@@ -69,6 +73,15 @@ at = "1ek7a:0006665c"
 note = """
 FUN_00066508 uses the literal at 0006665c for the operand corresponding to \
 1ME3B 00015886."""
+
+[[symbol.evidence]]
+kind = "rom-bytes"
+supports = "scale"
+at = "1ek7a:00066586"
+value = "d535d435d736470b"
+note = """
+Exact IEEE-754 input scaling in 1EK7A ROM (0x066586 -> f32=125.0 (clamp \
+49500.0 / -396.0))."""
 
 [[symbol]]
 layout = "1me3b"
