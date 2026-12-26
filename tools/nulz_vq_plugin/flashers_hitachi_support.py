@@ -426,6 +426,12 @@ class _HitachiEepromChecksumMixin:
             return FlashResult(ok=False, detail=str(exc), ecu_modified=False)
 
     def verify_image_checksums(self, image: bytes | bytearray) -> ChecksumReport | None:
+        """Fallback low-ROM ``31 82`` dual-SUM16 check when no ``RomDefinition`` is loaded.
+
+        Verifies only ``sum16_a`` (``0x8200``) and ``sum16_b`` (``0x20000``). Full
+        ``sum16 + runtime32`` verification and recalculation are owned by
+        ``HitachiSh705xChecksumProvider`` using the ROM definition's ``checksum_layout``.
+        """
         raw = bytes(image)
         if len(raw) <= HITACHI_CODE_START + 2 or len(raw) % 2 != 0:
             return None
@@ -451,9 +457,3 @@ class _HitachiEepromChecksumMixin:
                 ),
             ),
         )
-
-    def recalculate_image_checksums(self, image: bytes | bytearray) -> bytes:
-        hf = _import_hitachi_flasher()
-        ba = bytearray(image)
-        hf.recalc_dual_sum16(ba)
-        return bytes(ba)
