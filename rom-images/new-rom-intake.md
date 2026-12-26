@@ -5,17 +5,18 @@ image. It fixes the order of work: register the identity, measure the image,
 select a scenario branch, and either onboard the image or park it as a declared
 stock identity.
 
-The branches are read from five onboarded families. They are a starting
-hypothesis, not a closed taxonomy. An image whose signals conflict is recorded
-as unclassified rather than forced into the nearest branch.
+The intake branches below generalize across all registered SH7058 / SH7059
+families (`rom-images/homology.toml`). They are a starting hypothesis, not a
+closed taxonomy. An image whose signals conflict is recorded as unclassified
+rather than forced into the nearest branch.
 
 ## Outcome
 
-Intake ends in one of three complete states.
+Intake ends in one of four complete states.
 
 - **Onboarded.** The image has a declared family, a registered checksum layout,
-  a definition target, and a generated XML/XDF pair. Runtime capabilities are
-  independently gated and may follow later.
+  a definition target, and a generated `defs/rom-defs/` entry. Runtime
+  capabilities are independently gated and may follow later.
 - **Registered stock identity (`active`).** The image has provenance, a hash, a
   declared family boundary, ROM-atlas participation, and the diagnostics
   projected from exact records. A stock identity can also have structural
@@ -134,11 +135,11 @@ existing `l0/` exports. Run `tools/ghidra/export-l0.sh <layout>` only when a
 layout's own preparation inputs change.
 
 Read identifiers out of the image rather than from the dump tool: the MCU
-marking `SH705822N` or `SH705927N`, the nine-character software base
-identifier, and the doubled `1<LABEL>00000` software version whose label field
-begins at `0x008205`. PCMFlash module 18 reports the part number, software
-version, and base, and does not report the Hitachi hardware number. That number
-comes from the ECU label when the block is owned.
+marking `SH705822N`, `SH705828N`, or `SH705927N`, the nine-character software
+base identifier, and the doubled `1<LABEL>00000` software version whose label
+field begins at `0x008205`. PCMFlash module 18 reports the part number,
+software version, and base, and does not report the Hitachi hardware number.
+That number comes from the ECU label when the block is owned.
 
 ## Step 2 - Measure
 
@@ -201,8 +202,8 @@ The projection locates the descriptor records and the attribute pointer table
 in the candidate image and carries a canonical record only when exactly one
 target record is byte-identical. It reports the carried count and the absent
 codes. This works before any structural export exists and is independent of the
-branch: 1ME3B carries 38 codes with `P0443`, `P1422`, and the exhaust valve
-timing codes absent while holding no other analysis layer.
+branch: 1ME3B carries 39 canonical codes (`P1422` and the eight exhaust valve
+timing codes absent) while holding no other analysis layer.
 
 Declare the tracked registry as the `dtc` layer of the atlas manifest. Every
 registered image does, so the atlas diagnostics layer is populated before any
@@ -245,11 +246,12 @@ JK00D-to-JK00C function matches.
 
 Deliverables: the target symbols of the interpolation meanings, which project
 the target interpolation registry, when the library relocated; a
-`../defs/<SOURCE>-<TARGET>.definition-addresses.csv` covering every visible
-stock map and required axis, with a `unsupported` row and evidence wherever no
-unique target homolog exists; a checksum layout; a definition projection; an
-address profile and runtime target payloads when runtime capabilities are in
-scope. The JK00C and JK00D correspondence registries hold about 280 rows each.
+`../defs/registries/<SOURCE>-<TARGET>.definition-addresses.csv` covering every
+visible stock map and required axis, with an `unsupported` row and evidence
+wherever no unique target homolog exists; a checksum layout; a definition
+projection; an address profile and runtime target payloads when runtime
+capabilities are in scope. The JK00C and JK00D correspondence registries hold
+about 280 rows each.
 
 ### Branch C - distinct code with a relocated interpolation library
 

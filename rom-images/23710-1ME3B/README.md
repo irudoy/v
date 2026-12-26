@@ -38,13 +38,14 @@ image has the VQ37 architecture without exhaust camshaft timing control.
 
 The descriptor region holds 334 twelve-byte records at `0x01BF58` followed by
 their 334 attribute pointers at `0x01CF00`, against 331 records at `0x01BE00`
-in `1ND0A`. `../../defs/registries/1ME3B.dtc.csv` carries 38 canonical codes out of it;
-`P0443`, `P1422`, and the eight exhaust valve timing records have no
-byte-identical record in this image. The relocation
-is uniform only inside the 1,936-byte window: across the 38 codes shared with
-`1ND0A` the records sit at `+0x14C`, `+0x158`, and `+0x164`, at index offsets of
-`-1`, `0`, and `+1`. Each binding is therefore read from this image through the
-record and its own attribute pointer rather than derived from an offset.
+in `1ND0A`. `../../defs/registries/1ME3B.dtc.csv` carries 39 canonical codes
+out of it (including `P0443` after masking descriptor byte-8 calibration-policy
+bits `BYTE8_POLICY_MASK = 0x14`); `P1422` and the eight exhaust valve timing
+records have no match in this image. The relocation is uniform only inside the
+1,936-byte window: across the codes shared with `1ND0A` the records sit at
+`+0x14C`, `+0x158`, and `+0x164`, at index offsets of `-1`, `0`, and `+1`.
+Each binding is therefore read from this image through the record and its own
+attribute pointer rather than derived from an offset.
 
 ## Checksum verification
 
@@ -67,8 +68,9 @@ all eight fields under the registered layout.
 
 Headless recovery folds 82,820 instructions in 578 regions into functions with
 no failure, leaving 2,320 functions, 3,695 resolved call edges, 97,939
-peripheral and RAM references, and 445,342 instructions. The Memgraph structure
-layer holds 2,320 `Func` nodes, 13,464 `Reg` nodes, and 55,608 `USES` edges.
+peripheral and RAM references, and 445,342 instructions, exported into
+`l0/1me3b/` and materialized into the native `:Kb:*` Memgraph graph by
+`uv run kb sync`.
 
 Whole-function hashes pair this image with `1ND0A` far more strongly than with
 JK78C. Counting only hashes that are unique on both sides, `1ND0A` gives 1,021

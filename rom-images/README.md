@@ -128,15 +128,15 @@ image. Editor identity metadata is owned by `../defs/rom-identities.toml`.
 The owned PCMFlash identification records report the second block when the
 image populates it and the first otherwise. Their per-image READMEs identify
 the observed record. A shared first block does not establish exact-code
-inheritance; the image-byte comparisons do. JK78C has no physical read of its
-own, so its reported identifier remains an inference and the editor registry
-keeps its `caseid` unknown.
+inheritance; the image-byte comparisons do.
 
 ### Provenance and confidence
 
-Read method, identification records, labels, and the public sources behind each
-application are in the directory README beside the dump. This table carries the
-source kind and the confidence of the vehicle and engine application alone.
+Per-ROM provenance, read method, identification records, labels, and public
+sources live in each image directory's `README.md` and in `roms.csv` /
+`../defs/rom-identities.toml`. The table below summarizes the primary anchor
+images captured directly from owned hardware or archival packages; see
+`roms.csv` for the complete roster of all active and parked stock images.
 
 | ROM | Source | Application evidence | Confidence |
 | --- | --- | --- | --- |
@@ -155,8 +155,9 @@ source kind and the confidence of the vehicle and engine application alone.
 A grade qualifies the application only. The calibration string, the MCU type
 string, and the flash size are read from the image itself for every entry and
 are independent of the sources above, as is family membership, which rests on
-the byte measurements in `homology.toml` and `homology.csv`. No external EEPROM
-was read for any image.
+the byte measurements in `homology.toml` and `homology.csv`. External SPI
+EEPROM dumps (such as `23710-JK03A/ST95320-20260715-nats-sync.bin`) are stored
+separately with an empty `rom` column in `roms.csv`.
 
 ### Hitachi hardware identifiers
 
@@ -208,7 +209,7 @@ published at `MEC105-180 D1`.
 
 The five images without a recorded identifier therefore sit in a family band
 read from their part-number block: JK08A and JK00D in `MEC100-1xx`, JK78C in
-`MEC105-0xx`, and the `1ND` pair in `MEC107-7xx`. Nine catalog entries from
+`MEC105-0xx`, and the `1ND` family (`1ND0A`, `1ND3B`, `JU66B`) in `MEC107-7xx`. Nine catalog entries from
 `23710-1ND4C` through `23710-1ND8B` hold `MEC107-700 D1`, `MEC107-720 D1`, or
 `MEC107-740 D1`, which places the family but not the suffix. No public record
 pairs the exact part numbers `23710-1ND0A`, `23710-1ND3B`, `23710-JK78C`,
@@ -293,16 +294,17 @@ measure the selected ROM values rather than copy JK08A values, especially for
 JK00A, but they can share the recovered accessors, geometry, semantics, and
 presentation source. `rom-images/homology.toml` binds the registered inheritors to
 the canonical source, while `defs/rom-identities.toml` supplies distinct editor
-identity blocks. The generated XML/XDF files therefore expose the common
-structure without embedding JK08A calibration values in another target.
+identity blocks. The generated `defs/rom-defs/` definitions therefore expose
+the common structure without embedding JK08A calibration values in another
+target.
 
-The `1ND` pair is byte-identical in `0x000000:0x008200` and
-`0x020000:0x180000`. The executable layout is shared; current function totals
-belong to the layout's structural export. The registered checksum profile owns
-the SUM16 fields and runtime XOR/SUM domain in both images. The generated
-definitions and
-production builder share one address profile and executable layout while
-retaining independent image identities, calibration values, and stage hashes.
+The `1ND` family (`1ND0A`, `1ND3B`, `JU66B`) is byte-identical in
+`0x000000:0x008200` and `0x020000:0x180000`. The executable layout is shared;
+current function totals belong to the layout's structural export. The
+registered checksum profile owns the SUM16 fields and runtime XOR/SUM domains
+in every member. The generated definitions and production builder share one
+address profile and executable layout while retaining independent image
+identities, calibration values, and stage hashes.
 
 ### Near-code family
 
@@ -318,8 +320,8 @@ higher-level algorithms survive at target-specific addresses.
 
 `../patches/rom-address-profiles.toml` binds both exact stock images to the
 audited ROM range `0x000de800:0x000e2700`, the audited RAM range
-`0xffff6000:0xffff6600`, every current runtime hook, the split exhaust-CVTC
-banks, HCAN mailbox ownership, and every schema-2 telemetry source. The production builder consumes these profiles together with
+`0xffff6000:0xffff6300`, every current runtime hook, the split exhaust-CVTC
+banks, HCAN mailbox ownership, and every CAN Telemetry v3 source. The production builder consumes these profiles together with
 target-specific GNU SH-2E payload locks. The executable gate binds every
 emitted target instruction to the corresponding stock bytes and exercises the
 relocated Map Switching and CAN telemetry paths.
@@ -331,7 +333,7 @@ groups. Window overlap is not a semantic similarity score and does not permit
 same-address or raw-byte inheritance.
 
 `1ME3B` shares the SH7059 class, the 1.5 MiB flash, and the boot and vector
-blocks with the `1ND` pair; below `0x008200` its differences include a
+blocks with the `1ND` family; below `0x008200` its differences include a
 four-byte value at `0x005fe0`, the stored SUM16 fields
 at `0x005ffe` and `0x006efe`, and the software identifier at `0x006f09`. Its
 executable region is a separate layout.

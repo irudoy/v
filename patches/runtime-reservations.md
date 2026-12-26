@@ -35,13 +35,13 @@ code, `LTCF v1` configuration, and scalar descriptor table;
 shadow block, redirect table and metadata, staging buffer, and the `3,008 B`
 dynamic pool, plus `64 B` exclusive `future_ram` at `0xFFFF6FC0..0xFFFF7000`).
 
-CAN telemetry schema 2 uses the complete active RAM allocation. Its
-two 88-byte frame banks end at `0xFFFF5ED0`; the remaining active bytes contain
-state, event, and cleared reserve records and, from `0xFFFF5F00`, the dynamic
-page configuration. The generated 492-byte pointer table
-fits `0x000D4C00..0x000D4E00`, and the 16-byte configuration remains at
-`0x000D4E00`. The adjacent future ROM and RAM ranges remain erased and are not
-part of the schema 2 write set.
+CAN telemetry v3 uses the active RAM allocation `[0xFFFF5E00..0xFFFF5FA0)` for
+its Multi-ID staggered frame buffers (`0x6F0..0x6F8`), state/event/knock-latch
+records, and Dynamic Watch (`0x6F9`) slot configuration. Its pointer table and
+`CTCF` v3 configuration live in the CAN telemetry ROM span declared in
+`can_telemetry/can-telemetry-layout.toml`, while the adjacent `future_rom`
+(`[0x000D5400..0x000D6000)`) and `future_ram` (`[0xFFFF5FA0..0xFFFF6000)`)
+reserves remain erased and outside the active write set.
 
 The original Map Switching `claimed_rom` interval is a compatibility envelope
 used by its historical layout checks. It includes gaps and overlaps later

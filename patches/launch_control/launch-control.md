@@ -39,7 +39,7 @@ and `rotational_idle` (`RICF` v2):
 
 The independent Python reference model is `patches/launch_control/launch_control.py`. Cross-ROM
 porting follows the ordered target roadmap: `7mfk` first, then `8MFK`
-(`JK00C`, `JK00D`), then `VQ37` (`JK78C`, `1ND0A`, `1ND3B`, `1ME3B`, `1EK7A`).
+(`JK00C`, `JK00D`), then `VQ37` (`JK78C`, `1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`).
 
 ## Functional model
 

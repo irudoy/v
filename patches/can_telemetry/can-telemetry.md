@@ -355,8 +355,10 @@ per `10.24 ms` tick. Frame `0x6F8` byte 6 (`watch_state`) echoes
 
 `defs/telemetry/can-telemetry-watch-catalog.json` is auto-generated from the KB RAM
 meanings and runtime state records (`can_telemetry_profile.py`), exposing the
-full verified RAM parameter catalog and six starter presets (`rl_regulator`,
-`rl_inputs`, `knock_deep`, `throttle_detail`, `cvtc_detail`, `fuel_trim_audit`).
+full verified RAM parameter catalog and nine starter presets (`lc_regulator`,
+`lc_actuation`, `lc_inputs`, `lc_live_adjust`, `rotational_idle`,
+`rotational_idle_isc`, `ltft_learning`, `throttle_pedal_sensors`,
+`eeprom_persistence`).
 Recordings with an active Dynamic Watch session store a companion `.watch.json`
 sidecar beside the TRC/MLG file so offline tools (`tools/logs/trc_to_mlg.py`,
 `tools/logs/telemetry_acceptance.py`, and `tools/protocols/can_telemetry.py`)
@@ -418,7 +420,7 @@ make verify-firmware
 
 | Artifact | Responsibility |
 | --- | --- |
-| `can-telemetry-profile.toml` | authoritative v3 wire fields and exact JK08A producer bindings |
+| `can-telemetry-profile.toml` | `kb` projection of v3 wire fields and exact JK08A producer bindings (`kb/field/`) |
 | `can_telemetry_profile.py` | validator and generator of the pointer table, `defs/telemetry/can-telemetry-schema.json`, `defs/telemetry/can-telemetry-watch-catalog.json`, `can-telemetry-identity.h`, and the slot table in this document |
 | `../../defs/telemetry/can-telemetry-schema.json` | generated ROM-neutral v3 host wire contract |
 | `../../defs/telemetry/can-telemetry-watch-catalog.json` | generated on-chip RAM Dynamic Watch catalog and starter presets |
@@ -430,7 +432,7 @@ make verify-firmware
 | `can_telemetry.py` | fail-closed configuration and mailbox encoding |
 | `can_telemetry_compose.py` | deterministic non-flashable composition |
 | `can_telemetry_stage.py` | checksum-closing application stage |
-| `../build_rom.py` | complete three-runtime image composition |
+| `../build_rom.py` | complete five-runtime image composition (`MS -> LC -> CAN -> RI -> LT`) |
 | `../../tools/protocols/can_telemetry.py` | strict v3 Multi-ID and Dynamic Watch decoder |
 | `../../tools/logs/trc_to_mlg.py` | PEAK TRC to MLVLG converter (with `.watch.json` sidecar support) |
 | `../../tools/nulz_vq_plugin/` | external `nulz.vq` plugin for [`nulz`](https://github.com/nulz-org/studio) providing CAN v3 decoding, Dynamic Watch configuration, Live Tuning, and bundled VQ data packs |

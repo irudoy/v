@@ -43,13 +43,14 @@ Installed, and on the other images it applies ICC Switch (5 Buttons).
 | 1NF2D | `1nf2d` | `0x8A33` | `0x00` | Not Installed |
 | 1ND0A | `1nd` | `0x8A11` | `0x00` | Not Installed |
 | 1ND3B | `1nd` | `0x8A11` | `0x00` | Not Installed |
+| JU66B | `1nd` | `0x8A11` | `0x3B` | Modern ICC (5 Buttons) |
 | 1EK7A | `1ek7a` | `0x8AD9` | `0x00` | Not Installed |
 
-JK78C, 1ME3B, and the other facelift SH705828N images (`1NH0C`, `1NH1C`,
-`1UV1B`, `1MB6A`, `1NH0D`) carry no switch: their stock configuration bytes
-(`0x49` at `0x894F` on JK78C, `0x3B` at `0x8A62` on 1ME3B, `0x49` or `0x3B` at
-`0x8A33` on the facelift SH705828N images) already set bit 0, and their
-decoders decode the buttons.
+Authoritative per-layout configuration addresses across all 34 layouts are
+tracked in `kb` (`uv run kb where ascd_and_torque_control_option_flags/const` /
+`defs/rom-defs/`). Across all 187 active stock ROMs, the byte takes strictly
+four factory values: `0x00` (None), `0x49` (ASCD 4-button), `0x2B` (Early ICC
+5-button), and `0x3B` (Modern ICC 5-button).
 
 ## Decoder
 
@@ -115,7 +116,7 @@ under the count `1023 * R / (R + 1000 Ohm)`, the reading of a 10-bit converter
 across the switch with a 1 kOhm pull-up; the pull-up is inferred from this
 agreement and is not traced on the board.
 
-`tests/test_cruise_control_switch.py` executes each decoder of the table on
+`patches/tests/core/test_cruise_control_switch.py` executes each decoder of the table on
 the stock images in the SH-2 interpreter of `tools/mapkit/sh2_interpreter.py`,
 from cells that read zero until set. With the byte of Not Installed the decoder
 stores nothing outside its stack frame. With the byte of ICC Switch (5

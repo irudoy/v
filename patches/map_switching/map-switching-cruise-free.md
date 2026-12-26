@@ -4,8 +4,8 @@ This document defines the stationary cruise menu, the cruise-free brake+APP
 selector, and active-slot persistence in external serial EEPROM. It covers
 the registered SH7058 images (`JK08A`, `JK00C`, `JK00D`, `JK78C`, plus the
 byte-identical 7MFK siblings
-`JK00A`, `JK03A`, `JK03B`) and SH7059 images (`1ND0A`, `1ND3B`, `1ME3B`,
-`1EK7A`).
+`JK00A`, `JK03A`, `JK03B`) and SH7059 images (`1ND0A`, `1ND3B`, `JU66B`,
+`1ME3B`, `1EK7A`).
 
 Both stationary modes use a live vehicle-speed latch, optional MIL flashes
 on `0x551` byte 3 bit 5, and optional slot display on the tachometer
@@ -15,17 +15,17 @@ SCI2 writer runs on the 10.24 ms EEPROM task hook. On the exact
 7MFK family (`JK08A` and byte-identical siblings `JK00A`, `JK03A`, `JK03B`),
 `MSCF` v2 resides at `0x000D6800..0x000D681F`, `MSPE` v1 resides at
 `0x000D7200..0x000D720F`, and cold/warm startup separation uses the stock
-return address `0x00027C4C`. On the seven relocated profiles (`JK00C`, `JK00D`,
-`JK78C`, `1ND0A`, `1ND3B`, `1ME3B`, `1EK7A`), per-layout `MSCF`/`MSPE`
+return address `0x00027C4C`. On the eight relocated profiles (`JK00C`, `JK00D`,
+`JK78C`, `1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`), per-layout `MSCF`/`MSPE`
 configuration records, extension spans, and stock hooks are projected by
-`runtime_targets.py` from `rom-address-profiles.toml`. Executable acceptance
-and hardware qualification remain tracked separately in `tools/sh_elf_run/`
-and `hardware-results.toml`.
+`../runtime_targets.py` from `../rom-address-profiles.toml`. Executable acceptance
+and hardware qualification remain tracked separately in `../../tools/sh_elf_run/`
+and `../hardware-results.toml`.
 
 ## Stock serial EEPROM driver
 
-The stock evidence tables below survey `JK08A` plus the seven relocated images
-(`JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`, `1ME3B`, `1EK7A`), pairing rows
+The stock evidence tables below survey `JK08A` plus the eight relocated images
+(`JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`, `JU66B`, `1ME3B`, `1EK7A`), pairing rows
 where addresses match; `JK00A`, `JK03A`, and `JK03B` share the exact `JK08A`
 code layout. All surveyed images access an external SPI EEPROM through
 synchronous SCI2 at `0xFFFFF010` (`SMR2 = 0x80`, `BRR2 = 0x01`, `SDCR2 = 0xFA`,
@@ -426,8 +426,8 @@ covers the instrument cluster, TCM, VDC/ABS, and other recipients.
 
 ## Relocated runtime layout
 
-On the seven relocated targets (`JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`,
-`1ME3B`, `1EK7A`), each layout profile in `rom-address-profiles.toml` assigns a
+On the eight relocated targets (`JK00C`, `JK00D`, `JK78C`, `1ND0A`, `1ND3B`,
+`JU66B`, `1ME3B`, `1EK7A`), each layout profile in `../rom-address-profiles.toml` assigns a
 cruise-free ROM extension starting at `C` and an EEPROM persistence ROM
 extension starting at `E`, together with adjacent 32-byte cruise-free and
 64-byte EEPROM RAM blocks (exact addresses and sizes are projected by
