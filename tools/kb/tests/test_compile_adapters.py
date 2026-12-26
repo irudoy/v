@@ -277,9 +277,11 @@ class NativeAdapterTest(unittest.TestCase):
         self.assertEqual(geometry("tbl", "delay_calibration_address"), (None, 1, 1, "uint8"))
 
     def test_fuel_cut_values_that_differ_from_the_image_are_an_issue(self):
-        targets = _fuel_cut()
-        targets["1ME3B"]["curve_values"][0] += 1
-        self.assertEqual(_fuel_cut_issues(targets), [("audit", "target.1ME3B.curve_values")])
+        target = _fuel_cut()["1ME3B"]
+        target["curve_values"][0] += 1
+        self.assertEqual(
+            _fuel_cut_issues({"1ME3B": target}), [("audit", "target.1ME3B.curve_values")]
+        )
 
     def test_each_fuel_cut_datum_takes_evidence_at_its_first_reference_in_the_function(self):
         m = model()
@@ -298,14 +300,15 @@ class NativeAdapterTest(unittest.TestCase):
         self.assertIn(item("1nd:00076b1e"), stated(SymbolKey("1nd", "ram", 0xFFFE94BA)))
 
     def test_a_call_site_off_its_instruction_ordinal_is_an_issue(self):
-        targets = _fuel_cut()
-        targets["JK78C"]["predicate_call_site"] += 2
+        target = _fuel_cut()["JK78C"]
+        target["predicate_call_site"] += 2
         self.assertEqual(
-            _fuel_cut_issues(targets), [("schema", "target.JK78C.predicate_call_site")]
+            _fuel_cut_issues({"JK78C": target}), [("schema", "target.JK78C.predicate_call_site")]
         )
 
     def test_the_targets_of_one_layout_state_one_evidence_text(self):
-        targets = _fuel_cut()
+        all_targets = _fuel_cut()
+        targets = {"1ND0A": all_targets["1ND0A"], "1ND3B": all_targets["1ND3B"]}
         targets["1ND3B"]["evidence"] = "Another text."
         self.assertEqual(_fuel_cut_issues(targets), [("schema", "target.1ND3B.evidence")])
 
